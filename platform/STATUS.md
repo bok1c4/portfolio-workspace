@@ -45,8 +45,9 @@ owner's browser at the owner's instruction:
   (checklist Group 5).
 - Cloudflare: gateway `portfolio-prod` created with logging off, beside
   `portfolio-dev` with logging on; D1 databases `counts-dev` and
-  `counts-prod` created, empty (checklist Group 2). No token or key was
-  created.
+  `counts-prod` created, empty; "Unified Billing for third-party
+  providers" turned off on both gateways (checklist Group 2). No token or
+  key was created.
 
 ## Next
 

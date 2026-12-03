@@ -85,12 +85,14 @@ token or key was created or seen.
 Not done here, and still yours: storing the OpenRouter keys in the two
 gateways as provider keys, and creating any token (Group 6).
 
-Seen on the gateways' Settings pages and left as Cloudflare set it, for
-your decision (OQ-041): "Unified Billing for third-party providers" is on by
-default on both gateways. With it on, a request to a third-party provider
-sent without that provider's key is paid from Cloudflare credits; the
-account has 0.00 USD of credits. The page also says that requests billed
-this way "are still logged for billing, even when" logging is off.
+- [x] "Unified Billing for third-party providers" is off on both gateways.
+  It is on by default: with it on, a request to a third-party provider sent
+  without that provider's key is paid from Cloudflare credits and, as
+  Cloudflare's page says, is "still logged for billing, even when" logging
+  is off. Turned off on 2026-12-03 at the owner's instruction (OQ-041) and
+  read back after reloading each Settings page. With it off, such a
+  request fails, which is what the budget and R-046 need. "Unified Billing
+  for Workers AI" was already off on both.
 
 Unconfirmed, and checked by T-01: that a dynamic route answers a live
 request on the free plan, embeddings and images through the gateway, and
