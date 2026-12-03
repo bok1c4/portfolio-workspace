@@ -1064,19 +1064,19 @@ No test exists yet: nothing may be written before the design is approved.
 | Requirement | Test or eval case | Status |
 | --- | --- | --- |
 | R-001 One project description | Tests named `TestR001...` in `internal/description` and `cmd/platformctl` | Partly: description checks tested; deploying from it not yet built |
-| R-002 Deploy from Git | Not yet written | Not started |
+| R-002 Deploy from Git | Workflow `gate.yml` runs on pull requests and on pushes to `main` | Partly: the workflow is written and awaits merge; deploying from `main` needs Railway set up (T-18) and the Vercel step |
 | R-003 Hosting target | Tests named `TestR003...` in `internal/description` | Partly: unsupported target and the Vercel rules tested; serving from each host not yet built |
-| R-004 Test gate | Not yet written | Not started |
-| R-005 Eval gate | Not yet written | Not started |
+| R-004 Test gate | Tests named `TestR004...` in `internal/changed` and `cmd/platformctl`; the `tests` and `gate` jobs of `gate.yml` | Partly: tests pass and the workflow awaits merge; blocking a merge needs branch protection (after the repository is public), blocking a deploy needs Railway |
+| R-005 Eval gate | Tests named `TestR005...` in `cmd/platformctl`; the `evals` job of `gate.yml` | Partly: `platformctl run evals` is tested; the job is switched off until keys and the `evals` harness exist |
 | R-006 Keys reach a service only through its environment | `TestR006RequiredKeyMissingOnHostIsNamed` in `internal/keyrecord` | Partly: missing key names tested against a stand-in for the host; real hosts after T-03 |
 | R-007 Metrics | `test_r007_...` (Python), `TestR007...` (Go) | Partly: tested against a fake receiver; the 5 minute criterion needs the real store |
 | R-008 Logs | `test_r008_...` (Python), `TestR008...` (Go) | Partly: as R-007 |
 | R-009 Application traces | `test_r009_...` (Python), `TestR009...` (Go) | Partly: as R-007 |
 | R-010 LLM traces | Not yet written | Not started |
-| R-011 One pipeline, one store | `test_r011_...` (Python), `TestR011...` (Go) | Tests written and passing merged |
+| R-011 One pipeline, one store | `test_r011_...` (Python), `TestR011...` (Go) | Tests written and passing, merged |
 | R-012 Telemetry names its source | `test_r012_...` (Python), `TestR012...` (Go) | Partly: helper behaviour tested; filtering in the real store not yet |
-| R-013 Sent at request time only | `test_r013_...` (Python), `TestR013...` (Go) | Tests written and passing merged |
-| R-014 A telemetry failure does not fail the request | `test_r014_...` (Python), `TestR014...` (Go) | Tests written and passing merged |
+| R-013 Sent at request time only | `test_r013_...` (Python), `TestR013...` (Go) | Tests written and passing, merged |
+| R-014 A telemetry failure does not fail the request | `test_r014_...` (Python), `TestR014...` (Go) | Tests written and passing, merged |
 | R-015 One gateway for every model call | Not yet written | Not started |
 | R-016 Requests are labelled | Not yet written | Not started |
 | R-017 The label picks the model | Not yet written | Not started |
@@ -1090,21 +1090,21 @@ No test exists yet: nothing may be written before the design is approved.
 | R-025 Development and production calls are told apart | Not yet written | Not started |
 | R-026 Railway services sleep when idle | `TestR026PlanSaysSleepingOn` in `internal/railwayplan` | Partly: the plan is tested; the setting and the sleep test need Railway (T-17, T-18) |
 | R-027 Nothing stateful on Railway | Tests named `TestR027...` in `internal/description` | Partly: refusal tested; the account listing needs T-18 |
-| R-028 Every Railway service states a memory budget | `TestR028MissingMemoryBudgetIsRefused` in `internal/description` | Tests written and passing merged |
+| R-028 Every Railway service states a memory budget | `TestR028MissingMemoryBudgetIsRefused` in `internal/description` | Tests written and passing, merged |
 | R-029 Memory use is measured | `test_r029_...` (Python), `TestR029...` (Go) | Partly: the metric is tested against a fake receiver |
 | R-030 Monthly cost record | Not yet written | Not started |
 | R-031 Spending alert on Railway | Not yet written | Not started |
 | R-032 Total monthly cost | Monitoring, not yet set up | Not started |
 | R-033 Model spend | Monitoring, not yet set up | Not started |
 | R-034 Railway usage within the included credit | Monitoring, not yet set up | Not started |
-| R-035 Total Railway memory budget | Tests named `TestR035...` in `internal/description` | Tests written and passing merged |
+| R-035 Total Railway memory budget | Tests named `TestR035...` in `internal/description` | Tests written and passing, merged |
 | R-036 Daily model allowance | Monitoring, not yet set up | Not started |
 | R-037 CI usage | Monitoring, not yet set up | Not started |
 | R-038 Telemetry volume within the free plan | Monitoring, not yet set up | Not started |
 | R-039 Two sets of keys | Tests named `TestR039...` in `internal/keyrecord` | Partly: the record checks are tested; refusing a development key in production needs T-01 and T-04 |
-| R-040 No key in the repository | Not yet written | Not started |
+| R-040 No key in the repository | The `secrets` job of `gate.yml`, `scan.yml`, `.gitleaks.toml` | Partly: the scanner finds nothing and catches a planted key locally; the workflows await merge; blocking a merge needs branch protection |
 | R-041 Keys are replaced before production | Tests named `TestR041...` in `internal/keyrecord` | Partly: the record checks are tested; the gate in CI needs T-17 |
-| R-042 No key in telemetry | `test_r042_...` (Python), `TestR042...` (Go) | Tests written and passing merged |
+| R-042 No key in telemetry | `test_r042_...` (Python), `TestR042...` (Go) | Tests written and passing, merged |
 | R-043 Model provider keys stay in the gateway | Not yet written | Not started |
 | R-044 Public demos do not depend on Google Gemini | Not yet written | Not started |
 | R-045 No provider that trains on prompts | Not yet written | Not started |
@@ -1112,7 +1112,7 @@ No test exists yet: nothing may be written before the design is approved.
 | R-047 No client or employer data | `TestR047EveryDataFileIsRegistered` and six unit tests in `internal/dataregister` | Tests written, passing and merged |
 | R-048 Development cannot use up what visitors need | Not yet written | Not started |
 | R-049 A service over its memory budget is reported | Not yet written | Not started |
-| R-050 No always-on service on Railway | `TestR050AlwaysOnRailwayIsRefused` in `internal/description` | Tests written and passing merged |
+| R-050 No always-on service on Railway | `TestR050AlwaysOnRailwayIsRefused` in `internal/description` | Tests written and passing, merged |
 | R-051 What an LLM trace states | Not yet written | Not started |
 | R-052 Hard stop on Railway | Not yet written | Not started |
 | R-053 A visitor's network address is not kept | `test_r053_...` (Python), `TestR053...` (Go) | Partly: the telemetry side is tested; the hash, salt and purge are T-13 |

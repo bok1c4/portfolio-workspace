@@ -4,6 +4,12 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-03
 
+- Added: build tasks T-17 (in part) and T-08 on a branch: the `gate`
+  workflow with its key scan, a weekly scan of every branch and tag,
+  `platformctl changed` and `run tests|evals`, and the sample service
+  `examples/probe` with platform's own project description. The jobs that
+  need keys are present but switched off.
+- Fixed: the masking tests no longer use a real public address.
 - Decided: the owner answered OQ-042: the personal email address is taken
   out of the history by moving to a new repository.
 - Changed: the repository was recreated. The original is now
