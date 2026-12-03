@@ -1,0 +1,47 @@
+# Confirmation checks against the real providers (design tasks T-01, T-02 and
+# T-04, first part). Fact-finding: it sends a handful of small requests with
+# the DEVELOPMENT keys and prints what came back, so the open points of the
+# design can be settled (OQ-027, OQ-040).
+#
+# Rules this file keeps:
+#   1. Started by hand only (`workflow_dispatch`). Never on a pull request,
+#      so no change from outside can reach a key (R-040, ADR-0005).
+#   2. Only from `main`: the `development` environment admits no other
+#      branch, and the job checks the ref as well.
+#   3. Development keys only. Nothing here enters the `production`
+#      environment.
+#   4. The log is public. The script prints statuses and the first 400
+#      characters of each answer, never a key; GitHub also masks any secret
+#      that appears in a log.
+#
+# Unverified until it runs on GitHub: never run before its first start.
+
+name: confirm
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: confirm
+  cancel-in-progress: false
+
+jobs:
+  development:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: development
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Ask each provider, with the development keys
+        env:
+          CLOUDFLARE_GATEWAY_TOKEN: ${{ secrets.CLOUDFLARE_GATEWAY_TOKEN }}
+          CLOUDFLARE_D1_TOKEN: ${{ secrets.CLOUDFLARE_D1_TOKEN }}
+          CLOUDFLARE_EDIT_TOKEN: ${{ secrets.CLOUDFLARE_EDIT_TOKEN }}
+          GRAFANA_OTLP_TOKEN: ${{ secrets.GRAFANA_OTLP_TOKEN }}
+        run: bash platform/scripts/confirm.sh
