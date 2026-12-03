@@ -24,6 +24,7 @@ The build is under way. Merged into `main`:
 | T-06 | `platformctl validate` and `railway plan` |
 | T-07 | Key record and `platformctl keys check` |
 | T-09, T-10 | Telemetry helpers in Python and Go, with a fake OTLP receiver |
+| T-00 | History scan before going public; the repository recreated without the owner's email address |
 
 All of it runs against fakes on localhost. Nothing has been tried against a
 real provider: no key exists yet. Both telemetry helpers were reviewed
@@ -59,16 +60,20 @@ owner's browser at the owner's instruction:
 
 ## Next
 
-- The repository was recreated on 2026-12-03 without the owner's personal
-  email address in its history (OQ-042, `docs/public-readiness-report.md`).
-  The old one is `portfolio-workspace-archive`, private.
-- The owner decides OQ-043 (home equipment details in `shared/`), then
-  makes the repository public and sets Group 7 of
-  `docs/owner-checklist.md`.
-- Unblocked now that platform may write in `.github/` (D-055): the gate
-  workflow and sample service (T-17) and the key-scan job (T-08). The
-  confirmation tasks T-01 to T-04 still need the repository public and the
-  development keys.
+- Waiting to be merged: the gate workflow, key scan and sample service
+  (T-17 in part, T-08), and a small fix to the masking tests. The workflow
+  runs for the first time on its own pull request.
+- The owner turns on GitHub's two email privacy settings, decides OQ-043
+  (home equipment details in `shared/`), makes the repository public and
+  sets Group 7 of `docs/owner-checklist.md`. After T-17 is merged, `gate`
+  is added as the required check on `main`.
+- The owner creates the keys (checklist Group 6) and enters them (Group 8).
+  Then the repository variable `PLATFORM_DEPLOY_ENABLED` is set to `true`,
+  which switches on the `keys`, `evals` and `deploy` jobs.
+- Then the confirmation tasks T-01 to T-04, as workflows the owner starts.
+
+Not built yet from T-17: the Vercel deploy step (no project targets Vercel)
+and the Docker image of the sample service was never built.
 
 Two of the owner's earlier answers call for a change to the approved brief,
 whose wording the owner must confirm: a new goal for the Supabase databases
