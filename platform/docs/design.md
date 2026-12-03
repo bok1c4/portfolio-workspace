@@ -883,8 +883,15 @@ applied.
 | T-23 | Review of the whole build against the spec, and the traceability table brought up to date | all | all | Opus |
 | T-24 | The owner's setup checklist: accounts, both sets of keys, the key record, Railway settings, gateway settings, repository settings. Done first, because T-00 to T-04 need what it describes | R-006, R-026, R-031, R-039, R-041, R-052 | none | Sonnet |
 
-No two tasks write the same files at the same time. T-06, T-07, T-18 and
-T-19 are separate sub-commands in separate files of `platformctl`. T-12 to
+No two tasks write the same files at the same time. T-06, T-07, T-18 and T-19 are separate sub-commands in separate files of `platformctl`.
+
+Changed during the build (2026-12-03): the check of the blocked model
+lists, first part of T-06, moves to T-16, which introduces the model
+configuration file it reads. The readers of key names on Railway and
+Vercel, first part of T-07, move to T-18, after T-03 has found out what
+those APIs expose. The telemetry helpers do not use the OpenTelemetry
+exporter for sending, because it retries internally and cannot be told not
+to; they encode the data and make one attempt per signal themselves. T-12 to
 T-15 all touch `models` and are done one after another by one worker at a
 time, never in parallel. Each workflow file belongs to one task at a time: `gate.yml` (T-17, then
 T-08 adds the key-scan job after T-17 is merged), the daily verification
