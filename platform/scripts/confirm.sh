@@ -40,18 +40,24 @@ done
 [ "$missing" = 0 ] || exit 2
 
 body=$(mktemp)
-trap 'rm -f "$body"' EXIT
+heads=$(mktemp)
+trap 'rm -f "$body" "$heads"' EXIT
 
 # call NAME curl-args... : one request; prints status, time and a cut body.
 call() {
   local name=$1
   shift
   local out
-  out=$(curl -sS -o "$body" -w '%{http_code} %{time_total}' --max-time 30 "$@" 2>&1) || out="curl-failed $out"
-  printf '\n== %s\n   status and seconds: %s\n   body: ' "$name" "$out"
+  out=$(curl -sS -o "$body" -D "$heads" -w '%{http_code} %{time_total}' --max-time 30 "$@" 2>&1) || out="curl-failed $out"
+  printf '\n== %s\n   status and seconds: %s\n' "$name" "$out"
+  # The gateway's own answer headers (which step answered, the log id). None
+  # of them carries a key.
+  grep -i '^cf-aig-' "$heads" | tr -d '\r' | cut -c1-160 | sed 's/^/   header: /'
+  printf '   body: '
   tr -d '\n' <"$body" | cut -c1-400
   printf '\n'
   : >"$body"
+  : >"$heads"
 }
 
 chat='{"messages":[{"role":"user","content":"Reply with the single word: ok"}],"max_tokens":8}'
@@ -75,6 +81,41 @@ call "Workers AI through the gateway, gateway header only" \
   "$GW/workers-ai/$WORKERS_MODEL" \
   -H "cf-aig-authorization: Bearer $CLOUDFLARE_GATEWAY_TOKEN" \
   -H "Content-Type: application/json" -d "$chat"
+
+# The first run got 401 on the two calls above (OQ-045). Cloudflare's pages,
+# read on 2026-12-03, give two other forms: its REST API with the gateway
+# named in a header, and the gateway's OpenAI-compatible address with the
+# provider named in the model.
+rest_chat="{\"model\":\"$WORKERS_MODEL\",\"messages\":[{\"role\":\"user\",\"content\":\"Reply with the single word: ok\"}],\"max_tokens\":8}"
+compat_chat="{\"model\":\"workers-ai/$WORKERS_MODEL\",\"messages\":[{\"role\":\"user\",\"content\":\"Reply with the single word: ok\"}],\"max_tokens\":8}"
+
+call "Workers AI by the REST API, gateway named in cf-aig-gateway-id" \
+  "$CF_API/accounts/$ACCOUNT/ai/v1/chat/completions" \
+  -H "Authorization: Bearer $CLOUDFLARE_GATEWAY_TOKEN" \
+  -H "cf-aig-gateway-id: $GATEWAY" \
+  -H "Content-Type: application/json" -d "$rest_chat"
+
+call "Workers AI by the REST API, no gateway named" \
+  "$CF_API/accounts/$ACCOUNT/ai/v1/chat/completions" \
+  -H "Authorization: Bearer $CLOUDFLARE_GATEWAY_TOKEN" \
+  -H "Content-Type: application/json" -d "$rest_chat"
+
+call "Workers AI by the gateway's compat address, token in both headers" \
+  "$GW/compat/chat/completions" \
+  -H "cf-aig-authorization: Bearer $CLOUDFLARE_GATEWAY_TOKEN" \
+  -H "Authorization: Bearer $CLOUDFLARE_GATEWAY_TOKEN" \
+  -H "Content-Type: application/json" -d "$compat_chat"
+
+call "Workers AI by the gateway's compat address, gateway header only" \
+  "$GW/compat/chat/completions" \
+  -H "cf-aig-authorization: Bearer $CLOUDFLARE_GATEWAY_TOKEN" \
+  -H "Content-Type: application/json" -d "$compat_chat"
+
+call "OpenRouter by the gateway's compat address, stored key" \
+  "$GW/compat/chat/completions" \
+  -H "cf-aig-authorization: Bearer $CLOUDFLARE_GATEWAY_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d "{\"model\":\"openrouter/$OPENROUTER_MODEL\",\"messages\":[{\"role\":\"user\",\"content\":\"Reply with the single word: ok\"}],\"max_tokens\":8}"
 
 call "Workers AI through the gateway, no token (must be refused)" \
   "$GW/workers-ai/$WORKERS_MODEL" \
