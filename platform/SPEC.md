@@ -3,6 +3,8 @@
 - Status: Approved 2026-12-03
 - Brief: approved 2026-12-03
 - Last updated: 2026-12-03
+- Amended: 2026-12-03, changes S-1 to S-3 to R-013, R-014, R-015 and R-056,
+  approved by the owner in chat (OQ-035)
 
 This spec covers the minimal platform only: goals G-1 to G-4 of BRIEF.md. It
 says what the platform does, never how. A technology is named only where a
@@ -320,7 +322,8 @@ requirements when their turn comes. See "Out of scope".
   (SQ-007).
 - Acceptance:
   - Given a service that has finished a request, when 30 seconds have passed
-    (starting value), then all telemetry of that request has been sent.
+    (starting value), then all telemetry of that request has been sent or,
+    under R-014, dropped (amended 2026-12-03, S-3).
   - Given a service that finished its last request more than 30 seconds ago,
     when no further request arrives, then it sends no telemetry.
 - Verified by: test
@@ -337,6 +340,9 @@ requirements when their turn comes. See "Out of scope".
   - Given the store is unreachable, when a service handles a request, then
     the request takes at most 1 second longer than with the store reachable
     (starting value).
+  - Given telemetry of a request that the store has not accepted within 1
+    second of the end of that request, when that second has passed, then it
+    is dropped and not sent later (amended 2026-12-03, S-3).
 - Verified by: test
 
 **Model access (G-3)**
@@ -344,13 +350,16 @@ requirements when their turn comes. See "Out of scope".
 ### R-015: One gateway for every model call
 
 - Requirement: The system shall route every model call made through the
-  client library to the one gateway (D-003, D-025).
+  client library to the one gateway of its environment (D-003, D-025;
+  amended 2026-12-03, S-1: one gateway per environment, so that production
+  logging can be off at the gateway itself).
 - Why: G-3.
 - Acceptance:
   - Given a service using the client library, when it calls a model, then
     the call reaches a model provider only through the gateway.
   - Given the client library's configuration, when it is inspected, then it
-    holds the gateway's address and no model provider's address.
+    holds the address of its own environment's gateway and no model
+    provider's address.
 - Verified by: test
 - Depends on: C-009 (not yet defined), OQ-027 (not yet confirmed that
   embedding requests and requests with images can pass through the gateway).
@@ -594,7 +603,9 @@ requirements when their turn comes. See "Out of scope".
     sent, then it is refused with "no capacity", never answered uncounted
     (proposed here).
   - Given the count store, when everything in it is listed, then it holds
-    only counts, the hashes of R-053 and the records of R-030.
+    only counts, the hashes and salts of R-053, the limits in force, and
+    the records of R-030 with the figures collected for them (amended
+    2026-12-03, S-2).
 - Verified by: test
 
 **Budget (G-4)**
