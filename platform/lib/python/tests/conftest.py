@@ -10,6 +10,7 @@ import time
 
 import pytest
 
+from portfolio_platform import telemetry
 from portfolio_platform_fakes.otlp_receiver import OtlpReceiver
 
 # Marker values. None of them is a real key or address: the address is in the
@@ -40,6 +41,7 @@ def clean_environment(monkeypatch):
     for name in _OTEL_AND_PLATFORM_VARS:
         monkeypatch.delenv(name, raising=False)
     yield
+    telemetry.shutdown()
 
 
 @pytest.fixture
