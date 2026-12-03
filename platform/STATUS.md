@@ -86,7 +86,5 @@ whose wording the owner must confirm: a new goal for the Supabase databases
 - Keys: every provider account exists, but no key or token does. Only the
   owner creates them (checklist Group 6), and the two GitHub environments
   that hold them exist only once the repository is public.
-- Proposal P-017 (record the second recreation) waits for the coordinating
-  session.
 - Contracts C-001, C-002 and C-009 are still Proposed; the schema of C-009
   is task T-05c, after T-01.
