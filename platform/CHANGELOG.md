@@ -4,6 +4,15 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-03
 
+- Added: both sets of keys. Five development keys and seven production
+  keys are stored as GitHub environment secrets, with one OpenRouter key in
+  each gateway under the alias `default`. `platform/keys/record.yaml` lists
+  their names; `platform/docs/key-rotation.md` is the rotation handbook,
+  with the steps click by click. No Vercel token yet.
+- Decided: the production keys stay marked as not used in the key record,
+  each with a note that its value passed through a chat when it was made and
+  that it is replaced before the first production deploy. The owner chose a
+  note over marking them used, which would have failed every pull request.
 - Changed: the repository is public. The owner made the switch; `main` is
   protected with `gate` as the required check and no bypass, the
   `development` and `production` environments exist and are restricted to

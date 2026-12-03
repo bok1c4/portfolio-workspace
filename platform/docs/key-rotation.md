@@ -1,0 +1,224 @@
+# Key rotation handbook: platform
+
+For the owner. How to replace any key, step by step, and when to do it.
+
+A key value is only ever in two places: where the provider shows it once,
+and where you paste it. It never goes into a file of this repository, a
+chat, or an editor. A session can prepare the forms and check the result,
+but the paste is always done by the owner. A value that did pass through a
+chat or a file counts as leaked and is rotated before production.
+
+## When to rotate
+
+- **Before the first production deploy.** Every production key that was
+  used while building or testing is replaced (SPEC R-041). The gate refuses
+  a production deploy while the key record marks one as used.
+- **At once, if a key may have leaked:** it appeared in a chat, a
+  screenshot, a log, a commit or a pull request, or GitHub's secret
+  scanning or the `secrets` job reported it.
+- **When a provider says so,** or when you stop trusting a machine that
+  held it.
+- Otherwise there is no fixed schedule. None of these keys expires by
+  itself.
+
+## The same five steps for every key
+
+1. **Create the new key** at the provider, with the same permission as the
+   old one (table below). Leave the old key alone for now.
+2. **Paste the new value** over the old one, in every place the table
+   lists. A GitHub secret is replaced by adding a secret with the same
+   name.
+3. **Update the record.** In `platform/keys/record.yaml`, on the line for
+   that key: put the new identifier, set `created` to today, and set
+   `used_in_dev_or_test` to `false` for a production key that has not been
+   used yet. An identifier is the ID or label the provider lists, never the
+   value. Commit it through a pull request.
+4. **Check that the new key works.** The pull request's `gate` must pass;
+   it runs `platformctl keys check` on the record. For a key that a service
+   uses, send the service one request and look for it in Grafana.
+5. **Delete the old key** at the provider. Do this last, and do it: a key
+   that still exists can still be used.
+
+If a key leaked, do step 5 first and accept that things fail for the few
+minutes until step 2 is done.
+
+## Where each key lives
+
+| Key (name in the record) | Create at | Permission | Paste the value into |
+| --- | --- | --- | --- |
+| `CLOUDFLARE_GATEWAY_TOKEN` | Cloudflare > AI > AI Gateway > the environment's gateway > "Create token" | AI Gateway Run | GitHub environment secret of the same name; for production also the Railway variable of each service that calls models |
+| `CLOUDFLARE_D1_TOKEN` | Cloudflare > profile > API tokens > "Create token" > Account policy | D1 Edit | GitHub environment secret; for production also the Railway variable of each service that calls models |
+| `CLOUDFLARE_EDIT_TOKEN` | Cloudflare > profile > API tokens | AI Gateway Edit and D1 Edit | GitHub environment secret only |
+| `OPENROUTER_KEY` | OpenRouter > Keys > "New key" (`portfolio-dev` or `portfolio-prod`) | none to choose; credit limit 1 USD | Cloudflare > the environment's gateway > Provider Keys > OpenRouter. Nowhere else |
+| `GRAFANA_OTLP_TOKEN` | Grafana Cloud portal > Access Policies > `portfolio-dev-write` or `portfolio-prod-write` > "Add token" | set by the policy: metrics, logs, traces write | GitHub environment secret; for production also the Railway variable `OTEL_EXPORTER_OTLP_HEADERS` of each service, in the form Grafana's OpenTelemetry page shows |
+| `GRAFANA_READ_TOKEN` | Grafana Cloud portal > Access Policies > `portfolio-read` > "Add token" | set by the policy: metrics, logs, traces read | GitHub `production` secret only |
+| `RAILWAY_API_TOKEN` | Railway > Account > Tokens | token for the workspace | GitHub `production` secret only |
+
+GitHub environment secrets: repository Settings > Environments >
+`development` or `production` > "Add environment secret". Development
+values go only into `development`, production values only into
+`production`.
+
+## Click by click
+
+These are the exact steps used when the keys were first made on 2026-12-03.
+Button names are as the providers showed them that day; if a page has
+changed, the permission and the paste target in the table above are what
+matter.
+
+Pages used below:
+
+- GitHub development secrets:
+  <https://github.com/bok1c4/portfolio-workspace/settings/environments/29493135146/edit>
+- GitHub production secrets:
+  <https://github.com/bok1c4/portfolio-workspace/settings/environments/29493137099/edit>
+- Cloudflare API tokens: <https://dash.cloudflare.com/profile/api-tokens>
+- Cloudflare gateway provider keys: Cloudflare dashboard > AI > AI Gateway >
+  `portfolio-dev` or `portfolio-prod` > tab "Provider Keys"
+- OpenRouter keys: <https://openrouter.ai/workspaces/default/keys>
+- Grafana access policies:
+  <https://grafana.com/orgs/ardentparrot669/access-policies>
+- Railway tokens: <https://railway.com/account/tokens>
+
+### Putting a value into GitHub (used by most keys below)
+
+New secret:
+
+1. Open the development or production secrets page.
+2. Scroll to "Environment secrets" and click **Add environment secret**.
+3. Name: the key's name from the record, for example
+   `CLOUDFLARE_GATEWAY_TOKEN`.
+4. Paste the value into **Value** and click **Add secret**.
+
+Replacing an existing secret:
+
+1. Open the same page.
+2. Click the pencil icon on the secret's row.
+3. Paste the new value into **Value** and click **Update secret**.
+
+GitHub never shows a stored value again. The row's "Last updated" time is
+the only sign that the paste worked.
+
+### Cloudflare tokens (`CLOUDFLARE_D1_TOKEN`, `CLOUDFLARE_GATEWAY_TOKEN`, `CLOUDFLARE_EDIT_TOKEN`)
+
+Quick rotation, same token with a new value:
+
+1. Open the Cloudflare API tokens page.
+2. On the token's row click **...** and then **Roll**.
+3. Confirm with the red **Roll** button. The old value stops working now.
+4. Click the copy icon next to the new value. It is shown once.
+5. Replace the GitHub secret of the same name (pencil icon, as above).
+6. Click **Done**.
+
+Making a token from nothing:
+
+1. Open the Cloudflare API tokens page and click **Create token**.
+2. Token name: `portfolio-<dev or prod>-<d1, gateway or edit>`.
+3. On the row "Start from scratch" click **Custom**, then
+   **Start with an Account policy**.
+4. Leave "Include: All accounts".
+5. In "Search for permission groups" type the permission name and tick the
+   box on its row:
+   - D1 token: type `D1`, tick **Edit**.
+   - Gateway token: type `AI Gateway`, tick **Run**; then type
+     `Workers AI`, tick **Read**.
+   - Edit token: type `D1`, tick **Edit**; then type `AI Gateway`, tick
+     **Edit**.
+6. Token expiration: **No expiration**.
+7. Click **Continue to summary** and check the name and permissions listed.
+8. Click **Create Token**, then the copy icon next to the value.
+9. Add or replace the GitHub secret of the same name.
+
+Do not use the "Create token" button on the gateway's own overview page. It
+adds a Workers AI Edit permission the token does not need.
+
+### OpenRouter key (stored in the Cloudflare gateway, not in GitHub)
+
+1. Open the OpenRouter keys page and click **New key**.
+2. Name: `portfolio-dev` or `portfolio-prod`. If the old key still has that
+   name, delete the old one first (step 9) or add `-2` to the new name.
+3. Expiration: **No expiration**.
+4. Credit limit: **Custom amount**, then type `1`. The form must then say
+   requests are rejected once the key has used $1 in total.
+5. Click **Create**, then the copy icon next to the masked key. It is shown
+   once.
+6. Open the gateway's "Provider Keys" tab in Cloudflare.
+7. If a key with the alias `default` is already there: click **...** on its
+   row, **Edit**, paste the new value into **API Key**, click **Edit Key**.
+   If there is none: scroll to OpenRouter, click **Add key**, paste into
+   **API Key**, make sure **Key Alias** says `default`, click **Add Key**.
+8. Check the row shows the alias `default` and today's date.
+9. Back on the OpenRouter keys page: **...** on the old key's row,
+   **Delete**, confirm.
+
+An alias cannot be renamed after it is made. A key stored under any other
+alias is not used unless every request names it, so if that happens, delete
+that entry (**...**, **Delete**, type the alias to confirm) and add the key
+again as `default`.
+
+### Grafana tokens (`GRAFANA_OTLP_TOKEN`, `GRAFANA_READ_TOKEN`)
+
+1. Open the Grafana access policies page.
+2. Find the policy: `portfolio-dev-write`, `portfolio-prod-write` or
+   `portfolio-read`.
+3. Click **Add token** on that policy.
+4. Token name: `portfolio-dev-otlp`, `portfolio-prod-otlp` or
+   `portfolio-read`. Add `-2` if the old token still has the name.
+5. Expiration: **No expiry**. Click **Create token**.
+6. Click the copy icon next to the generated token. It is shown once.
+7. Add or replace the GitHub secret of the same name.
+8. Click **Close**. On the policy, open the token list (it says
+   "1 token" or more) and delete the old token.
+
+### Railway token (`RAILWAY_API_TOKEN`)
+
+1. Open the Railway tokens page.
+2. Under "New Token", Name: `portfolio-platform`. If the old token still
+   has that name, delete it first with the bin icon on its row.
+3. Workspace: choose the workspace, not "No workspace".
+4. Click **Create**, then the copy icon next to the value. It is shown
+   once.
+5. Replace the GitHub production secret `RAILWAY_API_TOKEN`.
+
+### After any of the above
+
+1. In `platform/keys/record.yaml`, set that key's `created` to today. Change
+   `identifier` only if the name changed. Names only, never a value.
+2. Open a pull request with that change and wait for `gate` to pass.
+3. Copy some ordinary text so the key is no longer on the clipboard.
+
+## Notes for particular keys
+
+- **OpenRouter key in the gateway.** Cloudflare stores it under the alias
+  `default`, which cannot be renamed. Replace its value with the row's
+  **Edit** action. If the entry was deleted instead, fallback calls fail
+  until a key is added again as `default`, and the client library reports
+  "no capacity"; calls answered by Workers AI are not affected.
+- **Grafana tokens.** Deleting a token does not delete its access policy.
+  Add the new token to the same policy, then delete the old token.
+- **Cloudflare tokens.** Cloudflare's "Roll" button on a token gives it a
+  new value and makes the old one stop working at once, in one step. It is
+  the quickest way to rotate when a key leaked; for a planned rotation,
+  create a second token so nothing fails in between. The identifier in the
+  record stays the same after a roll; only `created` changes.
+- **Both environments on one Cloudflare account.** A development token
+  works against production resources too, because Cloudflare's permissions
+  cover the whole account. If a development Cloudflare token leaks, treat
+  it as seriously as a production one.
+- **Railway variables.** Changing a variable redeploys the service. Do it
+  when a short restart is acceptable.
+
+## After a rotation
+
+- [ ] The old key is deleted at the provider.
+- [ ] `platform/keys/record.yaml` shows the new identifier and date, and
+      the pull request with it is merged.
+- [ ] The `gate` run on `main` is green.
+- [ ] If the key leaked: the place it leaked is cleaned too (the chat
+      message deleted, the commit dealt with), and the provider's usage
+      page shows nothing you do not recognise since the leak.
+
+## If you are unsure whether a key leaked
+
+Rotate it. Every key here can be replaced in a few minutes and costs
+nothing to replace.

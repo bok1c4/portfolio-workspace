@@ -28,8 +28,87 @@
 #                        no longer in use. A replaced entry is kept as
 #                        history and is not checked as a live key.
 #   note                 optional free text. No values here either.
-#
-# No key exists yet, so `keys` is empty.
 schema_version: 1
 production_only_providers: [railway, vercel]
-keys: []
+keys:
+  # development
+  - name: CLOUDFLARE_GATEWAY_TOKEN
+    identifier: "portfolio-dev-gateway"
+    provider: cloudflare
+    environment: development
+    created: 2026-12-03
+    used_in_dev_or_test: true
+  - name: CLOUDFLARE_D1_TOKEN
+    identifier: "portfolio-dev-d1"
+    provider: cloudflare
+    environment: development
+    created: 2026-12-03
+    used_in_dev_or_test: true
+  - name: CLOUDFLARE_EDIT_TOKEN
+    identifier: "portfolio-dev-edit"
+    provider: cloudflare
+    environment: development
+    created: 2026-12-03
+    used_in_dev_or_test: true
+  - name: OPENROUTER_KEY
+    identifier: "portfolio-dev"
+    provider: openrouter
+    environment: development
+    created: 2026-12-03
+    used_in_dev_or_test: true
+  - name: GRAFANA_OTLP_TOKEN
+    identifier: "portfolio-dev-otlp"
+    provider: grafana
+    environment: development
+    created: 2026-12-03
+    used_in_dev_or_test: true
+  # production
+  - name: CLOUDFLARE_GATEWAY_TOKEN
+    identifier: "portfolio-prod-gateway"
+    provider: cloudflare
+    environment: production
+    created: 2026-12-03
+    used_in_dev_or_test: false
+    note: "Value passed through a chat when created on 2026-12-03. Replace before the first production deploy (platform/docs/key-rotation.md)."
+  - name: CLOUDFLARE_D1_TOKEN
+    identifier: "portfolio-prod-d1"
+    provider: cloudflare
+    environment: production
+    created: 2026-12-03
+    used_in_dev_or_test: false
+    note: "Value passed through a chat when created on 2026-12-03. Replace before the first production deploy (platform/docs/key-rotation.md)."
+  - name: CLOUDFLARE_EDIT_TOKEN
+    identifier: "portfolio-prod-edit"
+    provider: cloudflare
+    environment: production
+    created: 2026-12-03
+    used_in_dev_or_test: false
+    note: "Value passed through a chat when created on 2026-12-03. Replace before the first production deploy (platform/docs/key-rotation.md)."
+  - name: OPENROUTER_KEY
+    identifier: "portfolio-prod"
+    provider: openrouter
+    environment: production
+    created: 2026-12-03
+    used_in_dev_or_test: false
+    note: "Value passed through a chat when created on 2026-12-03. Replace before the first production deploy (platform/docs/key-rotation.md)."
+  - name: GRAFANA_OTLP_TOKEN
+    identifier: "portfolio-prod-otlp"
+    provider: grafana
+    environment: production
+    created: 2026-12-03
+    used_in_dev_or_test: false
+    note: "Value passed through a chat when created on 2026-12-03. Replace before the first production deploy (platform/docs/key-rotation.md)."
+  - name: GRAFANA_READ_TOKEN
+    identifier: "portfolio-read"
+    provider: grafana
+    environment: production
+    created: 2026-12-03
+    used_in_dev_or_test: false
+    note: "Value passed through a chat when created on 2026-12-03. Replace before the first production deploy (platform/docs/key-rotation.md)."
+  - name: RAILWAY_API_TOKEN
+    identifier: "portfolio-platform"
+    provider: railway
+    environment: production
+    created: 2026-12-03
+    used_in_dev_or_test: false
+    note: "Value passed through a chat when created on 2026-12-03. Replace before the first production deploy (platform/docs/key-rotation.md)."

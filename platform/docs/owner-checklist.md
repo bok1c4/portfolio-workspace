@@ -191,6 +191,24 @@ design "Risks").
 
 ## Group 6: Keys, development first
 
+Status on 2026-12-03: every key in the table below exists and is stored,
+except the Vercel token (no project deploys to Vercel yet) and the
+production values as variables on Railway (no service is deployed yet).
+Names and dates are in `platform/keys/record.yaml`. How each was made, click
+by click, and how to replace it: `platform/docs/key-rotation.md`.
+
+Departure from "A session never sees a key value": at the owner's word the
+platform session pressed the create buttons and read the values so the
+owner could paste them; the owner did every paste. Every value therefore
+passed through a chat. The development keys count as used in any case. The
+seven production keys carry a note in the record and are replaced before
+the first production deploy. The record check does not enforce that; the
+note and the handbook do.
+
+Still open from this group: the confirmation tasks T-01, T-02 and T-04
+decide whether the token permissions are right (in particular whether the
+gateway Run token also needs Workers AI Read, which it was given).
+
 Unblocks: T-01, T-02, T-04 (development keys and the Railway token, which
 T-03 needs), then everything that calls a provider.
 

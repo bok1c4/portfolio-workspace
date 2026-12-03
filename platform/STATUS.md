@@ -28,7 +28,8 @@ The build is under way. Merged into `main`:
 | T-17 (part), T-08 | The `gate` workflow with its key scan, the weekly scan, the sample service |
 
 All of it runs against fakes on localhost. Nothing has been tried against a
-real provider: no key exists yet. Both telemetry helpers were reviewed
+real provider yet; the keys exist since 2026-12-03 but no workflow has used
+them. Both telemetry helpers were reviewed
 independently and corrected before merging. One point cannot be settled
 without a real account: whether Grafana Cloud stores metrics sent as
 increments (OQ-040).
@@ -65,9 +66,11 @@ owner's browser at the owner's instruction:
   `gate` check, two environments restricted to `main`, and secret scanning
   with push protection (checklist Group 7). Both earlier copies are private
   archives.
-- The owner creates the keys (checklist Group 6) and enters them into the
-  two environments and the hosts (Group 8). The platform session walks the
-  owner through each one and never sees a value.
+- Done on 2026-12-03: both sets of keys exist and are stored in the two
+  environments and the two gateways (checklist Group 6;
+  `docs/key-rotation.md`). Their values passed through a chat, so the
+  production keys are replaced before the first production deploy. Entering
+  values on the hosts (Group 8) waits for the first deployed service.
 - Then the repository variable `PLATFORM_DEPLOY_ENABLED` is set to `true`,
   which switches on the `keys`, `evals` and `deploy` jobs, and the
   confirmation tasks T-01 to T-04 run as workflows the owner starts.
