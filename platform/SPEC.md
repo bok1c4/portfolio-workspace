@@ -3,8 +3,9 @@
 - Status: Approved 2026-12-03
 - Brief: approved 2026-12-03
 - Last updated: 2026-12-03
-- Amended: 2026-12-03, changes S-1 to S-3 to R-013, R-014, R-015 and R-056,
-  approved by the owner in chat (OQ-035)
+- Amended: 2026-12-03, changes S-1 to S-3 to R-013, R-014, R-015 and R-056
+  (OQ-035), S-4 to R-051 (OQ-038) and S-5 to R-003 (OQ-037), each approved
+  by the owner in chat
 
 This spec covers the minimal platform only: goals G-1 to G-4 of BRIEF.md. It
 says what the platform does, never how. A technology is named only where a
@@ -169,6 +170,13 @@ requirements when their turn comes. See "Out of scope".
     project serves requests from Railway.
   - Given a description naming any other target, when the deploy runs, then
     nothing is deployed and the run reports the target as unsupported.
+  - Given a description naming Vercel that asks for an always-on service, a
+    stored volume or a database, when the deploy runs, then nothing is
+    deployed and the run names the setting as not applicable to Vercel
+    (amended 2026-12-03, S-5).
+  - Given a description naming Vercel that states a memory budget, when the
+    deploy runs, then the budget is ignored and is not counted in R-035
+    (amended 2026-12-03, S-5).
 - Verified by: test
 
 - Note: `site`'s code is in another repository (D-037). Its gate is written
@@ -284,8 +292,8 @@ requirements when their turn comes. See "Out of scope".
 - Acceptance:
   - Given any LLM trace, when it is read, then it states the label (none for
     an embedding request), the provider and model that answered, tokens in,
-    tokens out, the usage counted against the provider's allowance, the
-    duration, and whether the call succeeded, fell back or was refused.
+    tokens out, the usage counted against the provider's allowance, the duration, and whether the call succeeded, fell back, was refused or
+    failed with a fault (amended 2026-12-03, S-4).
 - Verified by: test
 - Depends on: C-002.
 
@@ -1093,7 +1101,7 @@ No test exists yet: nothing may be written before the design is approved.
 | R-044 Public demos do not depend on Google Gemini | Not yet written | Not started |
 | R-045 No provider that trains on prompts | Not yet written | Not started |
 | R-046 Production prompt and answer text is not stored | Not yet written | Not started |
-| R-047 No client or employer data | Not yet written | Not started |
+| R-047 No client or employer data | `TestR047EveryDataFileIsRegistered` and six unit tests in `internal/dataregister` | Tests written and passing on branch `test/platform-data-register`; not merged |
 | R-048 Development cannot use up what visitors need | Not yet written | Not started |
 | R-049 A service over its memory budget is reported | Not yet written | Not started |
 | R-050 No always-on service on Railway | Not yet written | Not started |

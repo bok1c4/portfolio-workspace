@@ -620,7 +620,7 @@ How it works:
 | --- | --- |
 | R-001 | `platform.yaml` and `platformctl validate` |
 | R-002 | Workflows on `push` to `main`; Railway connected to `main` only |
-| R-003 | `target` field; validation rejects other values |
+| R-003 | `target` field; validation rejects other values, and Railway-only settings on Vercel |
 | R-004 | `tests` job on the pull request and on `main`; required `gate` check; Railway "Wait for CI"; Vercel `deploy` needs every job |
 | R-005 | `evals` job on `main` using the harness's exit status; same gating of the deploy |
 | R-006 | Host variable stores hold production keys; `keys` job gates the deploy |
@@ -836,26 +836,36 @@ GitHub. The runbook says what each failure means and what to do.
 
 Small tasks, each on its own branch, each naming its requirements. Model
 tier is the session model proposed for the worker, as the owner asked:
-Haiku for mechanical work, Sonnet for routine implementation and tests,
-Opus for design-heavy pieces and review. Tests are written before the code
+Sonnet for routine implementation and tests, and as the floor for anything
+that touches keys, security settings or operations; Opus for design-heavy
+pieces and review; Haiku only for small mechanical work (changed on
+2026-12-03 with the owner's agreement: T-08, T-22 and T-24 moved from Haiku
+to Sonnet). Tests are written before the code
 in every task.
 
 The owner's checklist (T-24) comes first, then the confirmation tasks,
 which need the owner to have created the accounts and development keys.
 
+How a confirmation task uses a key (owner, OQ-036): a worker writes each
+check as a script; the script runs as a workflow the owner starts by hand,
+in the `development` environment, and prints only results, never a value.
+No session is ever given a key. This is why T-01 to T-04 wait for the
+repository to be public, the environments to exist and P-007 to be
+applied.
+
 | Task | What | Requirements | Needs | Tier |
 | --- | --- | --- | --- | --- |
-| T-00 | Before the repository is made public: scan every branch, tag and pull-request ref for keys and for personal details, list what would become visible, and report to the owner. The owner then makes the switch and, from the checklist: protects `main` with the required `gate` check and no bypass, creates the two environments restricted to `main`, turns on secret scanning with push protection, requires approval for workflows from forks, and sets the workflow token to read-only | R-006, R-039, R-040 | T-24; P-014 applied and the MIT licence (D-040) present | Sonnet |
-| T-01 | Confirm on a real Cloudflare account: dynamic route on the free plan; a condition on a model node's fallback output; embeddings and image input through the gateway; a named model called directly with stored keys; whether a Run token can call Workers AI directly; logging off per gateway; the header naming the step that answered; how fast a quota refusal comes back; a lookup of a token's identifier. Write the result into OPEN_QUESTIONS.md | R-015, R-017, R-021, R-024, R-039, R-043, R-046, R-055 (OQ-027) | Cloudflare account, dev keys | Sonnet |
-| T-02 | Confirm D1 over the REST API: conditional add in one statement, latency, rate limits, and whether a token can be limited to one database | R-022, R-056 | Cloudflare account | Sonnet |
-| T-03 | Confirm Railway: what its API exposes (sleeping, volumes, watch paths, alert, hard limit, usage); "Wait for CI" with a skipped job and its two-hour give-up; and, for Railway and Vercel, which request header carries the visitor's address and whether a visitor can forge it | R-004, R-022, R-026, R-027, R-031, R-052 | Railway token | Sonnet |
-| T-04 | Confirm how each provider's usage figure and key identifier can be read | R-030, R-036, R-039 | all accounts | Sonnet |
+| T-00 | Before the repository is made public: scan every branch, tag and pull-request ref for keys and for personal details, list what would become visible, and report to the owner. The owner then makes the switch and, from the checklist: protects `main` (pull request required, no direct pushes, no bypass; the required `gate` check is added after T-17 is merged, because the check does not exist before), creates the two environments restricted to `main`, turns on secret scanning with push protection, requires approval for workflows from forks, and sets the workflow token to read-only | R-006, R-039, R-040 | T-24; P-014 applied and the MIT licence (D-040) present | Sonnet |
+| T-01 | Confirm on a real Cloudflare account: dynamic route on the free plan; a condition on a model node's fallback output; embeddings and image input through the gateway; a named model called directly with stored keys; whether a Run token can call Workers AI directly; logging off per gateway; the header naming the step that answered; how fast a quota refusal comes back; a lookup of a token's identifier. Write the result into OPEN_QUESTIONS.md | R-015, R-017, R-021, R-024, R-039, R-043, R-046, R-055 (OQ-027) | Cloudflare account, dev keys; T-00 done, the two environments created, P-007 | Sonnet |
+| T-02 | Confirm D1 over the REST API: conditional add in one statement, latency, rate limits, and whether a token can be limited to one database | R-022, R-056 | Cloudflare account; T-00 done, the two environments created, P-007 | Sonnet |
+| T-03 | Confirm Railway: what its API exposes (sleeping, volumes, watch paths, alert, hard limit, usage); "Wait for CI" with a skipped job and its two-hour give-up; and, for Railway and Vercel, which request header carries the visitor's address and whether a visitor can forge it | R-004, R-022, R-026, R-027, R-031, R-052 | Railway token; T-00 done, the two environments created, P-007 | Sonnet |
+| T-04 | Confirm how each provider's usage figure and key identifier can be read | R-030, R-036, R-039 | all accounts; T-00 done, the two environments created, P-007 | Sonnet |
 | T-05a | Schema of C-001, proposed for registration | R-001, R-003, R-028, R-050 (OQ-009) | none | Opus |
 | T-05b | C-002 as a protocol-level contract, proposed for registration | R-007 to R-014, R-051 (OQ-009) | none | Opus |
 | T-05c | C-009, proposed for registration | R-015 to R-025, R-048, R-053 to R-055 (OQ-009) | T-01 | Opus |
 | T-06 | `platformctl validate` and `railway plan`: description, Railway rules, memory sum, blocked lists | R-001, R-003, R-027, R-028, R-035, R-044, R-045, R-050 | T-05a | Sonnet |
 | T-07 | `platformctl keys check` and `keys/record.yaml` | R-006, R-039, R-041 | T-05a | Sonnet |
-| T-08 | The key-scan job of the `gate` workflow and the weekly scan of every branch and tag | R-040 | T-17, P-007 | Haiku |
+| T-08 | The key-scan job of the `gate` workflow and the weekly scan of every branch and tag | R-040 | T-17, P-007 | Sonnet |
 | T-09 | Python `telemetry` with the fake receiver, including the client-address and credential filters | R-007 to R-009, R-011 to R-014, R-029, R-042, R-053 | T-05b | Sonnet |
 | T-10 | Go telemetry helper, passing the same tests | R-007 to R-009, R-011 to R-014, R-029, R-042 | T-05b, T-09 | Sonnet |
 | T-11 | Count store schema and its client, with the SQLite fake: reservations, limits table | R-018, R-025, R-056 | T-02 | Sonnet |
@@ -869,9 +879,9 @@ which need the owner to have created the accounts and development keys.
 | T-19 | `platformctl collect`, `record`, `purge` and the scheduled workflow | R-029, R-030, R-032 to R-038, R-049, R-053 | T-04, T-11 | Sonnet |
 | T-20 | Weekly checks: live tests, blocked-model trace check, usage comparison, production marker check | R-036, R-044, R-045, R-046 | T-15, T-16, T-19 | Sonnet |
 | T-21 | Data register and its test | R-047 | none | Haiku |
-| T-22 | Runbook: what each failure means and what to do | all operational steps | T-17 to T-20 | Haiku |
+| T-22 | Runbook: what each failure means and what to do | all operational steps | T-17 to T-20 | Sonnet |
 | T-23 | Review of the whole build against the spec, and the traceability table brought up to date | all | all | Opus |
-| T-24 | The owner's setup checklist: accounts, both sets of keys, the key record, Railway settings, gateway settings, repository settings. Done first, because T-00 to T-04 need what it describes | R-006, R-026, R-031, R-039, R-041, R-052 | none | Haiku |
+| T-24 | The owner's setup checklist: accounts, both sets of keys, the key record, Railway settings, gateway settings, repository settings. Done first, because T-00 to T-04 need what it describes | R-006, R-026, R-031, R-039, R-041, R-052 | none | Sonnet |
 
 No two tasks write the same files at the same time. T-06, T-07, T-18 and
 T-19 are separate sub-commands in separate files of `platformctl`. T-12 to
@@ -892,6 +902,8 @@ approved these in chat on 2026-12-03 (OQ-035) and they are made in
 | S-1 | R-015 | "the one gateway" becomes "the one gateway of its environment" | Production logging must be off at the gateway (ADR-0002); R-046's own note foresaw this |
 | S-2 | R-056, fourth criterion | The count store holds "only counts, the hashes and salts of R-053, the limits in force, and the records of R-030 with the figures collected for them" | The salt must be shared between services to give one hash per visitor; limits must reach services without a redeploy (R-018) |
 | S-3 | R-014, R-013 | State that telemetry not accepted within 1 second of the end of a request is dropped | Makes the two time limits consistent: one budget, no retries |
+| S-4 | R-051 | A fourth outcome of a model call, "failed with a fault" (owner, OQ-038, raised by task T-05b) | R-010 already requires a trace for a failed call; faults must be told apart from refusals |
+| S-5 | R-003 | On Vercel, an always-on setting, a volume or a database is refused as not applicable, and a memory budget is ignored (owner, OQ-037, raised by task T-05a) | A description should not carry settings that silently do nothing |
 
 ## Open questions
 
