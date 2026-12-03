@@ -20,9 +20,10 @@ owner decided to make it public (OQ-032).
 ## Decision
 
 CI keys are secrets of two GitHub environments, `development` and
-`production`, with only jobs on `main` allowed to use `production`. `main`
-is protected: the key scan and each project's checks, tests and evals are
-required before a merge.
+`production`, both usable only by workflows running on `main`, so no
+pull-request job ever holds a secret. `main` is protected by one required
+check, `gate`, which covers the key scan, platform's checks and the
+project's tests.
 
 ## Alternatives considered
 
@@ -37,8 +38,12 @@ required before a merge.
 
 ## Consequences
 
-- A job that runs tests or evals cannot read a production key at all.
-- The gates block the merge as well as the deploy.
+- A job that runs tests or evals cannot read a production key at all, and
+  a pull request, from a fork or not, cannot read any key or spend the
+  model allowance.
+- Tests and the key scan block the merge as well as the deploy. Evals
+  need a development key, so they run only after the merge and block the
+  deploy, not the merge.
 - Everything in the repository and its whole history becomes public: every
   brief, decision and open question, and the author details in commits.
   The history must be scanned for keys and personal details before the
@@ -49,5 +54,9 @@ required before a merge.
 - Deployed services still read production keys from the host's own variable
   store; `keys/record.yaml` records every key's name, identifier, provider,
   environment and dates, never its value.
-- Workflows from forks must not be given secrets; the workflows are written
-  to run on pushes and on pull requests from the repository itself only.
+- Repository settings the owner must make with the switch: no bypass of
+  the protection on `main`, approval required for workflows from forks, a
+  read-only workflow token. No workflow may use a trigger that runs a
+  fork's code with secrets.
+- The key record, with key identifiers and account identifiers, is public.
+  None of these is a secret, but they are visible.

@@ -18,7 +18,7 @@ configuration file is deprecated and cannot express sleeping or memory.
 ## Decision
 
 Each project keeps one file, `platform.yaml`, and a command-line tool in
-Go, `platformctl`, validates it as a job in that project's deploy workflow.
+Go, `platformctl`, validates it as a job of the one `gate` workflow.
 Every refusal the spec asks for is then a failed check, and the hosts'
 existing gating does the blocking.
 
@@ -40,8 +40,12 @@ existing gating does the blocking.
   job through the host's API, if the API allows it (task T-03, OQ-033).
   The verification cannot be a check on the deploy's own commit: Railway
   would wait for it while it waits for Railway.
-- One workflow per project, limited by path, with the same paths set as
-  the Railway service's watch paths; otherwise a commit with no check
-  would deploy ungated.
+- One workflow for the whole repository, with no path filter, runs its
+  jobs only for the projects a change touches and ends in a single `gate`
+  job. Every commit therefore has a result, which both branch protection
+  and Railway's "Wait for CI" need; a path-filtered workflow per project
+  would leave some commits with no check at all.
+- Evals need a key, so they run only on `main`, after the merge: they gate
+  the deploy, not the merge.
 - The workflows live in `.github/`, which platform may not write to until
   proposal P-007 is applied.

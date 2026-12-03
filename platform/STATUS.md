@@ -20,7 +20,8 @@ docs/adr/ (all Proposed). It is not approved. No code exists.
 ## Next
 
 The owner answered OQ-032 to OQ-035 and the design is corrected to match.
-The owner approves or returns it. After approval the build starts with the
+The owner approves or returns it. After approval the build starts with the owner's checklist (T-24), the
+history scan before the repository goes public (T-00), and the
 confirmation tasks T-01 to T-04, which need provider accounts and
 development keys.
 

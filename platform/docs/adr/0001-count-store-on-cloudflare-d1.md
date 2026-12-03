@@ -49,6 +49,6 @@ No service of ours sits in front of it.
 - A service holds a token that can run any SQL on its environment's
   database, so a faulty service could damage the counts. Accepted: the
   services are ours, and the database holds nothing else.
-- The store also holds the day's salt and the limits in force, which needs
-  spec change S-2 (design, "Spec changes this design needs").
+- The store also holds the day's salt and the limits in force, which
+  spec change S-2 allows (approved by the owner on 2026-12-03).
 - If T-02 fails, the fallback comes back to the owner.

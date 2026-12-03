@@ -17,9 +17,8 @@ spec speaks of "one gateway" (R-015) and notes that two may be needed
 
 Create two gateways in the same Cloudflare account, `portfolio-dev` with
 logging on and `portfolio-prod` with logging off. Each environment's client
-library knows only its own gateway. R-015 says "the one gateway"; this needs the spec changed to "the one
-gateway of its environment" (S-1 in the design), which the owner approves
-or refuses with the design.
+library knows only its own gateway. This is what R-015 means by "the one gateway of its environment" (spec
+change S-1, approved by the owner on 2026-12-03).
 
 ## Alternatives considered
 

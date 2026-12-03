@@ -81,8 +81,9 @@ requirements when their turn comes. See "Out of scope".
 - **Telemetry.** Metrics, logs, application traces and LLM traces.
 - **LLM trace.** The record of one model call inside a trace.
 - **Store.** The one place telemetry is kept: Grafana Cloud (D-029).
-- **Gateway.** The one entry point for model calls: Cloudflare AI Gateway
-  (D-025).
+- **Gateway.** The one entry point for model calls in an environment:
+  Cloudflare AI Gateway (D-025). Each environment has its own (amended
+  2026-12-03, S-1).
 - **Client library.** The shared code a service uses to call a model. It
   labels each request (D-026). It exists in Python; a Go version is added
   only when a Go service needs to call a model (owner, OQ-011).
@@ -112,12 +113,15 @@ requirements when their turn comes. See "Out of scope".
   limits: the per-visitor limit, or an environment's share spent at every
   provider.
 - **"No capacity".** The result of a call that our limits allowed but that
-  no provider would answer.
+  no provider would answer, or that could not be counted because the count
+  store could not be reached (R-056).
 - **Counted call.** For the per-visitor limit, a call that generates text.
   An embedding request is not counted. The count is one per visitor across
   every demo (owner, OQ-031).
 - **Count store.** The one small store outside Railway where platform keeps
-  daily counts and monthly records, at a cost of 0 USD (owner, OQ-030).
+  daily counts, the hashes and salts of R-053, the limits in force and
+  monthly records, at a cost of 0 USD (owner, OQ-030; amended 2026-12-03,
+  S-2).
 - **Memory budget.** The stated upper limit on the memory one Railway service
   may use (D-041).
 
@@ -341,8 +345,9 @@ requirements when their turn comes. See "Out of scope".
     the request takes at most 1 second longer than with the store reachable
     (starting value).
   - Given telemetry of a request that the store has not accepted within 1
-    second of the end of that request, when that second has passed, then it
-    is dropped and not sent later (amended 2026-12-03, S-3).
+    second of the service starting to send it, when that second has
+    passed, then it is dropped and not sent later (amended 2026-12-03,
+    S-3).
 - Verified by: test
 
 **Model access (G-3)**
@@ -934,9 +939,8 @@ requirements when their turn comes. See "Out of scope".
   - Given the gateway's configuration for production, when it is read, then
     its logging of requests and answers is off.
 - Verified by: test
-- Depends on: OQ-027 (whether one gateway can log development calls and not
-  production calls, or two are needed, which R-015's "one gateway" must
-  then allow).
+- Depends on: OQ-027 (logging is to be off on the production gateway; not
+  yet confirmed on a real account).
 - Note: development and eval runs use only synthetic data (R-047) and may
   store this text, so that answers can be debugged.
 
@@ -1104,7 +1108,8 @@ No test exists yet: nothing may be written before the design is approved.
 
 Full text in OPEN_QUESTIONS.md. The owner answered OQ-011, OQ-013 to
 OQ-026 and OQ-028 to OQ-031 in chat on 2026-12-03; they are resolved there
-and written into the requirements above. Three remain open:
+and written into the requirements above. OQ-032 to OQ-035, raised by the
+design, are also answered; OQ-035 produced the amendments S-1 to S-3. Three remain open:
 
 | Question | About | Requirements that depend on it |
 | --- | --- | --- |

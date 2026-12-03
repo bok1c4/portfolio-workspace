@@ -4,6 +4,15 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-03
 
+- Changed: docs/design.md and the ADRs corrected after two independent
+  reviews. The larger changes: one `gate` workflow on pull requests and on
+  `main`, with evals only on `main`; no secret in any pull-request job;
+  usage reserved before a model call and settled after; one time budget
+  for telemetry and one deadline for refusals; a Go telemetry helper;
+  tasks T-00 and T-24 added.
+- Fixed: SPEC.md glossary and R-046 brought in line with the approved
+  amendments S-1 to S-3; "no capacity" in the glossary now covers an
+  unreachable count store, as R-056 already said.
 - Decided: the owner approved three changes to the approved spec, S-1 to
   S-3 (OQ-035): one gateway per environment (R-015); the count store may
   also hold salts, the limits in force and collected figures (R-056);
