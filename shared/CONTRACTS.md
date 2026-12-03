@@ -15,8 +15,8 @@ schema exists at the stated location and both sides' specs refer to it.
 
 | ID | Interface | Provider | Consumer(s) | Schema location | Status | Recorded |
 | --- | --- | --- | --- | --- | --- | --- |
-| C-001 | Deployment: how a project describes itself so it can be deployed | platform | evals, site, ask-boris, odoo-copilot, doc-intake, incident-agent | Not yet defined | Proposed | 2026-12-03 |
-| C-002 | Telemetry in: how a service sends metrics, logs and traces | platform | evals, site, ask-boris, odoo-copilot, doc-intake, incident-agent | Not yet defined | Proposed | 2026-12-03 |
+| C-001 | Deployment: how a project describes itself so it can be deployed | platform | evals, site, ask-boris, odoo-copilot, doc-intake, incident-agent | `platform/contracts/c-001-project-description.schema.json`, explained in `c-001-project-description.md`, examples in `examples/c-001/` | Proposed | 2026-12-03 |
+| C-002 | Telemetry in: how a service sends metrics, logs and traces | platform | evals, site, ask-boris, odoo-copilot, doc-intake, incident-agent | `platform/contracts/c-002-telemetry.md` | Proposed | 2026-12-03 |
 | C-003 | Telemetry out: read-only query access to metrics, logs and traces | platform | incident-agent | Not yet defined | Proposed | 2026-12-03 |
 | C-004 | Fault injection: how a fault from the catalogue is triggered and recorded | platform | incident-agent | Not yet defined | Proposed | 2026-12-03 |
 | C-005 | Eval run and result format: how an eval set is run and what a result looks like | evals | ask-boris, odoo-copilot, doc-intake, incident-agent, site | Not yet defined | Proposed | 2026-12-03 |
