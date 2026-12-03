@@ -4,6 +4,12 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-03
 
+- Added: Grafana Cloud and OpenRouter accounts, created through the owner's
+  GitHub sign-in in the owner's browser at the owner's instruction; the
+  owner agreed to both providers' terms in chat first.
+- Changed: on OpenRouter, "Allow free endpoints that train on request data"
+  turned off (D-043, R-045) and the Google switch turned on so that AI
+  Studio endpoints are disabled (OQ-024), both at the owner's instruction.
 - Added: on Cloudflare, the production gateway `portfolio-prod` with logging
   off and the D1 databases `counts-dev` and `counts-prod`, created in the
   owner's browser at the owner's instruction. Their identifiers are in

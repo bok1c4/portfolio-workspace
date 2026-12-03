@@ -34,16 +34,22 @@ of Groups 7 and 8 (design, "Task breakdown"; OQ-036).
 - [x] Create a Cloudflare account on its free plan. Done: the account
   exists and its AI Gateway and D1 pages are in use (D-025, ADR-0001,
   ADR-0002). One account holds both environments.
-- [ ] Create a Grafana Cloud account on its free plan. Done when you can
-  sign in and the stack shows the free plan (D-029, OQ-022).
-- [ ] Create an OpenRouter account. Done when you can sign in (D-042).
+- [x] Create a Grafana Cloud account. Created on 2026-12-03 through the
+  owner's GitHub sign-in, in the owner's browser, at the owner's
+  instruction. A first stack exists at `ardentparrot669.grafana.net`, in
+  the region the setup page offered, Switzerland. Still to check: that the
+  stack is on the free plan once any trial of paid features ends (D-029,
+  OQ-022; Group 4).
+- [x] Create an OpenRouter account. Created on 2026-12-03 in the same way,
+  through the owner's GitHub sign-in (D-042).
 - [ ] Check that the Railway and Vercel accounts exist and you can sign in
   to both. Railway is on the Hobby plan that is already paid (D-020,
   OQ-015). You create nothing new there.
-- [ ] Accept each provider's terms yourself, in the provider's own page.
-  A session may not accept terms for you. Done when you have signed in
-  to each of the three new accounts past any terms page (design,
-  "Deployment and operations").
+- [x] Each provider's terms are accepted. For Grafana Cloud (Terms of
+  Service, Master Services Agreement, Privacy Policy) and OpenRouter
+  (Terms of Service, Privacy Policy, Model Terms) the owner agreed in chat
+  on 2026-12-03, when asked by the platform session before the accounts
+  were created. The session did not read the terms on the owner's behalf.
 - [ ] Do not add a payment method to any account except the existing
   Railway plan. Done when no billing page of Cloudflare, Grafana Cloud or
   OpenRouter shows a card (OQ-015, D-042: no credits bought). If a
@@ -106,13 +112,22 @@ the record must be accurate (ADR-0002, design "Risks", R-039).
 
 Unblocks: T-01 (the fallback path), T-12 onwards.
 
-- [ ] Turn on the account setting that forbids routing to providers that
-  train on prompts. Done when the setting reads as on (R-045, D-043, design
-  "Gemini, AI Studio, training"; find the setting in the provider's
-  current interface). The design says the setting is "recorded in the
-  checklist", so this ticked box is the record.
-- [ ] Do not buy credits. Done when the account balance is 0 and stays 0
-  (D-042, OQ-015).
+- [x] Routing to providers that train on prompts is forbidden. On
+  OpenRouter's Privacy settings page, under "Data Training", "Allow free
+  endpoints that train on request data" was on by default and was turned
+  off on 2026-12-03 at the owner's instruction. "Allow paid endpoints that
+  train on request data", "Allow free endpoints that publish prompts" and
+  "Allow 1% data discount in workspaces" were already off. Read back after
+  reloading the page (R-045, D-043). This ticked box is the record the
+  design asks for.
+- [x] Google AI Studio is not used. On the same page, under "Zero Data
+  Retention", the Google switch was turned on with the option "Allow
+  Safety Retention", which the page describes as "AI Studio endpoints will
+  be disabled. Vertex will still be enabled." Done on 2026-12-03 at the
+  owner's instruction and read back (OQ-024, R-044). It applies to the
+  whole account, development included.
+- [x] No credits bought. The Credits page showed 0.00 USD and no payment
+  method on 2026-12-03 (D-042, OQ-015). Keeping it so is ongoing.
 
 ## Group 4: Grafana Cloud
 
