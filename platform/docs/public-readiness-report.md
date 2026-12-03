@@ -53,7 +53,7 @@ the owner".
 
 ### Details of the owner's own equipment and home network
 
-`shared/OPEN_QUESTIONS.md` (9 lines) and `shared/DECISIONS.md` (3 lines)
+`shared/OPEN_QUESTIONS.md` (14 lines) and `shared/DECISIONS.md` (5 lines)
 describe the laptop planned as a home server in more detail than the
 designs need: its hardware models, how it is connected at home, and how it
 is administered. None of it is a secret and none of it is an address, but
