@@ -61,7 +61,7 @@ func joined(ps []Problem) string {
 }
 
 // TestR039CommittedRecordPasses proves R-039 and R-041 for the committed
-// record: it is valid, every check passes, and it holds no invented key.
+// record: it is valid, every check passes, and it lists the keys that exist.
 func TestR039CommittedRecordPasses(t *testing.T) {
 	raw, err := os.ReadFile(recordPath)
 	if err != nil {
@@ -74,8 +74,19 @@ func TestR039CommittedRecordPasses(t *testing.T) {
 	if all := r.Check(); len(all) > 0 {
 		t.Fatalf("committed record fails its checks: %s", joined(all))
 	}
-	if len(r.Keys) != 0 {
-		t.Errorf("no key exists yet, the committed record must be empty, got %d", len(r.Keys))
+	// The keys were created on 2026-12-03: five for development, seven for
+	// production (the hosts have no development key).
+	var dev, prod int
+	for _, k := range r.Keys {
+		switch k.Environment {
+		case "development":
+			dev++
+		case "production":
+			prod++
+		}
+	}
+	if dev != 5 || prod != 7 {
+		t.Errorf("committed record lists %d development and %d production keys, want 5 and 7", dev, prod)
 	}
 	if strings.Join(r.ProductionOnlyProviders, ",") != "railway,vercel" {
 		t.Errorf("production_only_providers = %v", r.ProductionOnlyProviders)
