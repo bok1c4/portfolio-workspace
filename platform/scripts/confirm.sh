@@ -21,7 +21,10 @@ D1_DEV="124f9074-b723-4e12-b385-bb22c9abfa06"
 D1_PROD="f403a3d3-ea8a-425e-9cd5-57f9ec19a45e"
 GRAFANA_INSTANCE="1950583"
 OTLP="https://otlp-gateway-prod-eu-central-0.grafana.net/otlp"
-WORKERS_MODEL="@cf/meta/llama-3.1-8b-instruct"
+# The second run found `@cf/meta/llama-3.1-8b-instruct` retired on the chat
+# completions address (HTTP 410). The default is the model Cloudflare's own
+# page uses in its example; the workflow can name another.
+WORKERS_MODEL="${CONFIRM_WORKERS_MODEL:-@cf/meta/llama-3.3-70b-instruct-fp8-fast}"
 OPENROUTER_MODEL="${CONFIRM_OPENROUTER_MODEL:-particle-ai/particle-1}"
 
 CF_API="https://api.cloudflare.com/client/v4"

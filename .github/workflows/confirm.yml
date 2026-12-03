@@ -20,6 +20,11 @@ name: confirm
 
 on:
   workflow_dispatch:
+    inputs:
+      workers_model:
+        description: Workers AI model to call (empty for the script's default)
+        required: false
+        default: ""
 
 permissions:
   contents: read
@@ -44,4 +49,7 @@ jobs:
           CLOUDFLARE_D1_TOKEN: ${{ secrets.CLOUDFLARE_D1_TOKEN }}
           CLOUDFLARE_EDIT_TOKEN: ${{ secrets.CLOUDFLARE_EDIT_TOKEN }}
           GRAFANA_OTLP_TOKEN: ${{ secrets.GRAFANA_OTLP_TOKEN }}
+          # Passed through the environment, never written into the script
+          # text, so the input cannot change what the shell runs.
+          CONFIRM_WORKERS_MODEL: ${{ inputs.workers_model }}
         run: bash platform/scripts/confirm.sh
