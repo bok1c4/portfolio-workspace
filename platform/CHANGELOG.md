@@ -4,6 +4,38 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-03
 
+- Decided: SPEC.md approved by the owner in chat, for goals G-1 to G-4:
+  requirements R-001 to R-056, including the points marked "proposed here"
+  and the starting values. OQ-002, OQ-009 and OQ-027 stay open.
+- Decided: the owner answered OQ-030 (one small free store outside Railway
+  for counts and monthly records) and OQ-031 (the per-visitor limit counts
+  only generating calls, across every demo).
+- Changed: SPEC.md: R-022 reworded to match, R-056 added, 56 requirements in
+  all. Proposal P-010 added.
+- Changed: SPEC.md corrected after a second independent review: fallback and
+  the two refusal results defined against each environment's share, image
+  requests reconciled with the model map, missing dependencies added.
+- Added: OQ-030 (where counts and monthly records are kept) and OQ-031
+  (what the per-visitor limit counts).
+- Decided: the owner accepted seven starting values in chat: telemetry
+  readable within 5 minutes; sent within 30 seconds of a request; at most 1
+  second added when the store is unreachable; "no capacity" within 5
+  seconds; a 0.5 GB ceiling on summed Railway memory budgets; our usage
+  count within 5 percent of the provider's; calendar month and UTC day as
+  the periods.
+- Decided: the owner answered OQ-011, OQ-013 to OQ-026, OQ-028 and OQ-029
+  in chat; each answer is recorded under Resolved in OPEN_QUESTIONS.md. The
+  spec itself is still not approved.
+- Changed: SPEC.md brought in line with those answers: limits and shares
+  given their values, R-052 to R-055 added, 55 requirements in all.
+- Added: proposals P-007 to P-009 for shared/ and the root rules.
+- Added: SPEC.md drafted for goals G-1 to G-4, the minimal platform:
+  requirements R-001 to R-051, interfaces C-001, C-002 and C-009, and a
+  traceability table with no cases written yet. Draft, not approved.
+- Added: OQ-015 to OQ-029, raised by the spec, and proposals P-002 to P-006
+  for shared/.
+- Changed: OQ-002 annotated: it cannot be answered with measured numbers
+  before anything runs.
 - Decided: BRIEF.md approved by the owner, including its non-goals, the
   ownership of the gateway configuration and shared client library, and the
   order of delivery.
