@@ -8,9 +8,11 @@ they are versioned and reviewed like everything else. Every arrow between two
 projects carries the ID of its entry in `CONTRACTS.md`. All of those entries
 are currently Proposed.
 
-Hosting is staged (D-002): managed free tiers first, a k3s cluster later. Model
-providers and backend language are undecided (D-001, D-003), and tool choices
-are open (SQ-005).
+Hosting is staged (D-002): managed free tiers first, a k3s cluster later.
+Backend services outside the AI layer are written in Go (D-001). Models are
+free hosted ones reached through a gateway (D-003, D-025 to D-027). The tools
+for telemetry, GitOps, fault injection, load testing and CI are chosen (D-029
+to D-033).
 
 ## In plain words
 
@@ -169,5 +171,9 @@ projects deploy onto, and the contracts do not change between stages.
 | Fault injection | Application level | Cluster level |
 | Deploys | Each provider's deploy from git | GitOps on the cluster |
 
-Free-tier limits are unverified (SQ-007). Where telemetry is stored is a tool
-choice and still open (SQ-005).
+Free-tier limits were checked on 2026-12-03 (SQ-007); whether the workloads
+fit is still open. Telemetry is stored in Grafana Cloud in both stages
+(D-029). Model calls go through Cloudflare AI Gateway (D-025). The laptop is
+reached through a Cloudflare Tunnel (D-035), and the cluster is set up when
+`odoo-copilot` starts (D-024). Where the `odoo-copilot` and `doc-intake`
+backends run is open (SQ-016).
