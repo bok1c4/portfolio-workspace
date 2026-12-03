@@ -1,0 +1,11 @@
+# Shows: a valid description of a project with no AI feature and so no eval
+# set (D-018): `evals` is left out and the eval job is skipped. The service
+# needs no keys, so `keys` is left out too.
+# Expected: accepted by the SCHEMA and by the TOOL (platformctl validate).
+# Illustrates: R-005 (no eval set does not block), R-028.
+schema_version: 1
+project: sample-probe
+service: sample-probe
+target: railway
+tests: go test ./...
+memory_budget_mb: 32

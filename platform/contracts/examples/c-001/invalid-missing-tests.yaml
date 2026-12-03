@@ -1,0 +1,9 @@
+# Shows: a description without a required field, here `tests`.
+# Expected: rejected by the SCHEMA (required property `tests` missing); the
+# TOOL reports it with a message naming the field.
+# Illustrates: R-001 (invalid description), R-004 (no test command).
+schema_version: 1
+project: sample-api
+service: sample-api
+target: railway
+memory_budget_mb: 64

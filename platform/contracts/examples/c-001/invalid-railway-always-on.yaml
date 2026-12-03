@@ -1,0 +1,11 @@
+# Shows: a Railway service that asks to be always on.
+# Expected: accepted by the SCHEMA; rejected by the TOOL with a message
+# naming the rule (no always-on service on Railway).
+# Illustrates: R-050 (and R-026).
+schema_version: 1
+project: sample-api
+service: sample-api
+target: railway
+tests: make test
+memory_budget_mb: 64
+always_on: true

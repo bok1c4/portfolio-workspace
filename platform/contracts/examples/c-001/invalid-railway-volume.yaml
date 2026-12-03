@@ -1,0 +1,12 @@
+# Shows: a Railway service that asks for a stored volume.
+# Expected: accepted by the SCHEMA; rejected by the TOOL with a message
+# naming the rule (nothing stateful on Railway).
+# Illustrates: R-027.
+schema_version: 1
+project: sample-api
+service: sample-api
+target: railway
+tests: make test
+memory_budget_mb: 64
+volumes:
+  - /data

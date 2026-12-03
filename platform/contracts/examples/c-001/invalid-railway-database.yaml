@@ -1,0 +1,11 @@
+# Shows: a Railway service that asks for a database on Railway.
+# Expected: accepted by the SCHEMA; rejected by the TOOL with a message
+# naming the rule (nothing stateful on Railway).
+# Illustrates: R-027.
+schema_version: 1
+project: sample-api
+service: sample-api
+target: railway
+tests: make test
+memory_budget_mb: 64
+database: true

@@ -1,0 +1,6 @@
+# Shows: a description file with no content (only this comment); it parses
+# to nothing rather than to a mapping.
+# Expected: rejected by the SCHEMA (not an object); the TOOL reports that
+# the description is empty. A file that does not exist at all is the TOOL's
+# to report and cannot be shown as an example.
+# Illustrates: R-001 (a missing or invalid description deploys nothing).

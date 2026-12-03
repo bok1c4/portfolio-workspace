@@ -1,0 +1,12 @@
+# Shows: a valid description of a service deployed to Vercel; no memory
+# budget is needed there.
+# Expected: accepted by the SCHEMA and by the TOOL (platformctl validate).
+# Illustrates: R-001, R-003 (Vercel), R-004, R-005, R-006.
+schema_version: 1
+project: sample-web
+service: sample-web
+target: vercel
+tests: npm test
+evals: npm run evals
+keys:
+  - SAMPLE_GATEWAY_TOKEN

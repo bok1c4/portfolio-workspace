@@ -1,0 +1,13 @@
+# Shows: a description that writes `watch_paths`, which the tool derives
+# from the project's folder and which is not a field of the contract.
+# Expected: rejected by the SCHEMA (additional property not allowed).
+# Illustrates: R-001 (the file holds only what the contract names; watch
+# paths come from the platform's own configuration).
+schema_version: 1
+project: sample-api
+service: sample-api
+target: railway
+tests: make test
+memory_budget_mb: 64
+watch_paths:
+  - sample-api/
