@@ -4,6 +4,13 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-03
 
+- Added: build tasks T-24 (owner's setup checklist), T-21 (data register
+  and its check, R-047), T-05a (schema of C-001 with examples) and T-05b
+  (telemetry contract C-002), each on its own branch, not yet merged.
+- Added: OQ-036 to OQ-038, raised by those tasks, and proposal P-015.
+- Changed: docs/design.md: T-08, T-22 and T-24 moved from Haiku to Sonnet
+  with the owner's agreement; protecting `main` is two steps, the required
+  check being added after T-17.
 - Decided: docs/design.md approved by the owner in chat, together with
   ADR-0001 to ADR-0005, now Accepted, and the consistency edits to SPEC.md
   that came with amendments S-1 to S-3. The phase moves to Build.

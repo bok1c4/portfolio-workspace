@@ -1093,7 +1093,7 @@ No test exists yet: nothing may be written before the design is approved.
 | R-044 Public demos do not depend on Google Gemini | Not yet written | Not started |
 | R-045 No provider that trains on prompts | Not yet written | Not started |
 | R-046 Production prompt and answer text is not stored | Not yet written | Not started |
-| R-047 No client or employer data | Not yet written | Not started |
+| R-047 No client or employer data | `TestR047EveryDataFileIsRegistered` and six unit tests in `internal/dataregister` | Tests written and passing on branch `test/platform-data-register`; not merged |
 | R-048 Development cannot use up what visitors need | Not yet written | Not started |
 | R-049 A service over its memory budget is reported | Not yet written | Not started |
 | R-050 No always-on service on Railway | Not yet written | Not started |
