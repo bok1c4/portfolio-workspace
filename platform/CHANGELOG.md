@@ -4,6 +4,13 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-03
 
+- Added: SPEC.md drafted for goals G-1 to G-4, the minimal platform:
+  requirements R-001 to R-051, interfaces C-001, C-002 and C-009, and a
+  traceability table with no cases written yet. Draft, not approved.
+- Added: OQ-015 to OQ-029, raised by the spec, and proposals P-002 to P-006
+  for shared/.
+- Changed: OQ-002 annotated: it cannot be answered with measured numbers
+  before anything runs.
 - Decided: BRIEF.md approved by the owner, including its non-goals, the
   ownership of the gateway configuration and shared client library, and the
   order of delivery.
