@@ -4,6 +4,10 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-03
 
+- Added: docs/design.md drafted for the minimal platform, with ADR-0001 to
+  ADR-0005 (all Proposed). Draft, not approved.
+- Added: OQ-032 to OQ-035, raised by the design, and proposals P-011 to
+  P-013.
 - Decided: SPEC.md approved by the owner in chat, for goals G-1 to G-4:
   requirements R-001 to R-056, including the points marked "proposed here"
   and the starting values. OQ-002, OQ-009 and OQ-027 stay open.
