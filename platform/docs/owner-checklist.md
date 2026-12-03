@@ -31,8 +31,8 @@ Unblocks: nothing on its own, but everything after it. T-01 to T-04 need
 these accounts, the development keys of Group 6 and the public repository
 of Groups 7 and 8 (design, "Task breakdown"; OQ-036).
 
-- [ ] Create a Cloudflare account on its free plan. Done when you can sign
-  in and see the account's AI Gateway and D1 pages (D-025, ADR-0001,
+- [x] Create a Cloudflare account on its free plan. Done: the account
+  exists and its AI Gateway and D1 pages are in use (D-025, ADR-0001,
   ADR-0002). One account holds both environments.
 - [ ] Create a Grafana Cloud account on its free plan. Done when you can
   sign in and the stack shows the free plan (D-029, OQ-022).
@@ -54,31 +54,53 @@ of Groups 7 and 8 (design, "Task breakdown"; OQ-036).
 
 Unblocks: T-01 (gateway facts, OQ-027), T-02 (D1 facts), T-11, T-16.
 
-- [ ] Create the AI Gateway `portfolio-dev` with logging on. Done when the
-  gateway's settings show logging on (ADR-0002, OQ-020; find the setting
-  in the provider's current interface).
-- [ ] Create the AI Gateway `portfolio-prod` with logging off. Done when the
-  gateway's settings show logging off. This is the setting that keeps
-  prompt and answer text out of production, so look at it twice (ADR-0002,
-  R-046, OQ-020). T-16 later reads both settings back.
-- [ ] Make both gateways require authentication, so a call without a token
-  is refused. Done when the gateway's settings show it (design, "A model
-  call": the library presents one token with Cloudflare's "AI Gateway
-  Run" permission; find the setting in the provider's current interface).
-- [ ] Create two D1 databases, `counts-dev` and `counts-prod`. Done when
-  both are listed in the account (design, "Components"; ADR-0001). Do not
-  create tables; a workflow does (design, "Deployment and operations").
-- [ ] Note the Cloudflare account identifier and the two database
-  identifiers for the key record. They are not secrets and will be
-  visible to everyone once the repository is public (design, "Public
-  repository").
+Done on 2026-12-03 by the platform session in the owner's browser, at the
+owner's instruction, and read back from Cloudflare's pages afterwards. No
+token or key was created or seen.
 
-Unconfirmed, and checked by T-01: dynamic routes on the free plan, logging
-off per gateway, and that a Run token cannot also call Workers AI directly.
-Cloudflare's "AI Gateway Run" permission covers every gateway in the
-account, so a development token could technically call `portfolio-prod`.
-Our own check of key identifiers against the key record is what prevents it,
-which is why the record must be accurate (ADR-0002, design "Risks", R-039).
+- [x] The AI Gateway `portfolio-dev` exists with logging on. It was created
+  earlier the same day by the coordinating session; its Settings page
+  shows "Log requests and responses" on (ADR-0002, OQ-020).
+- [x] The AI Gateway `portfolio-prod` exists with logging off. Created with
+  "Log requests and responses" off; the gateway list shows a tick under
+  Logs for `portfolio-dev` and none for `portfolio-prod` (ADR-0002, R-046,
+  OQ-020). T-16 later reads both settings back.
+- [x] Both gateways require authentication. The gateway list shows a tick
+  under Auth for both, and the Settings page offers no switch to turn it
+  off (design, "A model call").
+- [x] Two D1 databases exist, `counts-dev` and `counts-prod`, each empty
+  with no tables, created with Cloudflare's default data location
+  (automatic, the region closest to the creator) (design, "Components";
+  ADR-0001). A workflow creates the tables.
+- [x] Identifiers, none of them secret (design, "Public repository"):
+
+  | What | Identifier |
+  | --- | --- |
+  | Cloudflare account | `45269997070c24d696e17209fea4b432` |
+  | Gateway, development | `portfolio-dev` |
+  | Gateway, production | `portfolio-prod` |
+  | D1 `counts-dev` | `124f9074-b723-4e12-b385-bb22c9abfa06` |
+  | D1 `counts-prod` | `f403a3d3-ea8a-425e-9cd5-57f9ec19a45e` |
+
+Not done here, and still yours: storing the OpenRouter keys in the two
+gateways as provider keys, and creating any token (Group 6).
+
+- [x] "Unified Billing for third-party providers" is off on both gateways.
+  It is on by default: with it on, a request to a third-party provider sent
+  without that provider's key is paid from Cloudflare credits and, as
+  Cloudflare's page says, is "still logged for billing, even when" logging
+  is off. Turned off on 2026-12-03 at the owner's instruction (OQ-041) and
+  read back after reloading each Settings page. With it off, such a
+  request fails, which is what the budget and R-046 need. "Unified Billing
+  for Workers AI" was already off on both.
+
+Unconfirmed, and checked by T-01: that a dynamic route answers a live
+request on the free plan, embeddings and images through the gateway, and
+that a Run token cannot also call Workers AI directly. Cloudflare's "AI
+Gateway Run" permission covers every gateway in the account, so a
+development token could technically call `portfolio-prod`. Our own check
+of key identifiers against the key record is what prevents it, which is why
+the record must be accurate (ADR-0002, design "Risks", R-039).
 
 ## Group 3: OpenRouter
 

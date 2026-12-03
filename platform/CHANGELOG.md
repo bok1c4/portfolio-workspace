@@ -4,6 +4,13 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-03
 
+- Added: on Cloudflare, the production gateway `portfolio-prod` with logging
+  off and the D1 databases `counts-dev` and `counts-prod`, created in the
+  owner's browser at the owner's instruction. Their identifiers are in
+  docs/owner-checklist.md. No token or key was created.
+- Decided: the owner answered OQ-041: Cloudflare's "Unified Billing for
+  third-party providers", on by default, is turned off on both gateways.
+  Done and read back the same day.
 - Decided: the owner approved amendment S-6 to R-039 (OQ-039): a provider
   whose services exist only in production has production keys only and is
   named so in the key record.
