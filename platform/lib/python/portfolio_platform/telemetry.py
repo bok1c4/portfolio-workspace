@@ -48,6 +48,7 @@ import asyncio
 import contextlib
 import functools
 import inspect
+import ipaddress
 import json
 import logging
 import os
@@ -60,7 +61,7 @@ import time
 import traceback
 from collections.abc import Iterable, Mapping
 from dataclasses import dataclass, field
-from typing import Any
+from typing import Any, NamedTuple
 from urllib.parse import quote, quote_plus, unquote, urlsplit
 
 from opentelemetry import trace
@@ -266,18 +267,26 @@ _URL_ATTRIBUTES = frozenset({"url.full", "http.url", "http.target", "url.origina
 _QUERY_ATTRIBUTES = frozenset({"url.query"})
 
 # C002-14: attribute names that carry credentials, matched on whole segments
-# (split on . _ -). Words that name a credential wherever they appear:
-_CREDENTIAL_ANYWHERE = frozenset(
-    {"authorization", "password", "passwd", "secret", "secrets", "credential", "credentials"}
-    | {"apikey", "bearer"}
+# (split on . _ -). A name is dropped when its LAST segment is one of these ...
+_CREDENTIAL_LAST = frozenset(
+    {
+        "authorization",
+        "cookie",
+        "password",
+        "passwd",
+        "secret",
+        "credential",
+        "credentials",
+        "apikey",
+        "token",
+    }
 )
-# Words that name a credential only as the last segment ("session_token" yes,
-# "token_count" and "cookie_consent" no):
-_CREDENTIAL_LAST = frozenset({"token", "cookie", "cookies"})
-_CREDENTIAL_PAIRS = frozenset(
-    {("api", "key"), ("access", "key"), ("secret", "key"), ("private", "key"), ("auth", "token")}
-)
-_COUNT_LIKE_LAST = frozenset({"count", "tokens", "type", "length", "size"})
+# ... or when it ends in "key" after one of these ("api_key", "x-api-key"; but
+# "sort_key", "cache.key" and "idempotency_key" are kept) ...
+_KEY_QUALIFIERS = frozenset({"api", "access", "secret", "private", "signing", "auth"})
+# ... or when "token" appears earlier unless it is a count or a type ("token_count",
+# "token_type" are kept; "refresh_token_usage" is dropped).
+_TOKEN_EXEMPT_NEXT = frozenset({"count", "type"})
 _EXEMPT_PREFIXES = ("gen_ai.usage.", "portfolio.llm.")
 _SECRET_ENV_WORDS = frozenset(
     {"KEY", "TOKEN", "SECRET", "PASSWORD", "PASSWD", "CREDENTIAL", "CREDENTIALS", "APIKEY"}
@@ -301,11 +310,16 @@ def _is_credential_name(name: str) -> bool:
     if lowered.startswith(_EXEMPT_PREFIXES):
         return False  # counts, labels and our own LLM attributes
     words = _segments(lowered)
-    if not words or words[-1] in _COUNT_LIKE_LAST:
+    if not words:
         return False
-    if any(w in _CREDENTIAL_ANYWHERE for w in words) or words[-1] in _CREDENTIAL_LAST:
+    if words[-1] in _CREDENTIAL_LAST:
         return True
-    return any(pair in _CREDENTIAL_PAIRS for pair in zip(words, words[1:], strict=False))
+    if words[-1] == "key" and len(words) > 1 and words[-2] in _KEY_QUALIFIERS:
+        return True
+    return any(
+        word == "token" and following not in _TOKEN_EXEMPT_NEXT
+        for word, following in zip(words, words[1:], strict=False)
+    )
 
 
 def _is_secret_env_name(name: str) -> bool:
@@ -346,6 +360,93 @@ def _header_map(headers: Any) -> dict[str, str]:
     return result
 
 
+WORD_BOUNDARY_BELOW = 12  # keys shorter than this are masked only as whole words
+
+
+class _MaskView(NamedTuple):
+    whole: list[str]  # long keys: masked wherever they occur
+    word_re: re.Pattern | None  # short keys and exact visitor text: whole words only
+    ips: frozenset  # visitor addresses by value (normalised)
+
+
+def _ip_key(text: str) -> str | None:
+    """One key for every spelling of an address: IPv4-mapped IPv6 is the IPv4 address."""
+    try:
+        ip = ipaddress.ip_address(text.split("%", 1)[0])
+    except ValueError:
+        return None
+    if ip.version == 6:
+        return str(ip.ipv4_mapped) if ip.ipv4_mapped is not None else ip.exploded
+    return str(ip)
+
+
+def _address_tokens(raw: str) -> set[tuple[str, str]]:
+    """The addresses in a forwarding header (a comma separated list, or ``Forwarded:`` syntax)."""
+    tokens: set[tuple[str, str]] = set()
+    for part in re.split(r"[,;\s]+", raw):
+        if "=" in part:
+            part = part.split("=", 1)[1]  # for=..., by=...
+        part = part.strip("\"'")
+        if part.startswith("["):
+            part = part[1:].split("]", 1)[0]  # [v6]:port
+        elif part.count(":") == 1 and "." in part:
+            part = part.split(":", 1)[0]  # v4:port
+        part = part.split("%", 1)[0]  # zone
+        key = _ip_key(part)
+        if key is not None:
+            tokens.add(("ip", key))
+            if ":" in key:  # percent-encoded forms, which a scan for addresses does not see
+                ip = ipaddress.ip_address(key)
+                for form in (ip.compressed, ip.exploded):
+                    for text in (form, form.upper()):
+                        tokens.add(("text", quote(text, safe="")))
+        elif len(part) >= 3 and ("." in part or ":" in part):
+            tokens |= {("text", v) for v in _variants(part)}
+    return tokens
+
+
+_RUN = re.compile(r"[0-9A-Fa-f:.]+")
+_V4_PORT = re.compile(r"(\d{1,3}(?:\.\d{1,3}){3}):\d+")
+
+
+def _held_prefix(run: str, keys: frozenset) -> int:
+    """Length of the held address at the start of ``run``, 0 if there is none."""
+    trimmed = run.rstrip(".")  # a full stop after the address
+    for candidate in (run, trimmed, trimmed.rstrip(":")):
+        if candidate and _ip_key(candidate) in keys:
+            return len(candidate)
+    match = _V4_PORT.match(run)
+    if match and _ip_key(match.group(1)) in keys:
+        return len(match.group(1))
+    return 0
+
+
+def _mask_addresses(text: str, keys: frozenset) -> str:
+    """Mask every spelling of the held addresses (compressed, exploded, case, mapped, port).
+
+    An address is matched only where nothing that could continue it comes before or
+    after it: 10.0.0.1 is not found inside 10.0.0.12 or 110.0.0.1.
+    """
+    out: list[str] = []
+    last = 0
+    for match in _RUN.finditer(text):
+        run, start, stop = match.group(), match.start(), match.end()
+        if stop < len(text) and (text[stop].isalnum() or text[stop] == "_"):
+            continue
+        offsets = [0, 1] if run.startswith(":") and not run.startswith("::") else [0]
+        for offset in offsets:
+            if offset == 0 and start > 0 and (text[start - 1].isalnum() or text[start - 1] == "_"):
+                continue
+            length = _held_prefix(run[offset:], keys)
+            if length:
+                out.append(text[last : start + offset])
+                out.append(REDACTED)
+                last = start + offset + length
+                break
+    out.append(text[last:])
+    return "".join(out)
+
+
 @dataclass
 class _Filter:
     """Drops credential and address attributes and masks configured key values.
@@ -358,8 +459,39 @@ class _Filter:
     secrets: set[str] = field(default_factory=set)
     address_headers: set[str] = field(default_factory=lambda: set(_ADDRESS_HEADERS))
     dropped_names: set[str] = field(default_factory=lambda: set(_ADDRESS_NAMES))
-    visitor: dict[str, int] = field(default_factory=dict)  # values held for one request
+    # Visitor addresses held for the length of one request, with how many requests hold each:
+    # ``visitor_ips`` by normalised address, ``visitor_text`` as exact text (encoded forms).
+    visitor_ips: dict[str, int] = field(default_factory=dict)
+    visitor_text: dict[str, int] = field(default_factory=dict)
+    # Released while a flush was in progress: still masked until no flush is, because that
+    # flush may have taken records of the request that has just ended (C002-15).
+    retired_ips: set[str] = field(default_factory=set)
+    retired_text: set[str] = field(default_factory=set)
+    active_flushes: int = 0
     _lock: threading.Lock = field(default_factory=threading.Lock)
+
+    @property
+    def visitor(self) -> list[str]:  # for tests
+        with self._lock:
+            return [*self.visitor_ips, *self.visitor_text]
+
+    def flush_started(self) -> None:
+        with self._lock:
+            self.active_flushes += 1
+
+    def flush_finished(self) -> None:
+        with self._lock:
+            self.active_flushes -= 1
+            if self.active_flushes <= 0:
+                self.active_flushes = 0
+                self.retired_ips.clear()
+                self.retired_text.clear()
+
+    def reset_after_fork(self) -> None:
+        self._lock = threading.Lock()
+        self.visitor_ips, self.visitor_text = {}, {}
+        self.retired_ips, self.retired_text = set(), set()
+        self.active_flushes = 0
 
     def __post_init__(self) -> None:
         for header in self.address_headers:
@@ -374,48 +506,68 @@ class _Filter:
         self.address_headers.add(header)
         self.dropped_names.add(_normalise_name("http.request.header." + header))
 
-    def hold_visitor(self, headers: Any) -> list[str]:
-        """C002-15: remember the values of the visitor-address headers of one request."""
-        values: set[str] = set()
+    def hold_visitor(self, headers: Any) -> list[tuple[str, str]]:
+        """C002-15: remember the addresses in the visitor-address headers of one request.
+
+        Addresses are parsed (``ipaddress``) and held by value, so that every spelling
+        is masked later; anything that does not parse is held as exact text.
+        """
+        tokens: set[tuple[str, str]] = set()
         mapped = _header_map(headers)
         with self._lock:
             names = tuple(self.address_headers)
         for name in names:
             raw = mapped.get(name)
-            if not raw:
-                continue
-            candidates = {raw.strip()}
-            for token in re.split(r"[,;=\s]+", raw):
-                token = token.strip("\"'[]")
-                if len(token) >= 3 and ("." in token or ":" in token):
-                    candidates.add(token)
-            for c in candidates:
-                if len(c) >= 3:
-                    values |= _variants(c)
+            if raw:
+                tokens |= _address_tokens(raw)
         with self._lock:
-            for v in values:
-                self.visitor[v] = self.visitor.get(v, 0) + 1
-        return list(values)
+            for kind, value in tokens:
+                held = self.visitor_ips if kind == "ip" else self.visitor_text
+                held[value] = held.get(value, 0) + 1
+        return list(tokens)
 
-    def release_visitor(self, values: list[str]) -> None:
+    def release_visitor(self, tokens: list[tuple[str, str]]) -> None:
         with self._lock:
-            for v in values:
-                if self.visitor.get(v, 0) <= 1:
-                    self.visitor.pop(v, None)
+            for kind, value in tokens:
+                held = self.visitor_ips if kind == "ip" else self.visitor_text
+                retired = self.retired_ips if kind == "ip" else self.retired_text
+                if held.get(value, 0) <= 1:
+                    held.pop(value, None)
+                    if self.active_flushes > 0:
+                        retired.add(value)
                 else:
-                    self.visitor[v] -= 1
+                    held[value] -= 1
 
     def drops(self, key: str) -> bool:
         # C002-14 and C002-15
         return _normalise_name(key) in self.dropped_names or _is_credential_name(key)
 
-    def mask(self, text: str) -> str:
-        # C002-14, C002-15: longest first so that a key containing another key is fully masked
+    def view(self) -> _MaskView:
+        """What to mask, captured once for a whole message."""
         with self._lock:
-            forms = [*self.secrets, *self.visitor]
-        for secret in sorted(forms, key=len, reverse=True):
+            whole = sorted((s for s in self.secrets if len(s) >= WORD_BOUNDARY_BELOW), key=len)
+            words = {s for s in self.secrets if len(s) < WORD_BOUNDARY_BELOW}
+            words |= set(self.visitor_text) | self.retired_text
+            ips = frozenset(self.visitor_ips) | frozenset(self.retired_ips)
+        word_forms = sorted(words, key=len, reverse=True)
+        word_re = None
+        if word_forms:
+            alternatives = "|".join(re.escape(w) for w in word_forms)
+            word_re = re.compile(
+                rf"(?<![0-9A-Za-z_-])(?:{alternatives})(?![0-9A-Za-z_-]|[.:][0-9A-Za-z])"
+            )
+        return _MaskView(sorted(whole, key=len, reverse=True), word_re, ips)
+
+    def mask(self, text: str, view: _MaskView | None = None) -> str:
+        # C002-14, C002-15: longest first so that a key containing another key is fully masked
+        view = view or self.view()
+        for secret in view.whole:
             if secret in text:
                 text = text.replace(secret, REDACTED)
+        if view.word_re is not None:
+            text = view.word_re.sub(REDACTED, text)
+        if view.ips:
+            text = _mask_addresses(text, view.ips)
         return text
 
     def _clean_key_values(self, key_values) -> None:
@@ -426,8 +578,9 @@ class _Filter:
             elif kv.key in _URL_ATTRIBUTES and kv.value.WhichOneof("value") == "string_value":
                 kv.value.string_value = _strip_query(kv.value.string_value)
 
-    def scrub(self, message) -> None:
+    def scrub(self, message, view: _MaskView | None = None) -> None:
         """Remove and mask, in place, throughout a protobuf message."""
+        view = view or self.view()  # one view for the whole message
         for descriptor, value in message.ListFields():
             repeated = getattr(descriptor, "is_repeated", None)
             if repeated is None:
@@ -440,20 +593,20 @@ class _Filter:
                     ):
                         self._clean_key_values(value)
                     for child in value:
-                        self.scrub(child)
+                        self.scrub(child, view)
                 else:
-                    self.scrub(value)
+                    self.scrub(value, view)
             elif descriptor.cpp_type == descriptor.CPPTYPE_STRING:
                 if descriptor.type == descriptor.TYPE_BYTES:
-                    if descriptor.name == "bytes_value" and any(
-                        s.encode() in value for s in [*self.secrets, *self.visitor]
-                    ):
-                        setattr(message, descriptor.name, REDACTED.encode())
+                    if descriptor.name == "bytes_value":
+                        text = value.decode("latin-1")
+                        if self.mask(text, view) != text:
+                            setattr(message, descriptor.name, REDACTED.encode())
                 elif repeated:
                     for index, item in enumerate(value):
-                        value[index] = self.mask(item)
+                        value[index] = self.mask(item, view)
                 else:
-                    masked = self.mask(value)
+                    masked = self.mask(value, view)
                     if masked != value:
                         setattr(message, descriptor.name, masked)
 
@@ -611,8 +764,7 @@ def _after_fork_in_child() -> None:
         state.spans._reset()
         state.logs._reset()
         state.reader._reset()
-        state.filter._lock = threading.Lock()
-        state.filter.visitor = {}
+        state.filter.reset_after_fork()
         state._fail_lock = threading.Lock()
 
 
@@ -796,6 +948,10 @@ def request(
 ):
     """One request: its span starts here and all three signals are flushed when the block ends.
 
+    ``name`` must be a fixed route name ("GET /ask", "POST /documents/{id}"), never a raw
+    request path, query string or anything else a visitor controls: it is not filtered for
+    paths, and the helper never builds a name from one.
+
     ``headers`` are the incoming request's (a mapping or a list of pairs); trace
     context is continued from them. The caller's own exceptions pass through,
     recorded on the span.
@@ -813,7 +969,10 @@ def request(
 
 @contextlib.asynccontextmanager
 async def arequest(name, *, headers=None, kind=SpanKind.SERVER, attributes=None):
-    """``request`` for async code: waits for the flush without blocking the event loop."""
+    """``request`` for async code: waits for the flush without blocking the event loop.
+
+    ``name`` must be a fixed route name, as for ``request``.
+    """
     flt, held = _hold_visitor(headers)
     try:
         with _request_span(name, headers, kind, attributes) as span:
@@ -826,7 +985,11 @@ async def arequest(name, *, headers=None, kind=SpanKind.SERVER, attributes=None)
 
 
 def traced(name: str | None = None, *, kind: SpanKind = SpanKind.SERVER):
-    """Decorator form of the request wrapper, for jobs and eval cases (sync or async)."""
+    """Decorator form of the request wrapper, for jobs and eval cases (sync or async).
+
+    The span name is ``name``, else the function's qualified name: a fixed route name, never built
+    from a request path or anything a visitor controls.
+    """
 
     def decorate(fn):
         span_name = name or fn.__qualname__
@@ -999,21 +1162,27 @@ def _begin_flush(state: _State, on_done=lambda: None) -> _Flush | None:
     peak = _peak_memory_bytes()
     if peak is not None:
         state.memory_gauge.set(peak)
-    # C002-10: the held data is cleared here, so dropped data is never sent by a later flush.
-    spans = state.spans.take()
-    logs = state.logs.take()
+    # C002-15: from before anything is taken until everything taken is filtered, the
+    # addresses of requests that end meanwhile stay masked (see _Filter.release_visitor).
+    state.filter.flush_started()
     try:
-        metrics = state.reader.take()
-    except Exception:
-        metrics = None
+        # C002-10: the held data is cleared here, so dropped data is never sent by a later flush.
+        spans = state.spans.take()
+        logs = state.logs.take()
+        try:
+            metrics = state.reader.take()
+        except Exception:
+            metrics = None
 
-    payloads: list[tuple[str, bytes]] = []
-    if spans:
-        payloads.append(("v1/traces", _encode(state, encode_spans(spans))))
-    if metrics is not None and metrics.resource_metrics:
-        payloads.append(("v1/metrics", _encode(state, encode_metrics(metrics))))
-    if logs:
-        payloads.append(("v1/logs", _encode(state, encode_logs(logs))))
+        payloads: list[tuple[str, bytes]] = []
+        if spans:
+            payloads.append(("v1/traces", _encode(state, encode_spans(spans))))
+        if metrics is not None and metrics.resource_metrics:
+            payloads.append(("v1/metrics", _encode(state, encode_metrics(metrics))))
+        if logs:
+            payloads.append(("v1/logs", _encode(state, encode_logs(logs))))
+    finally:
+        state.filter.flush_finished()
     if not payloads or state.endpoint is None:
         return None
 
