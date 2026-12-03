@@ -11,3 +11,14 @@ rule 6). Demo data is synthetic.
 
 | Path | Synthetic | How it was made |
 | --- | --- | --- |
+| `contracts/examples/c-001/invalid-empty.yaml` | yes | Written by hand as a deliberately invalid example of C-001; every name and value is invented |
+| `contracts/examples/c-001/invalid-missing-tests.yaml` | yes | Written by hand as a deliberately invalid example of C-001; every name and value is invented |
+| `contracts/examples/c-001/invalid-railway-always-on.yaml` | yes | Written by hand as a deliberately invalid example of C-001; every name and value is invented |
+| `contracts/examples/c-001/invalid-railway-database.yaml` | yes | Written by hand as a deliberately invalid example of C-001; every name and value is invented |
+| `contracts/examples/c-001/invalid-railway-no-memory-budget.yaml` | yes | Written by hand as a deliberately invalid example of C-001; every name and value is invented |
+| `contracts/examples/c-001/invalid-railway-volume.yaml` | yes | Written by hand as a deliberately invalid example of C-001; every name and value is invented |
+| `contracts/examples/c-001/invalid-unsupported-target.yaml` | yes | Written by hand as a deliberately invalid example of C-001; every name and value is invented |
+| `contracts/examples/c-001/invalid-watch-paths.yaml` | yes | Written by hand as a deliberately invalid example of C-001; every name and value is invented |
+| `contracts/examples/c-001/valid-no-evals.yaml` | yes | Written by hand as a valid example of C-001; every name and value is invented |
+| `contracts/examples/c-001/valid-railway.yaml` | yes | Written by hand as a valid example of C-001; every name and value is invented |
+| `contracts/examples/c-001/valid-vercel.yaml` | yes | Written by hand as a valid example of C-001; every name and value is invented |
