@@ -16,13 +16,15 @@
 
 SPEC.md is drafted for goals G-1 to G-4, the minimal platform: 55
 requirements, R-001 to R-055. The owner answered the open questions in chat
-on 2026-12-03 and the answers are written into the requirements. The spec is
-not approved. No design and no code exist.
+on 2026-12-03 and the answers are written into the requirements. A second
+independent review was applied; it raised OQ-030 and OQ-031. The spec is not
+approved. No design and no code exist.
 
 ## Next
 
-The owner reads the spec with the answers applied and approves or returns
-it. After approval: docs/design.md, whose first step is confirming the three
+The owner answers OQ-030 (where counts and monthly records are kept) and
+OQ-031 (what the per-visitor limit counts), then approves or returns the
+spec. After approval: docs/design.md, whose first step is confirming the three
 gateway facts of OQ-027.
 
 Two answers call for a change to the approved brief, which the owner must
@@ -31,7 +33,7 @@ memory figures added to what G-6 publishes (OQ-029).
 
 ## Blocked on
 
-- The owner's approval of SPEC.md.
+- The owner's answers to OQ-030 and OQ-031, and approval of SPEC.md.
 - Contracts C-001, C-002 and C-009 are still Proposed and have no schema.
 - Proposals P-002 to P-009 wait for the coordinating session; P-007 (who may
   write in `.github/`) blocks building the deploy path.

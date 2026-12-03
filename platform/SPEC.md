@@ -11,8 +11,10 @@ decision in ../shared/DECISIONS.md fixes it, and that decision is cited.
 A requirement marked "Depends on OQ-NNN" cannot be built or fully tested until
 that question in OPEN_QUESTIONS.md is answered. A number marked "starting
 value" comes from no decision in ../shared/DECISIONS.md: the owner accepted
-it in chat on 2026-12-03 as a value to start from, and it changes only
-through a change to this spec. Answers the owner gave to open questions on
+it in chat on 2026-12-03 as a value to start from (recorded in
+CHANGELOG.md), and it changes only through a change to this spec. A point
+marked "proposed here" has not been put to the owner on its own; approving
+this spec approves it. Answers the owner gave to open questions on
 that day are cited as "owner, OQ-NNN"; the full answers are in
 OPEN_QUESTIONS.md.
 
@@ -35,6 +37,11 @@ writes is in Go (D-001), and the gateway may have to be the open-source
 Portkey gateway instead of Cloudflare AI Gateway if label routing proves
 unavailable on the free plan (D-025, OQ-027). "The gateway" below means
 whichever of the two is used.
+
+`site` is a special case: its code and its deploy gate live in another
+repository (D-037; owner, OQ-018). Where R-001 to R-006 say "a project",
+they mean a project in this repository; for `site` only the duty in the
+note to R-003 applies.
 
 Left out: goals G-5 to G-11, which are later slices and get their own
 requirements when their turn comes. See "Out of scope".
@@ -87,15 +94,25 @@ requirements when their turn comes. See "Out of scope".
   on another cycle is reported on its own cycle and noted as such).
 - **Day.** 00:00 to 24:00 UTC, the day Workers AI counts by (SQ-009;
   starting value for every other daily limit).
-- **Model map.** The configuration that names the model for each label
-  (D-043).
+- **Model map.** The configuration that names the model for each label, the
+  fallback model, and which models read images (D-043).
+- **Share.** The part of a provider's daily allowance one environment may
+  use: 60 percent for production, 40 percent for development.
 - **Unit.** The measure in which Cloudflare Workers AI counts its free daily
   allowance (SQ-009).
 - **Per-visitor limit.** The most model calls one visitor may cause in a
   day: 10 (owner, OQ-013).
-- **Daily cap.** The most model usage production may cause in one day: 60
-  percent of each provider's daily allowance. The other 40 percent is the
-  development share, which eval runs draw from (owner, OQ-013, OQ-014).
+- **Daily cap.** The most model usage production may cause in one day: its
+  share at every provider. The owner set 60 percent of the Workers AI
+  allowance (OQ-013, OQ-014); applying the same split to OpenRouter is
+  proposed here.
+- **"Limit reached".** The result of a call refused by one of our own
+  limits: the per-visitor limit, or an environment's share spent at every
+  provider.
+- **"No capacity".** The result of a call that our limits allowed but that
+  no provider would answer.
+- **Model call.** For the per-visitor limit, what counts as one call is
+  open (OQ-031).
 - **Memory budget.** The stated upper limit on the memory one Railway service
   may use (D-041).
 
@@ -148,6 +165,7 @@ requirements when their turn comes. See "Out of scope".
 - Note: `site`'s code is in another repository (D-037). Its gate is written
   there by the `site` session and must meet R-004 and R-005; platform
   writes nothing outside this repository (owner, OQ-018).
+- Depends on: C-001.
 
 ### R-004: Test gate
 
@@ -260,6 +278,7 @@ requirements when their turn comes. See "Out of scope".
     tokens out, the usage counted against the provider's allowance, the
     duration, and whether the call succeeded, fell back or was refused.
 - Verified by: test
+- Depends on: C-002.
 
 ### R-011: One pipeline, one store
 
@@ -287,6 +306,7 @@ requirements when their turn comes. See "Out of scope".
     when it is received, then it is rejected or marked as unattributed, and
     is never counted as another project's.
 - Verified by: test
+- Depends on: C-002.
 
 ### R-013: Sent at request time only
 
@@ -350,7 +370,8 @@ requirements when their turn comes. See "Out of scope".
 ### R-017: The label picks the model
 
 - Requirement: The system shall answer a request with the model the model
-  map names for its label (D-026, D-043).
+  map names for its label, unless R-019, R-054 or R-055 applies (D-026,
+  D-043).
 - Why: G-3.
 - Acceptance:
   - Given the starting model map of D-043 and enough allowance, when a
@@ -359,7 +380,7 @@ requirements when their turn comes. See "Out of scope".
   - Given a request with no label or an unknown label, when it is sent, then
     it is refused with an error that says so, and no model is called.
 - Verified by: test
-
+- Depends on: OQ-027 (label routing is not yet confirmed on a free account).
 ### R-018: The model map is configuration
 
 - Requirement: The system shall take the model map and every provider limit
@@ -382,24 +403,27 @@ requirements when their turn comes. See "Out of scope".
   configuration; SambaNova is not used (owner, OQ-028).
 - Why: G-3, "falls back when a quota is used up".
 - Acceptance:
-  - Given the first provider's daily allowance is used up, when a request is
-    sent, then it is answered by the second provider and the caller gets a
-    normal answer.
+  - Given an environment has spent its share at the first provider, or that
+    provider refuses for lack of quota, when a request is sent from that
+    environment, then it is answered by the second provider and the caller
+    gets a normal answer.
   - Given a request answered by fallback, when its LLM trace is read, then
     it shows the fallback and the provider that answered.
 - Verified by: test
-
+- Depends on: OQ-027 (as R-017), OQ-030 (where the count of each share is kept).
 ### R-020: No capacity is reported, not hidden
 
 - Requirement: The system shall refuse a request with a distinct "no
-  capacity" result when every provider's quota is used up.
+  capacity" result when our limits allow it but no provider will answer
+  it.
 - Why: G-3 and G-4: past the allowance nothing may be bought (D-042).
 - Acceptance:
-  - Given every provider's allowance is used up, when a request is sent,
-    then the caller receives a result it can tell apart from a fault, within
+  - Given a request within every limit of ours, when every provider refuses
+    it, then the caller receives a result it can tell apart from a fault
+    and from "limit reached", within
     5 seconds (starting value).
-  - Given every provider's allowance is used up, when a request is sent,
-    then no paid model is called.
+  - Given every provider refuses a request, when it is sent, then no paid
+    model is called.
 - Verified by: test
 
 ### R-021: The answer names its model
@@ -424,8 +448,8 @@ requirements when their turn comes. See "Out of scope".
 - Acceptance:
   - Given a visitor below the limit, when they cause a model call, then it
     is answered.
-  - Given a visitor at the limit, when they cause another model call inside
-    the period, then it is refused with a distinct "limit reached" result,
+  - Given a visitor at the limit, when they cause another model call on the
+    same day, then it is refused with a distinct "limit reached" result,
     and no model is called.
   - Given a visitor at the limit, when another visitor causes a model call,
     then that call is answered.
@@ -436,25 +460,29 @@ requirements when their turn comes. See "Out of scope".
   says. Visitors behind one shared address share one limit. The gateway
   cannot enforce this limit: it applies one limit to all requests and never
   sees the visitor (Cloudflare's documentation, read 2026-12-03).
-
+- Depends on: OQ-030 (where the counts are kept, since a sleeping service keeps nothing in memory), OQ-031 (whether the 10 calls are per demo or across all demos, and whether an embedding call counts).
 ### R-023: Daily cap
 
-- Requirement: The system shall refuse production model calls beyond the
-  daily cap: 6,000 units on Cloudflare Workers AI and 30 requests on
-  OpenRouter's free models, which is 60 percent of each allowance (owner,
-  OQ-013, OQ-014).
+- Requirement: The system shall refuse production model calls once
+  production has spent its share at every provider: 6,000 units on
+  Cloudflare Workers AI (owner, OQ-013, OQ-014) and 30 requests on
+  OpenRouter's free models (proposed here).
 - Why: G-3, "enforces ... a daily cap".
 - Acceptance:
-  - Given production is below the daily cap, when a visitor causes a
-    model call, then it is answered.
+  - Given production has share left at any provider, when a visitor
+    causes a model call, then it is answered.
   - Given production has reached the daily cap, when a visitor causes
     a model call, then it is refused with a distinct "limit reached" result
     and no model is called.
   - Given the cap was reached on one day, when the next day begins, then
     calls are answered again.
 - Verified by: test
-- Note: the owner set the split for Workers AI; applying the same 60
-  percent to OpenRouter's 50 requests is a starting value.
+- Note: what the cap buys, at the costs per question in SQ-009 (assumed,
+  not measured): 6,000 units is about 48 hard, 158 medium or 660 simple
+  questions a day, plus 30 on the fallback. With 10 calls each, between
+  about 5 and 16 visitors can use their full limit on a day of hard or
+  medium questions.
+- Depends on: OQ-030 (where the count is kept).
 
 ### R-024: Embeddings use one model
 
@@ -469,7 +497,7 @@ requirements when their turn comes. See "Out of scope".
     sent, then it is refused as in R-020 and is never answered by a
     different embedding model.
 - Verified by: test
-
+- Depends on: OQ-027 (not yet confirmed that embedding requests can pass through the gateway).
 ### R-025: Development and production calls are told apart
 
 - Requirement: The system shall count model usage separately for the
@@ -481,7 +509,7 @@ requirements when their turn comes. See "Out of scope".
     keys on the same day, when usage is read, then it shows one total for
     each.
 - Verified by: test
-
+- Depends on: OQ-030.
 ### R-048: Development cannot use up what visitors need
 
 - Requirement: The system shall refuse development calls beyond the
@@ -489,16 +517,15 @@ requirements when their turn comes. See "Out of scope".
   Workers AI and 20 requests on OpenRouter's free models (owner, OQ-014).
 - Why: G-3; a test or eval run must not exhaust what visitors need (OQ-014).
 - Acceptance:
-  - Given development usage has reached its share of the day's allowance,
-    when another development call is sent, then it is refused with a
+  - Given development has spent its share at every provider, when another
+    development call is sent, then it is refused with a
     distinct "limit reached" result.
-  - Given development usage has reached its share, when a production call is
-    sent, then it is answered.
+  - Given development has spent its share at every provider, when a
+    production call within the daily cap is sent, then it is answered.
 - Verified by: test
 - Note: eval runs, including the ones that gate a production deploy, count
   as development (owner, OQ-014).
-
-
+- Depends on: OQ-030 (where the count is kept; CI runs and the owner's machine must share it).
 ### R-054: Only development may name a model
 
 - Requirement: The system shall answer a request that names a specific
@@ -514,6 +541,11 @@ requirements when their turn comes. See "Out of scope".
     sent, then it is refused and no model is called.
   - Given a production call naming a model, when it is sent, then it is
     refused and no model is called.
+  - Given a call naming a model, when it is sent, then it carries no label
+    and R-016 and R-017 do not apply to it.
+  - Given the allowed list, when it is checked, then every model on it is
+    served by a provider in use (D-042) that does not train on prompts
+    (R-045).
 - Verified by: test
 
 ### R-055: A request with an image goes to a model that reads images
@@ -610,6 +642,7 @@ requirements when their turn comes. See "Out of scope".
     budget, when the monthly cost record (R-030) is produced, then the
     record names the service, the budget and the measured figure.
 - Verified by: test
+- Depends on: OQ-030 (a month's highest figure outlives the store's 14 days).
 
 ### R-030: Monthly cost record
 
@@ -626,7 +659,7 @@ requirements when their turn comes. See "Out of scope".
 - Verified by: test
 - Note: publishing the record and keeping its history on the site belong to
   G-6.
-
+- Depends on: OQ-030 (where monthly records are kept; the store keeps 14 days, D-029).
 ### R-031: Spending alert on Railway
 
 - Requirement: The system shall have an alert set on the Railway account
@@ -635,10 +668,12 @@ requirements when their turn comes. See "Out of scope".
 - Acceptance:
   - Given the Railway account, when its usage settings are read, then an
     alert at 5 USD is present.
-  - Given the limit's settings, when they are read, then the owner is the
+  - Given the alert's settings, when they are read, then the owner is the
     one notified when it is reached.
 - Verified by: test
-
+- Note: 5 USD of usage is the whole included credit, so this alert tells the
+  owner the credit is gone, not that it is about to be. An earlier alert,
+  for example at 4 USD, would be a change to the owner's answer.
 
 ### R-052: Hard stop on Railway
 
@@ -697,8 +732,8 @@ requirements when their turn comes. See "Out of scope".
 - Acceptance: given a deploy that would take the sum above 0.5 GB, when it
   runs, then nothing is deployed and the run shows the sum.
 - Verified by: test
-- Depends on: OQ-002 (whether the workloads fit; not measurable before
-  something runs). The ceiling is a starting value and a simple guard,
+- Depends on: C-001; OQ-002 (whether the workloads fit; not measurable
+  before something runs). The ceiling is a starting value and a simple guard,
   not a guarantee: processor time is charged too (20 USD per vCPU-month,
   SQ-007), so staying inside the credit (R-034) also needs the services to
   sleep (R-026).
@@ -716,6 +751,9 @@ requirements when their turn comes. See "Out of scope".
   to trigger R-019, R-020 and R-023 before the provider refuses.
 - Verified by: monitoring
 - Note: both numbers are provider limits and live in configuration (R-018).
+- Note: the two shares add up to the whole allowance, so when our count runs
+  below the provider's, the provider refuses first and R-019 or R-020
+  applies. No headroom is kept; whether to keep some is the owner's call.
 
 ### R-037: CI usage
 
@@ -851,7 +889,12 @@ requirements when their turn comes. See "Out of scope".
   - Given a production model call with a known marker text in the prompt,
     when the telemetry and the gateway's stored records are searched, then
     the marker is not found.
+  - Given the gateway's configuration for production, when it is read, then
+    its logging of requests and answers is off.
 - Verified by: test
+- Depends on: OQ-027 (whether one gateway can log development calls and not
+  production calls, or two are needed, which R-015's "one gateway" must
+  then allow).
 - Note: development and eval runs use only synthetic data (R-047) and may
   store this text, so that answers can be debugged.
 
@@ -884,7 +927,12 @@ requirements when their turn comes. See "Out of scope".
     counts are read, then no entry for that visitor remains.
   - Given the telemetry of a request, when it is read, then it contains
     neither the address nor its hash.
+  - Given the same visitor on two different days, when the stored hashes of
+    both days are compared, then they differ, and the salt of a past day no
+    longer exists (proposed here: without it the hash of an address can be
+    reversed by trying every address).
 - Verified by: test
+- Depends on: OQ-030 (where the counts are kept).
 
 ## Interfaces
 
@@ -900,9 +948,10 @@ against them yet.
 
 Some requirements fix what a contract must be able to carry before its
 schema exists: a memory budget and an always-on setting (C-001); project,
-service, environment and the content of an LLM trace (C-002); the label, the
-answering model and the distinct "no capacity" and "limit reached" results
-(C-009). P-006 asks the coordinating session to record these.
+service, environment and the content of an LLM trace (C-002); the label, an
+image mark, a named model, the environment, what identifies the visitor,
+the answering model and the distinct "no capacity" and "limit reached"
+results (C-009). P-006 asks the coordinating session to record these.
 
 Not in this spec: C-003 (telemetry out) and C-004 (fault injection), which
 platform also provides, belong to G-5 and G-7. C-008 belongs to G-9.
@@ -921,8 +970,8 @@ belongs to G-6.
 Later slices of the brief, each to be specified before it is built:
 
 - G-5 Telemetry out: read-only query access for `incident-agent` (C-003).
-- G-6 Published numbers: load tests, uptime, and publishing cost and memory
-  figures with their history. This spec measures cost (R-029, R-030); it
+- G-6 Published numbers: load tests, uptime, and publishing cost with its
+  history; memory figures too, once the brief is amended (OQ-029). This spec measures cost (R-029, R-030); it
   does not publish it.
 - G-7 Fault switch (C-004).
 - G-8 Cluster, G-9 Odoo demo, G-10 Cluster faults, G-11 Offline signal:
@@ -1012,15 +1061,17 @@ No test exists yet: nothing may be written before the design is approved.
 
 ## Open questions
 
-Full text in OPEN_QUESTIONS.md. The owner answered OQ-011 and OQ-013 to
+Full text in OPEN_QUESTIONS.md. The owner answered OQ-011, OQ-013 to
 OQ-026, OQ-028 and OQ-029 in chat on 2026-12-03; they are resolved there
-and written into the requirements above. Three remain open:
+and written into the requirements above. Five remain open:
 
 | Question | About | Requirements that depend on it |
 | --- | --- | --- |
 | OQ-002 | Do the stage 1 workloads fit the free tiers? Answered by the first measurements during the build. | R-035 |
 | OQ-009 | What each consuming project needs from platform | the schemas of C-001, C-002, C-009 |
-| OQ-027 | Unconfirmed gateway facts: label routing on a free account, embeddings and images through it, keys. The owner chose to approve with these unconfirmed and have them checked as the first step of the design. | R-015, R-024, R-043, R-055 |
+| OQ-027 | Unconfirmed gateway facts: label routing on a free account, embeddings and images through it, keys, logging per environment. The owner's answer: if the spec is approved, these are checked as the first step of the design. | R-015, R-017, R-019, R-024, R-043, R-046, R-055 |
+| OQ-030 | Where daily counts and monthly records are kept, when nothing stateful runs on Railway and databases are a later slice | R-019, R-022, R-023, R-025, R-030, R-048, R-049, R-053 |
+| OQ-031 | Is the per-visitor limit per demo or across all demos, and does an embedding call count? | R-022 |
 
 Starting values, accepted by the owner on 2026-12-03: telemetry readable
 within 5 minutes (R-007 to R-009); telemetry sent within 30 seconds of a
@@ -1028,5 +1079,9 @@ request (R-013); at most 1 second added when the store is unreachable
 (R-014); "no capacity" returned within 5 seconds (R-020); the 0.5 GB ceiling
 on the sum of memory budgets (R-035); our usage count within 5 percent of
 the provider's (R-036); the month as a calendar month and the day as a UTC
-day (Glossary); the 60 percent cap applied to OpenRouter's 50 requests
-(R-023, R-048).
+day (Glossary).
+
+Proposed here, not yet put to the owner on their own: the 60 and 40 percent
+split applied to OpenRouter's 50 requests (R-023, R-048); a new salt each
+day for the hash of a visitor's address (R-053); the meaning of "limit
+reached" and "no capacity" (Glossary, R-020).

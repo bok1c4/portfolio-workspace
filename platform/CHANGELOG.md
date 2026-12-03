@@ -4,6 +4,17 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-03
 
+- Changed: SPEC.md corrected after a second independent review: fallback and
+  the two refusal results defined against each environment's share, image
+  requests reconciled with the model map, missing dependencies added.
+- Added: OQ-030 (where counts and monthly records are kept) and OQ-031
+  (what the per-visitor limit counts).
+- Decided: the owner accepted seven starting values in chat: telemetry
+  readable within 5 minutes; sent within 30 seconds of a request; at most 1
+  second added when the store is unreachable; "no capacity" within 5
+  seconds; a 0.5 GB ceiling on summed Railway memory budgets; our usage
+  count within 5 percent of the provider's; calendar month and UTC day as
+  the periods.
 - Decided: the owner answered OQ-011, OQ-013 to OQ-026, OQ-028 and OQ-029
   in chat; each answer is recorded under Resolved in OPEN_QUESTIONS.md. The
   spec itself is still not approved.
