@@ -14,7 +14,9 @@ None.
 ## Decided
 
 All entries below were proposed by the coordinating session and accepted by
-the owner in chat on 2026-12-03, unless the entry says otherwise.
+the owner in chat on 2026-12-03, unless the entry says otherwise. Entries D-044 to D-058 were given by the
+owner as answers to `platform`'s open questions and are recorded here from
+`platform/OPEN_QUESTIONS.md`, because they bind other projects.
 
 | ID | Decision | Outcome |
 | --- | --- | --- |
@@ -61,6 +63,21 @@ the owner in chat on 2026-12-03, unless the entry says otherwise.
 | D-041 | Rules for using Railway | Decided by the owner on 2026-12-03: Railway is kept (D-002) under four rules. Every service sleeps when idle. A hard spending cap of 5 USD is set if the Hobby plan offers one (not yet checked); otherwise a usage alert. Nothing stateful or always-on runs there: no database and no telemetry stack. Each service has a stated memory budget that is measured and published. |
 | D-042 | Order of model providers | Decided by the owner on 2026-12-03: Cloudflare Workers AI first, then OpenRouter's free models, with no credits bought, so that model spend stays at zero. Groq is not used for now because the owner could not sign in to it; it can be added back later. SambaNova remains allowed as a last fallback under D-027. Narrows D-027. |
 | D-043 | Model for each label | Approved by the owner on 2026-12-03 as the starting point, all on Cloudflare Workers AI: simple, granite-4.0-h-micro; medium and documents with images, gemma-4-26b-a4b-it; hard, gpt-oss-120b. The fallback is OpenRouter's free models with routing to providers that train on prompts turned off. The map lives in configuration and is changed when eval results or a provider's terms call for it. Answer quality was not measured when this was approved. |
+| D-044 | What the budget of D-020 covers | Decided by the owner on 2026-12-03 in the platform session (platform OQ-015): the Railway plan's fee of 5 USD a month is the whole budget. Every other provider must cost exactly 0, and Railway usage stays within its included credit. The domain's yearly fee is not counted. Refines D-020. |
+| D-045 | Whether development is a deployed environment | Decided by the owner on 2026-12-03 in the platform session (platform OQ-016): no. Development is the owner's machine and CI runs only. Only production is deployed. |
+| D-046 | Spending limits on Railway | Decided by the owner on 2026-12-03 in the platform session (platform OQ-017): an email alert at 5 USD and a hard limit at 10 USD, the smallest hard limit Railway allows. Amends the second rule of D-041. |
+| D-047 | The per-visitor limit on public demos | Decided by the owner on 2026-12-03 in the platform session (platform OQ-013, OQ-019, OQ-031): 10 calls a day per visitor, shared across every demo on the site. Only calls that generate text count; embedding calls do not. The shared client library enforces it for every project, using a salted hash of the visitor's network address that is kept for one day and never stored in telemetry. |
+| D-048 | How the daily model allowance is shared | Decided by the owner on 2026-12-03 in the platform session (platform OQ-014): 60 percent of each daily allowance for production and 40 percent for development. Eval runs count as development. |
+| D-049 | Whether prompt and answer text is stored | Decided by the owner on 2026-12-03 in the platform session (platform OQ-020): never in production. No prompt or answer text is stored anywhere, and the gateway's logging is off there. Development and eval runs, which use only synthetic data, may store text. |
+| D-050 | Who may name a model, and how images are handled | Decided by the owner on 2026-12-03 in the platform session (platform OQ-021): only calls made with development keys may name a model, from an allowed list, so that evals can pick a judge and repeat runs. Production always goes by label. An image is a property of a request, not a fourth label: such a request always goes to a model that reads images. Clarifies D-043. |
+| D-051 | Models served through Google AI Studio | Decided by the owner on 2026-12-03 in the platform session (platform OQ-024): nothing served through Google AI Studio is used in production. Widens D-027. |
+| D-052 | The fallback model | Decided by the owner on 2026-12-03 in the platform session (platform OQ-028): `particle-ai/particle-1` on OpenRouter for every label as the starting point, kept in configuration and changed when eval results exist. SambaNova is not used. Narrows D-042. |
+| D-053 | Language of the shared client library | Decided by the owner on 2026-12-03 in the platform session (platform OQ-011): Python first. |
+| D-054 | Who owns the Supabase databases | Decided by the owner on 2026-12-03 in the platform session (platform OQ-025): `platform` owns the two Supabase projects, one for development and one for production, shared by all projects, and keeps them from pausing. This is a later slice with a new goal in platform's brief, not part of the minimal platform. |
+| D-055 | Who writes CI definitions | Decided by the owner on 2026-12-03 in the platform session (platform OQ-026): `.github/` at the repository root belongs to `platform`, and the platform session may write there. This is the one exception to the rule that a project session writes only in its own folder. |
+| D-056 | A store for counts and monthly records | Decided by the owner on 2026-12-03 in the platform session (platform OQ-030): `platform` may use one small free store outside Railway, only for daily counts and monthly records, at a cost of 0. Platform's approved design chooses Cloudflare D1. Adds a provider to those named in D-002. |
+| D-057 | Whether the workspace repository is public | Decided by the owner on 2026-12-03 in the platform session (platform OQ-032): the repository becomes public, so that `main` can be protected and GitHub environments and secret scanning can be used for free. Before the switch, the whole history is scanned for keys and personal details (platform task T-00) and the MIT licence of D-040 is added at the root. The owner makes the switch; it has not been made yet. Amends D-021. |
+| D-058 | Checks where a provider has no API | Decided by the owner on 2026-12-03 in the platform session (platform OQ-033): where an API exists the check is automatic. Where none exists the owner ticks a checklist and types in the figure, and the record marks it as entered by hand. |
 
 ## Column guide
 

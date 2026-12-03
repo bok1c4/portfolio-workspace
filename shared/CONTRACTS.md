@@ -15,8 +15,8 @@ schema exists at the stated location and both sides' specs refer to it.
 
 | ID | Interface | Provider | Consumer(s) | Schema location | Status | Recorded |
 | --- | --- | --- | --- | --- | --- | --- |
-| C-001 | Deployment: how a project describes itself so GitOps can deploy it | platform | evals, site, ask-boris, odoo-copilot, doc-intake, incident-agent | Not yet defined | Proposed | 2026-12-03 |
-| C-002 | Telemetry in: how a service sends metrics, logs and traces | platform | site, ask-boris, odoo-copilot, doc-intake, incident-agent | Not yet defined | Proposed | 2026-12-03 |
+| C-001 | Deployment: how a project describes itself so it can be deployed | platform | evals, site, ask-boris, odoo-copilot, doc-intake, incident-agent | Not yet defined | Proposed | 2026-12-03 |
+| C-002 | Telemetry in: how a service sends metrics, logs and traces | platform | evals, site, ask-boris, odoo-copilot, doc-intake, incident-agent | Not yet defined | Proposed | 2026-12-03 |
 | C-003 | Telemetry out: read-only query access to metrics, logs and traces | platform | incident-agent | Not yet defined | Proposed | 2026-12-03 |
 | C-004 | Fault injection: how a fault from the catalogue is triggered and recorded | platform | incident-agent | Not yet defined | Proposed | 2026-12-03 |
 | C-005 | Eval run and result format: how an eval set is run and what a result looks like | evals | ask-boris, odoo-copilot, doc-intake, incident-agent, site | Not yet defined | Proposed | 2026-12-03 |
@@ -24,6 +24,24 @@ schema exists at the stated location and both sides' specs refer to it.
 | C-007 | Draft record creation through the MCP server's write tools | odoo-copilot | doc-intake | Not yet defined | Proposed | 2026-12-03 |
 | C-008 | Odoo demo definition: version, modules, seed data and reset job to run | odoo-copilot | platform | Not yet defined | Proposed | 2026-12-03 |
 | C-009 | Model access: how a service calls a model through the gateway, including the request's label and the limits that apply | platform | ask-boris, odoo-copilot, doc-intake, incident-agent, evals | Not yet defined | Proposed | 2026-12-03 |
+
+## Notes on entries
+
+- **C-001** covers both stages. Stage 1 has no GitOps: deploys go through
+  GitHub Actions to Vercel and Railway (D-033). GitOps arrives in stage 2
+  (D-030).
+- **C-005** does not list `platform` as a consumer. The deploy gate reads only
+  whether an eval run passed or failed (owner, platform OQ-023).
+- **What the schemas must be able to carry**, because `platform/SPEC.md`
+  already requires it:
+  - C-001: the hosting target, a memory budget, and no always-on option for
+    Railway (R-003, R-028, R-050).
+  - C-002: project, service and environment on every item, and the content
+    of an LLM trace (R-012, R-051).
+  - C-009: the label, an image mark, a named model for development calls,
+    the environment, what identifies the visitor, the provider and model
+    that answered, and distinct "no capacity" and "limit reached" results
+    (R-016, R-020 to R-023, R-053 to R-055).
 
 ## Column guide
 

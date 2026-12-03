@@ -31,6 +31,12 @@ Undecided, not here.
   there: no database and no telemetry stack. Each service has a stated memory
   budget that is measured and published. Because Railway judges idleness by
   outbound traffic, telemetry is sent per request, never on a timer.
+
+  Added on 2026-12-03 from `platform`'s spec and design work, read from the providers' own pages:
+  - Railway: the smallest hard spending limit is 10 USD; a soft limit sends an email (D-046). A sleeping service wakes on any outbound packet, and telemetry, database connections and private-network traffic all count. "Wait for CI" waits for every check on the commit and skips the deploy on a failure; a skipped check does not block. Its configuration file is deprecated and works until 2027-01-01.
+  - Grafana Cloud free plan: 10,000 active series, 50 GB of logs and 50 GB of traces a month, 14 days kept; what happens above a limit is not stated. It recommends a collector for production and offers write-only tokens.
+  - GitHub free plan, private repository: no deployment environments and no secret scanning (see D-057).
+  - Cloudflare: the D1 free plan allows 5 million rows read and 100,000 written a day; Workers KV allows 1,000 writes a day.
 - **SQ-008** (2026-12-03) Stage 2 of D-002 runs on the owner's old laptop. What are its CPU, memory, disk and operating system, and do k3s and Odoo fit? How is it reached from the internet without opening the home network, and what do visitors see when it is off? What triggers the move to stage 2?
   Partly answered (2026-12-03, hardware stated by the owner in chat):
   - Memory: about 14.5 GB usable.
@@ -84,14 +90,22 @@ Undecided, not here.
   routing to providers that train turned off. Answer quality is not yet
   measured for any of them.
 
-  Still open: checking that map against eval results; the per-visitor limit
-  and daily cap; how eval runs share the daily allowance with visitors;
-  confirming routing on a free account.
+  Checked on 2026-12-03 on a free Cloudflare account, created that day by the owner's instruction: a gateway named `portfolio-dev` was created, and a route named `by-label` was built and deployed on it at no cost. The route sends requests labelled hard to gpt-oss-120b, with a fallback, and everything else to granite-4.0-h-micro, all on Workers AI. So routing by label is available on the free plan. Three further findings: the route editor in the dashboard is visual only, and a route can also be set through Cloudflare's API, which is how it would be kept in the repository; the gateway lists OpenRouter and Groq among its providers; the gateway stores prompts and responses by default, which is a setting to decide for production. A live request through the route has not been made yet, because it needs an API token.
+
+  Still open: a live request through the route; checking the model map
+  against eval results; the per-visitor limit and daily cap; how eval runs
+  share the daily allowance with visitors; whether the production gateway
+  stores prompts and responses.
+
+  Added on 2026-12-03 from `platform`'s design work: gateway routes branch on metadata sent in a header and can limit requests per metadata value; the gateway's Run permission covers every gateway in the account. The owner's later decisions on limits, storage of text, the fallback model and Google AI Studio are D-047 to D-052.
+
 - **SQ-011** (2026-12-03) What is the target date, and which two or three projects form a presentable portfolio on their own if work stops early?
   Partly answered by the owner on 2026-12-03: `site`, `ask-boris` and `evals` form the presentable set (D-023). The target date is still open.
 - **SQ-014** (2026-12-03) How much memory and disk do the stage 2 workloads need together (k3s, GitOps, the Odoo demo with its databases, telemetry, fault injection), and do they fit the laptop's 14.5 GB of usable memory with a stated headroom? Is the single disk acceptable for telemetry, which writes continuously? If a local model is used (D-003), it would run on CPU only, since there is no separate graphics card: is that acceptable, and how much memory may it take?
   Partly answered (2026-12-03, estimate from published figures, not measured): about 6 to 7 GB in total. Operating system and tunnel 1.0, k3s 1.6, Argo CD 1.0, Odoo with two workers 1.0, PostgreSQL 1.0, Chaos Mesh 0.85, Alloy 0.3. That leaves about 7.5 GB free. Telemetry is acceptable on the single disk if kept to 7 to 15 days locally. Still open: measuring it. No local model is planned (D-027).
 - **SQ-016** (2026-12-03) Where do the `odoo-copilot` and `doc-intake` backends run: on Railway, where they add to the memory budget of D-041, or on the laptop, where they are offline whenever it is? D-002 says only that backend services "may move onto the cluster" in stage 2.
+- **SQ-017** (2026-12-03) For the `site` project, raised by `platform` (P-009): the site's deploy gate is written in the site's own repository by its own session, and must block a deploy on a failed or missing test or eval run, as `platform/SPEC.md` R-004 and R-005 say. The site needs no notice about recorded questions, because production stores no prompt text (D-049). Open until the site's spec takes it in.
+- **SQ-018** (2026-12-03) For the `evals` project, raised by `platform` (P-013): the command a deploy gate runs must end with a failing status whenever the run did not finish, including when the client library refuses a call with "limit reached" or "no capacity". Eval runs use development keys and draw on the development share of the daily allowance (D-048), which is 4,000 Workers AI units a day. Open until the evals spec takes it in.
 
 ## Resolved
 

@@ -1,0 +1,12 @@
+# Keys and local settings never go in the repository (platform SPEC R-040).
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+.dev.vars
+
+# Local tool state
+.claude/settings.local.json
+.DS_Store
+.claude/worktrees/

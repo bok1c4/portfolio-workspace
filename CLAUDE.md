@@ -36,7 +36,9 @@ How they fit together, with diagrams: `shared/ARCHITECTURE.md`.
 ## Workspace layout
 
 ```
-.                             one private git repository, portfolio-workspace (D-021)
+.                             one git repository, portfolio-workspace (D-021, D-057)
+├── .github/                  CI definitions (owned by platform, D-055)
+├── LICENSE                   MIT (D-040)
 ├── CLAUDE.md                 this file (owned by the coordinating session)
 ├── platform/
 ├── evals/
@@ -78,7 +80,9 @@ Every project folder has the same skeleton:
 
 1. **Write scope.** A project session writes only inside its own folder. A
    change to anything in `shared/` is proposed in that project's
-   `OPEN_QUESTIONS.md` and made by the coordinating session.
+   `OPEN_QUESTIONS.md` and made by the coordinating session. One exception:
+   `.github/` at the repository root belongs to `platform`, and the platform
+   session writes there (D-055).
 2. **Contracts first.** No interface between two projects exists until it is
    recorded in `shared/CONTRACTS.md`. An entry with status Proposed is not yet
    an interface to build against.
