@@ -4,6 +4,13 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-03
 
+- Decided: the owner approved shortening one constraint in the approved
+  BRIEF.md: the description of the laptop keeps its memory and disk and
+  drops how it is connected (OQ-043).
+- Decided: the owner answered OQ-043: the home equipment details in
+  `shared/` are trimmed before going public. Passed to the coordinating
+  session. The owner also answered OQ-044: the history is cleaned of them too,
+  as the last step before going public. Not done yet.
 - Added: build tasks T-17 (in part) and T-08 on a branch: the `gate`
   workflow with its key scan, a weekly scan of every branch and tag,
   `platformctl changed` and `run tests|evals`, and the sample service

@@ -60,8 +60,9 @@ describe the laptop planned as a home server in more detail than the
 designs need: its hardware models, how it is connected at home, and how it
 is administered. None of it is a secret and none of it is an address, but
 together it tells a reader what runs at the owner's home and how it is
-reached.
-These files belong to the coordinating session.
+reached. These files belong to the coordinating session. The owner decided
+on 2026-12-03 to have them trimmed (OQ-043); this report no longer repeats
+the details.
 
 ### Provider identifiers
 
