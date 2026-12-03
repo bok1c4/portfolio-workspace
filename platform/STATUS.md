@@ -6,7 +6,7 @@
 | Gate | State |
 | --- | --- |
 | Brief | Approved 2026-12-03 |
-| Spec | Approved 2026-12-03 (G-1 to G-4 only); amended the same day, S-1 to S-5 |
+| Spec | Approved 2026-12-03 (G-1 to G-4 only); amended the same day, S-1 to S-6 |
 | Design document | Approved 2026-12-03 |
 | Code | In progress: `platformctl` (validate, railway plan, keys check) and telemetry helpers in Python and Go, on branches |
 | Eval set and published result | None |
@@ -47,8 +47,7 @@ limit at 10 USD (2026-12-03, checklist Group 5).
 - The owner works through `docs/owner-checklist.md`. A Cloudflare account
   and the `portfolio-dev` gateway already exist (reported by the
   coordinating session on 2026-12-03).
-- The owner answers OQ-039 (wording of R-039 for providers that have
-  production keys only).
+
 - The coordinating session's pull request 10 applies P-002 to P-014; once it
   is merged, P-007 unblocks the workflow tasks and the history scan (T-00)
   can run.

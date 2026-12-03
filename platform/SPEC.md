@@ -4,8 +4,8 @@
 - Brief: approved 2026-12-03
 - Last updated: 2026-12-03
 - Amended: 2026-12-03, changes S-1 to S-3 to R-013, R-014, R-015 and R-056
-  (OQ-035), S-4 to R-051 (OQ-038) and S-5 to R-003 (OQ-037), each approved
-  by the owner in chat
+  (OQ-035), S-4 to R-051 (OQ-038), S-5 to R-003 (OQ-037) and S-6 to R-039
+  (OQ-039), each approved by the owner in chat
 
 This spec covers the minimal platform only: goals G-1 to G-4 of BRIEF.md. It
 says what the platform does, never how. A technology is named only where a
@@ -841,11 +841,19 @@ requirements when their turn comes. See "Out of scope".
 
 - Requirement: The system shall hold, for every provider, one set of keys
   for development and a separate set for production (brief, constraints).
+  A provider whose services exist only in production has production keys
+  only, and the key record names it as such (amended 2026-12-03, S-6:
+  development is never deployed, OQ-016, so the hosts Railway and Vercel
+  have no development keys).
 - Why: G-1 to G-4; the owner's stated rule of 2026-12-03.
 - Acceptance:
-  - Given any provider in use, when the key record (R-041) is read, then it
-    lists at least one development key and one production key, and no key
-    listed under both.
+  - Given any provider in use that the key record does not name as
+    production-only, when the key record (R-041) is read, then it lists at
+    least one development key and one production key, and no key listed
+    under both.
+  - Given a provider the key record names as production-only, when the key
+    record is read, then it lists no development key for that provider
+    (amended 2026-12-03, S-6).
   - Given a development key, when it is used from the production
     environment, then the deploy or the call is refused.
 - Verified by: test
@@ -1093,7 +1101,7 @@ No test exists yet: nothing may be written before the design is approved.
 | R-036 Daily model allowance | Monitoring, not yet set up | Not started |
 | R-037 CI usage | Monitoring, not yet set up | Not started |
 | R-038 Telemetry volume within the free plan | Monitoring, not yet set up | Not started |
-| R-039 Two sets of keys | Tests named `TestR039...` in `internal/keyrecord` | Partly: the record checks are tested; refusing a development key in production needs T-01 and T-04. Depends on OQ-039 |
+| R-039 Two sets of keys | Tests named `TestR039...` in `internal/keyrecord` | Partly: the record checks are tested; refusing a development key in production needs T-01 and T-04 |
 | R-040 No key in the repository | Not yet written | Not started |
 | R-041 Keys are replaced before production | Tests named `TestR041...` in `internal/keyrecord` | Partly: the record checks are tested; the gate in CI needs T-17 |
 | R-042 No key in telemetry | `test_r042_...` (Python), `TestR042...` (Go) | Tests written and passing merged |
