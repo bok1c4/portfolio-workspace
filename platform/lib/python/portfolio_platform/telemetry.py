@@ -20,8 +20,12 @@ process once it has answered, leave the block before answering.
 Buffers are process-wide, not per request. A flush ships whatever finished
 spans, log records and metric points are held at that moment, including those of
 other requests still running; if the flush is dropped (budget over, store down,
-too many sends in flight), those are dropped with it. Metrics use delta
-temporality, so a dropped point is never re-sent by a later flush. Nested
+too many sends in flight), those are dropped with it. Metrics are the
+exception in what a later flush carries (C002-10, S-7): sums and histograms are
+sent with cumulative temporality, as running totals since the process started,
+so the next flush includes the counts of an abandoned one, though the abandoned
+export itself is never retried. Each process sends its own
+``service.instance.id``. Nested
 ``request()`` blocks each make a span (the inner one a child) and each flush at
 its end; the inner flush ships what has finished by then and the outer one the
 rest. Spans of a request that is still open are not shipped by anyone else's
@@ -59,6 +63,7 @@ import sys
 import threading
 import time
 import traceback
+import uuid
 from collections.abc import Iterable, Mapping
 from dataclasses import dataclass, field
 from typing import Any, NamedTuple
@@ -189,11 +194,14 @@ class _HeldLogs(LogRecordProcessor):
         return True
 
 
-# C002-10: delta temporality for every instrument kind, so that points that were
-# dropped are never sent again by a later flush, and a series nobody touches is
-# not re-sent forever.
-_DELTA = {
-    kind: AggregationTemporality.DELTA
+# C002-10 (S-7): cumulative temporality for every instrument kind, because the
+# store refuses a monotonic sum sent as delta. Sums and histograms are running
+# totals since the process started; the start time of a point stays the start of
+# the instrument, not of the last flush. An abandoned export is not retried, but
+# the next flush's totals include its counts. Every instrument is reported on
+# every collection, including ones this request did not touch.
+_CUMULATIVE = {
+    kind: AggregationTemporality.CUMULATIVE
     for kind in (
         Counter,
         UpDownCounter,
@@ -209,7 +217,7 @@ class _CollectOnDemandReader(MetricReader):
     """A metric reader that collects only when the flush asks (C002-9). It has no timer."""
 
     def __init__(self) -> None:
-        super().__init__(preferred_temporality=dict(_DELTA))
+        super().__init__(preferred_temporality=dict(_CUMULATIVE))
         self._data = None
         self._lock = threading.Lock()
 
@@ -692,11 +700,14 @@ def setup(
     if environment not in ENVIRONMENTS:
         environment = UNATTRIBUTED
     # C002-4: the three resource attributes, set once, on every signal.
+    # C002-10 (S-7): service.instance.id, unique per process, so the running totals of
+    # two processes of one service are separate series. Made once, here.
     resource = Resource(
         {
             "service.namespace": project,
             "service.name": service,
             "deployment.environment.name": environment,
+            "service.instance.id": str(uuid.uuid4()),
         }
     )
 
@@ -711,7 +722,7 @@ def setup(
         flt.add_secret(value.split(" ", 1)[-1], minimum=8)  # the token without its scheme
     for value in secrets:
         flt.add_secret(value)
-    own_values = set(dict(resource.attributes).values())
+    own_values = {str(v) for v in dict(resource.attributes).values()}
     for name, value in os.environ.items():
         if _is_secret_env_name(name) and name != "OTEL_EXPORTER_OTLP_HEADERS":
             if len(value.strip()) >= 8 and value.strip() not in own_values:

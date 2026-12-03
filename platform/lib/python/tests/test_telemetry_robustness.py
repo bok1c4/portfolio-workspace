@@ -32,32 +32,105 @@ BUDGET = 1.0
 SLACK = 0.25  # at most 250 ms of scheduling noise over the 1 second budget
 
 
-def counter_values(store, name):
+# --- R-014: metrics are running totals (S-7) ----------------------------------
+
+
+def metric_points(store, name):
+    """(value, start_time_unix_nano) of every point of the named metric, in arrival order."""
     return [
-        p["value"]
+        (p["value"], p["start_time_unix_nano"])
         for m in items(store.records(), "metrics")
         if m["name"] == name
         for p in m["points"]
     ]
 
 
-# --- R-014: metrics that were dropped are not sent again ----------------------
+def test_r014_sums_and_histograms_are_cumulative_on_the_wire(store, monkeypatch):
+    """C002-10, S-7: sums and histograms are sent with cumulative temporality."""
+    point_at(monkeypatch, store.url)
+    telemetry.setup("ask-boris", "api")
+    meter = telemetry.get_meter()
+    counter = meter.create_counter("portfolio.test.calls")
+    histogram = meter.create_histogram("portfolio.test.latency")
+    with telemetry.request("first"):
+        counter.add(1)
+        histogram.record(0.5)
+    kinds = {}
+    for m in items(store.records(), "metrics"):
+        if m["type"] in ("sum", "histogram"):
+            kinds[m["type"]] = kinds.get(m["type"], set()) | {m["temporality"]}
+    assert kinds == {"sum": {"cumulative"}, "histogram": {"cumulative"}}
 
 
-def test_r014_dropped_metrics_are_not_resent(store, monkeypatch):
-    """C002-10: delta temporality; points of a dropped flush never come back."""
+def test_r014_second_flush_carries_the_running_total_and_the_same_start_time(store, monkeypatch):
+    """C002-10, S-7: two requests adding 1 each report 1 then 2, with one start time."""
     point_at(monkeypatch, store.url)
     telemetry.setup("ask-boris", "api")
     counter = telemetry.get_meter().create_counter("portfolio.test.calls")
-    store.delay = 3  # the first flush is not accepted in time and is dropped
     with telemetry.request("first"):
         counter.add(1, {"s": "x"})
-    store.delay = 0
     with telemetry.request("second"):
-        counter.add(2, {"s": "x"})
-    with telemetry.request("third"):  # nothing recorded: the series must not be re-sent
-        pass
-    assert counter_values(store, "portfolio.test.calls") == [1, 2]
+        counter.add(1, {"s": "x"})
+    points = metric_points(store, "portfolio.test.calls")
+    assert [v for v, _ in points] == [1, 2]
+    assert points[0][1] == points[1][1] != 0
+
+
+def test_r014_abandoned_metric_flush_is_not_retried_but_the_next_total_includes_it(
+    store, monkeypatch
+):
+    """C002-10, S-7: nothing arrives on its own; logs and spans of the abandoned flush never do."""
+    point_at(monkeypatch, store.url)
+    telemetry.setup("ask-boris", "api")
+    counter = telemetry.get_meter().create_counter("portfolio.test.calls")
+    store.delay = 3  # the first flush is not accepted in time and is abandoned
+    with telemetry.request("abandoned"):
+        counter.add(1)
+        telemetry.get_logger("x").info("abandoned-log")
+    store.delay = 0
+    cut = time.time()
+    time.sleep(0.1)
+    with telemetry.request("healthy"):
+        counter.add(1)
+        telemetry.get_logger("x").info("healthy-log")
+    time.sleep(1.5)  # a retry or a timer would show up now
+    later = [r for r in store.records() if r["t_wall"] > cut]
+    values = [
+        p["value"]
+        for m in items(later, "metrics")
+        if m["name"] == "portfolio.test.calls"
+        for p in m["points"]
+    ]
+    assert values == [2]  # one total that includes the abandoned request's count
+    assert [s["name"] for s in items(later, "spans")] == ["healthy"]
+    assert [log["body"] for log in items(later, "logs")] == ["healthy-log"]
+
+
+def test_r014_every_process_has_its_own_instance_id(store, monkeypatch):
+    """C002-10, S-7: service.instance.id is non-empty, on every signal and new per set-up.
+
+    The helper reads no caller-supplied value (C002-5), so OTEL_RESOURCE_ATTRIBUTES does not set it.
+    """
+    point_at(monkeypatch, store.url)
+    monkeypatch.setenv("OTEL_RESOURCE_ATTRIBUTES", "service.instance.id=from-env")
+    ids = []
+    for _ in range(2):
+        telemetry.setup("ask-boris", "api")
+        before = len(store.records())
+        with telemetry.request("req"):
+            telemetry.get_logger("x").info("work")
+        new = store.records()[before:]
+        found = {
+            item["resource"].get("service.instance.id")
+            for kind in ("metrics", "spans", "logs")
+            for item in items(new, kind)
+        }
+        assert len(found) == 1
+        (instance_id,) = found
+        assert instance_id and instance_id != "from-env"
+        ids.append(instance_id)
+        telemetry.shutdown()
+    assert ids[0] != ids[1]
 
 
 # --- R-014: async requests ---------------------------------------------------

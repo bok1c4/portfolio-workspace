@@ -1,6 +1,6 @@
 package telemetry
 
-// Tests added after review of the Python helper: delta metrics, the 1 second
+// Tests added after review of the Python helper: running-total metrics (S-7), the 1 second
 // budget in every failure mode, no error or panic into the caller, masking of
 // encoded forms, per-request visitor addresses, whole-segment name filters, and
 // concurrent requests. They run under -race.
@@ -25,7 +25,6 @@ import (
 	"time"
 
 	"go.opentelemetry.io/otel/attribute"
-	"go.opentelemetry.io/otel/metric"
 	"go.opentelemetry.io/otel/trace"
 )
 
@@ -93,53 +92,141 @@ func quiet(t *testing.T, s *stall) {
 	noHelperGoroutines(t)
 }
 
-// --- R-014: delta metrics -------------------------------------------------------
+// --- R-014: metrics are running totals (S-7) -----------------------------------
 
-// C002-10: points of a flush that was dropped are never sent again, and a
-// series that did not change is not re-sent.
-func TestR014DroppedMetricPointsAreNeverSentAgain(t *testing.T) {
+// pointsIn returns the points of the named metric in one receiver request.
+func pointsIn(r request, name string) []pointRec {
+	var out []pointRec
+	for _, m := range metricNamed(r.Metrics, name) {
+		out = append(out, m.Points...)
+	}
+	return out
+}
+
+// C002-10 (S-7): sums and histograms go out with cumulative temporality.
+func TestR014SumsAndHistogramsAreCumulativeOnTheWire(t *testing.T) {
+	store := begin(t)
+	mustSetup(t, "ask-boris", "api")
+	counter, _ := Meter().Int64Counter("portfolio.test.n")
+	hist, _ := Meter().Float64Histogram("portfolio.test.h")
+	_ = Do(context.Background(), "first", func(ctx context.Context) error {
+		counter.Add(ctx, 1)
+		hist.Record(ctx, 0.5)
+		return nil
+	})
+	seen := map[string]bool{}
+	for _, m := range store.Metrics() {
+		if m.Type != "sum" && m.Type != "histogram" {
+			continue
+		}
+		seen[m.Type] = true
+		if m.Temporality != "cumulative" {
+			t.Fatalf("%s %s sent with temporality %q", m.Type, m.Name, m.Temporality)
+		}
+	}
+	if !seen["sum"] || !seen["histogram"] {
+		t.Fatalf("expected a sum and a histogram, saw %v", seen)
+	}
+}
+
+// C002-10 (S-7): the second flush reports the running total, with the same start time.
+func TestR014SecondFlushCarriesTheRunningTotalAndSameStartTime(t *testing.T) {
+	store := begin(t)
+	mustSetup(t, "ask-boris", "api")
+	counter, _ := Meter().Int64Counter("portfolio.test.n")
+	for _, name := range []string{"first", "second"} {
+		_ = Do(context.Background(), name, func(ctx context.Context) error { counter.Add(ctx, 1); return nil })
+	}
+	var got []pointRec
+	for _, r := range store.Requests() {
+		got = append(got, pointsIn(r, "portfolio.test.n")...)
+	}
+	if len(got) != 2 || got[0].Value != 1 || got[1].Value != 2 {
+		t.Fatalf("the two flushes carried %+v", got)
+	}
+	if got[0].StartNanos == 0 || got[0].StartNanos != got[1].StartNanos {
+		t.Fatalf("start times %d and %d, want the same non-zero value", got[0].StartNanos, got[1].StartNanos)
+	}
+}
+
+// C002-10 (S-7): an abandoned flush is not retried; the next flush's total
+// includes its count. Its logs and spans are never sent again.
+func TestR014AbandonedFlushIsNotRetriedButNextTotalIncludesIt(t *testing.T) {
 	store := begin(t)
 	mustSetup(t, "ask-boris", "api")
 	counter, _ := Meter().Int64Counter("portfolio.test.n")
 	store.SetDelay(3 * time.Second)
-	_ = Do(context.Background(), "first", func(ctx context.Context) error {
-		counter.Add(ctx, 5, metric.WithAttributes(attribute.String("series", "old")))
+	_ = Do(context.Background(), "abandoned", func(ctx context.Context) error {
+		counter.Add(ctx, 1)
+		Logger("x").InfoContext(ctx, "abandoned-log")
 		return nil
 	})
 	store.SetDelay(0)
-	_ = Do(context.Background(), "second", func(ctx context.Context) error {
-		counter.Add(ctx, 7, metric.WithAttributes(attribute.String("series", "new")))
+	cut := time.Now()
+	time.Sleep(100 * time.Millisecond)
+	_ = Do(context.Background(), "healthy", func(ctx context.Context) error {
+		counter.Add(ctx, 1)
+		Logger("x").InfoContext(ctx, "healthy-log")
 		return nil
 	})
-	reqs := store.Requests()
+	time.Sleep(1500 * time.Millisecond) // nothing may arrive on its own
 	var points []pointRec
-	for _, r := range reqs {
-		if r.At.Before(reqs[0].At.Add(500 * time.Millisecond)) {
+	var spans, logs []string
+	for _, r := range store.Requests() {
+		if !r.At.After(cut) {
 			continue
 		}
-		for _, m := range metricNamed(r.Metrics, "portfolio.test.n") {
-			points = append(points, m.Points...)
+		points = append(points, pointsIn(r, "portfolio.test.n")...)
+		for _, sp := range r.Spans {
+			spans = append(spans, sp.Name)
 		}
+		logs = append(logs, logBodies(r.Logs)...)
 	}
-	if len(points) != 1 || points[0].Value != 7 || points[0].Attributes["series"] != "new" {
-		t.Fatalf("the healthy flush carried %+v", points)
+	if len(points) != 1 || points[0].Value != 2 {
+		t.Fatalf("after the abandoned flush the receiver got %+v, want one total of 2", points)
+	}
+	if !reflect.DeepEqual(spans, []string{"healthy"}) || !reflect.DeepEqual(logs, []string{"healthy-log"}) {
+		t.Fatalf("later flushes carried spans %v and logs %v", spans, logs)
 	}
 }
 
-func TestR014UnchangedSeriesAreNotResent(t *testing.T) {
+// C002-10 (S-7): service.instance.id is on every signal's resource, non-empty,
+// and differs between set-ups. The helper reads no caller-supplied value
+// (C002-5), so OTEL_RESOURCE_ATTRIBUTES does not set it.
+func TestR014InstanceIDIsPerSetupAndNotTakenFromTheEnvironment(t *testing.T) {
 	store := begin(t)
-	mustSetup(t, "ask-boris", "api")
-	counter, _ := Meter().Int64Counter("portfolio.test.n")
-	_ = Do(context.Background(), "first", func(ctx context.Context) error { counter.Add(ctx, 5); return nil })
-	oneRequest("second")
-	oneRequest("third")
-	if got := metricNamed(store.Metrics(), "portfolio.test.n"); len(got) != 1 {
-		t.Fatalf("the counter arrived %d times", len(got))
-	}
-	for _, m := range metricNamed(store.Metrics(), "portfolio.test.n") {
-		if m.Type != "sum" {
-			t.Fatalf("type %s", m.Type)
+	t.Setenv("OTEL_RESOURCE_ATTRIBUTES", "service.instance.id=from-env")
+	var ids []string
+	for i := 0; i < 2; i++ {
+		mustSetup(t, "ask-boris", "api")
+		before := len(store.Requests())
+		_ = Do(context.Background(), "req", func(ctx context.Context) error {
+			Logger("x").InfoContext(ctx, "work")
+			return nil
+		})
+		var m metricRec
+		var sp spanRec
+		var lg logRec
+		for _, r := range store.Requests()[before:] {
+			if len(r.Metrics) > 0 {
+				m = r.Metrics[0]
+			}
+			if len(r.Spans) > 0 {
+				sp = r.Spans[0]
+			}
+			if len(r.Logs) > 0 {
+				lg = r.Logs[0]
+			}
 		}
+		id, _ := m.Resource["service.instance.id"].(string)
+		if id == "" || id == "from-env" || sp.Resource["service.instance.id"] != id || lg.Resource["service.instance.id"] != id {
+			t.Fatalf("instance ids: metric %q span %v log %v", id, sp.Resource["service.instance.id"], lg.Resource["service.instance.id"])
+		}
+		ids = append(ids, id)
+		_ = Shutdown(context.Background())
+	}
+	if ids[0] == ids[1] {
+		t.Fatalf("two set-ups share the instance id %q", ids[0])
 	}
 }
 
@@ -359,12 +446,13 @@ func TestR009ConcurrentRequestsAllArriveExactlyOnce(t *testing.T) {
 			t.Fatalf("request %d: spans %v logs %v", i, spans, logs)
 		}
 	}
+	// C002-10 (S-7): totals are running, so the largest one seen is the count of all requests.
 	var total float64
 	for _, m := range metricNamed(store.Metrics(), "portfolio.test.n") {
-		total += m.Points[0].Value
+		total = max(total, m.Points[0].Value)
 	}
 	if total != n {
-		t.Fatalf("the counter arrived as %v, want %d", total, n)
+		t.Fatalf("the largest running total was %v, want %d", total, n)
 	}
 }
 
