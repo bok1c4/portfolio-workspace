@@ -4,6 +4,9 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-03
 
+- Decided: BRIEF.md approved by the owner, including its non-goals, the
+  ownership of the gateway configuration and shared client library, and the
+  order of delivery.
 - Changed: BRIEF.md rewritten as a full draft: purpose, goals G-1 to G-11,
   proposed non-goals, constraints and order of delivery. Not approved.
 - Added: OQ-011 to OQ-013, and proposal P-001 for a model access contract.

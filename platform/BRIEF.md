@@ -1,12 +1,12 @@
 # Brief: platform
 
-- Status: Draft, not approved
+- Status: Approved 2026-12-03
 - Last updated: 2026-12-03
 
-Drafted by the coordinating session at the owner's request on 2026-12-03,
-from the decisions in ../shared/DECISIONS.md. Nothing here is approved until
-the owner approves it in chat. Points this brief proposes that no decision
-covers yet are marked "Proposed" and listed again under Open questions.
+Drafted by the coordinating session at the owner's request from the decisions
+in ../shared/DECISIONS.md, and approved by the owner in chat on 2026-12-03.
+The approval covers the non-goals, the ownership stated in G-3 and the order
+of delivery, which no earlier decision covered.
 
 ## Purpose
 
@@ -32,8 +32,9 @@ platform" that `ask-boris` and `evals` need first (D-022).
 - **G-3 Model access.** Every model call in the workspace goes through one
   gateway that picks a free model from the request's label, falls back when a
   quota is used up, and enforces a per-visitor limit and a daily cap (D-003,
-  D-025 to D-028). Proposed: `platform` owns the gateway's configuration and
-  the shared client library that labels requests (OQ-011).
+  D-025 to D-028, D-042, D-043). `platform` owns the gateway's configuration
+  and the shared client library that labels requests (C-009). The languages
+  that library exists in are open (OQ-011).
 - **G-4 Budget.** The whole workspace runs within 0 to 5 USD a month (D-020),
   under the Railway rules (D-041), with the cost measured, not assumed.
 - **G-5 Telemetry out.** `incident-agent` can query metrics, logs and traces
@@ -58,9 +59,6 @@ For every goal: documented well enough that another engineer can follow the
 decisions.
 
 ## Non-goals
-
-Proposed by the coordinating session; none were stated at initialization
-(OQ-001).
 
 - Application code, data or eval sets of any other project.
 - Hosting the public site. Vercel hosts it; `platform` only defines its
@@ -95,13 +93,11 @@ Proposed by the coordinating session; none were stated at initialization
   is ever committed to the repository.
 - Language for any service this project writes: Go (D-001).
 - Every interface to another project is recorded in ../shared/CONTRACTS.md
-  before anything is built against it. All eight are still Proposed.
+  before anything is built against it. All nine are still Proposed.
 - No client or employer code, data, or schemas. Demo data is synthetic.
 - Work is gated: this brief, then the spec, then the design, then code.
 
 ## Order of delivery
-
-Proposed (OQ-012).
 
 1. G-1 to G-4: the minimal platform, so `ask-boris` and `evals` can deploy,
    call a model and be observed.
@@ -112,11 +108,10 @@ Proposed (OQ-012).
 
 See OPEN_QUESTIONS.md. The ones this brief depends on:
 
-- OQ-001: are the non-goals above right?
-- OQ-011: does `platform` own the gateway configuration and the shared client
-  library, and in which languages does that library exist?
-- OQ-012: is the order of delivery above right?
 - OQ-002: do the stage 1 workloads fit the free tiers?
+- OQ-011: in which languages does the shared client library exist?
+- OQ-013: what per-visitor limit and daily cap protect the public demos?
+- OQ-014: how is the daily quota shared between development and production?
 
 ## Cross-project decisions that bind this project
 

@@ -1,12 +1,12 @@
 # Status: platform
 
 - Last updated: 2026-12-03
-- Phase: Brief
+- Phase: Spec
 
 | Gate | State |
 | --- | --- |
-| Brief | Draft complete, awaiting the owner's approval |
-| Spec | Not started (blocked on approved brief) |
+| Brief | Approved 2026-12-03 |
+| Spec | Not started (unblocked by the approved brief) |
 | Design document | Not started (blocked on approved spec) |
 | Code | None (blocked on approved design document) |
 | Eval set and published result | None |
@@ -14,13 +14,14 @@
 
 ## Now
 
-BRIEF.md is drafted in full from the cross-project decisions and awaits the
-owner's approval.
+The brief is approved. Nothing else is in progress.
 
 ## Next
 
-After the brief is approved: write SPEC.md for goals G-1 to G-4 first.
+Write SPEC.md for goals G-1 to G-4, the minimal platform, and bring it to the
+owner for approval.
 
 ## Blocked on
 
-The owner's approval of BRIEF.md, including OQ-001, OQ-011 and OQ-012.
+Nothing blocks the spec. Building is blocked on an approved spec and design.
+Provider accounts do not exist yet.

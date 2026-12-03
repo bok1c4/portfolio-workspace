@@ -5,17 +5,21 @@ file first. This file only adds what is specific to this project.
 
 ## Purpose
 
-Shared infrastructure: k3s cluster, GitOps, load testing, metrics, LLM tracing. Everything else deploys onto it.
+Shared infrastructure every other project stands on: how a project is
+deployed, how it reports what it is doing, how it calls a model, and what it
+costs to run. The approved brief is in BRIEF.md.
 
 ## Boundaries
 
 ### This project owns
 
-- The k3s cluster.
-- GitOps.
-- Load testing.
-- Metrics.
-- LLM tracing.
+- The deploy path and its gate on tests and evals.
+- Metrics, logs and one tracing pipeline for application and LLM traces.
+- The model gateway's configuration and the shared client library that
+  labels requests.
+- Load testing, uptime and cost reporting.
+- The fault injection mechanism.
+- The k3s cluster on the laptop and GitOps, in stage 2.
 
 ### This project must not touch
 
@@ -27,9 +31,9 @@ Shared infrastructure: k3s cluster, GitOps, load testing, metrics, LLM tracing. 
   "Proposed changes to shared/"; the coordinating session makes it.
 - Client or employer code, data, or schemas. Demo data is synthetic.
 
-Ownership lines above come only from the project description given at
-initialization. Where ownership between projects is unclear it is listed in
-OPEN_QUESTIONS.md, not assumed.
+Ownership lines above come from the brief approved on 2026-12-03. Where
+ownership between projects is unclear it is listed in OPEN_QUESTIONS.md, not
+assumed.
 
 ## Files in this folder
 
