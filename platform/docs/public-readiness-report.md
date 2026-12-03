@@ -119,6 +119,9 @@ portfolio, but it is stated here so that it is a choice.
       equipment details in `shared/`, is still open.
 - [x] `110.0.0.1` replaced in the masking tests by `010.0.0.1`, which is
       not an address and tests the same boundary (a digit before).
+- [x] The history cleaned of the home equipment details (see the last
+      section).
+- [ ] The owner turns on GitHub's two email privacy settings.
 - [ ] The owner makes the repository public, then the settings of Group 7
       of owner-checklist.md.
 
@@ -164,3 +167,23 @@ Still for the owner:
 - Never make the archive public, and do not push any old local branch to
   the new repository. Old branches still exist in local worktrees on the
   owner's machine.
+
+## The history was cleaned as well (2026-12-03, later the same day)
+
+The owner then decided that the details of the home server should not be
+readable in older versions of the files either (OQ-043, OQ-044).
+
+- The coordinating session trimmed the current files in `shared/`; platform
+  shortened one constraint in its brief with the owner's approval.
+- About fifteen lines across five files carried the details. In every commit
+  each was replaced by its trimmed wording, or removed where it had none.
+- Because the repository already had pull requests, whose commits GitHub
+  keeps where a push cannot change them, the cleaned history was published
+  as a fresh repository once more. The previous one is now
+  `bok1c4/portfolio-workspace-archive-2`, private, with its pull requests 1
+  to 6. The first archive is unchanged.
+- Checked from a fresh clone of this repository: 97 commits, only `main`, no
+  pull-request refs; none of the removed terms and no personal address in
+  any object; the files on `main` identical to those before the cleaning.
+
+Every commit identifier changed again. Both archives must stay private.

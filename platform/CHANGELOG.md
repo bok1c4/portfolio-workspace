@@ -4,6 +4,12 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-03
 
+- Changed: the repository was recreated a second time, at the owner's word,
+  with the home server details replaced by their trimmed wording in every
+  commit (OQ-044). The previous repository is
+  `bok1c4/portfolio-workspace-archive-2`, private. Every commit identifier
+  changed again; pull request numbers start again at 1.
+- Added: proposal P-017.
 - Decided: the owner approved shortening one constraint in the approved
   BRIEF.md: the description of the laptop keeps its memory and disk and
   drops how it is connected (OQ-043).

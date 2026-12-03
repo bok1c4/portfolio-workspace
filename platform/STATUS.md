@@ -24,7 +24,8 @@ The build is under way. Merged into `main`:
 | T-06 | `platformctl validate` and `railway plan` |
 | T-07 | Key record and `platformctl keys check` |
 | T-09, T-10 | Telemetry helpers in Python and Go, with a fake OTLP receiver |
-| T-00 | History scan before going public; the repository recreated without the owner's email address |
+| T-00 | History scan before going public; the repository recreated without the owner's email address and without the home server details |
+| T-17 (part), T-08 | The `gate` workflow with its key scan, the weekly scan, the sample service |
 
 All of it runs against fakes on localhost. Nothing has been tried against a
 real provider: no key exists yet. Both telemetry helpers were reviewed
@@ -60,15 +61,13 @@ owner's browser at the owner's instruction:
 
 ## Next
 
-- Waiting to be merged: the gate workflow, key scan and sample service
-  (T-17 in part, T-08), and a small fix to the masking tests. The workflow
-  runs for the first time on its own pull request.
-- The owner turns on GitHub's two email privacy settings, waits for the coordinating session's trim of the home equipment details
-  in `shared/` (OQ-043); then the history is cleaned of them and published
-  as a fresh repository, as the last step before going public (OQ-044);
-  then the owner makes the repository public and
-  sets Group 7 of `docs/owner-checklist.md`. After T-17 is merged, `gate`
-  is added as the required check on `main`.
+- The repository is ready to be made public: its history holds neither the
+  owner's personal email address nor the home server details (OQ-042,
+  OQ-044; `docs/public-readiness-report.md`). The two earlier copies are
+  private archives.
+- The owner turns on GitHub's two email privacy settings, makes the
+  repository public and sets Group 7 of `docs/owner-checklist.md`,
+  including `gate` as the required check on `main`.
 - The owner creates the keys (checklist Group 6) and enters them (Group 8).
   Then the repository variable `PLATFORM_DEPLOY_ENABLED` is set to `true`,
   which switches on the `keys`, `evals` and `deploy` jobs.
@@ -83,14 +82,11 @@ whose wording the owner must confirm: a new goal for the Supabase databases
 
 ## Blocked on
 
-- The coordinating session's trim of `shared/` (OQ-043), then the cleaned
-  history published as a fresh repository (OQ-044), then the switch to
-  public (OQ-032).
+- The owner's switch to public (OQ-032).
 - Keys: every provider account exists, but no key or token does. Only the
   owner creates them (checklist Group 6), and the two GitHub environments
   that hold them exist only once the repository is public.
-- Proposals P-015 (register the locations of C-001 and C-002) and P-016
-  (record the new repository) wait for the
-  coordinating session. P-002 to P-014 are applied.
+- Proposal P-017 (record the second recreation) waits for the coordinating
+  session.
 - Contracts C-001, C-002 and C-009 are still Proposed; the schema of C-009
   is task T-05c, after T-01.
