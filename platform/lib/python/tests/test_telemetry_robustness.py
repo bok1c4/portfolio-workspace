@@ -29,7 +29,7 @@ from opentelemetry import trace
 from portfolio_platform import telemetry
 
 BUDGET = 1.0
-SLACK = 0.35
+SLACK = 0.25  # at most 250 ms of scheduling noise over the 1 second budget
 
 
 def counter_values(store, name):
@@ -85,7 +85,7 @@ def test_r014_overlapping_async_requests_are_each_at_most_one_second_slower(stor
         return await asyncio.gather(*[one(i) for i in range(60)], own_executor_work())
 
     *elapsed, executor_wait = asyncio.run(main())
-    assert max(elapsed) <= BUDGET + 0.8  # each at most about 1 s slower
+    assert max(elapsed) <= BUDGET + SLACK  # each at most about 1 s slower
     assert executor_wait <= 0.5
     assert wait_for(lambda: send_threads() == [], timeout=6)
 

@@ -32,7 +32,7 @@ from portfolio_platform import telemetry
 from portfolio_platform_fakes.otlp_receiver import OtlpReceiver
 
 BUDGET = 1.0
-SLACK = 0.35  # scheduling noise allowed on top of the 1 second budget
+SLACK = 0.25  # at most 250 ms of scheduling noise over the 1 second budget
 
 
 def one_request(name: str = "GET /ask", **kw):
