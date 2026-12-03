@@ -4,6 +4,9 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-03
 
+- Decided: the owner approved amendment S-6 to R-039 (OQ-039): a provider
+  whose services exist only in production has production keys only and is
+  named so in the key record.
 - Changed: Railway's compute usage alert set to 5 USD and hard limit to 10
   USD, in the owner's browser at the owner's instruction. The owner first
   asked for 4.50 and 5; Railway refuses an alert below 5 USD, and the owner
