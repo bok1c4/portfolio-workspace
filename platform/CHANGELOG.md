@@ -4,6 +4,9 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-03
 
+- Decided: docs/design.md approved by the owner in chat, together with
+  ADR-0001 to ADR-0005, now Accepted, and the consistency edits to SPEC.md
+  that came with amendments S-1 to S-3. The phase moves to Build.
 - Changed: docs/design.md and the ADRs corrected after two independent
   reviews. The larger changes: one `gate` workflow on pull requests and on
   `main`, with evals only on `main`; no secret in any pull-request job;

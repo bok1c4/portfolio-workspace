@@ -1,6 +1,6 @@
 # ADR-0004: Deploy rules are enforced by platformctl checks inside CI
 
-- Status: Proposed
+- Status: Accepted
 - Date: 2026-12-03
 - Related: R-001 to R-006, R-026 to R-028, R-035, R-050, D-001, D-033
 

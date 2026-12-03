@@ -1,6 +1,6 @@
 # ADR-0001: The count store is Cloudflare D1, reached over its REST API
 
-- Status: Proposed
+- Status: Accepted
 - Date: 2026-12-03
 - Related: R-018, R-022, R-023, R-025, R-030, R-048, R-053, R-056, OQ-030, D-041
 

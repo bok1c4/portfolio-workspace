@@ -1,6 +1,6 @@
 # ADR-0005: CI keys live in two GitHub environments, and main is protected
 
-- Status: Proposed
+- Status: Accepted
 - Date: 2026-12-03
 - Related: R-004, R-005, R-006, R-039, R-040, R-041, D-021, OQ-032
 

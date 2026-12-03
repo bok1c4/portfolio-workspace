@@ -1,19 +1,19 @@
 # Design: platform
 
-- Status: Draft, not approved
+- Status: Approved 2026-12-03
 - Spec: approved 2026-12-03
 - Last updated: 2026-12-03
 
 This design covers the minimal platform: requirements R-001 to R-056 of
-../SPEC.md, goals G-1 to G-4. No code exists and none may be written until
-the owner approves this document.
+../SPEC.md, goals G-1 to G-4. The owner approved it in chat on 2026-12-03,
+together with ADR-0001 to ADR-0005. No code exists yet.
 
 How to read it:
 
 - **Decided** means a decision in ../../shared/DECISIONS.md or an answer the
   owner gave to an open question fixes it.
 - **Chosen here** means this design picks it. The larger choices have an ADR
-  in adr/. Approving the design approves them.
+  in adr/, accepted with this design.
 - **Unconfirmed** means it rests on a provider's documentation, read on
   2026-12-03, and has not been tried, because no provider account exists
   yet. Each unconfirmed point is checked in a task in "Task breakdown" (T-01 to

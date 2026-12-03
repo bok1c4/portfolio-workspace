@@ -1,6 +1,6 @@
 # ADR-0002: One gateway per environment, in one Cloudflare account
 
-- Status: Proposed
+- Status: Accepted
 - Date: 2026-12-03
 - Related: R-015, R-039, R-046, OQ-020, OQ-027, D-025
 

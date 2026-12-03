@@ -1,6 +1,6 @@
 # ADR-0003: Telemetry goes straight to the store, flushed at the end of each request
 
-- Status: Proposed
+- Status: Accepted
 - Date: 2026-12-03
 - Related: R-007 to R-014, D-029, D-041
 
