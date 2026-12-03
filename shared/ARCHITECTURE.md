@@ -53,6 +53,8 @@ Not drawn, to keep the map readable:
   `doc-intake`, and shows every project's eval results (C-005).
 - `platform` runs the Odoo demo from the definition `odoo-copilot` owns (C-008).
 - `platform` injects faults from `incident-agent`'s catalogue (C-004).
+- Every AI project and `evals` call models through the gateway `platform`
+  configures (C-009).
 
 ## Who talks to whom
 
@@ -68,6 +70,7 @@ Not drawn, to keep the map readable:
 | every AI project | evals | An eval set to run; a result back | C-005 |
 | evals | site | Results to publish | C-005 |
 | every project | platform | A deployable description of itself | C-001 |
+| every AI project, evals | platform | A model request with its label; a response | C-009 |
 
 ## From commit to published result
 

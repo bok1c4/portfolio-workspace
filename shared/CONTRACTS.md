@@ -23,6 +23,7 @@ schema exists at the stated location and both sides' specs refer to it.
 | C-006 | Question answering: a question in, an answer with citations out | ask-boris | site | Not yet defined | Proposed | 2026-12-03 |
 | C-007 | Draft record creation through the MCP server's write tools | odoo-copilot | doc-intake | Not yet defined | Proposed | 2026-12-03 |
 | C-008 | Odoo demo definition: version, modules, seed data and reset job to run | odoo-copilot | platform | Not yet defined | Proposed | 2026-12-03 |
+| C-009 | Model access: how a service calls a model through the gateway, including the request's label and the limits that apply | platform | ask-boris, odoo-copilot, doc-intake, incident-agent, evals | Not yet defined | Proposed | 2026-12-03 |
 
 ## Column guide
 
