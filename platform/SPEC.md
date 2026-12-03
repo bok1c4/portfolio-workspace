@@ -1,7 +1,7 @@
 # Spec: platform
 
-- Status: Not started (blocked on approved brief)
-- Brief: not approved
+- Status: Not started
+- Brief: approved 2026-12-03
 - Last updated: 2026-12-03
 
 The spec says what this project must do, as numbered requirements that can

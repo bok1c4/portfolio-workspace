@@ -1,12 +1,12 @@
 # Status: platform
 
 - Last updated: 2026-12-03
-- Phase: Initialized
+- Phase: Spec
 
 | Gate | State |
 | --- | --- |
-| Brief | Draft, not approved |
-| Spec | Not started (blocked on approved brief) |
+| Brief | Approved 2026-12-03 |
+| Spec | Not started (unblocked by the approved brief) |
 | Design document | Not started (blocked on approved spec) |
 | Code | None (blocked on approved design document) |
 | Eval set and published result | None |
@@ -14,12 +14,14 @@
 
 ## Now
 
-Nothing in progress. Workspace scaffolding only.
+The brief is approved. Nothing else is in progress.
 
 ## Next
 
-Resolve open questions and get BRIEF.md approved.
+Write SPEC.md for goals G-1 to G-4, the minimal platform, and bring it to the
+owner for approval.
 
 ## Blocked on
 
-See OPEN_QUESTIONS.md and ../shared/DECISIONS.md.
+Nothing blocks the spec. Building is blocked on an approved spec and design.
+Provider accounts do not exist yet.
