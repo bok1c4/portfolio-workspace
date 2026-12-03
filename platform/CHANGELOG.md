@@ -4,6 +4,12 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-03
 
+- Decided: the owner answered OQ-011, OQ-013 to OQ-026, OQ-028 and OQ-029
+  in chat; each answer is recorded under Resolved in OPEN_QUESTIONS.md. The
+  spec itself is still not approved.
+- Changed: SPEC.md brought in line with those answers: limits and shares
+  given their values, R-052 to R-055 added, 55 requirements in all.
+- Added: proposals P-007 to P-009 for shared/ and the root rules.
 - Added: SPEC.md drafted for goals G-1 to G-4, the minimal platform:
   requirements R-001 to R-051, interfaces C-001, C-002 and C-009, and a
   traceability table with no cases written yet. Draft, not approved.

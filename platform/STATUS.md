@@ -14,20 +14,26 @@
 
 ## Now
 
-SPEC.md is drafted for goals G-1 to G-4, the minimal platform: 51
-requirements, R-001 to R-051. It is not approved. No design and no code
-exist.
+SPEC.md is drafted for goals G-1 to G-4, the minimal platform: 55
+requirements, R-001 to R-055. The owner answered the open questions in chat
+on 2026-12-03 and the answers are written into the requirements. The spec is
+not approved. No design and no code exist.
 
 ## Next
 
-The owner answers the open questions the spec depends on (OQ-002, OQ-011,
-OQ-013 to OQ-029 in OPEN_QUESTIONS.md), the spec is corrected to match, and
-the owner approves or returns it. After approval: docs/design.md.
+The owner reads the spec with the answers applied and approves or returns
+it. After approval: docs/design.md, whose first step is confirming the three
+gateway facts of OQ-027.
+
+Two answers call for a change to the approved brief, which the owner must
+confirm in wording: a new goal for the Supabase databases (OQ-025), and
+memory figures added to what G-6 publishes (OQ-029).
 
 ## Blocked on
 
 - The owner's approval of SPEC.md.
-- The owner's answers to OQ-002, OQ-011 and OQ-013 to OQ-029; several requirements cannot be
-  built or tested without them.
 - Contracts C-001, C-002 and C-009 are still Proposed and have no schema.
+- Proposals P-002 to P-009 wait for the coordinating session; P-007 (who may
+  write in `.github/`) blocks building the deploy path.
 - Provider accounts and keys do not exist yet. Only the owner creates them.
+  OQ-027 cannot be checked without a Cloudflare account.
