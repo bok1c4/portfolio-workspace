@@ -29,6 +29,10 @@ Done on branches and waiting for the owner to merge, in this order:
 All of it runs against fakes on localhost. Nothing has been tried against a
 real provider: no key exists yet.
 
+Both telemetry helpers were reviewed independently and corrected before
+being proposed for merging. One point cannot be settled without a real
+account: whether Grafana Cloud stores metrics sent as increments (OQ-040).
+
 Two parts of these tasks are deferred, with the reason:
 
 - T-06: checking the blocked model lists (R-044, R-045) waits for the model

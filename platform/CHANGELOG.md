@@ -13,7 +13,13 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
   after being dropped, the one second limit not holding for async services
   under load, and packets sent after a request when a name lookup was slow.
   The Go helper was built with the same corrections.
-- Added: OQ-039 (wording of R-039 for providers with production keys only).
+- Fixed: defects an independent review found in the Go telemetry helper
+  before merging, among them every response waiting for the telemetry
+  flush, a proxy setting that could receive the store's token, and visitor
+  addresses escaping in another spelling or when flushes overlapped. Six of
+  them existed in the Python helper too and are fixed there.
+- Added: OQ-039 (wording of R-039 for providers with production keys only)
+  and OQ-040 (whether Grafana Cloud stores delta metrics; unconfirmed).
 - Changed: STATUS.md and the traceability table brought up to date after
   pull requests 5 to 9 were merged.
 - Decided: the owner answered OQ-036 (confirmation tasks run in CI with the
