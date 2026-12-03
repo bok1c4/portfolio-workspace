@@ -218,12 +218,12 @@ func TestR053MaskingRespectsBoundaries(t *testing.T) {
 	mustSetup(t, "ask-boris", "api")
 	AddSecret("tok1")
 	_ = Do(context.Background(), "GET /x", func(ctx context.Context) error {
-		Logger("x").InfoContext(ctx, "10.0.0.12 and 10.0.0.1 and 110.0.0.1 and ip:10.0.0.1, ip10.0.0.1")
+		Logger("x").InfoContext(ctx, "10.0.0.12 and 10.0.0.1 and 010.0.0.1 and ip:10.0.0.1, ip10.0.0.1")
 		Logger("x").InfoContext(ctx, "xtok1 tok12 tok1.")
 		return nil
 	}, FromHeaders(http.Header{"X-Real-Ip": {"10.0.0.1"}}))
 	got := logBodies(store.Logs())
-	want := []string{"10.0.0.12 and [redacted] and 110.0.0.1 and ip:[redacted], ip10.0.0.1", "xtok1 tok12 [redacted]."}
+	want := []string{"10.0.0.12 and [redacted] and 010.0.0.1 and ip:[redacted], ip10.0.0.1", "xtok1 tok12 [redacted]."}
 	if fmt.Sprint(got) != fmt.Sprint(want) {
 		t.Fatalf("got %q\nwant %q", got, want)
 	}

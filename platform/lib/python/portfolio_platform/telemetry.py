@@ -425,7 +425,7 @@ def _mask_addresses(text: str, keys: frozenset) -> str:
     """Mask every spelling of the held addresses (compressed, exploded, case, mapped, port).
 
     An address is matched only where nothing that could continue it comes before or
-    after it: 10.0.0.1 is not found inside 10.0.0.12 or 110.0.0.1.
+    after it: 10.0.0.1 is not found inside 10.0.0.12 or 010.0.0.1.
     """
     out: list[str] = []
     last = 0

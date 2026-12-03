@@ -116,7 +116,8 @@ portfolio, but it is stated here so that it is a choice.
 - [x] The owner decided the first point: a new repository with the
       history rewritten (see "What was done"). The second, the home
       equipment details in `shared/`, is still open.
-- [ ] `110.0.0.1` replaced in the masking tests.
+- [x] `110.0.0.1` replaced in the masking tests by `010.0.0.1`, which is
+      not an address and tests the same boundary (a digit before).
 - [ ] The owner makes the repository public, then the settings of Group 7
       of owner-checklist.md.
 

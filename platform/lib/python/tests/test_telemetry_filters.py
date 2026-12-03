@@ -74,10 +74,10 @@ def test_r053_address_inside_a_longer_address_is_not_masked(store, monkeypatch):
     bodies = log_in_request(
         store,
         {"X-Real-IP": "10.0.0.1"},
-        "peer 10.0.0.12 then 10.0.0.1 then 110.0.0.1 then v10.0.0.1x then 10.0.0.1.",
+        "peer 10.0.0.12 then 10.0.0.1 then 010.0.0.1 then v10.0.0.1x then 10.0.0.1.",
     )
     assert bodies == [
-        "peer 10.0.0.12 then [redacted] then 110.0.0.1 then v10.0.0.1x then [redacted]."
+        "peer 10.0.0.12 then [redacted] then 010.0.0.1 then v10.0.0.1x then [redacted]."
     ]
 
 
