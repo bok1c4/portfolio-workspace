@@ -4,6 +4,13 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-03
 
+- Added: the `confirm` workflow and `platform/scripts/confirm.sh`, the first
+  part of design tasks T-01, T-02 and T-04. Started by hand, on `main`
+  only, with the development keys only; it sends a handful of small
+  requests to Cloudflare and Grafana and prints what came back. Not run
+  yet. Also: the repository variable `PLATFORM_DEPLOY_ENABLED` is `true`,
+  so `keys`, `evals` and `deploy` run on `main`; they are still
+  placeholders and read no key.
 - Added: both sets of keys. Five development keys and seven production
   keys are stored as GitHub environment secrets, with one OpenRouter key in
   each gateway under the alias `default`. `platform/keys/record.yaml` lists
