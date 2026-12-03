@@ -123,6 +123,14 @@ def _number(point) -> Any:
     return point.as_double if point.WhichOneof("value") == "as_double" else point.as_int
 
 
+def _temporality(metric, kind) -> str | None:
+    """'cumulative', 'delta' or 'unspecified' for sums and histograms; None for a gauge."""
+    if kind not in ("sum", "histogram", "exponential_histogram"):
+        return None
+    value = getattr(metric, kind).aggregation_temporality
+    return {1: "delta", 2: "cumulative"}.get(value, "unspecified")
+
+
 def _decode_metrics(req, out: dict) -> None:
     for rm in req.resource_metrics:
         resource = _attrs(rm.resource.attributes)
@@ -133,17 +141,31 @@ def _decode_metrics(req, out: dict) -> None:
                 points = []
                 if kind in ("gauge", "sum"):
                     for p in getattr(metric, kind).data_points:
-                        points.append({"attributes": _attrs(p.attributes), "value": _number(p)})
+                        points.append(
+                            {
+                                "attributes": _attrs(p.attributes),
+                                "value": _number(p),
+                                "start_time_unix_nano": p.start_time_unix_nano,
+                                "time_unix_nano": p.time_unix_nano,
+                            }
+                        )
                 elif kind in ("histogram", "exponential_histogram", "summary"):
                     for p in getattr(metric, kind).data_points:
                         points.append(
-                            {"attributes": _attrs(p.attributes), "count": p.count, "sum": p.sum}
+                            {
+                                "attributes": _attrs(p.attributes),
+                                "count": p.count,
+                                "sum": p.sum,
+                                "start_time_unix_nano": p.start_time_unix_nano,
+                                "time_unix_nano": p.time_unix_nano,
+                            }
                         )
                 out["metrics"].append(
                     {
                         "name": metric.name,
                         "unit": metric.unit,
                         "type": kind,
+                        "temporality": _temporality(metric, kind),
                         "points": points,
                         "resource": resource,
                     }

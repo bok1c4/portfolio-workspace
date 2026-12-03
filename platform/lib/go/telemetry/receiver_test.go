@@ -83,14 +83,16 @@ type pointRec struct {
 	Attributes attrs
 	Value      float64
 	Exemplars  []exemplarRec
+	StartNanos uint64
 }
 
 type metricRec struct {
-	Name     string
-	Unit     string
-	Type     string // "gauge", "sum", "histogram"
-	Points   []pointRec
-	Resource attrs
+	Name        string
+	Unit        string
+	Type        string // "gauge", "sum", "histogram"
+	Temporality string // "cumulative", "delta" or "" (a gauge)
+	Points      []pointRec
+	Resource    attrs
 }
 
 // request is one HTTP request the receiver got.
@@ -327,19 +329,31 @@ func decodeMetrics(m *colmetrics.ExportMetricsServiceRequest, rec *request) {
 					}
 				} else if s := mt.GetSum(); s != nil {
 					mr.Type = "sum"
+					mr.Temporality = temporalityName(s.GetAggregationTemporality())
 					for _, p := range s.GetDataPoints() {
-						mr.Points = append(mr.Points, pointRec{Attributes: kvs(p.GetAttributes()), Value: number(p), Exemplars: decodeExemplars(p.GetExemplars())})
+						mr.Points = append(mr.Points, pointRec{Attributes: kvs(p.GetAttributes()), Value: number(p), Exemplars: decodeExemplars(p.GetExemplars()), StartNanos: p.GetStartTimeUnixNano()})
 					}
 				} else if h := mt.GetHistogram(); h != nil {
 					mr.Type = "histogram"
+					mr.Temporality = temporalityName(h.GetAggregationTemporality())
 					for _, p := range h.GetDataPoints() {
-						mr.Points = append(mr.Points, pointRec{Attributes: kvs(p.GetAttributes()), Value: float64(p.GetCount())})
+						mr.Points = append(mr.Points, pointRec{Attributes: kvs(p.GetAttributes()), Value: float64(p.GetCount()), StartNanos: p.GetStartTimeUnixNano()})
 					}
 				}
 				rec.Metrics = append(rec.Metrics, mr)
 			}
 		}
 	}
+}
+
+func temporalityName(t metricspb.AggregationTemporality) string {
+	switch t {
+	case metricspb.AggregationTemporality_AGGREGATION_TEMPORALITY_CUMULATIVE:
+		return "cumulative"
+	case metricspb.AggregationTemporality_AGGREGATION_TEMPORALITY_DELTA:
+		return "delta"
+	}
+	return "unspecified"
 }
 
 func number(p *metricspb.NumberDataPoint) float64 {

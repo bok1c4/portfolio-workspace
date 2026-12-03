@@ -37,7 +37,10 @@ package telemetry
 
 import (
 	"context"
+	"crypto/rand"
 	"crypto/tls"
+	"encoding/binary"
+	"encoding/hex"
 	"errors"
 	"fmt"
 	"log/slog"
@@ -204,6 +207,9 @@ func Setup(project, service string, opts ...Option) error {
 		attribute.String("service.namespace", project),
 		attribute.String("service.name", service),
 		attribute.String("deployment.environment.name", environment),
+		// C002-10 (S-7): unique per process, so the running totals of two
+		// processes of one service are separate series. Made once, here.
+		attribute.String("service.instance.id", newInstanceID()),
 	)
 
 	// C002-2: one base address and one header set, from the standard variables.
@@ -233,11 +239,14 @@ func Setup(project, service string, opts ...Option) error {
 	}
 
 	spans, logs := &heldSpans{}, &heldLogs{}
-	// C002-9: a reader that collects only when the flush asks. C002-10: delta
-	// temporality for every instrument, so points of a flush that was dropped
-	// are never sent again and a series that did not change is not re-sent.
+	// C002-9: a reader that collects only when the flush asks. C002-10 (S-7):
+	// cumulative temporality for every instrument, because the store refuses
+	// delta sums. Sums and histograms are running totals since the process
+	// started and keep the SDK's start time; an abandoned export is not
+	// retried, but the next flush's totals include its counts. Every instrument
+	// is reported on every collection, touched by this request or not.
 	reader := sdkmetric.NewManualReader(sdkmetric.WithTemporalitySelector(func(sdkmetric.InstrumentKind) metricdata.Temporality {
-		return metricdata.DeltaTemporality
+		return metricdata.CumulativeTemporality
 	}))
 	// C002-7: every request is traced, not sampled away.
 	tp := sdktrace.NewTracerProvider(sdktrace.WithSampler(sdktrace.AlwaysSample()), sdktrace.WithResource(res), sdktrace.WithSpanProcessor(spans))
@@ -322,4 +331,18 @@ func componentNames() []string {
 		return nil
 	}
 	return []string{fmt.Sprintf("%T", st.reader), fmt.Sprintf("%T", st.spans), fmt.Sprintf("%T", st.logs)}
+}
+
+// newInstanceID returns a random version 4 UUID, the value of service.instance.id
+// (C002-10, S-7). It is made once per Setup.
+func newInstanceID() string {
+	var b [16]byte
+	if _, err := rand.Read(b[:]); err != nil {
+		// rand.Read does not fail on supported platforms; fall back to the clock.
+		binary.BigEndian.PutUint64(b[8:], uint64(time.Now().UnixNano()))
+	}
+	b[6] = b[6]&0x0f | 0x40
+	b[8] = b[8]&0x3f | 0x80
+	h := hex.EncodeToString(b[:])
+	return h[0:8] + "-" + h[8:12] + "-" + h[12:16] + "-" + h[16:20] + "-" + h[20:]
 }
