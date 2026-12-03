@@ -1,0 +1,9 @@
+# Shows: a description naming a hosting target other than railway or vercel.
+# Expected: rejected by the SCHEMA (`target` not one of the enum values); the
+# TOOL turns that error into "target sample-cloud is unsupported".
+# Illustrates: R-003 (any other target is reported as unsupported).
+schema_version: 1
+project: sample-api
+service: sample-api
+target: sample-cloud
+tests: make test

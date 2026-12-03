@@ -1,0 +1,81 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:portfolio-workspace:platform:contract:c-001:project-description:1",
+  "title": "C-001 project description (platform.yaml)",
+  "description": "The form of <project>/platform.yaml, the one file a project keeps about itself and from which it is deployed (R-001). The file is YAML; this schema describes the data it parses to. The schema checks shape only: which fields exist, their types and the form of names. Rules that depend on the target or on other descriptions (the Railway rules R-027, R-028, R-050 and the memory sum R-035) are checked by `platformctl validate`, not here, so that each refusal gives the message the spec asks for. See c-001-project-description.md.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "project", "service", "target", "tests"],
+  "properties": {
+    "schema_version": {
+      "description": "Version of this contract the file is written against. Only 1 exists. A change that would make an existing valid file invalid, or change a field's meaning, raises it.",
+      "type": "integer",
+      "const": 1
+    },
+    "project": {
+      "description": "Name of the project: the name of the folder the file sits in (for example `ask-boris`). Used in deploys and as the project attribute of telemetry. Lower-case letters, digits and single hyphens, starting with a letter. `platformctl validate` checks that it equals the folder name (R-001).",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 32,
+      "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$"
+    },
+    "service": {
+      "description": "Name of the service this project deploys, as it appears on the host and as the service attribute of telemetry. Same form as `project`.",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 32,
+      "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$"
+    },
+    "target": {
+      "description": "Hosting target the service is deployed to (R-003, D-002, D-033). Any other value is an unsupported target; `platformctl validate` reports it as unsupported.",
+      "type": "string",
+      "enum": ["railway", "vercel"]
+    },
+    "tests": {
+      "description": "Command that runs the project's tests (R-004). Run by CI from the project's folder; a zero exit status is a pass, anything else a failure.",
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S"
+    },
+    "evals": {
+      "description": "Command that runs the project's eval set through the evals harness (R-005). Run by CI from the project's folder; only its exit status is read (owner, OQ-023). Leave the field out when the project has no AI feature and so no eval set (D-018); the eval job is then skipped.",
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S"
+    },
+    "memory_budget_mb": {
+      "description": "Upper limit, in megabytes, on the memory the service may use (D-041). Required when `target` is `railway` (R-028); budgets of all Railway descriptions together are at most 512 MB (R-035). Both rules are checked by `platformctl validate`, not by this schema.",
+      "type": "integer",
+      "minimum": 1
+    },
+    "keys": {
+      "description": "Names of the keys the service needs from its environment, never their values (R-006). Each name is the environment variable the service reads, in upper case with underscores. Leave out, or give an empty list, when the service needs none.",
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 64,
+        "pattern": "^[A-Z][A-Z0-9_]*$"
+      }
+    },
+    "always_on": {
+      "description": "Whether the service asks to run without sleeping. Exists only so the request can be refused: `true` on Railway is refused by `platformctl validate` (R-050, R-026). Absent means false.",
+      "type": "boolean"
+    },
+    "volumes": {
+      "description": "Mount paths of stored volumes the service asks for. Exists only so the request can be refused: any entry on Railway is refused by `platformctl validate` (R-027). Absent or empty means none.",
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "pattern": "^/"
+      }
+    },
+    "database": {
+      "description": "Whether the service asks for a database on its host. Exists only so the request can be refused: `true` on Railway is refused by `platformctl validate` (R-027). Absent means false. A database kept elsewhere (for example Supabase) is not declared here.",
+      "type": "boolean"
+    }
+  }
+}

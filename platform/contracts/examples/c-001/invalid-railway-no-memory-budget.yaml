@@ -1,0 +1,9 @@
+# Shows: a Railway service with no memory budget.
+# Expected: accepted by the SCHEMA; rejected by the TOOL with a message
+# saying the memory budget is missing.
+# Illustrates: R-028.
+schema_version: 1
+project: sample-api
+service: sample-api
+target: railway
+tests: make test
