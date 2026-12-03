@@ -2,6 +2,22 @@
 
 Newest first. Format is described in ../shared/CONVENTIONS.md.
 
+## 2026-12-04
+
+- Decided: the owner approved amendment S-7 to R-014 (OQ-040). Metrics are
+  sent as running totals, because Grafana Cloud refuses increments; a send
+  that fails is still never retried. C-002 rule C002-10 changed to match.
+  The helpers still send increments until they are changed.
+- Decided: the count store is reached through a Worker, one per
+  environment (ADR-0006, OQ-046). The first `confirm` run measured a
+  quarter to half a second per statement over the REST API and found that
+  a D1 token reaches both databases.
+- Decided: the gateway token is narrowed to "AI Gateway Run" and tested
+  (OQ-027c). The owner replaces the development token first.
+- Changed: OQ-045 resolved. Workers AI and OpenRouter both answer through
+  `portfolio-dev` by the gateway's compat address with the one gateway
+  token.
+
 ## 2026-12-03
 
 - Added: the `confirm` workflow and `platform/scripts/confirm.sh`, the first
