@@ -1,0 +1,349 @@
+# Owner's setup checklist: platform
+
+- Task: T-24 in design.md
+- For: the repository owner, one person, once
+- Sources: design.md, ADR-0002, ADR-0005, the answers OQ-015 to OQ-035 in
+  ../OPEN_QUESTIONS.md, and D-020, D-025, D-029, D-033, D-041 to D-043 in
+  ../../shared/DECISIONS.md
+
+This is the list of things the build needs that only you may do. Do the
+groups in order. Each item says what to do and how you know it is done. The
+source of each item is in parentheses.
+
+How to read the notes:
+
+- **Unconfirmed** means the design rests on a provider's documentation that
+  nobody has tried yet. The task named next to it confirms it. If it turns
+  out false, the task brings it back to you.
+- **(find the setting in the provider's current interface)** means the design
+  does not say where in the provider's pages the setting is. It says only
+  what must be true afterwards. Check that it is true; do not trust a
+  guessed menu path.
+- A session never sees a key value. Read "Never" at the end before you
+  start (D-041, R-040, ADR-0005).
+
+The budget: the 5 USD Railway fee is the whole budget. Every other provider
+costs exactly 0 (OQ-015, D-020, D-042).
+
+## Group 1: Accounts
+
+Unblocks: T-01, T-02, T-03 and T-04 (they need accounts and development
+keys) (design, "Task breakdown").
+
+- [ ] Create a Cloudflare account on its free plan. Done when you can sign
+  in and see the account's AI Gateway and D1 pages (D-025, ADR-0001,
+  ADR-0002). One account holds both environments.
+- [ ] Create a Grafana Cloud account on its free plan. Done when you can
+  sign in and the stack shows the free plan (D-029, OQ-022).
+- [ ] Create an OpenRouter account. Done when you can sign in (D-042).
+- [ ] Check that the Railway and Vercel accounts exist and you can sign in
+  to both. Railway is on the Hobby plan that is already paid (D-020,
+  OQ-015). You create nothing new there.
+- [ ] Accept each provider's terms yourself, in the provider's own page.
+  A session may not accept terms for you. Done when you have signed in
+  to each of the three new accounts past any terms page (design,
+  "Deployment and operations").
+- [ ] Do not add a payment method to any account except the existing
+  Railway plan. Done when no billing page of Cloudflare, Grafana Cloud or
+  OpenRouter shows a card (OQ-015, D-042: no credits bought). If a
+  provider will not let you finish sign-up without a payment method, stop
+  and tell the platform session. The design does not cover that case.
+
+## Group 2: Cloudflare, gateways and count stores
+
+Unblocks: T-01 (gateway facts, OQ-027), T-02 (D1 facts), T-11, T-16.
+
+- [ ] Create the AI Gateway `portfolio-dev` with logging on. Done when the
+  gateway's settings show logging on (ADR-0002, OQ-020; find the setting
+  in the provider's current interface).
+- [ ] Create the AI Gateway `portfolio-prod` with logging off. Done when the
+  gateway's settings show logging off. This is the setting that keeps
+  prompt and answer text out of production, so look at it twice (ADR-0002,
+  R-046, OQ-020). T-16 later reads both settings back.
+- [ ] Make both gateways require authentication, so a call without a token
+  is refused. Done when the gateway's settings show it (design, "A model
+  call": the library presents one token with Cloudflare's "AI Gateway
+  Run" permission; find the setting in the provider's current interface).
+- [ ] Create two D1 databases, `counts-dev` and `counts-prod`. Done when
+  both are listed in the account (design, "Components"; ADR-0001). Do not
+  create tables; a workflow does (design, "Deployment and operations").
+- [ ] Note the Cloudflare account identifier and the two database
+  identifiers for the key record. They are not secrets and will be
+  visible to everyone once the repository is public (design, "Public
+  repository").
+
+Unconfirmed, and checked by T-01: dynamic routes on the free plan, logging
+off per gateway, and that a Run token cannot also call Workers AI directly.
+Cloudflare's "AI Gateway Run" permission covers every gateway in the
+account, so a development token could technically call `portfolio-prod`.
+Our own check of key identifiers against the key record is what prevents it,
+which is why the record must be accurate (ADR-0002, design "Risks", R-039).
+
+## Group 3: OpenRouter
+
+Unblocks: T-01 (the fallback path), T-12 onwards.
+
+- [ ] Turn on the account setting that forbids routing to providers that
+  train on prompts. Done when the setting reads as on (R-044, design
+  "Gemini, AI Studio, training"; find the setting in the provider's
+  current interface). The design says the setting is "recorded in the
+  checklist", so this ticked box is the record.
+- [ ] Do not buy credits. Done when the account balance is 0 and stays 0
+  (D-042, OQ-015).
+
+## Group 4: Grafana Cloud
+
+Unblocks: T-04, T-09 (live test), T-20.
+
+- [ ] Confirm the stack is on the free plan and no payment method is
+  attached (D-029, OQ-015).
+- [ ] Find and note the stack's OTLP address and its usage-limit page.
+  The address is not a secret; it goes to services as a variable
+  (design, "Telemetry for one request", ADR-0003). The free plan allows
+  10,000 active series, 50 GB of logs and 50 GB of traces, 14 days of
+  retention; our own ceiling is half of each (OQ-022, R-038).
+
+Tokens for Grafana are created in Group 6.
+
+## Group 5: Railway account limits
+
+Unblocks: R-031 and R-052 checks in T-18; protects the budget from now on.
+
+- [ ] Set a usage alert at 5 USD that sends you email. Done when Railway's
+  usage settings show it (OQ-017, R-031, D-041).
+- [ ] Set a hard limit at 10 USD. This is the smallest hard limit Railway
+  offers; a hard cap at 5 USD is not possible. Done when Railway's usage
+  settings show it (OQ-017, R-052, D-041).
+
+Unconfirmed, T-03: whether Railway's API exposes these two settings so that
+`platformctl railway verify` can read them back. If not, you tick them by
+hand in a checklist kept in the repository, marked as done by hand (OQ-033,
+design "Risks").
+
+## Group 6: Keys, development first
+
+Unblocks: T-01, T-02, T-04 (development keys and the Railway token, which
+T-03 needs), then everything that calls a provider.
+
+Rules for every key (R-006, R-039, R-041, ADR-0005):
+
+- There are two sets, development and production, never shared.
+- Give each key the narrowest permission the design names, and say so in
+  the provider's key description.
+- You make each key yourself, in the provider's page. You enter its value
+  only where the table in Group 8 says, never anywhere else.
+- Every key is added as one line to `platform/keys/record.yaml` with these
+  fields and no others: name, identifier, provider, environment, creation
+  date, `used_in_dev_or_test: true|false`. The identifier is what the
+  provider shows for the key; it is not secret. Never write the value
+  (design, "A development key in production", "Replaced before
+  production"; R-041).
+- Until the repository is public, a record line goes in by a normal commit.
+  After that, `main` is protected, so it goes in by pull request.
+
+Unconfirmed and settled by T-01 and T-04: whether Cloudflare lets a program
+look up a token's identifier, and whether OpenRouter and Grafana do. Where
+there is no lookup, you are the check (design, "Deploy", table of who checks
+which key; OQ-033).
+
+The full list of keys the design implies:
+
+| Key | Dev | Prod | Narrowest permission the design names | Held by |
+| --- | --- | --- | --- | --- |
+| Gateway Run token, `CLOUDFLARE_GATEWAY_TOKEN` | yes | yes | Cloudflare "AI Gateway Run" | the service, and CI |
+| Count-store token | yes | yes | D1 access limited to that environment's one database if Cloudflare allows it (T-02) | the service, and CI |
+| Cloudflare edit token | yes | yes | edit rights, enough to apply the gateway route and limits and to create the count store's tables, for that environment only | the GitHub environment |
+| OpenRouter key | yes | yes | none named | stored in that environment's gateway, nowhere else |
+| Grafana write token | yes | yes | write-only: `metrics:write`, `logs:write`, `traces:write` | the service, and CI |
+| Grafana read token | no | one | read-only, for the weekly job | the `production` environment |
+| Railway API token | no | one | none named | the `production` environment |
+| Vercel API token | no | one | none named | the `production` environment |
+
+Sources: design "Deployment and operations" (table and the paragraph after
+it), "Deploy" (Keys in CI, Keys on the hosts), "A model call" (One gateway),
+R-043, R-039, D-029.
+
+Development items, in this order:
+
+- [ ] Create the development Cloudflare gateway Run token. Name it
+  `CLOUDFLARE_GATEWAY_TOKEN` (the only name the design fixes). Done when
+  it exists, permission "AI Gateway Run" only (design, "A model call").
+- [ ] Create the development count-store token, limited to `counts-dev` if
+  Cloudflare allows it. Done when it exists. Unconfirmed, T-02: if a token
+  cannot be limited to one database, the design falls back to a Worker in
+  front of D1 and comes back to you (ADR-0001, design "Risks").
+- [ ] Create the development Cloudflare edit token. Done when it exists and
+  is limited to what the route, the limits and the tables need. The design
+  names "edit rights" only (design, "Deployment and operations"; find the
+  permission names in the provider's current interface).
+- [ ] Create the development OpenRouter key. Done when it exists. Enter
+  its value only into the `portfolio-dev` gateway as a provider key
+  (OQ-020, R-043, design "One gateway"). Done when the gateway lists an
+  OpenRouter provider key and no service or secret holds the value.
+- [ ] Create the development Grafana write token with scopes
+  `metrics:write`, `logs:write` and `traces:write` and nothing else. Done
+  when the token's page lists exactly those three (D-029, design
+  "Telemetry for one request").
+- [ ] Create the Railway API token (production) and the Vercel API token
+  (production). They are production-only: development is your machine and
+  CI runs, nothing is deployed there (OQ-016). Done when both exist. T-03
+  needs the Railway one.
+- [ ] Add a line to `platform/keys/record.yaml` for every key made so far,
+  with the identifier the provider shows and `used_in_dev_or_test: true`
+  for any development key. Done when the file has one line per key and
+  you have checked, key by key, that no value is in it (R-041).
+- [ ] Keep each value in a place only you control until it is entered where
+  Group 8 says. The design names no such place. Do not put it in any file
+  of the repository.
+- [ ] Before T-01 starts, decide with the platform session how a
+  confirmation task may use a development key without being given its
+  value (for example, you run the check on your machine). The design does
+  not say how.
+
+## Group 7: Making the repository public
+
+Unblocks: T-00 completes; T-08 and T-17 depend on T-00; environments with
+their own secrets, secret scanning and protection of `main` exist only
+for a public repository on the free plan (OQ-032, ADR-0005).
+
+Do these in order and do not skip the first four.
+
+- [ ] Wait for T-00 to finish and read its report. It scans every branch,
+  tag and pull-request ref for keys and for personal details and lists
+  what would become visible. Done when you have read it and either fixed
+  what it found or accepted what it listed (design "Risks"; R-040).
+  Everything in the repository, its history and the commit author
+  details becomes visible to anyone (ADR-0005).
+- [ ] Check that P-014 is applied: D-021 is amended by the coordinating
+  session. Done when `shared/DECISIONS.md` says the repository is public
+  (P-014, ADR-0005).
+- [ ] Check that the MIT licence is in the repository root. Done when the
+  licence file is there (D-040, P-014).
+- [ ] Check that no provider key value, as opposed to name or identifier,
+  is anywhere in the repository. Done when T-00's report says so.
+- [ ] Make the repository public. This is your step; no session does it
+  (OQ-032, ADR-0005). Done when the repository page shows it as public to
+  a signed-out visitor.
+- [ ] Protect `main`. A pull request cannot be merged until the one
+  required check, `gate`, has passed; direct pushes are refused; no
+  bypass, so the rule applies to you too (design "No key in the
+  repository"; ADR-0005; R-040). Done when a direct push to `main` is
+  refused. Gap: the design does not say what to do if the provider's page
+  will not let you pick `gate` before the workflow that creates it
+  exists (T-17 comes after T-00). If so, tell the platform session.
+- [ ] Create two environments, `development` and `production`, and restrict
+  both to `main`. Done when each environment's settings show only `main`
+  as allowed (design "Keys in CI"; ADR-0005; R-039).
+- [ ] Turn on secret scanning with push protection. Done when both show
+  on (design "No key in the repository"; R-040).
+- [ ] Require approval before workflows from forks run. Done when the
+  setting shows it (design "Public repository").
+- [ ] Set the workflow token to read-only by default. Done when the setting
+  shows read-only (design "Public repository").
+
+Each of these settings is in the repository's settings on GitHub; find the
+exact setting in the provider's current interface.
+
+## Group 8: Entering the values
+
+Unblocks: T-17 (the `gate` workflow and its jobs), T-16, T-18 to T-20, and
+any deploy.
+
+Where each value goes (design "Deploy", "Deployment and operations";
+ADR-0005; R-006):
+
+| Value | Where |
+| --- | --- |
+| Gateway token, count-store token, Cloudflare edit token, Grafana write token, development set | secrets of the `development` environment, under the names the record uses; the same names in both environments |
+| The same four, production set | secrets of the `production` environment |
+| Grafana read token, Railway API token, Vercel API token | secrets of the `production` environment only |
+| Gateway token, count-store token and Grafana write token, production set | also host variables of the deployed services (Railway variables, Vercel environment variables) |
+| OpenRouter key | stored in the gateway, never in a secret or variable |
+| Non-secret values (gateway address, Grafana OTLP address, expected key identifiers, `platformctl railway plan` prints some) | host variables, plain |
+
+- [ ] Enter the development set as secrets of the `development` environment.
+  Done when the environment lists the secret names and no value is
+  visible (ADR-0005).
+- [ ] Enter the production set as secrets of the `production` environment,
+  including the Grafana read token and the Railway and Vercel API tokens.
+  Done when the environment lists the names.
+- [ ] Enter the production gateway token, count-store token and Grafana
+  write token, and the non-secret variables, as variables on Railway and
+  Vercel for each deployed service. Done when `platformctl keys check`
+  (T-07) reports no missing name (R-006).
+- [ ] Use the same name in both environments. The design fixes only
+  `CLOUDFLARE_GATEWAY_TOKEN`. For the others, use the names the first
+  `platform.yaml` files and the key record use. Gap: the design does not
+  list the other names.
+- [ ] For the two keys no program can check, the OpenRouter key and the
+  Grafana write token, compare the identifier you stored with the record
+  yourself. Done when the identifier in the gateway or Grafana's page
+  equals the record's, for each environment (design "Deploy", table;
+  OQ-033). T-04 may find a lookup that makes this automatic.
+- [ ] Make no change on Vercel itself. `vercel.json` turns off deploys from
+  Git, and T-17 writes it (design "Deployment and operations"; D-033).
+
+## Group 9: Railway services
+
+Unblocks: T-17 (sample service), T-18 (daily verify, sleep test), and every
+Railway deploy. Needs T-06, which writes `platformctl railway plan`.
+
+Run `platformctl railway plan` and set each Railway service exactly as it
+prints. This is the one place a setting is typed by hand rather than taken
+from the description (design "Railway rules"; R-026, R-027).
+
+For each service:
+
+- [ ] Root folder as printed (design "Deployment and operations").
+- [ ] Watch paths as printed: the project's folder and `platform/lib/`.
+  Done when they equal the printed ones; the daily verification compares
+  them (design "Which service deploys").
+- [ ] The service is connected to the branch `main` only (R-002).
+- [ ] Sleeping on, so the service sleeps when idle. Done when the service's
+  settings show it (R-026, D-041). Railway's configuration file has no
+  field for this and is deprecated, so it cannot be set there (design
+  "Railway rules").
+- [ ] "Wait for CI" on. Done when the service's settings show it (D-033,
+  ADR-0004, design "Deploy").
+- [ ] No database and no volume is attached to any service (R-027, D-041).
+  Done when the account lists none.
+
+Unconfirmed, T-03: that Railway's API exposes sleeping, volumes and watch
+paths, and how "Wait for CI" treats a skipped job. If it cannot be read,
+you tick this list by hand (OQ-033).
+
+## Group 10: Before the first production deploy
+
+Unblocks: T-17's first production deploy and T-23's review (R-041).
+
+- [ ] Replace every production key that was used while building or testing
+  with a fresh one: make the new key, enter it in the places Group 8
+  names, delete the old key at the provider. Done when no production key
+  of the old generation is left at any provider (R-041, design
+  "Deployment and operations").
+- [ ] Update `platform/keys/record.yaml`: new identifier and creation date
+  for each replaced key, and `used_in_dev_or_test: false` on every
+  production key. Done when `platformctl keys check` passes on `main`:
+  it fails if a production key is marked used, or if a production key
+  name on a host is missing from the record (design "Replaced before
+  production").
+- [ ] Check that a development key is not in any production place, by
+  comparing identifiers (R-039).
+- [ ] Look once more at the `portfolio-prod` gateway: logging off (R-046).
+  After the first deploy, run the marker check by hand; the weekly job
+  does it afterwards (design "No production text").
+
+## Never
+
+- Never paste a key into a chat, an issue, a commit, a pull request or any
+  file in the repository (R-040, R-042).
+- Never give a session a key value, including a development key. A session
+  works with names and identifiers only (R-041, design "Keys on the hosts").
+- Never add a payment method, buy credits, or upgrade a plan (OQ-015,
+  D-042).
+- Never use a development key in production or a production key in
+  development or testing (R-039, R-041).
+- Never switch production gateway logging on (OQ-020, ADR-0002).
+- Never use a workflow trigger that runs a fork's code with secrets
+  (`pull_request_target`, or `workflow_run` with secrets) (design
+  "Public repository").
