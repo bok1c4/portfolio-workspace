@@ -4,6 +4,24 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-03
 
+- Added: build tasks T-06 (`platformctl validate` and `railway plan`), T-07
+  (key record and `platformctl keys check`), T-09 (Python telemetry helper
+  and fake OTLP receiver) and T-10 (Go telemetry helper), each on its own
+  branch, not yet merged.
+- Fixed: eleven defects an independent review found in the Python telemetry
+  helper before it was proposed for merging, among them metrics sent again
+  after being dropped, the one second limit not holding for async services
+  under load, and packets sent after a request when a name lookup was slow.
+  The Go helper was built with the same corrections.
+- Fixed: defects an independent review found in the Go telemetry helper
+  before merging, among them every response waiting for the telemetry
+  flush, a proxy setting that could receive the store's token, and visitor
+  addresses escaping in another spelling or when flushes overlapped. Six of
+  them existed in the Python helper too and are fixed there.
+- Added: OQ-039 (wording of R-039 for providers with production keys only)
+  and OQ-040 (whether Grafana Cloud stores delta metrics; unconfirmed).
+- Changed: STATUS.md and the traceability table brought up to date after
+  pull requests 5 to 9 were merged.
 - Decided: the owner answered OQ-036 (confirmation tasks run in CI with the
   development environment's secrets, after the repository is public),
   OQ-037 (Railway-only settings are refused on Vercel too; a memory budget

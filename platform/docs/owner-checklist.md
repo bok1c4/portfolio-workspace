@@ -133,9 +133,10 @@ Rules for every key (R-006, R-039, R-041, ADR-0005):
   the provider's key description.
 - You make each key yourself, in the provider's page. You enter its value
   only where the table in Group 8 says, never anywhere else.
-- Every key is added as one line to `platform/keys/record.yaml` with these
-  fields and no others: name, identifier, provider, environment, creation
-  date, `used_in_dev_or_test: true|false`. The identifier is what the
+- Every key is added as one line to `platform/keys/record.yaml` with these fields: name, identifier, provider, environment, creation
+  date (`created`), `used_in_dev_or_test: true|false`, and optionally
+  `replaced` (a date) and `note`. The file's own comment block explains
+  each. The identifier is what the
   provider shows for the key; it is not secret. Never write the value
   (design, "A development key in production", "Replaced before
   production"; R-041).
