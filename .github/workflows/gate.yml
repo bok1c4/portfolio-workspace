@@ -1,0 +1,246 @@
+# The gate: one workflow for every pull request and every push to main
+# (platform design, "Deploy"; ADR-0004, ADR-0005; R-002, R-004, R-005, R-006,
+# R-040). It has no path filter, so every commit has a result. Its last job,
+# `gate`, is the one check branch protection requires: it passes only when
+# every job before it succeeded or was skipped for having nothing to do.
+#
+# Rules that keep a pull request, from a fork or not, away from any key
+# (design, "Public repository"). Keep every one of them true:
+#   1. Triggers are `pull_request` and `push` to main only. Never
+#      `pull_request_target`, and never `workflow_run`, which run with
+#      secrets on code a stranger controls.
+#   2. The workflow token is read-only (`permissions: contents: read`), and no
+#      job asks for more.
+#   3. No job that can run on a pull request names an environment or reads a
+#      secret. Only `keys`, `evals` and `deploy` do, and each is limited to a
+#      push to main. GitHub gives a pull request from a fork no secrets in any
+#      case, and the environments are restricted to main.
+#   4. Every third-party action is pinned to a full commit SHA, with its
+#      version in a comment.
+#   5. Nothing from the event (branch names, titles) is placed into a shell
+#      command; it goes through `env:` first.
+#
+# Unverified until it runs on GitHub: this file has only been linted
+# (actionlint), never run.
+
+name: gate
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+# A newer push to the same pull request replaces the run in progress. A push
+# to main has its own group, so a run on main is never cancelled.
+concurrency:
+  group: gate-${{ github.event_name == 'pull_request' && format('pr-{0}', github.event.pull_request.number) || format('run-{0}', github.run_id) }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  # Which projects does this change touch? (R-004)
+  changed:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      projects: ${{ steps.list.outputs.projects }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0 # the range from the base needs the history
+          persist-credentials: false
+      - uses: ./.github/actions/setup-platformctl
+      - name: List the touched projects
+        id: list
+        env:
+          EVENT: ${{ github.event_name }}
+          PR_BASE: ${{ github.event.pull_request.base.sha }}
+          PR_HEAD: ${{ github.event.pull_request.head.sha }}
+          PUSH_BEFORE: ${{ github.event.before }}
+          PUSH_SHA: ${{ github.sha }}
+        run: |
+          if [ "$EVENT" = pull_request ]; then
+            base=$PR_BASE
+            head=$PR_HEAD
+          else
+            # On the first push of a branch `before` is all zeros, and
+            # platformctl then counts every project as touched.
+            base=$PUSH_BEFORE
+            head=$PUSH_SHA
+          fi
+          projects=$(platformctl changed --base "$base" --head "$head" --json)
+          echo "touched: $projects"
+          echo "projects=$projects" >> "$GITHUB_OUTPUT"
+
+  # No key in the change (R-040). Found values are masked (--redact); the
+  # output names the file and line only.
+  secrets:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Install gitleaks (pinned, checksum verified)
+        run: |
+          sh .github/scripts/install-gitleaks.sh "$RUNNER_TEMP/gitleaks"
+          echo "$RUNNER_TEMP/gitleaks" >> "$GITHUB_PATH"
+      - name: Scan the commits of this change
+        env:
+          EVENT: ${{ github.event_name }}
+          PR_BASE: ${{ github.event.pull_request.base.sha }}
+          PR_HEAD: ${{ github.event.pull_request.head.sha }}
+          PUSH_BEFORE: ${{ github.event.before }}
+          PUSH_SHA: ${{ github.sha }}
+        run: |
+          if [ "$EVENT" = pull_request ]; then
+            range="$PR_BASE..$PR_HEAD"
+          elif [ -z "$(echo "$PUSH_BEFORE" | tr -d 0)" ]; then
+            range="$PUSH_SHA" # first push of a branch: all of its history
+          else
+            range="$PUSH_BEFORE..$PUSH_SHA"
+          fi
+          echo "scanning $range"
+          gitleaks detect --source . --config .gitleaks.toml --redact --verbose --no-banner --log-opts "$range"
+
+  # Descriptions, key record, Railway plan. Nothing here reads a secret.
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup-platformctl
+      - name: Validate every project description (R-001, R-003, R-027, R-028, R-035, R-050)
+        run: platformctl validate
+      - name: Check the key record (R-041; the record only, no host)
+        run: platformctl keys check
+      - name: Print the Railway plan (informational)
+        continue-on-error: true
+        run: platformctl railway plan
+
+  # Each touched project's tests (R-004). Skipped when nothing is touched.
+  tests:
+    needs: changed
+    if: needs.changed.outputs.projects != '[]'
+    name: tests (${{ matrix.project }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        project: ${{ fromJSON(needs.changed.outputs.projects) }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup-platformctl
+      # platform's tests include the Python library, which needs 3.11 or newer.
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Run the project's tests
+        env:
+          PROJECT: ${{ matrix.project }}
+        run: platformctl run tests "$PROJECT"
+
+  # ---------------------------------------------------------------------
+  # The three jobs below exist, but are switched off. They run only on a push
+  # to main AND only when the repository variable PLATFORM_DEPLOY_ENABLED is
+  # the text `true`. The variable is unset today. The owner sets it after the
+  # repository is public, the `development` and `production` environments
+  # exist and restricted to main, and the keys are stored in them (checklist
+  # T-24, task T-00). Until then a push to main runs the jobs above only.
+  # ---------------------------------------------------------------------
+
+  # Keys are on the host and the key record is clean (R-006, R-041).
+  keys:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.PLATFORM_DEPLOY_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    environment: production
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup-platformctl
+      - name: Read the key names held on the hosts
+        # PLACEHOLDER (design task T-18, after T-03): the readers of key names
+        # on Railway and Vercel do not exist yet. When they do, this step
+        # writes the names to a file, which the next step passes as
+        # --host-names. This is the one job that will be given a host's API
+        # token, from the production environment.
+        run: echo "host-names reader not built yet; comparing the key record only"
+      - name: Check the key record and the keys
+        run: platformctl keys check
+
+  # The project's eval set, run once on the merged commit, with development
+  # keys (R-005). The harness's exit status is the whole result (OQ-023).
+  evals:
+    needs: [changed, secrets, checks, tests]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.PLATFORM_DEPLOY_ENABLED == 'true' && needs.changed.outputs.projects != '[]'
+    name: evals (${{ matrix.project }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment: development
+    strategy:
+      fail-fast: false
+      matrix:
+        project: ${{ fromJSON(needs.changed.outputs.projects) }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup-platformctl
+      - name: Run the project's eval set
+        env:
+          PROJECT: ${{ matrix.project }}
+        # A project with no eval set prints that and passes (R-005, D-018).
+        run: platformctl run evals "$PROJECT"
+
+  # Vercel projects only (R-002, R-003). It needs every other job, so a failed
+  # or unfinished job blocks it. Railway deploys are not made here: Railway
+  # deploys from main itself and waits for this workflow's checks.
+  deploy:
+    needs: [changed, secrets, checks, tests, keys, evals]
+    if: >-
+      ${{ !cancelled()
+      && github.event_name == 'push' && github.ref == 'refs/heads/main'
+      && vars.PLATFORM_DEPLOY_ENABLED == 'true'
+      && !contains(needs.*.result, 'failure')
+      && !contains(needs.*.result, 'cancelled') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment: production
+    steps:
+      - name: Deploy the Vercel projects
+        # PLACEHOLDER (a later part of design task T-17): `vercel build` and
+        # `vercel deploy --prod` for each touched project whose target is
+        # vercel, with vercel.json turning off Vercel's own deploys from Git.
+        # No project targets Vercel yet, so there is nothing to deploy.
+        run: echo "Vercel deploy not built yet; no project targets Vercel"
+
+  # The one check that branch protection requires. It runs even when a job
+  # before it failed or was cancelled, and fails unless every one of them
+  # succeeded or was skipped.
+  gate:
+    if: always()
+    needs: [changed, secrets, checks, tests, keys, evals, deploy]
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Every job succeeded or was skipped
+        env:
+          NEEDS: ${{ toJSON(needs) }}
+        run: |
+          echo "$NEEDS" | jq -r 'to_entries[] | "\(.key): \(.value.result)"'
+          failed=$(echo "$NEEDS" | jq -r 'to_entries[] | select(.value.result != "success" and .value.result != "skipped") | .key')
+          if [ -n "$failed" ]; then
+            echo "gate: these jobs did not succeed: $failed" >&2
+            exit 1
+          fi

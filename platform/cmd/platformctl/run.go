@@ -1,0 +1,94 @@
+package main
+
+import (
+	"errors"
+	"flag"
+	"fmt"
+	"io"
+	osexec "os/exec"
+	"path/filepath"
+
+	"github.com/bok1c4/portfolio-workspace/platform/internal/description"
+)
+
+func init() {
+	register("run tests", func(a []string, o, e io.Writer) int { return runProjectCommand("tests", a, o, e) })
+	register("run evals", func(a []string, o, e io.Writer) int { return runProjectCommand("evals", a, o, e) })
+}
+
+// runProjectCommand implements `platformctl run tests|evals PROJECT`: it runs
+// the command the project's description gives, with `sh -c` in the project's
+// folder, streams its output and exits with its status (R-004, R-005). The
+// gate reads nothing but that status (OQ-023). A project with no eval set has
+// nothing to run and does not block (R-005, D-018).
+func runProjectCommand(what string, args []string, stdout, stderr io.Writer) int {
+	name := "run " + what
+	fs := flag.NewFlagSet(name, flag.ContinueOnError)
+	fs.SetOutput(stderr)
+	fs.Usage = func() {
+		fmt.Fprintf(stderr, "usage: platformctl %s PROJECT [--root DIR]\n", name)
+		fs.PrintDefaults()
+	}
+	var common commonFlags
+	common.register(fs)
+	projects, status, ok := parseInterleaved(fs, args)
+	if !ok {
+		return status
+	}
+	if len(projects) != 1 {
+		fmt.Fprintf(stderr, "platformctl %s: exactly one PROJECT is required\n", name)
+		return exitUsage
+	}
+	if err := checkProjectNames(projects); err != nil {
+		fmt.Fprintf(stderr, "platformctl %s: %v\n", name, err)
+		return exitUsage
+	}
+	root, schema, err := common.resolve()
+	if err != nil {
+		fmt.Fprintf(stderr, "platformctl %s: %v\n", name, err)
+		return exitUsage
+	}
+	res, err := description.Check(schema, description.Options{Root: root, Projects: projects})
+	if err != nil {
+		fmt.Fprintf(stderr, "platformctl %s: %v\n", name, err)
+		return exitUsage
+	}
+	if len(res.Problems) > 0 {
+		printProblems(stdout, res.Problems)
+		return exitProblems
+	}
+	if len(res.Descriptions) != 1 {
+		fmt.Fprintf(stdout, "%s/%s: description is missing (R-001)\n", projects[0], description.FileName)
+		return exitProblems
+	}
+	d := res.Descriptions[0].Desc
+	command := d.Tests
+	if what == "evals" {
+		command = d.Evals
+		if command == "" {
+			fmt.Fprintf(stdout, "%s has no eval set; nothing to run (R-005)\n", d.Project)
+			return exitOK
+		}
+	}
+	abs, err := filepath.Abs(root)
+	if err != nil {
+		fmt.Fprintf(stderr, "platformctl %s: %v\n", name, err)
+		return exitUsage
+	}
+	cmd := osexec.Command("sh", "-c", command)
+	cmd.Dir = filepath.Join(abs, projects[0])
+	cmd.Stdout, cmd.Stderr = stdout, stderr
+	if err := cmd.Run(); err != nil {
+		var exit *osexec.ExitError
+		if errors.As(err, &exit) {
+			if code := exit.ExitCode(); code > 0 {
+				return code
+			}
+			fmt.Fprintf(stderr, "platformctl %s: the command ended without an exit status (%v)\n", name, exit)
+			return exitProblems
+		}
+		fmt.Fprintf(stderr, "platformctl %s: cannot run the command: %v\n", name, err)
+		return exitUsage
+	}
+	return exitOK
+}

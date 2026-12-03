@@ -1,0 +1,86 @@
+package changed
+
+import (
+	"reflect"
+	"testing"
+)
+
+var projects = []string{"platform", "ask-boris", "evals"}
+
+func check(t *testing.T, paths, want []string) {
+	t.Helper()
+	got := Projects(paths, projects)
+	if len(got) == 0 && len(want) == 0 {
+		return
+	}
+	if !reflect.DeepEqual(got, want) {
+		t.Fatalf("Projects(%v) = %v, want %v", paths, got, want)
+	}
+}
+
+// TestR004ChangeInProjectFolderTouchesThatProject proves R-004: the tests run
+// for the project whose folder changed, and only for it.
+func TestR004ChangeInProjectFolderTouchesThatProject(t *testing.T) {
+	check(t, []string{"ask-boris/app/main.py", "ask-boris/README.md"}, []string{"ask-boris"})
+}
+
+// TestR004ChangesInTwoProjectsTouchBothSorted proves R-004: the result is
+// sorted and has no duplicates.
+func TestR004ChangesInTwoProjectsTouchBothSorted(t *testing.T) {
+	check(t, []string{"evals/a", "ask-boris/b", "evals/c"}, []string{"ask-boris", "evals"})
+}
+
+// TestR004ChangeInSharedCodeTouchesEveryProject proves R-004: shared code or
+// the gate itself changed, so every project is tested.
+func TestR004ChangeInSharedCodeTouchesEveryProject(t *testing.T) {
+	every := []string{"ask-boris", "evals", "platform"}
+	for _, p := range []string{
+		"platform/lib/go/telemetry/telemetry.go",
+		"platform/lib/python/pyproject.toml",
+		"platform/cmd/platformctl/main.go",
+		"platform/internal/changed/changed.go",
+		"platform/contracts/c-001-project-description.md",
+		"platform/go.mod",
+		"platform/go.sum",
+		".github/workflows/gate.yml",
+	} {
+		t.Run(p, func(t *testing.T) { check(t, []string{p}, every) })
+	}
+}
+
+// TestR004LookalikePathsAreNotShared proves R-004: a path that only starts
+// like a shared one is not shared.
+func TestR004LookalikePathsAreNotShared(t *testing.T) {
+	check(t, []string{"platform/library/x", "platform/go.modx", "platform/libs/x"}, []string{"platform"})
+	check(t, []string{".githubx/y"}, nil)
+}
+
+// TestR004PlatformDocsTouchOnlyPlatform proves R-004: platform's own docs are
+// a change to platform alone.
+func TestR004PlatformDocsTouchOnlyPlatform(t *testing.T) {
+	check(t, []string{"platform/docs/design.md", "platform/SPEC.md"}, []string{"platform"})
+}
+
+// TestR004ChangeOutsideProjectsTouchesNone proves R-004: shared/ and a folder
+// without a description touch no project, and so run no project tests.
+func TestR004ChangeOutsideProjectsTouchesNone(t *testing.T) {
+	check(t, []string{"shared/DECISIONS.md", "CLAUDE.md", "site/index.html", "README.md"}, nil)
+}
+
+// TestR004NoChangesTouchesNone proves R-004: an empty change touches nothing.
+func TestR004NoChangesTouchesNone(t *testing.T) {
+	check(t, nil, nil)
+}
+
+// TestR004AllReturnsEveryProjectSorted proves R-004: the "everything" answer
+// used for a first push.
+func TestR004AllReturnsEveryProjectSorted(t *testing.T) {
+	got := All(projects)
+	want := []string{"ask-boris", "evals", "platform"}
+	if !reflect.DeepEqual(got, want) {
+		t.Fatalf("All = %v, want %v", got, want)
+	}
+	if projects[0] != "platform" {
+		t.Fatalf("All reordered its input: %v", projects)
+	}
+}

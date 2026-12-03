@@ -1,0 +1,33 @@
+# Weekly scan of the whole repository history for keys (R-040: "the whole
+# history of the repository, when it is scanned, then no key is found").
+# Every branch and tag is scanned, with found values masked. The gate
+# workflow scans only the commits of a change; this catches anything that came
+# in by another route. Read-only, no secrets, no pull_request trigger.
+#
+# Unverified until it runs on GitHub: only linted (actionlint), never run.
+
+name: scan
+
+on:
+  schedule:
+    - cron: "17 4 * * 1" # Mondays 04:17 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  history:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0 # all history of all branches and tags
+          persist-credentials: false
+      - name: Install gitleaks (pinned, checksum verified)
+        run: |
+          sh .github/scripts/install-gitleaks.sh "$RUNNER_TEMP/gitleaks"
+          echo "$RUNNER_TEMP/gitleaks" >> "$GITHUB_PATH"
+      - name: Scan every branch and tag
+        run: gitleaks detect --source . --config .gitleaks.toml --redact --verbose --no-banner --log-opts "--all"

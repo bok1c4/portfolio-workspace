@@ -1,0 +1,18 @@
+# platform's own project description (contract C-001, schema_version 1).
+# It describes the sample service examples/probe/ (a Railway service) and
+# the command that tests all of platform.
+schema_version: 1
+project: platform
+service: probe
+target: railway
+memory_budget_mb: 32
+tests: sh scripts/test.sh
+# No `evals`: platform has no AI feature (D-018), so the eval job has nothing
+# to run and does not block.
+#
+# No `keys`: the probe runs without any key. The only variables it reads are
+# the telemetry helper's. OTEL_EXPORTER_OTLP_HEADERS would carry the store's
+# write token, but it is optional: with it unset the probe sends nothing and
+# still serves. Listing it here would make a deploy fail until the owner has
+# stored it, which would turn an optional setting into a requirement. Add it
+# when the telemetry store is set up and the probe is meant to report to it.
