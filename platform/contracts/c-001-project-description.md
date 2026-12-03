@@ -151,8 +151,8 @@ whether the schema or the tool rejects them.
 
 - The working directory of `tests` and `evals` is set here as the project's
   folder. The design does not state it.
-- The spec does not say what happens when `always_on`, `volumes` or
-  `database` are set, or when a memory budget is given, on Vercel. Proposed:
-  the tool refuses the first three on any target, and ignores a memory
-  budget on Vercel (it does not count towards R-035). This needs the
-  owner's decision before T-06.
+- Decided by the owner on 2026-12-03 (OQ-037, spec amendment S-5 to
+  R-003): on Vercel the tool refuses `always_on: true`, any entry in
+  `volumes` and `database: true` as not applicable, and ignores a memory
+  budget, which does not count towards R-035. These are tool checks, like
+  the Railway rules; the schema accepts the fields on either target.
