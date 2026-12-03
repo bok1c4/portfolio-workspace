@@ -24,6 +24,9 @@ var (
 // give up with the deadline; it only guards against something ignoring it.
 const grace = 100 * time.Millisecond
 
+// afterTake is a seam for tests of C002-15: it runs after the held data has been taken.
+var afterTake func()
+
 // Flush sends everything held, once: the three signals at the same time, under
 // one budget of 1 second counted from the start of sending (C002-10). What the
 // store has not accepted by then is dropped, never sent later. It never panics
@@ -47,6 +50,10 @@ type payload struct {
 }
 
 func (st *state) flush(parent context.Context) {
+	// C002-15: the filter is as it stands BEFORE the data is taken, so a request
+	// that ends meanwhile cannot take its visitor's address out from under records
+	// of it that this flush holds.
+	snap := st.filter.snapshot()
 	// C002-17: record the peak memory at each flush, then collect.
 	if peak, ok := peakMemoryBytes(); ok && st.peak != nil {
 		st.peak.Record(context.Background(), peak)
@@ -55,20 +62,22 @@ func (st *state) flush(parent context.Context) {
 	spans := st.spans.take()
 	logs := st.logs.take()
 	rm := collect(st)
+	if afterTake != nil {
+		afterTake()
+	}
 
 	// C002-10: at most maxConcurrentFlushes at once; beyond that, drop.
 	select {
 	case st.sem <- struct{}{}:
 		defer func() { <-st.sem }()
 	default:
-		st.failed.Add(1)
+		failedExports.Add(1)
 		return
 	}
 	if st.endpoint == "" {
 		return // no endpoint: nothing is sent
 	}
 
-	snap := st.filter.snapshot()
 	var payloads []payload
 	add := func(path string, m proto.Message) {
 		snap.scrub(m.ProtoReflect()) // C002-14, C002-15: before anything leaves the process
@@ -96,7 +105,9 @@ func collect(st *state) proto.Message {
 	if err := st.reader.Collect(context.Background(), rm); err != nil {
 		return nil
 	}
-	if m := encodeMetrics(rm); m != nil {
+	m, unencodable := encodeMetrics(rm)
+	failedExports.Add(int64(unencodable)) // counted, not silently dropped
+	if m != nil {
 		return m
 	}
 	return nil
@@ -113,31 +124,14 @@ func (st *state) send(parent context.Context, payloads []payload) {
 	}
 	defer cancel()
 
-	dialer := &net.Dialer{Resolver: resolver}
-	transport := &http.Transport{
-		Proxy:               http.ProxyFromEnvironment,
-		DisableKeepAlives:   true, // nothing is kept open, so nothing is sent between requests (C002-9)
-		ForceAttemptHTTP2:   true,
-		TLSHandshakeTimeout: budget,
-		DialContext: func(ctx context.Context, network, addr string) (net.Conn, error) {
-			if err := ctx.Err(); err != nil {
-				return nil, err // never start a phase after the deadline
-			}
-			if dialHook != nil {
-				return dialHook(ctx, network, addr)
-			}
-			return dialer.DialContext(ctx, network, addr)
-		},
-	}
-	defer transport.CloseIdleConnections()
-	client := &http.Client{Transport: transport, CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }}
+	defer st.transport.CloseIdleConnections()
 
 	results := make(chan bool, len(payloads))
 	for _, p := range payloads { // C002-10: concurrently, a single attempt each, never retried
 		go func(p payload) {
 			ok := false
 			defer func() { _ = recover(); results <- ok }() // C002-11
-			ok = sendOnce(ctx, client, base+"/"+p.path, st.headers, p.body)
+			ok = sendOnce(ctx, st.client, base+"/"+p.path, st.headers, p.body)
 		}(p)
 	}
 	timer := time.NewTimer(budget + grace)
@@ -146,10 +140,10 @@ func (st *state) send(parent context.Context, payloads []payload) {
 		select {
 		case ok := <-results:
 			if !ok {
-				st.failed.Add(1)
+				failedExports.Add(1)
 			}
 		case <-timer.C:
-			st.failed.Add(1)
+			failedExports.Add(1)
 			return
 		}
 	}

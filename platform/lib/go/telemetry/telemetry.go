@@ -37,9 +37,12 @@ package telemetry
 
 import (
 	"context"
+	"crypto/tls"
 	"errors"
 	"fmt"
 	"log/slog"
+	"net"
+	"net/http"
 	"net/url"
 	"os"
 	"strings"
@@ -94,19 +97,21 @@ func WithClientAddressHeaders(names ...string) Option {
 }
 
 type state struct {
-	resource *resource.Resource
-	endpoint string
-	headers  map[string]string
-	filter   *filter
-	spans    *heldSpans
-	logs     *heldLogs
-	reader   *sdkmetric.ManualReader
-	tp       *sdktrace.TracerProvider
-	lp       *sdklog.LoggerProvider
-	mp       *sdkmetric.MeterProvider
-	peak     metric.Int64Gauge
-	sem      chan struct{}
-	failed   atomic.Int64 // failed exports, counted in memory (C002-11)
+	resource  *resource.Resource
+	endpoint  string
+	headers   map[string]string
+	filter    *filter
+	spans     *heldSpans
+	logs      *heldLogs
+	reader    *sdkmetric.ManualReader
+	tp        *sdktrace.TracerProvider
+	lp        *sdklog.LoggerProvider
+	mp        *sdkmetric.MeterProvider
+	peak      metric.Int64Gauge
+	sem       chan struct{}
+	transport *http.Transport // one per Setup: no keep-alive, no proxy, HTTP/1.1 only
+	client    *http.Client
+	failed    atomic.Int64 // failed exports, counted in memory (C002-11)
 }
 
 // String never shows the headers, which hold the token (C002-3).
@@ -134,7 +139,43 @@ func parseHeaders(raw string) map[string]string {
 	return headers
 }
 
+// failedExports counts exports that were not accepted, or were dropped, since
+// the process started (C002-11). Read it with FailedExports.
+var failedExports atomic.Int64
+
+// FailedExports is the number of exports that failed, timed out, were refused or
+// were dropped since the process started (C002-11). A service may report it as a metric.
+func FailedExports() int64 { return failedExports.Load() }
+
+// newTransport: one HTTP/1.1 transport for all flushes of a state. No proxy (a
+// proxy named in the environment would be a second destination and would see
+// the token: C002-1, C002-3), no keep-alive and no idle connection (nothing is
+// sent or held open between requests: C002-9), and a dial that honours the
+// flush's deadline from resolution on (C002-10).
+func newTransport() *http.Transport {
+	return &http.Transport{
+		Proxy:               nil,
+		DisableKeepAlives:   true,
+		MaxIdleConns:        -1,
+		ForceAttemptHTTP2:   false,
+		TLSNextProto:        map[string]func(string, *tls.Conn) http.RoundTripper{}, // HTTP/1.1 only
+		TLSHandshakeTimeout: budget,
+		DialContext: func(ctx context.Context, network, addr string) (net.Conn, error) {
+			if err := ctx.Err(); err != nil {
+				return nil, err // never start a phase after the deadline
+			}
+			if dialHook != nil {
+				return dialHook(ctx, network, addr)
+			}
+			return (&net.Dialer{Resolver: resolver}).DialContext(ctx, network, addr)
+		},
+	}
+}
+
 // Setup configures telemetry once, at start-up. It makes no network call.
+//
+// Calling Setup while requests are in progress replaces the buffers: the spans,
+// logs and metrics held at that moment, and the spans of those requests, are lost.
 // It returns an error wrapping ErrConfig when the project or the service is
 // missing (C002-5).
 func Setup(project, service string, opts ...Option) error {
@@ -203,6 +244,8 @@ func Setup(project, service string, opts ...Option) error {
 	lp := sdklog.NewLoggerProvider(sdklog.WithResource(res), sdklog.WithProcessor(logs))
 	mp := sdkmetric.NewMeterProvider(sdkmetric.WithReader(reader), sdkmetric.WithResource(res))
 	st := &state{resource: res, endpoint: endpoint, headers: headers, filter: flt, spans: spans, logs: logs, reader: reader, tp: tp, lp: lp, mp: mp, sem: make(chan struct{}, maxConcurrentFlushes)}
+	st.transport = newTransport()
+	st.client = &http.Client{Transport: st.transport, CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }}
 	// C002-17: the gauge is registered once; its point is recorded at each flush.
 	st.peak, _ = mp.Meter(scopeName).Int64Gauge(peakMemoryMetric, metric.WithUnit("By"),
 		metric.WithDescription("Highest resident memory use of the process since it started"))
@@ -217,6 +260,7 @@ func Setup(project, service string, opts ...Option) error {
 }
 
 func (st *state) close() {
+	st.transport.CloseIdleConnections()
 	// Nothing is sent at shutdown (C002-9): the holders' Shutdown does not export.
 	ctx, cancel := context.WithTimeout(context.Background(), budget)
 	defer cancel()

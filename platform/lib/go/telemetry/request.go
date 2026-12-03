@@ -1,11 +1,16 @@
 package telemetry
 
 import (
+	"bufio"
 	"context"
-	"fmt"
+	"errors"
+	"io"
+	"net"
 	"net/http"
 	"strings"
 	"sync"
+	"sync/atomic"
+	"time"
 
 	"go.opentelemetry.io/otel/attribute"
 	"go.opentelemetry.io/otel/codes"
@@ -145,33 +150,76 @@ func (r *Request) End() {
 	})
 }
 
+// pending counts the flushes that Middleware runs after its responses.
+var pending atomic.Int64
+
+// endAfterResponse ends the span now and flushes in the background, so the
+// flush starts only once the handler has returned and net/http has finished the
+// response (C002-9). Done this way and not with a Flush of the writer, because
+// a chunked response is only complete when the handler returns.
+func (r *Request) endAfterResponse() {
+	if r == nil {
+		return
+	}
+	r.once.Do(func() {
+		func() {
+			defer func() { _ = recover() }()
+			r.span.End()
+		}()
+		pending.Add(1)
+		go func() {
+			defer pending.Add(-1)
+			defer func() { _ = recover() }() // C002-11
+			defer r.release()
+			if st := current.Load(); st != nil {
+				st.flush(r.ctx)
+			}
+		}()
+	})
+}
+
+// Wait returns when the flushes that Middleware started after its responses are
+// done (each at most about 1 second after it started sending), or when ctx ends.
+// Call it before the process exits, after the server has stopped serving.
+func Wait(ctx context.Context) {
+	for pending.Load() > 0 {
+		select {
+		case <-ctx.Done():
+			return
+		case <-time.After(5 * time.Millisecond):
+		}
+	}
+}
+
 // Do runs fn as one request: a span around it, and a flush when it returns. The
-// error fn returns is recorded on the span and passed on unchanged; a panic is
-// recorded, the request is flushed, and the panic goes on.
+// error fn returns is recorded on the span and passed on unchanged. A panic in
+// fn is not recovered: the request is ended and flushed on the way out and the
+// panic goes on with its original stack. What is lost is the panic's value,
+// which is not recorded on the span (only that the request did not return).
 func Do(ctx context.Context, name string, fn func(context.Context) error, opts ...RequestOption) (err error) {
 	ctx, req := StartRequest(ctx, name, opts...)
+	returned := false
 	defer func() {
-		r := recover()
-		if r != nil {
-			req.Fail(fmt.Errorf("panic: %v", r))
-		} else {
+		if returned {
 			req.Fail(err)
+		} else {
+			req.Fail(errors.New("the request did not return normally (panic)"))
 		}
 		req.End()
-		if r != nil {
-			panic(r)
-		}
 	}()
-	return fn(ctx)
+	err = fn(ctx)
+	returned = true
+	return err
 }
 
 type statusWriter struct {
 	http.ResponseWriter
-	status int
+	status int // the final status, 0 until there is one
 }
 
 func (w *statusWriter) WriteHeader(code int) {
-	if w.status == 0 {
+	// Only the final status is recorded: not 100 to 199, except 101, which is final.
+	if w.status == 0 && (code >= 200 || code == http.StatusSwitchingProtocols) {
 		w.status = code
 	}
 	w.ResponseWriter.WriteHeader(code)
@@ -184,52 +232,82 @@ func (w *statusWriter) Write(b []byte) (int, error) {
 	return w.ResponseWriter.Write(b)
 }
 
-func (w *statusWriter) Flush() {
-	if f, ok := w.ResponseWriter.(http.Flusher); ok {
-		f.Flush()
+// ReadFrom keeps net/http's fast path (sendfile, splice) where the real writer has one.
+func (w *statusWriter) ReadFrom(r io.Reader) (int64, error) {
+	if w.status == 0 {
+		w.status = http.StatusOK
 	}
+	if rf, ok := w.ResponseWriter.(io.ReaderFrom); ok {
+		return rf.ReadFrom(r)
+	}
+	return io.Copy(struct{ io.Writer }{w.ResponseWriter}, r)
+}
+
+func (w *statusWriter) Flush() {
+	if w.status == 0 {
+		w.status = http.StatusOK
+	}
+	_ = http.NewResponseController(w.ResponseWriter).Flush()
+}
+
+func (w *statusWriter) Hijack() (net.Conn, *bufio.ReadWriter, error) {
+	return http.NewResponseController(w.ResponseWriter).Hijack()
 }
 
 // Unwrap lets http.ResponseController reach the real writer.
 func (w *statusWriter) Unwrap() http.ResponseWriter { return w.ResponseWriter }
 
+func methodName(m string) string {
+	switch m {
+	case "GET", "HEAD", "POST", "PUT", "DELETE", "CONNECT", "OPTIONS", "TRACE", "PATCH":
+		return m
+	}
+	return "_OTHER"
+}
+
 // Middleware makes each request to next one request in the sense of Do: one
-// server span, continued from an incoming traceparent, named after the route
-// pattern when the mux sets one, else "METHOD path". It records the method, the
-// path (never the query), the route and the status, and nothing about the
-// client (C002-15). The flush runs when next returns, so with an unreachable
-// store the response completes at most 1 second later (C002-10).
+// server span, continued from an incoming traceparent. The span is named after
+// the route pattern when the mux sets one, else only the method ("_OTHER" for an
+// unknown one): never the raw path. It records the method, the path (never the
+// query), the route and the final status, and nothing about the client (C002-15).
+//
+// The flush runs in the background once next has returned, so the client has
+// its whole response before the flush starts and an unreachable store costs the
+// response nothing (C002-9). Use Wait before the process exits. A panic in next
+// is not recovered: it goes on with its original stack, after the span is ended
+// and the flush is started; the panic's value is not recorded.
 func Middleware(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		_, req := StartRequest(r.Context(), r.Method, FromHeaders(r.Header), WithRemoteAddr(r.RemoteAddr),
-			WithAttributes(attribute.String("http.request.method", r.Method), attribute.String("url.path", r.URL.Path)))
+		method := methodName(r.Method)
+		_, req := StartRequest(r.Context(), method, FromHeaders(r.Header), WithRemoteAddr(r.RemoteAddr),
+			WithAttributes(attribute.String("http.request.method", method), attribute.String("url.path", r.URL.Path)))
 		r2 := r.WithContext(req.ctx)
 		sw := &statusWriter{ResponseWriter: w}
+		returned := false
 		defer func() {
-			rec := recover()
 			func() {
 				defer func() { _ = recover() }()
 				span := req.Span()
 				if r2.Pattern != "" {
-					span.SetName(r2.Pattern)
+					name := r2.Pattern
+					if !strings.Contains(name, " ") {
+						name = method + " " + name
+					}
+					span.SetName(name)
 					span.SetAttributes(attribute.String("http.route", r2.Pattern))
-				} else {
-					span.SetName(r.Method + " " + r.URL.Path)
 				}
 				if sw.status != 0 {
 					span.SetAttributes(attribute.Int("http.response.status_code", sw.status))
 				}
-				if rec != nil {
-					req.Fail(fmt.Errorf("panic: %v", rec))
+				if !returned {
+					req.Fail(errors.New("the handler did not return normally (panic)"))
 				} else if sw.status >= 500 {
 					span.SetStatus(codes.Error, "")
 				}
 			}()
-			req.End()
-			if rec != nil {
-				panic(rec) // includes http.ErrAbortHandler, which the server handles
-			}
+			req.endAfterResponse()
 		}()
 		next.ServeHTTP(sw, r2)
+		returned = true
 	})
 }

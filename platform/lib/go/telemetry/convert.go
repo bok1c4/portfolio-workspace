@@ -14,6 +14,7 @@ import (
 	"go.opentelemetry.io/otel/sdk/metric/metricdata"
 	"go.opentelemetry.io/otel/sdk/resource"
 	sdktrace "go.opentelemetry.io/otel/sdk/trace"
+	"go.opentelemetry.io/otel/trace"
 	collogs "go.opentelemetry.io/proto/otlp/collector/logs/v1"
 	colmetrics "go.opentelemetry.io/proto/otlp/collector/metrics/v1"
 	coltrace "go.opentelemetry.io/proto/otlp/collector/trace/v1"
@@ -120,6 +121,17 @@ func encodeSpans(res *resource.Resource, spans []sdktrace.ReadOnlySpan) *coltrac
 	return &coltrace.ExportTraceServiceRequest{ResourceSpans: []*tracepb.ResourceSpans{{Resource: resourceProto(res), ScopeSpans: scopes}}}
 }
 
+// spanFlags: the W3C trace flags, plus the two bits that say whether the span's
+// parent (or a link's span) is remote. The SDK does not expose a dropped-attribute
+// count for links, so none is sent.
+func spanFlags(sc, parent trace.SpanContext) uint32 {
+	flags := uint32(sc.TraceFlags()) | uint32(tracepb.SpanFlags_SPAN_FLAGS_CONTEXT_HAS_IS_REMOTE_MASK)
+	if parent.IsRemote() || (!parent.IsValid() && sc.IsRemote()) {
+		flags |= uint32(tracepb.SpanFlags_SPAN_FLAGS_CONTEXT_IS_REMOTE_MASK)
+	}
+	return flags
+}
+
 func spanProto(s sdktrace.ReadOnlySpan) *tracepb.Span {
 	sc := s.SpanContext()
 	tid, sid := sc.TraceID(), sc.SpanID()
@@ -127,13 +139,15 @@ func spanProto(s sdktrace.ReadOnlySpan) *tracepb.Span {
 		TraceId:                tid[:],
 		SpanId:                 sid[:],
 		TraceState:             sc.TraceState().String(),
-		Flags:                  uint32(sc.TraceFlags()),
+		Flags:                  spanFlags(sc, s.Parent()),
 		Name:                   s.Name(),
 		Kind:                   tracepb.Span_SpanKind(s.SpanKind()),
 		StartTimeUnixNano:      nanos(s.StartTime()),
 		EndTimeUnixNano:        nanos(s.EndTime()),
 		Attributes:             keyValues(s.Attributes()),
 		DroppedAttributesCount: uint32(s.DroppedAttributes()),
+		DroppedEventsCount:     uint32(s.DroppedEvents()),
+		DroppedLinksCount:      uint32(s.DroppedLinks()),
 	}
 	if p := s.Parent(); p.SpanID().IsValid() {
 		id := p.SpanID()
@@ -144,7 +158,7 @@ func spanProto(s sdktrace.ReadOnlySpan) *tracepb.Span {
 	}
 	for _, l := range s.Links() {
 		ltid, lsid := l.SpanContext.TraceID(), l.SpanContext.SpanID()
-		out.Links = append(out.Links, &tracepb.Span_Link{TraceId: ltid[:], SpanId: lsid[:], TraceState: l.SpanContext.TraceState().String(), Attributes: keyValues(l.Attributes)})
+		out.Links = append(out.Links, &tracepb.Span_Link{TraceId: ltid[:], SpanId: lsid[:], TraceState: l.SpanContext.TraceState().String(), Attributes: keyValues(l.Attributes), Flags: spanFlags(l.SpanContext, trace.SpanContext{})})
 	}
 	switch st := s.Status(); st.Code {
 	case codes.Ok:
@@ -170,13 +184,14 @@ func encodeLogs(res *resource.Resource, records []sdklog.Record) *collogs.Export
 			scopes = append(scopes, sl)
 		}
 		lr := &logspb.LogRecord{
-			TimeUnixNano:         nanos(r.Timestamp()),
-			ObservedTimeUnixNano: nanos(r.ObservedTimestamp()),
-			SeverityNumber:       logspb.SeverityNumber(r.Severity()),
-			SeverityText:         r.SeverityText(),
-			Body:                 anyValue(r.Body()),
-			Flags:                uint32(r.TraceFlags()),
-			EventName:            r.EventName(),
+			TimeUnixNano:           nanos(r.Timestamp()),
+			ObservedTimeUnixNano:   nanos(r.ObservedTimestamp()),
+			SeverityNumber:         logspb.SeverityNumber(r.Severity()),
+			SeverityText:           r.SeverityText(),
+			Body:                   anyValue(r.Body()),
+			Flags:                  uint32(r.TraceFlags()),
+			EventName:              r.EventName(),
+			DroppedAttributesCount: uint32(r.DroppedAttributes()),
 		}
 		if tid := r.TraceID(); tid.IsValid() {
 			lr.TraceId = tid[:]
@@ -205,10 +220,25 @@ func temporality(t metricdata.Temporality) metricspb.AggregationTemporality {
 	return metricspb.AggregationTemporality_AGGREGATION_TEMPORALITY_UNSPECIFIED
 }
 
+func exemplars[N int64 | float64](in []metricdata.Exemplar[N]) []*metricspb.Exemplar {
+	var out []*metricspb.Exemplar
+	for _, e := range in {
+		x := &metricspb.Exemplar{FilteredAttributes: keyValues(e.FilteredAttributes), TimeUnixNano: nanos(e.Time), SpanId: e.SpanID, TraceId: e.TraceID}
+		switch v := any(e.Value).(type) {
+		case int64:
+			x.Value = &metricspb.Exemplar_AsInt{AsInt: v}
+		case float64:
+			x.Value = &metricspb.Exemplar_AsDouble{AsDouble: v}
+		}
+		out = append(out, x)
+	}
+	return out
+}
+
 func numberPoints[N int64 | float64](dps []metricdata.DataPoint[N]) []*metricspb.NumberDataPoint {
 	out := make([]*metricspb.NumberDataPoint, 0, len(dps))
 	for _, dp := range dps {
-		p := &metricspb.NumberDataPoint{Attributes: keyValues(dp.Attributes.ToSlice()), StartTimeUnixNano: nanos(dp.StartTime), TimeUnixNano: nanos(dp.Time)}
+		p := &metricspb.NumberDataPoint{Attributes: keyValues(dp.Attributes.ToSlice()), StartTimeUnixNano: nanos(dp.StartTime), TimeUnixNano: nanos(dp.Time), Exemplars: exemplars(dp.Exemplars)}
 		switch v := any(dp.Value).(type) {
 		case int64:
 			p.Value = &metricspb.NumberDataPoint_AsInt{AsInt: v}
@@ -226,7 +256,7 @@ func histogramPoints[N int64 | float64](dps []metricdata.HistogramDataPoint[N]) 
 		sum := float64(dp.Sum)
 		p := &metricspb.HistogramDataPoint{
 			Attributes: keyValues(dp.Attributes.ToSlice()), StartTimeUnixNano: nanos(dp.StartTime), TimeUnixNano: nanos(dp.Time),
-			Count: dp.Count, Sum: &sum, BucketCounts: dp.BucketCounts, ExplicitBounds: dp.Bounds,
+			Count: dp.Count, Sum: &sum, BucketCounts: dp.BucketCounts, ExplicitBounds: dp.Bounds, Exemplars: exemplars(dp.Exemplars),
 		}
 		if v, ok := dp.Min.Value(); ok {
 			f := float64(v)
@@ -262,13 +292,19 @@ func metricProto(m metricdata.Metrics) *metricspb.Metric {
 	return out
 }
 
-// encodeMetrics returns nil when there is no point to send.
-func encodeMetrics(rm *metricdata.ResourceMetrics) *colmetrics.ExportMetricsServiceRequest {
+// encodeMetrics returns nil when there is no point to send, and the number of
+// metrics it could not encode (exponential histograms, which the default views
+// never produce): these are counted as dropped exports, not lost silently.
+func encodeMetrics(rm *metricdata.ResourceMetrics) (*colmetrics.ExportMetricsServiceRequest, int) {
 	var scopes []*metricspb.ScopeMetrics
+	dropped := 0
 	for _, sm := range rm.ScopeMetrics {
 		var metrics []*metricspb.Metric
 		for _, m := range sm.Metrics {
-			if p := metricProto(m); p != nil && hasPoints(p) {
+			p := metricProto(m)
+			if p == nil {
+				dropped++
+			} else if hasPoints(p) {
 				metrics = append(metrics, p)
 			}
 		}
@@ -277,9 +313,9 @@ func encodeMetrics(rm *metricdata.ResourceMetrics) *colmetrics.ExportMetricsServ
 		}
 	}
 	if len(scopes) == 0 {
-		return nil
+		return nil, dropped
 	}
-	return &colmetrics.ExportMetricsServiceRequest{ResourceMetrics: []*metricspb.ResourceMetrics{{Resource: resourceProto(rm.Resource), ScopeMetrics: scopes}}}
+	return &colmetrics.ExportMetricsServiceRequest{ResourceMetrics: []*metricspb.ResourceMetrics{{Resource: resourceProto(rm.Resource), ScopeMetrics: scopes}}}, dropped
 }
 
 func hasPoints(m *metricspb.Metric) bool {
