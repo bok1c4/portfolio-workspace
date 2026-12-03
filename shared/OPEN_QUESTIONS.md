@@ -18,6 +18,10 @@ Undecided (D-001 to D-003), not here.
 - **SQ-007** (2026-12-03) What are the current free-tier limits of Railway, Vercel, Supabase and GitHub Actions, and do the stage 1 workloads fit? The limits were recalled from memory when D-002 was decided and must be checked against each provider's pricing page before the platform spec is approved.
 - **SQ-008** (2026-12-03) Stage 2 of D-002 runs on the owner's old laptop. What are its CPU, memory, disk and operating system, and do k3s and Odoo fit? How is it reached from the internet without opening the home network, and what do visitors see when it is off? What triggers the move to stage 2?
 - **SQ-009** (2026-12-03) With a budget of 0 to 5 USD (D-020), which model providers have usable free tiers, and what per-visitor rate limit and daily cap protect the public demos? Feeds D-003.
+- **SQ-010** (2026-12-03) Which licence applies to code that is made public? Proposed and not yet confirmed: MIT.
+- **SQ-011** (2026-12-03) What is the target date, and which two or three projects form a presentable portfolio on their own if work stops early?
+- **SQ-012** (2026-12-03) What domain name does the site use?
+- **SQ-013** (2026-12-03) Who owns eval sets was proposed as: each project owns its own, `evals` owns the runner and result format (see SQ-004). Backend language was proposed as Go (D-001). Model providers were proposed as free-tier hosted APIs behind one interface, with a local model on the laptop if it has the memory (D-003, SQ-009). None of these three is confirmed.
 
 ## Resolved
 
