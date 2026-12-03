@@ -40,15 +40,23 @@ const (
 type attrs map[string]any
 
 type spanRec struct {
-	Name         string
-	TraceID      string
-	SpanID       string
-	ParentSpanID string
-	Kind         int32
-	Attributes   attrs
-	Events       []eventRec
-	StatusCode   int32
-	Resource     attrs
+	Name                                      string
+	TraceID                                   string
+	SpanID                                    string
+	ParentSpanID                              string
+	Kind                                      int32
+	Attributes                                attrs
+	Events                                    []eventRec
+	StatusCode                                int32
+	Resource                                  attrs
+	Flags                                     uint32
+	DroppedEvents, DroppedLinks, DroppedAttrs uint32
+	Links                                     []linkRec
+}
+
+type linkRec struct {
+	TraceID, SpanID string
+	Flags           uint32
 }
 
 type eventRec struct {
@@ -57,17 +65,24 @@ type eventRec struct {
 }
 
 type logRec struct {
-	Body       any
-	Attributes attrs
-	Severity   string
-	TraceID    string
-	SpanID     string
-	Resource   attrs
+	Body         any
+	Attributes   attrs
+	Severity     string
+	TraceID      string
+	SpanID       string
+	Resource     attrs
+	DroppedAttrs uint32
+}
+
+type exemplarRec struct {
+	TraceID, SpanID string
+	Value           float64
 }
 
 type pointRec struct {
 	Attributes attrs
 	Value      float64
+	Exemplars  []exemplarRec
 }
 
 type metricRec struct {
@@ -270,6 +285,10 @@ func decodeTraces(m *coltrace.ExportTraceServiceRequest, rec *request) {
 					Name: s.GetName(), TraceID: fmt.Sprintf("%x", s.GetTraceId()), SpanID: fmt.Sprintf("%x", s.GetSpanId()),
 					ParentSpanID: fmt.Sprintf("%x", s.GetParentSpanId()), Kind: int32(s.GetKind()),
 					Attributes: kvs(s.GetAttributes()), StatusCode: int32(s.GetStatus().GetCode()), Resource: res,
+					Flags: s.GetFlags(), DroppedEvents: s.GetDroppedEventsCount(), DroppedLinks: s.GetDroppedLinksCount(), DroppedAttrs: s.GetDroppedAttributesCount(),
+				}
+				for _, l := range s.GetLinks() {
+					sr.Links = append(sr.Links, linkRec{fmt.Sprintf("%x", l.GetTraceId()), fmt.Sprintf("%x", l.GetSpanId()), l.GetFlags()})
 				}
 				for _, e := range s.GetEvents() {
 					sr.Events = append(sr.Events, eventRec{Name: e.GetName(), Attributes: kvs(e.GetAttributes())})
@@ -288,6 +307,7 @@ func decodeLogs(m *collogs.ExportLogsServiceRequest, rec *request) {
 				rec.Logs = append(rec.Logs, logRec{
 					Body: decodeAny(l.GetBody()), Attributes: kvs(l.GetAttributes()), Severity: l.GetSeverityText(),
 					TraceID: fmt.Sprintf("%x", l.GetTraceId()), SpanID: fmt.Sprintf("%x", l.GetSpanId()), Resource: res,
+					DroppedAttrs: l.GetDroppedAttributesCount(),
 				})
 			}
 		}
@@ -303,12 +323,12 @@ func decodeMetrics(m *colmetrics.ExportMetricsServiceRequest, rec *request) {
 				if g := mt.GetGauge(); g != nil {
 					mr.Type = "gauge"
 					for _, p := range g.GetDataPoints() {
-						mr.Points = append(mr.Points, pointRec{Attributes: kvs(p.GetAttributes()), Value: number(p)})
+						mr.Points = append(mr.Points, pointRec{Attributes: kvs(p.GetAttributes()), Value: number(p), Exemplars: decodeExemplars(p.GetExemplars())})
 					}
 				} else if s := mt.GetSum(); s != nil {
 					mr.Type = "sum"
 					for _, p := range s.GetDataPoints() {
-						mr.Points = append(mr.Points, pointRec{Attributes: kvs(p.GetAttributes()), Value: number(p)})
+						mr.Points = append(mr.Points, pointRec{Attributes: kvs(p.GetAttributes()), Value: number(p), Exemplars: decodeExemplars(p.GetExemplars())})
 					}
 				} else if h := mt.GetHistogram(); h != nil {
 					mr.Type = "histogram"
@@ -330,4 +350,16 @@ func number(p *metricspb.NumberDataPoint) float64 {
 		return float64(v.AsInt)
 	}
 	return 0
+}
+
+func decodeExemplars(in []*metricspb.Exemplar) []exemplarRec {
+	var out []exemplarRec
+	for _, e := range in {
+		v := e.GetAsDouble()
+		if i, ok := e.GetValue().(*metricspb.Exemplar_AsInt); ok {
+			v = float64(i.AsInt)
+		}
+		out = append(out, exemplarRec{fmt.Sprintf("%x", e.GetTraceId()), fmt.Sprintf("%x", e.GetSpanId()), v})
+	}
+	return out
 }

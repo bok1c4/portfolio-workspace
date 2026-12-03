@@ -33,7 +33,7 @@ import (
 )
 
 const (
-	slack = 350 * time.Millisecond // scheduling noise allowed on top of the 1 second budget
+	slack = 150 * time.Millisecond // scheduling noise allowed on top of the 1 second budget
 )
 
 // --- helpers -----------------------------------------------------------------
@@ -345,6 +345,7 @@ func TestR009MiddlewareMakesTheRequestSpanAndContinuesTheTrace(t *testing.T) {
 	req.Header.Set("Traceparent", "00-"+strings.Repeat("ab", 16)+"-"+strings.Repeat("cd", 8)+"-01")
 	rec := httptest.NewRecorder()
 	h.ServeHTTP(rec, req)
+	Wait(context.Background())
 	if rec.Code != http.StatusCreated || rec.Body.String() != "the body" {
 		t.Fatalf("answer changed: %d %q", rec.Code, rec.Body.String())
 	}
@@ -381,6 +382,7 @@ func TestR014MiddlewareLetsAPanicPropagateAndStillFlushes(t *testing.T) {
 		}()
 		h.ServeHTTP(httptest.NewRecorder(), httptest.NewRequest("GET", "/boom", nil))
 	}()
+	Wait(context.Background())
 	spans := store.Spans()
 	if len(spans) != 1 || spans[0].StatusCode != 2 {
 		t.Fatalf("spans %+v", spans)
@@ -1081,6 +1083,7 @@ func TestR053MiddlewareDoesNotRecordTheClient(t *testing.T) {
 	req.Header.Set("Cookie", "session=cookie-value-1")
 	req.Header.Set("Authorization", "Bearer bearer-value-1")
 	h.ServeHTTP(httptest.NewRecorder(), req)
+	Wait(context.Background())
 	raw := store.Raw()
 	if store.Count() < 3 {
 		t.Fatal("nothing arrived")

@@ -165,13 +165,11 @@ func TestR014BudgetHoldsWhenDNSIsSlow(t *testing.T) {
 	noHelperGoroutines(t)
 }
 
-// C002-10: a connect that hangs.
+// C002-10: a connect that hangs in the real dial path (the listener's accept queue is full).
 func TestR014BudgetHoldsWhenConnectHangs(t *testing.T) {
 	clean(t)
-	old := dialHook
-	dialHook = func(ctx context.Context, _, _ string) (net.Conn, error) { <-ctx.Done(); return nil, ctx.Err() }
-	t.Cleanup(func() { dialHook = old })
-	pointAt(t, "http://192.0.2.1:4318", "Bearer test-token-0001")
+	addr := fullBacklogAddr(t)
+	pointAt(t, "http://"+addr, "Bearer test-token-0001")
 	mustSetup(t, "ask-boris", "api")
 	if e := assertWithinBudget(t); e < budget-100*time.Millisecond {
 		t.Fatalf("returned after %v, before the budget ended", e)
@@ -330,7 +328,7 @@ func TestR014OverlappingRequestsAreEachAtMostASecondSlower(t *testing.T) {
 	}
 	wg.Wait()
 	for i, d := range took {
-		if d-normal > budget+600*time.Millisecond {
+		if d-normal > budget+250*time.Millisecond {
 			t.Errorf("request %d was %v slower", i, d-normal)
 		}
 	}
@@ -588,6 +586,7 @@ func TestR053MiddlewareMasksTheClientEverywhere(t *testing.T) {
 		defer func() { _ = recover() }()
 		h.ServeHTTP(httptest.NewRecorder(), req)
 	}()
+	Wait(context.Background())
 	raw := store.Raw()
 	if store.Count() < 3 {
 		t.Fatal("nothing arrived")
