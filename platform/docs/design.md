@@ -52,9 +52,9 @@ Nothing in this slice needs a backend service written by platform, so D-001
 (Go) applies to `platformctl` and to one tiny sample service used to test
 the deploy path, not to anything that serves visitors.
 
-This design needs three small changes to the approved spec, listed under
-"Spec changes this design needs". They are the owner's to approve; the
-design is not consistent with the spec until they are.
+Three small changes to the spec that this design needed (S-1 to S-3) were
+approved by the owner on 2026-12-03 and made in ../SPEC.md first; they are
+listed under "Spec changes this design needed".
 
 What a consuming project does: writes `platform.yaml`, calls
 `telemetry.setup()` once, wraps each request, and calls
@@ -125,15 +125,16 @@ Chosen here, with ADRs:
   API from the client library, with no service of our own in front.
 - ADR-0002: one gateway per environment in one Cloudflare account, so that
   production logging is off at the gateway and not by a header we might
-  forget. Needs spec change S-1.
+  forget (spec change S-1, approved).
 - ADR-0003: telemetry goes straight from the service to Grafana Cloud and is
   flushed at the end of each request; no collector, no export timer.
 - ADR-0004: the deploy rules are enforced by `platformctl` checks inside CI,
   because Railway's "Wait for CI" turns any failed check into a skipped
   deploy.
-- ADR-0005: keys are kept as repository secrets with an environment prefix,
-  because GitHub's deployment environments are not available to a private
-  repository on the free plan.
+- ADR-0005: keys used in CI are kept as secrets of two GitHub environments,
+  `development` and `production`, and `main` is protected by required
+  checks, both possible because the owner decided to make the repository
+  public (OQ-032).
 
 ## Main flows
 
@@ -200,10 +201,11 @@ How it works:
   command the `evals` harness provides. Platform reads no result file. An
   eval run that is refused for lack of share must therefore end with a
   failing status, which is a duty on `evals` (P-013).
-- **Keys (R-006, R-039).** Without GitHub environments (ADR-0005), secrets
-  are repository secrets named `DEV_<PROVIDER>_<NAME>` and
-  `PROD_<PROVIDER>_<NAME>`. Test and eval jobs are given only `DEV_`
-  secrets. Deployed services get their keys from the host's own variable
+- **Keys (R-006, R-039).** The repository has two GitHub environments,
+  `development` and `production` (ADR-0005). Each holds its own set of
+  secrets under the same names. Test and eval jobs run in `development`
+  and cannot read a production secret; only jobs on `main` may use
+  `production`. Deployed services get their keys from the host's own variable
   store (Railway variables, Vercel environment variables), which the owner
   fills with production keys. `platformctl keys check` compares the names a description requires with
   the names present on the host and fails naming any missing one. It runs
@@ -227,11 +229,12 @@ How it works:
 - **No key in the repository (R-040).** A `secrets` job runs a secret
   scanner (gitleaks, chosen here, with found values masked in its output)
   over the change on every pull request and
-  push, and over the whole history weekly. On a private repository on the
-  free plan GitHub offers neither its own secret scanning nor, as far as
-  its documentation says, required checks on `main`, so the scan can fail a
-  pull request and stop the deploy but cannot physically stop the owner
-  merging. See OQ-032.
+  push, and over the whole history weekly. Once the repository is public (owner, OQ-032), `main` is protected:
+  a pull request cannot be merged until the `secrets`, `checks`, `tests`
+  and `evals` jobs that ran on it have passed, and direct pushes to `main`
+  are refused. GitHub's own secret scanning with push protection is turned
+  on as a second line. Until the switch to public is made, the scan can
+  fail a pull request and stop a deploy but cannot stop a merge.
 - **Railway rules (R-026, R-027, R-028, R-035, R-050).** Validation fails if
   a Railway description has `always_on: true`, declares a database or a
   volume, has no `memory_budget_mb`, or if the budgets of all Railway
@@ -561,7 +564,7 @@ How it works:
 | R-012 | Three resource attributes; `setup()` refuses without them |
 | R-013 | Flush at request end only; no export timers |
 | R-014 | One 1 second budget for all exports, retries off; errors swallowed |
-| R-015 | `models` configured with its environment's gateway address only (needs spec change S-1) |
+| R-015 | `models` configured with its environment's gateway address only |
 | R-016 | Rule table in `config/models.yaml`, evaluated in `models` |
 | R-017, R-018 | Dynamic route and `limits` table, both generated from `config/models.yaml` |
 | R-019 | Reservation against each share; `fallback_allowed`; fallback output in the route |
@@ -579,8 +582,8 @@ How it works:
 | R-032 to R-034, R-037, R-038 | Limit checks in `platformctl record` |
 | R-035 | Sum of budgets in `platformctl validate` |
 | R-036 | Units computed in `models`; weekly comparison with Cloudflare's figure |
-| R-039 | `DEV_` and `PROD_` secret names; separate tokens, gateways and stores; key identifier checked by the library |
-| R-040 | `secrets` job with a scanner; weekly history scan |
+| R-039 | Two GitHub environments; separate tokens, gateways and stores; key identifier checked by the library |
+| R-040 | `secrets` job as a required check on `main`; GitHub push protection; weekly history scan |
 | R-041 | `keys/record.yaml` and `platformctl keys check` |
 | R-042 | Credential filter in `telemetry` |
 | R-043 | OpenRouter key stored in the gateway; services hold only a Run token |
@@ -591,7 +594,7 @@ How it works:
 | R-053 | Daily salt, HMAC of the address, purge by the library and the daily job; client address kept out of telemetry |
 | R-054 | `model=` accepted only in development, from the allowed list |
 | R-055 | `image` metadata; image-capable model node in the route |
-| R-056 | Counts in D1, outside Railway; refusal when it cannot be reached (needs spec change S-2) |
+| R-056 | Counts in D1, outside Railway; refusal when it cannot be reached |
 
 ## Interfaces to other projects
 
@@ -702,7 +705,7 @@ Nothing of platform's runs continuously. What exists per environment:
 | Thing | Development | Production |
 | --- | --- | --- |
 | Cloudflare AI Gateway | `portfolio-dev`, logging on | `portfolio-prod`, logging off |
-| Cloudflare token for the gateway | `DEV_CLOUDFLARE_GATEWAY_TOKEN` | `PROD_CLOUDFLARE_GATEWAY_TOKEN` |
+| Cloudflare token for the gateway | `CLOUDFLARE_GATEWAY_TOKEN` in the `development` environment | the same name in `production` |
 | Count store and its token | `counts-dev` | `counts-prod` |
 | OpenRouter key (stored in the gateway) | development key | production key |
 | Grafana write token | development | production |
@@ -714,8 +717,8 @@ allowance; the shares of R-023 and R-048 are what keeps them apart.
 
 What the owner does, once, from a checklist in `platform/docs/runbook.md`
 (written during the build): create the Cloudflare, Grafana Cloud and
-OpenRouter accounts and accept their terms; create both sets of keys and
-enter them as repository secrets and host variables; add each key to
+OpenRouter accounts and accept their terms; create both sets of keys and enter them as secrets of the two GitHub
+environments and as host variables; add each key to
 `keys/record.yaml` with its identifier; create the two gateways, with
 logging off on the production one, and store the OpenRouter keys in them;
 on Railway set each service as `platformctl railway plan` prints (root
@@ -742,9 +745,10 @@ GitHub. The runbook says what each failure means and what to do.
 | A gateway fact of OQ-027 proves false (routes on the free plan, embeddings, images, token scope) | Parts of the model flow must change; D-025 names Portkey on Cloudflare Workers as the fallback | T-01 checks all four before any model code is written |
 | D1 over the REST API is too slow or rate-limited for the request path | Every model call waits on three or four calls to it | T-02 measures it; ADR-0001 names a Worker in front of D1 as the fallback, which would be one more thing to write and run, and would come back to the owner |
 | A D1 token cannot be limited to one database | A development token could read production's salts and hashes | T-02 checks it; if so, the Worker fallback of ADR-0001 applies |
-| `main` cannot be protected on a free private repository | R-040 and the gates can be bypassed by a direct merge; only the deploy is truly blocked | OQ-032 puts the choice to the owner |
-| Railway settings cannot be read through its API | R-026, R-027, R-031, R-052 can be verified only by the owner's eye | T-03; the fallback is a signed-off checklist, which weakens "Verified by: test" |
-| Providers' usage figures cannot be read by a program | The monthly record depends on figures typed in by the owner | T-04; "entered by hand" is marked in the record |
+| The repository becomes public (owner, OQ-032) | Everything in it and its whole history is visible to anyone, including briefs, decisions and commit author details | Task T-00 scans the whole history for keys and personal details and reports to the owner before the switch; the owner makes the switch |
+| Until the switch, `main` is not protected | A direct merge can bypass the checks; only the deploy is blocked | No production deploy before the switch; T-08 and T-17 depend on T-00 |
+| Railway settings cannot be read through its API | R-026, R-027, R-031, R-052 can be verified only by the owner's eye | T-03; where there is no API the owner ticks a checklist kept in the repository, marked as done by hand (owner, OQ-033) |
+| Providers' usage figures cannot be read by a program | The monthly record depends on figures typed in by the owner | T-04; accepted by the owner (OQ-033) and marked "entered by hand" in the record |
 | The estimate reserved before a call is lower than what the call really uses | A share is exceeded by the difference | The estimate includes the full requested output; settled after each call |
 | Railway settings are typed in by hand | A service could run without sleeping until the next daily verification | Accepted for at most a day; the 10 USD hard limit is the backstop |
 | No telemetry helper for TypeScript in this slice | A Vercel consumer must follow C-002 with the plain SDK, and how to flush before a function is frozen is unconfirmed | A later task, started when the first Vercel consumer needs it |
@@ -769,6 +773,7 @@ accounts and development keys.
 
 | Task | What | Requirements | Needs | Tier |
 | --- | --- | --- | --- | --- |
+| T-00 | Before the repository is made public: scan the whole history for keys and for personal details, list what would become visible, and report to the owner, who makes the switch and then turns on branch protection, the two environments and secret scanning from the checklist | R-040 | none | Sonnet |
 | T-01 | Confirm on a real Cloudflare account: dynamic route on the free plan; embeddings and image input through the gateway; whether a Run token can call Workers AI directly; logging off per gateway; the header naming the step that answered; a lookup of a token's identifier. Write the result into OPEN_QUESTIONS.md | R-015, R-017, R-021, R-024, R-039, R-043, R-046, R-055 (OQ-027) | Cloudflare account, dev keys | Sonnet |
 | T-02 | Confirm D1 over the REST API: conditional add in one statement, latency, rate limits, and whether a token can be limited to one database | R-022, R-056 | Cloudflare account | Sonnet |
 | T-03 | Confirm Railway: what its API exposes (sleeping, volumes, watch paths, alert, hard limit, usage); "Wait for CI" with a skipped check, with no check, and its two-hour give-up | R-004, R-026, R-027, R-031, R-052 | Railway token | Sonnet |
@@ -778,7 +783,7 @@ accounts and development keys.
 | T-05c | C-009, proposed for registration | R-015 to R-025, R-048, R-053 to R-055 (OQ-009) | T-01 | Opus |
 | T-06 | `platformctl validate` and `railway plan`: description, Railway rules, memory sum, blocked lists | R-001, R-003, R-027, R-028, R-035, R-044, R-045, R-050 | T-05a | Sonnet |
 | T-07 | `platformctl keys check` and `keys/record.yaml` | R-006, R-039, R-041 | T-05a | Sonnet |
-| T-08 | Secret scan workflow and history scan | R-040 | P-007 | Haiku |
+| T-08 | Secret scan workflow and history scan | R-040 | T-00, P-007 | Haiku |
 | T-09 | Python `telemetry` with the fake receiver, including the client-address and credential filters | R-007 to R-009, R-011 to R-014, R-029, R-042, R-053 | T-05b | Sonnet |
 | T-10 | Go telemetry helper, passing the same tests | R-007 to R-009, R-011 to R-014, R-029, R-042 | T-05b, T-09 | Sonnet |
 | T-11 | Count store schema and its client, with the SQLite fake: reservations, limits table | R-018, R-025, R-056 | T-02 | Sonnet |
@@ -787,7 +792,7 @@ accounts and development keys.
 | T-14 | `models`: embeddings, images, named model | R-024, R-054, R-055 | T-13 | Sonnet |
 | T-15 | LLM spans and the no-text rule | R-010, R-046, R-051 | T-09, T-14 | Sonnet |
 | T-16 | Gateway route and limits generated from configuration and applied; the two gateways' settings read back and checked | R-017 to R-019, R-043, R-046, R-055 | T-01, T-12 | Sonnet |
-| T-17 | Sample service and the deploy workflows for Railway and Vercel | R-002, R-004, R-005, R-026 | T-06, T-07, T-10, P-007 | Sonnet |
+| T-17 | Sample service and the deploy workflows for Railway and Vercel | R-002, R-004, R-005, R-026 | T-00, T-06, T-07, T-10, P-007 | Sonnet |
 | T-18 | `platformctl railway verify`, its daily workflow, and the sleep test | R-026, R-027, R-031, R-052 | T-03, T-17 | Sonnet |
 | T-19 | `platformctl collect`, `record`, `purge` and the scheduled workflow | R-029, R-030, R-032 to R-038, R-049, R-053 | T-04, T-11 | Sonnet |
 | T-20 | Weekly checks: live tests, blocked-model trace check, usage comparison, production marker check | R-036, R-044, R-045, R-046 | T-15, T-16, T-19 | Sonnet |
@@ -803,10 +808,11 @@ scan (T-08), one deploy file per project (T-17), the daily verification
 (T-18), the scheduled jobs (T-19, extended by T-20 only after T-19 is
 merged).
 
-## Spec changes this design needs
+## Spec changes this design needed
 
-Root rule 4: when behaviour must change, the spec changes first. These are
-proposed to the owner with this design (OQ-035) and are not made yet.
+Root rule 4: when behaviour must change, the spec changes first. The owner
+approved these in chat on 2026-12-03 (OQ-035) and they are made in
+../SPEC.md.
 
 | ID | Requirement | Change | Why |
 | --- | --- | --- | --- |
@@ -821,10 +827,10 @@ Full text in ../OPEN_QUESTIONS.md.
 | Question | About | Blocks |
 | --- | --- | --- |
 | OQ-027 | The gateway facts, now four: routes on the free plan, embeddings and images, token scope, logging per gateway | T-01, then T-05c and T-12 to T-16 |
-| OQ-032 | `main` cannot be protected and GitHub's own secret scanning is unavailable on a free private repository. Make the repository public, pay for GitHub Pro, or accept checks that warn but cannot block a merge? | How strongly R-040 and the gates are met |
-| OQ-033 | Railway settings and providers' usage figures may not be readable by a program. Is a checklist the owner signs, and figures the owner types in, acceptable where no API exists? | R-026, R-027, R-030, R-031, R-052 |
-| OQ-034 | Cloudflare's gateway can itself count requests per metadata value, which would be a simpler per-visitor limit than the count store, but it would put the visitor's hash into gateway metadata, and it counts requests, not units. This design keeps the owner's answer (limit in the client library). Does the owner want it reconsidered? | Nothing; a possible simplification |
-| OQ-035 | The three spec changes S-1 to S-3 above | The design's consistency with the spec |
+| OQ-032 (answered) | The owner decided to make the repository public, which gives branch protection, environments and secret scanning for free | T-00 must run first; the switch itself is the owner's |
+| OQ-033 (answered) | Where a provider has no API, a checklist the owner ticks and figures the owner types in are acceptable, marked as done by hand | none |
+| OQ-034 (answered) | The per-visitor limit stays in the client library, not in the gateway | none |
+| OQ-035 (answered) | The three spec changes S-1 to S-3 are approved and made | none |
 | OQ-002 | Whether the workloads fit the free tiers | Answered by measurements in T-17 to T-19 |
 | OQ-009 | What each consuming project needs | T-05a to T-05c |
 | P-007 | Platform may write in `.github/` | T-08, T-17 to T-20 |

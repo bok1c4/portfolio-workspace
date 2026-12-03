@@ -4,6 +4,17 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-03
 
+- Decided: the owner approved three changes to the approved spec, S-1 to
+  S-3 (OQ-035): one gateway per environment (R-015); the count store may
+  also hold salts, the limits in force and collected figures (R-056);
+  telemetry not accepted within 1 second of a request's end is dropped
+  (R-013, R-014).
+- Decided: the owner answered OQ-032 (make the repository public), OQ-033
+  (manual verification is acceptable where a provider has no API) and
+  OQ-034 (the per-visitor limit stays in the client library).
+- Changed: SPEC.md amended with S-1 to S-3. docs/design.md and ADR-0005
+  brought in line: CI keys in two GitHub environments, `main` protected,
+  task T-00 added. Proposal P-014 added.
 - Added: docs/design.md drafted for the minimal platform, with ADR-0001 to
   ADR-0005 (all Proposed). Draft, not approved.
 - Added: OQ-032 to OQ-035, raised by the design, and proposals P-011 to
