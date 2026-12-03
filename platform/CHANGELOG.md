@@ -4,6 +4,33 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-03
 
+- Decided: docs/design.md approved by the owner in chat, together with
+  ADR-0001 to ADR-0005, now Accepted, and the consistency edits to SPEC.md
+  that came with amendments S-1 to S-3. The phase moves to Build.
+- Changed: docs/design.md and the ADRs corrected after two independent
+  reviews. The larger changes: one `gate` workflow on pull requests and on
+  `main`, with evals only on `main`; no secret in any pull-request job;
+  usage reserved before a model call and settled after; one time budget
+  for telemetry and one deadline for refusals; a Go telemetry helper;
+  tasks T-00 and T-24 added.
+- Fixed: SPEC.md glossary and R-046 brought in line with the approved
+  amendments S-1 to S-3; "no capacity" in the glossary now covers an
+  unreachable count store, as R-056 already said.
+- Decided: the owner approved three changes to the approved spec, S-1 to
+  S-3 (OQ-035): one gateway per environment (R-015); the count store may
+  also hold salts, the limits in force and collected figures (R-056);
+  telemetry not accepted within 1 second of a request's end is dropped
+  (R-013, R-014).
+- Decided: the owner answered OQ-032 (make the repository public), OQ-033
+  (manual verification is acceptable where a provider has no API) and
+  OQ-034 (the per-visitor limit stays in the client library).
+- Changed: SPEC.md amended with S-1 to S-3. docs/design.md and ADR-0005
+  brought in line: CI keys in two GitHub environments, `main` protected,
+  task T-00 added. Proposal P-014 added.
+- Added: docs/design.md drafted for the minimal platform, with ADR-0001 to
+  ADR-0005 (all Proposed). Draft, not approved.
+- Added: OQ-032 to OQ-035, raised by the design, and proposals P-011 to
+  P-013.
 - Decided: SPEC.md approved by the owner in chat, for goals G-1 to G-4:
   requirements R-001 to R-056, including the points marked "proposed here"
   and the starting values. OQ-002, OQ-009 and OQ-027 stay open.
