@@ -3,7 +3,7 @@
 Run as a process::
 
     python -m portfolio_platform_fakes.otlp_receiver --port 4318 --out received.jsonl \
-        [--delay SECONDS] [--status CODE]
+        [--delay SECONDS] [--status CODE] [--blackhole]
 
 or in a test with :class:`OtlpReceiver`.
 
@@ -182,6 +182,7 @@ class OtlpReceiver:
             def do_POST(self) -> None:  # noqa: N802
                 receiver._handle(self)
 
+        ThreadingHTTPServer.request_queue_size = 128  # many clients at once
         self._server = ThreadingHTTPServer((host, port), Handler)
         self._server.daemon_threads = True
         self._thread: threading.Thread | None = None
@@ -260,13 +261,44 @@ class OtlpReceiver:
             pass  # the client gave up (for example, its budget ended)
 
 
+def serve_blackhole(port: int, out: str | Path) -> None:
+    """Accept connections and never read or answer: a store that hangs, or a TLS
+    handshake that never completes. One JSON line (signal "blackhole") per connection."""
+    import socket
+
+    server = socket.socket()
+    server.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+    server.bind(("127.0.0.1", port))
+    server.listen(64)
+    print(f"listening on {server.getsockname()[1]}", flush=True)
+    held = []
+    while True:
+        conn, _ = server.accept()
+        held.append(conn)  # kept open, never read
+        line = {"t_mono": time.monotonic(), "t_wall": time.time(), "signal": "blackhole"}
+        with Path(out).open("a") as f:
+            f.write(json.dumps(line) + "\n")
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Fake OTLP/HTTP receiver (platform, C-002)")
     parser.add_argument("--port", type=int, required=True, help="0 picks a free port")
     parser.add_argument("--out", required=True, help="file to append one JSON line per request to")
     parser.add_argument("--delay", type=float, default=0.0, help="seconds to wait before answering")
     parser.add_argument("--status", type=int, default=200, help="HTTP status to answer with")
+    parser.add_argument(
+        "--blackhole",
+        action="store_true",
+        help="accept connections and never read or answer (hung store, stalled TLS handshake)",
+    )
     args = parser.parse_args(argv)
+    if args.blackhole:
+        Path(args.out).touch()
+        try:
+            serve_blackhole(args.port, args.out)
+        except KeyboardInterrupt:
+            pass
+        return 0
     receiver = OtlpReceiver(args.out, port=args.port, delay=args.delay, status=args.status)
     print(f"listening on {receiver.port}", flush=True)
     try:

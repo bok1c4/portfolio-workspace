@@ -17,7 +17,16 @@ import threading
 import time
 
 import pytest
-from conftest import MARKER_ADDRESS, MARKER_KEY, closed_port, items, point_at, wait_for
+from conftest import (
+    MARKER_ADDRESS,
+    MARKER_KEY,
+    closed_port,
+    items,
+    open_sockets,
+    point_at,
+    send_threads,
+    wait_for,
+)
 
 from portfolio_platform import telemetry
 from portfolio_platform_fakes.otlp_receiver import OtlpReceiver
@@ -318,6 +327,7 @@ def test_r013_nothing_is_sent_after_the_flush(store, monkeypatch):
     """C002-9: after the flush nothing more arrives, idle longer than the SDK timers."""
     point_at(monkeypatch, store.url)
     telemetry.setup("ask-boris", "api")
+    sockets = open_sockets()
     with telemetry.request("GET /ask"):
         telemetry.get_logger("x").info("hello")
     after_flush = len(store.records())
@@ -325,6 +335,8 @@ def test_r013_nothing_is_sent_after_the_flush(store, monkeypatch):
     time.sleep(6)  # longer than the batch processors' 5 s default
     assert len(store.records()) == after_flush
     assert sdk_timer_threads() == []
+    assert send_threads() == []  # no helper thread outlives the flush
+    assert open_sockets() == sockets  # and no connection stays open
 
 
 def test_r013_all_telemetry_of_a_request_arrives_within_the_budget(store, monkeypatch):
@@ -375,8 +387,9 @@ def test_r014_request_completes_when_store_is_down(monkeypatch):
     """C002-11: an unreachable store does not change the answer or raise."""
     point_at(monkeypatch, f"http://127.0.0.1:{closed_port()}")
     telemetry.setup("ask-boris", "api")
-    answer, _ = timed(handle_request)
+    answer, elapsed = timed(handle_request)
     assert answer == "the normal answer"
+    assert elapsed <= 0.5  # refused at once: no waiting, no retry
 
 
 @pytest.mark.parametrize("status", [400, 401, 429, 500, 503])
