@@ -172,9 +172,16 @@ own. At shutdown nothing is held, so nothing is sent.
   moment the service starts sending. Each exporter's timeout MUST end no
   later than that budget (`OTEL_EXPORTER_OTLP_TIMEOUT`, default 10 s,
   does not conform).
-- What the store has not accepted when the budget ends is dropped. The
-  held data is cleared when the flush starts, so dropped data is never
+- What the store has not accepted when the budget ends is abandoned. The
+  held logs and spans are cleared when the flush starts, so they are never
   sent by a later flush.
+- Metrics are the exception in what a later flush carries (spec change
+  S-7, 2026-12-04). Sums and histograms MUST be sent with cumulative
+  temporality, as running totals since the process started, because the
+  store refuses delta temporality. An abandoned metric export is not
+  retried, but the next flush's totals include its counts. Each process
+  MUST send a `service.instance.id` resource attribute, so the totals of
+  two processes of one service are separate series.
 
 **C002-11. A failed export never fails the request.** (R-014)
 An export that fails, times out or is refused is swallowed. It MUST NOT

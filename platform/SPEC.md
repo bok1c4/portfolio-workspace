@@ -2,10 +2,11 @@
 
 - Status: Approved 2026-12-03
 - Brief: approved 2026-12-03
-- Last updated: 2026-12-03
+- Last updated: 2026-12-04
 - Amended: 2026-12-03, changes S-1 to S-3 to R-013, R-014, R-015 and R-056
   (OQ-035), S-4 to R-051 (OQ-038), S-5 to R-003 (OQ-037) and S-6 to R-039
-  (OQ-039), each approved by the owner in chat
+  (OQ-039), each approved by the owner in chat; 2026-12-04, change S-7 to
+  R-014 (OQ-040), approved by the owner in chat
 
 This spec covers the minimal platform only: goals G-1 to G-4 of BRIEF.md. It
 says what the platform does, never how. A technology is named only where a
@@ -354,8 +355,11 @@ requirements when their turn comes. See "Out of scope".
     (starting value).
   - Given telemetry of a request that the store has not accepted within 1
     second of the service starting to send it, when that second has
-    passed, then it is dropped and not sent later (amended 2026-12-03,
-    S-3).
+    passed, then that send is abandoned and never attempted again. The
+    request's logs and traces are lost. Metrics are sent as running
+    totals, so the totals a later request sends include what the abandoned
+    send would have reported (amended 2026-12-03, S-3; amended 2026-12-04,
+    S-7: the store refuses metrics sent as increments, OQ-040).
 - Verified by: test
 
 **Model access (G-3)**

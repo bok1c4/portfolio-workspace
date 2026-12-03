@@ -52,3 +52,6 @@ No service of ours sits in front of it.
 - The store also holds the day's salt and the limits in force, which
   spec change S-2 allows (approved by the owner on 2026-12-03).
 - If T-02 fails, the fallback comes back to the owner.
+- 2026-12-04: T-02 found both failure conditions (OQ-046), and the owner
+  took the fallback. The database stays D1; how it is reached changes. See
+  ADR-0006.

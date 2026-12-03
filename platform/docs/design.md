@@ -912,6 +912,7 @@ approved these in chat on 2026-12-03 (OQ-035) and they are made in
 | S-4 | R-051 | A fourth outcome of a model call, "failed with a fault" (owner, OQ-038, raised by task T-05b) | R-010 already requires a trace for a failed call; faults must be told apart from refusals |
 | S-5 | R-003 | On Vercel, an always-on setting, a volume or a database is refused as not applicable, and a memory budget is ignored (owner, OQ-037, raised by task T-05a) | A description should not carry settings that silently do nothing |
 | S-6 | R-039 | A provider whose services exist only in production has production keys only and is named so in the key record (owner, OQ-039, raised by task T-07) | Railway and Vercel have no development keys, because development is never deployed |
+| S-7 | R-014, third criterion | A send not accepted within 1 second is abandoned and never attempted again; logs and traces are lost; metrics are running totals, so a later send includes the missed counts (owner, OQ-040, raised by the first `confirm` run) | Grafana Cloud refuses a sum sent as increments (HTTP 400) and accepts a running total, so "not sent later" cannot hold for metrics |
 
 ## Open questions
 
