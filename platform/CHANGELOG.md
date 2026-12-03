@@ -4,6 +4,12 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-03
 
+- Changed: the repository is public. The owner made the switch; `main` is
+  protected with `gate` as the required check and no bypass, the
+  `development` and `production` environments exist and are restricted to
+  `main`, secret scanning with push protection is on, workflows from outside
+  contributors need approval, and the workflow token is read-only. A direct
+  push to `main` was tested and refused.
 - Changed: proposals P-015, P-016 and P-017 marked Applied; the
   coordinating session recorded the contract locations and both
   recreations of the repository in shared/. No proposal is open.

@@ -275,49 +275,41 @@ Development items, in this order:
 
 ## Group 7: Making the repository public
 
-Unblocks: T-00 completes; T-08 and T-17 depend on T-00; environments with
-their own secrets, secret scanning and protection of `main` exist only
-for a public repository on the free plan (OQ-032, ADR-0005).
+Unblocks: environments with their own secrets, secret scanning and
+protection of `main`, which exist only for a public repository on the free
+plan (OQ-032, ADR-0005); then Group 8 and tasks T-01 to T-04.
 
-Do these in order and do not skip the first four.
+Done on 2026-12-03. The owner made the switch; the platform session then
+made the settings through GitHub's API at the owner's instruction and read
+each one back.
 
-- [ ] Wait for T-00 to finish and read its report. It scans every branch,
-  tag and pull-request ref for keys and for personal details and lists
-  what would become visible. Done when you have read it and either fixed
-  what it found or accepted what it listed (design "Risks"; R-040).
-  Everything in the repository, its history and the commit author
-  details becomes visible to anyone (ADR-0005).
-- [ ] Check that P-014 is applied: D-021 is amended by the coordinating
-  session. Done when `shared/DECISIONS.md` says the repository is public
-  (P-014, ADR-0005).
-- [ ] Check that the MIT licence is in the repository root. Done when the
-  licence file is there (D-040, P-014).
-- [ ] Check that no provider key value, as opposed to name or identifier,
-  is anywhere in the repository. Done when T-00's report says so.
-- [ ] Make the repository public. This is your step; no session does it
-  (OQ-032, ADR-0005). Done when the repository page shows it as public to
-  a signed-out visitor.
-- [ ] Protect `main`. A pull request cannot be merged until the one
-  required check, `gate`, has passed; direct pushes are refused; no
-  bypass, so the rule applies to you too (design "No key in the
-  repository"; ADR-0005; R-040). Done when a direct push to `main` is
-  refused. The check `gate` does not exist until task T-17 has added the
-  workflow that produces it, and GitHub may not let you pick it before
-  then. So do this in two steps: now, require a pull request and refuse
-  direct pushes with no bypass; after T-17 is merged, add `gate` as the
-  required check. The platform session will tell you when.
-- [ ] Create two environments, `development` and `production`, and restrict
-  both to `main`. Done when each environment's settings show only `main`
-  as allowed (design "Keys in CI"; ADR-0005; R-039).
-- [ ] Turn on secret scanning with push protection. Done when both show
-  on (design "No key in the repository"; R-040).
-- [ ] Require approval before workflows from forks run. Done when the
-  setting shows it (design "Public repository").
-- [ ] Set the workflow token to read-only by default. Done when the setting
-  shows read-only (design "Public repository").
+- [x] The history was scanned (T-00) and then cleaned: this repository's
+  history holds neither the owner's personal email address nor the home
+  server details (`public-readiness-report.md`; OQ-042, OQ-044).
+- [x] D-021 is amended for a public repository (D-057) and the MIT licence
+  is at the repository root (D-040).
+- [x] GitHub's "Keep my email addresses private" and "Block command line
+  pushes that expose my email" are on in the owner's account.
+- [x] The repository is public. The two earlier copies,
+  `portfolio-workspace-archive` and `portfolio-workspace-archive-2`, are
+  private and must stay so; an anonymous visitor gets "not found" for both.
+- [x] `main` is protected: a pull request is required, the one required
+  check is `gate`, the rule applies to the owner too, and force pushes and
+  deletion are off. Tested: a direct push to `main` was refused by GitHub
+  ("protected branch hook declined") and `main` did not change (design
+  "No key in the repository"; ADR-0005; R-004, R-040).
+- [x] Two environments exist, `development` and `production`, each usable
+  only from `main`. Neither holds a secret yet (design "Keys in CI";
+  ADR-0005; R-039).
+- [x] Secret scanning and push protection are on (R-040).
+- [x] Workflows from pull requests need approval for all outside
+  contributors (design "Public repository").
+- [x] The workflow token is read-only and cannot approve pull requests
+  (design "Public repository").
 
-Each of these settings is in the repository's settings on GitHub; find the
-exact setting in the provider's current interface.
+Not set, because the design does not ask for them: required reviews (the
+owner works alone, so the number of approvals is 0), and "branch must be up
+to date before merging".
 
 ## Group 8: Entering the values
 
