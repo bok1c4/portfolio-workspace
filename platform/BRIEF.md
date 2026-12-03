@@ -2,6 +2,8 @@
 
 - Status: Approved 2026-12-03
 - Last updated: 2026-12-03
+- Amended: 2026-12-03, one constraint shortened with the owner's approval
+  in chat (OQ-043)
 
 Drafted by the coordinating session at the owner's request from the decisions
 in ../shared/DECISIONS.md, and approved by the owner in chat on 2026-12-03.
