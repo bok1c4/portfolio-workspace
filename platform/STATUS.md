@@ -63,9 +63,10 @@ owner's browser at the owner's instruction:
 - Waiting to be merged: the gate workflow, key scan and sample service
   (T-17 in part, T-08), and a small fix to the masking tests. The workflow
   runs for the first time on its own pull request.
-- The owner turns on GitHub's two email privacy settings, decides OQ-044
-  (whether the history is cleaned of the home equipment details, which
-  the coordinating session is trimming from `shared/`), makes the repository public and
+- The owner turns on GitHub's two email privacy settings, waits for the coordinating session's trim of the home equipment details
+  in `shared/` (OQ-043); then the history is cleaned of them and published
+  as a fresh repository, as the last step before going public (OQ-044);
+  then the owner makes the repository public and
   sets Group 7 of `docs/owner-checklist.md`. After T-17 is merged, `gate`
   is added as the required check on `main`.
 - The owner creates the keys (checklist Group 6) and enters them (Group 8).
@@ -82,7 +83,9 @@ whose wording the owner must confirm: a new goal for the Supabase databases
 
 ## Blocked on
 
-- The owner's decision on OQ-044, then the switch to public (OQ-032).
+- The coordinating session's trim of `shared/` (OQ-043), then the cleaned
+  history published as a fresh repository (OQ-044), then the switch to
+  public (OQ-032).
 - Keys: every provider account exists, but no key or token does. Only the
   owner creates them (checklist Group 6), and the two GitHub environments
   that hold them exist only once the repository is public.
