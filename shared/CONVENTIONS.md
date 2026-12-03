@@ -56,7 +56,8 @@ owner approves in chat.
 - Default branch: `main`.
 - Work branches: `<type>/<short-kebab-description>`, using the commit types
   above. Examples: `spec/approval-flow`, `feat/review-queue`.
-- A work branch changes files in one project folder only.
+- A work branch changes files in one project folder only. A `platform`
+  branch may also change `.github/` (D-055).
 
 ## Diagrams
 

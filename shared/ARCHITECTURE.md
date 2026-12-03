@@ -80,11 +80,14 @@ flowchart LR
     tests --> evals[Eval run]
     evals --> gate{Above<br/>threshold?}
     gate -- no --> stop[Deploy blocked]
-    gate -- yes --> deploy[GitOps deploy]
-    deploy --> live[Running on cluster]
+    gate -- yes --> deploy[Deploy]
+    deploy --> live[Running]
     live --> telemetry[Traces and metrics]
     evals --> publish[Result published on site]
 ```
+
+In stage 1 the deploy goes from GitHub Actions to Vercel and Railway (D-033).
+In stage 2, what runs on the laptop cluster is deployed by GitOps (D-030).
 
 ## A write into Odoo
 
@@ -172,7 +175,9 @@ projects deploy onto, and the contracts do not change between stages.
 | CI and eval runs | GitHub Actions | unchanged |
 | Odoo demo | Not running until `odoo-copilot` is built | Single-node k3s on the owner's old laptop, used as a home server |
 | Fault injection | Application level | Cluster level |
-| Deploys | Each provider's deploy from git | GitOps on the cluster |
+| Deploys | GitHub Actions to Vercel and Railway, after the gate | GitOps on the cluster, for what runs there |
+| Model gateway | Cloudflare AI Gateway, one for development and one for production | unchanged |
+| Daily counts and monthly records | Cloudflare D1 | unchanged |
 
 Free-tier limits were checked on 2026-12-03 (SQ-007); whether the workloads
 fit is still open. Telemetry is stored in Grafana Cloud in both stages
