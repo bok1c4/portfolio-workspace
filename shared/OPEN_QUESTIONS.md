@@ -65,9 +65,28 @@ Undecided, not here.
   - Capacity without Gemini: roughly 100 to 250 chat turns a day in total (estimate). Groq's free limits could not be read without logging in and must be read from the console by the owner before the model map is fixed.
   - Limits for public demos: a per-visitor rate limit and a daily cap at the gateway, values to be set in the `platform` spec once the real quotas are known.
 
-  Still open after the approval: Groq's free limits, to be read from its
-  console by the owner; whether routing by label is on the gateway's free
-  plan; which model serves each label; the per-visitor limit and daily cap.
+  Checked on 2026-12-03 in a browser, on Groq's and Cloudflare's own pages:
+  - Groq free plan, per model and counted for the whole account: gpt-oss-120b, gpt-oss-20b and qwen3.8-27b each allow 30 requests a minute, 1,000 requests a day, 8,000 tokens a minute and 200,000 tokens a day. The token limits bind first: 8,000 tokens a minute is two or three questions a minute when each carries retrieved passages, and 200,000 a day is roughly 60 to 100 such questions per model.
+  - Cloudflare AI Gateway: its pricing page says the core features are free on all plans, and the routing page names no plan restriction. Routes can branch on a label the app sends, enforce request limits per key and fall back when a limit is reached. They need the provider keys stored in the gateway and accept only the OpenAI chat request format. Not yet confirmed by creating a route on a free account.
+
+  Decided by the owner on 2026-12-03 (D-042): Workers AI first, then OpenRouter's free models, no credits bought; Groq is not used for now.
+
+  Checked on 2026-12-03 in a browser, on Cloudflare's and OpenRouter's own pages, replacing the estimate above:
+  - Workers AI free plan: 10,000 units a day for the whole account, reset at 00:00 UTC. Past that, requests fail; nothing is billed. Text generation allows 300 requests a minute. Cloudflare states it keeps no inputs or outputs after a request and does not train on them; turning on logging or caching in the gateway does store them.
+  - Some Workers AI models need a paid plan and are excluded: kimi-k2.6, kimi-k2.7-code, glm-5.2, glm-5.3, glm-5.3-flash, the deepseek-v4 models and inkling-2-small.
+  - Cost per question, assuming 3,000 tokens in and 400 out (an assumption, to be measured): granite-4.0-h-micro about 9 units (about 1,150 questions a day if used alone), gemma-4-26b-a4b-it about 38 (about 260), gpt-oss-20b about 65 (about 150), gpt-oss-120b about 123 (about 80), llama-3.3-70b about 162 (about 60). All five list function calling; gemma-4-26b also lists vision. qwen3-30b-a3b-fp8 is cheap but marked deprecated.
+  - Embeddings are negligible against the allowance: bge-m3 costs 1,075 units per million tokens.
+  - OpenRouter free models: 20 requests a minute and 50 a day until 10 credits have been bought, then 1,000 a day. More keys or accounts do not raise this. Eleven free models are listed today. Those served by Nvidia (four) and Liquid (one) may train on prompts. The ones that do not: recursive/flint-v1.1, scaledown/toolcall, baidu/ernie-5.5-flash-preview, particle-ai/particle-1 (also reads images), and two Gemma 4 models served through Google AI Studio, which keeps prompts for 55 days.
+
+  Approved by the owner on 2026-12-03 as the starting point (D-043): simple,
+  granite-4.0-h-micro; medium and documents with images,
+  gemma-4-26b-a4b-it; hard, gpt-oss-120b; OpenRouter as the fallback with
+  routing to providers that train turned off. Answer quality is not yet
+  measured for any of them.
+
+  Still open: checking that map against eval results; the per-visitor limit
+  and daily cap; how eval runs share the daily allowance with visitors;
+  confirming routing on a free account.
 - **SQ-011** (2026-12-03) What is the target date, and which two or three projects form a presentable portfolio on their own if work stops early?
   Partly answered by the owner on 2026-12-03: `site`, `ask-boris` and `evals` form the presentable set (D-023). The target date is still open.
 - **SQ-014** (2026-12-03) How much memory and disk do the stage 2 workloads need together (k3s, GitOps, the Odoo demo with its databases, telemetry, fault injection), and do they fit the laptop's 14.5 GB of usable memory with a stated headroom? Is the single disk acceptable for telemetry, which writes continuously? If a local model is used (D-003), it would run on CPU only, since there is no separate graphics card: is that acceptable, and how much memory may it take?

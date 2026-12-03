@@ -59,6 +59,8 @@ the owner in chat on 2026-12-03, unless the entry says otherwise.
 | D-039 | Domain name | Decided by the owner on 2026-12-03: bok1c4.com. |
 | D-040 | Licence for code made public | Decided by the owner on 2026-12-03: MIT. |
 | D-041 | Rules for using Railway | Decided by the owner on 2026-12-03: Railway is kept (D-002) under four rules. Every service sleeps when idle. A hard spending cap of 5 USD is set if the Hobby plan offers one (not yet checked); otherwise a usage alert. Nothing stateful or always-on runs there: no database and no telemetry stack. Each service has a stated memory budget that is measured and published. |
+| D-042 | Order of model providers | Decided by the owner on 2026-12-03: Cloudflare Workers AI first, then OpenRouter's free models, with no credits bought, so that model spend stays at zero. Groq is not used for now because the owner could not sign in to it; it can be added back later. SambaNova remains allowed as a last fallback under D-027. Narrows D-027. |
+| D-043 | Model for each label | Approved by the owner on 2026-12-03 as the starting point, all on Cloudflare Workers AI: simple, granite-4.0-h-micro; medium and documents with images, gemma-4-26b-a4b-it; hard, gpt-oss-120b. The fallback is OpenRouter's free models with routing to providers that train on prompts turned off. The map lives in configuration and is changed when eval results or a provider's terms call for it. Answer quality was not measured when this was approved. |
 
 ## Column guide
 
