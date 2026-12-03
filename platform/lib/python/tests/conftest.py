@@ -83,3 +83,51 @@ def wait_for(predicate, timeout: float = 3.0) -> bool:
 def items(records: list[dict], kind: str) -> list[dict]:
     """All decoded spans, logs or metrics across the received requests."""
     return [item for record in records for item in record[kind]]
+
+
+def send_threads() -> list[str]:
+    """Live threads of the helper's sends (they must not outlive their flush's deadline)."""
+    import threading
+
+    return [t.name for t in threading.enumerate() if t.name == "portfolio-telemetry-flush"]
+
+
+def open_sockets() -> int:
+    """Number of open sockets of this process (Linux), to see that none outlives a flush."""
+    import os
+
+    try:
+        fds = os.listdir("/proc/self/fd")
+    except OSError:
+        pytest.skip("needs /proc")
+    count = 0
+    for fd in fds:
+        try:
+            if os.readlink(f"/proc/self/fd/{fd}").startswith("socket:"):
+                count += 1
+        except OSError:
+            pass
+    return count
+
+
+def start_process(out, *extra):
+    """The fake receiver as its own process. Returns (process, port)."""
+    import subprocess
+    import sys
+
+    proc = subprocess.Popen(
+        [
+            sys.executable,
+            "-m",
+            "portfolio_platform_fakes.otlp_receiver",
+            "--port",
+            "0",
+            "--out",
+            str(out),
+            *extra,
+        ],
+        stdout=subprocess.PIPE,
+        text=True,
+    )
+    port = int(proc.stdout.readline().split()[-1])
+    return proc, port

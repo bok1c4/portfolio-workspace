@@ -17,8 +17,23 @@ To flush after the response has been sent, enter the wrapper around the whole
 handling and leave it after the response is written. Where the host freezes the
 process once it has answered, leave the block before answering.
 
+Buffers are process-wide, not per request. A flush ships whatever finished
+spans, log records and metric points are held at that moment, including those of
+other requests still running; if the flush is dropped (budget over, store down,
+too many sends in flight), those are dropped with it. Metrics use delta
+temporality, so a dropped point is never re-sent by a later flush. Nested
+``request()`` blocks each make a span (the inner one a child) and each flush at
+its end; the inner flush ships what has finished by then and the outer one the
+rest. Spans of a request that is still open are not shipped by anyone else's
+flush. After ``fork()`` the child starts with empty buffers.
+
+No telemetry error reaches the caller: ``request()`` falls back to a
+non-recording span, and ``flush()`` never raises.
+
 Nothing is exported on a timer: no periodic metric reader and no batch
 processors are created, so no SDK background thread exists (C002-9, R-013).
+Each flush starts at most three short-lived threads, one per signal, that end
+by the flush's deadline; no thread lives on between flushes.
 
 Environment (C002-2): ``OTEL_EXPORTER_OTLP_ENDPOINT``,
 ``OTEL_EXPORTER_OTLP_HEADERS`` and ``PLATFORM_ENVIRONMENT``. The per-signal
@@ -32,8 +47,8 @@ from __future__ import annotations
 import asyncio
 import contextlib
 import functools
-import http.client
 import inspect
+import json
 import logging
 import os
 import re
@@ -46,7 +61,7 @@ import traceback
 from collections.abc import Iterable, Mapping
 from dataclasses import dataclass, field
 from typing import Any
-from urllib.parse import unquote, urlsplit
+from urllib.parse import quote, quote_plus, unquote, urlsplit
 
 from opentelemetry import trace
 from opentelemetry._logs import SeverityNumber
@@ -60,8 +75,16 @@ from opentelemetry.sdk._logs import (
     ReadableLogRecord,
     ReadWriteLogRecord,
 )
-from opentelemetry.sdk.metrics import MeterProvider
-from opentelemetry.sdk.metrics.export import MetricReader
+from opentelemetry.sdk.metrics import (
+    Counter,
+    Histogram,
+    MeterProvider,
+    ObservableCounter,
+    ObservableGauge,
+    ObservableUpDownCounter,
+    UpDownCounter,
+)
+from opentelemetry.sdk.metrics.export import AggregationTemporality, MetricReader
 from opentelemetry.sdk.resources import Resource
 from opentelemetry.sdk.trace import ReadableSpan, SpanProcessor, TracerProvider
 from opentelemetry.sdk.trace.sampling import ALWAYS_ON
@@ -71,6 +94,7 @@ from opentelemetry.trace.propagation.tracecontext import TraceContextTextMapProp
 __all__ = [
     "TelemetryConfigError",
     "add_secret",
+    "aflush",
     "arequest",
     "extract_context",
     "flush",
@@ -89,6 +113,8 @@ PEAK_MEMORY_METRIC = "portfolio.process.memory.peak"  # C002-17
 ENVIRONMENTS = ("development", "production")
 UNATTRIBUTED = "unattributed"
 MAX_HELD = 4096  # held, unsent items per signal; the oldest are dropped beyond this
+MAX_LIVE_SENDS = 24  # send threads alive at once; a flush that would exceed this is dropped
+SEND_THREAD_NAME = "portfolio-telemetry-flush"
 
 _log = logging.getLogger(__name__)
 _propagator = TraceContextTextMapPropagator()
@@ -117,6 +143,10 @@ class _HeldSpans(SpanProcessor):
         with self._lock:  # C002-10: the held data is cleared when the flush starts
             spans, self._spans = self._spans, []
         return spans
+
+    def _reset(self) -> None:  # in a forked child
+        self._lock = threading.Lock()
+        self._spans = []
 
     def shutdown(self) -> None:  # C002-9: at shutdown nothing is sent
         pass
@@ -147,6 +177,10 @@ class _HeldLogs(LogRecordProcessor):
             records, self._records = self._records, []
         return records
 
+    def _reset(self) -> None:
+        self._lock = threading.Lock()
+        self._records = []
+
     def shutdown(self) -> None:
         pass
 
@@ -154,21 +188,42 @@ class _HeldLogs(LogRecordProcessor):
         return True
 
 
+# C002-10: delta temporality for every instrument kind, so that points that were
+# dropped are never sent again by a later flush, and a series nobody touches is
+# not re-sent forever.
+_DELTA = {
+    kind: AggregationTemporality.DELTA
+    for kind in (
+        Counter,
+        UpDownCounter,
+        Histogram,
+        ObservableCounter,
+        ObservableUpDownCounter,
+        ObservableGauge,
+    )
+}
+
+
 class _CollectOnDemandReader(MetricReader):
     """A metric reader that collects only when the flush asks (C002-9). It has no timer."""
 
     def __init__(self) -> None:
-        super().__init__()
+        super().__init__(preferred_temporality=dict(_DELTA))
         self._data = None
+        self._lock = threading.Lock()
 
     def _receive_metrics(self, metrics_data, timeout_millis: float = 10_000, **kwargs) -> None:
         self._data = metrics_data
 
     def take(self):
-        self._data = None
-        self.collect()
-        data, self._data = self._data, None
+        with self._lock:  # collect and take as one step: two flushes cannot share a collection
+            self._data = None
+            self.collect()
+            data, self._data = self._data, None
         return data
+
+    def _reset(self) -> None:
+        self._lock = threading.Lock()
 
     def force_flush(self, timeout_millis: float = 10_000) -> bool:
         return True  # the SDK would collect here; nothing may be exported outside the flush
@@ -188,9 +243,6 @@ _ADDRESS_NAMES = frozenset(
         "client.port",
         "network.peer.address",
         "network.peer.port",
-        "http.request.header.forwarded",
-        "http.request.header.x-forwarded-for",
-        "http.request.header.x-real-ip",
         "http.client_ip",
         "net.peer.ip",
         "net.sock.peer.addr",
@@ -199,27 +251,41 @@ _ADDRESS_NAMES = frozenset(
         "net.peer.name",
     }
 )
-_HEADER_PREFIXES = ("http.request.header.", "http.response.header.")
-
-# C002-14: attribute names that carry credentials, matched on whole words so that
-# "gen_ai.usage.input_tokens" is kept and "http.request.header.authorization" is not.
-_CREDENTIAL_WORDS = frozenset(
-    {
-        "authorization",
-        "cookie",
-        "password",
-        "passwd",
-        "secret",
-        "secrets",
-        "token",
-        "credential",
-        "credentials",
-        "apikey",
-        "bearer",
-    }
+# Request headers that carry the visitor's address: always dropped as attributes,
+# and their values are masked everywhere during the request that carried them.
+_ADDRESS_HEADERS = (
+    "forwarded",
+    "x-forwarded-for",
+    "x-real-ip",
+    "cf-connecting-ip",
+    "true-client-ip",
 )
-_CREDENTIAL_RUNS = ("apikey", "accesskey", "secretkey", "privatekey", "authtoken")
-_SECRET_ENV_NAME = re.compile(r"(KEY|TOKEN|SECRET|PASSWORD|PASSWD|CREDENTIAL)", re.IGNORECASE)
+_HEADER_PREFIXES = ("http.request.header.", "http.response.header.")
+# Attributes holding a URL: the query string can hold keys and addresses.
+_URL_ATTRIBUTES = frozenset({"url.full", "http.url", "http.target", "url.original"})
+_QUERY_ATTRIBUTES = frozenset({"url.query"})
+
+# C002-14: attribute names that carry credentials, matched on whole segments
+# (split on . _ -). Words that name a credential wherever they appear:
+_CREDENTIAL_ANYWHERE = frozenset(
+    {"authorization", "password", "passwd", "secret", "secrets", "credential", "credentials"}
+    | {"apikey", "bearer"}
+)
+# Words that name a credential only as the last segment ("session_token" yes,
+# "token_count" and "cookie_consent" no):
+_CREDENTIAL_LAST = frozenset({"token", "cookie", "cookies"})
+_CREDENTIAL_PAIRS = frozenset(
+    {("api", "key"), ("access", "key"), ("secret", "key"), ("private", "key"), ("auth", "token")}
+)
+_COUNT_LIKE_LAST = frozenset({"count", "tokens", "type", "length", "size"})
+_EXEMPT_PREFIXES = ("gen_ai.usage.", "portfolio.llm.")
+_SECRET_ENV_WORDS = frozenset(
+    {"KEY", "TOKEN", "SECRET", "PASSWORD", "PASSWD", "CREDENTIAL", "CREDENTIALS", "APIKEY"}
+)
+
+
+def _segments(name: str) -> list[str]:
+    return [s for s in re.split(r"[^a-z0-9]+", name.lower()) if s]
 
 
 def _normalise_name(name: str) -> str:
@@ -232,15 +298,52 @@ def _normalise_name(name: str) -> str:
 
 def _is_credential_name(name: str) -> bool:
     lowered = name.lower()
-    words = [w for w in re.split(r"[^a-z0-9]+", lowered) if w]
-    if lowered.startswith("gen_ai."):
-        # OpenTelemetry's token-count attributes (input_tokens) and "gen_ai.token.type"
-        # are counts and labels, not credentials.
-        words = [w for w in words if w != "token"]
-    if any(w in _CREDENTIAL_WORDS for w in words):
+    if lowered.startswith(_EXEMPT_PREFIXES):
+        return False  # counts, labels and our own LLM attributes
+    words = _segments(lowered)
+    if not words or words[-1] in _COUNT_LIKE_LAST:
+        return False
+    if any(w in _CREDENTIAL_ANYWHERE for w in words) or words[-1] in _CREDENTIAL_LAST:
         return True
-    squashed = "".join(words)
-    return any(run in squashed for run in _CREDENTIAL_RUNS)
+    return any(pair in _CREDENTIAL_PAIRS for pair in zip(words, words[1:], strict=False))
+
+
+def _is_secret_env_name(name: str) -> bool:
+    return any(w in _SECRET_ENV_WORDS for w in re.split(r"[^A-Za-z0-9]+", name.upper()))
+
+
+def _variants(value: str) -> set[str]:
+    """The text of a value as it may appear raw, percent-encoded or JSON-escaped."""
+    forms = {
+        value,
+        quote(value, safe=""),
+        quote_plus(value),
+        json.dumps(value)[1:-1],
+        json.dumps(value, ensure_ascii=False)[1:-1],
+    }
+    return {f for f in forms if f}
+
+
+def _strip_query(url: str) -> str:
+    return url.split("?", 1)[0].split("#", 1)[0]
+
+
+def _header_map(headers: Any) -> dict[str, str]:
+    """Header names lower-cased, values as text. Accepts a mapping, a list of
+    (name, value) pairs (ASGI style) and str or bytes. Never raises."""
+    result: dict[str, str] = {}
+    try:
+        pairs = headers.items() if hasattr(headers, "items") else (headers or ())
+        for name, value in pairs:
+            if isinstance(name, bytes):
+                name = name.decode("latin-1")
+            if isinstance(value, bytes):
+                value = value.decode("latin-1")
+            key = str(name).lower()
+            result[key] = f"{result[key]}, {value}" if key in result else str(value)
+    except Exception:
+        pass
+    return result
 
 
 @dataclass
@@ -253,25 +356,75 @@ class _Filter:
     """
 
     secrets: set[str] = field(default_factory=set)
+    address_headers: set[str] = field(default_factory=lambda: set(_ADDRESS_HEADERS))
     dropped_names: set[str] = field(default_factory=lambda: set(_ADDRESS_NAMES))
+    visitor: dict[str, int] = field(default_factory=dict)  # values held for one request
+    _lock: threading.Lock = field(default_factory=threading.Lock)
+
+    def __post_init__(self) -> None:
+        for header in self.address_headers:
+            self.dropped_names.add("http.request.header." + header)
 
     def add_secret(self, value: str, minimum: int = 4) -> None:
         if isinstance(value, str) and len(value.strip()) >= minimum:
-            self.secrets.add(value.strip())
+            self.secrets |= _variants(value.strip())
 
     def add_address_header(self, header: str) -> None:
+        header = header.strip().lower()
+        self.address_headers.add(header)
         self.dropped_names.add(_normalise_name("http.request.header." + header))
+
+    def hold_visitor(self, headers: Any) -> list[str]:
+        """C002-15: remember the values of the visitor-address headers of one request."""
+        values: set[str] = set()
+        mapped = _header_map(headers)
+        with self._lock:
+            names = tuple(self.address_headers)
+        for name in names:
+            raw = mapped.get(name)
+            if not raw:
+                continue
+            candidates = {raw.strip()}
+            for token in re.split(r"[,;=\s]+", raw):
+                token = token.strip("\"'[]")
+                if len(token) >= 3 and ("." in token or ":" in token):
+                    candidates.add(token)
+            for c in candidates:
+                if len(c) >= 3:
+                    values |= _variants(c)
+        with self._lock:
+            for v in values:
+                self.visitor[v] = self.visitor.get(v, 0) + 1
+        return list(values)
+
+    def release_visitor(self, values: list[str]) -> None:
+        with self._lock:
+            for v in values:
+                if self.visitor.get(v, 0) <= 1:
+                    self.visitor.pop(v, None)
+                else:
+                    self.visitor[v] -= 1
 
     def drops(self, key: str) -> bool:
         # C002-14 and C002-15
         return _normalise_name(key) in self.dropped_names or _is_credential_name(key)
 
     def mask(self, text: str) -> str:
-        # C002-14: longest first so that a key containing another key is fully masked
-        for secret in sorted(self.secrets, key=len, reverse=True):
+        # C002-14, C002-15: longest first so that a key containing another key is fully masked
+        with self._lock:
+            forms = [*self.secrets, *self.visitor]
+        for secret in sorted(forms, key=len, reverse=True):
             if secret in text:
                 text = text.replace(secret, REDACTED)
         return text
+
+    def _clean_key_values(self, key_values) -> None:
+        for index in reversed(range(len(key_values))):
+            kv = key_values[index]
+            if self.drops(kv.key) or kv.key in _QUERY_ATTRIBUTES:
+                del key_values[index]
+            elif kv.key in _URL_ATTRIBUTES and kv.value.WhichOneof("value") == "string_value":
+                kv.value.string_value = _strip_query(kv.value.string_value)
 
     def scrub(self, message) -> None:
         """Remove and mask, in place, throughout a protobuf message."""
@@ -285,9 +438,7 @@ class _Filter:
                         descriptor.message_type.full_name
                         == "opentelemetry.proto.common.v1.KeyValue"
                     ):
-                        for index in reversed(range(len(value))):
-                            if self.drops(value[index].key):
-                                del value[index]
+                        self._clean_key_values(value)
                     for child in value:
                         self.scrub(child)
                 else:
@@ -295,7 +446,7 @@ class _Filter:
             elif descriptor.cpp_type == descriptor.CPPTYPE_STRING:
                 if descriptor.type == descriptor.TYPE_BYTES:
                     if descriptor.name == "bytes_value" and any(
-                        s.encode() in value for s in self.secrets
+                        s.encode() in value for s in [*self.secrets, *self.visitor]
                     ):
                         setattr(message, descriptor.name, REDACTED.encode())
                 elif repeated:
@@ -333,7 +484,13 @@ class _State:
     logger_provider: LoggerProvider
     meter_provider: MeterProvider
     memory_gauge: Any
+    ssl_context: ssl.SSLContext  # made once, here, not at each send
     failed_exports: int = 0
+    _fail_lock: threading.Lock = field(default_factory=threading.Lock)
+
+    def count_failure(self) -> None:
+        with self._fail_lock:
+            self.failed_exports += 1
 
     def __repr__(self) -> str:  # C002-3: never show the headers (they hold the token)
         return f"<telemetry state for {dict(self.resource.attributes)}>"
@@ -341,6 +498,8 @@ class _State:
 
 _state: _State | None = None
 _state_lock = threading.Lock()
+_live_sends = 0
+_live_lock = threading.Lock()
 
 
 def _require() -> _State:
@@ -359,17 +518,17 @@ def setup(
     """Configure telemetry once, at start-up. Makes no network call.
 
     ``secrets``: key values to mask everywhere, besides the store's token and the
-    values of environment variables whose names contain KEY, TOKEN, SECRET,
-    PASSWORD or CREDENTIAL (C002-14). ``client_address_headers``: names of
+    values of environment variables whose names contain the word KEY, TOKEN,
+    SECRET, PASSWORD or CREDENTIAL (C002-14). ``client_address_headers``: names of
     request headers the host sets with the visitor's address, dropped like the
-    forwarding headers (C002-15).
+    forwarding headers and masked by value (C002-15).
 
     Raises TelemetryConfigError when the project or the service is missing (C002-5).
     """
     global _state
     # C002-5: refuse to start without project or service; "unknown_service" counts as missing.
-    project = (project or "").strip() if isinstance(project, str) or project is None else ""
-    service = (service or "").strip() if isinstance(service, str) or service is None else ""
+    project = project.strip() if isinstance(project, str) else ""
+    service = service.strip() if isinstance(service, str) else ""
     if not project:
         raise TelemetryConfigError("telemetry needs a project (service.namespace)")
     if not service or service.startswith("unknown_service"):
@@ -401,7 +560,7 @@ def setup(
         flt.add_secret(value)
     own_values = set(dict(resource.attributes).values())
     for name, value in os.environ.items():
-        if _SECRET_ENV_NAME.search(name) and name != "OTEL_EXPORTER_OTLP_HEADERS":
+        if _is_secret_env_name(name) and name != "OTEL_EXPORTER_OTLP_HEADERS":
             if len(value.strip()) >= 8 and value.strip() not in own_values:
                 flt.add_secret(value)
     for header in client_address_headers:
@@ -425,6 +584,7 @@ def setup(
         _state = _State(
             resource, endpoint, headers, flt, spans, logs, reader,
             tracer_provider, logger_provider, meter_provider, gauge,
+            ssl.create_default_context(),
         )  # fmt: skip
 
 
@@ -438,6 +598,26 @@ def shutdown() -> None:
 def add_secret(value: str) -> None:
     """Mask a key's value in every signal from now on (C002-14)."""
     _require().filter.add_secret(value)
+
+
+def _after_fork_in_child() -> None:
+    """The child starts with empty buffers and fresh locks; nothing of the parent's is sent."""
+    global _state_lock, _live_lock, _live_sends
+    _state_lock = threading.Lock()
+    _live_lock = threading.Lock()
+    _live_sends = 0
+    state = _state
+    if state is not None:
+        state.spans._reset()
+        state.logs._reset()
+        state.reader._reset()
+        state.filter._lock = threading.Lock()
+        state.filter.visitor = {}
+        state._fail_lock = threading.Lock()
+
+
+if hasattr(os, "register_at_fork"):
+    os.register_at_fork(after_in_child=_after_fork_in_child)
 
 
 # --- tracer, meter, logger ---------------------------------------------------
@@ -535,16 +715,25 @@ def get_logger(name: str) -> logging.Logger:
 # --- trace context (C002-6) --------------------------------------------------
 
 
-def extract_context(headers: Mapping[str, str] | None) -> Context:
-    """Continue a trace from incoming headers (traceparent, tracestate); names any case."""
-    carrier = {str(k).lower(): v for k, v in (headers or {}).items()}
-    return _propagator.extract(carrier)
+def extract_context(headers: Any) -> Context:
+    """Continue a trace from incoming headers (traceparent, tracestate).
+
+    Accepts a mapping, a list of (name, value) pairs as ASGI servers give, with
+    str or bytes; names are case-insensitive. Never raises.
+    """
+    try:
+        return _propagator.extract(_header_map(headers))
+    except Exception:
+        return Context()
 
 
 def inject_headers(headers: Mapping[str, str] | None = None) -> dict[str, str]:
     """A copy of ``headers`` plus trace context headers, for a call to another service."""
     carrier = dict(headers or {})
-    _propagator.inject(carrier)
+    try:
+        _propagator.inject(carrier)
+    except Exception:
+        pass
     return carrier
 
 
@@ -553,43 +742,87 @@ def inject_headers(headers: Mapping[str, str] | None = None) -> dict[str, str]:
 
 @contextlib.contextmanager
 def _request_span(name, headers, kind, attributes):
-    state = _require()
-    context = extract_context(headers) if headers else None
-    # Only the trace context is read from the headers; they are never recorded (C002-15).
-    with state.tracer_provider.get_tracer("portfolio_platform").start_as_current_span(
-        name, context=context, kind=kind, attributes=attributes
-    ) as span:
+    """The request's span. If telemetry cannot make one, a non-recording span is used instead."""
+    scope = None
+    try:
+        state = _require()
+        context = extract_context(headers) if headers else None
+        # Only the trace context is read from the headers; they are never recorded (C002-15).
+        scope = state.tracer_provider.get_tracer("portfolio_platform").start_as_current_span(
+            name, context=context, kind=kind, attributes=attributes
+        )
+        span = scope.__enter__()
+    except Exception:
+        scope = None
+        span = trace.NonRecordingSpan(trace.INVALID_SPAN_CONTEXT)
+    if scope is None:
         yield span
+        return
+    try:
+        yield span
+    except BaseException:
+        with contextlib.suppress(Exception):
+            scope.__exit__(*sys.exc_info())
+        raise
+    else:
+        with contextlib.suppress(Exception):
+            scope.__exit__(None, None, None)
+
+
+def _hold_visitor(headers) -> tuple[_Filter | None, list[str]]:
+    # C002-15: mask this request's visitor-address header values everywhere until it is flushed.
+    try:
+        state = _state
+        if state is not None and headers:
+            return state.filter, state.filter.hold_visitor(headers)
+    except Exception:
+        pass
+    return None, []
+
+
+def _release_visitor(flt: _Filter | None, values: list[str]) -> None:
+    if flt is not None:
+        with contextlib.suppress(Exception):
+            flt.release_visitor(values)
 
 
 @contextlib.contextmanager
 def request(
     name: str,
     *,
-    headers: Mapping[str, str] | None = None,
+    headers: Any = None,
     kind: SpanKind = SpanKind.SERVER,
     attributes: Mapping[str, Any] | None = None,
 ):
     """One request: its span starts here and all three signals are flushed when the block ends.
 
-    ``headers`` are the incoming request's; trace context is continued from them.
-    The caller's own exceptions pass through, recorded on the span.
+    ``headers`` are the incoming request's (a mapping or a list of pairs); trace
+    context is continued from them. The caller's own exceptions pass through,
+    recorded on the span.
     """
+    flt, held = _hold_visitor(headers)
     try:
         with _request_span(name, headers, kind, attributes) as span:
             yield span
     finally:
-        flush()
+        try:
+            flush()
+        finally:
+            _release_visitor(flt, held)
 
 
 @contextlib.asynccontextmanager
 async def arequest(name, *, headers=None, kind=SpanKind.SERVER, attributes=None):
-    """``request`` for async code: the flush runs in a worker thread, not in the event loop."""
+    """``request`` for async code: waits for the flush without blocking the event loop."""
+    flt, held = _hold_visitor(headers)
     try:
         with _request_span(name, headers, kind, attributes) as span:
             yield span
     finally:
-        await asyncio.to_thread(flush)
+        try:
+            await aflush()
+        finally:
+            _release_visitor(flt, held)
 
 
 def traced(name: str | None = None, *, kind: SpanKind = SpanKind.SERVER):
@@ -630,62 +863,138 @@ def _peak_memory_bytes() -> int | None:
 
 
 class _Send(threading.Thread):
-    """One export: a single attempt, never retried (C002-10)."""
+    """One export: a single attempt, never retried (C002-10).
 
-    def __init__(self, url: str, headers: dict[str, str], body: bytes, deadline: float):
-        super().__init__(name="portfolio-telemetry-flush", daemon=True)
-        parts = urlsplit(url)
-        remaining = max(deadline - time.monotonic(), 0.01)
-        if parts.scheme == "https":
-            self.conn: http.client.HTTPConnection = http.client.HTTPSConnection(
-                parts.hostname, parts.port, timeout=remaining, context=ssl.create_default_context()
-            )
-        else:
-            self.conn = http.client.HTTPConnection(parts.hostname, parts.port, timeout=remaining)
-        self.path = (parts.path or "/") + (f"?{parts.query}" if parts.query else "")
-        self.headers = {**headers, "Content-Type": "application/x-protobuf"}
-        self.body, self.deadline = body, deadline
+    The deadline is checked before every phase (resolve, connect, TLS, write,
+    read) and no phase starts after it, so a thread that was slow in one phase
+    ends without sending anything. Sockets are made here and closed by
+    ``abort()`` when the budget ends.
+    """
+
+    def __init__(self, state: _State, url: str, body: bytes, deadline: float, on_done):
+        super().__init__(name=SEND_THREAD_NAME, daemon=True)
+        self.state, self.url, self.body, self.deadline = state, url, body, deadline
+        self.on_done = on_done
         self.accepted = False
+        self.cancelled = False
+        self._socks: list[socket.socket] = []
+        self._socks_lock = threading.Lock()
+
+    def _left(self) -> float:
+        return self.deadline - time.monotonic()
+
+    def _live(self) -> bool:
+        return not self.cancelled and self._left() > 0
+
+    def _track(self, sock: socket.socket) -> socket.socket:
+        with self._socks_lock:
+            self._socks.append(sock)
+            if self.cancelled:  # abort() ran while this socket was being made
+                sock.close()
+        return sock
+
+    def _request_bytes(self, host: str, path: str) -> bytes:
+        lines = [
+            f"POST {path} HTTP/1.1",
+            f"Host: {host}",
+            "Content-Type: application/x-protobuf",
+            f"Content-Length: {len(self.body)}",
+            "Connection: close",
+            "User-Agent: portfolio-platform-telemetry",
+        ]
+        for name, value in self.state.headers.items():
+            if not any(c in name + value for c in "\r\n") and ":" not in name:
+                lines.append(f"{name}: {value}")
+        return ("\r\n".join(lines) + "\r\n\r\n").encode("latin-1", "replace") + self.body
 
     def run(self) -> None:
         try:
-            self.conn.connect()
-            if time.monotonic() >= self.deadline:  # the budget ended while connecting
-                return
-            self.conn.request("POST", self.path, body=self.body, headers=self.headers)
-            response = self.conn.getresponse()
-            response.read()
-            self.accepted = 200 <= response.status < 300
+            self._send()
         except Exception:  # C002-11: swallowed
             pass
         finally:
-            self.conn.close()
+            self._close()
+            global _live_sends
+            with _live_lock:
+                _live_sends -= 1
+            with contextlib.suppress(Exception):
+                self.on_done()
+
+    def _send(self) -> None:
+        parts = urlsplit(self.url)
+        host = parts.hostname
+        if not host or parts.scheme not in ("http", "https"):
+            return
+        tls = parts.scheme == "https"
+        port = parts.port or (443 if tls else 80)
+        path = (parts.path or "/") + (f"?{parts.query}" if parts.query else "")
+        if not self._live():
+            return
+        infos = socket.getaddrinfo(host, port, type=socket.SOCK_STREAM)  # may be slow
+        sock = None
+        for family, kind, proto, _, address in infos:
+            if not self._live():  # resolving ended after the budget: do not connect
+                return
+            candidate = self._track(socket.socket(family, kind, proto))
+            try:
+                candidate.settimeout(self._left())
+                candidate.connect(address)
+                sock = candidate
+                break
+            except OSError:
+                candidate.close()
+        if sock is None or not self._live():
+            return
+        if tls:
+            sock.settimeout(self._left())
+            sock = self._track(
+                self.state.ssl_context.wrap_socket(sock, server_hostname=host)  # the handshake
+            )
+            if not self._live():
+                return
+        sock.settimeout(self._left())
+        sock.sendall(self._request_bytes(host if not parts.port else f"{host}:{port}", path))
+        buffer = b""
+        while b"\r\n" not in buffer:
+            if not self._live():
+                return
+            sock.settimeout(self._left())
+            chunk = sock.recv(1024)
+            if not chunk:
+                return
+            buffer += chunk
+        status = buffer.split(b"\r\n", 1)[0].split()
+        self.accepted = len(status) >= 2 and status[1][:1] == b"2"
+
+    def _close(self) -> None:
+        with self._socks_lock:
+            socks, self._socks = self._socks, []
+        for s in socks:
+            with contextlib.suppress(Exception):
+                s.close()
 
     def abort(self) -> None:
-        """The budget ended: close the socket so nothing more is sent or waited for."""
-        sock = self.conn.sock
-        if sock is not None:
+        """The budget ended: close the sockets so nothing more is sent or waited for."""
+        self.cancelled = True
+        with self._socks_lock:
+            socks = list(self._socks)
+        for s in socks:
             with contextlib.suppress(OSError):
-                sock.shutdown(socket.SHUT_RDWR)
-        with contextlib.suppress(Exception):
-            self.conn.close()
+                s.shutdown(socket.SHUT_RDWR)
+            with contextlib.suppress(Exception):
+                s.close()
 
 
-def flush() -> None:
-    """Send everything held, once: the three signals at the same time, one budget of 1 second.
-
-    What the store has not accepted by then is dropped, never sent later. Never raises.
-    """
-    state = _state
-    if state is None:
-        return
-    try:
-        _flush(state)
-    except Exception:  # C002-11: no exception from exporting reaches the caller
-        state.failed_exports += 1
+@dataclass
+class _Flush:
+    state: _State
+    sends: list[_Send]
+    deadline: float
 
 
-def _flush(state: _State) -> None:
+def _begin_flush(state: _State, on_done=lambda: None) -> _Flush | None:
+    """Take what is held, encode and filter it, start the sends; None if nothing is sent."""
+    global _live_sends
     # C002-17: record the peak memory at each flush, then collect.
     peak = _peak_memory_bytes()
     if peak is not None:
@@ -706,20 +1015,90 @@ def _flush(state: _State) -> None:
     if logs:
         payloads.append(("v1/logs", _encode(state, encode_logs(logs))))
     if not payloads or state.endpoint is None:
-        return
+        return None
 
+    with _live_lock:
+        if _live_sends + len(payloads) > MAX_LIVE_SENDS:
+            state.count_failure()  # too many sends still in flight: this flush is dropped
+            return None
+        _live_sends += len(payloads)
     base = state.endpoint.rstrip("/")
     deadline = time.monotonic() + BUDGET_SECONDS  # C002-10: measured from when sending starts
-    sends = [_Send(f"{base}/{path}", state.headers, body, deadline) for path, body in payloads]
+    sends = [_Send(state, f"{base}/{path}", body, deadline, on_done) for path, body in payloads]
+    started = []
     for send in sends:  # concurrently
-        send.start()
-    for send in sends:
-        send.join(max(deadline - time.monotonic(), 0.0))
-    for send in sends:
+        try:
+            send.start()
+            started.append(send)
+        except Exception:
+            with _live_lock:
+                _live_sends -= 1
+    return _Flush(state, started, deadline)
+
+
+def _end_flush(flush_: _Flush) -> None:
+    for send in flush_.sends:
         if send.is_alive():
             send.abort()  # not accepted within the budget: dropped
         if not send.accepted:
-            state.failed_exports += 1
+            flush_.state.count_failure()
+
+
+def flush() -> None:
+    """Send everything held, once: the three signals at the same time, one budget of 1 second.
+
+    What the store has not accepted by then is dropped, never sent later. Never raises.
+    """
+    state = _state
+    if state is None:
+        return
+    try:
+        pending = _begin_flush(state)
+        if pending is None:
+            return
+        for send in pending.sends:
+            send.join(max(pending.deadline - time.monotonic(), 0.0))
+        _end_flush(pending)
+    except Exception:  # C002-11: no exception from exporting reaches the caller
+        with contextlib.suppress(Exception):
+            state.count_failure()
+
+
+async def aflush() -> None:
+    """``flush`` for async code. Waits on an event with the same deadline; uses no thread pool."""
+    state = _state
+    if state is None:
+        return
+    pending = None
+    try:
+        loop = asyncio.get_running_loop()
+        done = asyncio.Event()
+        outstanding = [0]
+
+        def one_done() -> None:
+            outstanding[0] -= 1
+            if outstanding[0] <= 0:
+                done.set()
+
+        def on_done() -> None:  # called from a send thread
+            with contextlib.suppress(RuntimeError):  # the loop is closed
+                loop.call_soon_threadsafe(one_done)
+
+        pending = _begin_flush(state, on_done)
+        if pending is None:
+            return
+        outstanding[0] = len(pending.sends)
+        with contextlib.suppress(TimeoutError):
+            await asyncio.wait_for(done.wait(), max(pending.deadline - time.monotonic(), 0.0))
+    except asyncio.CancelledError:
+        raise
+    except Exception:
+        with contextlib.suppress(Exception):
+            state.count_failure()
+    finally:
+        if pending is not None:
+            with contextlib.suppress(Exception):
+                _end_flush(pending)
 
 
 def _encode(state: _State, message) -> bytes:
@@ -731,3 +1110,7 @@ def _debug_component_names() -> list[str]:
     """Class names of the readers and processors in use (for tests of C002-9)."""
     state = _require()
     return [type(state.reader).__name__, type(state.spans).__name__, type(state.logs).__name__]
+
+
+def _debug_visitor_values() -> list[str]:
+    return list(_require().filter.visitor)
