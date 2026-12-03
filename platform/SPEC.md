@@ -111,8 +111,11 @@ requirements when their turn comes. See "Out of scope".
   provider.
 - **"No capacity".** The result of a call that our limits allowed but that
   no provider would answer.
-- **Model call.** For the per-visitor limit, what counts as one call is
-  open (OQ-031).
+- **Counted call.** For the per-visitor limit, a call that generates text.
+  An embedding request is not counted. The count is one per visitor across
+  every demo (owner, OQ-031).
+- **Count store.** The one small store outside Railway where platform keeps
+  daily counts and monthly records, at a cost of 0 USD (owner, OQ-030).
 - **Memory budget.** The stated upper limit on the memory one Railway service
   may use (D-041).
 
@@ -381,6 +384,7 @@ requirements when their turn comes. See "Out of scope".
     it is refused with an error that says so, and no model is called.
 - Verified by: test
 - Depends on: OQ-027 (label routing is not yet confirmed on a free account).
+
 ### R-018: The model map is configuration
 
 - Requirement: The system shall take the model map and every provider limit
@@ -410,7 +414,8 @@ requirements when their turn comes. See "Out of scope".
   - Given a request answered by fallback, when its LLM trace is read, then
     it shows the fallback and the provider that answered.
 - Verified by: test
-- Depends on: OQ-027 (as R-017), OQ-030 (where the count of each share is kept).
+- Depends on: OQ-027 (as R-017).
+
 ### R-020: No capacity is reported, not hidden
 
 - Requirement: The system shall refuse a request with a distinct "no
@@ -441,9 +446,9 @@ requirements when their turn comes. See "Out of scope".
 
 ### R-022: Per-visitor limit
 
-- Requirement: The client library shall refuse model calls caused by one
-  visitor beyond the per-visitor limit of 10 calls a day (owner, OQ-013,
-  OQ-019).
+- Requirement: The client library shall refuse counted calls caused by one
+  visitor beyond the per-visitor limit of 10 a day, counted across every
+  demo (owner, OQ-013, OQ-019, OQ-031).
 - Why: G-3, "enforces a per-visitor limit".
 - Acceptance:
   - Given a visitor below the limit, when they cause a model call, then it
@@ -455,12 +460,17 @@ requirements when their turn comes. See "Out of scope".
     then that call is answered.
   - Given a visitor at the limit on one day, when the next day begins, then
     their calls are answered again.
+  - Given a visitor who caused 6 counted calls in one demo and 4 in another
+    today, when they cause one more counted call in either demo, then it is
+    refused.
+  - Given a visitor at the limit, when they cause an embedding request, then
+    it is not refused by this limit.
 - Verified by: test
 - Note: visitors are told apart by network address, handled as R-053
   says. Visitors behind one shared address share one limit. The gateway
   cannot enforce this limit: it applies one limit to all requests and never
   sees the visitor (Cloudflare's documentation, read 2026-12-03).
-- Depends on: OQ-030 (where the counts are kept, since a sleeping service keeps nothing in memory), OQ-031 (whether the 10 calls are per demo or across all demos, and whether an embedding call counts).
+
 ### R-023: Daily cap
 
 - Requirement: The system shall refuse production model calls once
@@ -482,7 +492,6 @@ requirements when their turn comes. See "Out of scope".
   questions a day, plus 30 on the fallback. With 10 calls each, between
   about 5 and 16 visitors can use their full limit on a day of hard or
   medium questions.
-- Depends on: OQ-030 (where the count is kept).
 
 ### R-024: Embeddings use one model
 
@@ -497,7 +506,9 @@ requirements when their turn comes. See "Out of scope".
     sent, then it is refused as in R-020 and is never answered by a
     different embedding model.
 - Verified by: test
-- Depends on: OQ-027 (not yet confirmed that embedding requests can pass through the gateway).
+- Depends on: OQ-027 (not yet confirmed that embedding requests can pass
+  through the gateway).
+
 ### R-025: Development and production calls are told apart
 
 - Requirement: The system shall count model usage separately for the
@@ -509,7 +520,7 @@ requirements when their turn comes. See "Out of scope".
     keys on the same day, when usage is read, then it shows one total for
     each.
 - Verified by: test
-- Depends on: OQ-030.
+
 ### R-048: Development cannot use up what visitors need
 
 - Requirement: The system shall refuse development calls beyond the
@@ -525,7 +536,7 @@ requirements when their turn comes. See "Out of scope".
 - Verified by: test
 - Note: eval runs, including the ones that gate a production deploy, count
   as development (owner, OQ-014).
-- Depends on: OQ-030 (where the count is kept; CI runs and the owner's machine must share it).
+
 ### R-054: Only development may name a model
 
 - Requirement: The system shall answer a request that names a specific
@@ -565,6 +576,26 @@ requirements when their turn comes. See "Out of scope".
 - Verified by: test
 - Depends on: OQ-027 (not yet confirmed that requests with images can pass
   through the gateway).
+
+### R-056: Counts outlast a sleeping service
+
+- Requirement: The system shall keep the daily counts in the count store,
+  outside Railway, so that a limit holds whichever service, CI run or
+  machine makes the call (owner, OQ-030).
+- Why: G-3 and G-4. Railway services sleep and may hold no state (D-041),
+  so a count kept in a service would reset each time it sleeps.
+- Acceptance:
+  - Given a visitor with 4 counted calls today, when the service that
+    answered them has slept and woken, then the visitor's count is still 4.
+  - Given development usage recorded by a CI run, when a call is made from
+    the owner's machine on the same day, then it is counted against the same
+    development share.
+  - Given the count store cannot be reached, when a production call is
+    sent, then it is refused with "no capacity", never answered uncounted
+    (proposed here).
+  - Given the count store, when everything in it is listed, then it holds
+    only counts, the hashes of R-053 and the records of R-030.
+- Verified by: test
 
 **Budget (G-4)**
 
@@ -642,7 +673,6 @@ requirements when their turn comes. See "Out of scope".
     budget, when the monthly cost record (R-030) is produced, then the
     record names the service, the budget and the measured figure.
 - Verified by: test
-- Depends on: OQ-030 (a month's highest figure outlives the store's 14 days).
 
 ### R-030: Monthly cost record
 
@@ -652,14 +682,15 @@ requirements when their turn comes. See "Out of scope".
 - Why: G-4, "the cost measured, not assumed".
 - Acceptance:
   - Given a finished calendar month, when the record is produced, then it
-    lists every provider in use, what it charged in USD, and the total.
+    lists every provider in use, what it charged in USD, and the total, and
+    it is kept in the count store beyond the telemetry store's 14 days.
   - Given a provider whose usage figure could not be read, when the record
     is produced, then that provider is shown as "not measured", never as
     zero.
 - Verified by: test
 - Note: publishing the record and keeping its history on the site belong to
   G-6.
-- Depends on: OQ-030 (where monthly records are kept; the store keeps 14 days, D-029).
+
 ### R-031: Spending alert on Railway
 
 - Requirement: The system shall have an alert set on the Railway account
@@ -911,7 +942,6 @@ requirements when their turn comes. See "Out of scope".
 - Verified by: test. The test proves every file was declared, not that the
   declaration is true; that part rests on review at each gate.
 
-
 ### R-053: A visitor's network address is not kept
 
 - Requirement: The system shall keep, for the per-visitor limit, only a
@@ -932,7 +962,6 @@ requirements when their turn comes. See "Out of scope".
     longer exists (proposed here: without it the hash of an address can be
     reversed by trying every address).
 - Verified by: test
-- Depends on: OQ-030 (where the counts are kept).
 
 ## Interfaces
 
@@ -944,7 +973,7 @@ against them yet.
 | --- | --- | --- | --- |
 | C-001 | Deployment: how a project describes itself so GitOps can deploy it (register wording; stage 1 has no GitOps, see P-002) | Provides | R-001 to R-006, R-026 to R-028, R-035, R-050 |
 | C-002 | Telemetry in: how a service sends metrics, logs and traces | Provides | R-007 to R-014, R-042, R-051 |
-| C-009 | Model access: how a service calls a model through the gateway, including the label and the limits | Provides | R-015 to R-025, R-043 to R-046, R-048, R-053 to R-055 |
+| C-009 | Model access: how a service calls a model through the gateway, including the label and the limits | Provides | R-015 to R-025, R-043 to R-046, R-048, R-053 to R-056 |
 
 Some requirements fix what a contract must be able to carry before its
 schema exists: a memory budget and an always-on setting (C-001); project,
@@ -1058,20 +1087,19 @@ No test exists yet: nothing may be written before the design is approved.
 | R-053 A visitor's network address is not kept | Not yet written | Not started |
 | R-054 Only development may name a model | Not yet written | Not started |
 | R-055 A request with an image goes to a model that reads images | Not yet written | Not started |
+| R-056 Counts outlast a sleeping service | Not yet written | Not started |
 
 ## Open questions
 
 Full text in OPEN_QUESTIONS.md. The owner answered OQ-011, OQ-013 to
-OQ-026, OQ-028 and OQ-029 in chat on 2026-12-03; they are resolved there
-and written into the requirements above. Five remain open:
+OQ-026 and OQ-028 to OQ-031 in chat on 2026-12-03; they are resolved there
+and written into the requirements above. Three remain open:
 
 | Question | About | Requirements that depend on it |
 | --- | --- | --- |
 | OQ-002 | Do the stage 1 workloads fit the free tiers? Answered by the first measurements during the build. | R-035 |
 | OQ-009 | What each consuming project needs from platform | the schemas of C-001, C-002, C-009 |
 | OQ-027 | Unconfirmed gateway facts: label routing on a free account, embeddings and images through it, keys, logging per environment. The owner's answer: if the spec is approved, these are checked as the first step of the design. | R-015, R-017, R-019, R-024, R-043, R-046, R-055 |
-| OQ-030 | Where daily counts and monthly records are kept, when nothing stateful runs on Railway and databases are a later slice | R-019, R-022, R-023, R-025, R-030, R-048, R-049, R-053 |
-| OQ-031 | Is the per-visitor limit per demo or across all demos, and does an embedding call count? | R-022 |
 
 Starting values, accepted by the owner on 2026-12-03: telemetry readable
 within 5 minutes (R-007 to R-009); telemetry sent within 30 seconds of a
@@ -1084,4 +1112,5 @@ day (Glossary).
 Proposed here, not yet put to the owner on their own: the 60 and 40 percent
 split applied to OpenRouter's 50 requests (R-023, R-048); a new salt each
 day for the hash of a visitor's address (R-053); the meaning of "limit
-reached" and "no capacity" (Glossary, R-020).
+reached" and "no capacity" (Glossary, R-020); refusing production calls
+when the count store cannot be reached (R-056).

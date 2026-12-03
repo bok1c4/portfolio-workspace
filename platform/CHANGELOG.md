@@ -4,6 +4,11 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-03
 
+- Decided: the owner answered OQ-030 (one small free store outside Railway
+  for counts and monthly records) and OQ-031 (the per-visitor limit counts
+  only generating calls, across every demo).
+- Changed: SPEC.md: R-022 reworded to match, R-056 added, 56 requirements in
+  all. Proposal P-010 added.
 - Changed: SPEC.md corrected after a second independent review: fallback and
   the two refusal results defined against each environment's share, image
   requests reconciled with the model map, missing dependencies added.
