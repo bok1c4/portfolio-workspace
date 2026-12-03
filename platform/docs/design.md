@@ -836,8 +836,11 @@ GitHub. The runbook says what each failure means and what to do.
 
 Small tasks, each on its own branch, each naming its requirements. Model
 tier is the session model proposed for the worker, as the owner asked:
-Haiku for mechanical work, Sonnet for routine implementation and tests,
-Opus for design-heavy pieces and review. Tests are written before the code
+Sonnet for routine implementation and tests, and as the floor for anything
+that touches keys, security settings or operations; Opus for design-heavy
+pieces and review; Haiku only for small mechanical work (changed on
+2026-12-03 with the owner's agreement: T-08, T-22 and T-24 moved from Haiku
+to Sonnet). Tests are written before the code
 in every task.
 
 The owner's checklist (T-24) comes first, then the confirmation tasks,
@@ -855,7 +858,7 @@ which need the owner to have created the accounts and development keys.
 | T-05c | C-009, proposed for registration | R-015 to R-025, R-048, R-053 to R-055 (OQ-009) | T-01 | Opus |
 | T-06 | `platformctl validate` and `railway plan`: description, Railway rules, memory sum, blocked lists | R-001, R-003, R-027, R-028, R-035, R-044, R-045, R-050 | T-05a | Sonnet |
 | T-07 | `platformctl keys check` and `keys/record.yaml` | R-006, R-039, R-041 | T-05a | Sonnet |
-| T-08 | The key-scan job of the `gate` workflow and the weekly scan of every branch and tag | R-040 | T-17, P-007 | Haiku |
+| T-08 | The key-scan job of the `gate` workflow and the weekly scan of every branch and tag | R-040 | T-17, P-007 | Sonnet |
 | T-09 | Python `telemetry` with the fake receiver, including the client-address and credential filters | R-007 to R-009, R-011 to R-014, R-029, R-042, R-053 | T-05b | Sonnet |
 | T-10 | Go telemetry helper, passing the same tests | R-007 to R-009, R-011 to R-014, R-029, R-042 | T-05b, T-09 | Sonnet |
 | T-11 | Count store schema and its client, with the SQLite fake: reservations, limits table | R-018, R-025, R-056 | T-02 | Sonnet |
@@ -869,9 +872,9 @@ which need the owner to have created the accounts and development keys.
 | T-19 | `platformctl collect`, `record`, `purge` and the scheduled workflow | R-029, R-030, R-032 to R-038, R-049, R-053 | T-04, T-11 | Sonnet |
 | T-20 | Weekly checks: live tests, blocked-model trace check, usage comparison, production marker check | R-036, R-044, R-045, R-046 | T-15, T-16, T-19 | Sonnet |
 | T-21 | Data register and its test | R-047 | none | Haiku |
-| T-22 | Runbook: what each failure means and what to do | all operational steps | T-17 to T-20 | Haiku |
+| T-22 | Runbook: what each failure means and what to do | all operational steps | T-17 to T-20 | Sonnet |
 | T-23 | Review of the whole build against the spec, and the traceability table brought up to date | all | all | Opus |
-| T-24 | The owner's setup checklist: accounts, both sets of keys, the key record, Railway settings, gateway settings, repository settings. Done first, because T-00 to T-04 need what it describes | R-006, R-026, R-031, R-039, R-041, R-052 | none | Haiku |
+| T-24 | The owner's setup checklist: accounts, both sets of keys, the key record, Railway settings, gateway settings, repository settings. Done first, because T-00 to T-04 need what it describes | R-006, R-026, R-031, R-039, R-041, R-052 | none | Sonnet |
 
 No two tasks write the same files at the same time. T-06, T-07, T-18 and
 T-19 are separate sub-commands in separate files of `platformctl`. T-12 to
