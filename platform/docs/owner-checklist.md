@@ -27,8 +27,9 @@ costs exactly 0 (OQ-015, D-020, D-042).
 
 ## Group 1: Accounts
 
-Unblocks: T-01, T-02, T-03 and T-04 (they need accounts and development
-keys) (design, "Task breakdown").
+Unblocks: nothing on its own, but everything after it. T-01 to T-04 need
+these accounts, the development keys of Group 6 and the public repository
+of Groups 7 and 8 (design, "Task breakdown"; OQ-036).
 
 - [ ] Create a Cloudflare account on its free plan. Done when you can sign
   in and see the account's AI Gateway and D1 pages (D-025, ADR-0001,
@@ -196,10 +197,12 @@ Development items, in this order:
 - [ ] Keep each value in a place only you control until it is entered where
   Group 8 says. The design names no such place. Do not put it in any file
   of the repository.
-- [ ] Before T-01 starts, decide with the platform session how a
-  confirmation task may use a development key without being given its
-  value (for example, you run the check on your machine). The design does
-  not say how.
+- [ ] Know how a confirmation task uses a development key (your answer to
+  OQ-036): each check is a script that runs as a workflow you start by
+  hand, in the `development` environment, and prints only results. You
+  never give a value to a session. So T-01 to T-04 start only after Group
+  7 and Group 8 are done and the platform session may write workflows
+  (P-007).
 
 ## Group 7: Making the repository public
 
