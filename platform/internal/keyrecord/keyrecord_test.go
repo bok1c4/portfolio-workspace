@@ -1,0 +1,315 @@
+package keyrecord
+
+import (
+	"context"
+	"errors"
+	"os"
+	"strings"
+	"testing"
+)
+
+const schemaPath = "../../keys/record.schema.json"
+const recordPath = "../../keys/record.yaml"
+
+func loadSchema(t *testing.T) *Schema {
+	t.Helper()
+	s, err := LoadSchema(schemaPath)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return s
+}
+
+// keyYAML builds one key entry of a record.
+func keyYAML(name, id, provider, env string, used bool, extra string) string {
+	u := "false"
+	if used {
+		u = "true"
+	}
+	return "  - name: " + name + "\n    identifier: " + id + "\n    provider: " + provider +
+		"\n    environment: " + env + "\n    created: 2026-12-01\n    used_in_dev_or_test: " + u + "\n" + extra
+}
+
+func recordYAML(prodOnly string, keys ...string) string {
+	out := "schema_version: 1\nproduction_only_providers: " + prodOnly + "\n"
+	if len(keys) == 0 {
+		return out + "keys: []\n"
+	}
+	return out + "keys:\n" + strings.Join(keys, "")
+}
+
+func parse(t *testing.T, doc string) (*Record, []Problem) {
+	t.Helper()
+	return loadSchema(t).Parse("record.yaml", []byte(doc))
+}
+
+func mustParse(t *testing.T, doc string) *Record {
+	t.Helper()
+	r, ps := parse(t, doc)
+	if len(ps) > 0 || r == nil {
+		t.Fatalf("record should parse, got %v", ps)
+	}
+	return r
+}
+
+func joined(ps []Problem) string {
+	var b strings.Builder
+	for _, p := range ps {
+		b.WriteString(p.String() + "\n")
+	}
+	return b.String()
+}
+
+// TestR039CommittedRecordPasses proves R-039 and R-041 for the committed
+// record: it is valid, every check passes, and it holds no invented key.
+func TestR039CommittedRecordPasses(t *testing.T) {
+	raw, err := os.ReadFile(recordPath)
+	if err != nil {
+		t.Fatal(err)
+	}
+	r, ps := loadSchema(t).Parse("platform/keys/record.yaml", raw)
+	if len(ps) > 0 {
+		t.Fatalf("committed record has problems: %s", joined(ps))
+	}
+	if all := r.Check(); len(all) > 0 {
+		t.Fatalf("committed record fails its checks: %s", joined(all))
+	}
+	if len(r.Keys) != 0 {
+		t.Errorf("no key exists yet, the committed record must be empty, got %d", len(r.Keys))
+	}
+	if strings.Join(r.ProductionOnlyProviders, ",") != "railway,vercel" {
+		t.Errorf("production_only_providers = %v", r.ProductionOnlyProviders)
+	}
+}
+
+// TestR039ProviderNeedsBothEnvironments: a provider with only one set fails,
+// naming the provider.
+func TestR039ProviderNeedsBothEnvironments(t *testing.T) {
+	r := mustParse(t, recordYAML("[]", keyYAML("CF_TOKEN", "id-1", "cloudflare", "production", false, "")))
+	ps := r.CheckProviders()
+	if len(ps) != 1 || !strings.Contains(ps[0].String(), "cloudflare") ||
+		!strings.Contains(ps[0].String(), "development") || !strings.HasSuffix(ps[0].String(), "(R-039)") {
+		t.Fatalf("want one R-039 problem about a missing development key, got %v", ps)
+	}
+	r = mustParse(t, recordYAML("[]", keyYAML("CF_TOKEN", "id-1", "cloudflare", "development", false, "")))
+	ps = r.CheckProviders()
+	if len(ps) != 1 || !strings.Contains(ps[0].String(), "production") {
+		t.Fatalf("want one problem about a missing production key, got %v", ps)
+	}
+}
+
+// TestR039BothEnvironmentsPass: a provider with both sets passes.
+func TestR039BothEnvironmentsPass(t *testing.T) {
+	r := mustParse(t, recordYAML("[]",
+		keyYAML("CF_TOKEN", "id-1", "cloudflare", "development", true, ""),
+		keyYAML("CF_TOKEN", "id-2", "cloudflare", "production", false, "")))
+	if ps := r.Check(); len(ps) > 0 {
+		t.Fatalf("want no problems, got %s", joined(ps))
+	}
+}
+
+// TestR039ProductionOnlyProviderIsExempt: a host named in
+// production_only_providers needs no development key; giving it one is wrong.
+func TestR039ProductionOnlyProviderIsExempt(t *testing.T) {
+	r := mustParse(t, recordYAML("[railway, vercel]",
+		keyYAML("RAILWAY_API_TOKEN", "id-1", "railway", "production", false, "")))
+	if ps := r.Check(); len(ps) > 0 {
+		t.Fatalf("production-only provider must be exempt, got %s", joined(ps))
+	}
+	r = mustParse(t, recordYAML("[railway]",
+		keyYAML("RAILWAY_API_TOKEN", "id-1", "railway", "production", false, ""),
+		keyYAML("RAILWAY_DEV", "id-2", "railway", "development", false, "")))
+	ps := r.CheckProviders()
+	if len(ps) != 1 || !strings.Contains(ps[0].String(), "production-only") {
+		t.Fatalf("a development key for a production-only provider must fail, got %v", ps)
+	}
+}
+
+// TestR039SameIdentifierInBothEnvironmentsFails: one key listed under both.
+func TestR039SameIdentifierInBothEnvironmentsFails(t *testing.T) {
+	r := mustParse(t, recordYAML("[]",
+		keyYAML("CF_TOKEN", "same-id", "cloudflare", "development", false, ""),
+		keyYAML("CF_TOKEN", "same-id", "cloudflare", "production", false, "")))
+	ps := r.Check()
+	if len(ps) != 1 || !strings.Contains(ps[0].String(), "CF_TOKEN") || !strings.HasSuffix(ps[0].String(), "(R-039)") {
+		t.Fatalf("want one R-039 problem naming the key, got %v", ps)
+	}
+	if strings.Contains(joined(ps), "same-id") {
+		t.Errorf("message must name keys, not repeat identifiers: %s", joined(ps))
+	}
+}
+
+// TestR039DuplicateNameInEnvironmentFails: a (name, environment) pair twice;
+// a replaced key (it has a replaced date) does not count.
+func TestR039DuplicateNameInEnvironmentFails(t *testing.T) {
+	r := mustParse(t, recordYAML("[railway]",
+		keyYAML("A_TOKEN", "id-1", "railway", "production", false, ""),
+		keyYAML("A_TOKEN", "id-2", "railway", "production", false, "")))
+	ps := r.CheckProviders()
+	if len(ps) != 1 || !strings.Contains(ps[0].String(), "A_TOKEN") || !strings.Contains(ps[0].String(), "twice") {
+		t.Fatalf("want one duplicate problem, got %v", ps)
+	}
+	r = mustParse(t, recordYAML("[railway]",
+		keyYAML("A_TOKEN", "id-1", "railway", "production", false, "    replaced: 2026-12-02\n"),
+		keyYAML("A_TOKEN", "id-2", "railway", "production", false, "")))
+	if ps := r.Check(); len(ps) > 0 {
+		t.Fatalf("a replaced key is not a duplicate, got %s", joined(ps))
+	}
+}
+
+// TestR041ProductionKeyUsedInTestingFails proves R-041's first criterion.
+func TestR041ProductionKeyUsedInTestingFails(t *testing.T) {
+	r := mustParse(t, recordYAML("[railway]", keyYAML("RAILWAY_API_TOKEN", "id-1", "railway", "production", true, "")))
+	ps := r.CheckUsage()
+	if len(ps) != 1 || !strings.HasPrefix(ps[0].String(), "RAILWAY_API_TOKEN: ") || !strings.HasSuffix(ps[0].String(), "(R-041)") {
+		t.Fatalf("want one R-041 problem naming the key, got %v", ps)
+	}
+	// A development key may be used in testing.
+	r = mustParse(t, recordYAML("[]", keyYAML("K", "id-1", "p", "development", true, "")))
+	if ps := r.CheckUsage(); len(ps) > 0 {
+		t.Fatalf("development use is allowed, got %v", ps)
+	}
+}
+
+type fakeHost map[string][]string
+
+func (f fakeHost) KeyNames(_ context.Context, service string) ([]string, error) {
+	n, ok := f[service]
+	if !ok {
+		return nil, ErrServiceNotFound
+	}
+	return n, nil
+}
+
+// TestR006RequiredKeyMissingOnHostIsNamed proves R-006's second criterion:
+// the missing name is reported, and no value is involved.
+func TestR006RequiredKeyMissingOnHostIsNamed(t *testing.T) {
+	r := mustParse(t, recordYAML("[railway]",
+		keyYAML("A_TOKEN", "id-1", "railway", "production", false, ""),
+		keyYAML("B_TOKEN", "id-2", "railway", "production", false, "")))
+	svc := []Service{{Name: "svc", Required: []string{"A_TOKEN", "B_TOKEN"}}}
+	ps := r.CheckHost(context.Background(), fakeHost{"svc": {"A_TOKEN"}}, svc)
+	if len(ps) != 1 || !strings.HasPrefix(ps[0].String(), "B_TOKEN: ") ||
+		!strings.Contains(ps[0].String(), "svc") || !strings.HasSuffix(ps[0].String(), "(R-006)") {
+		t.Fatalf("want B_TOKEN reported missing on host svc, got %v", ps)
+	}
+}
+
+// TestR041HostKeyMissingFromRecordFails proves R-041's second criterion.
+func TestR041HostKeyMissingFromRecordFails(t *testing.T) {
+	r := mustParse(t, recordYAML("[railway]", keyYAML("A_TOKEN", "id-1", "railway", "production", false, "")))
+	svc := []Service{{Name: "svc", Required: []string{"A_TOKEN"}}}
+	ps := r.CheckHost(context.Background(), fakeHost{"svc": {"A_TOKEN", "EXTRA_KEY"}}, svc)
+	if len(ps) != 1 || !strings.HasPrefix(ps[0].String(), "EXTRA_KEY: ") || !strings.HasSuffix(ps[0].String(), "(R-041)") {
+		t.Fatalf("want EXTRA_KEY reported missing from the record, got %v", ps)
+	}
+	// A development-only name on the host is not a recorded production key.
+	r = mustParse(t, recordYAML("[]", keyYAML("D_KEY", "id-1", "p", "development", false, ""),
+		keyYAML("D_KEY2", "id-2", "p", "production", false, "")))
+	ps = r.CheckHost(context.Background(), fakeHost{"svc": {"D_KEY"}}, []Service{{Name: "svc"}})
+	if len(ps) != 1 || !strings.Contains(ps[0].String(), "D_KEY") || !strings.HasSuffix(ps[0].String(), "(R-041)") {
+		t.Fatalf("a development key on a production host must be reported, got %v", ps)
+	}
+}
+
+// TestR006UnknownServiceOnHostIsAProblem: the host source has no such service.
+func TestR006UnknownServiceOnHostIsAProblem(t *testing.T) {
+	r := mustParse(t, recordYAML("[]"))
+	ps := r.CheckHost(context.Background(), fakeHost{}, []Service{{Name: "ghost", Required: []string{"X"}}})
+	if len(ps) != 1 || !strings.HasPrefix(ps[0].String(), "ghost: ") || !strings.HasSuffix(ps[0].String(), "(R-006)") {
+		t.Fatalf("got %v", ps)
+	}
+}
+
+type failingHost struct{}
+
+func (failingHost) KeyNames(context.Context, string) ([]string, error) {
+	return nil, errors.New("boom")
+}
+
+// TestR006HostReadErrorIsReturnedNotHidden: a host that cannot be read is a
+// problem for that service, never silent success.
+func TestR006HostReadErrorIsReturnedNotHidden(t *testing.T) {
+	r := mustParse(t, recordYAML("[]"))
+	ps := r.CheckHost(context.Background(), failingHost{}, []Service{{Name: "svc"}})
+	if len(ps) != 1 || !strings.Contains(ps[0].String(), "cannot read") {
+		t.Fatalf("got %v", ps)
+	}
+}
+
+// TestR040RecordWithSecretLookingValueFails: the tripwire catches identifiers,
+// names and notes that look like a secret, and never prints them.
+func TestR040RecordWithSecretLookingValueFails(t *testing.T) {
+	secrets := map[string]string{
+		"openai prefix":     "sk-abcdefghijklmnop",
+		"github prefix":     "ghp_abcdefghijklmnop",
+		"cloudflare prefix": "cfut_abcdefghijklmnop",
+		"grafana prefix":    "glc_abcdefghijklmnop",
+		"bearer":            "'Bearer abcdefghijkl'",
+		"high entropy":      "aB3xK9mQ2vL8nR5tY7wZ1cD4fG6hJ0pS",
+	}
+	for label, v := range secrets {
+		for _, field := range []string{"identifier", "note"} {
+			extra, id := "", "id-1"
+			if field == "identifier" {
+				id = v
+			} else {
+				extra = "    note: " + v + "\n"
+			}
+			doc := recordYAML("[]", keyYAML("K", id, "p", "development", false, extra))
+			_, ps := parse(t, doc)
+			if len(ps) == 0 {
+				t.Errorf("%s in %s: not caught", label, field)
+				continue
+			}
+			out := joined(ps)
+			if !strings.Contains(out, "(R-040)") || strings.Contains(out, strings.Trim(v, "'")) {
+				t.Errorf("%s in %s: want an R-040 problem without the value, got %q", label, field, out)
+			}
+		}
+	}
+	// A name that looks like a secret is caught too.
+	_, ps := parse(t, recordYAML("[]", keyYAML("GHP_ABCDEFGHIJKLMNOP", "id", "p", "development", false, "")))
+	_, ps2 := parse(t, recordYAML("[]", keyYAML("ghp_abcdefghijklmnop", "id", "p", "development", false, "")))
+	if !strings.Contains(joined(ps2), "(R-040)") || strings.Contains(joined(ps2), "ghp_abcdefghijklmnop") {
+		t.Errorf("name: got %q", joined(ps2))
+	}
+	_ = ps
+}
+
+// TestR040OrdinaryIdentifiersAreNotFlagged: a UUID, a 32-hex token id, a
+// short word and a sentence in a note are fine.
+func TestR040OrdinaryIdentifiersAreNotFlagged(t *testing.T) {
+	for _, v := range []string{"3f2504e0-4f89-41d3-9a0c-0305e82c3301", "0123456789abcdef0123456789abcdef", "my-key-1"} {
+		doc := recordYAML("[]", keyYAML("K", v, "p", "development", false, "    note: created by hand in the dashboard, rotate yearly\n"))
+		if _, ps := parse(t, doc); len(ps) > 0 {
+			t.Errorf("%q flagged: %s", v, joined(ps))
+		}
+	}
+}
+
+// TestR041RecordShapeIsChecked: unknown fields, a bad environment, a lower
+// case name, a missing field and a bad date are refused by the schema.
+func TestR041RecordShapeIsChecked(t *testing.T) {
+	bad := map[string]string{
+		"unknown field": recordYAML("[]", keyYAML("K", "i", "p", "development", false, "    value: x\n")),
+		"environment":   recordYAML("[]", keyYAML("K", "i", "p", "staging", false, "")),
+		"lower name":    recordYAML("[]", keyYAML("k", "i", "p", "development", false, "")),
+		"bad date":      strings.Replace(recordYAML("[]", keyYAML("K", "i", "p", "development", false, "")), "2026-12-01", "01.12.2026", 1),
+		"impossible":    strings.Replace(recordYAML("[]", keyYAML("K", "i", "p", "development", false, "")), "2026-12-01", "2026-13-45", 1),
+		"no keys field": "schema_version: 1\nproduction_only_providers: []\n",
+		"version":       "schema_version: 2\nproduction_only_providers: []\nkeys: []\n",
+		"not yaml":      "keys: [",
+	}
+	for label, doc := range bad {
+		r, ps := parse(t, doc)
+		if r != nil || len(ps) == 0 {
+			t.Errorf("%s: want problems, got %v", label, ps)
+		}
+		for _, p := range ps {
+			if p.Rule == "" {
+				t.Errorf("%s: problem without a rule: %v", label, p)
+			}
+		}
+	}
+}

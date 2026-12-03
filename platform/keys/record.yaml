@@ -1,0 +1,35 @@
+# The key record (R-039, R-041). Shape: platform/keys/record.schema.json.
+#
+# NEVER WRITE A KEY VALUE IN THIS FILE. Not a token, not a secret, not a
+# password, not a part of one. Only names, identifiers, providers,
+# environments and dates. `platformctl keys check` refuses a value that looks
+# like a secret, but that check is a tripwire, not a guarantee.
+#
+# schema_version: 1
+# production_only_providers: providers with no development key because
+#   nothing of theirs exists in development. The hosts Railway and Vercel
+#   are here: development is never deployed (OQ-016). Every other provider
+#   in `keys` needs at least one development key and one production key.
+# keys: one entry per key, edited by the owner when a key is created or
+#   replaced. Each entry has:
+#   name                 the variable or secret name, upper case with
+#                        underscores, for example GATEWAY_TOKEN.
+#   identifier           the id the provider shows for the key. It is not
+#                        secret. Quote it so YAML keeps it a string.
+#   provider             lower-case provider name, for example cloudflare.
+#   environment          development | production. A key is listed under
+#                        one environment only.
+#   created              date the key was created, YYYY-MM-DD.
+#   used_in_dev_or_test  true if the key was ever used in building or
+#                        testing. A production key with true blocks the
+#                        production deploy (R-041): replace it, then record
+#                        the new key.
+#   replaced             optional, YYYY-MM-DD: the key was replaced and is
+#                        no longer in use. A replaced entry is kept as
+#                        history and is not checked as a live key.
+#   note                 optional free text. No values here either.
+#
+# No key exists yet, so `keys` is empty.
+schema_version: 1
+production_only_providers: [railway, vercel]
+keys: []
