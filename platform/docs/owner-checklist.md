@@ -133,13 +133,34 @@ Unblocks: T-01 (the fallback path), T-12 onwards.
 
 Unblocks: T-04, T-09 (live test), T-20.
 
-- [ ] Confirm the stack is on the free plan and no payment method is
-  attached (D-029, OQ-015).
-- [ ] Find and note the stack's OTLP address and its usage-limit page.
-  The address is not a secret; it goes to services as a variable
-  (design, "Telemetry for one request", ADR-0003). The free plan allows
-  10,000 active series, 50 GB of logs and 50 GB of traces, 14 days of
-  retention; our own ceiling is half of each (OQ-022, R-038).
+- [x] The stack is on the free plan with no payment method. Read on
+  2026-12-03 from Grafana's "Manage plan" page: the current plan is "Cloud
+  Free", described there as "No credit card required" and "Usage capped to
+  Free tier limits". No card is on file; the page offers to add one. The
+  account is in a trial with unlimited usage that ends on 2026-12-17;
+  Grafana's page says "You won't be charged until the end of the trial
+  period", and with no card and the Free plan as current plan nothing can
+  be charged after it either (D-029, OQ-015).
+- [ ] After 2026-12-17, look once more: the plan still reads "Cloud Free"
+  and no card was added. Until then usage is not capped, so the limits of
+  R-038 are not yet enforced by Grafana.
+- [x] The stack's OTLP address, read on 2026-12-03 from its "OpenTelemetry
+  connection details" page. None of these is a secret; they go to services
+  as plain variables (design, "Telemetry for one request", ADR-0003):
+
+  | What | Value |
+  | --- | --- |
+  | Stack | `ardentparrot669` at `https://ardentparrot669.grafana.net` |
+  | Stack / instance ID | `1950583` |
+  | OTLP endpoint | `https://otlp-gateway-prod-eu-central-0.grafana.net/otlp` |
+
+  The setup page offered "Switzerland" as the deployment region; the
+  endpoint's name says `eu-central-0`. The free plan allows 10,000 active
+  series, 50 GB of logs and 50 GB of traces, 14 days of retention; our own
+  ceiling is half of each (OQ-022, R-038). Usage is under "Current usage"
+  in the Grafana Cloud portal's Billing menu.
+- [ ] No API token exists yet. The connection page offers "Generate now";
+  it was not pressed. Tokens are yours to create (Group 6).
 
 Tokens for Grafana are created in Group 6.
 

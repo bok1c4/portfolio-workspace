@@ -53,6 +53,9 @@ owner's browser at the owner's instruction:
   chat. On OpenRouter, routing to providers that train on prompts and to
   Google AI Studio is turned off; it has 0.00 USD of credits and no
   payment method (checklist Groups 1 and 3). No key was created.
+- Grafana Cloud, read only: the plan is Cloud Free with no card on file,
+  in a trial with unlimited usage until 2026-12-17; the OTLP endpoint and
+  instance ID are in the checklist (Group 4).
 
 ## Next
 
