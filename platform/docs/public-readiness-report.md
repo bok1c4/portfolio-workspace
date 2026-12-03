@@ -4,7 +4,9 @@
 - Date: 2026-12-03
 - For: the owner, who decides whether and when to make the switch (OQ-032,
   D-057)
-- Scanned at: `main` commit `5e8039f`
+- Scanned at: `main` commit `5e8039f` of the old repository, now
+  `portfolio-workspace-archive`
+- Outcome: see "What was done" at the end
 
 The repository is still private. This report says what would become visible
 to anyone the moment it is made public, and what the scan found. Nothing
@@ -111,7 +113,9 @@ portfolio, but it is stated here so that it is a choice.
 - [x] MIT licence at the repository root (D-040, pull request 10).
 - [x] `.gitignore` excludes `.env` files, key files and local tool state.
 - [x] History scanned for keys and personal details (this report).
-- [ ] The owner has decided the two points above.
+- [x] The owner decided the first point: a new repository with the
+      history rewritten (see "What was done"). The second, the home
+      equipment details in `shared/`, is still open.
 - [ ] `110.0.0.1` replaced in the masking tests.
 - [ ] The owner makes the repository public, then the settings of Group 7
       of owner-checklist.md.
@@ -127,3 +131,34 @@ IPv4 addresses, home-directory paths. File names that usually hold secrets.
 
 A pattern scan can miss a secret of an unusual shape. No secret was ever
 handled in this repository's sessions, which is the stronger assurance.
+
+## What was done (2026-12-03)
+
+The owner chose to rewrite the address out of the history. A forced push
+would not have been enough: GitHub keeps every pull request's commits in
+refs of its own that a push cannot change, and the old repository had 21 of
+them. So the owner chose a new repository.
+
+- The old repository was renamed `bok1c4/portfolio-workspace-archive`. It
+  stays private and keeps pull requests 1 to 21 and the original history.
+- A new private `bok1c4/portfolio-workspace` was created and given the same
+  history with every author and committer address replaced by the owner's
+  GitHub no-reply address. Only `main` and the one unmerged branch were
+  pushed.
+- Checked from a fresh clone of the new repository: 78 commits, no
+  pull-request refs, the personal address in no commit, message or file,
+  and the files on `main` identical to the old `main`.
+- This repository's git setting `user.email` on the owner's machine now
+  holds the no-reply address, so new commits do not bring the old one back.
+
+Every commit identifier changed. Identifiers quoted in older documents and
+in the archive's pull requests do not exist in the new repository.
+
+Still for the owner:
+
+- Turn on "Keep my email addresses private" and "Block command line pushes
+  that expose my email" in GitHub's email settings, so no machine can push
+  the address by mistake.
+- Never make the archive public, and do not push any old local branch to
+  the new repository. Old branches still exist in local worktrees on the
+  owner's machine.

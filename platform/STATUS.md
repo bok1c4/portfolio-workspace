@@ -59,10 +59,11 @@ owner's browser at the owner's instruction:
 
 ## Next
 
-- The owner reads `docs/public-readiness-report.md` (task T-00) and decides
-  OQ-042: what to do about the email address in commit history, and whether
-  the home equipment details in `shared/` stay.
-- Then the owner makes the repository public and sets Group 7 of
+- The repository was recreated on 2026-12-03 without the owner's personal
+  email address in its history (OQ-042, `docs/public-readiness-report.md`).
+  The old one is `portfolio-workspace-archive`, private.
+- The owner decides OQ-043 (home equipment details in `shared/`), then
+  makes the repository public and sets Group 7 of
   `docs/owner-checklist.md`.
 - Unblocked now that platform may write in `.github/` (D-055): the gate
   workflow and sample service (T-17) and the key-scan job (T-08). The
@@ -75,11 +76,12 @@ whose wording the owner must confirm: a new goal for the Supabase databases
 
 ## Blocked on
 
-- The owner's decision on OQ-042, then the switch to public (OQ-032).
+- The owner's decision on OQ-043, then the switch to public (OQ-032).
 - Keys: every provider account exists, but no key or token does. Only the
   owner creates them (checklist Group 6), and the two GitHub environments
   that hold them exist only once the repository is public.
-- Proposal P-015 (register the locations of C-001 and C-002) waits for the
+- Proposals P-015 (register the locations of C-001 and C-002) and P-016
+  (record the new repository) wait for the
   coordinating session. P-002 to P-014 are applied.
 - Contracts C-001, C-002 and C-009 are still Proposed; the schema of C-009
   is task T-05c, after T-01.

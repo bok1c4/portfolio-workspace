@@ -4,6 +4,14 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-03
 
+- Decided: the owner answered OQ-042: the personal email address is taken
+  out of the history by moving to a new repository.
+- Changed: the repository was recreated. The original is now
+  `bok1c4/portfolio-workspace-archive`, private; the new
+  `bok1c4/portfolio-workspace` holds the same history with the owner's
+  GitHub no-reply address on every commit. Every commit identifier
+  changed. Pull requests 1 to 21 exist only in the archive.
+- Added: OQ-043 (home equipment details in `shared/`) and proposal P-016.
 - Added: docs/public-readiness-report.md (task T-00): every branch, tag and
   pull-request ref scanned before the repository goes public. No key or
   secret found. The owner's email address is in the metadata of 112
