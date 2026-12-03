@@ -14,32 +14,33 @@
 
 ## Now
 
-The build is under way. Merged into `main`: T-24 (owner's checklist), T-21
-(data register), T-05a (schema of C-001), T-05b (contract C-002).
+The build is under way. Merged into `main`:
 
-Done on branches and waiting for the owner to merge, in this order:
-
-| Task | What | Branch |
-| --- | --- | --- |
-| T-06 | `platformctl validate` and `railway plan` | `feat/platform-platformctl-validate` |
-| T-07 | Key record and `platformctl keys check` | `feat/platform-platformctl-keys` (stacked on T-06) |
-| T-09 | Python telemetry helper and fake OTLP receiver | `feat/platform-telemetry-python` |
-| T-10 | Go telemetry helper | `feat/platform-telemetry-go` (stacked on T-07 and T-09) |
+| Task | What |
+| --- | --- |
+| T-24 | The owner's setup checklist, `docs/owner-checklist.md` |
+| T-21 | Data register and its check (R-047) |
+| T-05a, T-05b | Schema of C-001 and contract C-002 |
+| T-06 | `platformctl validate` and `railway plan` |
+| T-07 | Key record and `platformctl keys check` |
+| T-09, T-10 | Telemetry helpers in Python and Go, with a fake OTLP receiver |
 
 All of it runs against fakes on localhost. Nothing has been tried against a
-real provider: no key exists yet.
-
-Both telemetry helpers were reviewed independently and corrected before
-being proposed for merging. One point cannot be settled without a real
-account: whether Grafana Cloud stores metrics sent as increments (OQ-040).
+real provider: no key exists yet. Both telemetry helpers were reviewed
+independently and corrected before merging. One point cannot be settled
+without a real account: whether Grafana Cloud stores metrics sent as
+increments (OQ-040).
 
 Two parts of these tasks are deferred, with the reason:
 
 - T-06: checking the blocked model lists (R-044, R-045) waits for the model
   configuration file, which T-12 and T-16 introduce.
 - T-07: reading key names from Railway and Vercel waits for T-03, which
-  finds out what their APIs expose. Until then the check works on the key
-  record and on a list of names given to it.
+  finds out what their APIs expose.
+
+Done on the providers, by the platform session in the owner's browser at
+the owner's instruction: Railway's compute usage alert at 5 USD and hard
+limit at 10 USD (2026-12-03, checklist Group 5).
 
 ## Next
 

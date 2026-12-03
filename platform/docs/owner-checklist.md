@@ -110,11 +110,21 @@ Tokens for Grafana are created in Group 6.
 
 Unblocks: R-031 and R-052 checks in T-18; protects the budget from now on.
 
-- [ ] Set a usage alert at 5 USD that sends you email. Done when Railway's
-  usage settings show it (OQ-017, R-031, D-041).
-- [ ] Set a hard limit at 10 USD. This is the smallest hard limit Railway
-  offers; a hard cap at 5 USD is not possible. Done when Railway's usage
-  settings show it (OQ-017, R-052, D-041).
+- [x] Set a usage alert at 5 USD that sends you email. Done on 2026-12-03 by
+  the platform session in the owner's browser, at the owner's instruction;
+  read back from Railway's "Usage limits" dialog: Compute, Email alert, 5
+  (OQ-017, R-031, D-041).
+- [x] Set a hard limit at 10 USD. Done on 2026-12-03 in the same way; the
+  Usage page now shows "Compute Usage Limit $0.00 / $10.00 USD" (OQ-017,
+  R-052, D-041).
+
+Seen in Railway's dialog on 2026-12-03: an email alert below 5 USD is
+refused ("Must be $0 or at least $5"), so an alert at 4.50 USD, which the
+owner asked for first, is not possible. A hard limit of 5 USD was typed and
+showed no error, but was not saved, so whether Railway accepts it is not
+known; its documentation says the smallest is 10 USD. The "Agent" limits
+in the same dialog were left as they were (Railway's own default of 5 USD
+for agent usage).
 
 Unconfirmed, T-03: whether Railway's API exposes these two settings so that
 `platformctl railway verify` can read them back. If not, you tick them by

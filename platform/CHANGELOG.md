@@ -4,6 +4,12 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-03
 
+- Changed: Railway's compute usage alert set to 5 USD and hard limit to 10
+  USD, in the owner's browser at the owner's instruction. The owner first
+  asked for 4.50 and 5; Railway refuses an alert below 5 USD, and the owner
+  then chose 5 and 10, as in OQ-017.
+- Changed: STATUS.md and the traceability table brought up to date after
+  pull requests 11 to 15 were merged.
 - Added: build tasks T-06 (`platformctl validate` and `railway plan`), T-07
   (key record and `platformctl keys check`), T-09 (Python telemetry helper
   and fake OTLP receiver) and T-10 (Go telemetry helper), each on its own
