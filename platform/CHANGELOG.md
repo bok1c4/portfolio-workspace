@@ -4,6 +4,13 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-03
 
+- Added: docs/public-readiness-report.md (task T-00): every branch, tag and
+  pull-request ref scanned before the repository goes public. No key or
+  secret found. The owner's email address is in the metadata of 112
+  commits; OQ-042 puts the choice to the owner.
+- Changed: proposals P-002 to P-014 marked Applied, after the coordinating
+  session's pull request 10 was merged at the owner's word. Platform may
+  now write in `.github/` (D-055).
 - Added: facts read from Grafana Cloud's own pages into the owner's
   checklist: the plan is Cloud Free with no card on file, in a trial with
   unlimited usage until 2026-12-17; the stack's instance ID and OTLP
