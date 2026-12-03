@@ -1,11 +1,11 @@
 # Status: platform
 
 - Last updated: 2026-12-03
-- Phase: Initialized
+- Phase: Brief
 
 | Gate | State |
 | --- | --- |
-| Brief | Draft, not approved |
+| Brief | Draft complete, awaiting the owner's approval |
 | Spec | Not started (blocked on approved brief) |
 | Design document | Not started (blocked on approved spec) |
 | Code | None (blocked on approved design document) |
@@ -14,12 +14,13 @@
 
 ## Now
 
-Nothing in progress. Workspace scaffolding only.
+BRIEF.md is drafted in full from the cross-project decisions and awaits the
+owner's approval.
 
 ## Next
 
-Resolve open questions and get BRIEF.md approved.
+After the brief is approved: write SPEC.md for goals G-1 to G-4 first.
 
 ## Blocked on
 
-See OPEN_QUESTIONS.md and ../shared/DECISIONS.md.
+The owner's approval of BRIEF.md, including OQ-001, OQ-011 and OQ-012.

@@ -3,44 +3,125 @@
 - Status: Draft, not approved
 - Last updated: 2026-12-03
 
-This brief contains only what the owner stated when the workspace was
-initialized. Everything else is an open question in OPEN_QUESTIONS.md.
+Drafted by the coordinating session at the owner's request on 2026-12-03,
+from the decisions in ../shared/DECISIONS.md. Nothing here is approved until
+the owner approves it in chat. Points this brief proposes that no decision
+covers yet are marked "Proposed" and listed again under Open questions.
 
 ## Purpose
 
-Shared infrastructure: k3s cluster, GitOps, load testing, metrics, LLM tracing. Everything else deploys onto it.
+`platform` is the shared ground every other project stands on. It defines how
+a project is deployed, how it reports what it is doing, how it calls a model,
+and what it costs to run, so that no project has to solve these on its own and
+all of them can be measured the same way.
+
+It is mostly configuration, pipelines and a small amount of shared code. It
+has no AI feature of its own (D-018).
 
 ## Goals
 
-- Provide the shared infrastructure the other four projects deploy onto.
-- Provide a k3s cluster, GitOps, load testing, metrics and LLM tracing.
-- Run live on the internet.
-- Publish its own eval results and metrics.
-- Be documented well enough that another engineer can follow the decisions.
+Stage 1, on managed hosting (D-002). Goals G-1 to G-4 are the "minimal
+platform" that `ask-boris` and `evals` need first (D-022).
+
+- **G-1 Deploy path.** A project describes itself once and is deployed to
+  Vercel or Railway from Git. A failed test or eval run blocks the deploy
+  (D-033, C-001).
+- **G-2 Telemetry in.** Any service sends metrics, logs, application traces
+  and LLM traces through one pipeline to one store, at request time only
+  (D-029, C-002).
+- **G-3 Model access.** Every model call in the workspace goes through one
+  gateway that picks a free model from the request's label, falls back when a
+  quota is used up, and enforces a per-visitor limit and a daily cap (D-003,
+  D-025 to D-028). Proposed: `platform` owns the gateway's configuration and
+  the shared client library that labels requests (OQ-011).
+- **G-4 Budget.** The whole workspace runs within 0 to 5 USD a month (D-020),
+  under the Railway rules (D-041), with the cost measured, not assumed.
+- **G-5 Telemetry out.** `incident-agent` can query metrics, logs and traces
+  with read-only access (D-029, C-003).
+- **G-6 Published numbers.** Load-test results, uptime and cost are published
+  on the site and kept as history (D-018, D-032).
+- **G-7 Fault switch.** A fault can be injected at application level and is
+  recorded, without the agent seeing which one (D-013, D-031, C-004).
+
+Stage 2, on the laptop, started when `odoo-copilot` starts (D-024).
+
+- **G-8 Cluster.** A single-node k3s cluster on the laptop, deployed by
+  GitOps, reachable from the internet without opening the home network
+  (D-030, D-034, D-035).
+- **G-9 Odoo demo.** The cluster runs the Odoo demo from the definition
+  `odoo-copilot` owns (D-015, C-008).
+- **G-10 Cluster faults.** Faults can be injected at cluster level (D-031).
+- **G-11 Offline signal.** The site can tell whether the laptop is reachable,
+  so it can show a demo as offline (D-036).
+
+For every goal: documented well enough that another engineer can follow the
+decisions.
 
 ## Non-goals
 
-None stated yet. Open question: see OPEN_QUESTIONS.md (OQ-001).
+Proposed by the coordinating session; none were stated at initialization
+(OQ-001).
+
+- Application code, data or eval sets of any other project.
+- Hosting the public site. Vercel hosts it; `platform` only defines its
+  deploy path.
+- High availability. One node, one region, and demos that may be asleep or
+  offline are accepted.
+- Any paid service beyond the Railway plan already paid for.
+- A self-hosted telemetry stack in stage 1, and a second telemetry store in
+  stage 2.
+- Local models, or any model hosting.
+- Remediation of faults. Investigation belongs to `incident-agent`, and
+  nothing repairs automatically (D-014).
+- User accounts or sign-in for demo visitors. Visitors are limited by rate,
+  not identified.
+- Moving the domain's DNS. That is a separate step the owner confirms
+  (D-035).
 
 ## Constraints
 
-- Every other project deploys onto this one, so its interfaces to them must be
-  recorded as contracts.
+- Budget: 0 to 5 USD a month in total (D-020).
+- Hosting: Vercel, Railway, Supabase and GitHub Actions in stage 1; the
+  laptop in stage 2 (D-002). The laptop has about 14.5 GB of usable memory
+  and one disk (SQ-008, SQ-014).
+- Railway: services sleep when idle, a spending cap is set, nothing stateful
+  runs there, and each service has a measured memory budget (D-041).
+- Free tiers change without notice. The model for each label and every
+  provider limit lives in configuration, not in code.
+- Public demos do not depend on Google Gemini (D-027).
+- Keys: every provider has two separate sets of keys, one for development
+  and one for production, stated by the owner on 2026-12-03. Keys used while
+  building and testing are replaced with new ones before production. No key
+  is ever committed to the repository.
+- Language for any service this project writes: Go (D-001).
+- Every interface to another project is recorded in ../shared/CONTRACTS.md
+  before anything is built against it. All eight are still Proposed.
 - No client or employer code, data, or schemas. Demo data is synthetic.
-- Every AI feature ships with an eval set and a published result.
-- Interfaces to other projects exist only once recorded in
-  ../shared/CONTRACTS.md.
-- Undecided cross-project decisions that affect this project are tracked in
-  ../shared/DECISIONS.md and must not be assumed.
+- Work is gated: this brief, then the spec, then the design, then code.
+
+## Order of delivery
+
+Proposed (OQ-012).
+
+1. G-1 to G-4: the minimal platform, so `ask-boris` and `evals` can deploy,
+   call a model and be observed.
+2. G-5 to G-7: published numbers, read access and the fault switch.
+3. G-8 to G-11: the laptop cluster, when `odoo-copilot` starts.
 
 ## Open questions
 
-See OPEN_QUESTIONS.md.
+See OPEN_QUESTIONS.md. The ones this brief depends on:
+
+- OQ-001: are the non-goals above right?
+- OQ-011: does `platform` own the gateway configuration and the shared client
+  library, and in which languages does that library exist?
+- OQ-012: is the order of delivery above right?
+- OQ-002: do the stage 1 workloads fit the free tiers?
 
 ## Cross-project decisions that bind this project
 
-Accepted by the owner on 2026-12-03. Full text in ../shared/DECISIONS.md; interfaces
-in ../shared/CONTRACTS.md (all currently Proposed).
+Full text in ../shared/DECISIONS.md; interfaces in ../shared/CONTRACTS.md
+(all currently Proposed).
 
 - Provides log aggregation alongside metrics (D-011).
 - Owns one tracing pipeline carrying application and LLM traces (D-012).
@@ -50,7 +131,14 @@ in ../shared/CONTRACTS.md (all currently Proposed).
   (D-015, C-008).
 - Has no AI feature, so the evals rule does not apply. Publishes load-test
   results, uptime and cost instead (D-018).
-- Hosting is staged (D-002) within a budget of 0 to 5 USD a month (D-020).
-  Stage 1 is managed free tiers: Vercel, Railway, Supabase, GitHub Actions.
-  The k3s cluster and GitOps in this project's original description are
-  stage 2, added later for the Odoo demo and cluster-level fault injection.
+- Hosting is staged (D-002) within a budget of 0 to 5 USD a month (D-020),
+  and the laptop cluster is set up when odoo-copilot starts (D-024).
+- Models are free ones behind Cloudflare AI Gateway, chosen by a label set
+  in a shared client library (D-003, D-025 to D-028). Workers AI comes
+  first, then OpenRouter's free models, with a starting model for each label
+  (D-042, D-043).
+- Tools: Grafana Cloud with OpenTelemetry, Argo CD with Sealed Secrets,
+  Chaos Mesh, k6, UptimeRobot, GitHub Actions (D-029 to D-033).
+- Laptop: Ubuntu Server 26.04 LTS, reached through a Cloudflare Tunnel, with
+  an offline state on the site (D-034 to D-036).
+- Railway is used under four rules (D-041).
