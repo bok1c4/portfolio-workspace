@@ -38,9 +38,15 @@ Two parts of these tasks are deferred, with the reason:
 - T-07: reading key names from Railway and Vercel waits for T-03, which
   finds out what their APIs expose.
 
-Done on the providers, by the platform session in the owner's browser at
-the owner's instruction: Railway's compute usage alert at 5 USD and hard
-limit at 10 USD (2026-12-03, checklist Group 5).
+Done on the providers on 2026-12-03, by the platform session in the
+owner's browser at the owner's instruction:
+
+- Railway: compute usage alert at 5 USD and hard limit at 10 USD
+  (checklist Group 5).
+- Cloudflare: gateway `portfolio-prod` created with logging off, beside
+  `portfolio-dev` with logging on; D1 databases `counts-dev` and
+  `counts-prod` created, empty (checklist Group 2). No token or key was
+  created.
 
 ## Next
 
