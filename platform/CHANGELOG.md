@@ -4,6 +4,13 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-03
 
+- Decided: the owner answered OQ-036 (confirmation tasks run in CI with the
+  development environment's secrets, after the repository is public),
+  OQ-037 (Railway-only settings are refused on Vercel too; a memory budget
+  there is ignored) and OQ-038 (a fourth outcome, failed, in R-051).
+- Changed: SPEC.md amended with S-4 (R-051) and S-5 (R-003), approved by
+  the owner. docs/design.md: T-01 to T-04 wait for T-00, the environments
+  and P-007.
 - Added: build tasks T-24 (owner's setup checklist), T-21 (data register
   and its check, R-047), T-05a (schema of C-001 with examples) and T-05b
   (telemetry contract C-002), each on its own branch, not yet merged.

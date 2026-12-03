@@ -6,7 +6,7 @@
 | Gate | State |
 | --- | --- |
 | Brief | Approved 2026-12-03 |
-| Spec | Approved 2026-12-03 (G-1 to G-4 only); amended the same day, S-1 to S-3 |
+| Spec | Approved 2026-12-03 (G-1 to G-4 only); amended the same day, S-1 to S-5 |
 | Design document | Approved 2026-12-03 |
 | Code | Started: one package, `internal/dataregister`, on a branch |
 | Eval set and published result | None |
@@ -28,8 +28,7 @@ for the owner to merge them:
 
 - The owner works through `docs/owner-checklist.md`, starting with the
   accounts.
-- The owner answers OQ-036 (how tasks may use development keys), OQ-037
-  (Railway-only fields on Vercel) and OQ-038 (a fourth outcome in R-051).
+
 - Then T-06 and T-07 (`platformctl validate` and `keys check`), T-09 and
   T-10 (telemetry helpers), which need only the merged contracts.
 
@@ -41,8 +40,9 @@ whose wording the owner must confirm: a new goal for the Supabase databases
 
 - Provider accounts and development keys, which only the owner creates:
   Cloudflare, Grafana Cloud and OpenRouter are new; Railway and Vercel
-  exist. Tasks T-01 to T-04 need them, and most later tasks need T-01 to
-  T-04.
+  exist. Tasks T-01 to T-04 need them, and run as workflows the owner starts,
+  so they also wait for the repository to be public (OQ-036). Most later
+  tasks need T-01 to T-04.
 - The repository is still private. The owner decided to make it public
   (OQ-032); the history scan (T-00) comes first, P-014 and the licence
   before that, and the owner makes the switch.
