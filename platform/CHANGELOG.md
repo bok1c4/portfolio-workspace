@@ -4,6 +4,9 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-03
 
+- Decided: SPEC.md approved by the owner in chat, for goals G-1 to G-4:
+  requirements R-001 to R-056, including the points marked "proposed here"
+  and the starting values. OQ-002, OQ-009 and OQ-027 stay open.
 - Decided: the owner answered OQ-030 (one small free store outside Railway
   for counts and monthly records) and OQ-031 (the per-visitor limit counts
   only generating calls, across every demo).

@@ -1,6 +1,6 @@
 # Spec: platform
 
-- Status: Draft, not approved
+- Status: Approved 2026-12-03
 - Brief: approved 2026-12-03
 - Last updated: 2026-12-03
 
@@ -13,8 +13,8 @@ that question in OPEN_QUESTIONS.md is answered. A number marked "starting
 value" comes from no decision in ../shared/DECISIONS.md: the owner accepted
 it in chat on 2026-12-03 as a value to start from (recorded in
 CHANGELOG.md), and it changes only through a change to this spec. A point
-marked "proposed here" has not been put to the owner on its own; approving
-this spec approves it. Answers the owner gave to open questions on
+marked "proposed here" was not put to the owner on its own; it was approved
+with this spec on 2026-12-03. Answers the owner gave to open questions on
 that day are cited as "owner, OQ-NNN"; the full answers are in
 OPEN_QUESTIONS.md.
 
@@ -1109,7 +1109,7 @@ on the sum of memory budgets (R-035); our usage count within 5 percent of
 the provider's (R-036); the month as a calendar month and the day as a UTC
 day (Glossary).
 
-Proposed here, not yet put to the owner on their own: the 60 and 40 percent
+Proposed here and approved with the spec, not put to the owner on their own: the 60 and 40 percent
 split applied to OpenRouter's 50 requests (R-023, R-048); a new salt each
 day for the hash of a visitor's address (R-053); the meaning of "limit
 reached" and "no capacity" (Glossary, R-020); refusing production calls
