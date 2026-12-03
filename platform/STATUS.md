@@ -48,6 +48,11 @@ owner's browser at the owner's instruction:
   `counts-prod` created, empty; "Unified Billing for third-party
   providers" turned off on both gateways (checklist Group 2). No token or
   key was created.
+- Grafana Cloud and OpenRouter: accounts created through the owner's
+  GitHub sign-in, the owner having agreed to both providers' terms in
+  chat. On OpenRouter, routing to providers that train on prompts and to
+  Google AI Studio is turned off; it has 0.00 USD of credits and no
+  payment method (checklist Groups 1 and 3). No key was created.
 
 ## Next
 
@@ -68,8 +73,8 @@ whose wording the owner must confirm: a new goal for the Supabase databases
 ## Blocked on
 
 - Provider accounts and development keys, which only the owner creates:
-  Cloudflare, Grafana Cloud and OpenRouter are new; Railway and Vercel
-  exist. Tasks T-01 to T-04 need them, and run as workflows the owner starts,
+  the accounts now all exist (Cloudflare, Grafana Cloud, OpenRouter,
+  Railway, Vercel); no key or token does yet. Tasks T-01 to T-04 need them, and run as workflows the owner starts,
   so they also wait for the repository to be public (OQ-036). Most later
   tasks need T-01 to T-04.
 - The repository is still private. The owner decided to make it public
