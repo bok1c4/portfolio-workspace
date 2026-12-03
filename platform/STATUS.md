@@ -59,15 +59,16 @@ owner's browser at the owner's instruction:
 
 ## Next
 
-- The owner works through `docs/owner-checklist.md`. A Cloudflare account
-  and the `portfolio-dev` gateway already exist (reported by the
-  coordinating session on 2026-12-03).
-
-- The coordinating session's pull request 10 applies P-002 to P-014; once it
-  is merged, P-007 unblocks the workflow tasks and the history scan (T-00)
-  can run.
-- Tasks that can start now: none without P-007 or provider accounts, except
-  the sample service's code (part of T-17).
+- The repository was recreated on 2026-12-03 without the owner's personal
+  email address in its history (OQ-042, `docs/public-readiness-report.md`).
+  The old one is `portfolio-workspace-archive`, private.
+- The owner decides OQ-043 (home equipment details in `shared/`), then
+  makes the repository public and sets Group 7 of
+  `docs/owner-checklist.md`.
+- Unblocked now that platform may write in `.github/` (D-055): the gate
+  workflow and sample service (T-17) and the key-scan job (T-08). The
+  confirmation tasks T-01 to T-04 still need the repository public and the
+  development keys.
 
 Two of the owner's earlier answers call for a change to the approved brief,
 whose wording the owner must confirm: a new goal for the Supabase databases
@@ -75,15 +76,12 @@ whose wording the owner must confirm: a new goal for the Supabase databases
 
 ## Blocked on
 
-- Provider accounts and development keys, which only the owner creates:
-  the accounts now all exist (Cloudflare, Grafana Cloud, OpenRouter,
-  Railway, Vercel); no key or token does yet. Tasks T-01 to T-04 need them, and run as workflows the owner starts,
-  so they also wait for the repository to be public (OQ-036). Most later
-  tasks need T-01 to T-04.
-- The repository is still private. The owner decided to make it public
-  (OQ-032); the history scan (T-00) comes first, P-014 and the licence
-  before that, and the owner makes the switch.
-- Proposals P-002 to P-015 wait for the coordinating session; P-007 (who may
-  write in `.github/`) blocks tasks T-08 and T-17 to T-20.
-- Contracts C-001, C-002 and C-009 are still Proposed; their schemas are
-  tasks T-05a to T-05c.
+- The owner's decision on OQ-043, then the switch to public (OQ-032).
+- Keys: every provider account exists, but no key or token does. Only the
+  owner creates them (checklist Group 6), and the two GitHub environments
+  that hold them exist only once the repository is public.
+- Proposals P-015 (register the locations of C-001 and C-002) and P-016
+  (record the new repository) wait for the
+  coordinating session. P-002 to P-014 are applied.
+- Contracts C-001, C-002 and C-009 are still Proposed; the schema of C-009
+  is task T-05c, after T-01.

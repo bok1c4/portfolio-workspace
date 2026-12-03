@@ -11,9 +11,12 @@ Unknowns are written here, never assumed. Entry format is described in
 - **OQ-027** (2026-12-03) Four facts about the gateway are not confirmed, and requirements rest on them. (a) Label routing has not been tried on a free Cloudflare account (SQ-009); if it is missing, D-025 switches to the Portkey gateway on Cloudflare Workers. Reported by the coordinating session on 2026-12-03, not checked by this session: a free account now exists, a gateway `portfolio-dev` was created, and a route that branches on the label was built and deployed on it at no cost; no live request has been sent through it yet, because that needs a token. Seen by this session in Cloudflare's dashboard on 2026-12-03: logging is a per-gateway setting (point d), and every gateway is authenticated with no switch to turn that off. (b) SQ-009 says gateway routes accept only the OpenAI chat request format; it is not checked that embedding requests (D-028) and requests with images (D-043) can pass through the gateway, which "every model call goes through one gateway" requires. (c) It is not checked whether a service can call the gateway without holding a Cloudflare token that would also let it call Workers AI directly. All of them need an account, which only the owner creates. (d) Added 2026-12-03: production must have gateway logging off and development may have it on (OQ-020); it is not checked whether one gateway can do both or two are needed. Cloudflare's documentation, read 2026-12-03, says logging can be turned off per gateway and per request; docs/design.md ADR-0002 proposes one gateway per environment. SPEC.md R-015, R-017, R-019, R-024, R-043, R-046 and R-055 depend on this.
   Note (2026-12-03): the owner's answer in chat: these need not be confirmed before the spec is put up for approval. If the spec is approved, checking them is the first step of the design, once the owner has created the Cloudflare account and the development keys; a failed check brings the affected requirement back to the owner.
 - **OQ-040** (2026-12-03) Will Grafana Cloud store metrics sent with delta temporality? Both telemetry helpers send each request's metrics as increments, which is what makes "dropped, never sent later" (R-014, C002-10) hold for metrics. An independent reviewer warned that Grafana's metrics store has historically refused delta sums and histograms. Read on 2026-12-03: Grafana's pages on its OTLP endpoint do not mention temporality at all; Prometheus's own OTLP guide says delta support is experimental and off by default. This is a fact to confirm, not a decision: it is checked by the first live test against a real Grafana account (design tasks T-04 and T-20). If delta is refused, metrics must be sent as running totals, R-014's third criterion cannot hold for metrics as written, and the change comes back to the owner.
+- **OQ-043** (2026-12-03) Before the repository is made public: `shared/OPEN_QUESTIONS.md` and `shared/DECISIONS.md` describe the laptop planned as a home server in more detail than the designs need (hardware models, how it is connected and administered at home). None of it is a secret or an address. Leave it, or have the coordinating session trim it to what the designs need? Split off from OQ-042.
 
 ## Resolved
 
+- **OQ-042** (raised 2026-12-03, resolved 2026-12-03) Before the repository is made public (OQ-032): the owner's personal email address is the author of 112 commits. It appears in no file, only in commit metadata, and cannot be removed once anyone has cloned a public copy. Accept it, rewrite history to the GitHub no-reply address while the repository is still private, or publish a fresh repository that starts from one commit? And should the description of the home server and network in `shared/` be trimmed first? Details in docs/public-readiness-report.md.
+  Answer: Rewrite the address out, in a new repository. Given by the owner in chat; done the same day (docs/public-readiness-report.md, "What was done"). The second part, whether the home equipment details in `shared/` are trimmed, is not answered and is carried as OQ-043.
 - **OQ-041** (raised 2026-12-03, resolved 2026-12-03) Both Cloudflare gateways have "Unified Billing for third-party providers" on, which is Cloudflare's default. With it on, a request to a third-party provider that carries no provider key is paid from Cloudflare credits, and Cloudflare's page says such requests "are still logged for billing, even when" logging is off. The account holds 0.00 USD of credits and the design sends OpenRouter requests with a key stored in the gateway, so nothing should be billed this way; but leaving it on means a request that reaches the gateway without the stored key could be paid and logged, which touches the budget (D-020, OQ-015) and the rule that production stores no prompt text (R-046). Should it be turned off on both gateways? Whether credits could ever be charged to a payment method is not known; the account has none.
   Answer: Yes, turn it off on both. Given by the owner in chat; done the same day in the owner's browser and read back from both Settings pages.
 - **OQ-039** (raised 2026-12-03, resolved 2026-12-03) R-039's first criterion says every provider in use has at least one development key and one production key. Railway and Vercel have production keys only, because development is never deployed (owner, OQ-016), and the Grafana read token exists for production only. Task T-07 handled this with a list of production-only providers in the key record (`railway`, `vercel`). Does the owner approve amending R-039 to say so (S-6): a provider whose services exist only in production has production keys only, and is named as such in the key record?
@@ -98,56 +101,60 @@ Unknowns are written here, never assumed. Entry format is described in
 - **P-002** (2026-12-03) File: CONTRACTS.md
   Change: reword C-001 from "how a project describes itself so GitOps can deploy it" to "how a project describes itself so it can be deployed".
   Reason: stage 1 has no GitOps; deploys go through GitHub Actions to Vercel and Railway (D-033). GitOps arrives only in stage 2 (D-030).
-  Status: Proposed
+  Status: Applied 2026-12-03 (pull request 10)
 - **P-003** (2026-12-03) File: DECISIONS.md
   Change: amend D-041 to record that Railway's smallest hard limit is 10 USD, and the owner's answer to OQ-017.
   Reason: D-041 leaves the cap "not yet checked"; it is now checked and a 5 USD hard cap is not possible.
-  Status: Proposed; the answer is now given (OQ-017) and is included in P-008
+  Status: Applied 2026-12-03 (pull request 10)
 - **P-004** (2026-12-03) File: OPEN_QUESTIONS.md (shared)
   Change: add to SQ-007 the facts read on 2026-12-03 from the providers' own pages. Railway: hard limit minimum 10 USD, soft limit by email; a Serverless service sleeps 5 to 10 minutes after its last outbound packet, and telemetry, database connections and private-network traffic all count. Grafana Cloud free plan: 10,000 active series, 50 GB logs, 50 GB traces, 14 days retention, behaviour above a limit not stated. Add to SQ-009: Cloudflare AI Gateway's rate limit is described as uniform per gateway, and its logging is on by default.
   Reason: D-029, D-041 and the brief's G-3 rest on these limits, and they are recorded nowhere.
-  Status: Proposed
+  Status: Applied 2026-12-03 (pull request 10)
 - **P-005** (2026-12-03) File: CONTRACTS.md
   Change: add `evals` as a consumer of C-002, since eval runs send telemetry; leave C-005 without `platform`, noting that the deploy gate uses only a run's pass or fail (owner, OQ-023).
   Reason: the eval gate of G-1 depends on an eval result, and no contract carries it to platform.
-  Status: Proposed
+  Status: Applied 2026-12-03 (pull request 10)
 - **P-006** (2026-12-03) File: CONTRACTS.md
   Change: when the schemas of C-001, C-002 and C-009 are defined, they must be able to carry what SPEC.md already requires. C-001: the hosting target, a memory budget and no always-on option for Railway (R-003, R-028, R-050). C-002: project, service and environment on every item, and the content of an LLM trace (R-012, R-051). C-009: the label, an image mark, a named model for development calls, the environment, what identifies the visitor, the provider and model that answered, and distinct "no capacity" and "limit reached" results (R-016, R-020 to R-023, R-053 to R-055).
   Reason: the spec fixes these behaviours before any schema exists; the contracts and the consumers' specs should not contradict them.
-  Status: Proposed
+  Status: Applied 2026-12-03 (pull request 10)
 - **P-007** (2026-12-03) File: root CLAUDE.md (and CONVENTIONS.md, branch rule)
   Change: state that `.github/` at the repository root belongs to `platform`, and that the platform session may write there, as the one exception to rule 1 and to "a work branch changes files in one project folder only".
   Reason: GitHub Actions reads CI definitions only from `.github/` at the root, and platform owns the deploy path (D-033). Decided by the owner on 2026-12-03 (OQ-026).
-  Status: Proposed
+  Status: Applied 2026-12-03 (pull request 10)
 - **P-008** (2026-12-03) File: DECISIONS.md
   Change: record the owner's decisions of 2026-12-03 given as answers to platform's open questions, since they bind other projects: the Railway fee is the whole budget and every other provider costs 0 (OQ-015, refines D-020); development is never deployed (OQ-016); alert at 5 USD and hard limit at 10 USD on Railway (OQ-017, amends D-041; replaces P-003); 10 calls a day per visitor, enforced in the client library on a salted hash of the network address kept one day (OQ-013, OQ-019); 60 percent of each daily allowance for production and 40 for development, eval runs counting as development (OQ-014); no production prompt or answer text stored, gateway logging off in production (OQ-020); only development keys may name a model, from an allowed list (OQ-021); an image is a property of a request, not a label (OQ-021, clarifies D-043); nothing served through Google AI Studio in production (OQ-024, widens D-027); fallback model `particle-ai/particle-1`, SambaNova not used (OQ-028, narrows D-042); the client library is Python first (OQ-011); platform owns the Supabase projects as a later slice (OQ-025).
   Reason: these change what `evals`, `site` and every AI project may assume, and exist so far only in platform's files.
-  Status: Proposed
+  Status: Applied 2026-12-03 (pull request 10)
 - **P-009** (2026-12-03) File: OPEN_QUESTIONS.md (shared) and `site/`
   Change: tell the `site` project that its deploy gate is written in its own repository by its own session and must block a deploy on a failed or missing test or eval run, as SPEC.md R-004 and R-005 say (OQ-018); and that the site needs no notice about recorded questions, because production stores no prompt text (OQ-020).
   Reason: platform cannot write in `site/` or in the site's repository.
-  Status: Proposed
+  Status: Applied 2026-12-03 (pull request 10)
 - **P-010** (2026-12-03) File: DECISIONS.md
   Change: record two more owner decisions of 2026-12-03: platform may use one small free store outside Railway for daily counts and monthly records, product chosen in platform's design, cost 0 (OQ-030); the per-visitor limit counts only calls that generate text and is shared across every demo (OQ-031). The first adds a provider to the ones named in D-002.
   Reason: they bind every project that calls a model, and D-002 does not name such a store.
-  Status: Proposed
+  Status: Applied 2026-12-03 (pull request 10)
 - **P-011** (2026-12-03) File: OPEN_QUESTIONS.md (shared)
   Change: add to SQ-007 and SQ-009 the facts read on 2026-12-03 for the platform design. GitHub free plan, private repository: no deployment environments, no secret scanning. Railway: "Wait for CI" waits for every check on the commit and skips the deploy on a failure, a skipped check does not block; its configuration file is deprecated and works until 2027-01-01. Grafana Cloud: recommends a collector for production and offers write-only tokens. Cloudflare: D1 free plan allows 5 million rows read and 100,000 written a day; Workers KV 1,000 writes a day; AI Gateway dynamic routes branch on metadata sent in a header, accept only the OpenAI chat request shape, and can limit requests per metadata value; the gateway's Run permission covers every gateway in the account.
   Reason: other projects' designs rest on the same facts.
-  Status: Proposed
+  Status: Applied 2026-12-03 (pull request 10)
 - **P-012** (2026-12-03) File: ARCHITECTURE.md
   Change: in "Where things run", add the count store (Cloudflare D1) and the two gateways once docs/design.md is approved; and correct "From commit to published result", which shows a GitOps deploy to a cluster, for stage 1.
   Reason: the diagrams should match the approved design.
-  Status: Proposed
+  Status: Applied 2026-12-03 (pull request 10)
 - **P-013** (2026-12-03) File: OPEN_QUESTIONS.md (shared), for `evals`
   Change: tell the `evals` project that the command a deploy gate runs must end with a failing status whenever the run did not finish, including when the client library refuses a call with "limit reached" or "no capacity"; and that eval runs use development keys and draw on the development share of 4,000 units a day.
   Reason: platform's gate reads only the exit status (OQ-023), and SPEC.md R-005 says a run that did not finish is never a pass.
-  Status: Proposed
+  Status: Applied 2026-12-03 (pull request 10)
 - **P-014** (2026-12-03) File: DECISIONS.md, root `.gitignore` and licence
   Change: amend D-021: the workspace repository becomes public (owner, OQ-032, decided 2026-12-03), so that `main` can be protected and GitHub environments and secret scanning can be used for free. Before the switch: the whole history is scanned for keys and personal details (platform task T-00), and the MIT licence of D-040 is added at the root. The owner makes the switch. Also record OQ-033 (manual verification where a provider has no API is acceptable).
   Reason: every project's briefs, decisions and open questions become visible; this is not platform's decision to record alone.
-  Status: Proposed
+  Status: Applied 2026-12-03 (pull request 10)
 - **P-015** (2026-12-03) File: CONTRACTS.md
   Change: set the schema locations of two contracts, which now exist on branches awaiting merge: C-001 at `platform/contracts/c-001-project-description.schema.json` (explained in `c-001-project-description.md`, examples in `examples/c-001/`), and C-002 at `platform/contracts/c-002-telemetry.md`. Both stay Proposed until the consumers' specs refer to them. C-009 follows after task T-01.
   Reason: a contract becomes Active only when its schema exists at the registered location.
+  Status: Proposed
+- **P-016** (2026-12-03) File: DECISIONS.md
+  Change: record under D-021 and D-057 that on 2026-12-03, at the owner's instruction, the repository was recreated: the original is now `bok1c4/portfolio-workspace-archive` (private, kept, holds pull requests 1 to 21), and `bok1c4/portfolio-workspace` is a new private repository with the same history and the owner's GitHub no-reply address on every commit. Commit identifiers quoted before that date refer to the archive. Also decide OQ-043 with the owner (home equipment details in `shared/`).
+  Reason: every session works in this repository and must not push old-history branches to it.
   Status: Proposed
