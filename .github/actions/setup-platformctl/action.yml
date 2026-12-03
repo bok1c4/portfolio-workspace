@@ -1,0 +1,16 @@
+name: Set up platformctl
+description: Installs the Go version named in platform/go.mod and builds platformctl onto the PATH. Needs the repository checked out. Uses no secret.
+
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+      with:
+        go-version-file: platform/go.mod
+        cache-dependency-path: platform/go.sum
+    - name: Build platformctl
+      shell: bash
+      working-directory: platform
+      run: |
+        go build -o "$RUNNER_TEMP/bin/platformctl" ./cmd/platformctl
+        echo "$RUNNER_TEMP/bin" >> "$GITHUB_PATH"

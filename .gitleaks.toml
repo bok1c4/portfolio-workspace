@@ -1,0 +1,27 @@
+# Configuration of the key scan (gitleaks), used by .github/workflows/gate.yml
+# and .github/workflows/scan.yml (R-040).
+#
+# It extends gitleaks's default rules. The only exceptions are the two made-up
+# values below, which tests use on purpose to prove that something refuses or
+# hides a key. They are allowed by exact value, never by path or by rule, so a
+# real key placed in the same files is still found.
+
+title = "portfolio-workspace"
+
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Made-up marker key that the telemetry tests check never leaves the process"
+regexTarget = "match"
+regexes = ['''sk-test-MARKER-5f2c9a41d8e7''']
+# Used in: platform/lib/go/telemetry/receiver_test.go (markerKey) and
+# platform/lib/python/tests/conftest.py (MARKER_KEY). Also named in the table
+# of platform/docs/public-readiness-report.md.
+
+[[allowlists]]
+description = "Made-up value in the form of a provider key, which the key record's tripwire must refuse"
+regexTarget = "match"
+regexes = ['''sk-abcdefghijklmnop''']
+# Used in: platform/internal/keyrecord/keyrecord_test.go ("openai prefix").
+# Also named in the table of platform/docs/public-readiness-report.md.
