@@ -61,17 +61,16 @@ owner's browser at the owner's instruction:
 
 ## Next
 
-- The repository is ready to be made public: its history holds neither the
-  owner's personal email address nor the home server details (OQ-042,
-  OQ-044; `docs/public-readiness-report.md`). The two earlier copies are
-  private archives.
-- The owner turns on GitHub's two email privacy settings, makes the
-  repository public and sets Group 7 of `docs/owner-checklist.md`,
-  including `gate` as the required check on `main`.
-- The owner creates the keys (checklist Group 6) and enters them (Group 8).
-  Then the repository variable `PLATFORM_DEPLOY_ENABLED` is set to `true`,
-  which switches on the `keys`, `evals` and `deploy` jobs.
-- Then the confirmation tasks T-01 to T-04, as workflows the owner starts.
+- The repository is public since 2026-12-03, with `main` protected by the
+  `gate` check, two environments restricted to `main`, and secret scanning
+  with push protection (checklist Group 7). Both earlier copies are private
+  archives.
+- The owner creates the keys (checklist Group 6) and enters them into the
+  two environments and the hosts (Group 8). The platform session walks the
+  owner through each one and never sees a value.
+- Then the repository variable `PLATFORM_DEPLOY_ENABLED` is set to `true`,
+  which switches on the `keys`, `evals` and `deploy` jobs, and the
+  confirmation tasks T-01 to T-04 run as workflows the owner starts.
 
 Not built yet from T-17: the Vercel deploy step (no project targets Vercel)
 and the Docker image of the sample service was never built.
@@ -82,9 +81,7 @@ whose wording the owner must confirm: a new goal for the Supabase databases
 
 ## Blocked on
 
-- The owner's switch to public (OQ-032).
 - Keys: every provider account exists, but no key or token does. Only the
-  owner creates them (checklist Group 6), and the two GitHub environments
-  that hold them exist only once the repository is public.
+  owner creates them (checklist Group 6).
 - Contracts C-001, C-002 and C-009 are still Proposed; the schema of C-009
   is task T-05c, after T-01.

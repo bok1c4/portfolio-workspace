@@ -121,9 +121,9 @@ portfolio, but it is stated here so that it is a choice.
       not an address and tests the same boundary (a digit before).
 - [x] The history cleaned of the home equipment details (see the last
       section).
-- [ ] The owner turns on GitHub's two email privacy settings.
-- [ ] The owner makes the repository public, then the settings of Group 7
-      of owner-checklist.md.
+- [x] GitHub's two email privacy settings are on.
+- [x] The owner made the repository public on 2026-12-03; the settings of
+      Group 7 of owner-checklist.md are made.
 
 ## Patterns used
 
