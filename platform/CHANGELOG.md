@@ -4,6 +4,9 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-03
 
+- Decided: the owner answered OQ-043: the home equipment details in
+  `shared/` are trimmed before going public. Passed to the coordinating
+  session. OQ-044 asks whether the history is cleaned of them as well.
 - Added: build tasks T-17 (in part) and T-08 on a branch: the `gate`
   workflow with its key scan, a weekly scan of every branch and tag,
   `platformctl changed` and `run tests|evals`, and the sample service
