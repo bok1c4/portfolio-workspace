@@ -4,6 +4,9 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-03
 
+- Changed: proposals P-015, P-016 and P-017 marked Applied; the
+  coordinating session recorded the contract locations and both
+  recreations of the repository in shared/. No proposal is open.
 - Changed: the repository was recreated a second time, at the owner's word,
   with the home server details replaced by their trimmed wording in every
   commit (OQ-044). The previous repository is

@@ -156,12 +156,12 @@ Unknowns are written here, never assumed. Entry format is described in
 - **P-015** (2026-12-03) File: CONTRACTS.md
   Change: set the schema locations of two contracts, which now exist on branches awaiting merge: C-001 at `platform/contracts/c-001-project-description.schema.json` (explained in `c-001-project-description.md`, examples in `examples/c-001/`), and C-002 at `platform/contracts/c-002-telemetry.md`. Both stay Proposed until the consumers' specs refer to them. C-009 follows after task T-01.
   Reason: a contract becomes Active only when its schema exists at the registered location.
-  Status: Proposed
+  Status: Applied 2026-12-03 by the coordinating session
 - **P-016** (2026-12-03) File: DECISIONS.md
   Change: record under D-021 and D-057 that on 2026-12-03, at the owner's instruction, the repository was recreated: the original is now `bok1c4/portfolio-workspace-archive` (private, kept, holds pull requests 1 to 21), and `bok1c4/portfolio-workspace` is a new private repository with the same history and the owner's GitHub no-reply address on every commit. Commit identifiers quoted before that date refer to the archive. Also decide OQ-043 with the owner (home equipment details in `shared/`).
   Reason: every session works in this repository and must not push old-history branches to it.
-  Status: Proposed
+  Status: Applied 2026-12-03 by the coordinating session
 - **P-017** (2026-12-03) File: DECISIONS.md
   Change: add to the record under D-021 and D-057 that the repository was recreated a second time on 2026-12-03, to clean the history of the home server details (platform OQ-044): the previous repository is `bok1c4/portfolio-workspace-archive-2`, private, with its pull requests 1 to 6; the first archive is unchanged; both stay private. Pull request numbers start again at 1.
   Reason: completes the record made by P-016.
-  Status: Proposed
+  Status: Applied 2026-12-03 by the coordinating session
