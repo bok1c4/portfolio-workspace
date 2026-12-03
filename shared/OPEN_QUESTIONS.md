@@ -37,17 +37,12 @@ Undecided, not here.
   - Grafana Cloud free plan: 10,000 active series, 50 GB of logs and 50 GB of traces a month, 14 days kept; what happens above a limit is not stated. It recommends a collector for production and offers write-only tokens.
   - GitHub free plan, private repository: no deployment environments and no secret scanning (see D-057).
   - Cloudflare: the D1 free plan allows 5 million rows read and 100,000 written a day; Workers KV allows 1,000 writes a day.
-- **SQ-008** (2026-12-03) Stage 2 of D-002 runs on the owner's old laptop. What are its CPU, memory, disk and operating system, and do k3s and Odoo fit? How is it reached from the internet without opening the home network, and what do visitors see when it is off? What triggers the move to stage 2?
-  Partly answered (2026-12-03, hardware stated by the owner in chat):
+- **SQ-008** (2026-12-03) Stage 2 of D-002 runs on the owner's old laptop. What are its memory, disk and operating system, and do k3s and Odoo fit? How is it reached from the internet without opening the home network, and what do visitors see when it is off? What triggers the move to stage 2?
+  Partly answered (2026-12-03, stated by the owner in chat; trimmed on 2026-12-03 to what the designs need, at the owner's instruction, platform OQ-043):
   - Memory: about 14.5 GB usable.
   - Disk: one 512 GB solid-state disk, 415 GB free.
   - Graphics: no separate graphics card.
-
-  Still open: the operating system it will run as a server; whether k3s and Odoo fit (not yet
-  measured, see SQ-014); how it is reached from the internet without opening
-  the home network; what visitors see when it is off. The owner asked on
-  2026-12-03 for these to be answered by research and brought back as a
-  proposal.
+  - It is a single node.
 
   Answered by the owner on 2026-12-03: the move to stage 2 happens when
   `odoo-copilot` starts (D-024).
