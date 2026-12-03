@@ -20,7 +20,7 @@ How to read the notes:
   what must be true afterwards. Check that it is true; do not trust a
   guessed menu path.
 - A session never sees a key value. Read "Never" at the end before you
-  start (D-041, R-040, ADR-0005).
+  start (BRIEF.md, constraint on keys; R-040; ADR-0005).
 
 The budget: the 5 USD Railway fee is the whole budget. Every other provider
 costs exactly 0 (OQ-015, D-020, D-042).
@@ -84,7 +84,7 @@ which is why the record must be accurate (ADR-0002, design "Risks", R-039).
 Unblocks: T-01 (the fallback path), T-12 onwards.
 
 - [ ] Turn on the account setting that forbids routing to providers that
-  train on prompts. Done when the setting reads as on (R-044, design
+  train on prompts. Done when the setting reads as on (R-045, D-043, design
   "Gemini, AI Studio, training"; find the setting in the provider's
   current interface). The design says the setting is "recorded in the
   checklist", so this ticked box is the record.
@@ -184,10 +184,11 @@ Development items, in this order:
   `metrics:write`, `logs:write` and `traces:write` and nothing else. Done
   when the token's page lists exactly those three (D-029, design
   "Telemetry for one request").
-- [ ] Create the Railway API token (production) and the Vercel API token
-  (production). They are production-only: development is your machine and
-  CI runs, nothing is deployed there (OQ-016). Done when both exist. T-03
-  needs the Railway one.
+- [ ] Create the Railway API token and the Vercel API token. These two are
+  not development keys: there is one of each, it belongs to production,
+  because development is your machine and CI runs and nothing is deployed
+  there (OQ-016). They are listed here only because T-03 needs the Railway
+  one early. Done when both exist.
 - [ ] Add a line to `platform/keys/record.yaml` for every key made so far,
   with the identifier the provider shows and `used_in_dev_or_test: true`
   for any development key. Done when the file has one line per key and
@@ -228,9 +229,11 @@ Do these in order and do not skip the first four.
   required check, `gate`, has passed; direct pushes are refused; no
   bypass, so the rule applies to you too (design "No key in the
   repository"; ADR-0005; R-040). Done when a direct push to `main` is
-  refused. Gap: the design does not say what to do if the provider's page
-  will not let you pick `gate` before the workflow that creates it
-  exists (T-17 comes after T-00). If so, tell the platform session.
+  refused. The check `gate` does not exist until task T-17 has added the
+  workflow that produces it, and GitHub may not let you pick it before
+  then. So do this in two steps: now, require a pull request and refuse
+  direct pushes with no bypass; after T-17 is merged, add `gate` as the
+  required check. The platform session will tell you when.
 - [ ] Create two environments, `development` and `production`, and restrict
   both to `main`. Done when each environment's settings show only `main`
   as allowed (design "Keys in CI"; ADR-0005; R-039).
