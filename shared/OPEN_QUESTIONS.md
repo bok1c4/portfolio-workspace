@@ -101,9 +101,11 @@ Undecided, not here.
   Partly answered (2026-12-03, estimate from published figures, not measured): about 6 to 7 GB in total. Operating system and tunnel 1.0, k3s 1.6, Argo CD 1.0, Odoo with two workers 1.0, PostgreSQL 1.0, Chaos Mesh 0.85, Alloy 0.3. That leaves about 7.5 GB free. Telemetry is acceptable on the single disk if kept to 7 to 15 days locally. Still open: measuring it. No local model is planned (D-027).
 - **SQ-016** (2026-12-03) Where do the `odoo-copilot` and `doc-intake` backends run: on Railway, where they add to the memory budget of D-041, or on the laptop, where they are offline whenever it is? D-002 says only that backend services "may move onto the cluster" in stage 2.
 - **SQ-017** (2026-12-03) For the `site` project, raised by `platform` (P-009): the site's deploy gate is written in the site's own repository by its own session, and must block a deploy on a failed or missing test or eval run, as `platform/SPEC.md` R-004 and R-005 say. The site needs no notice about recorded questions, because production stores no prompt text (D-049). Open until the site's spec takes it in.
+  Note (2026-12-04): `site/BRIEF.md` takes this in as goal G-9. It stays open until the site's spec has the requirement (site OQ-018).
 - **SQ-018** (2026-12-03) For the `evals` project, raised by `platform` (P-013): the command a deploy gate runs must end with a failing status whenever the run did not finish, including when the client library refuses a call with "limit reached" or "no capacity". Eval runs use development keys and draw on the development share of the daily allowance (D-048), which is 4,000 Workers AI units a day. Open until the evals spec takes it in.
   Note (2026-12-04): `evals/BRIEF.md` takes this in as goal G-2. It stays open until the `evals` spec has the requirement.
 - **SQ-019** (2026-12-04) For `evals`, `site` and `platform`, raised by `evals`: how does a result get from a CI run in this repository to the site in its own repository, at a cost of 0? The owner's direction is that results are files in this repository, apart from `main`'s code, read by the site when it builds (D-060). Open: how a run on `main` writes such a file when the gate workflow's token is read-only today, where exactly the files live, and how the site's build learns of a new one (evals OQ-025, site OQ-005).
+  Note (2026-12-04), the site's side: reading the files needs no key, because this repository is public. What remains for the site is how a rebuild is started when a new result exists, and what a build does with a missing or malformed file (site OQ-017).
 
 ## Resolved
 
@@ -113,6 +115,7 @@ Undecided, not here.
   Answer: Two (D-022). Given by the owner.
 - **SQ-003** (raised 2026-12-03, resolved 2026-12-03) Does a portfolio site already exist that `site/` should start from, or is it built new?
   Answer: A site exists at bok1c4.com and `site/` starts from it. Given by the owner. The coordinating session identified its repository as `bok1c4/prtf` (public, Next.js 15, React 19, Tailwind 4, served by Vercel); the owner has not yet confirmed that this is the repository meant. How its code comes into this workspace is open (SQ-015).
+  Note (2026-12-04): the owner confirmed `bok1c4/prtf` in the `site` session (site OQ-009; D-037).
 - **SQ-004** (raised 2026-12-03, resolved 2026-12-03) Who owns each eval set: the project being evaluated, or `evals/`?
   Answer: Each project keeps its own eval set; `evals/` holds the runner and the result format (D-038). Approved by the owner.
 - **SQ-005** (raised 2026-12-03, resolved 2026-12-03) Which tools implement GitOps, metrics, logs, tracing and CI? None have been named.

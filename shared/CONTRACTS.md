@@ -26,12 +26,17 @@ schema exists at the stated location and both sides' specs refer to it.
 | C-009 | Model access: how a service calls a model through platform's client library, including the request's label and the limits that apply | platform | ask-boris, odoo-copilot, doc-intake, incident-agent, evals | `platform/contracts/c-009-model-access.md` | Proposed | 2026-12-03 |
 | C-010 | Eval result: the format of a result and where published results are read | evals | site | Not yet defined | Proposed | 2026-12-04 |
 | C-011 | Database access: how a project gets Postgres with vector search in development and in production, who creates its tables, and how it receives its connection details | platform | ask-boris | Not yet defined | Proposed | 2026-12-04 |
+| C-012 | Published numbers: the format of load-test, uptime and cost records and where the site reads them | platform | site | Not yet defined | Proposed | 2026-12-04 |
+| C-013 | Reachability signal: the health address the site checks to learn whether a demo on the home server can be reached, and what it returns | platform | site | Not yet defined | Proposed | 2026-12-04 |
 
 ## Notes on entries
 
 - **C-001** covers both stages. Stage 1 has no GitOps: deploys go through
   GitHub Actions to Vercel and Railway (D-033). GitOps arrives in stage 2
-  (D-030).
+  (D-030). For `site`, whose code is in another repository (D-037), only
+  the gate duty applies: its deploy is blocked by a failed or missing test
+  run (platform SPEC.md, note to R-003; SQ-017). Whether `site` writes a
+  project description at all is open (site OQ-027).
 - **C-005** does not list `platform` as a consumer. The deploy gate reads only
   whether an eval run passed or failed (owner, platform OQ-023).
 - **C-005 and C-010** were one entry until 2026-12-04. They are split because
@@ -52,6 +57,13 @@ schema exists at the stated location and both sides' specs refer to it.
   `ask-boris` cannot build its first slice without a database. Providing
   the databases is not yet a goal in platform's approved brief. Any later
   project that stores data becomes a consumer.
+- **C-012** covers the numbers that are not eval results, which platform
+  publishes on the site with history (D-018; platform BRIEF.md G-6). It
+  belongs to a later slice of both projects. Whether a project's own
+  operating numbers travel the same way is open (ask-boris OQ-027, site
+  OQ-022).
+- **C-013** is the interface behind D-036. It is needed only when stage 2
+  starts (D-024).
 - **What the schemas must be able to carry**, because `platform/SPEC.md`
   already requires it:
   - C-001: the hosting target, a memory budget, and no always-on option for

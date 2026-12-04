@@ -211,6 +211,11 @@ Written only after the spec is approved. No code before it is approved.
 ## Blocked on
 ```
 
+The site reads the `Phase:` line and the gate table to show each project's
+status on its public page (D-064). The `Phase:` value is therefore exactly
+one of the six words above, and the gate table keeps its six rows in this
+order. Everything in a project's documents may appear on a public page.
+
 ### CHANGELOG.md
 
 Newest first, one section per date. Each line starts with one of Added,
