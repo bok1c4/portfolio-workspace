@@ -23,7 +23,7 @@ schema exists at the stated location and both sides' specs refer to it.
 | C-006 | Question answering: a question in, an answer with citations out | ask-boris | site | Not yet defined | Proposed | 2026-12-03 |
 | C-007 | Draft record creation through the MCP server's write tools | odoo-copilot | doc-intake | Not yet defined | Proposed | 2026-12-03 |
 | C-008 | Odoo demo definition: version, modules, seed data and reset job to run | odoo-copilot | platform | Not yet defined | Proposed | 2026-12-03 |
-| C-009 | Model access: how a service calls a model through the gateway, including the request's label and the limits that apply | platform | ask-boris, odoo-copilot, doc-intake, incident-agent, evals | Not yet defined | Proposed | 2026-12-03 |
+| C-009 | Model access: how a service calls a model through platform's client library, including the request's label and the limits that apply | platform | ask-boris, odoo-copilot, doc-intake, incident-agent, evals | `platform/contracts/c-009-model-access.md` | Proposed | 2026-12-03 |
 
 ## Notes on entries
 
@@ -42,6 +42,14 @@ schema exists at the stated location and both sides' specs refer to it.
     the environment, what identifies the visitor, the provider and model
     that answered, and distinct "no capacity" and "limit reached" results
     (R-016, R-020 to R-023, R-053 to R-055).
+- **C-009** is the interface of a Python library
+  (`portfolio_platform.models`), not a network interface. A consumer never
+  calls the gateway itself, and a service in another language cannot call a
+  model in this slice (D-053). It was written before platform confirmed the
+  gateway facts of its OQ-027; the rules that rest on them are marked in the
+  file. One point in it is pending the owner: a named model with an image
+  (platform OQ-052 (a)). The per-visitor limit in it is counted in questions
+  (D-047).
 
 ## Column guide
 
