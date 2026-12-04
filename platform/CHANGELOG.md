@@ -4,6 +4,36 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-04
 
+- Changed: the fallback is `recursive/flint-v1.1:free`, chosen by the owner
+  in chat ("Use flint"; OQ-058). It is free, passes the account's
+  no-training setting, and does not read images, so a request with an image
+  has no fallback: `config/models.yaml` says `fallback_reads_images: false`
+  (required by `platformctl validate`); the generated route reads `image`
+  first and ends after the image model; the count store Worker and its
+  Python fake reserve no OpenRouter request for an image and answer
+  `refused: daily` when the Workers AI share cannot cover it; the library
+  raises a fault without calling the gateway if a store ever answers tier
+  `fallback` for an image; the fake gateway's fallback refuses images.
+  `confirm.sh` calls the new model and sends it no image. Built on branch
+  `feat/platform-flint-fallback`, not merged.
+- Decided: spec amendment S-9 approved by the owner on 2026-12-04 (OQ-060):
+  R-019, R-055's second criterion, R-023's first criterion and note and
+  the glossary say that the fallback is `recursive/flint-v1.1:free`, a
+  free model that does not train on prompts, that it answers only requests
+  without an image, and that a request with an image has no fallback: it
+  is refused and never sent to a model that cannot read images. The owner
+  approved the wording as written ("Approve S-9"). The design and C-009
+  (version 0.3: C009-6, C009-11, C009-13, C009-14 and "Conformance";
+  `fell_back` is never true for a request with an image) follow it. OQ-060
+  quotes the text it replaces. P-019 rewritten to name the new fallback in
+  D-052; it is for the coordinating session to apply.
+- Found: two free OpenRouter models pass the account's privacy settings
+  and return tool calls and JSON-schema answers at a cost of 0:
+  `baidu/ernie-5.5-flash-preview:free` and `recursive/flint-v1.1:free`.
+  Neither reads images. Which becomes the fallback is the owner's choice
+  (OQ-058).
+- Fixed: the `confirm` checks cut the OpenRouter account's user id out of
+  what they print.
 - Found: OpenRouter refuses the free fallback, `particle-ai/particle-1:free`
   (HTTP 404). Its only endpoint trains on request data, which the account's
   privacy setting forbids, as R-045 requires. The fallback path does not

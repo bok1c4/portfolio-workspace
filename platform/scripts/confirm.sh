@@ -27,8 +27,10 @@ OTLP="https://otlp-gateway-prod-eu-central-0.grafana.net/otlp"
 # completions address (HTTP 410). The default is the model Cloudflare's own
 # page uses in its example; the workflow can name another.
 WORKERS_MODEL="${CONFIRM_WORKERS_MODEL:-@cf/meta/llama-3.3-70b-instruct-fp8-fast}"
-# The free variant: the same id without `:free` is billed (OQ-058 (a)).
-OPENROUTER_MODEL="${CONFIRM_OPENROUTER_MODEL:-particle-ai/particle-1:free}"
+# The fallback of config/models.yaml (owner, 2026-12-04, OQ-058). The free
+# variant: an id without `:free` may be billed (OQ-058 (a)). It does not read
+# images, so no image is sent to it below.
+OPENROUTER_MODEL="${CONFIRM_OPENROUTER_MODEL:-recursive/flint-v1.1:free}"
 
 CF_API="https://api.cloudflare.com/client/v4"
 GW="https://gateway.ai.cloudflare.com/v1/$ACCOUNT/$GATEWAY"
@@ -62,7 +64,9 @@ call() {
   cp "$body" "$last"
   grep -i '^cf-aig-' "$heads" | tr -d '\r' | cut -c1-160 | sed 's/^/   header: /'
   printf '   body: '
-  tr -d '\n' <"$body" | cut -c1-"${CUT:-400}"
+  # OpenRouter's error answers name the account's user id; it is not a key,
+  # but it does not belong in a public log, so it is cut out before printing.
+  tr -d '\n' <"$body" | sed -E 's/"user_id":"[^"]*"/"user_id":"(removed)"/g' | cut -c1-"${CUT:-400}"
   printf '\n'
   : >"$body"
   : >"$heads"
@@ -240,10 +244,12 @@ for model in "workers-ai/$M_SIMPLE" "workers-ai/$M_MEDIUM" "workers-ai/$M_HARD" 
 done
 
 # An image (R-055): a 16x16 red PNG, sent to the model the map marks as
-# reading images and to the fallback. The first run sent 1x1 and Workers AI
-# refused it: an image must be at least 10 pixels each way.
+# reading images only. The fallback does not read images and a request with
+# an image has no fallback (S-9, approved 2026-12-04; OQ-058), so none is sent
+# to it. The first run sent 1x1 and Workers AI refused it: an image must be at
+# least 10 pixels each way.
 png="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAIAAACQkWg2AAAAFklEQVR42mP4z8BAEmIY1TCqYfhqAACQ+f8B8u7oVwAAAABJRU5ErkJggg=="
-for model in "workers-ai/$M_MEDIUM" "openrouter/$OPENROUTER_MODEL"; do
+for model in "workers-ai/$M_MEDIUM"; do
   compat "image input, $model" \
     "$(jq -cn --arg m "$model" --arg u "$png" '{model:$m,messages:[{role:"user",content:[{type:"text",text:"What colour is this image? One word."},{type:"image_url",image_url:{url:$u}}]}],max_tokens:256}')"
   jq -c '{finish: .choices[0].finish_reason, content: .choices[0].message.content, usage}' "$last" 2>/dev/null | sed 's/^/   shape: /' 

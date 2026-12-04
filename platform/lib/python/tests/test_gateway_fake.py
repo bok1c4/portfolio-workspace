@@ -83,11 +83,57 @@ def test_r019_the_fake_route_falls_back_only_when_allowed(gw):
         "openrouter",
         gw.fallback_model,
     )
-    assert body["provider"] == "Particle AI"  # OpenRouter's upstream, not ours
+    assert body["provider"] == "Recursive"  # OpenRouter's upstream, not ours
     status, _, _ = send(gw, CHAT, metadata=routed(fallback_allowed=False))
     assert status == 429
     status, headers, body = send(gw, CHAT, metadata=routed(tier="fallback", fallback_allowed=False))
     assert (status, headers["cf-aig-step"], body["model"]) == (200, "0", gw.fallback_model)
+
+
+IMAGE_CHAT = {
+    "model": "dynamic/portfolio",
+    "messages": [
+        {
+            "role": "user",
+            "content": [
+                {"type": "text", "text": "what is this?"},
+                {"type": "image_url", "image_url": {"url": "data:image/png;base64,AAAA"}},
+            ],
+        }
+    ],
+}
+
+
+def with_image(label="simple", tier="primary", fallback_allowed=True):
+    return {**routed(label, tier, fallback_allowed), "image": True}
+
+
+@pytest.mark.parametrize("label", ["simple", "medium", "hard"])
+def test_r055_r019_the_fake_route_never_sends_an_image_to_the_fallback(gw, label):
+    """S-9: with an image, tier primary asks the image model only,
+    even when it refuses and fallback_allowed is true; any other tier ends
+    with no model asked."""
+    status, _, body = send(gw, IMAGE_CHAT, metadata=with_image(label))
+    assert (status, body["model"]) == (200, gw.image_model)
+    gw.workers_ai = Step(kind="quota")
+    status, _, _ = send(gw, IMAGE_CHAT, metadata=with_image(label))
+    assert status == 429  # the image model's own refusal, passed on
+    gw.route_end = "terminated"
+    status, _, body = send(gw, IMAGE_CHAT, metadata=with_image(label))
+    assert (status, body["internalCode"]) == (500, 2028)
+    for tier in ("fallback", "secondary"):
+        status, _, _ = send(gw, IMAGE_CHAT, metadata=with_image(label, tier, False))
+        assert status == 400
+    assert {m for m, _ in gw.asked} == {f"workers-ai/{gw.image_model}"}
+
+
+def test_r055_the_fake_fallback_refuses_an_image_as_openrouter_did(gw):
+    """Seen on 2026-12-04 (OQ-058): HTTP 404, "No endpoints found that
+    support image input"."""
+    status, _, body = send(gw, {**IMAGE_CHAT, "model": f"openrouter/{gw.fallback_model}"})
+    assert status == 404
+    assert body["error"]["message"] == "No endpoints found that support image input"
+    assert gw.asked_with_image() == [f"openrouter/{gw.fallback_model}"]
 
 
 def test_r020_the_fake_scripts_quota_codes_errors_and_retired_models(gw):

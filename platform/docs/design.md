@@ -16,6 +16,17 @@
   changes this design needed". Each changed passage cites S-8. Approved by the
   owner in chat on 2026-12-04. The count store Worker counts questions
   since task T-25 (schema version 2).
+- Amended: 2026-12-04: the
+  fallback is `recursive/flint-v1.1:free`, which does not read images, so
+  a request with an image has no fallback (spec change S-9, OQ-058,
+  OQ-060), in "A model call" (the sequence, "Shares, fallback and the two
+  refusals", "The two refusals and faults", "Images"), "The count store
+  Worker" (`reserve`), "How each requirement is met" and "Spec changes
+  this design needed". Each changed passage cites S-9. Approved by the
+  owner in chat on 2026-12-04 (OQ-060). The configuration, the route, the
+  count store Worker and the library are built to it. Not part of S-9: a
+  new bullet "Only free OpenRouter models" records the check of R-033
+  built on 2026-12-04 (owner, OQ-058 (a)).
 
 This design covers the minimal platform: requirements R-001 to R-056 of
 ../SPEC.md, goals G-1 to G-4. The owner approved it in chat on 2026-12-03,
@@ -417,7 +428,7 @@ sequenceDiagram
             GW->>WAI: Model for the label
             WAI-->>GW: Answer, or quota error
         end
-        opt tier fallback, or primary refused and fallback allowed
+        opt no image, and tier fallback or primary refused and fallback allowed (S-9: never with an image)
             GW->>ORR: Fallback model
             ORR-->>GW: Answer or quota error
         end
@@ -507,7 +518,16 @@ How it works:
   without overspending its share. A side effect: many calls at once each
   hold an OpenRouter request for a moment, so a burst of parallel eval
   cases can find `fallback_allowed` false while the share is not really
-  spent.
+  spent. (S-9.) A request with an image has no fallback, since
+  the fallback model does not read images: the Worker reserves only
+  against the Workers AI share for it, never holds an OpenRouter request,
+  never answers tier `fallback` and answers `fallback_allowed` false; when
+  the Workers AI share cannot cover it the Worker answers `refused:
+  daily` with nothing written, though OpenRouter's share is left. The
+  route reads `image` before the tier: with an image, tier `primary` goes
+  to the image model, whose fallback output leads to the end, and any
+  other tier ends with no model. So no path takes an image to the
+  fallback model.
 - **The two refusals and faults (R-020).** `LimitReached` (with which
   limit) is raised only when the Worker answers `refused`. `NoCapacity` is
   raised only when the gateway's final error is a provider's quota or
@@ -530,7 +550,16 @@ How it works:
   The reservation and the visitor count of a refused or failed call are
   given back by `settle` after the result has been returned to the
   caller, so giving back never delays it; if that fails the counts stay,
-  which over-counts.
+  which over-counts. (S-9.) Seen on 2026-12-04: a route that
+  ends without an answer returns HTTP 500 with `internalCode` 2028,
+  "Route terminated without valid response". A model node's fallback
+  output is taken when it refuses, fails or times out, so 2028 does not
+  say why; it is a fault, never `NoCapacity`. This matters for a request
+  with an image, whose route ends after the image model: if the gateway
+  passes the image model's own quota refusal on (429 or a quota code) the
+  call is `NoCapacity`; if it answers 2028 instead, an image request
+  refused for quota is reported as a fault. Which one it does is not
+  known until a real refusal is seen (OQ-058 (g)).
 - **Units (R-036, R-051).** The gateway does not report Workers AI units
   per request, so they are computed from the tokens in and out, taken from
   the response's usage figures, at the unit rate per model kept in
@@ -663,9 +692,22 @@ How it works:
 - **Images (R-055).** The library sets `image: true` in the metadata and in
   `reserve` when a message contains an image. The route sends such
   requests to the model the configuration marks as reading images (D-043's
-  medium model first, `particle-ai/particle-1` as fallback), whatever the
-  label. Unconfirmed: that image input passes through the gateway
-  (OQ-027b, T-01).
+  medium model, `map.image`), whatever the label. (S-9.) There is
+  no fallback for them: the fallback, `recursive/flint-v1.1:free`, does
+  not read images (seen on 2026-12-04: HTTP 404, "No endpoints found that
+  support image input"; OQ-058), and `config/models.yaml` says so in
+  `map.fallback_reads_images: false`, which `platformctl validate`
+  requires. With the Workers AI share spent an image request gets
+  `LimitReached(daily)` and no gateway call; when the image model refuses
+  it gets `NoCapacity` (or a fault, see "The two refusals and faults");
+  it is never sent to a model that cannot read it. If the Worker ever
+  answers tier `fallback` for an image, the library gives the
+  reservation back and raises a fault without calling the gateway, and
+  it always sends `fallback_allowed` false for an image. Earlier the
+  fallback `particle-ai/particle-1` read images and took image requests
+  too; OpenRouter refuses its free variant (OQ-058). Unconfirmed: that
+  image input passes through the gateway to the image model (OQ-027b,
+  T-01).
 - **Embeddings (R-024).** `embed()` always names `bge-m3` on Workers AI and
   goes through the same gateway. There is no fallback model. Its units
   are reserved against the environment's share by `reserve` like any call,
@@ -681,6 +723,15 @@ How it works:
   train on prompts is turned on by the owner and recorded in the checklist.
   A weekly check reads the week's production LLM traces and fails if any
   answering model is on a blocked list.
+- **Only free OpenRouter models (R-033).** (Owner, 2026-12-04, OQ-058:
+  no model call may cost money.) On OpenRouter only a free variant, whose
+  id ends in `:free`, costs nothing; the same id without the suffix is
+  billed. `platformctl validate` refuses any OpenRouter model in the map,
+  as fallback or on the allowed list, whose id does not end in `:free`,
+  so a billed model cannot be configured, rendered or deployed. The
+  owner's checklist adds the locks no program of ours can see: no
+  payment method on the OpenRouter account, and optionally a credit
+  limit of 0 on each key.
 - **No production text (R-046).** The production gateway has log collection
   turned off in its settings (ADR-0002). The library never puts message or
   answer text into a span, an exception message or a log line, and never
@@ -703,7 +754,7 @@ JSON and carries `env` (`dev` or `prod`).
 
 | Call | Used by | Input | Output | Errors |
 | --- | --- | --- | --- | --- |
-| `reserve` | `models`, before the gateway call | `id` (made by the library, a random UUID), `kind` (`generate` or `embed`), `label` or `model`, `image`, `tokens_in_estimate`, `tokens_out_max`, `visitor` (address, or `NOT_A_VISITOR`; absent for embeddings and in development), `question` (S-8: the question's random UUID, with an address only) | `day`, `tier` (`primary`, `fallback` or none), `fallback_allowed`, `units_reserved`, `refused` (none, `daily`, `visitor` or, S-8, `question`), `quota_codes` | 400 bad input (names the field; in production also a text call with no visitor, or a named model, and, S-8, an address with no question or a question with no address); 401; 500 store error |
+| `reserve` | `models`, before the gateway call | `id` (made by the library, a random UUID), `kind` (`generate` or `embed`), `label` or `model`, `image`, `tokens_in_estimate`, `tokens_out_max`, `visitor` (address, or `NOT_A_VISITOR`; absent for embeddings and in development), `question` (S-8: the question's random UUID, with an address only) | `day`, `tier` (`primary`, `fallback` or none), `fallback_allowed`, `units_reserved`, `refused` (none, `daily`, `visitor` or, S-8, `question`), `quota_codes`. S-9: for a `generate` call with `image` true, only the Workers AI share is reserved: `tier` `primary` or none, never `fallback`; `fallback_allowed` false; `refused: daily` when the Workers AI share cannot cover it, nothing written. A named model and an embedding are unchanged | 400 bad input (names the field; in production also a text call with no visitor, or a named model, and, S-8, an address with no question or a question with no address); 401; 500 store error |
 | `settle` | `models`, after the gateway call | `id`, `outcome` (`answered`, `refused`, `failed`, `not_sent`), and when answered: `provider`, `model`, `tokens_in`, `tokens_out` | `units_used`; `known: false` if no such reservation is open (already settled, never made, or of an earlier day) | 400, 401, 500 |
 | `purge` | daily job (`platformctl purge`) | none | rows deleted per table | 401, 500 |
 | `limits` | `cloudflare-*` jobs | the whole set of limits rendered from `config/models.yaml` | number of rows written | 400 (an unknown or missing name), 401, 500 |
@@ -1080,7 +1131,7 @@ How it works:
 | R-015 | `models` configured with its environment's gateway address only |
 | R-016 | Rule table in `config/models.yaml`, evaluated in `models` |
 | R-017, R-018 | Dynamic route and `limits` table, both generated from `config/models.yaml`; the Worker reads the limits on every call |
-| R-019 | Worker `reserve` against each share; `fallback_allowed`; fallback output in the route |
+| R-019 | Worker `reserve` against each share; `fallback_allowed`; fallback output in the route. S-9: for a request with an image, `reserve` against the Workers AI share only, and no fallback in the route |
 | R-020 | `NoCapacity` only for quota refusals and an unreachable Worker or store; other errors are faults; 2 seconds for `reserve` inside the 5 |
 | R-021 | `provider` and `model` on the answer object |
 | R-022 | Per-visitor counter raised in the same Worker batch as the reservation, only below 10; address required in production by the library and the production Worker. S-8: the counter counts questions, below 10, and each question's calls, below 6, in the same batch (T-25) |
@@ -1106,7 +1157,8 @@ How it works:
 | R-049 | Over-budget services named in the monthly record |
 | R-053 | Daily salt made and kept by the Worker, HMAC of the address computed by the Worker, address never written; purge by the Worker on the first call of a day and by the daily job; client address kept out of telemetry |
 | R-054 | `model=` accepted only in development, from the allowed list |
-| R-055 | `image` metadata; image-capable model node in the route |
+| R-055 | `image` metadata; image-capable model node in the route. S-9: the image branch first in the route, ending after the image model; `map.fallback_reads_images: false` checked by `platformctl validate`; the library refuses to send an image when the store answers tier `fallback` |
+| R-033 | Only free OpenRouter models: `platformctl validate` refuses an OpenRouter id not ending in `:free`; limit checks in `platformctl record` |
 | R-056 | Counts in D1, outside Railway, reached through the Worker; `NoCapacity` when the Worker cannot be reached; only the tables of "Data", no bookkeeping table |
 
 ## Interfaces to other projects
@@ -1454,6 +1506,7 @@ approved these in chat on 2026-12-03 (OQ-035) and they are made in
 | S-6 | R-039 | A provider whose services exist only in production has production keys only and is named so in the key record (owner, OQ-039, raised by task T-07) | Railway and Vercel have no development keys, because development is never deployed |
 | S-7 | R-014, third criterion | A send not accepted within 1 second is abandoned and never attempted again; logs and traces are lost; metrics are running totals, so a later send includes the missed counts (owner, OQ-040, raised by the first `confirm` run) | Grafana Cloud refuses a sum sent as increments (HTTP 400) and accepts a running total, so "not sent later" cannot hold for metrics |
 | S-8 | R-022; glossary; R-023, note; R-056, first and fourth criteria | Approved by the owner on 2026-12-04 (OQ-053): the per-visitor limit counts questions, 10 a day across every demo, with at most 6 counted calls per question; a question is one request a visitor makes to one demo; a call not answered gives back its place in the question, and a question no model answered is given back; the store also holds the day's question identifiers (approved by the owner on 2026-12-04, OQ-053) | An agent takes about 4 to 5 model calls per question, so 10 calls gave a visitor about 2 questions a day |
+| S-9 | R-019; R-055, second criterion; glossary ("Model map", "Limit reached"); R-023, first criterion and note | Approved by the owner on 2026-12-04 (OQ-060): the fallback is `recursive/flint-v1.1:free`, a free model that does not train on prompts; it answers requests without an image; a request with an image has no fallback, and when the image model has no allowance left or refuses, the request is refused and is never sent to a model that cannot read images. The owner chose the model in chat on 2026-12-04 ("Use flint"), knowing image requests then have no fallback | OpenRouter refuses `particle-ai/particle-1:free`, whose only endpoint trains on prompts (R-045); no model call may cost money (R-033; owner, OQ-058); no free model that passes both and reads images was found (OQ-058) |
 
 ADR-0006 needs no change to the spec. Each requirement the count store
 touches was checked against the rewrite of 2026-12-04:

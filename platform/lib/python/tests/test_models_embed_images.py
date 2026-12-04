@@ -504,20 +504,23 @@ def test_r055_an_image_request_of_any_label_is_answered_by_a_model_that_reads_im
 ):
     """First criterion; C009-6: image is true in the reserve body and in the
     gateway's metadata beside the label, and the answering model is one the
-    map marks as reading images."""
+    map marks as reading images. S-9: the store allows no fallback
+    for it, so the metadata says fallback_allowed false."""
     answer = models.generate(with_image(), **extra)
     assert answer.label == label
     assert f"{answer.provider}/{answer.model}" in fakes.gateway.image_readers
     assert answer.model == IMAGE_MODEL
+    assert answer.fell_back is False
     (body,) = reserves(store_calls)
     assert body["image"] is True and body["label"] == label
     (chat,) = fakes.gateway.chat_requests()
     assert chat.metadata == {
         "label": label,
         "tier": "primary",
-        "fallback_allowed": True,
+        "fallback_allowed": False,
         "image": True,
     }
+    assert fakes.gateway.asked_with_image() == [f"workers-ai/{IMAGE_MODEL}"]
     assert chat.body["messages"] == with_image()  # the part reaches the gateway as given
     assert chat.body["model"] == models.ROUTE_MODEL
 
@@ -530,35 +533,132 @@ def test_r055_a_text_request_is_marked_without_an_image(fakes, store_calls):
     assert chat.metadata["image"] is False
 
 
-def test_r055_the_fallback_reads_images_too(fakes):
+# S-9 (approved by the owner on 2026-12-04, OQ-060): the fallback,
+# `recursive/flint-v1.1:free`, does not read images, so a request with an
+# image has no fallback. Each case below runs for every label.
+
+LABELS_EXTRA = [("simple", {}), ("medium", {"tools": [TOOL]}), ("hard", {"tools": [TOOL] * 4})]
+
+
+def test_r055_r019_the_fallback_does_not_read_images(fakes):
+    """The fake gateway's fallback refuses an image as OpenRouter did on
+    2026-12-04 (HTTP 404), so a test that sent it one would fail."""
+    assert f"openrouter/{fakes.gateway.fallback_model}" not in fakes.gateway.image_readers
+    assert fakes.gateway.fallback_model == "recursive/flint-v1.1:free"
+
+
+@pytest.mark.parametrize(("label", "extra"), LABELS_EXTRA)
+def test_r055_r019_when_the_image_model_refuses_for_quota_the_call_is_no_capacity_and_the_fallback_is_not_asked(  # noqa: E501
+    fakes, label, extra
+):
+    """R-055 second criterion as amended by S-9: the image model refuses and
+    the gateway passes its quota refusal on (429): NoCapacity, as in R-020,
+    and no other model is asked, though the OpenRouter share is free."""
     fakes.gateway.workers_ai = Step(kind="quota")
-    answer = models.generate(with_image())
+    with pytest.raises(models.NoCapacity):
+        models.generate(with_image(), **extra)
+    (chat,) = fakes.gateway.chat_requests()
+    assert chat.metadata["image"] is True and chat.metadata["fallback_allowed"] is False
+    assert fakes.gateway.asked == [(f"workers-ai/{IMAGE_MODEL}", True)]
+    assert usage(fakes)["workers-ai"] == {"reserved": 0, "used": 0}
+    assert usage(fakes)["openrouter"] == {"reserved": 0, "used": 0}
+
+
+@pytest.mark.parametrize(("label", "extra"), LABELS_EXTRA)
+def test_r055_r019_a_quota_code_from_the_image_model_is_no_capacity(fakes, label, extra):
+    fakes.gateway.workers_ai = Step(kind="quota_code", status=400, code=3036)
+    with pytest.raises(models.NoCapacity):
+        models.generate(with_image(), **extra)
+    assert fakes.gateway.asked_with_image() == [f"workers-ai/{IMAGE_MODEL}"]
+
+
+@pytest.mark.parametrize(("label", "extra"), LABELS_EXTRA)
+def test_r055_r019_a_route_terminated_without_an_answer_is_a_fault_and_the_fallback_is_not_asked(
+    fakes, label, extra
+):
+    """When the image model fails, its fallback output leads to the end; the
+    real gateway answered such an end HTTP 500 with internalCode 2028 on
+    2026-12-04. That says nothing about why the model failed, so it is a
+    fault, never NoCapacity (design, "The two refusals and faults"), and the
+    reservation is given back."""
+    fakes.gateway.workers_ai = Step(kind="quota")
+    fakes.gateway.route_end = "terminated"
+    with pytest.raises(models.ModelFault) as caught:
+        models.generate(with_image(), **extra)
+    assert not isinstance(caught.value, models.NoCapacity)
+    assert caught.value.status == 500
+    assert fakes.gateway.asked == [(f"workers-ai/{IMAGE_MODEL}", True)]
+    assert usage(fakes)["workers-ai"] == {"reserved": 0, "used": 0}
+
+
+@pytest.mark.parametrize(("label", "extra"), LABELS_EXTRA)
+def test_r055_r019_with_the_workers_ai_share_spent_an_image_request_is_limit_reached_and_nothing_is_sent(  # noqa: E501
+    fakes, store_calls, label, extra
+):
+    """The OpenRouter share is free, but an image request is never reserved
+    there: the store refuses it daily and the gateway is not called."""
+    fakes.set_limits({"share.workers-ai": 1})
+    with pytest.raises(models.LimitReached) as caught:
+        models.generate(with_image(), **extra)
+    assert caught.value.limit == "daily"
+    assert fakes.gateway.chat_requests() == []
+    (body,) = reserves(store_calls)
+    assert body["image"] is True
+    assert usage(fakes) == {}
+    # A text request of the same label still falls back.
+    answer = models.generate(HELLO, **extra)
+    assert answer.fell_back is True
+
+
+def _store_answering(monkeypatch, **changes):
+    """Makes the count store's reserve answer say something else."""
+    real = models._store
+
+    def changed(config, call, body, seconds):
+        response = real(config, call, body, seconds)
+        if call == "reserve" and isinstance(response.body, dict) and response.status == 200:
+            response.body.update(changes)
+        return response
+
+    monkeypatch.setattr(models, "_store", changed)
+
+
+def test_r055_r019_a_store_answering_tier_fallback_for_an_image_is_a_fault_and_no_model_is_asked(
+    fakes, monkeypatch
+):
+    """Belt and braces: the store never answers tier fallback for an image
+    (S-9); if it ever does, the gateway is not called, the reservation is
+    given back and the call is a fault."""
+    _store_answering(monkeypatch, tier="fallback", fallback_allowed=False)
+    with pytest.raises(models.ModelFault) as caught:
+        models.generate(with_image())
+    assert not isinstance(caught.value, models.NoCapacity | models.LimitReached)
+    assert fakes.gateway.chat_requests() == []
+    assert fakes.gateway.asked == []
+    assert usage(fakes)["workers-ai"] == {"reserved": 0, "used": 0}
+
+
+def test_r055_r019_a_store_allowing_a_fallback_for_an_image_is_sent_as_not_allowed(
+    fakes, monkeypatch
+):
+    _store_answering(monkeypatch, fallback_allowed=True)
+    fakes.gateway.workers_ai = Step(kind="quota")
+    with pytest.raises(models.NoCapacity):
+        models.generate(with_image())
+    (chat,) = fakes.gateway.chat_requests()
+    assert chat.metadata["fallback_allowed"] is False
+    assert fakes.gateway.asked_with_image() == [f"workers-ai/{IMAGE_MODEL}"]
+
+
+def test_r019_a_text_request_still_falls_back_when_its_model_refuses(fakes):
+    fakes.gateway.workers_ai = Step(kind="quota")
+    answer = models.generate(HELLO)
     assert (answer.provider, answer.model, answer.fell_back) == (
         "openrouter",
-        "particle-ai/particle-1",
+        "recursive/flint-v1.1:free",
         True,
     )
-    assert f"{answer.provider}/{answer.model}" in fakes.gateway.image_readers
-
-
-def test_r055_with_no_workers_ai_room_only_the_fallback_is_reserved_and_it_answers(fakes):
-    fakes.set_limits({"share.workers-ai": 1})
-    answer = models.generate(with_image())
-    assert answer.fell_back is True
-    (chat,) = fakes.gateway.chat_requests()
-    assert chat.metadata["tier"] == "fallback" and chat.metadata["image"] is True
-
-
-def test_r055_with_no_image_reader_left_the_call_is_refused_and_no_other_model_is_asked(fakes):
-    """Second criterion: refused as in R-020. Every provider refusing is
-    NoCapacity, and the second step runs only the fallback, never a model of
-    the map for a label."""
-    fakes.gateway.workers_ai = fakes.gateway.openrouter = Step(kind="quota")
-    with pytest.raises(models.NoCapacity):
-        models.generate(with_image(), tools=[TOOL])
-    (chat,) = fakes.gateway.chat_requests()
-    assert chat.metadata["image"] is True  # one request; the route holds both steps
-    assert usage(fakes)["workers-ai"] == {"reserved": 0, "used": 0}
+    assert fakes.gateway.asked_with_image() == []
 
 
 def test_r055_with_every_share_spent_the_image_request_is_limit_reached_and_nothing_is_sent(
@@ -572,17 +672,19 @@ def test_r055_with_every_share_spent_the_image_request_is_limit_reached_and_noth
 
 
 def test_r055_no_answer_to_an_image_request_came_from_a_model_that_cannot_read_images(fakes):
-    """The fake gateway answers an image request 400 from a model outside its
-    image readers. If the library or the fake's route ever sent one to a model
-    of the label map, this call would fail instead of being answered."""
+    """The fake gateway answers an image request 404 from a model outside its
+    image readers (as OpenRouter did, 2026-12-04). If the library or the
+    fake's route ever sent one to a model of the label map or to the
+    fallback, this call would fail instead of being answered."""
     for label_extra in ({}, {"tools": [TOOL]}, {"tools": [TOOL] * 4}):
         models.generate(with_image(), **label_extra)
     for chat in fakes.gateway.chat_requests():
         assert chat.metadata["image"] is True
+    assert set(fakes.gateway.asked_with_image()) == {f"workers-ai/{IMAGE_MODEL}"}
     fakes.gateway.image_readers.clear()
     with pytest.raises(models.ModelFault) as caught:
         models.generate(with_image())
-    assert caught.value.status == 400  # the fake refuses what the library cannot prevent
+    assert caught.value.status == 404  # the fake refuses what the library cannot prevent
 
 
 @pytest.mark.parametrize(

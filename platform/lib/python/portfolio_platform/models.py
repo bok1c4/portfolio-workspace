@@ -46,7 +46,13 @@ reserved against the Workers AI share like any call (C009-8, C009-12). An
 image is an ``image_url`` part of a message; the library marks the request
 ``image: true`` in ``reserve`` and in the gateway's metadata, the label route
 sends it to a model that reads images (C009-6), and nothing is sent to a
-model that cannot (an image the route cannot place is a fault). An image
+model that cannot (an image the route cannot place is a fault). A request
+with an image has no fallback (S-9, approved 2026-12-04): the fallback model
+does not read images, so with the Workers AI share spent the store refuses it
+(``LimitReached("daily")``), when the image model refuses for quota the call
+is ``NoCapacity`` (only if the gateway passes that refusal on; see "The
+gateway's call form"), and a store answer of tier ``fallback`` for it is a
+fault with no gateway call (``_image_reservation``). An image
 counts ``IMAGE_TOKEN_ESTIMATE`` tokens toward the request's estimate and its
 address is not counted as characters. ``generate(model=...)`` goes straight to
 the named model, with no label and no fallback, in development only and only
@@ -943,6 +949,22 @@ def _settle_answered(
 # - an error for a model that does not exist is HTTP 400 with `internalCode`
 #   5007 in a body of the shape `name`, `internalCode`, `httpCode`, `message`,
 #   `description`, `requestId` (_error_codes).
+# - (2026-12-04) a route that ends without an answer returns HTTP 500 with
+#   `internalCode` 2028, "Route terminated without valid response". That end
+#   is reached when a model node fails for ANY reason (refused, failed, timed
+#   out) and its fallback output leads to the end: for a request with an
+#   image whenever the image model fails (it has no fallback, S-9),
+#   and for a text request whose fallback was not allowed. 2028 alone does not
+#   say whether the model refused for quota or failed, so it is read as a
+#   fault, never as NoCapacity (design, "The two refusals and faults": every
+#   error that is not a 429 or a quota code is a fault). The model's own
+#   error, for example 429 or code 3036, may come back instead; then it is
+#   NoCapacity. Which of the two the gateway answers when the image model
+#   refuses for quota is NOT known: until a real refusal is seen, an image
+#   request refused for quota may be reported as a fault (OQ-058 (g)).
+# - (2026-12-04) the free fallback `recursive/flint-v1.1:free` answers an
+#   image with HTTP 404, "No endpoints found that support image input": it
+#   does not read images, so the route never sends it one.
 #
 # STILL UNCONFIRMED, kept to this section so that what is found changes only
 # here (T-16 applies the generated route and settles most of them):
@@ -954,7 +976,8 @@ def _settle_answered(
 #   codes of the shapes seen, so a quota refusal in a new shape may be
 #   reported as a fault);
 # - an image answer from the image model (Workers AI refused the 1x1 test
-#   image, so only OpenRouter's model has answered one), and that an
+#   image; only the earlier fallback, `particle-ai/particle-1`, which is no
+#   longer configured, has answered one), and that an
 #   `image_url` part passes through at all as a `data:` or `https` address
 #   (_image_address_ok);
 # - a named OpenRouter model addressed as `openrouter/<model>` with the stored
@@ -1320,6 +1343,29 @@ def _send(
     return response
 
 
+def _image_reservation(
+    config: _Config, call_id: str, reservation: _Reservation, pending: _Pending | None
+) -> _Reservation:
+    """A request with an image has no fallback (R-055, R-019; S-9, approved
+    2026-12-04): the fallback model does not read images. The count store
+    never answers tier ``fallback`` for one; if it ever does (a store that
+    predates S-9, say), the gateway is not called, the reservation is given
+    back and the call is a fault, so an image never reaches a model that
+    cannot read it. ``fallback_allowed`` is sent as false whatever the store
+    said; the route never reads it on the image path, and the OpenRouter
+    request a store may have held is given back by ``settle``."""
+    if reservation.tier != "primary":
+        _give_back(config, call_id, "not_sent", pending)
+        raise ModelFault(
+            "the count store answered the fallback tier for a request with an image, "
+            "which has no fallback",
+            call_id=call_id,
+        )
+    if reservation.fallback_allowed:
+        return _Reservation("primary", False, reservation.quota_codes)
+    return reservation
+
+
 def _call(
     config: _Config,
     request: _Request,
@@ -1337,6 +1383,8 @@ def _call(
     else:
         target = {"kind": "generate", "model": named, "image": image}
     reservation = _reserve(config, call_id, target, tokens_in, request.max_output_tokens, who)
+    if image and named is None:
+        reservation = _image_reservation(config, call_id, reservation, who.pending)
 
     response = _send(
         lambda: _gateway_request(config, request, label, reservation, named),

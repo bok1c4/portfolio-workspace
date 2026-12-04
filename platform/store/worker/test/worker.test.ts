@@ -150,6 +150,57 @@ describe("reserve", () => {
     expect(answer.body.units_reserved).toBe(80);
   });
 
+  // S-9 (approved by the owner on 2026-12-04, OQ-060): the fallback
+  // model does not read images, so a request with an image has no fallback.
+  for (const label of ["simple", "medium", "hard"]) {
+    it(`R-055, R-019: an image request labelled ${label} reserves only against the Workers AI share: tier primary, no fallback allowed, no OpenRouter request held`, async () => {
+      await setLimits(DEV);
+      const answer = await call(DEV, "reserve", { body: simple({ label, image: true }) });
+      expect(answer.body).toMatchObject({ tier: "primary", fallback_allowed: false, refused: null });
+      const stored = await dump(env.DB);
+      expect(stored.reservations).toHaveLength(1);
+      expect(stored.reservations[0]).toMatchObject({ or_requests: 0 });
+      const openrouter = stored.usage.find((u) => u.provider === "openrouter");
+      expect(openrouter?.reserved ?? 0).toBe(0);
+    });
+
+    it(`R-055, R-019: an image request labelled ${label} with the Workers AI share spent is refused: daily, never tier fallback, and nothing is written`, async () => {
+      await setLimits(DEV, { "share.workers-ai": 0 });
+      const before = await dump(env.DB);
+      const answer = await call(DEV, "reserve", { body: simple({ label, image: true }) });
+      expect(answer.status).toBe(200);
+      expect(answer.body).toMatchObject({ tier: null, fallback_allowed: false, units_reserved: 0, refused: "daily" });
+      const after = await dump(env.DB);
+      expect(after.reservations).toEqual(before.reservations);
+      expect(after.usage).toEqual(before.usage);
+    });
+  }
+
+  it("R-055, R-019: an image request whose units do not fit the Workers AI share left is refused: daily, though the OpenRouter share is free", async () => {
+    // 20 units for 1,000 in and 1,000 out at the image model's rate; 19 left.
+    await setLimits(DEV, { "share.workers-ai": 19 });
+    const answer = await call(DEV, "reserve", { body: simple({ image: true }) });
+    expect(answer.body).toMatchObject({ tier: null, refused: "daily" });
+    const text = await call(DEV, "reserve", { body: simple() });
+    expect(text.body).toMatchObject({ tier: "primary", fallback_allowed: true });
+  });
+
+  it("R-055, R-019: in production an image request with the share spent is refused: daily and counts no question for the visitor", async () => {
+    await setLimits(PROD, { "share.workers-ai": 0 });
+    const answer = await call(PROD, "reserve", { body: ask(VISITOR, crypto.randomUUID(), { image: true }) });
+    expect(answer.body).toMatchObject({ tier: null, fallback_allowed: false, refused: "daily" });
+    const stored = await dump(env.DB_PROD);
+    expect(stored.reservations).toEqual([]);
+    expect(stored.visitor_counts).toEqual([]);
+    expect(stored.questions).toEqual([]);
+  });
+
+  it("R-019: a text request with the Workers AI share spent still gets tier fallback (S-9 changes images only)", async () => {
+    await setLimits(DEV, { "share.workers-ai": 0 });
+    const answer = await call(DEV, "reserve", { body: simple({ label: "hard" }) });
+    expect(answer.body).toMatchObject({ tier: "fallback", fallback_allowed: false, refused: null });
+  });
+
   it("R-019: an embedding has no fallback: with the Workers AI share spent it is refused: daily", async () => {
     await setLimits(DEV, { "share.workers-ai": 0 });
     const answer = await call(DEV, "reserve", {

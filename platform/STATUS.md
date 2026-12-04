@@ -6,7 +6,7 @@
 | Gate | State |
 | --- | --- |
 | Brief | Approved 2026-12-03 |
-| Spec | Approved 2026-12-03 (G-1 to G-4 only); amended the same day, S-1 to S-6, and on 2026-12-04, S-7 and S-8 (the per-visitor limit counts questions) |
+| Spec | Approved 2026-12-03 (G-1 to G-4 only); amended the same day, S-1 to S-6, and on 2026-12-04, S-7, S-8 (the per-visitor limit counts questions) and S-9 (the fallback `recursive/flint-v1.1:free`, which does not read images; no fallback for a request with an image; approved by the owner on 2026-12-04, OQ-060) |
 | Design document | Approved 2026-12-03; count-store sections rewritten for ADR-0006 (Worker in front of D1) and approved 2026-12-04 |
 | Code | In progress: `platformctl` (validate, railway plan, keys check; gateway render on a branch, T-16), telemetry helpers in Python and Go, the count store Worker, and the model library's core (T-12), its visitors and questions (T-13), both merged, its embeddings, images and named model (T-14), all merged, and its LLM spans (T-15, on a branch) |
 | Eval set and published result | None |
@@ -130,6 +130,17 @@ whose wording the owner must confirm: a new goal for the Supabase databases
   development gateway and count store and behaved as specified (`confirm`
   run 47379796766). Not yet seen live: the fallback path to OpenRouter and
   a quota refusal. Production is untouched until the go-live rotation.
+- The fallback (OQ-058): OpenRouter refuses `particle-ai/particle-1:free`
+  (its endpoint trains on prompts). The owner chose
+  `recursive/flint-v1.1:free` on 2026-12-04, which does not read images.
+  On branch `feat/platform-flint-fallback` (not merged): the configuration,
+  the route, the count store Worker, the library and the fakes give a
+  request with an image no fallback. Spec amendment S-9, which says so,
+  was approved by the owner on 2026-12-04 (OQ-060), and C-009 follows it
+  (version 0.3). After merge: the route
+  redeployed to `portfolio-dev` (`cloudflare-dev`) and the Worker
+  redeployed to `counts-dev`, then a `confirm` run to see an answer from
+  the new fallback.
 - T-13, the library's visitors and questions, is merged: `models.question`, `NOT_A_VISITOR`, the IPv6 cut, the
   per-question and per-visitor refusals, give-backs sent before a question's
   next `reserve`, and production calls. `address_from_headers` exists but

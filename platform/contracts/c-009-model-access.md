@@ -6,7 +6,7 @@ and what it gets back.
 - Contract: C-009, "Model access: how a service calls a model through the
   gateway, including the request's label and the limits that apply"
   (../../shared/CONTRACTS.md)
-- Version: 0.2 (draft)
+- Version: 0.3 (draft)
 - Status in the register: **Proposed**. This file is the schema the
   register's "Schema location" column will point to once P-018 in
   ../OPEN_QUESTIONS.md is applied. It is not an interface to build
@@ -21,6 +21,15 @@ and what it gets back.
   question, approved by the owner on 2026-12-04 (spec amendment S-8,
   OQ-053). The rules this touches are C009-5, C009-9, C009-14, C009-15,
   C009-18 to C009-23, C009-25, and the new rules C009-31 and C009-32.
+- Amended: 2026-12-04, version 0.3. Spec amendment S-9, approved by the
+  owner on 2026-12-04 (OQ-060; OQ-058): the fallback is
+  `recursive/flint-v1.1:free`, which does not read images, so a request
+  with an image has no fallback. The rules this touches are C009-6,
+  C009-11 (`fell_back`), C009-13 and C009-14, and two checks of
+  "Conformance". Under "Versioning" this is a change a consumer could
+  fail after (an image request that the fallback used to answer is now
+  refused); the contract is still Proposed and stays `0.x`, so it is the
+  minor number that rises, as it did for S-8 in version 0.2.
 - Written before task T-01 has finished. Every rule that rests on a
   gateway fact not yet tried with a live request says so, as
   "Unconfirmed", with the task that settles it. Every rule that rests on a
@@ -312,11 +321,20 @@ and from nothing else:
 - An image is passed inside `messages`, as a content part of type
   `image_url`. The consumer sets no flag: the library marks the request
   as holding an image when any message holds such a part.
-- Such a request is answered by a model the model map marks as reading
-  images (D-043's medium model first, `particle-ai/particle-1` as
-  fallback), whatever its label. With no such model able to answer it,
-  it raises `NoCapacity` or `LimitReached`; it is never sent to a model
-  that cannot read images.
+- Such a request is answered only by the model the model map marks as
+  reading images (D-043's medium model), whatever its label. It has no
+  fallback: the fallback model, `recursive/flint-v1.1:free`, does not
+  read images (R-019, R-055; S-9). It is never sent to a model that
+  cannot read images. When the environment's share at Workers AI cannot
+  cover it, it raises `LimitReached(limit="daily")` and no model is
+  called, even if the share at OpenRouter is left; when the image model
+  refuses it for quota, it raises `NoCapacity`.
+- `fell_back` is never `True` for a request with an image.
+- Unconfirmed: that the gateway passes the image model's quota refusal on
+  to the library. If it answers instead with its own "route terminated"
+  error (HTTP 500, `internalCode` 2028, seen on 2026-12-04 for a route
+  that ended without an answer), the library cannot tell a quota refusal
+  from a fault and raises `ModelFault` (OQ-058 (g)).
 - Unconfirmed: that image input passes through the gateway at all, and
   which forms of the address (a `data:` address with the image inside, or
   an `https` address) are accepted (OQ-027b, T-01).
@@ -406,7 +424,7 @@ R-018)
 | `provider` | `"workers-ai"` or `"openrouter"` | The provider that answered. The LLM span writes the same provider with C002-13's values |
 | `model` | `str` | The model that answered, as the provider reports it, also after a fallback |
 | `label` | `"simple"`, `"medium"`, `"hard"` or `None` | The request's label; `None` for a named-model call |
-| `fell_back` | `bool` | `True` when the fallback provider answered |
+| `fell_back` | `bool` | `True` when the fallback provider answered. Always `False` for a request with an image, which has no fallback (C009-6) |
 | `usage.input_tokens`, `usage.output_tokens` | `int` | As the provider reports them |
 | `usage.allowance_amount` | `float` or `None` | Usage counted against the provider's allowance: Workers AI units, or `1` for an OpenRouter request. `None` when the library could not learn it, because `settle` ran out of its 2 seconds (owner, OQ-050; C009-26) |
 | `usage.allowance_measure` | `"workers_ai.unit"` or `"openrouter.request"` | What `allowance_amount` counts |
@@ -429,11 +447,13 @@ order given; `provider`, always `"workers-ai"`; `model`, which names
 **C009-13. What may answer.** (R-017, R-018, R-019, R-024, R-044, R-045)
 A consumer can rely on these, and needs to do nothing for them:
 - A labelled call is answered by the model the model map names for its
-  label, or by an image-reading model (C009-6), or, when the
-  environment's share at Workers AI is spent or Workers AI refuses for
-  lack of quota, by the fallback model on OpenRouter (`fell_back` is
-  `True`). The starting map is D-043; the fallback is
-  `particle-ai/particle-1` (D-052).
+  label, or by an image-reading model (C009-6), or, for a request
+  without an image, when the environment's share at Workers AI is spent
+  or Workers AI refuses for lack of quota, by the fallback model on
+  OpenRouter (`fell_back` is `True`). The starting map is D-043; the
+  fallback is `recursive/flint-v1.1:free` (owner, OQ-058; S-9). It
+  answers only requests without an image: a request with an image has
+  no fallback (C009-6).
 - Only free models answer; nothing is bought (D-042).
 - No provider that trains on what it is sent answers, and in production
   no Gemini model and nothing served through Google AI Studio answers
@@ -447,7 +467,7 @@ Every call ends in exactly one of these. A consumer MUST handle each.
 
 | Outcome | Python | Raised when | Model called |
 | --- | --- | --- | --- |
-| Answered | returns `Answer` or `Embeddings` | A provider answered, the fallback included | Yes |
+| Answered | returns `Answer` or `Embeddings` | A provider answered, the fallback included (never for a request with an image, C009-6) | Yes |
 | Daily share spent | `LimitReached`, `limit == "daily"` | The environment's share is spent at every provider that could answer this call | No |
 | Visitor at the limit | `LimitReached`, `limit == "per_visitor"` | Production only: this call would begin the visitor's eleventh question today (owner, OQ-053) | No |
 | Question at its limit | `LimitReached`, `limit == "per_question"` | Production only: this question already holds 6 counted calls (owner, OQ-053) | No |
@@ -788,7 +808,8 @@ glance", but can run none of the checks below.
 | The service's description lists only `CLOUDFLARE_GATEWAY_TOKEN` and `COUNT_STORE_SECRET` for models, no provider key; its code reads none of the variables of C009-2 | C009-2, C009-3 |
 | With `PLATFORM_ENVIRONMENT` unset, a call raises `InvalidCall` and neither fake sees a request | C009-2, C009-17 |
 | A text call through the fakes returns an `Answer` with every field of C009-11; the consumer reads `provider`, `model` and `label` from it, not from its own expectation | C009-10, C009-11 |
-| The fake gateway refuses the first step for quota: the answer has `fell_back` true and the fallback's provider | C009-11, C009-13 |
+| The fake gateway refuses the first step for quota on a request without an image: the answer has `fell_back` true and the fallback's provider | C009-11, C009-13 |
+| A request with an image: answered by the image model with `fell_back` false; with the Workers AI share set to 0, `LimitReached(limit="daily")` and the fake gateway sees nothing; with the fake gateway refusing the image model for quota, `NoCapacity` and the fallback is not asked. Proven on platform's side by `test_r055_an_image_request_of_any_label_is_answered_by_a_model_that_reads_images`, `test_r055_r019_with_the_workers_ai_share_spent_an_image_request_is_limit_reached_and_nothing_is_sent` and `test_r055_r019_when_the_image_model_refuses_for_quota_the_call_is_no_capacity_and_the_fallback_is_not_asked` in `platform/lib/python/tests/test_models_embed_images.py` | C009-6, C009-11, C009-15 |
 | The fake gateway refuses both steps for quota: `NoCapacity` within 5 seconds | C009-14, C009-16 |
 | The fake count store `unreachable`, or `delay` above 2 seconds: `NoCapacity` within 5 seconds, and the fake gateway sees nothing | C009-16, C009-26 |
 | The fake gateway answers 500 or 410, or the fake count store `refuse_secret`: `ModelFault`, not `NoCapacity` | C009-17 |
@@ -842,7 +863,8 @@ given. Full text in ../OPEN_QUESTIONS.md.
 Answered by the owner on 2026-12-04 and no longer pending: OQ-048
 (C009-2), OQ-049 (C009-5, C009-25), OQ-050 (C009-11, C009-16, C009-26),
 OQ-051 (C009-19), OQ-052 (b) (C009-9, C009-22) and (c) (C009-5), and OQ-053, the per-visitor limit counted in questions (S-8; C009-5, C009-9,
-C009-14, C009-15, C009-18 to C009-23, C009-25, C009-31, C009-32).
+C009-14, C009-15, C009-18 to C009-23, C009-25, C009-31, C009-32), and OQ-060, the fallback that does not read images (S-9; C009-6,
+C009-11, C009-13, C009-14).
 
 Facts not yet confirmed, and the task that confirms each: the label route
 with a live request, embeddings and images through the gateway, a named

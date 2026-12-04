@@ -15,6 +15,7 @@ const (
 	idTierFallback    = "tier-is-fallback"
 	idTierPrimary     = "tier-is-primary"
 	idImage           = "has-image"
+	idImageTier       = "image-tier-is-primary"
 	idFallbackAllowed = "fallback-allowed"
 	idModelFallback   = "model-fallback"
 	idModelImage      = "model-image"
@@ -75,14 +76,20 @@ func branch(t, f string) map[string]Output {
 // `cf-aig-metadata` header, `label`, `tier` (primary or fallback),
 // `fallback_allowed` and `image` (models.py, _gateway_request). The route:
 //
-//	start -> tier is fallback?  yes: the fallback model
+//	start -> image?             yes: tier is primary?  yes: the image model
+//	                                                    no: end with no model
+//	      -> tier is fallback?  yes: the fallback model
 //	      -> tier is primary?   no: end with no model (unknown or missing tier)
-//	      -> image?             yes: the image model
 //	      -> label is simple? medium? hard?  each: that label's model
 //	         none of them: end with no model (unknown or missing label;
 //	         never a default model, R-017)
-//	each primary model: success -> end; fallback (refused, failed, timed
+//	each label's model: success -> end; fallback (refused, failed, timed
 //	out) -> fallback allowed? yes: the fallback model; no: end
+//	the image model: success -> end; fallback -> end. The fallback model
+//	does not read images (OQ-058; map.fallback_reads_images), so a request
+//	with an image has no fallback and never reaches it on any path (R-055,
+//	R-019; S-9, approved 2026-12-04). The image condition comes first so
+//	that tier fallback cannot take an image there either.
 //	the fallback model: success -> end; fallback -> end. Cloudflare requires
 //	a fallback output on every model node (seen on 2026-12-04: creating the
 //	route without one was refused, HTTP 400 code 7001 "Required"), so the
@@ -104,10 +111,11 @@ func BuildRoute(c *Config) RouteBody {
 	}
 	primary := c.Route.PrimaryTimeoutMS
 	els := []Element{
-		{ID: idStart, Type: "start", Outputs: next(idTierFallback)},
+		{ID: idStart, Type: "start", Outputs: next(idImage)},
+		{ID: idImage, Type: "conditional", Properties: eq("image", true), Outputs: branch(idImageTier, idTierFallback)},
+		{ID: idImageTier, Type: "conditional", Properties: eq("tier", "primary"), Outputs: branch(idModelImage, idNoModel)},
 		{ID: idTierFallback, Type: "conditional", Properties: eq("tier", "fallback"), Outputs: branch(idModelFallback, idTierPrimary)},
-		{ID: idTierPrimary, Type: "conditional", Properties: eq("tier", "primary"), Outputs: branch(idImage, idNoModel)},
-		{ID: idImage, Type: "conditional", Properties: eq("image", true), Outputs: branch(idModelImage, idLabel(Labels[0]))},
+		{ID: idTierPrimary, Type: "conditional", Properties: eq("tier", "primary"), Outputs: branch(idLabel(Labels[0]), idNoModel)},
 	}
 	for i, label := range Labels {
 		otherwise := idNoModel
@@ -120,7 +128,8 @@ func BuildRoute(c *Config) RouteBody {
 		els = append(els, model(idModel(label), c.Map.ForLabel(label), primary, idFallbackAllowed))
 	}
 	els = append(els,
-		model(idModelImage, c.Map.Image, primary, idFallbackAllowed),
+		// No fallback for an image (S-9): its fallback output is the end.
+		model(idModelImage, c.Map.Image, primary, idEnd),
 		Element{ID: idFallbackAllowed, Type: "conditional", Properties: eq("fallback_allowed", true), Outputs: branch(idModelFallback, idEnd)},
 		model(idModelFallback, c.Map.Fallback, c.Route.FallbackTimeoutMS, idEnd),
 		Element{ID: idEnd, Type: "end", Outputs: map[string]Output{}},

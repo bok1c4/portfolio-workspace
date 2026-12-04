@@ -61,10 +61,32 @@ Added with T-14 (unconfirmed against the live gateway, T-01, like the rest):
                 ``workers_ai`` like a chat request.
 
     a request with an image (a message part of type ``image_url``) is answered
-    only by a model of :attr:`GatewayFake.image_readers`, otherwise HTTP 400.
-    Through the route, ``image: true`` in the metadata sends it to
-    :attr:`GatewayFake.image_model` (step 0) and, when allowed, the fallback
-    (step 1), whatever the label; the fallback reads images.
+    only by a model of :attr:`GatewayFake.image_readers`; any other model
+    answers it HTTP 404 "No endpoints found that support image input", as
+    OpenRouter answered an image sent to the free fallback models (seen on
+    2026-12-04, OQ-058). Through the route, ``image: true`` in the metadata is
+    read first, before the tier and the label, as the generated route does
+    (S-9): with ``tier`` ``primary`` it goes to
+    :attr:`GatewayFake.image_model`, whatever the label, and when that model
+    fails the route ends (:attr:`GatewayFake.route_end`) and no other model
+    is asked; with any other tier the route ends with no model asked. The
+    fallback model does not read images, so an image never reaches it
+    through the route. :attr:`GatewayFake.asked` records every model the fake
+    ran, with whether the request held an image, so tests can prove it.
+
+Added with S-9 (approved 2026-12-04):
+
+    route_end               what the route answers when a model's fallback
+                            output leads to the end with no answer:
+                            ``"model_error"`` (default) passes the last
+                            model's own error on; ``"terminated"`` answers
+                            HTTP 500 with ``internalCode`` 2028, "Route
+                            terminated without valid response", as the real
+                            gateway answered such a route on 2026-12-04 (the
+                            rest of that body's shape is not known; the fake
+                            sends ``internalCode`` and ``message`` only).
+                            Which of the two the real gateway answers when a
+                            model refuses for quota is not known.
 
 Every request is recorded in :attr:`GatewayFake.requests` (path, headers
 without the token's value, parsed body). Nothing is logged.
@@ -96,7 +118,13 @@ DEFAULT_MODEL_MAP = {
     "medium": "@cf/example/medium",
     "hard": "@cf/example/hard",
 }
-DEFAULT_FALLBACK = "particle-ai/particle-1"
+# The fallback of config/models.yaml (owner, 2026-12-04, OQ-058). It does not
+# read images.
+DEFAULT_FALLBACK = "recursive/flint-v1.1:free"
+# What the fake's OpenRouter body names as its upstream (OQ-058: the model is
+# served by Recursive); not our provider, never read as one.
+FALLBACK_UPSTREAM = "Recursive"
+ROUTE_TERMINATED_CODE = 2028
 DEFAULT_IMAGE_MODEL = "@cf/example/vision"
 EMBEDDING_DIMENSION = 4
 DEFAULT_ROUTE = "portfolio"
@@ -180,11 +208,12 @@ class GatewayFake:
         self.model_map = dict(model_map or DEFAULT_MODEL_MAP)
         self.fallback_model = fallback_model
         self.image_model = image_model
-        # The models that read images, as "<provider>/<model>".
-        self.image_readers: set[str] = {
-            f"workers-ai/{image_model}",
-            f"openrouter/{fallback_model}",
-        }
+        # The models that read images, as "<provider>/<model>". The fallback
+        # is not one (S-9; OQ-058).
+        self.image_readers: set[str] = {f"workers-ai/{image_model}"}
+        # Every model run, as ("<provider>/<model>", the request held an image).
+        self.asked: list[tuple[str, bool]] = []
+        self.route_end = "model_error"
         self.workers_ai = Step()
         self.openrouter = Step()
         self.retired: set[str] = set()
@@ -230,6 +259,12 @@ class GatewayFake:
     def clear(self) -> None:
         with self._lock:
             self.requests.clear()
+            self.asked.clear()
+
+    def asked_with_image(self) -> list[str]:
+        """The models the fake ran for a request that held an image."""
+        with self._lock:
+            return [m for m, image in self.asked if image]
 
     # -- life
 
@@ -336,19 +371,46 @@ class GatewayFake:
             return 404, {}, _error(404, "no such route")
         label = metadata.get("label")
         tier = metadata.get("tier")
+        if metadata.get("image") is True:
+            # The image branch comes first (S-9): only tier primary
+            # reaches a model, the image model, whatever the label, and its
+            # fallback output leads to the end. The fallback model is never
+            # asked.
+            if tier != "primary":
+                return 400, {}, _error(400, "the route ended with no model")
+            status, headers, out = self._run(
+                "workers-ai", self.image_model, self.workers_ai, "0", body, routed=True
+            )
+            if status >= 400:
+                return self._ended(status, headers, out)
+            return status, headers, out
         if label not in self.model_map or tier not in ("primary", "fallback"):
             return 400, {}, _error(400, "the route needs a known label and tier")
         if tier == "fallback":
             return self._run(
                 "openrouter", self.fallback_model, self.openrouter, "0", body, routed=True
             )
-        first = self.image_model if metadata.get("image") is True else self.model_map[label]
         status, headers, out = self._run(
-            "workers-ai", first, self.workers_ai, "0", body, routed=True
+            "workers-ai", self.model_map[label], self.workers_ai, "0", body, routed=True
         )
         if status >= 400 and metadata.get("fallback_allowed") is True:
             return self._run(
                 "openrouter", self.fallback_model, self.openrouter, "1", body, routed=True
+            )
+        if status >= 400:
+            return self._ended(status, headers, out)
+        return status, headers, out
+
+    def _ended(self, status: int, headers: dict, out: Any) -> tuple[int, dict, Any]:
+        """A model's fallback output led to the end with no answer."""
+        if self.route_end == "terminated":
+            return (
+                500,
+                headers,
+                {
+                    "internalCode": ROUTE_TERMINATED_CODE,
+                    "message": "Route terminated without valid response",
+                },
             )
         return status, headers, out
 
@@ -376,10 +438,14 @@ class GatewayFake:
                 headers["cf-aig-provider"] = shown_provider
             if shown_model:
                 headers["cf-aig-model"] = shown_model
+        with self._lock:
+            self.asked.append((f"{provider}/{model}", _has_image(body)))
         if f"{provider}/{model}" in self.retired:
             return 410, headers, _error(410, "this model has been retired")
         if _has_image(body) and f"{provider}/{model}" not in self.image_readers:
-            return 400, headers, _error(400, "this model cannot read images")
+            # As OpenRouter answered an image sent to a free model that does
+            # not read images (seen on 2026-12-04, OQ-058).
+            return 404, headers, _error(404, "No endpoints found that support image input")
         if step.kind == "quota":
             return 429, headers, _error(429, "rate limited: daily allowance used up")
         if step.kind == "quota_code":
@@ -429,9 +495,10 @@ class GatewayFake:
             },
         }
         if provider == "openrouter":
-            # OpenRouter's body names its own upstream (seen: "Particle AI"),
-            # which is not our provider and must not be read as one.
-            answer["provider"] = "Particle AI"
+            # OpenRouter's body names its own upstream (seen: "Particle AI" for
+            # the earlier fallback), which is not our provider and must not be
+            # read as one.
+            answer["provider"] = FALLBACK_UPSTREAM
         return 200, headers, answer
 
 
