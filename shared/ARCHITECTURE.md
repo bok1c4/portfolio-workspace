@@ -9,7 +9,9 @@ projects carries the ID of its entry in `CONTRACTS.md`. All of those entries
 are currently Proposed.
 
 Hosting is staged (D-002): managed free tiers first, a k3s cluster later.
-Backend services outside the AI layer are written in Go (D-001). Models are
+Backend services outside the AI layer are written in Go (D-001); a service
+that calls models is written in Python, because the model library exists
+only in Python (D-053). Models are
 free hosted ones reached through a gateway (D-003, D-025 to D-027). The tools
 for telemetry, GitOps, fault injection, load testing and CI are chosen (D-029
 to D-033).
@@ -50,11 +52,13 @@ Not drawn, to keep the map readable:
 
 - Every service sends metrics, logs and traces to telemetry (C-002).
 - The site links to the chat UI of `odoo-copilot` and the review queue of
-  `doc-intake`, and shows every project's eval results (C-005).
+  `doc-intake`, and shows every project's eval results (C-010).
 - `platform` runs the Odoo demo from the definition `odoo-copilot` owns (C-008).
 - `platform` injects faults from `incident-agent`'s catalogue (C-004).
 - Every AI project and `evals` call models through the gateway `platform`
   configures (C-009).
+- `ask-boris` reads its index from a Postgres database with vector search
+  that `platform` owns (C-011).
 
 ## Who talks to whom
 
@@ -67,8 +71,9 @@ Not drawn, to keep the map readable:
 | every service | platform | Metrics, logs, traces | C-002 |
 | incident-agent | platform | Read-only telemetry queries | C-003 |
 | platform | incident-agent | A fault was injected, and its record | C-004 |
-| every AI project | evals | An eval set to run; a result back | C-005 |
-| evals | site | Results to publish | C-005 |
+| every AI project | evals | An eval set to run; a pass or fail back | C-005 |
+| evals | site | Results to publish | C-010 |
+| ask-boris | platform | Reads and writes of its index in Postgres with vector search | C-011 |
 | every project | platform | A deployable description of itself | C-001 |
 | every AI project, evals | platform | A model request with its label; a response | C-009 |
 

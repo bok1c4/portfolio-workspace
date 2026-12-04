@@ -19,11 +19,13 @@ schema exists at the stated location and both sides' specs refer to it.
 | C-002 | Telemetry in: how a service sends metrics, logs and traces | platform | evals, site, ask-boris, odoo-copilot, doc-intake, incident-agent | `platform/contracts/c-002-telemetry.md` | Proposed | 2026-12-03 |
 | C-003 | Telemetry out: read-only query access to metrics, logs and traces | platform | incident-agent | Not yet defined | Proposed | 2026-12-03 |
 | C-004 | Fault injection: how a fault from the catalogue is triggered and recorded | platform | incident-agent | Not yet defined | Proposed | 2026-12-03 |
-| C-005 | Eval run and result format: how an eval set is run and what a result looks like | evals | ask-boris, odoo-copilot, doc-intake, incident-agent, site | Not yet defined | Proposed | 2026-12-03 |
+| C-005 | Eval run: what a project hands the harness (eval set, the way to call the feature, thresholds) and the command and exit status it gets back | evals | ask-boris, odoo-copilot, doc-intake, incident-agent | Not yet defined | Proposed | 2026-12-03 |
 | C-006 | Question answering: a question in, an answer with citations out | ask-boris | site | Not yet defined | Proposed | 2026-12-03 |
 | C-007 | Draft record creation through the MCP server's write tools | odoo-copilot | doc-intake | Not yet defined | Proposed | 2026-12-03 |
 | C-008 | Odoo demo definition: version, modules, seed data and reset job to run | odoo-copilot | platform | Not yet defined | Proposed | 2026-12-03 |
 | C-009 | Model access: how a service calls a model through platform's client library, including the request's label and the limits that apply | platform | ask-boris, odoo-copilot, doc-intake, incident-agent, evals | `platform/contracts/c-009-model-access.md` | Proposed | 2026-12-03 |
+| C-010 | Eval result: the format of a result and where published results are read | evals | site | Not yet defined | Proposed | 2026-12-04 |
+| C-011 | Database access: how a project gets Postgres with vector search in development and in production, who creates its tables, and how it receives its connection details | platform | ask-boris | Not yet defined | Proposed | 2026-12-04 |
 
 ## Notes on entries
 
@@ -32,6 +34,24 @@ schema exists at the stated location and both sides' specs refer to it.
   (D-030).
 - **C-005** does not list `platform` as a consumer. The deploy gate reads only
   whether an eval run passed or failed (owner, platform OQ-023).
+- **C-005 and C-010** were one entry until 2026-12-04. They are split because
+  the site never runs an eval set and the projects never read the published
+  results, so the two become Active at different times. The intended
+  location of both is `evals/contracts/`, written with the `evals` spec.
+- **C-006** is to be written with the `ask-boris` spec, at
+  `ask-boris/contracts/c-006-question-answering.md`. It must be able to
+  carry: a question together with the earlier turns of the same visit, which
+  the browser supplies (D-059); an answer with citations, each a source the
+  visitor can open; the distinct results "does not know", "declined", "limit
+  reached" (per visitor, per question, daily) and "no capacity"; and the
+  visitor's address, reaching `ask-boris` in a form a visitor cannot forge
+  (C-009). It must not require either side to store question or answer text
+  (D-049). Whether the browser or the site's server calls `ask-boris` is
+  open and needs `site`.
+- **C-011** exists because `platform` owns the Supabase projects (D-054) and
+  `ask-boris` cannot build its first slice without a database. Providing
+  the databases is not yet a goal in platform's approved brief. Any later
+  project that stores data becomes a consumer.
 - **What the schemas must be able to carry**, because `platform/SPEC.md`
   already requires it:
   - C-001: the hosting target, a memory budget, and no always-on option for
