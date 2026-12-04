@@ -4,6 +4,13 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-04
 
+- Found: two free OpenRouter models pass the account's privacy settings
+  and return tool calls and JSON-schema answers at a cost of 0:
+  `baidu/ernie-5.5-flash-preview:free` and `recursive/flint-v1.1:free`.
+  Neither reads images. Which becomes the fallback is the owner's choice
+  (OQ-058).
+- Fixed: the `confirm` checks cut the OpenRouter account's user id out of
+  what they print.
 - Found: OpenRouter refuses the free fallback, `particle-ai/particle-1:free`
   (HTTP 404). Its only endpoint trains on request data, which the account's
   privacy setting forbids, as R-045 requires. The fallback path does not

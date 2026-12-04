@@ -62,7 +62,9 @@ call() {
   cp "$body" "$last"
   grep -i '^cf-aig-' "$heads" | tr -d '\r' | cut -c1-160 | sed 's/^/   header: /'
   printf '   body: '
-  tr -d '\n' <"$body" | cut -c1-"${CUT:-400}"
+  # OpenRouter's error answers name the account's user id; it is not a key,
+  # but it does not belong in a public log, so it is cut out before printing.
+  tr -d '\n' <"$body" | sed -E 's/"user_id":"[^"]*"/"user_id":"(removed)"/g' | cut -c1-"${CUT:-400}"
   printf '\n'
   : >"$body"
   : >"$heads"
