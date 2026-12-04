@@ -27,5 +27,3 @@ The design, as a separate step the owner starts.
 
 - `platform`: proposals P-003, P-004 and P-006 (its OQ-061), and its side
   of SQ-019.
-- The owner: the wording of C005-9 for the thresholds table (OQ-042),
-  drafted in chat, not made.
