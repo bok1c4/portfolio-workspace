@@ -20,8 +20,6 @@ BRIEF.md, rewritten from the shared decisions and the owner's answers of
 
 ## Next
 
-- The owner answers OQ-028: whether real, already published material may be
-  sent in development and eval runs.
 - The coordinating session looks at proposals P-001 to P-005 in
   OPEN_QUESTIONS.md.
 - The spec is a separate step, started by the owner.
@@ -34,5 +32,7 @@ Nothing blocks the spec being written. For the design and the build:
 - The visitor's address, platform task T-03 (OQ-020).
 - C-006, which needs `site` (OQ-018, P-001), and C-005, which needs `evals`
   (OQ-021). C-001, C-002 and C-009 are still Proposed as well.
+- D-049 and C-009's rule C009-29 amended to allow published material in
+  development and eval runs, as the owner decided (OQ-028, P-004).
 - The source material the owner supplies: the profile and the list of other
   repositories (OQ-017).

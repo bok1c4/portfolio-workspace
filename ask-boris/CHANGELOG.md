@@ -4,6 +4,10 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-04
 
+- Decided: material the owner has already published may be sent in
+  development and eval runs; a visitor's question is never an eval case
+  (OQ-028, given by the owner in chat). P-004 now asks for D-049 to be
+  amended to match.
 - Decided: BRIEF.md approved by the owner in chat on 2026-12-04 (D-008).
   The spec may now be started; it has not been.
 - Changed: BRIEF.md rewritten as a full draft: purpose, who asks and what a

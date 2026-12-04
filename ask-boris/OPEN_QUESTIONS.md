@@ -25,7 +25,6 @@ Unknowns are written here, never assumed. Entry format is described in
 - **OQ-025** (2026-12-04) What memory budget does the service get? All Railway services together are held to 512 MB (C-001, platform R-035), and a Python service's idle memory is not measured.
 - **OQ-026** (2026-12-04) Source material may contain text that reads as an instruction to the model, and a visitor's question may too. What must the agent withstand, and how is that covered in the eval set? For the spec.
 - **OQ-027** (2026-12-04) Which operating numbers does this project publish (root CLAUDE.md: "publish its own eval results and metrics"), and by which path do they reach the site? Platform's brief G-6 covers platform's own numbers; nothing says how a project's numbers (for example answer time, share of questions answered, declined or not known) are kept beyond the 14 days the telemetry store holds (D-029) and shown on the site.
-- **OQ-028** (2026-12-04) May the owner's real, public source material be sent in development and in eval runs? D-049 lets development and eval runs store text because they "use only synthetic data", and C-009 (rule C009-29) says a consumer must send only synthetic data there. This project's eval set cannot be synthetic: it asks about the owner's real work and retrieves the real documents. All of that material is public and approved by the owner (OQ-003), but it is not synthetic, and the profile is personal. Needs the owner; spans `platform` and `evals` (P-004). Recommended: allow it, stated as "synthetic data, or material the owner has already published", with visitors' questions never used as eval cases.
 
 ## Resolved
 
@@ -53,6 +52,8 @@ Unknowns are written here, never assumed. Entry format is described in
   Answer: It answers them only from what the profile states. Otherwise it says it does not know and points to the site's contact page. It never guesses, and never states pay unless the profile does. Given by the owner in chat.
 - **OQ-016** (raised 2026-12-04, resolved 2026-12-04) If an eval result is poor, is it published?
   Answer: Yes. Every result is published as measured, good or bad, with history. A result under the threshold blocks the deploy, so the live version is always the last one that passed. Given by the owner in chat.
+- **OQ-028** (raised 2026-12-04, resolved 2026-12-04) May the owner's real, public source material be sent in development and in eval runs? D-049 lets development and eval runs store text because they "use only synthetic data", and C-009 (rule C009-29) says a consumer must send only synthetic data there. This project's eval set cannot be synthetic: it asks about the owner's real work and retrieves the real documents. All of that material is public and approved by the owner (OQ-003), but it is not synthetic, and the profile is personal. Spans `platform` and `evals` (P-004).
+  Answer: Allowed. Development and eval runs may send synthetic data or material the owner has already published; a visitor's question is never used as an eval case. Given by the owner in chat ("Allow published material"). D-049 and C-009's rule C009-29 still say "synthetic only" until the coordinating session and `platform` change them (P-004), so nothing is built on this answer before then.
 
 ## Proposed changes to shared/
 
@@ -68,9 +69,9 @@ Unknowns are written here, never assumed. Entry format is described in
   Change: record the owner's decisions of 2026-12-04 given as answers to this project's open questions, since they bind other projects: the chat appears on its own "Ask" page of the site, with example questions, the daily limit stated and a link to the eval results (OQ-011; binds `site`); a visit's conversation is kept only in the visitor's browser, and a follow-up is a question (OQ-013; binds `site`, C-006); every eval result is published as measured, good or bad, with history, and the live version is the last that passed (OQ-016; binds `evals`, `site`); the chat answers in English only and declines questions not about the owner's work (OQ-012; binds `site`).
   Reason: they were given in this project's session and constrain the briefs and specs of `site` and `evals`, which are being written now.
   Status: Proposed
-- **P-004** (2026-12-04) File: OPEN_QUESTIONS.md (shared)
-  Change: add a cross-project question from OQ-028: may material the owner has already published be sent in development and eval runs, where the gateway and telemetry may store text, although D-049 and C-009 (rule C009-29) allow only synthetic data there? If the owner allows it, D-049's wording and rule C009-29 need the matching change.
-  Reason: this project's eval set must ask about the owner's real work. It spans `platform` (C-009, the data register) and `evals`, and only the owner can decide it.
+- **P-004** (2026-12-04) File: DECISIONS.md
+  Change: record the owner's decision of 2026-12-04 (OQ-028) in DECISIONS.md, amending D-049: development and eval runs may send synthetic data or material the owner has already published, and may store its text; a visitor's question is never used as an eval case. Production is unchanged: no prompt or answer text is stored. C-009's rule C009-29 and platform's data register need the matching change, which is `platform`'s to make in its own folder.
+  Reason: this project's eval set must ask about the owner's real work, which is public but not synthetic. D-049 and rule C009-29 allow only synthetic data in development today, and the decision binds `platform` and `evals`.
   Status: Proposed
 - **P-005** (2026-12-04) File: ARCHITECTURE.md
   Change: in "Who talks to whom" and the system map, show that `ask-boris` reads its index from the Supabase database `platform` owns, with the contract P-002 asks for; and in the opening paragraph, say that a service that calls models is written in Python (D-053), next to the sentence that backend services outside the AI layer are written in Go (D-001).

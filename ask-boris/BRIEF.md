@@ -2,6 +2,8 @@
 
 - Status: Approved 2026-12-04
 - Last updated: 2026-12-04
+- Amended: 2026-12-04, the last entry under "Open questions" now states the
+  owner's answer to OQ-028, given in chat after the approval
 
 Written by the `ask-boris` project session on 2026-12-04 from the decisions in
 ../shared/DECISIONS.md and from the owner's answers in chat that day, which
@@ -201,9 +203,9 @@ See OPEN_QUESTIONS.md. The ones this brief depends on:
 - OQ-019: the database `platform` is to provide.
 - OQ-020: the visitor's address.
 - OQ-021: what `evals` provides, and who sets the pass threshold.
-- OQ-028: whether the owner's real, public material may be sent in
-  development and eval runs, where text is stored, given that those are
-  allowed only synthetic data today (D-049).
+- OQ-028, answered by the owner on 2026-12-04: material the owner has
+  already published may be sent in development and eval runs. D-049 still
+  says "synthetic only" until the coordinating session amends it (P-004).
 
 ## Cross-project decisions that bind this project
 
