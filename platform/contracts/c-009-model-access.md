@@ -16,11 +16,10 @@ and what it gets back.
 - Written: 2026-12-04, task T-05c of ../docs/design.md.
 - Amended: 2026-12-04, version 0.2. The owner's answers to OQ-048 to
   OQ-051 and to OQ-052 (b) and (c) are applied, and the rules they settle
-  are no longer pending. Proposed in the same version, pending OQ-053
-  (spec amendment S-8, decided by the owner in substance on 2026-12-04,
-  its wording not yet approved): the per-visitor limit counts questions,
-  10 a day, with at most 6 counted calls per question. The rules this
-  touches say "pending OQ-053": C009-5, C009-9, C009-14, C009-15,
+  are no longer pending. Version 0.2 also includes the per-visitor limit
+  counted in questions, 10 a day, with at most 6 counted calls per
+  question, approved by the owner on 2026-12-04 (spec amendment S-8,
+  OQ-053). The rules this touches are C009-5, C009-9, C009-14, C009-15,
   C009-18 to C009-23, C009-25, and the new rules C009-31 and C009-32.
 - Written before task T-01 has finished. Every rule that rests on a
   gateway fact not yet tried with a live request says so, as
@@ -34,8 +33,7 @@ Every model call in the workspace goes through one gateway per
 environment, picks a free model from a label, falls back when a quota is
 used up, and is held to a per-visitor limit and a daily share (SPEC G-3).
 A visitor may ask 10 questions a day across every demo, each causing at
-most 6 counted calls (pending OQ-053; until it is approved, 10 counted
-calls a day).
+most 6 counted calls (owner, OQ-053; S-8).
 All of that is done by platform's client library, `portfolio_platform.models`
 (D-026). This contract says what a consumer passes to the library, what it
 gets back, the closed set of outcomes it must handle, and what it must
@@ -101,8 +99,8 @@ written into the count store (R-018, platform's deploy jobs).
   text calls are counted for the per-visitor limit (SPEC glossary,
   "Counted call").
 - **Question.** One incoming request of a visitor to one demo, with every
-  text call the service makes while handling it (SPEC glossary and R-022
-  as S-8 proposes them; pending OQ-053). In code, a `Question` (C009-31).
+  text call the service makes while handling it (SPEC glossary and R-022,
+  S-8; owner, OQ-053). In code, a `Question` (C009-31).
 - **Environment.** `development` (the owner's machine, CI and eval runs)
   or `production` (deployed services). Development is never deployed
   (owner, OQ-016).
@@ -131,9 +129,9 @@ def generate(
     max_output_tokens: int | None = None,
 ) -> Answer: ...
 
-def question(visitor_address: str) -> Question: ...  # pending OQ-053
+def question(visitor_address: str) -> Question: ...
 
-class Question:  # pending OQ-053
+class Question:
     def __enter__(self) -> Question: ...
     def __exit__(self, *exc_info: object) -> None: ...
     def generate(
@@ -184,7 +182,7 @@ class ModelAccessError(Exception):
     call_id: str | None
 
 class LimitReached(ModelAccessError):
-    limit: Literal["daily", "per_visitor", "per_question"]  # per_question pending OQ-053
+    limit: Literal["daily", "per_visitor", "per_question"]
 
 class NoCapacity(ModelAccessError): ...
 
@@ -210,8 +208,8 @@ Where each name comes from:
 | `Embeddings` and its fields | Proposed here |
 | `ModelAccessError`, `ModelFault`, `InvalidCall` | Proposed here. The design says "raised as a fault" but names no type |
 | `LimitReached.limit` values `daily`, `per_visitor` | Proposed here, matching C002-13's `limit_reached.daily` and `limit_reached.per_visitor` |
-| `question()`, `Question`, `Question.generate()` | Proposed in this contract, pending OQ-053 |
-| `LimitReached.limit` value `per_question` | Proposed in this contract, pending OQ-053. C002-13 has no matching value yet; `limit_reached.per_question` is to be added to it (OQ-053) |
+| `question()`, `Question`, `Question.generate()` | Proposed in this contract |
+| `LimitReached.limit` value `per_question` | Proposed in this contract. C002-13 has no matching value yet; `limit_reached.per_question` is to be added to it (OQ-053) |
 
 ## Rules
 
@@ -293,7 +291,7 @@ and from nothing else:
 | `messages` | sequence of mappings | Chat messages: `role` (`system`, `user`, `assistant`, `tool`) and `content`, a string or a list of parts of type `text` or `image_url` (C009-6) |
 | `tools` | sequence of mappings, or `None` | Tool definitions offered to the model, in the OpenAI `function` form |
 | `response_format` | mapping, or `None` | A structured answer requested, in the OpenAI form (`json_object`, or `json_schema` with its schema) |
-| `visitor_address` | string, or `None` | `NOT_A_VISITOR` for a call no visitor caused (C009-21). A visitor's address is not passed here: a visitor's calls are made in a question (C009-31; pending OQ-053) |
+| `visitor_address` | string, or `None` | `NOT_A_VISITOR` for a call no visitor caused (C009-21). A visitor's address is not passed here: a visitor's calls are made in a question (C009-31) |
 | `model` | string, or `None` | A named model, development only (C009-7) |
 | `max_output_tokens` | int, or `None` | The most tokens the answer may hold. Default when `None`: 1,024; above a ceiling kept in platform's model configuration (starting value 4,096), `InvalidCall` (owner, OQ-049) |
 
@@ -303,7 +301,7 @@ and from nothing else:
   a JSON-schema answer requested, for each model of the map and the
   fallback (owner, OQ-052 (c)).
 - `Question.generate()` takes the same arguments except `visitor_address`
-  and `model` (C009-31; pending OQ-053).
+  and `model` (C009-31).
 - The library does not parse or check a structured answer: it returns
   the model's text (C009-11).
 - An argument outside the types above, or no message at all, raises
@@ -353,7 +351,7 @@ a named model with an image)
   T-01).
 
 **C009-9. Which combinations are refused.** (R-022, R-054, R-055; the
-rows on questions pending OQ-053)
+rows on questions: owner, OQ-053; S-8)
 
 | Call | development | production |
 | --- | --- | --- |
@@ -366,7 +364,7 @@ rows on questions pending OQ-053)
 | `generate(model=...)`, on the allowed list | Answered by that model | `InvalidCall`, nothing sent |
 | `generate(model=...)`, not on the list | `InvalidCall`, nothing sent | `InvalidCall`, nothing sent |
 | `generate(model=...)` with an image | Pending OQ-052 (a); proposed: answered by that model | `InvalidCall`, nothing sent |
-| `question()` with a `visitor_address` that is `None` or not an IPv4 or IPv6 address | Not checked (the address is not used) | `InvalidCall` raised by `question()`, nothing sent (owner, OQ-052 (b); raised by `question()` pending OQ-053) |
+| `question()` with a `visitor_address` that is `None` or not an IPv4 or IPv6 address | Not checked (the address is not used) | `InvalidCall` raised by `question()`, nothing sent (owner, OQ-052 (b); OQ-053) |
 | `embed()` | Answered | Answered, counted for no visitor |
 
 "Nothing sent" means no call to the count store and none to the gateway.
@@ -451,8 +449,8 @@ Every call ends in exactly one of these. A consumer MUST handle each.
 | --- | --- | --- | --- |
 | Answered | returns `Answer` or `Embeddings` | A provider answered, the fallback included | Yes |
 | Daily share spent | `LimitReached`, `limit == "daily"` | The environment's share is spent at every provider that could answer this call | No |
-| Visitor at the limit | `LimitReached`, `limit == "per_visitor"` | Production only: this call would begin the visitor's eleventh question today (pending OQ-053; as first approved, this visitor already caused 10 counted calls today) | No |
-| Question at its limit | `LimitReached`, `limit == "per_question"` | Production only: this question already holds 6 counted calls (pending OQ-053) | No |
+| Visitor at the limit | `LimitReached`, `limit == "per_visitor"` | Production only: this call would begin the visitor's eleventh question today (owner, OQ-053) | No |
+| Question at its limit | `LimitReached`, `limit == "per_question"` | Production only: this question already holds 6 counted calls (owner, OQ-053) | No |
 | No capacity | `NoCapacity` | Our limits allowed the call but every provider refused it for quota or capacity; or the count store could not be reached | Perhaps (a provider refused) |
 | Fault | `ModelFault`, or its subclass `InvalidCall` | Anything else | Perhaps |
 
@@ -469,10 +467,10 @@ request, no address and no key value.
   still had share left. When the share is spent too, the limit is
   `daily`. `per_visitor` and `per_question` never both apply: a question
   already counted is never refused for the visitor's 10, and a new
-  question holds no calls (pending OQ-053).
+  question holds no calls (owner, OQ-053).
 - `daily` and `per_visitor` last until 00:00 UTC (C009-25).
   `per_question` lasts for that question only: the visitor's next
-  question is answered (pending OQ-053).
+  question is answered (owner, OQ-053).
 
 **C009-16. No capacity.** (R-020, R-024, R-055, R-056)
 - Raised when the gateway's final answer is a provider's quota or
@@ -510,7 +508,7 @@ R-048)
   settles it after. For a call refused by a provider or failed by a
   fault, it gives back the reservation and the call's place in its
   question, and the question itself when no call of it is left held
-  (pending OQ-053), after it has returned or raised, so giving back never
+  (owner, OQ-053), after it has returned or raised, so giving back never
   delays the consumer. If giving back fails, the counts stand: usage is
   over-counted, never lost.
 - So a consumer MUST NOT call anything to "settle", "release" or "check"
@@ -530,7 +528,7 @@ R-048)
 - A visitor's retry is made in the same question as the call it retries.
   It counts toward the question's 6 only if it is answered, and the
   library gives back the failed call before it reserves the retry, so a
-  retry is never refused because of the call it retries (pending
+  retry is never refused because of the call it retries (owner,
   OQ-053).
 - After `LimitReached(limit="per_question")` a consumer MUST NOT open
   another question for the same incoming request (C009-32).
@@ -539,20 +537,19 @@ R-048)
 The wording is the consuming project's (SPEC, "Out of scope"); platform
 sets none. What a consumer may truthfully say: the daily and per-visitor
 limits restart at 00:00 UTC; after `per_question` the visitor may ask
-another question (pending OQ-053); no capacity may clear before then,
+another question (owner, OQ-053); no capacity may clear before then,
 but no time is promised.
 The exception's message is written for logs, not for a visitor.
 
 ### Visitors
 
-**C009-21. Which calls are visitor calls.** (R-022; the question pending
+**C009-21. Which calls are visitor calls.** (R-022; the question: owner,
 OQ-053)
 - A text call that a visitor's request caused, directly or as a later
   step of the same request (for example each step of an agent loop), is
   a visitor call. The consumer MUST make it through the question it
   opened for that request, with that visitor's address (C009-31), in
-  both environments. Until OQ-053 is approved, the visitor's address
-  goes to `generate(visitor_address=...)` as in version 0.1.
+  both environments.
 - A text call no visitor caused (a scheduled job, a warm-up, work of the
   service's own) passes `NOT_A_VISITOR`. A consumer MUST NOT pass
   `NOT_A_VISITOR` for a call a visitor caused, including when the
@@ -566,12 +563,10 @@ OQ-053)
 - Each text call of a question counts toward that question's 6, and the
   question counts once toward the visitor's 10: an agent that makes four
   text calls for one question uses one of the visitor's ten questions and
-  four of that question's six calls (pending OQ-053; as first approved,
-  four of the visitor's ten calls).
+  four of that question's six calls (owner, OQ-053).
 
 **C009-22. The visitor's address.** (R-022, R-053; owner, OQ-052 (b))
-- The consumer passes the address to `question()` (C009-31; pending
-  OQ-053) exactly as its host gives it: not hashed, cut, rewritten or
+- The consumer passes the address to `question()` (C009-31) exactly as its host gives it: not hashed, cut, rewritten or
   combined with anything. The library cuts an
   IPv6 address to its first 64 bits itself.
 - In production, a value that is not an IPv4 or IPv6 address in text form
@@ -594,8 +589,8 @@ OQ-053)
   `telemetry.setup(client_address_headers=...)`, so that telemetry drops
   it (C002-15).
 
-**C009-23. The per-visitor limit.** (R-022, R-053, R-056; questions
-pending OQ-053)
+**C009-23. The per-visitor limit.** (R-022, R-053, R-056; questions:
+owner, OQ-053; S-8)
 - In production, one visitor may ask 10 questions a day, and one
   question may cause 6 counted text calls. The first counted call of an
   eleventh question is refused with `LimitReached(limit="per_visitor")`;
@@ -623,8 +618,6 @@ pending OQ-053)
   environment's daily share holds all visitors together (C009-25).
 - In development the address is not used and no visitor or question is
   ever counted, so neither limit can be seen there.
-- Until OQ-053 is approved, the limit as first approved stands: 10
-  counted text calls a day, and the count store as built counts calls.
 
 **C009-24. The address is not kept.** (R-053)
 - The library never writes the address to a log, a span, an exception
@@ -636,8 +629,7 @@ pending OQ-053)
 - The consumer MUST NOT log the address, store it, or add it or any
   hash of it to telemetry (C002-15).
 
-**C009-31. A question.** (R-022; proposed in this contract, pending
-OQ-053)
+**C009-31. A question.** (R-022; owner, OQ-053; S-8)
 - `question(visitor_address)` returns a `Question` for one incoming
   request of a visitor. The consumer opens it once, when it starts to
   handle that request, and makes every text call the request causes as
@@ -666,12 +658,12 @@ OQ-053)
   an identifier with the wrong address, keep or invent one, or go on
   using it after the request.
 
-**C009-32. What a misused question costs.** (R-022; pending OQ-053)
+**C009-32. What a misused question costs.** (R-022; owner, OQ-053)
 A consumer MUST open exactly one question per incoming request of a
 visitor. The library cannot see a request, so these mistakes are not
 refused; each costs the visitor, never more of the allowance:
 - A new question for every text call: each call is a question, so the
-  visitor gets 10 counted calls a day, the limit as first approved.
+  visitor gets 10 counted calls a day.
 - One question kept across several incoming requests (a `with` block
   around more than one request): at most 6 counted calls for all of
   them, then `LimitReached(limit="per_question")`.
@@ -697,13 +689,13 @@ R-056)
 - At 00:00 UTC both shares and every visitor's count start again. A call
   is counted on the day it was reserved. A question still running at
   00:00 UTC is a new question on the new day, with its own 6 calls
-  (pending OQ-053).
+  (owner, OQ-053).
 - Many calls at once each hold an OpenRouter request for a moment; in a
   burst, a call can find the fallback unavailable while the OpenRouter
   share is not really spent, and then raises `NoCapacity` if Workers AI
   also refuses (design, "A model call").
 - The share figures and the limits of 10 questions and 6 calls per
-  question (pending OQ-053) are spec numbers; the model map
+  question (owner, OQ-053) are spec numbers; the model map
   and the rates are configuration. Neither changes this contract.
 
 ### Time
@@ -785,7 +777,7 @@ What exists today (2026-12-04):
 | Fake count store (`portfolio_platform_fakes.count_store.CountStoreFake`) | Exists. A local HTTP server answering as platform's count store does, from the same `schema.sql`, run against the same examples as the real one. Switches: `unreachable`, `delay`, `refuse_secret`; `env="dev"` or `"prod"` |
 | Fake OTLP receiver (`portfolio_platform_fakes.otlp_receiver`) | Exists (C-002) |
 | Fake gateway | Does not exist. Arrives with T-12: scripted answers, quota refusals at either step, faults, slow answers |
-| The library (`portfolio_platform.models`) | Does not exist. T-12 (core), T-13 (visitors; the question object after S-8 is approved), T-14 (embeddings, images, named model), T-15 (spans) |
+| The library (`portfolio_platform.models`) | Does not exist. T-12 (core), T-13 (visitors, including the question object), T-14 (embeddings, images, named model), T-15 (spans) |
 | A test helper that starts both fakes with limits loaded and sets the library's variables | Arrives with T-12; its name is added to this file then. A consumer MUST NOT drive the fake count store's own calls in its tests |
 
 So today a consumer can write its code against "The interface at a
@@ -801,8 +793,8 @@ glance", but can run none of the checks below.
 | The fake count store `unreachable`, or `delay` above 2 seconds: `NoCapacity` within 5 seconds, and the fake gateway sees nothing | C009-16, C009-26 |
 | The fake gateway answers 500 or 410, or the fake count store `refuse_secret`: `ModelFault`, not `NoCapacity` | C009-17 |
 | Shares set to 0: `LimitReached(limit="daily")`; the consumer shows its own wording and makes no further call for that request | C009-15, C009-18, C009-19, C009-20 |
-| With the count store fake in `prod`: a visitor's eleventh text call raises `LimitReached(limit="per_visitor")`; another address is answered; `embed()` is answered. Pending OQ-053, replaced by: in one question the sixth text call is answered and the seventh raises `LimitReached(limit="per_question")`; the first call of a visitor's eleventh question raises `LimitReached(limit="per_visitor")`; a question already counted still answers when the visitor is at 10; another address is answered; `embed()` is answered. The fake counts calls, not questions, until design task T-25 | C009-21, C009-23, C009-31 |
-| `q.generate()` outside its `with` block, and `generate()` with a visitor's address, raise `InvalidCall`, and neither fake sees a request (pending OQ-053) | C009-9, C009-21, C009-31 |
+| With the count store fake in `prod`: in one question the sixth text call is answered and the seventh raises `LimitReached(limit="per_question")`; the first call of a visitor's eleventh question raises `LimitReached(limit="per_visitor")`; a question already counted still answers when the visitor is at 10; another address is answered; `embed()` is answered. The fake counts calls, not questions, until design task T-25 | C009-21, C009-23, C009-31 |
+| `q.generate()` outside its `with` block, and `generate()` with a visitor's address, raise `InvalidCall`, and neither fake sees a request (owner, OQ-053) | C009-9, C009-21, C009-31 |
 | In production configuration: a text call with no `visitor_address`, or with `model=`, raises `InvalidCall` and neither fake sees a request | C009-7, C009-9, C009-21 |
 | The address passed is exactly what `address_from_headers` returned; a marker address appears nowhere in what the fake OTLP receiver got, nor in the consumer's logs | C009-22, C009-24, C009-28 |
 | Every outcome produces one LLM span; in production a marker prompt appears nowhere in what the receiver got | C009-27, C009-28 |
@@ -846,11 +838,11 @@ given. Full text in ../OPEN_QUESTIONS.md.
 | Question | About | Rules |
 | --- | --- | --- |
 | OQ-052 (a) | A named model with an image | C009-7, C009-9 |
-| OQ-053 | The per-visitor limit counted in questions (spec amendment S-8, wording not yet approved): the question object, `per_question`, what a question counts and gives back | C009-5, C009-9, C009-14, C009-15, C009-18 to C009-23, C009-25, C009-31, C009-32 |
 
 Answered by the owner on 2026-12-04 and no longer pending: OQ-048
 (C009-2), OQ-049 (C009-5, C009-25), OQ-050 (C009-11, C009-16, C009-26),
-OQ-051 (C009-19), OQ-052 (b) (C009-9, C009-22) and (c) (C009-5).
+OQ-051 (C009-19), OQ-052 (b) (C009-9, C009-22) and (c) (C009-5), and OQ-053, the per-visitor limit counted in questions (S-8; C009-5, C009-9,
+C009-14, C009-15, C009-18 to C009-23, C009-25, C009-31, C009-32).
 
 Facts not yet confirmed, and the task that confirms each: the label route
 with a live request, embeddings and images through the gateway, a named

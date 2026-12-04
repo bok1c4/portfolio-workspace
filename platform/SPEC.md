@@ -8,7 +8,7 @@
   (OQ-039), each approved by the owner in chat; 2026-12-04, change S-7 to
   R-014 (OQ-040), approved by the owner in chat; 2026-12-04, change S-8 to
   R-022, with the glossary, the note to R-023 and R-056's first and fourth
-  criteria (OQ-053), proposed 2026-12-04, not yet approved by the owner
+  criteria (OQ-053), approved by the owner in chat
 
 This spec covers the minimal platform only: goals G-1 to G-4 of BRIEF.md. It
 says what the platform does, never how. A technology is named only where a
@@ -109,11 +109,10 @@ requirements when their turn comes. See "Out of scope".
   allowance (SQ-009).
 - **Per-visitor limit.** The most questions one visitor may ask in a day,
   10, and the most counted calls one question may cause, 6 (owner, OQ-013
-  and OQ-053; amended 2026-12-04, S-8, proposed, not yet approved by the
-  owner).
+  and OQ-053; amended 2026-12-04, S-8).
 - **Question.** One request a visitor makes to one demo, together with
   every counted call the demo's service makes while handling it (R-022,
-  note; added 2026-12-04, S-8, proposed, not yet approved by the owner).
+  note; added 2026-12-04, S-8).
 - **Daily cap.** The most model usage production may cause in one day: its
   share at every provider. The owner set 60 percent of the Workers AI
   allowance (OQ-013, OQ-014); applying the same split to OpenRouter is
@@ -127,8 +126,7 @@ requirements when their turn comes. See "Out of scope".
 - **Counted call.** For the per-visitor limit, a call that generates text,
   counted for the question it belongs to. An embedding request is not
   counted. The count of questions is one per visitor across every demo
-  (owner, OQ-031; amended 2026-12-04, S-8, proposed, not yet approved by
-  the owner).
+  (owner, OQ-031; amended 2026-12-04, S-8).
 - **Count store.** The one small store outside Railway where platform keeps
   daily counts, the hashes and salts of R-053, the limits in force and
   monthly records, at a cost of 0 USD (owner, OQ-030; amended 2026-12-03,
@@ -481,14 +479,11 @@ requirements when their turn comes. See "Out of scope".
 
 ### R-022: Per-visitor limit
 
-- Proposed: amendment S-8 (OQ-053), 2026-12-04, not yet approved by the
-  owner. Until the owner approves it, R-022 as approved on 2026-12-03
-  stands; that text is quoted in OPEN_QUESTIONS.md, OQ-053.
 - Requirement: The client library shall refuse a counted call caused by
   one visitor when it would begin that visitor's eleventh question of the
   day, counted across every demo, or when it would be the seventh counted
   call of one question (owner, OQ-013, OQ-019, OQ-031, OQ-053; amended
-  2026-12-04, S-8, proposed, not yet approved by the owner).
+  2026-12-04, S-8).
 - Why: G-3, "enforces a per-visitor limit". An agent makes about 4 to 5
   model calls for one question, so a limit of 10 calls gave a visitor
   about 2 questions a day (OQ-053).
@@ -570,8 +565,8 @@ requirements when their turn comes. See "Out of scope".
   calls a day, plus 30 on the fallback. A visitor may cause up to 60
   counted calls a day (R-022): at these costs one visitor using their full
   limit on hard calls could spend the whole share, about 2 to 3 could on
-  medium calls, and about 11 on simple calls (amended 2026-12-04, S-8,
-  proposed, not yet approved by the owner; with the limit of 10 calls
+  medium calls, and about 11 on simple calls (amended 2026-12-04, S-8;
+  with the limit of 10 calls
   first approved it was between about 5 and 16 visitors on hard or medium
   calls).
 
@@ -669,7 +664,7 @@ requirements when their turn comes. See "Out of scope".
 - Acceptance:
   - Given a visitor who asked 4 questions today, when the service that
     answered them has slept and woken, then the visitor's count is still 4
-    (amended 2026-12-04, S-8, proposed, not yet approved by the owner).
+    (amended 2026-12-04, S-8).
   - Given development usage recorded by a CI run, when a call is made from
     the owner's machine on the same day, then it is counted against the same
     development share.
@@ -680,8 +675,7 @@ requirements when their turn comes. See "Out of scope".
     only counts, the hashes and salts of R-053, the random identifiers of
     the day's questions, the limits in force, and the records of R-030
     with the figures collected for them (amended 2026-12-03, S-2; the
-    identifiers of questions added 2026-12-04, S-8, proposed, not yet
-    approved by the owner).
+    identifiers of questions added 2026-12-04, S-8).
 - Verified by: test
 
 **Budget (G-4)**
@@ -1147,7 +1141,7 @@ No test exists yet: nothing may be written before the design is approved.
 | R-019 Fall back when a quota is used up | Worker tests titled `R-019: ...` in `store/worker/test`; shared examples `reserve-primary-with-fallback`, `fallback-when-primary-share-spent`, `settle-answered-by-fallback` in `store/examples`, run against both | Partly: the count store's tiers and fallback reservation are tested; the library and the gateway route (T-12, T-16) are not built |
 | R-020 No capacity is reported, not hidden | Not yet written | Not started |
 | R-021 The answer names its model | Not yet written | Not started |
-| R-022 Per-visitor limit | Worker tests titled `R-022: ...` in `store/worker/test`, `test_r022_...` (Python fake of the Worker); shared examples `visitor-limit`, `settle-failed-gives-back`, `production-needs-a-visitor` in `store/examples`, run against both | Partly: the count store's per-visitor count is tested, including 20 calls at once; the library's refusal (T-13) is not built; not deployed. S-8 (proposed, not yet approved): the count store counts calls, not questions, until T-25 |
+| R-022 Per-visitor limit | Worker tests titled `R-022: ...` in `store/worker/test`, `test_r022_...` (Python fake of the Worker); shared examples `visitor-limit`, `settle-failed-gives-back`, `production-needs-a-visitor` in `store/examples`, run against both | Partly: the count store's per-visitor count is tested, including 20 calls at once; the library's refusal (T-13) is not built; not deployed. S-8 (approved 2026-12-04): the count store counts calls, not questions, until T-25 |
 | R-023 Daily cap | Worker tests titled `R-023: ...` in `store/worker/test`, `test_r023_...` (Python fake of the Worker); shared examples `daily-cap-reached`, `reserve-twice`, `settle-answered-by-primary`, `settle-refused-gives-back`, `settle-twice`, `bad-input-names-the-field` in `store/examples`, run against both | Partly: shares, the daily refusal and 20 calls at once against room for 10 are tested in the local runtime and the fake; the library (T-12) is not built; not yet confirmed on Cloudflare's D1 (T-02) |
 | R-024 Embeddings use one model | Not yet written | Not started |
 | R-025 Development and production calls are told apart | Worker tests titled `R-025: ...` in `store/worker/test`, `test_r025_...` (Python fake of the Worker); shared examples `secret-refused` in `store/examples`, run against both; cases `r025_...` in `scripts/deploy-count-store_test.sh` (the deploy fails unless the Worker answers for its own environment) | Partly: one store per environment, refusing any other secret, with separate totals, is tested locally; not deployed |
@@ -1188,14 +1182,13 @@ No test exists yet: nothing may be written before the design is approved.
 Full text in OPEN_QUESTIONS.md. The owner answered OQ-011, OQ-013 to
 OQ-026 and OQ-028 to OQ-031 in chat on 2026-12-03; they are resolved there
 and written into the requirements above. OQ-032 to OQ-035, raised by the
-design, are also answered; OQ-035 produced the amendments S-1 to S-3. These remain open and affect requirements:
+design, are also answered; OQ-035 produced the amendments S-1 to S-3, and OQ-053, answered on 2026-12-04, S-8. These remain open and affect requirements:
 
 | Question | About | Requirements that depend on it |
 | --- | --- | --- |
 | OQ-002 | Do the stage 1 workloads fit the free tiers? Answered by the first measurements during the build. | R-035 |
 | OQ-009 | What each consuming project needs from platform | the schemas of C-001, C-002, C-009 |
 | OQ-027 | Unconfirmed gateway facts: label routing on a free account, embeddings and images through it, keys, logging per environment. The owner's answer: if the spec is approved, these are checked as the first step of the design. | R-015, R-017, R-019, R-024, R-043, R-046, R-055 |
-| OQ-053 | The wording of amendment S-8: the per-visitor limit counts questions, at most 6 counted calls each | R-022, R-023 (note), R-056 |
 
 Starting values, accepted by the owner on 2026-12-03: telemetry readable
 within 5 minutes (R-007 to R-009); telemetry sent within 30 seconds of a

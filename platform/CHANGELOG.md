@@ -9,16 +9,15 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
   `main` for commit 661574b applied the tables, deployed `counts-dev`, set
   its secret and verified it (health 200 for `dev`, schema 1; 401 without
   the secret and with a wrong one). Production is not deployed.
-- Decided: in substance, by the owner in chat, the per-visitor limit
-  counts questions, not model calls: 10 questions a day per visitor,
-  across every demo, with at most 6 counted calls per question, accepting
-  that one visitor can then cause up to about 60 counted calls a day with
-  the daily shares still capping everyone. The wording of S-8 awaits the
-  owner's approval (OQ-053): it is written into SPEC.md (R-022, the
-  glossary, the note to R-023, R-056) marked proposed, and the design
-  (new task T-25 for the Worker) and C-009 (`models.question`,
+- Decided: the owner approved amendment S-8 to R-022 (with the glossary,
+  the note to R-023 and R-056's first and fourth criteria) on 2026-12-04
+  (OQ-053): the per-visitor limit counts questions, 10 a day across every
+  demo, at most 6 counted calls per question. The owner accepted that one
+  visitor can then cause up to about 60 counted calls a day with the
+  daily shares still capping everyone. The design (new task T-25 for the
+  Worker) and C-009 (`models.question`,
   `LimitReached(limit="per_question")`, rules C009-31 and C009-32) follow
-  it, marked the same way. Nothing built is changed.
+  it. Nothing built is changed.
 - Decided: the owner's answers to the points contract C-009 left pending
   (OQ-048 to OQ-051, OQ-052 (b) and (c)), each as proposed. The library
   reads `PLATFORM_GATEWAY_URL`, `PLATFORM_COUNT_STORE_URL` and
