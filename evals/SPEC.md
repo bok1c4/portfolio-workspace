@@ -236,8 +236,8 @@ reaches its spec. See "Out of scope".
 - Note: the first fixed checks are the ones `ask-boris` needs: the kind of
   outcome (answered, not known, declined), whether sources are cited, which
   sources are cited, whether an expected source is among the first few
-  retrieved, texts that must or must not appear, length, and the number of
-  model calls a case made. The list is in C-005 and grows only by a change
+  retrieved, the form of a cited source, texts that must or must not appear,
+  length, and the number and size of the model calls a case made. The list is in C-005 and grows only by a change
   to that contract; a project cannot supply a check of its own, so that
   every project is scored by the same published checks.
 

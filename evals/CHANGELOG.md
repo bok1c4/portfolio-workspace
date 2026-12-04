@@ -18,7 +18,7 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
   resolved; OQ-030 to OQ-035 added; proposals P-006 to P-008 added.
 - Changed: STATUS.md, phase Spec.
 - Changed: C-005, C-010 and SPEC.md after `ask-boris` stated its needs:
-  several entry points and a retrieval output, thresholds as "N of M", two
+  several entry points and a retrieval output, thresholds as "N of M", four
   more fixed checks, calls and units for each case, and R-045 for
   preparation, which the owner decided is outside the 1,000 units but
   measured and published (OQ-036). OQ-035 resolved.

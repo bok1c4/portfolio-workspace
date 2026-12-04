@@ -73,7 +73,7 @@ public.
 | Field | Type | Required | Meaning |
 | --- | --- | --- | --- |
 | `question` | string | yes | The question asked |
-| `earlier_turns` | list of `{question, answer}` | no | Earlier turns of the same visit, for a follow-up question |
+| `earlier_turns` | list of `{role, text}`, `role` being `visitor` or `assistant`, oldest first | no | Earlier turns of the same visit, for a follow-up question |
 
 **C005-5. Entry points.** (R-005, R-006, R-007)
 - The project supplies one or more Python callables (D-053), named in
@@ -103,7 +103,8 @@ For the kind `retrieval`:
 
 Each entry of `calls` holds what the client library's answer reports
 (C009-11, C009-12): `kind` (`text` or `embedding`), `provider`, `model`,
-`fell_back`, `allowance_amount` and `allowance_measure`.
+`fell_back`, `input_tokens`, `output_tokens`, `allowance_amount` and
+`allowance_measure`.
 
 The harness needs `calls` for three things: the judge must be of another
 family than every model that answered (R-013), the run must stay inside its
@@ -126,6 +127,8 @@ Decided from the case and the output alone.
 | `max_length` | `text` is no longer than the given number of characters | `max_chars` |
 | `source_in_top_k` | every listed source is among the first `k` of `sources` (a `retrieval` output) | `sources_required`, `k` |
 | `max_text_calls` | the case made no more text calls than the given number | `max_text_calls` |
+| `max_call_tokens` | no text call of the case used more input or output tokens than given, as the provider reported them | `max_input_tokens`, `max_output_tokens` |
+| `citations_match` | every citation's `source` matches at least one of the listed patterns | `source_patterns` |
 
 A project cannot supply a check of its own. A check is added to this list
 by a change to this contract, so that every project is scored by the same
