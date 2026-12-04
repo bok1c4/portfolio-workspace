@@ -150,7 +150,7 @@ describe("reserve", () => {
     expect(answer.body.units_reserved).toBe(80);
   });
 
-  // S-9 (proposed 2026-12-04, awaiting the owner's approval): the fallback
+  // S-9 (approved by the owner on 2026-12-04, OQ-060): the fallback
   // model does not read images, so a request with an image has no fallback.
   for (const label of ["simple", "medium", "hard"]) {
     it(`R-055, R-019: an image request labelled ${label} reserves only against the Workers AI share: tier primary, no fallback allowed, no OpenRouter request held`, async () => {

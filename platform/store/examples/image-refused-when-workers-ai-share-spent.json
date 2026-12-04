@@ -1,6 +1,6 @@
 {
   "requirement": "R-055",
-  "about": "when the Workers AI share has no room for a request with an image, it is refused: daily and nothing is written, though the OpenRouter share is free: it never gets tier fallback, since the fallback model does not read images (S-9, proposed); a text request then still gets the fallback",
+  "about": "when the Workers AI share has no room for a request with an image, it is refused: daily and nothing is written, though the OpenRouter share is free: it never gets tier fallback, since the fallback model does not read images (S-9); a text request then still gets the fallback",
   "env": "dev",
   "limits": {
     "share.workers-ai": 5

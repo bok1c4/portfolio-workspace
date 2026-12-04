@@ -504,7 +504,7 @@ def test_r055_an_image_request_of_any_label_is_answered_by_a_model_that_reads_im
 ):
     """First criterion; C009-6: image is true in the reserve body and in the
     gateway's metadata beside the label, and the answering model is one the
-    map marks as reading images. S-9 (proposed): the store allows no fallback
+    map marks as reading images. S-9: the store allows no fallback
     for it, so the metadata says fallback_allowed false."""
     answer = models.generate(with_image(), **extra)
     assert answer.label == label
@@ -533,7 +533,7 @@ def test_r055_a_text_request_is_marked_without_an_image(fakes, store_calls):
     assert chat.metadata["image"] is False
 
 
-# S-9 (proposed 2026-12-04, awaiting the owner's approval): the fallback,
+# S-9 (approved by the owner on 2026-12-04, OQ-060): the fallback,
 # `recursive/flint-v1.1:free`, does not read images, so a request with an
 # image has no fallback. Each case below runs for every label.
 

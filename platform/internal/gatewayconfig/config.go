@@ -83,7 +83,7 @@ type ModelMap struct {
 	// FallbackReadsImages states whether the fallback model reads images.
 	// It is false for the configured fallback (OQ-058, 2026-12-04), and the
 	// route and the count store give a request with an image no fallback
-	// (S-9, proposed). Check refuses true: a fallback that reads images
+	// (S-9). Check refuses true: a fallback that reads images
 	// would need the spec changed first, not a configuration line.
 	FallbackReadsImages bool `yaml:"fallback_reads_images"`
 }
@@ -292,7 +292,7 @@ func Check(c *Config) []Problem {
 	if Provider(c.Map.Fallback) != "openrouter" {
 		add("map.fallback", "R-019", "must be an OpenRouter model (D-042, D-052)")
 	}
-	// R-055, R-019 (S-9, proposed 2026-12-04): a request with an image has
+	// R-055, R-019 (S-9, approved 2026-12-04): a request with an image has
 	// no fallback, and the route and the count store are built that way. A
 	// fallback marked as reading images contradicts them; changing that is a
 	// change to the spec first.

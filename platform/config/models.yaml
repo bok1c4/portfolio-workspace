@@ -105,8 +105,8 @@ map:
   # money, so `platformctl validate` refuses any OpenRouter model whose id
   # does not end in `:free` (R-033). It replaces `particle-ai/particle-1:free`,
   # which OpenRouter refused because its only endpoint trains on prompts.
-  # The wording of R-019 and R-055 for this (S-9) is proposed and awaits the
-  # owner's approval (OQ-060).
+  # R-019 and R-055 say so since spec amendment S-9, approved by the owner on
+  # 2026-12-04 (OQ-060).
   fallback: "openrouter/recursive/flint-v1.1:free"
   # Whether the fallback reads images: it does not (above). So the route and
   # the count store give a request with an image no fallback (R-055, R-019,

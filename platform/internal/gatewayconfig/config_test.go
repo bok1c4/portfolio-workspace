@@ -332,7 +332,7 @@ func TestR055ImageGoesToTheImageModel(t *testing.T) {
 }
 
 // TestR055R019ImageNeverReachesTheFallback proves R-055's second criterion
-// and R-019 as amended by S-9 (proposed 2026-12-04) at the route: the
+// and R-019 as amended by S-9 (approved 2026-12-04) at the route: the
 // fallback model does not read images, so a request with an image, of any
 // label (known, unknown or missing) and any tier (primary, fallback,
 // unknown or missing), whatever fallback_allowed says and whichever models
@@ -384,7 +384,7 @@ func TestR055R019ImageNeverReachesTheFallback(t *testing.T) {
 
 // TestR055FallbackReadingImagesIsRefused: the configuration cannot say the
 // fallback reads images while the route and the count store give images no
-// fallback (S-9, proposed).
+// fallback (S-9).
 func TestR055FallbackReadingImagesIsRefused(t *testing.T) {
 	ps := Check(edit(t, "fallback_reads_images: false", "fallback_reads_images: true"))
 	if !hasProblem(ps, "map.fallback_reads_images", "R-055") {

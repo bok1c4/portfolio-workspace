@@ -245,7 +245,7 @@ done
 
 # An image (R-055): a 16x16 red PNG, sent to the model the map marks as
 # reading images only. The fallback does not read images and a request with
-# an image has no fallback (S-9, proposed 2026-12-04; OQ-058), so none is sent
+# an image has no fallback (S-9, approved 2026-12-04; OQ-058), so none is sent
 # to it. The first run sent 1x1 and Workers AI refused it: an image must be at
 # least 10 pixels each way.
 png="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAIAAACQkWg2AAAAFklEQVR42mP4z8BAEmIY1TCqYfhqAACQ+f8B8u7oVwAAAABJRU5ErkJggg=="

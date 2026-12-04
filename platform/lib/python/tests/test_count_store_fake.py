@@ -186,7 +186,7 @@ def test_r056_with_no_limits_reserve_answers_500_and_writes_nothing():
         assert fake.store.dump()["reservations"] == []
 
 
-# -- images have no fallback (S-9, proposed 2026-12-04) ---------------------
+# -- images have no fallback (S-9, approved 2026-12-04) ---------------------
 # The same cases as the Worker's tests titled "R-055, R-019" (worker.test.ts).
 
 

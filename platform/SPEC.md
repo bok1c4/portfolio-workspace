@@ -10,8 +10,8 @@
   R-022, with the glossary, the note to R-023 and R-056's first and fourth
   criteria (OQ-053), approved by the owner in chat; 2026-12-04, change S-9
   to R-019 and R-055, with the glossary ("Model map", "Limit reached") and
-  R-023's first criterion and note (OQ-058, OQ-060), proposed 2026-12-04,
-  not yet approved by the owner
+  R-023's first criterion and note (OQ-058, OQ-060), approved by the
+  owner in chat
 
 This spec covers the minimal platform only: goals G-1 to G-4 of BRIEF.md. It
 says what the platform does, never how. A technology is named only where a
@@ -106,8 +106,7 @@ requirements when their turn comes. See "Out of scope".
   starting value for every other daily limit).
 - **Model map.** The configuration that names the model for each label, the
   fallback model, and which models read images (D-043). The fallback model
-  does not read images (amended 2026-12-04, S-9, proposed, not yet approved
-  by the owner).
+  does not read images (amended 2026-12-04, S-9).
 - **Share.** The part of a provider's daily allowance one environment may
   use: 60 percent for production, 40 percent for development.
 - **Unit.** The measure in which Cloudflare Workers AI counts its free daily
@@ -125,8 +124,7 @@ requirements when their turn comes. See "Out of scope".
 - **"Limit reached".** The result of a call refused by one of our own
   limits: the per-visitor limit, or an environment's share spent at every
   provider that could answer the call (for a request with an image,
-  Workers AI only: R-055; amended 2026-12-04, S-9, proposed, not yet
-  approved by the owner).
+  Workers AI only: R-055; amended 2026-12-04, S-9).
 - **"No capacity".** The result of a call that our limits allowed but that
   no provider would answer, or that could not be counted because the count
   store could not be reached (R-056).
@@ -440,9 +438,6 @@ requirements when their turn comes. See "Out of scope".
 
 ### R-019: Fall back when a quota is used up
 
-- Proposed: amendment S-9 (OQ-058, OQ-060), 2026-12-04, not yet approved by
-  the owner. Until the owner approves it, R-019 as approved on 2026-12-03
-  stands; that text is quoted in OPEN_QUESTIONS.md, OQ-060.
 - Requirement: The system shall answer a request without an image from the
   next provider in the decided order when the current provider's quota is
   used up: Cloudflare Workers AI, then OpenRouter's free models (D-042,
@@ -450,8 +445,7 @@ requirements when their turn comes. See "Out of scope".
   a free model that does not train on prompts, set in configuration (owner,
   OQ-058); SambaNova is not used (owner, OQ-028). The fallback model does
   not read images, so a request with an image has no fallback: R-055 says
-  what happens to it (amended 2026-12-04, S-9, proposed, not yet approved
-  by the owner).
+  what happens to it (amended 2026-12-04, S-9).
 - Why: G-3, "falls back when a quota is used up". No model call may cost
   money and no provider may train on prompts (R-033, R-045; owner,
   OQ-058); no free OpenRouter model that passes both and reads images was
@@ -460,11 +454,10 @@ requirements when their turn comes. See "Out of scope".
   - Given an environment has spent its share at the first provider, or that
     provider refuses for lack of quota, when a request without an image is
     sent from that environment, then it is answered by the second provider
-    and the caller gets a normal answer (amended 2026-12-04, S-9, proposed,
-    not yet approved by the owner).
+    and the caller gets a normal answer (amended 2026-12-04, S-9).
   - Given a request with an image, when it is sent, then it is never sent
     to the fallback model, whatever its label and whatever share is left
-    (added 2026-12-04, S-9, proposed, not yet approved by the owner).
+    (added 2026-12-04, S-9).
   - Given a request answered by fallback, when its LLM trace is read, then
     it shows the fallback and the provider that answered.
 - Verified by: test
@@ -577,8 +570,7 @@ requirements when their turn comes. See "Out of scope".
     call, when a visitor causes a model call, then it is answered. For a
     request with an image only Workers AI can (R-055): with production's
     Workers AI share spent it is refused with "limit reached", though
-    OpenRouter's share is left (amended 2026-12-04, S-9, proposed, not yet
-    approved by the owner).
+    OpenRouter's share is left (amended 2026-12-04, S-9).
   - Given production has reached the daily cap, when a visitor causes
     a model call, then it is refused with a distinct "limit reached" result
     and no model is called.
@@ -588,7 +580,7 @@ requirements when their turn comes. See "Out of scope".
 - Note: what the cap buys, at the costs per question in SQ-009 (assumed,
   not measured): 6,000 units is about 48 hard, 158 medium or 660 simple
   calls a day, plus 30 on the fallback, which answers only requests
-  without an image (S-9, proposed, not yet approved by the owner). A
+  without an image (S-9). A
   visitor may cause up to 60
   counted calls a day (R-022): at these costs one visitor using their full
   limit on hard calls could spend the whole share, about 2 to 3 could on
@@ -679,9 +671,7 @@ requirements when their turn comes. See "Out of scope".
     a model that cannot read images; there is no fallback for it. The
     refusal is "no capacity" as in R-020 when the image model refuses, and
     "limit reached" as in R-023 when the environment's share at Workers AI
-    cannot cover it (amended 2026-12-04, S-9, proposed, not yet
-    approved by the owner; until approved, the criterion as approved on
-    2026-12-03 stands, quoted in OPEN_QUESTIONS.md, OQ-060).
+    cannot cover it (amended 2026-12-04, S-9).
 - Verified by: test
 - Depends on: OQ-027 (not yet confirmed that requests with images can pass
   through the gateway).
@@ -1170,7 +1160,7 @@ No test exists yet: nothing may be written before the design is approved.
 | R-016 Requests are labelled | `test_r016_...` in `lib/python/tests/test_models_unit.py` and `test_models_calls.py`; `test_r016_...` in `lib/python/tests/test_models_config.py` | Partly: the label rules, their thresholds, repeatability and that no model is called are tested (T-12); an embedding request carries no label: its reserve body holds none (T-14, `test_r016_an_embedding_request_carries_no_label_and_no_visitor`); the library's thresholds and image estimate agree with `config/models.yaml` (T-16) |
 | R-017 The label picks the model | `test_r017_...` in `lib/python/tests/test_models_calls.py` and `test_gateway_fake.py`; `TestR017...` in `internal/gatewayconfig` and `cmd/platformctl`; `test_r017_...` in `lib/python/tests/test_models_config.py`; cases `r017_...` in `scripts/deploy-count-store_test.sh` | Partly: the library sends the label to the route and refuses an unknown label before any call (T-12), tested against the fake gateway's route; the route is generated from `config/models.yaml` (T-16): each label reaches the map's model and nothing else, an unknown or missing label or tier reaches no model, and the library asks for the route by its name; applying it (create, new version, deploy, read back, `by-label` never written) is tested against a stub of Cloudflare's API; not yet applied on the real gateway, where branching on our metadata and the write calls are unconfirmed (OQ-059 (a) to (c)); D-043's map through the real route is unconfirmed until then |
 | R-018 The model map is configuration | Worker tests titled `R-018: ...` in `store/worker/test`, `test_r018_...` (Python fake of the Worker, and the library in `lib/python/tests/test_models_calls.py`); shared examples `limits-refuse-unknown-names`, `limits-take-effect-on-the-next-call` in `store/examples`, run against both; `TestR018...` in `internal/gatewayconfig`, `cmd/platformctl` and `internal/gateworkflow`; `test_r018_...` in `lib/python/tests/test_models_config.py`; cases `r018_...` in `scripts/deploy-count-store_test.sh` | Partly: the count store enforces the limits it holds from the next call, and the library holds no model name, so a changed map or limit reaches a caller unchanged (T-12, against the fakes); the model map and every limit are now generated from `config/models.yaml` (T-16): rendering is deterministic, changing one label's model changes only its node, each environment's `limits` body holds exactly the names the Worker requires, the library's constants agree with the file, a change to the file or the rendering code runs the `cloudflare-*` jobs, and the deploy writes the limits through the Worker and applies the route, a second run changing nothing (against stubs); not yet run on `main` |
-| R-019 Fall back when a quota is used up | Worker tests titled `R-019: ...` and `R-055, R-019: ...` in `store/worker/test`; shared examples `reserve-primary-with-fallback`, `fallback-when-primary-share-spent`, `settle-answered-by-fallback`, `image-reserves-no-fallback` in `store/examples`, run against both; `test_r019_...` and `test_r055_r019_...` in `lib/python/tests/test_models_calls.py`, `test_models_embed_images.py`, `test_count_store_fake.py` and `test_gateway_fake.py`; `TestR019...`, `TestR055R019...` in `internal/gatewayconfig` | Partly: the count store's tiers and the library's fallback (share spent, quota refusal by status or code; `fell_back` and the provider on the answer) are tested against the fakes (T-12); the generated route leads a refused primary model to the fallback only when `fallback_allowed` is true and tier `fallback` straight to it (T-16, walked over the rendered route). S-9 (proposed 2026-12-04, built): the fallback is `recursive/flint-v1.1:free`; a request with an image never reaches it, in the walked route for every label and tier, in the Worker and its fake (no OpenRouter request reserved, never tier `fallback`) and in the library (a store answer of tier `fallback` for an image is a fault, no gateway call). Unconfirmed: the real route's condition on a fallback output until the first run on `main` (OQ-059 (b), (c)); an answer from the new fallback through the generated route |
+| R-019 Fall back when a quota is used up | Worker tests titled `R-019: ...` and `R-055, R-019: ...` in `store/worker/test`; shared examples `reserve-primary-with-fallback`, `fallback-when-primary-share-spent`, `settle-answered-by-fallback`, `image-reserves-no-fallback` in `store/examples`, run against both; `test_r019_...` and `test_r055_r019_...` in `lib/python/tests/test_models_calls.py`, `test_models_embed_images.py`, `test_count_store_fake.py` and `test_gateway_fake.py`; `TestR019...`, `TestR055R019...` in `internal/gatewayconfig` | Partly: the count store's tiers and the library's fallback (share spent, quota refusal by status or code; `fell_back` and the provider on the answer) are tested against the fakes (T-12); the generated route leads a refused primary model to the fallback only when `fallback_allowed` is true and tier `fallback` straight to it (T-16, walked over the rendered route). S-9 (approved by the owner on 2026-12-04, OQ-060): the fallback is `recursive/flint-v1.1:free`; a request with an image never reaches it, in the walked route for every label and tier, in the Worker and its fake (no OpenRouter request reserved, never tier `fallback`) and in the library (a store answer of tier `fallback` for an image is a fault, no gateway call). Unconfirmed: the real route's condition on a fallback output until the first run on `main` (OQ-059 (b), (c)); an answer from the new fallback through the generated route |
 | R-020 No capacity is reported, not hidden | `test_r020_...` in `lib/python/tests/test_models_unit.py`, `test_models_calls.py` and `test_gateway_fake.py` | Partly: `NoCapacity` within 5 seconds when every provider refuses, told apart from faults and "limit reached", given back after it is raised (T-12, against the fakes); an error body's code is read from `errors`, `error` and the AI error's `internalCode`, so a quota refusal in that shape is `NoCapacity` and the non-existent-model error (5007) stays a fault (`test_r020_...ai_error...`, `test_r020_the_error_codes_are_read_from_every_shape_seen`); an answer that names no provider is a fault with the reservation standing; how fast a real provider's quota refusal comes back and what it looks like are unconfirmed (T-01), and "no paid model" rests on the model map (T-16) |
 | R-021 The answer names its model | `test_r021_...` in `lib/python/tests/test_models_unit.py`, `test_models_calls.py` and `test_gateway_fake.py` | Partly: provider and model on every answer, also after a fallback, tested against the fake gateway (T-12); the provider is read from the header `cf-aig-provider` seen on a routed answer, else from a provider prefix in the model name, and never from `cf-aig-step` (0 on every answer) or the body's `provider` field (`test_r021_the_provider_is_read_from_the_header_then_the_model_name`, `test_r021_cf_aig_step_and_the_bodys_provider_field_are_not_read`, `test_r021_a_routed_answer_is_read_from_cf_aig_provider` and the others named `test_r021_...` for the header); that a routed OpenRouter answer carries `cf-aig-provider` is unseen |
 | R-022 Per-visitor limit | Worker tests titled `R-022: ...` in `store/worker/test` (each acceptance criterion as amended by S-8 in `questions.test.ts`; concurrency in `worker.test.ts`; version 1 rows in `migration.test.ts`), `test_r022_...` (Python fake of the Worker, and the library in `lib/python/tests/test_models_visitors.py`); shared examples `visitor-limit`, `question-sixth-call-answered-seventh-refused`, `visitor-at-ten-finishes-open-question`, `question-given-back-when-its-only-call-fails`, `settle-failed-gives-back`, `visitor-without-question`, `question-without-visitor`, `production-needs-a-visitor` in `store/examples`, run against both | Partly: the count store counts questions (S-8, T-25): every acceptance criterion is tested against the Worker in the local runtime and the fake, including 20 calls of one question at once (exactly 6) and 20 new questions at once (exactly 10); the library's question object (T-13) is tested against the fake in production configuration: the sixth counted call answered and the seventh `LimitReached(per_question)` with no model called, the eleventh question `LimitReached(per_visitor)`, a counted question finished at 10, another visitor answered, the next day and a question across 00:00 UTC, calls given back not counting, the give-back sent before the question's next `reserve`, 12 threads on one question (exactly 6), the IPv6 cut, `NOT_A_VISITOR`, and `InvalidCall` for a call outside its block, a visitor's address in `generate()`, no visitor in production and a bad address; the library cannot tell one demo from another, so the two "demo" criteria are proven as address-and-question counts (the demo itself is the consuming project's); the address header per host is unconfirmed (T-03), so `address_from_headers` names none yet; the count store's version 2 is deployed to development only when this change is merged |
@@ -1206,7 +1196,7 @@ No test exists yet: nothing may be written before the design is approved.
 | R-052 Hard stop on Railway | Not yet written | Not started |
 | R-053 A visitor's network address is not kept | `test_r053_...` (Python: telemetry, the fake of the count store Worker, and the library in `lib/python/tests/test_models_visitors.py`), `TestR053...` (Go), Worker tests titled `R-053: ...` in `store/worker/test` | Partly: the telemetry side, and the Worker's hash, salt and purge (questions included, T-25), are tested locally; that Cloudflare keeps no request body with observability off is unconfirmed (T-02); the library's side (T-13): the address is in no exception message, log line, output or answer, goes only to `reserve` (cut, for IPv6) and never to the gateway or `settle`, and the fake store's rows hold none; not proven by the library alone: the second and fourth criteria (the Worker's expiry and salts); the third criterion is proven for the library's spans (T-15: `test_r053_...` in `test_models_spans.py`, with questions from IPv4, IPv6 and IPv4-mapped addresses across answered, refused, fault and invalid calls, with and without the address in the request's headers: neither the address, its cut, nor a hash of them, nor the call's identifier, is in what the receiver got); a consumer's own telemetry is the consumer's |
 | R-054 Only development may name a model | Shared examples `production-refuses-a-named-model`, `development-accepts-a-named-model` in `store/examples`, run against the Worker and its Python fake; `test_r054_...` in `lib/python/tests/test_models_embed_images.py` and `test_models_unit.py`; `TestR054...` in `internal/gatewayconfig`, `test_r018_allowed_models_agree_with_the_configuration` in `lib/python/tests/test_models_config.py` | Partly: the production count store refuses a named model; the library answers a named model in development only, for a name on its allowed list, with no label and no fallback, reserved at that provider's share, and refuses in production and for a name not on the list with nothing sent (T-14); the fifth criterion is proven by `platformctl validate` (T-16): every entry of the allowed list in `config/models.yaml` must be a provider in use, on no blocked list, and, for Workers AI, have a rate; the list is empty, as is the library's, and a test keeps the two equal; a named model with an image is refused while OQ-052 (a) is open (`test_oq052a_...`); a named OpenRouter model through the real gateway is unconfirmed (T-01) |
-| R-055 A request with an image goes to a model that reads images | `test_r055_...` in `lib/python/tests/test_models_embed_images.py`, `test_count_store_fake.py` and `test_gateway_fake.py`; Worker tests titled `R-055, R-019: ...` in `store/worker/test`; shared example `image-refused-when-workers-ai-share-spent` in `store/examples`; `TestR055...` in `internal/gatewayconfig` | Partly: an image part is marked in `reserve` and in the gateway's metadata beside each of the three labels, the fake route answers it with an image-reading model, and a model outside the image readers is never asked in the library's calls (T-14); the generated route sends an image request of any label to the image model and never to a label's text model (T-16, walked over the rendered route). S-9 (proposed 2026-12-04, built): the fallback does not read images (`map.fallback_reads_images: false`, and `platformctl validate` refuses true); with an image, tier `primary` asks only the image model and its fallback output ends the route, and any other tier ends with no model (walked for every label, tier and failure); with the Workers AI share spent the store answers `refused: daily` and the library `LimitReached("daily")` with no gateway call; when the image model refuses with 429 or a quota code the call is `NoCapacity` and the fallback is not asked; a route that ends with HTTP 500 and `internalCode` 2028 is a fault. Unconfirmed: that the real gateway matches the boolean `image` flag (OQ-059 (b)), that an image answer comes back from the image model (T-01), and whether the real gateway passes the image model's quota refusal on or answers 2028 (then an image request refused for quota is reported as a fault) |
+| R-055 A request with an image goes to a model that reads images | `test_r055_...` in `lib/python/tests/test_models_embed_images.py`, `test_count_store_fake.py` and `test_gateway_fake.py`; Worker tests titled `R-055, R-019: ...` in `store/worker/test`; shared example `image-refused-when-workers-ai-share-spent` in `store/examples`; `TestR055...` in `internal/gatewayconfig` | Partly: an image part is marked in `reserve` and in the gateway's metadata beside each of the three labels, the fake route answers it with an image-reading model, and a model outside the image readers is never asked in the library's calls (T-14); the generated route sends an image request of any label to the image model and never to a label's text model (T-16, walked over the rendered route). S-9 (approved by the owner on 2026-12-04, OQ-060): the fallback does not read images (`map.fallback_reads_images: false`, and `platformctl validate` refuses true); with an image, tier `primary` asks only the image model and its fallback output ends the route, and any other tier ends with no model (walked for every label, tier and failure); with the Workers AI share spent the store answers `refused: daily` and the library `LimitReached("daily")` with no gateway call; when the image model refuses with 429 or a quota code the call is `NoCapacity` and the fallback is not asked; a route that ends with HTTP 500 and `internalCode` 2028 is a fault. Unconfirmed: that the real gateway matches the boolean `image` flag (OQ-059 (b)), that an image answer comes back from the image model (T-01), and whether the real gateway passes the image model's quota refusal on or answers 2028 (then an image request refused for quota is reported as a fault) |
 | R-056 Counts outlast a sleeping service | Worker tests titled `R-056: ...` in `store/worker/test`, `test_r056_...` (Python fake of the Worker, and the library in `lib/python/tests/test_models_calls.py`); shared examples `health` in `store/examples`, run against both; cases `r056_...` in `scripts/deploy-count-store_test.sh` (tables read back before the Worker is deployed, a failed step stops the deploy, a version 1 database migrated only when it lacks the column) | Partly: the count store's tables, its schema version, the move from schema version 1 to 2 (T-25), the day's question identifiers purged, and its refusal when it holds no limits are tested locally; the library fails closed with `NoCapacity` and no gateway call when the store is unreachable, slow or answers 500, and with a fault when it answers anything else unexpected, and its counts outlast a new process (T-12); the same in production configuration, with a visitor's count of 4 questions surviving a new process, and a store that cannot be reached or answers for development refusing a visitor's call with no model called (T-13); the second criterion (a CI run and the owner's machine share the development count) rests on the store, not the library, and is not tested here; not deployed |
 
 ## Open questions
@@ -1214,14 +1204,13 @@ No test exists yet: nothing may be written before the design is approved.
 Full text in OPEN_QUESTIONS.md. The owner answered OQ-011, OQ-013 to
 OQ-026 and OQ-028 to OQ-031 in chat on 2026-12-03; they are resolved there
 and written into the requirements above. OQ-032 to OQ-035, raised by the
-design, are also answered; OQ-035 produced the amendments S-1 to S-3, and OQ-053, answered on 2026-12-04, S-8. These remain open and affect requirements:
+design, are also answered; OQ-035 produced the amendments S-1 to S-3, and OQ-053, answered on 2026-12-04, S-8, and OQ-060, answered on 2026-12-04, S-9. These remain open and affect requirements:
 
 | Question | About | Requirements that depend on it |
 | --- | --- | --- |
 | OQ-002 | Do the stage 1 workloads fit the free tiers? Answered by the first measurements during the build. | R-035 |
 | OQ-009 | What each consuming project needs from platform | the schemas of C-001, C-002, C-009 |
 | OQ-027 | Unconfirmed gateway facts: label routing on a free account, embeddings and images through it, keys, logging per environment. The owner's answer: if the spec is approved, these are checked as the first step of the design. | R-015, R-017, R-019, R-024, R-043, R-046, R-055 |
-| OQ-060 | Does the owner approve the wording of spec amendment S-9 (the fallback `recursive/flint-v1.1:free`, which does not read images; no fallback for a request with an image)? | R-019, R-023, R-055 |
 
 Starting values, accepted by the owner on 2026-12-03: telemetry readable
 within 5 minutes (R-007 to R-009); telemetry sent within 30 seconds of a

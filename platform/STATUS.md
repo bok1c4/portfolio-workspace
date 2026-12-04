@@ -6,7 +6,7 @@
 | Gate | State |
 | --- | --- |
 | Brief | Approved 2026-12-03 |
-| Spec | Approved 2026-12-03 (G-1 to G-4 only); amended the same day, S-1 to S-6, and on 2026-12-04, S-7 and S-8 (the per-visitor limit counts questions). S-9 (the fallback `recursive/flint-v1.1:free`, which does not read images; no fallback for a request with an image) proposed 2026-12-04, awaiting the owner's approval (OQ-060), and already built on branch `feat/platform-flint-fallback` |
+| Spec | Approved 2026-12-03 (G-1 to G-4 only); amended the same day, S-1 to S-6, and on 2026-12-04, S-7, S-8 (the per-visitor limit counts questions) and S-9 (the fallback `recursive/flint-v1.1:free`, which does not read images; no fallback for a request with an image; approved by the owner on 2026-12-04, OQ-060) |
 | Design document | Approved 2026-12-03; count-store sections rewritten for ADR-0006 (Worker in front of D1) and approved 2026-12-04 |
 | Code | In progress: `platformctl` (validate, railway plan, keys check; gateway render on a branch, T-16), telemetry helpers in Python and Go, the count store Worker, and the model library's core (T-12), its visitors and questions (T-13), both merged, its embeddings, images and named model (T-14), all merged, and its LLM spans (T-15, on a branch) |
 | Eval set and published result | None |
@@ -135,8 +135,9 @@ whose wording the owner must confirm: a new goal for the Supabase databases
   `recursive/flint-v1.1:free` on 2026-12-04, which does not read images.
   On branch `feat/platform-flint-fallback` (not merged): the configuration,
   the route, the count store Worker, the library and the fakes give a
-  request with an image no fallback. Waiting on the owner: approval of the
-  wording of spec amendment S-9 (OQ-060). After merge: the route
+  request with an image no fallback. Spec amendment S-9, which says so,
+  was approved by the owner on 2026-12-04 (OQ-060), and C-009 follows it
+  (version 0.3). After merge: the route
   redeployed to `portfolio-dev` (`cloudflare-dev`) and the Worker
   redeployed to `counts-dev`, then a `confirm` run to see an answer from
   the new fallback.

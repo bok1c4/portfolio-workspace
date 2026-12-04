@@ -88,7 +88,7 @@ func branch(t, f string) map[string]Output {
 //	the image model: success -> end; fallback -> end. The fallback model
 //	does not read images (OQ-058; map.fallback_reads_images), so a request
 //	with an image has no fallback and never reaches it on any path (R-055,
-//	R-019; S-9, proposed 2026-12-04). The image condition comes first so
+//	R-019; S-9, approved 2026-12-04). The image condition comes first so
 //	that tier fallback cannot take an image there either.
 //	the fallback model: success -> end; fallback -> end. Cloudflare requires
 //	a fallback output on every model node (seen on 2026-12-04: creating the

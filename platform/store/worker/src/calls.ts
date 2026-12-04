@@ -333,7 +333,7 @@ export async function reserve(ctx: Ctx): Promise<Reply> {
   } else {
     const label = oneOf(b, "label", LABELS);
     limitsName = image ? "model.image" : `model.${label}`;
-    // R-055, R-019 (S-9, proposed 2026-12-04): the fallback model does not
+    // R-055, R-019 (S-9, approved 2026-12-04): the fallback model does not
     // read images, so a request with an image has no fallback. No OpenRouter
     // request is reserved for it, so tier `fallback` is never answered and
     // `fallback_allowed` is false; with no Workers AI share left nothing is

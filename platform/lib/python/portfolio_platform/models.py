@@ -47,7 +47,7 @@ image is an ``image_url`` part of a message; the library marks the request
 ``image: true`` in ``reserve`` and in the gateway's metadata, the label route
 sends it to a model that reads images (C009-6), and nothing is sent to a
 model that cannot (an image the route cannot place is a fault). A request
-with an image has no fallback (S-9, proposed 2026-12-04): the fallback model
+with an image has no fallback (S-9, approved 2026-12-04): the fallback model
 does not read images, so with the Workers AI share spent the store refuses it
 (``LimitReached("daily")``), when the image model refuses for quota the call
 is ``NoCapacity`` (only if the gateway passes that refusal on; see "The
@@ -953,7 +953,7 @@ def _settle_answered(
 #   `internalCode` 2028, "Route terminated without valid response". That end
 #   is reached when a model node fails for ANY reason (refused, failed, timed
 #   out) and its fallback output leads to the end: for a request with an
-#   image whenever the image model fails (it has no fallback, S-9, proposed),
+#   image whenever the image model fails (it has no fallback, S-9),
 #   and for a text request whose fallback was not allowed. 2028 alone does not
 #   say whether the model refused for quota or failed, so it is read as a
 #   fault, never as NoCapacity (design, "The two refusals and faults": every
@@ -1346,7 +1346,7 @@ def _send(
 def _image_reservation(
     config: _Config, call_id: str, reservation: _Reservation, pending: _Pending | None
 ) -> _Reservation:
-    """A request with an image has no fallback (R-055, R-019; S-9, proposed
+    """A request with an image has no fallback (R-055, R-019; S-9, approved
     2026-12-04): the fallback model does not read images. The count store
     never answers tier ``fallback`` for one; if it ever does (a store that
     predates S-9, say), the gateway is not called, the reservation is given

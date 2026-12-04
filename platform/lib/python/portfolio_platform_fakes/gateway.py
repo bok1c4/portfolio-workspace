@@ -66,7 +66,7 @@ Added with T-14 (unconfirmed against the live gateway, T-01, like the rest):
     OpenRouter answered an image sent to the free fallback models (seen on
     2026-12-04, OQ-058). Through the route, ``image: true`` in the metadata is
     read first, before the tier and the label, as the generated route does
-    (S-9, proposed): with ``tier`` ``primary`` it goes to
+    (S-9): with ``tier`` ``primary`` it goes to
     :attr:`GatewayFake.image_model`, whatever the label, and when that model
     fails the route ends (:attr:`GatewayFake.route_end`) and no other model
     is asked; with any other tier the route ends with no model asked. The
@@ -74,7 +74,7 @@ Added with T-14 (unconfirmed against the live gateway, T-01, like the rest):
     through the route. :attr:`GatewayFake.asked` records every model the fake
     ran, with whether the request held an image, so tests can prove it.
 
-Added with S-9 (proposed 2026-12-04):
+Added with S-9 (approved 2026-12-04):
 
     route_end               what the route answers when a model's fallback
                             output leads to the end with no answer:
@@ -209,7 +209,7 @@ class GatewayFake:
         self.fallback_model = fallback_model
         self.image_model = image_model
         # The models that read images, as "<provider>/<model>". The fallback
-        # is not one (S-9, proposed; OQ-058).
+        # is not one (S-9; OQ-058).
         self.image_readers: set[str] = {f"workers-ai/{image_model}"}
         # Every model run, as ("<provider>/<model>", the request held an image).
         self.asked: list[tuple[str, bool]] = []
@@ -372,7 +372,7 @@ class GatewayFake:
         label = metadata.get("label")
         tier = metadata.get("tier")
         if metadata.get("image") is True:
-            # The image branch comes first (S-9, proposed): only tier primary
+            # The image branch comes first (S-9): only tier primary
             # reaches a model, the image model, whatever the label, and its
             # fallback output leads to the end. The fallback model is never
             # asked.

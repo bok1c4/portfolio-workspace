@@ -110,7 +110,7 @@ def with_image(label="simple", tier="primary", fallback_allowed=True):
 
 @pytest.mark.parametrize("label", ["simple", "medium", "hard"])
 def test_r055_r019_the_fake_route_never_sends_an_image_to_the_fallback(gw, label):
-    """S-9 (proposed): with an image, tier primary asks the image model only,
+    """S-9: with an image, tier primary asks the image model only,
     even when it refuses and fallback_allowed is true; any other tier ends
     with no model asked."""
     status, _, body = send(gw, IMAGE_CHAT, metadata=with_image(label))

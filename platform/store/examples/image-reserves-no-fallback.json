@@ -1,6 +1,6 @@
 {
   "requirement": "R-019",
-  "about": "a request with an image reserves only against the Workers AI share: tier primary, no fallback allowed and no OpenRouter request held, because the fallback model does not read images (S-9, proposed)",
+  "about": "a request with an image reserves only against the Workers AI share: tier primary, no fallback allowed and no OpenRouter request held, because the fallback model does not read images (S-9)",
   "env": "dev",
   "steps": [
     {
