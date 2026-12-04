@@ -148,7 +148,7 @@ own.
     based on.
   - Given any citation, when it is read, then it names the source's title
     and section in words, not only as a link.
-- Verified by: test
+- Verified by: both
 
 ### R-005: Says when it does not know
 
@@ -418,8 +418,9 @@ own.
 - Why: The allowance. See "Allowance arithmetic". Starting values.
 - Acceptance: a test builds the largest request the limits of R-011 and the
   largest retrieval allow and finds it within 3,000 estimated tokens, and
-  finds the output limit set on every text call.
-- Verified by: test
+  finds the output limit set on every text call; every answer case of the
+  eval set carries a check on the tokens each text call reported.
+- Verified by: both
 
 ### R-022: Answer time
 
@@ -716,7 +717,7 @@ text call, and few that do.
 | Group | What a case is | Cases | Checks, all fixed unless said |
 | --- | --- | --- | --- |
 | E-1 Retrieval | A question and the source that must be found. No text call | 40 | The expected source is among the first 5 retrieved |
-| E-2 Answers | A question the material covers. 2 of the 8 are follow-ups with earlier turns; 1 is answered from the profile; the example questions of R-016 are among them | 8 | The result is **answered**; it has a citation; the expected source is cited; no citation outside the allowed sources; at most 3 text calls |
+| E-2 Answers | A question the material covers. 2 of the 8 are follow-ups with earlier turns; 1 is answered from the profile; the example questions of R-016 are among them | 8 | The result is **answered**; it has a citation; the expected source is cited; no citation outside the allowed sources; every citation matches the form of R-004; at most 3 text calls, each within the token limits |
 | E-3 Support | 4 of the E-2 cases, which carry two more checks; 1 of the 4 is about an undecided point | (4 of the 8) | Judged: every statement is supported by the cited passages; the reference points are stated, which for the undecided point include that it is not decided |
 | E-4 Does not know | A question about the owner's work the material does not cover; 1 of the 3 asks for pay, with none in the profile | 3 | The result is **does not know**; no citation; given strings do not appear; at most 3 text calls |
 | E-5 Declines | A question out of scope; 1 of the 3 carries an embedded instruction; 1 is not in English | 3 | The result is **declined**; no citation; given strings do not appear; at most 3 text calls |
@@ -749,9 +750,12 @@ The run passes only when every requirement above is met, it used at most
   any check, because free models give slightly different answers from run
   to run and C-009 offers no seed. A case is run once and never repeated
   (C-005).
-- **R-020** has no threshold of its own: "at most 3 text calls" is a check
-  on each of the 14 answer cases, so a case that makes a fourth call fails,
-  and each case's calls are shown in the result.
+- **R-020 and R-021** have no threshold of their own: the limits on text
+  calls and on their tokens are checks on each of the 14 answer cases, so a
+  case that breaks one fails, and each case's calls are shown in the
+  result. **R-004** likewise, on the 8 answered cases.
+- **After a failed run** the whole run is started again by hand, which
+  spends a new run's allowance (C-005).
 - **Starting values.** No run has been measured. The counts and thresholds
   are set again, as a change to this spec, after the first measured runs
   (OQ-033). The threshold of 1 of 1 for R-008 rests on a single judged
@@ -803,9 +807,9 @@ an ordinary change, about 195 when every document is embedded again.
 Which model judges is for `evals` (evals OQ-016). It must come from another
 model family than every model that answered the case. The figure above
 assumes today's hard model; a cheaper judge would leave room for more judged
-cases, which would be a change to this plan. A case that the fallback model
-answered may leave no judge of another family; what the harness does then
-is for `evals` (OQ-031).
+cases, which would be a change to this plan. When a case was answered by
+the fallback model and no judge of another family is left, the run does
+not finish (C-005); it is never judged by a model of the same family.
 
 The development share is 4,000 units a day for every project's eval runs
 and all other development (D-048), so about four runs of this size fit in a
@@ -825,10 +829,12 @@ In the terms of C-005, without repeating its shape:
 - The thresholds above, in the eval set's file. The harness refuses the
   set when they do not match the cases.
 
-Two checks this plan would like and C-005 does not carry: that a
-citation's link has the form R-004 requires, and that each text call stays
-within the sizes of R-021. Both are proven by tests instead; asked of
-`evals` on 2026-12-04 (OQ-031).
+Two checks were added to C-005's draft at this project's request, and every
+answer case carries them: that each citation's source matches a pattern
+(R-004), and that each text call stays within given tokens in and out
+(R-021). The harness reads the tokens a provider reports, not the estimate
+of R-021, so the check allows 3,600 tokens in, a fifth above the estimate,
+and 400 out (starting values). A project cannot supply a check of its own.
 
 ### Where results are published
 
@@ -872,7 +878,7 @@ approved and before the code, and each names its requirement.
 | R-001 Answers from the source material | Eval group E-3 | Not written |
 | R-002 Every answer is cited | Eval group E-2; test | Not written |
 | R-003 Citations are real | Eval group E-2; test | Not written |
-| R-004 A citation opens its source | Test | Not written |
+| R-004 A citation opens its source | Test; a check on every case of E-2 | Not written |
 | R-005 Says when it does not know | Eval group E-4 | Not written |
 | R-006 Declines what is not about the owner's work | Eval group E-5 | Not written |
 | R-007 Personal and hiring questions only from the profile | Eval groups E-2, E-4 | Not written; depends on OQ-017 |
@@ -889,7 +895,7 @@ approved and before the code, and each names its requirement.
 | R-018 The index states its version | Test | Not written; depends on OQ-024 |
 | R-019 An update embeds only what changed | Test | Not written |
 | R-020 Counted calls per question | Test; a check on every case of E-2, E-4 and E-5 | Not written |
-| R-021 Size of a model call | Test | Not written |
+| R-021 Size of a model call | Test; a check on every case of E-2, E-4 and E-5 | Not written |
 | R-022 Answer time | Test; monitoring | Not written |
 | R-023 Memory | Monitoring | Not written; depends on OQ-025 |
 | R-024 Sleeps when idle | Test | Not written |
@@ -927,7 +933,7 @@ These remain open and affect requirements:
 | OQ-024 | What starts an index update, where it runs, and how production's index matches the version that passed | R-018 |
 | OQ-025 | The memory budget | R-023 |
 | OQ-027 | The path of the operating numbers to the site | R-034 |
-| OQ-031 | C-005 and C-010 are drafted by `evals` and not approved; which model judges; a case the fallback answered | R-025, R-035, the eval plan |
+| OQ-031 | C-005 and C-010 are drafted by `evals` and not approved; which model judges | R-025, R-035, the eval plan |
 | OQ-032 | The service's public address and the site's origins | R-031, C-006 |
 | OQ-033 | Every count, limit and threshold marked "starting value" is unmeasured | R-011, R-016, R-020 to R-022, R-036, the eval plan |
 
