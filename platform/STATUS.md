@@ -84,24 +84,14 @@ whose wording the owner must confirm: a new goal for the Supabase databases
 
 ## Blocked on
 
-- The count store: T-11 waits for the owner's approval of the design
-  rewrite for ADR-0006 and for T-02's measurement of one Worker call, which
-  needs the development edit token to be allowed to deploy Workers (design,
-  "Key changes this design needs", item 1). No Worker code exists.
+- The count store is built and deployed in development: `counts-dev`,
+  schema version 2, counting questions (T-11, T-25; S-8). Production's is
+  deployed at go-live. The development store holds no limits yet, so
+  `reserve` answers 500 there, failing closed, until T-16 writes them.
 - Contracts C-001, C-002 and C-009 are still Proposed. C-009 is written
-  (T-05c, `contracts/c-009-model-access.md`) and proposed for registration
-  (P-018), with one point pending the owner (OQ-052 (a)) and its gateway
+  (T-05c, `contracts/c-009-model-access.md`) and registered in
+  `shared/CONTRACTS.md` (P-018, applied 2026-12-04), with one point pending the owner (OQ-052 (a)) and its gateway
   facts unconfirmed until T-01. The per-visitor limit counted in questions
   (spec amendment S-8, OQ-053) was approved on 2026-12-04 and is written
   into it.
-- T-25, the count store Worker counting questions (S-8, OQ-053), is built
-  on the branch `feat/platform-count-questions` and awaits review: schema
-  version 2, `reserve`, `settle`, `limits` and the purge changed, the
-  Python fake and the shared examples following, and the deploy script
-  migrating a version 1 database. Merging it deploys it to `counts-dev`
-  at once (`PLATFORM_STORE_DEV_ENABLED` is on), migrating the live
-  development database. While that store holds no limits, or limits
-  written at version 1 (without `visitor.calls_per_question`), `reserve`
-  answers 500 (fails closed) until the limits are written through the
-  `limits` call (T-16). T-13 (the library's question object) waits for it
-  to be merged.
+- T-13, the library's question object, can start: T-25 is merged.
