@@ -4,6 +4,10 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-04
 
+- Deployed in development: the fallback `recursive/flint-v1.1:free` and
+  the rule that a request with an image has no fallback (S-9). Seen live:
+  flint answers through the gateway, and the library's live check passes
+  unchanged (OQ-058). Not seen: flint answering through the route.
 - Changed: the fallback is `recursive/flint-v1.1:free`, chosen by the owner
   in chat ("Use flint"; OQ-058). It is free, passes the account's
   no-training setting, and does not read images, so a request with an image
