@@ -4,6 +4,11 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-04
 
+- Added: OQ-061, the requests to platform from the approved briefs of
+  `evals` and `ask-boris` (a judge on the allowed list, the remaining
+  share, sampling settings, re-running eval sets, writing a result file,
+  a database, the visitor's address header, published material in
+  development, a cap per eval run). None is decided or built.
 - Changed: proposal P-019 marked Applied. The coordinating session amended
   D-052 in `shared/DECISIONS.md` to name `recursive/flint-v1.1:free`, with
   the rule that only free OpenRouter models are used and that a request
