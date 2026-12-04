@@ -136,10 +136,12 @@ def test_r024_the_answer_holds_every_field_of_c009_12(fakes):
     result = models.embed(["alpha"])
     assert UUID.match(result.call_id)
     assert result.gateway_log_id
-    assert result.usage.input_tokens == 50  # as the provider reports it
+    # The gateway reports 0 tokens for an embedding, so the usage holds the
+    # library's own estimate: `["alpha"]` is 9 characters, 3 tokens.
+    assert result.usage.input_tokens == 3
     assert result.usage.output_tokens == 0
     assert result.usage.allowance_measure == "workers_ai.unit"
-    assert result.usage.allowance_amount == 1.0  # 50 tokens at the fake's rate, rounded up
+    assert result.usage.allowance_amount == 1.0  # 3 tokens at the fake's rate, rounded up
 
 
 def test_r024_the_request_names_bge_m3_on_workers_ai_with_no_label(fakes, store_calls):
@@ -306,7 +308,17 @@ def test_r024_an_unreachable_gateway_is_a_fault(fakes):
         {"data": [], "model": "@cf/baai/bge-m3", "usage": {"prompt_tokens": 1}},
         {"data": [{"embedding": []}], "model": "@cf/baai/bge-m3", "usage": {"prompt_tokens": 1}},
         {"data": [{"embedding": ["x"]}], "model": "@cf/baai/bge-m3", "usage": {"prompt_tokens": 1}},
-        {"data": [{"embedding": [1.0]}], "model": "@cf/baai/bge-m3"},
+        {"data": [{"embedding": [1.0]}], "model": "@cf/baai/bge-m3", "usage": "many"},
+        {
+            "data": [{"embedding": [1.0]}],
+            "model": "@cf/baai/bge-m3",
+            "usage": {"prompt_tokens": -3},
+        },
+        {
+            "data": [{"embedding": [1.0]}],
+            "model": "@cf/baai/bge-m3",
+            "usage": {"prompt_tokens": "9"},
+        },
         {
             "data": [{"embedding": [1.0]}, {"embedding": [1.0, 2.0]}],
             "model": "@cf/baai/bge-m3",
@@ -713,3 +725,46 @@ def test_oq052a_flipping_the_one_constant_gives_the_proposed_reading(
     assert chat.body["messages"] == with_image()
     (body,) = reserves(store_calls)
     assert body["model"] == NAMED and body["image"] is True
+
+
+# -- R-024: an embedding is counted with the library's own estimate
+
+
+def test_r024_the_default_answer_names_bge_m3_as_the_real_one_does(fakes):
+    """Seen: the real answer's `model` is `@cf/baai/bge-m3` with no provider
+    prefix, and its `usage.prompt_tokens` is 0 (the fake's default)."""
+    result = models.embed(["alpha"])
+    assert result.model == "@cf/baai/bge-m3"
+
+
+def test_r024_an_embedding_is_settled_with_the_estimate_when_the_answer_reports_none(
+    fakes, store_calls
+):
+    result = models.embed(["x" * 398])
+    (reserved,) = reserves(store_calls)
+    (settled,) = settles(store_calls)
+    assert reserved["tokens_in_estimate"] == 101
+    assert settled["tokens_in"] == 101 and settled["tokens_out"] == 0
+    assert result.usage.input_tokens == 101
+    spent = usage(fakes)["workers-ai"]
+    assert spent["reserved"] == 0 and spent["used"] == result.usage.allowance_amount > 0
+
+
+@pytest.mark.parametrize("shape", ["zero", "null", "missing"])
+def test_r024_zero_null_and_missing_usage_all_settle_with_the_estimate(fakes, store_calls, shape):
+    fakes.gateway.workers_ai = Step(embed_usage=shape)
+    result = models.embed(["alpha", "beta"])
+
+    estimate = -(-len('["alpha","beta"]') // 4)
+    assert result.usage.input_tokens == estimate
+    (settled,) = settles(store_calls)
+    assert settled["tokens_in"] == estimate
+    assert usage(fakes)["workers-ai"]["used"] > 0  # the store counts units for it
+
+
+def test_r024_tokens_the_answer_does_report_are_used_instead_of_the_estimate(fakes, store_calls):
+    fakes.gateway.workers_ai = Step(embed_usage="reported", tokens_in=50)
+    result = models.embed(["alpha"])
+    assert result.usage.input_tokens == 50
+    (settled,) = settles(store_calls)
+    assert settled["tokens_in"] == 50

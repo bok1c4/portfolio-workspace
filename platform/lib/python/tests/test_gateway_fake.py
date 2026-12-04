@@ -15,11 +15,12 @@ import pytest
 from portfolio_platform_fakes.gateway import GATEWAY_PATH, VERIFY_PATH, GatewayFake, Step
 
 TOKEN = "fake-gateway-token-test-0001"
+TOKEN_ID = "f" * 32  # synthetic, in the form of a Cloudflare token id
 
 
 @pytest.fixture
 def gw():
-    with GatewayFake(TOKEN, token_ids={TOKEN: "portfolio-dev-gateway"}) as g:
+    with GatewayFake(TOKEN, token_ids={TOKEN: TOKEN_ID}) as g:
         yield g
 
 
@@ -63,6 +64,9 @@ def test_r017_the_fake_route_answers_with_the_model_of_the_label(gw):
         status, headers, body = send(gw, CHAT, metadata=routed(label))
         assert status == 200 and body["model"] == model
         assert headers["cf-aig-step"] == "0" and len(headers["cf-aig-log-id"]) == 32
+        # seen: a routed answer names its provider and its model
+        assert headers["cf-aig-provider"] == "workers-ai"
+        assert headers["cf-aig-model"] == model
 
 
 def test_r017_the_fake_route_refuses_an_unknown_label(gw):
@@ -73,7 +77,13 @@ def test_r017_the_fake_route_refuses_an_unknown_label(gw):
 def test_r019_the_fake_route_falls_back_only_when_allowed(gw):
     gw.workers_ai = Step(kind="quota")
     status, headers, body = send(gw, CHAT, metadata=routed())
-    assert (status, headers["cf-aig-step"], body["model"]) == (200, "1", gw.fallback_model)
+    assert (status, body["model"]) == (200, gw.fallback_model)
+    assert headers["cf-aig-step"] == "0"  # says nothing: 0 on every answer, as seen
+    assert (headers["cf-aig-provider"], headers["cf-aig-model"]) == (
+        "openrouter",
+        gw.fallback_model,
+    )
+    assert body["provider"] == "Particle AI"  # OpenRouter's upstream, not ours
     status, _, _ = send(gw, CHAT, metadata=routed(fallback_allowed=False))
     assert status == 429
     status, headers, body = send(gw, CHAT, metadata=routed(tier="fallback", fallback_allowed=False))
@@ -92,10 +102,58 @@ def test_r020_the_fake_scripts_quota_codes_errors_and_retired_models(gw):
 
 
 def test_r021_the_fake_answers_a_named_model_directly(gw):
-    status, _, body = send(gw, {**CHAT, "model": "workers-ai/@cf/example/named"})
+    status, headers, body = send(gw, {**CHAT, "model": "workers-ai/@cf/example/named"})
     assert status == 200 and body["model"] == "@cf/example/named"
-    status, _, body = send(gw, {**CHAT, "model": "openrouter/example/free"})
+    assert "cf-aig-provider" not in headers and "cf-aig-model" not in headers
+    assert headers["cf-aig-step"] == "0"
+    status, headers, body = send(gw, {**CHAT, "model": "openrouter/example/free"})
     assert status == 200 and body["model"] == "example/free"
+    assert "cf-aig-provider" not in headers and "cf-aig-model" not in headers
+
+
+def test_r021_the_fake_headers_of_a_routed_answer_can_be_scripted(gw):
+    gw.workers_ai = Step(routed_provider="", routed_model="")
+    _, headers, _ = send(gw, CHAT, metadata=routed())
+    assert "cf-aig-provider" not in headers and "cf-aig-model" not in headers
+    gw.workers_ai = Step(routed_provider="elsewhere", routed_model="m")
+    _, headers, _ = send(gw, CHAT, metadata=routed())
+    assert (headers["cf-aig-provider"], headers["cf-aig-model"]) == ("elsewhere", "m")
+
+
+def test_r020_the_fake_answers_in_the_ai_error_shape_seen_for_a_missing_model(gw):
+    gw.workers_ai = Step(kind="ai_error", status=400, code=5007)
+    status, _, body = send(gw, CHAT, metadata=routed(fallback_allowed=False))
+    assert status == 400
+    assert set(body) == {"name", "internalCode", "httpCode", "message", "description", "requestId"}
+    assert (body["name"], body["internalCode"], body["httpCode"]) == ("AiError", 5007, 400)
+
+
+def _embed(gw, texts):
+    conn = http.client.HTTPConnection("127.0.0.1", gw.port, timeout=5)
+    try:
+        conn.request(
+            "POST",
+            f"{GATEWAY_PATH}/compat/embeddings",
+            body=json.dumps({"model": "workers-ai/@cf/baai/bge-m3", "input": texts}),
+            headers={"cf-aig-authorization": f"Bearer {TOKEN}"},
+        )
+        r = conn.getresponse()
+        return r.status, json.loads(r.read())
+    finally:
+        conn.close()
+
+
+def test_r024_the_fake_embedding_answer_looks_like_the_real_one(gw):
+    status, body = _embed(gw, ["a", "b"])
+    assert status == 200 and body["model"] == "@cf/baai/bge-m3"
+    assert body["usage"]["prompt_tokens"] == 0
+    assert [d["index"] for d in body["data"]] == [0, 1]
+    gw.workers_ai = Step(embed_usage="null")
+    assert _embed(gw, ["a"])[1]["usage"] is None
+    gw.workers_ai = Step(embed_usage="missing")
+    assert "usage" not in _embed(gw, ["a"])[1]
+    gw.workers_ai = Step(embed_usage="reported", tokens_in=9)
+    assert _embed(gw, ["a"])[1]["usage"]["prompt_tokens"] == 9
 
 
 def test_r039_the_fake_token_check_returns_the_identifier_of_a_known_token(gw):
@@ -109,7 +167,7 @@ def test_r039_the_fake_token_check_returns_the_identifier_of_a_known_token(gw):
             conn.close()
 
     status, body = verify(TOKEN)
-    assert status == 200 and body["result"] == {"id": "portfolio-dev-gateway", "status": "active"}
+    assert status == 200 and body["result"] == {"id": TOKEN_ID, "status": "active"}
     assert verify("fake-unknown-token")[0] == 401
 
 

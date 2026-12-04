@@ -49,8 +49,12 @@ func (p Problem) String() string {
 
 // Key is one entry of the record.
 type Key struct {
-	Name            string `json:"name"`
-	Identifier      string `json:"identifier"`
+	Name       string `json:"name"`
+	Identifier string `json:"identifier"`
+	// ProviderID is the id the provider's own check returns for the key (for a
+	// Cloudflare token, 32 lowercase hexadecimal characters). Optional; not
+	// secret.
+	ProviderID      string `json:"provider_id"`
 	Provider        string `json:"provider"`
 	Environment     string `json:"environment"`
 	Created         string `json:"created"`

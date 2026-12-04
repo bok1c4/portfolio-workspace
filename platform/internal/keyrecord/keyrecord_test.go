@@ -325,3 +325,63 @@ func TestR041RecordShapeIsChecked(t *testing.T) {
 		}
 	}
 }
+
+// TestR039ProviderIDIsKnownAndChecked: the optional `provider_id` (the id the
+// provider's own check returns) is a known field; for a Cloudflare key it must
+// be 32 lowercase hexadecimal characters; it is optional, and another
+// provider's id has no fixed form.
+func TestR039ProviderIDIsKnownAndChecked(t *testing.T) {
+	const good = "d64d636d84520dc1b6ce36d646114a22"
+	field := func(v string) string { return "    provider_id: \"" + v + "\"\n" }
+	r := mustParse(t, recordYAML("[]", keyYAML("CF_TOKEN", "name-1", "cloudflare", "development", false, field(good))))
+	if r.Keys[0].ProviderID != good {
+		t.Errorf("provider_id = %q, want %q", r.Keys[0].ProviderID, good)
+	}
+	mustParse(t, recordYAML("[]", keyYAML("CF_TOKEN", "name-1", "cloudflare", "development", false, "")))
+	mustParse(t, recordYAML("[]", keyYAML("OR_KEY", "name-2", "openrouter", "development", false, field("Any-Form-1"))))
+
+	for label, v := range map[string]string{
+		"name not id": "portfolio-dev-gateway",
+		"upper case":  strings.ToUpper(good),
+		"too short":   good[:31],
+		"too long":    good + "0",
+		"not hex":     strings.Replace(good, "d", "g", 1),
+		"empty":       "",
+		"with space":  " " + good[:31],
+	} {
+		r, ps := parse(t, recordYAML("[]", keyYAML("CF_TOKEN", "name-1", "cloudflare", "development", false, field(v))))
+		if r != nil || len(ps) == 0 {
+			t.Errorf("%s: a Cloudflare provider_id of %q should be refused", label, v)
+			continue
+		}
+		if !strings.Contains(joined(ps), "provider_id") || !strings.HasSuffix(strings.TrimSpace(ps[0].String()), "(R-041)") {
+			t.Errorf("%s: want a problem naming provider_id, got %s", label, joined(ps))
+		}
+		if strings.Contains(joined(ps), v) && v != "" {
+			t.Errorf("%s: the problem quotes the value: %s", label, joined(ps))
+		}
+	}
+}
+
+// TestR039CommittedRecordHoldsTheDevelopmentGatewayProviderID: the id seen in
+// the `confirm` run of 2026-12-04 is recorded for the development gateway
+// token; the production gateway token's id has not been read, so it has none.
+func TestR039CommittedRecordHoldsTheDevelopmentGatewayProviderID(t *testing.T) {
+	raw, err := os.ReadFile(recordPath)
+	if err != nil {
+		t.Fatal(err)
+	}
+	r, ps := loadSchema(t).Parse("platform/keys/record.yaml", raw)
+	if len(ps) > 0 {
+		t.Fatal(joined(ps))
+	}
+	got := map[string]string{}
+	for _, k := range r.Keys {
+		if k.Name == "CLOUDFLARE_GATEWAY_TOKEN" && k.Active() {
+			got[k.Environment] = k.ProviderID
+		}
+	}
+	if got[Development] != "d64d636d84520dc1b6ce36d646114a22" || got[Production] != "" || len(got) != 2 {
+		t.Errorf("gateway token provider ids = %v", got)
+	}
+}

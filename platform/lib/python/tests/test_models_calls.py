@@ -336,9 +336,38 @@ def test_r020_an_answer_that_is_not_a_chat_completion_is_a_fault_and_stays_count
 
 
 def test_r020_an_answer_that_does_not_say_who_answered_is_a_fault(fakes):
-    fakes.gateway.workers_ai = Step(step="")  # no cf-aig-step header
-    with pytest.raises(models.ModelFault, match="which provider"):
+    """No `cf-aig-provider` and no provider prefix in the model name: a model
+    may have run, so the reservation stands (C009-18)."""
+    fakes.gateway.workers_ai = Step(routed_provider="")
+    with pytest.raises(models.ModelFault, match="which provider") as caught:
         models.generate(HELLO)
+    assert caught.value.status == 200
+    assert settled(fakes)["workers-ai"]["reserved"] > 0
+
+
+def test_r020_an_error_in_the_ai_error_shape_that_is_no_quota_code_is_a_fault(fakes):
+    """Seen: a model that does not exist answers HTTP 400 with `internalCode`
+    5007. It is a fault, however it is shaped."""
+    fakes.gateway.workers_ai = Step(kind="ai_error", status=400, code=5007)
+    fakes.set_limits({"share.openrouter": 0})
+    with pytest.raises(models.ModelFault) as caught:
+        models.generate(HELLO)
+    assert type(caught.value) is models.ModelFault
+    assert caught.value.status == 400
+    assert settled(fakes)["workers-ai"]["reserved"] == 0
+
+
+@pytest.mark.parametrize("code", [3036, "3036"])
+def test_r020_a_quota_code_in_the_ai_error_shape_is_no_capacity(fakes, code):
+    """The store's quota codes are matched against `internalCode` too, so a
+    quota refusal in the shape of the AI error is told from a fault. (Such a
+    refusal has not been seen; only the shape has.)"""
+    fakes.gateway.workers_ai = Step(kind="ai_error", status=400, code=code)
+    fakes.set_limits({"share.openrouter": 0})
+    with pytest.raises(models.NoCapacity) as caught:
+        models.generate(HELLO)
+    assert not isinstance(caught.value, models.ModelFault)
+    assert settled(fakes)["workers-ai"]["reserved"] == 0  # given back
 
 
 def test_r020_exception_messages_hold_no_request_text_or_key(fakes):
@@ -401,9 +430,66 @@ def test_r021_a_structured_answer_is_requested_and_returned_as_text(fakes):
 
 
 def test_r021_a_model_name_with_its_provider_is_read_from_the_answer(fakes):
-    fakes.gateway.workers_ai = Step(model="openrouter/example/free", step="")
+    fakes.gateway.workers_ai = Step(model="openrouter/example/free", routed_provider="")
     answer = models.generate(HELLO)
     assert (answer.provider, answer.model) == ("openrouter", "openrouter/example/free")
+
+
+def test_r021_a_routed_answer_is_read_from_cf_aig_provider(fakes, store_calls):
+    """Seen: the body's model is `@cf/...` with no prefix, and the header
+    `cf-aig-provider` says `workers-ai`."""
+    answer = models.generate(HELLO)
+    assert (answer.provider, answer.model) == ("workers-ai", "@cf/example/simple")
+    (chat,) = fakes.gateway.chat_requests()
+    assert chat.metadata["tier"] == "primary"
+    (settle,) = [b for c, b in store_calls if c == "settle"]
+    assert (settle["provider"], settle["model"]) == ("workers-ai", "workers-ai/@cf/example/simple")
+
+
+def test_r021_the_header_decides_over_a_step_that_says_nothing(fakes):
+    """`cf-aig-step` is 0 on every answer, the fallback's too: the fallback is
+    told by its provider header, never by the step."""
+    fakes.gateway.workers_ai = Step(kind="quota")
+    answer = models.generate(HELLO)
+    assert (answer.provider, answer.model, answer.fell_back) == (
+        "openrouter",
+        "particle-ai/particle-1",
+        True,
+    )
+    assert answer.usage.allowance_measure == "openrouter.request"
+
+
+def test_r021_a_fallback_tier_answer_is_read_from_the_header_too(fakes):
+    fakes.set_limits({"share.workers-ai": 1})  # the route runs only the fallback
+    answer = models.generate(HELLO)
+    assert (answer.provider, answer.fell_back) == ("openrouter", True)
+    (chat,) = fakes.gateway.chat_requests()
+    assert chat.metadata["tier"] == "fallback"
+
+
+def test_r021_the_bodys_own_provider_field_is_not_taken_for_ours(fakes):
+    """An OpenRouter answer's body says `"provider": "Particle AI"`: that is
+    OpenRouter's upstream. With no header and no prefix the call is a fault,
+    not an answer by a provider read from that field."""
+    fakes.gateway.workers_ai = Step(kind="quota")
+    fakes.gateway.openrouter = Step(routed_provider="")
+    with pytest.raises(models.ModelFault, match="which provider"):
+        models.generate(HELLO)
+
+
+def test_r021_a_header_naming_an_unknown_provider_is_not_believed(fakes):
+    fakes.gateway.workers_ai = Step(routed_provider="some-other-provider")
+    with pytest.raises(models.ModelFault, match="which provider"):
+        models.generate(HELLO)
+
+
+def test_r021_a_named_model_takes_its_provider_from_the_name(fakes):
+    """A call naming a model carries neither routed header; the library knows
+    the provider from the name."""
+    answer = models.generate(HELLO, model="workers-ai/@cf/example/named")
+    assert (answer.provider, answer.fell_back) == ("workers-ai", False)
+    (chat,) = fakes.gateway.chat_requests()
+    assert chat.metadata is None
 
 
 # -- R-023: daily cap (in development configuration; see the module docstring)
@@ -651,3 +737,28 @@ def test_r056_counts_live_in_the_store_not_in_the_process(fakes):
     with pytest.raises(models.LimitReached):
         models.generate(HELLO)
     assert settled(fakes)["workers-ai"]["used"] >= 100
+
+
+def test_r039_a_production_call_with_no_known_token_id_sends_nothing_and_holds_no_key(
+    monkeypatch,
+):
+    """The production gateway token's id has not been read, so the library
+    holds none: a production call fails closed with `ModelFault` before the
+    token check, the count store or the gateway is touched."""
+    with ModelAccessFakes("production") as f:
+        # Undone before the fakes stop, which put back the library's own.
+        with monkeypatch.context() as patch:
+            patch.setattr(models, "GATEWAY_TOKEN_IDENTIFIERS", {"development": "0" * 32})
+            for _ in range(2):
+                with pytest.raises(models.ModelFault) as caught:
+                    models.generate(HELLO, visitor_address=models.NOT_A_VISITOR)
+                assert type(caught.value) is models.ModelFault
+                assert PROD_GATEWAY_TOKEN not in str(caught.value)
+            with pytest.raises(models.ModelFault):
+                models.embed(["alpha"])
+        assert f.gateway.requests == []  # not even the token check
+        assert f.usage() == {}  # the store saw no reserve
+
+
+def test_r039_the_shipped_library_has_no_production_id_yet():
+    assert set(models.GATEWAY_TOKEN_IDENTIFIERS) == {"development"}
