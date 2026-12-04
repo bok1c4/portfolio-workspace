@@ -4,6 +4,14 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-04
 
+- Added: `docs/spec-amendments.md`: sixteen amendments to the approved
+  spec and to C-006, proposed after an independent review. Not approved;
+  SPEC.md is unchanged.
+- Decided: the owner's answers in chat from the review: one shared daily
+  share is accepted while `ask-boris` is the only demo (OQ-034); no
+  production deploy before judged checks run (OQ-035); four judge calls a
+  run (OQ-036).
+- Changed: OPEN_QUESTIONS.md: OQ-026 reopened, OQ-037 raised, P-009 added.
 - Decided: SPEC.md approved by the owner in chat on 2026-12-04 (D-008),
   with its starting values and the points marked "proposed here". The
   design may now be started; it has not been.

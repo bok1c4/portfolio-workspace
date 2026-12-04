@@ -18,10 +18,16 @@ SPEC.md is written: 36 requirements, the eval plan with its thresholds and
 the allowance arithmetic, and the traceability table. Contract C-006 is
 written at `contracts/c-006-question-answering.md`, version 0.1. The owner
 started the spec on 2026-12-04, relayed by the coordinating session, and
-approved it in chat the same day. Nothing is in progress.
+approved it in chat the same day.
+
+An independent review of the approved spec followed. Sixteen amendments are
+proposed in `docs/spec-amendments.md` and wait for the owner; SPEC.md is
+unchanged until then.
 
 ## Next
 
+- The owner approves the proposed amendments S-1 to S-16, or asks for
+  changes. Pull request 54 stays unmerged until then.
 - The owner approves the `evals` spec, whose draft contracts C-005 and
   C-010 the eval plan is written to (OQ-031).
 - The coordinating session looks at proposals P-006 to P-008.
