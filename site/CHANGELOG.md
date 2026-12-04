@@ -4,6 +4,8 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-04
 
+- Decided: BRIEF.md approved by the owner in chat, covering the goals, the
+  non-goals and the order of delivery (D-008). OQ-001 resolved with it.
 - Changed: BRIEF.md rewritten from the shared decisions, the approved briefs
   of `platform`, `ask-boris` and `evals`, and a read of the live site and
   its repository. Status: Draft, awaiting the owner's approval.

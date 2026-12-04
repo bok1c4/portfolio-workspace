@@ -6,8 +6,6 @@ Unknowns are written here, never assumed. Entry format is described in
 
 ## Open
 
-- **OQ-001** (2026-12-03) What are the non-goals of this project? None have been stated.
-  Note (2026-12-04): BRIEF.md now proposes a list under "Non-goals". It is resolved when the owner approves the brief.
 - **OQ-003** (2026-12-03) What does each project's page contain beyond the demo, the eval page, and the architecture and decisions page?
   Note (2026-12-04): at brief level, a status part: what the project is for and the phase it is in (BRIEF.md, "What the site shows for a project"; OQ-011). Still open for the spec: whether a page also links to the project's folder in the repository, its changelog and its open questions, and what `platform`'s page shows in place of eval results (D-018, OQ-022).
 - **OQ-004** (2026-12-03) Are demos embedded in the site or linked to on their own addresses?
@@ -30,6 +28,8 @@ Unknowns are written here, never assumed. Entry format is described in
 
 ## Resolved
 
+- **OQ-001** (raised 2026-12-03, resolved 2026-12-04) What are the non-goals of this project? None have been stated.
+  Answer: The list in BRIEF.md, "Non-goals", approved with the brief. Given by the owner in chat.
 - **OQ-002** (raised 2026-12-03, resolved 2026-12-04) Does a portfolio site already exist that this project starts from, or is it built new? See SQ-003 in ../shared/OPEN_QUESTIONS.md.
   Answer: A site exists at bok1c4.com and this project starts from it (SQ-003, D-037, D-039). Which repository and whether it is extended are OQ-009 and OQ-010.
 - **OQ-005** (raised 2026-12-03, resolved 2026-12-04) How do eval results reach the site: read at build time, or fetched live? This shapes C-005.
@@ -37,7 +37,7 @@ Unknowns are written here, never assumed. Entry format is described in
 - **OQ-006** (raised 2026-12-03, resolved 2026-12-04) What domain does the site use, and who manages it?
   Answer: bok1c4.com (D-039), managed by the owner. Moving its DNS is a separate step the owner confirms (D-035).
 - **OQ-007** (raised 2026-12-03, resolved 2026-12-04) What other content does the site carry (about, CV, writing, contact)?
-  Answer: What it carries today stays: introduction, earlier projects, experience, skills, how the owner works with AI, home lab, contact, and the resume page with the CV (OQ-010). No blog and no contact form are added (BRIEF.md, "Non-goals", proposed).
+  Answer: What it carries today stays: introduction, earlier projects, experience, skills, how the owner works with AI, home lab, contact, and the resume page with the CV (OQ-010). No blog and no contact form are added (BRIEF.md, "Non-goals").
 - **OQ-008** (raised 2026-12-03, resolved 2026-12-04) How are demos protected from abuse by public visitors (rate limits, cost caps)?
   Answer: By `platform`, not by the site: 10 questions a day per visitor shared across every demo, at most 6 counted model calls a question, and a daily share for all visitors together, enforced by platform's client library (D-047, D-048, C-009). The site states the limit (D-059).
 - **OQ-009** (raised 2026-12-04, resolved 2026-12-04) Which repository holds the site's code, and what is it built with?
