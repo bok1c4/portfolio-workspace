@@ -1,0 +1,15 @@
+# Throwaway Worker for the T-02 measurement. Deployed and deleted by the
+# `confirm` workflow. Bound to the development database only.
+name = "counts-dev-measure"
+main = "worker.js"
+compatibility_date = "2026-11-01"
+workers_dev = true
+preview_urls = false
+
+[observability]
+enabled = false
+
+[[d1_databases]]
+binding = "DB"
+database_name = "counts-dev"
+database_id = "124f9074-b723-4e12-b385-bb22c9abfa06"

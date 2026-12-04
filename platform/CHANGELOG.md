@@ -4,6 +4,13 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-04
 
+- Added: the Worker timing of T-02's first step. `confirm` gains an opt-in
+  job that deploys a throwaway Worker (`platform/store/measure`) bound to
+  the development database, times 20 calls and deletes it
+  (`platform/scripts/measure-worker.sh`). Tried locally in Cloudflare's
+  runtime; not yet run against Cloudflare. The Worker is named
+  `counts-dev-measure`, not `counts-dev` as the design says, so the real
+  name is never used by a throwaway.
 - Decided: the owner approved the design rewrite for the count-store
   Worker (ADR-0006) on 2026-12-04, including that the Worker computes the
   visitor hash and that a call is refused when the Worker cannot be

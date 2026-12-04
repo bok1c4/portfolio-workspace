@@ -25,6 +25,11 @@ on:
         description: Workers AI model to call (empty for the script's default)
         required: false
         default: ""
+      measure_worker:
+        description: Also deploy the throwaway Worker and time 20 calls (T-02)
+        type: boolean
+        required: false
+        default: false
 
 permissions:
   contents: read
@@ -53,3 +58,26 @@ jobs:
           # text, so the input cannot change what the shell runs.
           CONFIRM_WORKERS_MODEL: ${{ inputs.workers_model }}
         run: bash platform/scripts/confirm.sh
+
+  # T-02, first step (ADR-0006): how long one call to a Worker in front of
+  # D1 takes. Off unless asked for. It deploys a throwaway Worker bound to
+  # the development database, calls it, and deletes it. The only key it is
+  # given is the development edit token; the secret the Worker checks is made
+  # inside the job and never stored.
+  worker-timing:
+    if: github.ref == 'refs/heads/main' && inputs.measure_worker
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: development
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # wrangler 4 needs Node.js 22.12 or newer.
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "22"
+      - name: Deploy, time and delete the throwaway Worker
+        env:
+          CLOUDFLARE_EDIT_TOKEN: ${{ secrets.CLOUDFLARE_EDIT_TOKEN }}
+        run: bash platform/scripts/measure-worker.sh
