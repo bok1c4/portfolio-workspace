@@ -3,6 +3,9 @@
 - Status: Approved 2026-12-04
 - Brief: approved 2026-12-04
 - Last updated: 2026-12-04
+- Amendment drafted 2026-12-04, awaiting the owner's approval: changes S-1
+  to S-11, listed in CHANGELOG.md, after an independent review. The text
+  below is the amended text; it is not in force until approved.
 
 This spec covers all nine goals of BRIEF.md for the first user, `ask-boris`.
 It says what the harness does, never how. A technology is named only where a
@@ -11,8 +14,9 @@ decision in ../shared/DECISIONS.md fixes it, and that decision is cited.
 A requirement marked "Depends on" cannot be built or fully tested until the
 named question or the named work of another project is settled. A point
 marked "proposed here" was not put to the owner on its own; it was approved
-with this spec by the owner in chat on 2026-12-04. Answers the owner gave to open questions are
-cited as "owner, OQ-NNN"; the full answers are in OPEN_QUESTIONS.md.
+with this spec by the owner in chat on 2026-12-04. Answers the owner gave to
+open questions are cited as "owner, OQ-NNN"; the full answers are in
+OPEN_QUESTIONS.md.
 
 ## Scope
 
@@ -76,8 +80,10 @@ reaches its spec. See "Out of scope".
   set by hand (D-062).
 - **Agreement.** The share of a label set's cases on which a judge gave the
   owner's score.
-- **Verified judge.** A judge with a current agreement for a judged check
-  that meets R-032.
+- **Verified judge.** A judge that is on the harness's list of judges and on
+  platform's allowed list, whose newest agreement for a judged check was
+  measured with the judge model and the judging instructions now in use and
+  meets R-032.
 - **Threshold.** For one requirement of a project's spec, the smallest
   number of its cases that must pass. Set in that project's spec.
 - **Preparation.** Work a project does once before its cases run, for
@@ -93,13 +99,14 @@ reaches its spec. See "Out of scope".
   (SQ-019).
 - **Run allowance.** What one run may use: 1,000 Workers AI units (D-061)
   and 5 OpenRouter requests (owner, OQ-026). Preparation is measured apart
-  (R-045).
+  (R-045), and a measurement of a judge has its own allowance of 2,000
+  units (R-046).
 - **Dry run.** A run against platform's fakes, with no keys and no real
   model call.
 
 ## Functional requirements
 
-### Running an eval set
+**Running an eval set**
 
 ### R-001: One command runs an eval set
 
@@ -122,7 +129,8 @@ reaches its spec. See "Out of scope".
   - Given an eval set in a project's folder, when the run starts, then no
     case or threshold comes from anywhere else.
   - Given the harness's own folder, when it is searched, then it holds no
-    case or threshold of another project.
+    case or threshold of another project. Its own label sets (R-016) and the
+    example eval set of its guide (R-039) are not another project's.
 - Verified by: test
 
 ### R-003: A faulty eval set is refused before any model is called
@@ -197,8 +205,9 @@ reaches its spec. See "Out of scope".
 - Acceptance:
   - Given a case whose output fails a check, when the run is made, then the
     entry point was called once for it and the case is failed.
-  - Given any option of the command, when it is used, then none makes a case
-    run more than once in a run.
+  - Given each option the command accepts, as the command itself lists
+    them, when a run is made with it, then the entry point was called once
+    for each case.
 - Verified by: test
 - Note: retries inside the client library after a fault are platform's
   (C-009) and are not a second run of the case.
@@ -217,43 +226,52 @@ reaches its spec. See "Out of scope".
   - Given a dry run that found no fault, when it ends, then it says that it
     measured no quality, and it writes no result to the results place.
 - Verified by: test
+- Depends on: platform's fake gateway, which C-009 says does not exist yet
+  (its "Conformance", platform task T-12).
 
-### Scoring
+**Scoring**
 
 ### R-010: Fixed checks
 
 - Requirement: The system shall score a fixed check from the case and its
   output alone, with no model call, giving the same score for the same
   output every time.
-- Why: G-5, "a fixed check wherever one can decide it".
+- Why: G-5, "a fixed check wherever one can decide it"; G-8, the first
+  checks are the ones `ask-boris` needs.
 - Acceptance:
   - Given the same case and output scored twice, when the scores are
     compared, then they are equal.
   - Given each fixed check listed in C-005, when it is given an output that
     meets it and one that does not, then it passes the first and fails the
     second.
+  - Given an eval set that names a check which is not in C-005's list, or
+    one supplied by the project itself, when the run starts, then the set
+    is refused as in R-003.
 - Verified by: test
 - Note: the first fixed checks are the ones `ask-boris` needs: the kind of
   outcome (answered, not known, declined), whether sources are cited, which
   sources are cited, whether an expected source is among the first few
   retrieved, the form of a cited source, texts that must or must not appear,
-  length, and the number and size of the model calls a case made. The list is in C-005 and grows only by a change
-  to that contract; a project cannot supply a check of its own, so that
+  length, and the number and size of the model calls a case made. The list
+  is in C-005 and grows only by a change to that contract; a project cannot
+  supply a check of its own, so that
   every project is scored by the same published checks.
 
 ### R-011: Judged checks
 
 - Requirement: The system shall score a judged check by asking a judge model
   for a pass or a fail and a one-sentence reason.
-- Why: G-5, "a judge model only where none can".
+- Why: G-5, "a judge model only where none can"; G-8.
 - Acceptance:
   - Given a case with a judged check, when the run is made, then the judge
     received the case's input, the output and the reference material the
     check names, and the case's score for that check is the judge's pass or
     fail.
   - Given a judge answer that is neither a pass nor a fail, when it is
-    read, then the run ends did not finish and the check is never scored as
-    passed.
+    read, then the run ends did not finish with the reason "judge answer
+    unreadable", and the check is never scored as passed.
+  - Given a case with two judged checks, when it is judged, then one judge
+    call is made for each (owner, OQ-039).
 - Verified by: test
 - Note: the first judged checks are whether the cited sources support what
   the answer states, and whether the answer states the reference points
@@ -275,40 +293,55 @@ reaches its spec. See "Out of scope".
 
 ### R-013: The judge is of another family than the model judged
 
-- Requirement: The system shall judge a case only with a judge whose family
-  differs from the family of every model that answered for the feature in
-  that case, the fallback model included.
+- Requirement: The system shall judge a case only with a verified judge
+  whose family differs from the family of every model that answered for the
+  feature in that case, the fallback model included.
 - Why: G-5; SQ-009.
 - Acceptance:
-  - Given a case answered by a model of family A and judges of families A
-    and B available, when the case is judged, then the judge of family B is
-    used.
-  - Given a case answered by models of every family that has a judge, when
+  - Given a case answered by a model of family A, and verified judges of
+    families A and B, when the case is judged, then the judge of family B
+    is used.
+  - Given a case answered by models of every family that has a verified
+    judge for the check, when the case is reached, then the run ends did
+    not finish with the reason that no judge of another family exists.
+  - Given a case answered by a model that is not in the list of R-047, when
     the case is reached, then the run ends did not finish with the reason
-    that no judge of another family exists.
-  - Given a case answered by a model whose family the harness does not know,
-    when the case is reached, then the run ends did not finish.
+    "model family unknown".
 - Verified by: test
 - Depends on: platform putting at least one judge on its allowed list
   (D-050; platform OQ-061 (a)). Which models judge is OQ-016.
+- Note: which judge a case needs is known only once the feature has
+  answered it, because the fallback model may have answered. So this is
+  decided case by case, during the run; R-014 is the check made before it.
 
 ### R-014: An unverified judge stops the run
 
 - Requirement: The system shall end a run as did not finish, before any
-  model call, when the eval set holds a judged check for which no available
-  judge is verified.
+  model call, when the eval set holds a judged check for which no judge is
+  verified.
 - Why: G-5. A requirement that needs a judged check cannot be shown as met
   by a judge nobody has checked (owner, OQ-028).
 - Acceptance:
   - Given an eval set with a judged check and no agreement measured for it,
     when the run starts, then it ends did not finish with the reason "judge
     not verified", and no model was called.
-  - Given an agreement that is below R-032, or was measured with another
-    judge model, other judging instructions or another label set than the
-    ones in use, when the run starts, then the result is the same.
+  - Given a newest agreement that is below R-032, or that was measured with
+    another judge model or other judging instructions than the ones now in
+    use, when the run starts, then the result is the same.
+  - Given a label set that changed after the newest agreement was measured,
+    with the judge model and the judging instructions unchanged, when the
+    run starts, then that agreement still counts, until a measurement on
+    the changed label set is published and takes its place.
   - Given an eval set with fixed checks only, when the run starts, then no
     agreement is needed.
 - Verified by: test
+- Depends on: SQ-019, because agreements are read from the measurements
+  published in the results place under the project `evals`; OQ-030, how a
+  measurement is started in CI; and, after a change of judge model or
+  judging instructions, the measurement being made before any project's
+  run on that commit (asked of `platform` in P-004 (c)). Until a
+  measurement exists such runs do not finish, and are started again by
+  hand (OQ-014).
 
 ### R-015: Agreement with the owner's labels is measured
 
@@ -325,8 +358,9 @@ reaches its spec. See "Out of scope".
     passed and how many of the owner's passes it failed.
 - Verified by: eval
 - Note: this measurement is the eval set of `evals` itself (see "Eval
-  plan"). It draws on the same run allowance as any run (R-020), so it can
-  be made for one check and one judge at a time.
+  plan"). It is a run of its own kind, for one check and one judge, with
+  its own allowance (R-046).
+- Depends on: OQ-030, how a measurement is started in CI.
 
 ### R-016: Labels come only from the owner
 
@@ -353,7 +387,58 @@ reaches its spec. See "Out of scope".
     measured, then the set is refused.
 - Verified by: test
 
-### The verdict
+### R-046: A judge measurement stays inside its own allowance
+
+- Requirement: The system shall end a measurement of a judge as did not
+  finish when it has used more than 2,000 Workers AI units, and shall
+  report no agreement for it.
+- Why: G-5, G-6. A measurement needs at least 20 judge calls, which by the
+  estimates in OQ-037 is about 800 to 2,000 units depending on the judge,
+  more than the 1,000 of an ordinary run. It is made only when the judge
+  model, the judging instructions or a label set changes (owner, OQ-037).
+- Acceptance:
+  - Given a measurement of one check with one judge that uses 1,600 units
+    for 20 cases, when it is made, then it finishes and reports its
+    agreement.
+  - Given a measurement that has used 2,000 units with labelled cases left,
+    when the next judge call would be made, then it ends did not finish
+    with the reason "run allowance used up" and reports no agreement.
+  - Given a request to measure two checks or two judges in one run, when it
+    is started, then it is refused.
+- Verified by: test
+
+### R-047: The family of every model is listed
+
+- Requirement: The system shall keep a list giving the family of every
+  model that can answer for a feature or judge: each model platform's
+  configuration names for a label, for images, as the fallback and on its
+  allowed list.
+- Why: G-5. The client library's answer names the provider and the model,
+  not the family (C009-11), so R-013 needs the family from somewhere.
+- Acceptance:
+  - Given platform's model configuration and the harness's list, when the
+    harness's tests run, then a model named in the first and missing from
+    the second fails a test.
+  - Given an answer from a model that is not in the list, when its case is
+    reached, then R-013's third criterion applies.
+- Verified by: test
+- Note: the content of the list, the fallback model's family included, is
+  established from the providers' own pages in the design (OQ-040).
+
+### R-040: The harness spends allowance only on judging
+
+- Requirement: The system shall itself make no model call other than one
+  judge call for each judged check of a case.
+- Why: G-6.
+- Acceptance:
+  - Given a run with fixed and judged checks against platform's fakes, when
+    the harness's own calls are counted, then each belongs to one judged
+    check of one case, and no judged check has more than one.
+- Verified by: test
+- Depends on: platform's fake gateway, which C-009 says does not exist yet
+  (its "Conformance", platform task T-12).
+
+**The verdict and the allowance**
 
 ### R-018: A case passes only if all its checks pass
 
@@ -383,14 +468,18 @@ reaches its spec. See "Out of scope".
 
 ### R-020: The run stays inside its allowance
 
-- Requirement: The system shall end a run as did not finish when the feature
-  and the judge together have used 1,000 Workers AI units or 5 OpenRouter
-  requests and cases remain (D-061; owner, OQ-026).
+- Requirement: The system shall give no verdict of passed or failed to a
+  run in which the feature and the judge together used more than 1,000
+  Workers AI units or more than 5 OpenRouter requests, and shall start no
+  case and make no judge call once that much is used (D-061; owner,
+  OQ-026).
 - Why: G-6.
 - Acceptance:
   - Given a run whose calls have used 1,000 units with cases left, when the
     next case would start, then the run ends did not finish with the reason
     "run allowance used up" and no further model call is made.
+  - Given a run whose last case takes the total to 1,040 units, when the
+    run is scored, then it ends did not finish, whatever its cases scored.
   - Given a run that used the fallback model five times with cases left,
     when a sixth such call would be needed, then the result is the same.
   - Given a call whose usage the client library could not report, when the
@@ -398,25 +487,59 @@ reaches its spec. See "Out of scope".
     of the run has reported, and the result marks the total as estimated.
   - Given embedding calls made by the feature during a case, when the total
     is kept, then their units are counted.
+  - Given a preparation (R-045), when the total is kept, then its usage is
+    not in it.
 - Verified by: test
 - Depends on: the harness learning every model call the feature made (C-005;
   OQ-031).
+- Note: the harness cannot stop a call the feature makes inside a case. So
+  what a run spends can pass the limit by at most what one case and its
+  judge calls use; its verdict cannot. A limit that stops the spending
+  itself would have to be platform's (P-006 (c)).
 
 ### R-021: A run that cannot finish is told so before it starts
 
 - Requirement: The system shall end a run as did not finish, before any
-  model call, when less of the development share is left than the run
-  allowance.
+  model call and before preparation, when less of the development share is
+  left than the run allowance and the preparation's stated maximum
+  together.
 - Why: G-6. A run that stops half way has spent allowance for nothing.
 - Acceptance:
   - Given 400 units left of the development share, when a run starts, then
     it ends did not finish with the reason "daily allowance too low", and no
     model was called.
+  - Given 1,100 units left and an eval set whose preparation may use 200,
+    when a run starts, then the result is the same.
 - Verified by: test
 - Depends on: platform offering what is left of the share to a consumer
   (platform OQ-061 (b); OQ-015). Until then this requirement is not met and
   R-022 alone applies.
+- Note: when a change to `evals/` or to the model map runs every project's
+  eval set again (D-061), the runs together can need more than the day's
+  4,000 units. The ones that cannot start end here without spending
+  anything, and are started again by hand on a later day (OQ-014). Today
+  only `ask-boris` has an eval set.
 
+### R-045: Preparation is measured apart from the run
+
+- Requirement: The system shall run a project's preparation once before the
+  first case, and report what it used apart from the run allowance.
+- Why: G-6. A feature may need its index brought up to the commit under
+  test; that cost is not part of the 1,000 units, but it is measured and
+  shown, and it draws on the same daily share (owner, OQ-036).
+- Acceptance:
+  - Given an eval set that names a preparation using 190 units and cases
+    using 900, when the run is made, then it finishes, and the result shows
+    190 units of preparation and 900 of the run.
+  - Given an eval set that names a preparation and no maximum for it, when
+    the run starts, then the set is refused as in R-003.
+  - Given a preparation that uses more than the maximum the eval set states
+    for it, that the client library refuses, or that raises any error, when
+    the run is made, then it ends did not finish with the reason
+    "preparation failed" and no case was run.
+  - Given an eval set that names no preparation, when the run is made, then
+    the cases start at once.
+- Verified by: test
 ### R-022: A refused or faulty model call ends the run
 
 - Requirement: The system shall end a run as did not finish when the client
@@ -433,11 +556,13 @@ reaches its spec. See "Out of scope".
     C-005 is followed, then the refusal reaches the harness and is never
     turned into an answer.
 - Verified by: test
+- Depends on: platform's fake gateway, which C-009 says does not exist yet
+  (its "Conformance", platform task T-12).
 
 ### R-023: The run ends itself before the job is cut off
 
-- Requirement: The system shall end a run as did not finish when it has run
-  for 25 minutes.
+- Requirement: The system shall end a run as did not finish when 25 minutes
+  have passed since the command started, preparation included.
 - Why: G-2, G-4. The job is stopped at 30 minutes (platform's `gate`
   workflow); a run that is cut off writes no result. Starting value,
   proposed here.
@@ -461,9 +586,12 @@ reaches its spec. See "Out of scope".
     status is not zero and the output names the reason.
   - Given a harness that itself fails with an unexpected error, then the
     status is not zero.
+  - Given a failed run, a run that did not finish and a refused eval set,
+    when their statuses are compared, then they are three different
+    non-zero values.
 - Verified by: test
-- Note: failed, did not finish and a refused eval set each have their own
-  non-zero status, for a person reading the run. The gate treats them alike.
+- Note: the three values are for a person reading the run. The gate treats
+  them alike.
 
 ### R-025: Nothing lets a run pass below its thresholds
 
@@ -472,11 +600,29 @@ reaches its spec. See "Out of scope".
   run.
 - Why: G-2; a threshold changes only through the project's spec (D-019).
 - Acceptance:
-  - Given every option of the command and every variable it reads, when
-    each is used on a run with a requirement not met, then the exit status
-    is not zero.
+  - Given each option the command accepts and each variable it reads, as
+    the command itself lists them, when a run with a requirement not met is
+    made with it, then the exit status is not zero.
 - Verified by: test
 
+### R-048: Thresholds equal the project's approved spec
+
+- Requirement: The system shall refuse an eval set in which the threshold
+  of a requirement differs from the one in the eval plan of the project's
+  `SPEC.md`, or whose project's spec is not marked approved.
+- Why: G-2; D-019. Otherwise a commit could lower a threshold without the
+  spec change the owner approves (owner, OQ-038).
+- Acceptance:
+  - Given a spec whose eval plan says 7 of 8 for a requirement and an eval
+    set that says 6 of 8, when the run starts, then the set is refused as
+    in R-003 and the requirement is named.
+  - Given a requirement with a threshold in the eval set and none in the
+    spec's eval plan, when the run starts, then the set is refused.
+  - Given a project whose spec's status line does not say approved, when
+    the run starts, then the set is refused.
+- Verified by: test
+- Depends on: every project's eval plan listing its thresholds in one fixed
+  table form (OQ-042; proposed for `shared/CONVENTIONS.md` as P-009).
 ### R-026: Only development, only through the library
 
 - Requirement: The system shall make model calls only through platform's
@@ -489,32 +635,38 @@ reaches its spec. See "Out of scope".
   - Given a run in development, when its network use is observed against
     platform's fakes, then every model request went through the library.
 - Verified by: test
+- Depends on: platform's fake gateway, which C-009 says does not exist yet
+  (its "Conformance", platform task T-12).
 
-### The result
+**The result**
 
 ### R-027: Every run on main leaves a result
 
-- Requirement: The system shall produce one result for every run on `main`,
-  whatever its verdict.
+- Requirement: The system shall produce one result, as a file, for every
+  run on `main`, whatever its verdict.
 - Why: G-3, G-4; D-060.
 - Acceptance:
   - Given a run that passed, one that failed and one that did not finish,
-    when each ends, then each has produced one result in the format of
+    when each ends, then each has produced one result file in the format of
     C-010.
 - Verified by: test
+- Note: producing the file is the harness's. Placing it in the results
+  place is done by the harness or by a step of platform's workflow; which
+  is not settled (SQ-019). R-033 to R-035 and R-037 are written for both.
 
 ### R-028: What a result of a finished run says
 
 - Requirement: The system shall record in the result of a finished run: the
   project, the commit, when it ran, the versions of the harness and of the
   eval set, the verdict, each requirement's cases, passes and threshold,
-  each check's totals, each case with its checks' scores, the models that
-  answered and judged, the allowance used by the run and by each case, the
-  agreement of each judge used, and what the run did not measure.
+  each check's totals, each case with what was expected of it and its
+  checks' scores, the models that answered and judged, the allowance used
+  by the run, by each case and by each case's judge calls, the agreement of
+  each judge used, and what the run did not measure.
 - Why: G-3, G-5, G-7.
 - Acceptance:
-  - Given a finished run, when its result is read without any other file,
-    then each item above can be found in it.
+  - Given a finished run, when its result is checked against the schema of
+    C-010, then it is valid; the schema requires each item above.
   - Given a case a judge scored, when it is read in the result, then it
     names the judge model and shows the judge's reason.
   - Given a requirement of the project's spec that no case names, when the
@@ -523,13 +675,15 @@ reaches its spec. See "Out of scope".
 
 ### R-029: A result shows each case's text
 
-- Requirement: The system shall include in a result each case's input and
-  the output the feature gave, with its citations.
+- Requirement: The system shall include in a result each case's input, what
+  was expected of the output, and the output the feature gave, with its
+  citations and the passages cited.
 - Why: G-3, G-5; a reader can open a case and judge the score (owner,
   OQ-029). Eval data is synthetic or already published by the owner (D-049).
 - Acceptance:
   - Given a finished run, when a case is read in the result, then its
-    question, the answer given and the cited sources are there.
+    question, the expected values its checks used, the answer given, the
+    cited sources and their passages are there.
   - Given a case, when the result is read, then it states whether the
     case's material is synthetic or published by the owner.
 - Verified by: test
@@ -553,8 +707,8 @@ reaches its spec. See "Out of scope".
 - Why: brief, constraints "Repeatability is not given"; OQ-017.
 - Acceptance:
   - Given a finished run made while the client library offers no sampling
-    setting, when its result is read, then it says so in words a reader
-    can understand.
+    setting, when its result is read, then its sampling settings are
+    recorded as none, with the sentence C-010 gives for that case.
 - Verified by: test
 - Depends on: platform OQ-061 (c) for anything stronger than the statement.
 
@@ -572,9 +726,9 @@ reaches its spec. See "Out of scope".
 
 ### R-033: Results are published as files, with their history
 
-- Requirement: The system shall add the result of each run on `main` to the
-  results place, and keep for each project a list of all its results from
-  which the newest, the last that passed and the whole history can be read.
+- Requirement: The system shall produce, with the result of each run on
+  `main`, the project's updated list of all its results, from which the
+  newest, the last that passed and the whole history can be read.
 - Why: G-4; D-060; the site renders from files with no service running
   (C-010).
 - Acceptance:
@@ -585,31 +739,39 @@ reaches its spec. See "Out of scope".
     project's page is built, then nothing else has to be asked of any
     running service.
 - Verified by: test
-- Depends on: SQ-019 (OQ-025): where the results place is, and how a run on
-  `main` is allowed to write to it (platform OQ-061 (e)).
+- Depends on: SQ-019 (OQ-025): where the results place is, how a run on
+  `main` reads it, and who places the new files there (platform OQ-061
+  (e)).
 
 ### R-034: A published result is never changed
 
-- Requirement: The system shall never alter or remove a result once it is in
-  the results place.
+- Requirement: The system shall add to a project's results one new result
+  file and the updated list, and shall never alter or remove an earlier
+  result.
 - Why: G-4, "published as measured". Proposed here.
 - Acceptance:
-  - Given a results place with earlier results, when a new result is added,
-    then every earlier result file is byte for byte the same.
+  - Given a results place with earlier results, when the files of a new run
+    are added, then every earlier result file is byte for byte the same.
 - Verified by: test
+- Depends on: SQ-019.
 
 ### R-035: A result that cannot be published fails the run
 
 - Requirement: The system shall end the command with a non-zero status when
-  the result of a run on `main` could not be added to the results place.
+  it could not produce the result of a run on `main`, or, where the harness
+  itself places it, could not place it in the results place.
 - Why: G-4. Proposed here: otherwise a version could go live with no
   published result behind it (root rule 5; D-060).
 - Acceptance:
-  - Given a run that met every threshold and a results place that refuses
-    the write, when the command ends, then its exit status is not zero and
-    the output says the result was not published.
+  - Given a run that met every threshold and a result file that cannot be
+    written, when the command ends, then its exit status is not zero and
+    the output says the result was not produced.
+  - Given the harness placing results itself and a results place that
+    refuses the write, when the command ends, then its exit status is not
+    zero and the output says the result was not published.
 - Verified by: test
-- Depends on: SQ-019.
+- Depends on: SQ-019. If a step of platform's workflow places the result,
+  that step failing must fail the gate; asked of `platform` in P-004 (b).
 
 ### R-036: Results carry their format's version
 
@@ -625,15 +787,17 @@ reaches its spec. See "Out of scope".
 
 ### R-037: Only runs on main are published
 
-- Requirement: The system shall write to the results place only from a run
-  on `main` in CI.
+- Requirement: The system shall produce files for the results place only in
+  a run on `main` in CI.
 - Why: G-4; a result on the site stands for a version that was merged.
 - Acceptance:
   - Given a dry run or a run started on the owner's machine, when it ends,
-    then the results place is unchanged.
+    then it has produced no file for the results place and the results
+    place is unchanged.
 - Verified by: test
+- Depends on: SQ-019.
 
-### Telemetry and the guide
+**Telemetry and the guide**
 
 ### R-038: A run reports itself as development telemetry
 
@@ -648,24 +812,6 @@ reaches its spec. See "Out of scope".
 - Verified by: test
 - Depends on: OQ-032, which names a run's project and service in telemetry.
 
-### R-045: Preparation is measured apart from the run
-
-- Requirement: The system shall run a project's preparation once before the
-  first case, and report what it used apart from the run allowance.
-- Why: G-6. A feature may need its index brought up to the commit under
-  test; that cost is not part of the 1,000 units, but it is measured and
-  shown, and it draws on the same daily share (owner, OQ-036).
-- Acceptance:
-  - Given an eval set that names a preparation using 190 units and cases
-    using 900, when the run is made, then it finishes, and the result shows
-    190 units of preparation and 900 of the run.
-  - Given a preparation that the client library refuses or that raises any
-    error, when the run is made, then it ends did not finish and no case
-    was run.
-  - Given an eval set that names no preparation, when the run is made, then
-    the cases start at once.
-- Verified by: test
-
 ### R-039: A guide with a working example
 
 - Requirement: The system shall include a guide that shows a project how to
@@ -678,23 +824,17 @@ reaches its spec. See "Out of scope".
 
 ## Quality requirements
 
-### R-040: The harness spends allowance only on judging
-
-- Requirement: Model calls made by the harness itself shall be judge calls
-  only, measured by counting calls in a run against platform's fakes.
-- Acceptance: a test counts the harness's own calls in a run with judged
-  and fixed checks; each one belongs to a judged check of one case, at most
-  one per judged check.
-- Verified by: test
-
 ### R-041: Judge agreement
 
 - Requirement: Agreement of every judge in use with the owner's labels
   shall be at least 90 percent on at least 20 cases for each judged check,
   measured by R-015 (owner, OQ-027).
 - Acceptance: the measurement's result is published in the results place
-  under the project `evals` and shown on the site next to every result the
-  judge scored (D-062).
+  under the project `evals`, and every result the judge scored carries the
+  agreement in the form C-010 gives (C010-12), so that a reader can be
+  shown it next to the score (D-062). Showing it is the site's (site
+  BRIEF.md G-5).
+- Depends on: OQ-030; SQ-019.
 - Verified by: eval
 
 ## Safety and data requirements
@@ -730,6 +870,8 @@ reaches its spec. See "Out of scope".
   - Given a run against platform's fakes with marker values in the
     environment, when the judge requests are read, then they hold no marker.
 - Verified by: test
+- Depends on: platform's fake gateway, which C-009 says does not exist yet
+  (its "Conformance", platform task T-12).
 
 ## Interfaces
 
@@ -742,7 +884,10 @@ reaches its spec. See "Out of scope".
 | C-009 | Model access | consumes | `../platform/contracts/c-009-model-access.md` |
 
 All five are Proposed. `platform` is not a consumer of C-005 or C-010: its
-gate reads only the exit status (platform OQ-023).
+gate reads only the exit status (platform OQ-023). C-005 was settled with
+`ask-boris`. C-010 has not been agreed with `site`, whose spec is not
+started; it is checked against the site's needs when that spec is written
+(OQ-041).
 
 ## Eval plan
 
@@ -760,9 +905,11 @@ The AI feature of `evals` is the judge.
   It gates every other project's run: a judged check without a verified
   judge stops that run (R-014).
 - **When it runs.** When the judge model, the judging instructions or a
-  label set changes. How it is started in CI is open (OQ-030).
+  label set changes, one check and one judge to a run, each within 2,000
+  units (R-046). How it is started in CI is open (OQ-030).
 - **Where it is published.** In the results place under the project
-  `evals`, and on the site next to every judged result (D-062).
+  `evals`, and carried in every judged result so the site can show it next
+  to the score (D-062).
 
 ## Out of scope
 
@@ -777,6 +924,9 @@ The AI feature of `evals` is the judge.
   anything a visitor typed (D-049).
 - People scoring cases as part of a run. The owner's labels are made
   beforehand, not during a run.
+- Judges served through OpenRouter. A measurement alone would need the
+  day's whole share of 20 requests. Proposed here.
+- One judge call scoring several checks (owner, OQ-039).
 - Running a case several times to measure how much scores vary. It would
   cost allowance the run does not have (OQ-017).
 - Checks for tool calls, extracted documents and investigations with hidden
@@ -800,24 +950,24 @@ the code. Each will carry its requirement in its name, for example
 | R-006 The feature never sees what is expected | None yet | Not started |
 | R-007 A feature that breaks on a case fails that case | None yet | Not started |
 | R-008 Each case is run once | None yet | Not started |
-| R-009 A dry run needs no key and spends nothing | None yet | Not started |
+| R-009 A dry run needs no key and spends nothing | None yet | Not started; depends on platform's fake gateway |
 | R-010 Fixed checks | None yet | Not started |
 | R-011 Judged checks | None yet | Not started |
 | R-012 No judge call for a case that already failed a fixed check | None yet | Not started |
 | R-013 The judge is of another family than the model judged | None yet | Not started; depends on platform OQ-061 (a) |
-| R-014 An unverified judge stops the run | None yet | Not started |
-| R-015 Agreement with the owner's labels is measured | None yet | Not started |
+| R-014 An unverified judge stops the run | None yet | Not started; depends on SQ-019, OQ-030 |
+| R-015 Agreement with the owner's labels is measured | None yet | Not started; depends on OQ-030 |
 | R-016 Labels come only from the owner | None yet | Not started |
 | R-017 A label set can show a careless judge | None yet | Not started |
 | R-018 A case passes only if all its checks pass | None yet | Not started |
 | R-019 A requirement is met by its threshold | None yet | Not started |
 | R-020 The run stays inside its allowance | None yet | Not started; depends on OQ-031 |
 | R-021 A run that cannot finish is told so before it starts | None yet | Not started; depends on platform OQ-061 (b) |
-| R-022 A refused or faulty model call ends the run | None yet | Not started |
+| R-022 A refused or faulty model call ends the run | None yet | Not started; depends on platform's fake gateway |
 | R-023 The run ends itself before the job is cut off | None yet | Not started |
 | R-024 The exit status is the verdict | None yet | Not started |
 | R-025 Nothing lets a run pass below its thresholds | None yet | Not started |
-| R-026 Only development, only through the library | None yet | Not started |
+| R-026 Only development, only through the library | None yet | Not started; depends on platform's fake gateway |
 | R-027 Every run on main leaves a result | None yet | Not started |
 | R-028 What a result of a finished run says | None yet | Not started |
 | R-029 A result shows each case's text | None yet | Not started |
@@ -825,18 +975,21 @@ the code. Each will carry its requirement in its name, for example
 | R-031 A result says how far it can be repeated | None yet | Not started |
 | R-032 A judge gates only above the bar | None yet | Not started |
 | R-033 Results are published as files, with their history | None yet | Not started; depends on SQ-019 |
-| R-034 A published result is never changed | None yet | Not started |
+| R-034 A published result is never changed | None yet | Not started; depends on SQ-019 |
 | R-035 A result that cannot be published fails the run | None yet | Not started; depends on SQ-019 |
 | R-036 Results carry their format's version | None yet | Not started |
-| R-037 Only runs on main are published | None yet | Not started |
+| R-037 Only runs on main are published | None yet | Not started; depends on SQ-019 |
 | R-038 A run reports itself as development telemetry | None yet | Not started; depends on OQ-032 |
 | R-039 A guide with a working example | None yet | Not started |
-| R-040 The harness spends allowance only on judging | None yet | Not started |
-| R-041 Judge agreement | None yet | Not started |
+| R-040 The harness spends allowance only on judging | None yet | Not started; depends on platform's fake gateway |
+| R-041 Judge agreement | None yet | Not started; depends on OQ-030, SQ-019 |
 | R-042 No key, token or address in anything the harness writes | None yet | Not started |
 | R-043 Every case declares where its material comes from | None yet | Not started |
-| R-044 The judge is sent only the case and its output | None yet | Not started |
+| R-044 The judge is sent only the case and its output | None yet | Not started; depends on platform's fake gateway |
 | R-045 Preparation is measured apart from the run | None yet | Not started |
+| R-046 A judge measurement stays inside its own allowance | None yet | Not started |
+| R-047 The family of every model is listed | None yet | Not started |
+| R-048 Thresholds equal the project's approved spec | None yet | Not started; depends on OQ-042 |
 
 ## Open questions
 
@@ -852,3 +1005,8 @@ See OPEN_QUESTIONS.md. The ones this spec depends on:
   one.
 - OQ-031: how the harness learns the model calls a feature made.
 - OQ-032: how a run is named in telemetry.
+- OQ-040: the family of each model, the fallback's included.
+- OQ-041: C-010 is not yet agreed with `site`.
+- OQ-042: the fixed form of the thresholds table in a project's eval plan.
+- Platform's fake gateway, which the tests of R-009, R-022, R-026, R-040
+  and R-044 need and which does not exist yet (C-009, "Conformance").

@@ -23,19 +23,9 @@
       ]
     },
     "reason": {
-      "enum": [
-        "invalid_eval_set",
-        "wrong_environment",
-        "judge_not_verified",
-        "no_judge_of_other_family",
-        "daily_allowance_too_low",
-        "limit_reached",
-        "no_capacity",
-        "model_fault",
-        "run_allowance_used",
-        "time_limit",
-        "harness_error"
-      ]
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_]*$",
+      "description": "Known values are listed in C010-10; new ones may be added."
     },
     "model": {
       "type": "object",
@@ -75,7 +65,8 @@
         "owner_fail_judge_pass",
         "owner_pass_judge_fail",
         "measured_at",
-        "run_id"
+        "instructions_version",
+        "label_set_digest"
       ],
       "properties": {
         "check": {
@@ -161,9 +152,11 @@
         "entry_point",
         "material",
         "input",
+        "expected",
         "passed",
         "checks",
-        "calls"
+        "calls",
+        "judge_calls"
       ],
       "properties": {
         "id": {
@@ -250,12 +243,6 @@
         "must_pass": {
           "type": "boolean"
         },
-        "owner_label": {
-          "enum": [
-            "pass",
-            "fail"
-          ]
-        },
         "checks": {
           "type": "array",
           "items": {
@@ -295,6 +282,27 @@
             },
             "openrouter_requests": {
               "type": "integer",
+              "minimum": 0
+            }
+          }
+        },
+        "expected": {
+          "type": "object"
+        },
+        "judge_calls": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "calls",
+            "workers_ai_units"
+          ],
+          "properties": {
+            "calls": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "workers_ai_units": {
+              "type": "number",
               "minimum": 0
             }
           }
@@ -371,7 +379,28 @@
               "reason": {
                 "$ref": "#/$defs/reason"
               }
-            }
+            },
+            "allOf": [
+              {
+                "if": {
+                  "properties": {
+                    "verdict": {
+                      "const": "did_not_finish"
+                    }
+                  }
+                },
+                "then": {
+                  "required": [
+                    "reason"
+                  ]
+                },
+                "else": {
+                  "properties": {
+                    "reason": false
+                  }
+                }
+              }
+            ]
           }
         }
       }
@@ -575,11 +604,22 @@
         "judges": {
           "type": "array",
           "items": {
-            "$ref": "#/$defs/agreement"
+            "allOf": [
+              {
+                "$ref": "#/$defs/agreement"
+              },
+              {
+                "required": [
+                  "run_id"
+                ]
+              }
+            ]
           }
         },
         "agreements": {
           "type": "array",
+          "minItems": 1,
+          "maxItems": 1,
           "items": {
             "$ref": "#/$defs/agreement"
           }
@@ -612,6 +652,13 @@
           "items": {
             "type": "string"
           }
+        },
+        "labelled_cases": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/labelled_case"
+          }
         }
       },
       "allOf": [
@@ -633,25 +680,162 @@
               "cases": false,
               "judges": false,
               "agreements": false,
+              "labelled_cases": false,
               "requirements_without_case": false
             }
           },
           "else": {
             "required": [
               "eval_set",
-              "requirements",
-              "checks",
-              "cases",
               "sampling",
               "not_measured"
             ],
             "properties": {
               "reason": false,
               "reason_detail": false
+            },
+            "if": {
+              "properties": {
+                "kind": {
+                  "const": "judge_agreement"
+                }
+              }
+            },
+            "then": {
+              "required": [
+                "agreements",
+                "labelled_cases"
+              ],
+              "properties": {
+                "requirements": false,
+                "checks": false,
+                "cases": false,
+                "judges": false,
+                "requirements_without_case": false
+              }
+            },
+            "else": {
+              "required": [
+                "requirements",
+                "requirements_without_case",
+                "checks",
+                "cases",
+                "judges"
+              ],
+              "properties": {
+                "agreements": false,
+                "labelled_cases": false
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "verdict": {
+                "const": "passed"
+              },
+              "kind": {
+                "const": "eval"
+              }
+            },
+            "required": [
+              "verdict",
+              "kind"
+            ]
+          },
+          "then": {
+            "properties": {
+              "requirements": {
+                "minItems": 1,
+                "items": {
+                  "properties": {
+                    "met": {
+                      "const": true
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "verdict": {
+                "const": "failed"
+              },
+              "kind": {
+                "const": "eval"
+              }
+            },
+            "required": [
+              "verdict",
+              "kind"
+            ]
+          },
+          "then": {
+            "properties": {
+              "requirements": {
+                "contains": {
+                  "properties": {
+                    "met": {
+                      "const": false
+                    }
+                  },
+                  "required": [
+                    "met"
+                  ]
+                }
+              }
             }
           }
         }
       ]
+    },
+    "labelled_case": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "material",
+        "shown",
+        "owner_label",
+        "judge_score",
+        "agreed"
+      ],
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "material": {
+          "enum": [
+            "synthetic",
+            "published"
+          ]
+        },
+        "shown": {
+          "type": "object"
+        },
+        "owner_label": {
+          "enum": [
+            "pass",
+            "fail"
+          ]
+        },
+        "judge_score": {
+          "enum": [
+            "pass",
+            "fail"
+          ]
+        },
+        "reason": {
+          "type": "string"
+        },
+        "agreed": {
+          "type": "boolean"
+        }
+      }
     }
   }
 }

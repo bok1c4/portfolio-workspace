@@ -4,6 +4,9 @@
 - Last updated: 2026-12-04
 - Amended: 2026-12-04, the wording on eval data brought in line with D-049
   as amended, with the owner's approval in chat
+- Amendment drafted 2026-12-04, awaiting the owner's approval: G-6 and the
+  allowance constraint name preparation and the judge's measurement as
+  apart from a run's 1,000 units (OQ-036, OQ-037)
 
 Rewritten by the `evals` project session on 2026-12-04 from the decisions in
 ../shared/DECISIONS.md and from what `platform` has already built for an eval
@@ -91,7 +94,10 @@ defined (OQ-011, OQ-012).
 - **G-6 Fits the free allowance.** A run costs no money and uses at most a
   quarter of the development share of the daily model allowance, 1,000
   Workers AI units, so that eval runs do not crowd out each other or the
-  owner's own development (D-044, D-048; owner, OQ-013). Running out is a failed run, never a pass and never a
+  owner's own development (D-044, D-048; owner, OQ-013). Two things are
+  measured apart from that: a project's preparation before its cases, and
+  the rare measurement of a judge, which may use up to 2,000 units (owner,
+  OQ-036, OQ-037). Running out is a failed run, never a pass and never a
   silently smaller run.
 - **G-7 Traceable to requirements.** Each case names the requirement it
   proves, and a result shows, for each requirement, which cases stand behind

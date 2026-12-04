@@ -45,7 +45,7 @@ the command (C005-10). The harness holds no case of any project.
 | `schema_version` | integer, exactly `1` | yes | Version of this contract |
 | `project` | string | yes | The project's name; equals its folder and the `project` of its `platform.yaml` (C-001) |
 | `entry_points` | mapping, at least one | yes | Name to a callable of the project, and the kind of output it returns: `answer` or `retrieval` (C005-5, C005-6) |
-| `prepare` | string | no | A callable run once before the cases (C005-17) |
+| `prepare` | mapping | no | A callable run once before the cases, and `max_units`, the most Workers AI units it may use (C005-17) |
 | `thresholds` | mapping | yes | Requirement ID to `min_passed` and `of`: at least `min_passed` of its `of` cases must pass. Every requirement a case names MUST have one, and `of` MUST equal the number of cases that name it |
 | `cases` | list, at least one | yes | The cases (C005-3) |
 
@@ -91,7 +91,7 @@ An entry point returns one mapping. For the kind `answer`:
 | --- | --- | --- | --- |
 | `outcome` | string | yes | What the feature did with the question, for example answered, not known or declined. The harness only compares it for equality; its values are the project's to define (for `ask-boris`, in C-006) |
 | `text` | string | yes | What a visitor would be shown |
-| `citations` | list of `{source, text}` | yes, may be empty | Each cited source: an identifier a visitor can open, and the passage of it the feature relied on. The passage is for the harness only; it is what a judge is shown |
+| `citations` | list of `{source, text}` | yes, may be empty | Each cited source: an identifier a visitor can open, and the passage of it the feature relied on. The passage is what a judge is shown. A visitor of the feature need not see it, but it is published in the result (C-010), so it MUST be material that may be public |
 | `calls` | list | yes, may be empty | Every model call made for this case (below) |
 
 For the kind `retrieval`:
@@ -148,13 +148,19 @@ Decided by a judge model with a pass or a fail and a one-sentence reason.
   labels. An eval set that uses a judged check with no verified judge does
   not run (R-014). A project that wants to deploy before a judge is
   verified uses fixed checks only.
-- Each judge call spends the run's allowance. A project SHOULD use a judged
-  check only on cases no fixed check can decide.
+- Each judged check of a case is one judge call of its own; one call never
+  scores two checks (owner, evals OQ-039). Each call spends the run's
+  allowance. A project SHOULD use a judged check only on cases no fixed
+  check can decide.
 
 **C005-9. Thresholds are the project's.** (R-019, R-025)
 A threshold in the eval set MUST equal the one in the eval plan of the
-project's approved spec. It changes only by a change to that spec, approved
-by the owner (D-019). The harness offers no way to relax one for a run.
+project's approved spec. The harness reads that eval plan and refuses the
+eval set when a threshold differs or the spec is not marked approved (R-048;
+owner, evals OQ-038). For that, a project's eval plan lists its thresholds
+in one fixed table form, which is not settled yet (evals OQ-042). A
+threshold changes only by a change to the spec, approved by the owner
+(D-019). The harness offers no way to relax one for a run.
 
 ## What the project gets back
 
@@ -182,11 +188,13 @@ both.
 
 **C005-13. What ends a run early.** (R-003, R-014, R-020 to R-023)
 A run did not finish when: the eval set breaks this contract; a judged
-check has no verified judge; no judge of another family exists for a case;
-the client library answers any call with `LimitReached`, `NoCapacity` or
-`ModelFault`; the run has used 1,000 Workers AI units or 5 OpenRouter
-requests with cases left (D-061; owner, evals OQ-026); or it has run for 25
-minutes. The allowance counts the feature's calls, embeddings included, and
+check has no verified judge; no verified judge of another family exists for
+a case, or a model that answered has no known family; a judge's answer
+cannot be read as pass or fail; the client library answers any call with
+`LimitReached`, `NoCapacity` or `ModelFault`; preparation failed; the run
+has used 1,000 Workers AI units or 5 OpenRouter requests with cases left,
+or more than that at its end (D-061; owner, evals OQ-026); or 25 minutes
+have passed since the command started. The allowance counts the feature's calls, embeddings included, and
 the judge's together. Each case is run once; a threshold is applied to that
 one run (R-008).
 
@@ -212,7 +220,10 @@ to the commit under test. The harness calls it once before the first case.
 It returns the `calls` it made, as in C005-6. Its usage is not counted in
 the run's 1,000 units and 5 requests, but it is measured, shown in the
 result apart from the run's, and drawn from the same daily development
-share (owner, evals OQ-036). A refusal or fault of the client library
+share (owner, evals OQ-036). The eval set MUST state `max_units` for it; a
+preparation that uses more ends the run as did not finish, and a run does
+not start when less of the day's share is left than 1,000 units and
+`max_units` together (R-021). A refusal or fault of the client library
 during it ends the run as did not finish (C005-14); any other error does
 too, since no case can then be trusted.
 
@@ -229,6 +240,7 @@ labelled it.
 | How the harness learns every model call a feature made | evals OQ-031 |
 | Whether a judge must be measured again on each project's own material | evals OQ-033 |
 | Which models judge | evals OQ-016 |
+| The fixed form of the thresholds table in a project's eval plan | evals OQ-042 |
 | Spelling of the command, the entry point and the status values | design |
 
 ## Versioning

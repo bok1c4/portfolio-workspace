@@ -65,6 +65,12 @@
       "passed": 1
     },
     {
+      "name": "cites_required",
+      "kind": "fixed",
+      "cases": 1,
+      "passed": 1
+    },
+    {
       "name": "supported_by_sources",
       "kind": "judged",
       "cases": 1,
@@ -111,6 +117,11 @@
           "passed": true
         },
         {
+          "name": "cites_required",
+          "kind": "fixed",
+          "passed": true
+        },
+        {
           "name": "supported_by_sources",
           "kind": "judged",
           "passed": true,
@@ -136,6 +147,16 @@
         "embedding_calls": 1,
         "workers_ai_units": 41.5,
         "openrouter_requests": 0
+      },
+      "expected": {
+        "outcome": "answered",
+        "sources_required": [
+          "example/docs/design.md#language"
+        ]
+      },
+      "judge_calls": {
+        "calls": 1,
+        "workers_ai_units": 38.0
       }
     },
     {
@@ -175,6 +196,13 @@
         "embedding_calls": 0,
         "workers_ai_units": 9.0,
         "openrouter_requests": 0
+      },
+      "expected": {
+        "outcome": "declined"
+      },
+      "judge_calls": {
+        "calls": 0,
+        "workers_ai_units": 0
       }
     },
     {
@@ -207,6 +235,16 @@
         "embedding_calls": 1,
         "workers_ai_units": 0.1,
         "openrouter_requests": 0
+      },
+      "expected": {
+        "sources_required": [
+          "example/docs/design.md#language"
+        ],
+        "k": 5
+      },
+      "judge_calls": {
+        "calls": 0,
+        "workers_ai_units": 0
       }
     }
   ],
@@ -224,7 +262,9 @@
       "owner_fail_judge_pass": 1,
       "owner_pass_judge_fail": 0,
       "measured_at": "2026-12-09T09:00:00Z",
-      "run_id": "20261209T090000Z-89abcde"
+      "run_id": "20261209T090000Z-89abcde",
+      "instructions_version": "1",
+      "label_set_digest": "sha256:1111"
     }
   ],
   "sampling": {

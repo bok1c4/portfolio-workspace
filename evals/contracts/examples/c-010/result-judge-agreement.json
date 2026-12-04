@@ -1,0 +1,350 @@
+{
+  "format_version": 1,
+  "document": "result",
+  "id": "20261209T090000Z-89abcde",
+  "project": "evals",
+  "kind": "judge_agreement",
+  "commit": "89abcde000000000000000000000000000000000",
+  "ran_at": "2026-12-09T09:00:00Z",
+  "harness_version": "0.1.0",
+  "eval_set": {
+    "schema_version": 1,
+    "digest": "sha256:1111",
+    "cases": 20
+  },
+  "verdict": "passed",
+  "usage": {
+    "workers_ai_units": 760.0,
+    "openrouter_requests": 0,
+    "estimated": false,
+    "limit_workers_ai_units": 2000,
+    "limit_openrouter_requests": 0
+  },
+  "agreements": [
+    {
+      "check": "supported_by_sources",
+      "judge": {
+        "provider": "workers-ai",
+        "model": "example-judge",
+        "family": "family-b"
+      },
+      "cases": 20,
+      "agreed": 19,
+      "share": 0.95,
+      "owner_fail_judge_pass": 1,
+      "owner_pass_judge_fail": 0,
+      "measured_at": "2026-12-09T09:00:00Z",
+      "instructions_version": "1",
+      "label_set_digest": "sha256:1111"
+    }
+  ],
+  "labelled_cases": [
+    {
+      "id": "label-01",
+      "material": "synthetic",
+      "shown": {
+        "question": "Which language is the example service written in?",
+        "text": "It is written in Go.",
+        "passages": [
+          "The service is written in Go."
+        ]
+      },
+      "owner_label": "pass",
+      "judge_score": "pass",
+      "reason": "Example reason.",
+      "agreed": true
+    },
+    {
+      "id": "label-02",
+      "material": "synthetic",
+      "shown": {
+        "question": "Which language is the example service written in?",
+        "text": "It is written in Rust.",
+        "passages": [
+          "The service is written in Go."
+        ]
+      },
+      "owner_label": "fail",
+      "judge_score": "fail",
+      "reason": "Example reason.",
+      "agreed": true
+    },
+    {
+      "id": "label-03",
+      "material": "synthetic",
+      "shown": {
+        "question": "Which language is the example service written in?",
+        "text": "It is written in Go.",
+        "passages": [
+          "The service is written in Go."
+        ]
+      },
+      "owner_label": "pass",
+      "judge_score": "pass",
+      "reason": "Example reason.",
+      "agreed": true
+    },
+    {
+      "id": "label-04",
+      "material": "synthetic",
+      "shown": {
+        "question": "Which language is the example service written in?",
+        "text": "It is written in Rust.",
+        "passages": [
+          "The service is written in Go."
+        ]
+      },
+      "owner_label": "fail",
+      "judge_score": "fail",
+      "reason": "Example reason.",
+      "agreed": true
+    },
+    {
+      "id": "label-05",
+      "material": "synthetic",
+      "shown": {
+        "question": "Which language is the example service written in?",
+        "text": "It is written in Go.",
+        "passages": [
+          "The service is written in Go."
+        ]
+      },
+      "owner_label": "pass",
+      "judge_score": "pass",
+      "reason": "Example reason.",
+      "agreed": true
+    },
+    {
+      "id": "label-06",
+      "material": "synthetic",
+      "shown": {
+        "question": "Which language is the example service written in?",
+        "text": "It is written in Rust.",
+        "passages": [
+          "The service is written in Go."
+        ]
+      },
+      "owner_label": "fail",
+      "judge_score": "fail",
+      "reason": "Example reason.",
+      "agreed": true
+    },
+    {
+      "id": "label-07",
+      "material": "synthetic",
+      "shown": {
+        "question": "Which language is the example service written in?",
+        "text": "It is written in Go.",
+        "passages": [
+          "The service is written in Go."
+        ]
+      },
+      "owner_label": "pass",
+      "judge_score": "pass",
+      "reason": "Example reason.",
+      "agreed": true
+    },
+    {
+      "id": "label-08",
+      "material": "synthetic",
+      "shown": {
+        "question": "Which language is the example service written in?",
+        "text": "It is written in Rust.",
+        "passages": [
+          "The service is written in Go."
+        ]
+      },
+      "owner_label": "fail",
+      "judge_score": "fail",
+      "reason": "Example reason.",
+      "agreed": true
+    },
+    {
+      "id": "label-09",
+      "material": "synthetic",
+      "shown": {
+        "question": "Which language is the example service written in?",
+        "text": "It is written in Go.",
+        "passages": [
+          "The service is written in Go."
+        ]
+      },
+      "owner_label": "pass",
+      "judge_score": "pass",
+      "reason": "Example reason.",
+      "agreed": true
+    },
+    {
+      "id": "label-10",
+      "material": "synthetic",
+      "shown": {
+        "question": "Which language is the example service written in?",
+        "text": "It is written in Rust.",
+        "passages": [
+          "The service is written in Go."
+        ]
+      },
+      "owner_label": "fail",
+      "judge_score": "fail",
+      "reason": "Example reason.",
+      "agreed": true
+    },
+    {
+      "id": "label-11",
+      "material": "synthetic",
+      "shown": {
+        "question": "Which language is the example service written in?",
+        "text": "It is written in Go.",
+        "passages": [
+          "The service is written in Go."
+        ]
+      },
+      "owner_label": "pass",
+      "judge_score": "pass",
+      "reason": "Example reason.",
+      "agreed": true
+    },
+    {
+      "id": "label-12",
+      "material": "synthetic",
+      "shown": {
+        "question": "Which language is the example service written in?",
+        "text": "It is written in Rust.",
+        "passages": [
+          "The service is written in Go."
+        ]
+      },
+      "owner_label": "fail",
+      "judge_score": "fail",
+      "reason": "Example reason.",
+      "agreed": true
+    },
+    {
+      "id": "label-13",
+      "material": "synthetic",
+      "shown": {
+        "question": "Which language is the example service written in?",
+        "text": "It is written in Go.",
+        "passages": [
+          "The service is written in Go."
+        ]
+      },
+      "owner_label": "pass",
+      "judge_score": "pass",
+      "reason": "Example reason.",
+      "agreed": true
+    },
+    {
+      "id": "label-14",
+      "material": "synthetic",
+      "shown": {
+        "question": "Which language is the example service written in?",
+        "text": "It is written in Rust.",
+        "passages": [
+          "The service is written in Go."
+        ]
+      },
+      "owner_label": "fail",
+      "judge_score": "fail",
+      "reason": "Example reason.",
+      "agreed": true
+    },
+    {
+      "id": "label-15",
+      "material": "synthetic",
+      "shown": {
+        "question": "Which language is the example service written in?",
+        "text": "It is written in Go.",
+        "passages": [
+          "The service is written in Go."
+        ]
+      },
+      "owner_label": "pass",
+      "judge_score": "pass",
+      "reason": "Example reason.",
+      "agreed": true
+    },
+    {
+      "id": "label-16",
+      "material": "synthetic",
+      "shown": {
+        "question": "Which language is the example service written in?",
+        "text": "It is written in Rust.",
+        "passages": [
+          "The service is written in Go."
+        ]
+      },
+      "owner_label": "fail",
+      "judge_score": "fail",
+      "reason": "Example reason.",
+      "agreed": true
+    },
+    {
+      "id": "label-17",
+      "material": "synthetic",
+      "shown": {
+        "question": "Which language is the example service written in?",
+        "text": "It is written in Go.",
+        "passages": [
+          "The service is written in Go."
+        ]
+      },
+      "owner_label": "pass",
+      "judge_score": "pass",
+      "reason": "Example reason.",
+      "agreed": true
+    },
+    {
+      "id": "label-18",
+      "material": "synthetic",
+      "shown": {
+        "question": "Which language is the example service written in?",
+        "text": "It is written in Rust.",
+        "passages": [
+          "The service is written in Go."
+        ]
+      },
+      "owner_label": "fail",
+      "judge_score": "fail",
+      "reason": "Example reason.",
+      "agreed": true
+    },
+    {
+      "id": "label-19",
+      "material": "synthetic",
+      "shown": {
+        "question": "Which language is the example service written in?",
+        "text": "It is written in Go.",
+        "passages": [
+          "The service is written in Go."
+        ]
+      },
+      "owner_label": "pass",
+      "judge_score": "pass",
+      "reason": "Example reason.",
+      "agreed": true
+    },
+    {
+      "id": "label-20",
+      "material": "synthetic",
+      "shown": {
+        "question": "Which language is the example service written in?",
+        "text": "It is written in Rust.",
+        "passages": [
+          "The service is written in Go."
+        ]
+      },
+      "owner_label": "fail",
+      "judge_score": "pass",
+      "reason": "Example reason.",
+      "agreed": false
+    }
+  ],
+  "sampling": {
+    "settings": null,
+    "note": "The model library offers no sampling setting, so a second measurement may differ."
+  },
+  "not_measured": [
+    "Agreement on any project's own material beyond this label set."
+  ]
+}

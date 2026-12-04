@@ -115,7 +115,7 @@ A result whose verdict is `passed` or `failed` also has:
 | `requirements_without_case` | Requirements of the project's spec that no case names |
 | `checks` | For each check used: `name`, `kind` (`fixed` or `judged`), `cases`, `passed`, and for a judged check `not_judged` |
 | `cases` | Every case (C010-11) |
-| `judges` | For each judged check and judge used: the judge and its measured agreement with the owner's labels (C010-12) |
+| `judges` | For each judged check and judge used: the judge and its measured agreement with the owner's labels (C010-12). Always present; empty when no check was judged |
 | `sampling` | The sampling settings the judge calls used, or `null`, and a sentence for the reader on how far the run can be repeated |
 | `not_measured` | Sentences saying what this result does not show |
 
@@ -140,10 +140,15 @@ field.
 | `model_fault` | A model call failed |
 | `run_allowance_used` | The run reached its own limit of 1,000 units or 5 fallback requests |
 | `time_limit` | The run reached its time limit |
+| `judge_answer_unreadable` | A judge's answer was neither a pass nor a fail |
+| `unknown_model_family` | A model answered whose family the harness does not know, so no judge could be chosen |
+| `preparation_failed` | The project's preparation before the cases failed or used more than it stated |
+| `invalid_label_set` | A label set broke its rules; no agreement was measured |
 | `harness_error` | The harness itself failed |
 
-New reasons MAY be added without a new format version. A reader MUST show a
-reason it does not know as "did not finish" with the reason's text.
+New reasons MAY be added without a new format version, so the schema
+accepts any lower-case word of this form. A reader MUST show a reason it
+does not know as "did not finish" with the reason's text.
 
 **C010-11. A case in a result.** (R-028, R-029)
 
@@ -151,34 +156,47 @@ reason it does not know as "did not finish" with the reason's text.
 | --- | --- |
 | `id`, `requirements`, `material`, `must_pass` | As in the eval set (C-005) |
 | `input` | The case's input, in full |
+| `expected` | The expected values the case's checks used, in full, so a reader can check a score |
 | `entry_point` | The entry point of the project the case was given to |
 | `output` | What the feature returned: `outcome`, `text` and `citations` for an answer, or `sources` for a retrieval. Absent when the feature raised an error |
-| `calls` | What the case used: `text_calls`, `embedding_calls`, `workers_ai_units`, `openrouter_requests`, the feature's calls only |
+| `calls` | What the feature used for the case: `text_calls`, `embedding_calls`, `workers_ai_units`, `openrouter_requests` |
+| `judge_calls` | What judging the case used: `calls` and `workers_ai_units` |
 | `error` | The kind of error, when the feature raised one |
 | `passed` | Whether the case passed |
 | `checks` | For each check: `name`, `kind`, `passed`; for a judged check also `judged_by` and the judge's one-sentence `reason`, or `not_judged: true` when a fixed check had already failed |
 | `answered_by` | The models that answered for the feature in this case: `provider`, `model`, `family`, `fell_back` |
 
-A case's text is public. It is synthetic or already published by the owner
-(D-049), and `material` says which. A result holds no key, no token and no
+A case's text is public, the cited passages included. It is synthetic or
+already published by the owner (D-049), and `material` says which. A result holds no key, no token and no
 address of a person (R-042).
 
 **C010-12. The judge's agreement.** (R-015, R-032; D-062)
 Each entry of `judges` gives, for one judged check and one judge: `cases`,
 `agreed` and `share`; `owner_fail_judge_pass` and `owner_pass_judge_fail`,
-which count the two kinds of disagreement; `measured_at`; and `run_id`, the
-measurement's own result under the project `evals`. A reader shows this
+which count the two kinds of disagreement; `measured_at`;
+`instructions_version` and `label_set_digest`, which say what it was
+measured with; and `run_id`, the measurement's own result under the project
+`evals`. A reader shows this
 next to every score the judge gave. A finished result never names a judge
 whose `share` is under 0.9 or whose `cases` is under 20, because such a run
 does not start (R-014).
 
-**C010-13. A measurement of a judge.** (R-015, R-041)
-A result of kind `judge_agreement` under the project `evals` is a finished
-run whose cases are the owner's labelled cases. Each case carries
-`owner_label`, and its one check holds the judge's score, so `passed` means
-the judge agreed with the owner. Its `agreements` field holds one entry of
-the shape of C010-12 for each check and judge measured, with the version of
-the judging instructions and a digest of the label set.
+**C010-13. A measurement of a judge.** (R-015, R-041, R-046)
+A result of kind `judge_agreement` under the project `evals` measures one
+judged check with one judge. It has the fields of C010-8; its limit is
+2,000 units (owner, evals OQ-037). When finished it also has:
+
+| Field | Meaning |
+| --- | --- |
+| `eval_set` | The label set: schema version, digest and number of cases |
+| `agreements` | Exactly one entry of the shape of C010-12, without `run_id`, and with `instructions_version` and `label_set_digest` |
+| `labelled_cases` | Each labelled case: `id`, `material`, what the judge was shown (`shown`), `owner_label`, `judge_score`, the judge's `reason`, and `agreed` |
+| `sampling`, `not_measured` | As in C010-9 |
+
+It has no `requirements`, `checks` or `cases`: a labelled case names no
+requirement of a project and calls no entry point. Its verdict is `passed`
+exactly when the agreement meets R-032. A measurement that did not finish
+follows C010-10 and reports no agreement.
 
 ## What a reader can rely on, and must do
 
@@ -207,4 +225,4 @@ MUST NOT show a total for a run that did not finish (D-060).
 | How a run on `main` is allowed to write there | SQ-019; platform OQ-061 (e) |
 | How the site's build learns of a new result | SQ-019; site OQ-017 |
 | How many results a history may hold, and how large one may be, before a build is slow | evals OQ-034; site OQ-017 |
-| Whether the site needs anything this format does not carry | checked when the site's spec is written |
+| Whether the site needs anything this format does not carry. This contract is not yet agreed with `site` | evals OQ-041; checked when the site's spec is written |

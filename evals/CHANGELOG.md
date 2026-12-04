@@ -4,6 +4,37 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-04
 
+- Changed: an amendment to the approved SPEC.md, C-005, C-010 and BRIEF.md
+  is drafted after an independent review passed on by the coordinating
+  session. Not in force until the owner approves it. Changes:
+  S-1, a judge measurement has its own allowance of 2,000 units, one check
+  and one judge to a run (new R-046; R-015; owner, OQ-037).
+  S-2, no run above its allowance gets a verdict, also when the last case
+  crosses it (R-020).
+  S-3, preparation states a maximum, and a run does not start unless the
+  day's share covers the run and that maximum (R-021, R-045); BRIEF.md G-6.
+  S-4, the judge is chosen case by case among verified judges, and the
+  family of every model is listed (R-013, R-014, new R-047).
+  S-5, a changed label set does not end an agreement until a new
+  measurement replaces it; dependencies on how a measurement is started
+  and ordered are stated (R-014, R-015, R-041).
+  S-6, the harness produces result files; who places them is left to
+  SQ-019 (R-027, R-033 to R-035, R-037).
+  S-7, thresholds must equal the project's approved spec (new R-048;
+  owner, OQ-038).
+  S-8, the tests that need platform's fake gateway say so (R-009, R-022,
+  R-026, R-040, R-044).
+  S-9, a result holds each case's expected values and judge usage, and the
+  cited passages are stated to be public (R-028, R-029; C005-6).
+  S-10, C-010 and its schema: reasons are an open list with four new ones;
+  a judge measurement has its own shape and an example; the schema refuses
+  a passed result with an unmet requirement and five similar cases.
+  S-11, smaller points: tighter acceptance in R-002, R-008, R-010, R-024,
+  R-025, R-028 and R-031; R-023 counts preparation time; R-040 and R-045
+  moved to where they belong; group headings no longer look like
+  requirements; one judge call for each judged check (owner, OQ-039).
+- Added: OQ-037 to OQ-042, proposal P-009, and additions to P-004, P-006
+  and P-008.
 - Decided: SPEC.md approved by the owner in chat (D-008), R-001 to R-045.
   The approval covers the points marked "proposed here": a case passes only
   if all its checks pass, no judge call after a failed fixed check, the
