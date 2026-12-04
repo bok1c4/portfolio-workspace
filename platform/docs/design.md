@@ -14,8 +14,8 @@
   (spec change S-8, OQ-053), in "A model call", "The count store Worker",
   "Data", "Risks", "Task breakdown" (T-13 and the new T-25) and "Spec
   changes this design needed". Each changed passage cites S-8. Approved by the
-  owner in chat on 2026-12-04. The count store Worker as built counts calls
-  until task T-25 changes it.
+  owner in chat on 2026-12-04. The count store Worker counts questions
+  since task T-25 (schema version 2).
 
 This design covers the minimal platform: requirements R-001 to R-056 of
 ../SPEC.md, goals G-1 to G-4. The owner approved it in chat on 2026-12-03,
@@ -548,8 +548,8 @@ How it works:
   `cf-aig-step` header, which says which step answered. The header came
   back on answers through `portfolio-dev` (seen, OQ-045); unconfirmed for
   an answer through a dynamic route (T-01).
-- **Per-visitor limit (R-022, R-053).** (S-8; OQ-053. The Worker as
-  built counts calls; task T-25 changes it.) The limit counts questions: 10 a day per visitor, across
+- **Per-visitor limit (R-022, R-053).** (S-8; OQ-053. Built in the
+  Worker by task T-25.) The limit counts questions: 10 a day per visitor, across
   every demo, and at most 6 counted calls per question. The calling
   service opens one question for each incoming request of a visitor
   (C-009, `models.question`); the library makes the question's
@@ -783,7 +783,7 @@ single-threaded and processes queries one at a time. `reserve` is one
 batch: make sure today's usage rows exist; insert the reservation row with
 the units it holds, its conditions evaluated in the same statement on the
 current usage, shares and visitor counts (the row is inserted only if some
-share has room and the visitor is allowed: as built, below 10 calls; S-8, either the question already holds a call today and fewer than
+share has room and the visitor is allowed: S-8, either the question already holds a call today and fewer than
 6, or it is new and the visitor has fewer than 10 questions); add the
 row's units to `usage.reserved`; raise the visitor counter only if the row
 was inserted (S-8: raise the visitor's question count only if
@@ -887,7 +887,7 @@ load per day is estimated here from the shares, not measured.
 | D1 rows written | 100,000 a day | about 16 per model call (about 8 per batch, counting index writes, which add one row each), so about 18,000 a day at the most. S-8: a visitor call also writes its question row and its index entry, and a given-back call may delete both, so about 20 per visitor call and about 22,000 a day at the most | documentation, 2026-12-04; per call estimate unconfirmed (T-02 reads `rows_written` from each batch) |
 | D1 rows read | 5,000,000 a day | a few dozen per call | documentation, 2026-12-04 |
 | D1 storage | 500 MB per database, 5 GB per account | small tables, purged daily, except the monthly records | documentation, 2026-12-04 |
-| Counted calls per visitor (S-8) | not a provider limit | at most 60 a day (10 questions of at most 6 calls), against 10 as built; the Workers and D1 figures above are set by the shares, not by visitors, so they do not change | spec, R-022 as proposed |
+| Counted calls per visitor (S-8) | not a provider limit | at most 60 a day (10 questions of at most 6 calls), against 10 before T-25; the Workers and D1 figures above are set by the shares, not by visitors, so they do not change | spec, R-022 as proposed |
 
 The binding limit is the Workers daily request count, and it is shared by
 both Workers and by anyone who sends requests to their public addresses
@@ -1169,7 +1169,7 @@ Synthetic demo data only. What platform stores, and where:
 
 | Data | Where | Kept for |
 | --- | --- | --- |
-| Visitor counter: HMAC of address, day, count (as built, of calls; S-8, of questions) | Count store, production | Until the next day's purge |
+| Visitor counter: HMAC of address, day, count (S-8, of questions; of calls before T-25) | Count store, production | Until the next day's purge |
 | Question counter (S-8): day, HMAC of address, the question's random identifier, count of calls held | Count store, production | Until the next day's purge, or until the question holds no call |
 | Day's salt | Count store, production | Until the next day's purge |
 | Usage per environment, provider and day | Count store | Production: until the month's record is written. Development: deleted by its Worker once older than the previous month |

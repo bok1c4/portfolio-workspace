@@ -4,6 +4,10 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-04
 
+- Changed: the count store counts questions (T-25, S-8): schema version 2
+  with the table `questions`, `reserve` and `settle` changed, the Python
+  fake and the shared examples follow, and the deploy script migrates a
+  version 1 database. Merging this deploys it to development.
 - Changed: the development count store is deployed. The owner turned on
   `PLATFORM_STORE_DEV_ENABLED`, and the `cloudflare-dev` job of the run on
   `main` for commit 661574b applied the tables, deployed `counts-dev`, set
