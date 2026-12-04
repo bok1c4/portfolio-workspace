@@ -2,6 +2,8 @@
 
 - Status: Approved 2026-12-04
 - Last updated: 2026-12-04
+- Amended: 2026-12-04, the wording on eval data brought in line with D-049
+  as amended, with the owner's approval in chat
 
 Rewritten by the `evals` project session on 2026-12-04 from the decisions in
 ../shared/DECISIONS.md and from what `platform` has already built for an eval
@@ -120,7 +122,8 @@ defined (OQ-011, OQ-012).
 - Scheduled eval runs. For now an eval set runs when its project, the
   harness or the model map changes, not on a timer (owner, OQ-019).
 - Scoring real visitors' conversations. Production stores no prompt or
-  answer text (D-049); evals run on synthetic cases only.
+  answer text, and a visitor's question is never used as an eval case
+  (D-049).
 - People scoring cases as part of a gate. A gate must be able to run with
   nobody present.
 - Load tests, uptime and cost figures. `platform` publishes those (D-018,
@@ -162,8 +165,9 @@ defined (OQ-011, OQ-012).
 - **Repeatability is not given.** C-009 offers no seed and no temperature
   setting, and free models change without notice. A result must not claim
   more precision than that allows (OQ-017).
-- **Data.** Eval cases are synthetic; no client or employer code, data or
-  schemas (root rule 6). Development and eval runs may store prompt and
+- **Data.** Eval cases are synthetic or drawn from material the owner has
+  already published (D-049, ask-boris OQ-028); no client or employer code,
+  data or schemas (root rule 6). Development and eval runs may store prompt and
   answer text, production never does (D-049). Ground truth that a feature
   under test must not see, as for `incident-agent`, stays hidden from it
   (D-013).
@@ -243,7 +247,9 @@ Full text in ../shared/DECISIONS.md; interfaces in ../shared/CONTRACTS.md.
   money, no provider trains on prompts (D-003, D-042, D-043, D-052, D-053).
 - Eval runs draw on the development share of the daily allowance (D-048)
   and may name a model from an allowed list (D-050).
-- Eval runs may store text because their data is synthetic (D-049).
+- Eval runs may send and store text because their data is synthetic or
+  already published by the owner; a visitor's question is never an eval
+  case (D-049).
 - The site publishes every project's eval page and lives in its own
   repository (D-017, D-037).
 - `site`, `ask-boris` and `evals` form the presentable portfolio, and
