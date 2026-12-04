@@ -10,8 +10,6 @@ project.
 
 ## Open
 
-- **OQ-001** (2026-12-03) What are the non-goals of this project? None have been stated.
-  Note (2026-12-04): BRIEF.md now proposes a list. Resolved when the owner approves the brief.
 - **OQ-005** (2026-12-03) Which kinds of scoring must the harness support (exact match, rubric, model-graded, human)?
   Note (2026-12-04): BRIEF.md G-5 proposes fixed checks first and a judge model only where no fixed check can decide, and names people scoring cases inside a gate as a non-goal. The exact list of checks is for the spec, from what `ask-boris` needs first (OQ-020).
 - **OQ-008** (2026-12-03) How is the hidden ground truth for incident-agent kept away from the agent (D-013)?
@@ -32,6 +30,8 @@ project.
 
 ## Resolved
 
+- **OQ-001** (raised 2026-12-03, resolved 2026-12-04) What are the non-goals of this project? None have been stated.
+  Answer: The list in BRIEF.md, "Non-goals". Approved with the brief. Given by the owner in chat on 2026-12-04.
 - **OQ-002** (raised 2026-12-03, resolved 2026-12-04) Who owns each eval set: the project being evaluated, or this project?
   Answer: Each project keeps its own eval set in its own folder; `evals` holds the runner and the result format (D-038, SQ-004). Decided by the owner on 2026-12-03; recorded here on 2026-12-04.
 - **OQ-003** (raised 2026-12-03, resolved 2026-12-04) What does a result contain, and in what format is it handed to site for publishing? This defines C-005.

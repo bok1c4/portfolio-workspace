@@ -1,12 +1,12 @@
 # Brief: evals
 
-- Status: Draft, awaiting the owner's approval
+- Status: Approved 2026-12-04
 - Last updated: 2026-12-04
 
 Rewritten by the `evals` project session on 2026-12-04 from the decisions in
 ../shared/DECISIONS.md and from what `platform` has already built for an eval
-run. Points that no decision covers are marked as proposed here and are
-approved, or changed, with this brief. Points marked "owner" were given by
+run, and approved by the owner in chat on 2026-12-04. The approval covers
+the points marked as proposed here, which no earlier decision covered. Points marked "owner" were given by
 the owner in chat on 2026-12-04. Unknowns are in OPEN_QUESTIONS.md.
 
 ## Purpose
