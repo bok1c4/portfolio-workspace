@@ -4,6 +4,13 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-04
 
+- Added: OQ-062, the further requests to platform from the approved specs
+  of `ask-boris` and `evals` (the five points of C-011, a memory budget on
+  Railway, the path of daily numbers to the site, what starts an index
+  update, the order of the judge's measurement, a failing result-file step
+  failing the gate, a project description without a target, a record of
+  the model calls of a stretch of work, a limit per run in the library,
+  the fake gateway for other projects). None is decided or built.
 - Added: OQ-061, the requests to platform from the approved briefs of
   `evals` and `ask-boris` (a judge on the allowed list, the remaining
   share, sampling settings, re-running eval sets, writing a result file,
