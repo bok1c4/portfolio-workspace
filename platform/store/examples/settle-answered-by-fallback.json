@@ -1,0 +1,67 @@
+{
+  "requirement": "R-019",
+  "about": "a call answered by the fallback uses one OpenRouter request and gives back its Workers AI units",
+  "env": "dev",
+  "steps": [
+    {
+      "call": "reserve",
+      "body": {
+        "id": "$uuid:a",
+        "kind": "generate",
+        "label": "simple",
+        "tokens_in_estimate": 1000,
+        "tokens_out_max": 1000
+      },
+      "expect": {
+        "status": 200,
+        "body": {
+          "tier": "primary",
+          "fallback_allowed": true
+        }
+      }
+    },
+    {
+      "call": "settle",
+      "body": {
+        "id": "$uuid:a",
+        "outcome": "answered",
+        "provider": "openrouter",
+        "model": "openrouter/example/free-model",
+        "tokens_in": 500,
+        "tokens_out": 700
+      },
+      "expect": {
+        "status": 200,
+        "body": {
+          "known": true,
+          "units_used": 0
+        }
+      }
+    },
+    {
+      "call": "usage",
+      "query": {
+        "day": "$day"
+      },
+      "expect": {
+        "status": 200,
+        "body": {
+          "usage": [
+            {
+              "day": "$day",
+              "provider": "openrouter",
+              "reserved": 0,
+              "used": 1
+            },
+            {
+              "day": "$day",
+              "provider": "workers-ai",
+              "reserved": 0,
+              "used": 0
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

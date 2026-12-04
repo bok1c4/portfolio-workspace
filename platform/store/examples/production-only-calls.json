@@ -1,0 +1,59 @@
+{
+  "requirement": "R-030",
+  "about": "monthly records live in production's store, so the development Worker answers 404 to figures, month and record",
+  "env": "dev",
+  "steps": [
+    {
+      "call": "figures",
+      "body": {
+        "month": "2026-01",
+        "figures": [
+          {
+            "key": "k",
+            "value": 1,
+            "collected_on": "2026-01-08"
+          }
+        ]
+      },
+      "expect": {
+        "status": 404,
+        "body": {
+          "env": "dev",
+          "error": "not_found"
+        }
+      }
+    },
+    {
+      "call": "month",
+      "query": {
+        "month": "2026-01"
+      },
+      "expect": {
+        "status": 404,
+        "body": {
+          "env": "dev"
+        }
+      }
+    },
+    {
+      "call": "record",
+      "body": {
+        "month": "2026-01",
+        "monthly": [
+          {
+            "provider": "cloudflare",
+            "usd": 0,
+            "usage": 0,
+            "source": "x"
+          }
+        ]
+      },
+      "expect": {
+        "status": 404,
+        "body": {
+          "env": "dev"
+        }
+      }
+    }
+  ]
+}

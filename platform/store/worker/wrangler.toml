@@ -1,0 +1,46 @@
+# The count store Worker (platform design, "The count store Worker";
+# ADR-0006). One Worker per environment, each bound to its own database and
+# to nothing else. Deployed only by the `cloudflare-dev` and
+# `cloudflare-prod` jobs of `gate`, never by hand:
+#
+#   wrangler deploy --env dev     Worker `counts-dev`,  database `counts-dev`
+#   wrangler deploy --env prod    Worker `counts-prod`, database `counts-prod`
+#
+# The secret COUNT_STORE_SECRET is set by those jobs (`wrangler secret put`),
+# never written here. The tables are created from ../schema.sql by the same
+# jobs; this Worker never creates a table.
+#
+# The top level is a base the two environments inherit from; it has no
+# database and is never deployed on its own.
+name = "counts-base-not-deployed"
+main = "src/index.ts"
+compatibility_date = "2026-11-01"
+workers_dev = true
+preview_urls = false
+
+# Nothing of a request is logged (R-053; design, "Logging").
+[observability]
+enabled = false
+
+# Cloudflare's placement setting, on from the start (owner, 2026-12-04,
+# OQ-047). Key checked against the configuration schema of wrangler 4.171.0.
+[placement]
+mode = "smart"
+
+[env.dev]
+name = "counts-dev"
+vars = { ENVIRONMENT = "dev" }
+
+[[env.dev.d1_databases]]
+binding = "DB"
+database_name = "counts-dev"
+database_id = "124f9074-b723-4e12-b385-bb22c9abfa06"
+
+[env.prod]
+name = "counts-prod"
+vars = { ENVIRONMENT = "prod" }
+
+[[env.prod.d1_databases]]
+binding = "DB"
+database_name = "counts-prod"
+database_id = "f403a3d3-ea8a-425e-9cd5-57f9ec19a45e"

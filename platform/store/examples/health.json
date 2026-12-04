@@ -1,0 +1,17 @@
+{
+  "requirement": "R-056",
+  "about": "health answers the schema version of schema.sql and names its environment, so a deploy can check that the Worker matches the tables",
+  "env": "prod",
+  "steps": [
+    {
+      "call": "health",
+      "expect": {
+        "status": 200,
+        "body": {
+          "env": "prod",
+          "schema": 1
+        }
+      }
+    }
+  ]
+}

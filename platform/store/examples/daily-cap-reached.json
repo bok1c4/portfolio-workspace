@@ -1,0 +1,67 @@
+{
+  "requirement": "R-023",
+  "about": "production calls are answered while a share is left and refused: daily once every share is spent",
+  "env": "prod",
+  "limits": {
+    "share.workers-ai": 20,
+    "share.openrouter": 3
+  },
+  "steps": [
+    {
+      "call": "reserve",
+      "repeat": 2,
+      "body": {
+        "id": "$uuid",
+        "kind": "generate",
+        "label": "simple",
+        "tokens_in_estimate": 1000,
+        "tokens_out_max": 1000,
+        "visitor": "203.0.113.20"
+      },
+      "expect": {
+        "status": 200,
+        "body": {
+          "env": "prod",
+          "tier": "primary",
+          "refused": null
+        }
+      }
+    },
+    {
+      "call": "reserve",
+      "body": {
+        "id": "$uuid",
+        "kind": "generate",
+        "label": "simple",
+        "tokens_in_estimate": 1000,
+        "tokens_out_max": 1000,
+        "visitor": "203.0.113.21"
+      },
+      "expect": {
+        "status": 200,
+        "body": {
+          "tier": "fallback",
+          "refused": null
+        }
+      }
+    },
+    {
+      "call": "reserve",
+      "body": {
+        "id": "$uuid",
+        "kind": "generate",
+        "label": "simple",
+        "tokens_in_estimate": 1000,
+        "tokens_out_max": 1000,
+        "visitor": "203.0.113.22"
+      },
+      "expect": {
+        "status": 200,
+        "body": {
+          "tier": null,
+          "refused": "daily"
+        }
+      }
+    }
+  ]
+}

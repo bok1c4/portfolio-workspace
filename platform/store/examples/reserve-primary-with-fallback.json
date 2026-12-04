@@ -1,0 +1,57 @@
+{
+  "requirement": "R-019",
+  "about": "with both shares free, reserve takes the primary tier and holds one OpenRouter request, so the fallback is allowed",
+  "env": "dev",
+  "steps": [
+    {
+      "call": "reserve",
+      "body": {
+        "id": "$uuid",
+        "kind": "generate",
+        "label": "simple",
+        "tokens_in_estimate": 1000,
+        "tokens_out_max": 1000
+      },
+      "expect": {
+        "status": 200,
+        "body": {
+          "env": "dev",
+          "day": "$day",
+          "tier": "primary",
+          "fallback_allowed": true,
+          "units_reserved": 10,
+          "refused": null,
+          "quota_codes": [
+            3036,
+            "example-quota-code"
+          ]
+        }
+      }
+    },
+    {
+      "call": "usage",
+      "query": {
+        "day": "$day"
+      },
+      "expect": {
+        "status": 200,
+        "body": {
+          "usage": [
+            {
+              "day": "$day",
+              "provider": "openrouter",
+              "reserved": 1,
+              "used": 0
+            },
+            {
+              "day": "$day",
+              "provider": "workers-ai",
+              "reserved": 10,
+              "used": 0
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

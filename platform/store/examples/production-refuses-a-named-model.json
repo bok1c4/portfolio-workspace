@@ -1,0 +1,25 @@
+{
+  "requirement": "R-054",
+  "about": "the production Worker refuses a reserve that names a model",
+  "env": "prod",
+  "steps": [
+    {
+      "call": "reserve",
+      "body": {
+        "id": "$uuid",
+        "kind": "generate",
+        "model": "workers-ai/@cf/example/named",
+        "tokens_in_estimate": 10,
+        "tokens_out_max": 10,
+        "visitor": "NOT_A_VISITOR"
+      },
+      "expect": {
+        "status": 400,
+        "body": {
+          "env": "prod",
+          "field": "model"
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,97 @@
+{
+  "requirement": "R-023",
+  "about": "settling the same reservation twice changes nothing the second time; settling an unknown id changes nothing",
+  "env": "dev",
+  "steps": [
+    {
+      "call": "reserve",
+      "body": {
+        "id": "$uuid:a",
+        "kind": "generate",
+        "label": "simple",
+        "tokens_in_estimate": 1000,
+        "tokens_out_max": 1000
+      },
+      "expect": {
+        "status": 200,
+        "body": {
+          "tier": "primary"
+        }
+      }
+    },
+    {
+      "call": "settle",
+      "body": {
+        "id": "$uuid:a",
+        "outcome": "answered",
+        "provider": "workers-ai",
+        "model": "workers-ai/@cf/example/simple",
+        "tokens_in": 500,
+        "tokens_out": 700
+      },
+      "expect": {
+        "status": 200,
+        "body": {
+          "known": true,
+          "units_used": 7
+        }
+      }
+    },
+    {
+      "call": "settle",
+      "body": {
+        "id": "$uuid:a",
+        "outcome": "answered",
+        "provider": "workers-ai",
+        "model": "workers-ai/@cf/example/simple",
+        "tokens_in": 500,
+        "tokens_out": 700
+      },
+      "expect": {
+        "status": 200,
+        "body": {
+          "known": false
+        }
+      }
+    },
+    {
+      "call": "settle",
+      "body": {
+        "id": "$uuid:never",
+        "outcome": "failed"
+      },
+      "expect": {
+        "status": 200,
+        "body": {
+          "known": false,
+          "units_used": 0
+        }
+      }
+    },
+    {
+      "call": "usage",
+      "query": {
+        "day": "$day"
+      },
+      "expect": {
+        "status": 200,
+        "body": {
+          "usage": [
+            {
+              "day": "$day",
+              "provider": "openrouter",
+              "reserved": 0,
+              "used": 0
+            },
+            {
+              "day": "$day",
+              "provider": "workers-ai",
+              "reserved": 0,
+              "used": 7
+            }
+          ]
+        }
+      }
+    }
+  ]
+}
