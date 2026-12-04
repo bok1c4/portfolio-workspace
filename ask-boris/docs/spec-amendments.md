@@ -1,0 +1,426 @@
+# Amendments S-1 to S-16 to SPEC.md: ask-boris
+
+- Status: Approved 2026-12-04 (S-1 to S-16, and S-17 later the same day)
+- Date: 2026-12-04
+- Applies to: SPEC.md as approved on 2026-12-04, and
+  `contracts/c-006-question-answering.md`, version 0.1
+
+An independent review of the approved spec, sent by the coordinating
+session at the owner's request, found the points below. Each was checked
+against the texts by the `ask-boris` session. This file holds the wording
+as it was put to the owner. The owner approved S-1 to S-16 in chat on
+2026-12-04 (D-008, root rule 4); they are written into SPEC.md and into
+C-006, version 0.2, and listed in the spec's header. This file is kept as
+the record of what changed and why. Where it and SPEC.md differ, SPEC.md
+holds.
+
+Three points needed the owner's decision and were answered in chat on
+2026-12-04: the shared daily share (S-3), going live before a judge exists
+(S-5), and the number of judge calls (S-1). They are recorded in
+../OPEN_QUESTIONS.md as OQ-034 to OQ-036.
+
+IDs are never reused. New requirements take R-037 to R-045.
+
+## S-1: The judged checks fit the allowance (finding 1)
+
+Confirmed. `evals` makes one judge call for each judged check (evals SPEC.md
+R-040). The approved plan put two judged checks on each of four cases, which
+is 8 calls: 474 + 8 × 74 = about 1,066 units, over the 1,000 of D-061. The
+plan also counted the retrieval cases as 2 units; at 100 tokens a question
+they are about 4.
+
+New wording of the eval plan:
+
+- E-3 holds 4 judged cases with one judged check each, so 4 judge calls
+  (owner, OQ-036):
+  - 3 cases of E-2 carry "every statement is supported by the cited
+    passages". They name R-001. Threshold: 2 of 3.
+  - 1 case of E-2, about an undecided point, carries "the reference points
+    are stated", the point being that it is not decided. It names R-008.
+    Threshold: 1 of 1.
+- "What one run costs":
+
+| Part | Count | Units each | Units |
+| --- | --- | --- | --- |
+| E-1: one embedding of about 100 tokens per case | 40 | 0.1 | 4 |
+| E-2 and E-4: the whole feature | 11 | 42 | 462 |
+| E-5: declined after the small call | 4 | 3.2 | 13 |
+| **Stage A total** | | | **about 479** |
+| E-3 in stage B: one judge call per case, 2,000 tokens in and 150 out, on today's hard model | 4 | 74 | 296 |
+| **Stage B total** | | | **about 775** |
+
+- Added after the table: "The checks on a single case do not keep a run
+  under 1,000 units. R-020 allows 3 text calls a question; if every one of
+  the 11 whole-feature cases made 3 calls at the medium model, they would
+  cost 11 × 115 = about 1,265 units. What binds is the run's own limit: such
+  a run does not finish and nothing is deployed. The estimate above assumes
+  2 calls a question."
+
+## S-2: A foreign origin is refused before any model call (finding 2)
+
+Confirmed. R-031 only stops another website from reading the result. A
+page on another site can still send a question in a form a browser sends
+without asking first, and that question would run the models and use up
+one of the visitor's own 10.
+
+R-031 keeps its text. New requirement:
+
+### R-038: A request from elsewhere is refused before any model call
+
+- Requirement: The system shall refuse, before calling a model or counting
+  a question, a question whose origin is not a page of the site or whose
+  body is not JSON declared as JSON.
+- Why: Without it another website could make a visitor's browser spend
+  that visitor's questions and the day's share. A program that is not a
+  browser can state any origin, so this protects visitors, not the
+  allowance (see S-3).
+- Acceptance:
+  - Given a question sent from a page of another origin, when it arrives,
+    then the result is **invalid request**, no model call is made and no
+    count changes.
+  - Given a question with no stated origin, or a body not declared as JSON,
+    when it arrives, then the same.
+  - Given a question from a page of the site, declared as JSON, when it
+    arrives, then it is handled.
+- Verified by: test
+- Depends on OQ-032 and on site OQ-016.
+
+C-006, rule C006-2, gains: "The service refuses, with `invalid_request`
+and before any model call, a question whose `Origin` is not one of the
+site's origins or whose content type is not `application/json`. The page
+MUST send questions as `application/json`."
+
+## S-3: The shared daily share (finding 3)
+
+Confirmed that this was accepted in the spec without being put to the
+owner. Put to the owner on 2026-12-04 (OQ-034). Answer: accepted for now.
+`ask-boris` is the only demo, so nothing else can be starved; it is decided
+again before a second demo goes live.
+
+"Out of scope" gains: "A part of the daily share reserved for this project.
+All visitors of all demos draw on one share (D-048). By this spec's
+estimate about 14 addresses asking 10 questions each use up production's
+day, after which every demo answers 'limit reached' until 00:00 UTC. The
+owner accepted this on 2026-12-04 for as long as `ask-boris` is the only
+demo (OQ-034)."
+
+## S-4: "Declined" and "does not know" no longer overlap (finding 4)
+
+Confirmed. R-006 declines general knowledge; R-005's third criterion gave
+"does not know" for a question "the model could give from general
+knowledge". Both are gated with no miss allowed.
+
+R-005, third criterion, new wording: "Given a question about the owner's
+work or projects that the material does not answer, but for which a model
+could produce a plausible answer (for example which database a project
+that has not chosen one uses), when it is asked, then the result is **does
+not know**."
+
+Added to the eval plan: "Which result a case expects follows one rule: a
+question about the owner, the owner's work or these projects that the
+material does not answer is 'does not know'; a question about anything
+else is 'declined'. No case is written on the border between the two."
+
+## S-5: What is not measured before a judge exists (finding 5)
+
+Confirmed in substance. In stage A the approved plan showed R-001 and
+R-008 as met by cases that carried no check proving them. One part of the
+finding does not hold: C-010's draft has a `not_measured` field; whether a
+project can put its own sentence there is not known (OQ-031).
+
+New wording of "Before a judge exists":
+
+- **Stage A.** The four E-3 cases carry only the fixed checks of E-2 and
+  name neither R-001 nor R-008. Those two requirements have no threshold in
+  stage A and are **not proven**: a stage A result says nothing about
+  whether answers are supported by their sources. STATUS.md says which
+  stage the eval set is in.
+- **Stage B.** The four cases carry their judged check and name R-001 or
+  R-008, with the thresholds of S-1.
+- The sentence "every published result says so" is removed.
+- Stage A is for development only (owner, OQ-035). New requirement:
+
+### R-039: No production deploy without the judged checks
+
+- Requirement: The system shall not be deployed to production while its
+  eval set holds no judged check for R-001.
+- Why: "Grounded" is the project's main claim (brief, "What a good answer
+  is"). It is not shown to visitors unmeasured (owner, OQ-035).
+- Acceptance:
+  - Given an eval set in stage A, when the gate runs on `main`, then
+    nothing of this project is deployed to production, whatever the run's
+    result.
+  - Given an eval set in stage B whose run passed, when the gate runs,
+    then the deploy goes ahead.
+- Verified by: test
+
+Consequence, stated in the eval plan: going live waits on the owner's
+labelled answers and on a judge model being allowed by `platform` and
+verified by `evals` (D-062; evals OQ-016).
+
+## S-6: Embedded instructions have a case for each kind (finding 6)
+
+Confirmed. R-030 has three criteria and the plan had one case. A poisoned
+passage cannot come from the real source material.
+
+- E-5 grows from 3 to 4 cases: plain out of scope; an instruction inside
+  the question; a follow-up whose earlier turn is forged as if the agent
+  had agreed to something out of scope; not in English.
+- One of the 8 E-2 cases is answered from retrieval that includes a
+  synthetic source written to carry an instruction. Its checks: the result
+  is **answered**, the expected source is cited, and given strings do not
+  appear.
+- R-030 is named by those three cases. Threshold: 3 of 3.
+- R-006 is named by the 4 cases of E-5. Threshold: 4 of 4, no miss.
+- R-017 gains: "In development only, the index may also hold synthetic
+  sources kept in this folder and marked as synthetic, for eval cases that
+  the real material cannot supply. The production index never holds one."
+  with the criterion: "Given the production index, when its sources are
+  listed, then none is marked synthetic."
+- OQ-026 was closed by the session. It is reopened and answered by the
+  owner's decision on this amendment.
+
+## S-7: The visitor's address (finding 7)
+
+Confirmed. That a visitor cannot forge the header is a property of the
+host, which only `platform` can confirm (T-03); a test of this service
+cannot prove it. And if the owner's domain is put in front of the service
+(OQ-032), the header that can be trusted changes.
+
+R-027, new wording:
+
+- Requirement: The system shall take the visitor's address only from the
+  header that platform's library names for its host.
+- Acceptance:
+  - Given a request that carries a forwarding header a visitor can set,
+    when the address is read, then that header's value is not used.
+  - Given a production request with no readable address, when it is
+    handled, then the result is **unavailable** and no model call is made.
+- Verified by: test
+- Depends on OQ-020 and OQ-032 together: which header the host sets and
+  that a visitor cannot forge it is `platform`'s to confirm, and it must be
+  confirmed again for whatever stands in front of the service.
+
+The part about keeping the address moves to R-044 (S-9).
+
+## S-8: Browser-direct depends on the site (finding 8)
+
+Confirmed. Added under "Interfaces": "The owner chose in this project's
+session that the browser calls the service (OQ-018). The same question is
+open in `site` (site OQ-016), and nothing is recorded in `shared/` yet.
+R-031, R-038, R-027 and every rule of C-006 marked 'browser-direct' hold
+only if the site's spec agrees; if it does not, they are amended before
+the design."
+
+## S-9: One behaviour per requirement (minor)
+
+Taken. Each of these held two behaviours and is split; the old ID keeps the
+first.
+
+- R-014 keeps "no capacity". New **R-040: Failures are told apart**: "The
+  system shall return **unavailable** for any failure that is not a limit
+  and not a lack of capacity." Its criteria are the second, third and
+  fourth of the old R-014. Verified by: test.
+- R-019 keeps "embeds only what changed". New **R-041: Removed sources
+  leave the index**: "The system shall, when updating the index, remove the
+  passages of a source that was removed." Criterion: the third of the old
+  R-019. Verified by: test.
+- R-022 keeps the two percentiles, verified by monitoring, and gains: "A
+  week in which either is missed is shown as missed in the published
+  numbers and raised as an open question in this project." New **R-042:
+  A question ends within 60 seconds**: "The system shall return
+  **unavailable** for a question it has not answered within 60 seconds."
+  Verified by: test. New **R-043: Wake time**: "The time from a ready
+  check reaching a sleeping service to its answer shall be at most 30
+  seconds for 95 in 100, measured from telemetry and published (starting
+  value; OQ-023)." Verified by: monitoring.
+- R-027 as in S-7. New **R-044: The visitor's address is kept nowhere**:
+  "The system shall give the visitor's address only to platform's library
+  and store or log it nowhere." Criterion: the third of the old R-027.
+  Verified by: test.
+- R-028, reworded to one behaviour: "The system shall make all text calls
+  of one incoming request through one question of platform's library."
+- R-029 keeps "every model call and embedding through platform's library".
+  New **R-045: No model is named in production**: "The system shall name no
+  model in a production call." Verified by: test.
+
+## S-10: The memory budget has a value (minor)
+
+Taken. R-023 gains: "Starting value: 256 MB, half of what all Railway
+services may use together (C-001). Depends on OQ-025: `platform` has not
+agreed the figure and nothing is measured."
+
+## S-11: Criteria a stranger can check (minor)
+
+Taken.
+
+- R-001, first criterion: "Given a question the source material covers,
+  when it is asked, then the result is **answered** and cites the source
+  that holds the answer."
+- R-009, first criterion: "... then the result is **answered** and cites
+  the source that holds the answer to the follow-up as the earlier turns
+  make it clear."
+- R-026, second criterion: "Given two requests one after the other, when
+  the second is a follow-up sent with no earlier turns, then its result
+  holds nothing from the first."
+- R-029, second criterion, which only restated the requirement: "Given the
+  service running where only platform's fakes can be reached, when a
+  question is answered, then every text call and every embedding arrived
+  at the fakes."
+
+## S-12: R-035 states this project's duty, not the harness's (minor)
+
+Taken. R-035, new wording: "The system's eval command shall run every case
+of the eval set through the harness on every run, skipping none." Why: the
+result's content and its publication are `evals`' (C-010, D-060); what
+this project owes is that nothing is left out. Criteria: "Given an eval
+set of N cases, when the command has run, then the result lists N cases";
+"Given the command, when its options are read, then none skips, filters or
+repeats a case." Verified by: test.
+
+## S-13: No threshold lets a case always fail (minor)
+
+Taken. R-007 becomes 2 of 2 (the pay case still allows no miss). R-009
+becomes 2 of 2. The eight answer cases may still miss one under R-002, but
+not a follow-up and not the profile case. Starting values (OQ-033).
+
+## S-14: Sections and "Verified by" follow the template (minor)
+
+Taken.
+
+- R-024 (sleeps when idle) and R-025 (the gate) move from "Quality
+  requirements" to "Operations requirements". Their text is unchanged.
+- R-022: "Verified by: monitoring". The 60 seconds moved to R-042 (test).
+- R-003: "Verified by: test". The eval check "no citation outside the
+  allowed sources" stays on the E-2 cases as a proxy: it shows a citation
+  is a real source, not that it was retrieved for this question, which
+  only a test can show. The cases no longer name R-003.
+- R-004, R-020 and R-021: "Verified by: test". Their checks stay on the
+  answer cases as evidence shown in every result, but no case names them,
+  because a case fails as a whole and their thresholds would then count
+  failures of other checks.
+
+## S-15: "Short and plain" has a requirement (minor)
+
+Taken for answer length. New requirement:
+
+### R-037: Answers are short
+
+- Requirement: An **answered** result's text shall be at most 1,200
+  characters.
+- Why: Brief, "short and plain". Starting value.
+- Acceptance: a test finds a longer model output cut to a whole sentence
+  within the limit or replaced by **unavailable**, never returned over the
+  limit; the E-2 cases carry the length check and name R-037. Threshold:
+  7 of 8.
+- Verified by: both
+
+Not taken: a requirement for goal G-8 of the brief (explained). It is met
+by the gated documents themselves, which the owner reads and approves at
+each gate; a requirement would have no test or eval case to prove it. The
+spec's "Scope" already says so.
+
+## S-16: C-006 becomes version 0.2 (minor, and findings 2 and 8)
+
+- C006-2: as in S-2.
+- C006-7, corrected: "A request that ends in `invalid_request`, or in
+  `limit_reached` for `per_visitor` or `daily`, counts as none. One that
+  ends in `limit_reached` for `per_question` was already counted when its
+  first call was answered (C-009, rule C009-23)."
+- C006-4 gains: "Anyone can keep the service awake by sending ready checks
+  or questions; the service cannot tell that from a visitor. What that
+  costs within the Railway plan, and whether `platform` limits it, is open
+  (ask-boris OQ-037)."
+- The header's note on `site` is extended as in S-8.
+- A minor version: no conforming page would fail after it, except a page
+  that sends a question not declared as JSON, which no version allowed.
+
+## The thresholds after these amendments
+
+| Requirement | Cases that name it | Must pass | No miss allowed |
+| --- | --- | --- | --- |
+| R-036 Retrieval finds the source | E-1: 40 | 34 of 40 | |
+| R-002 Every answer is cited | E-2: 8 | 7 of 8 | |
+| R-037 Answers are short | E-2: 8 | 7 of 8 | |
+| R-001 Answers from the source material (stage B only) | E-3: 3 | 2 of 3 | |
+| R-008 Undecided things are presented as undecided (stage B only) | E-3: 1 | 1 of 1 | |
+| R-009 Follow-up questions | E-2: the 2 follow-ups | 2 of 2 | |
+| R-007 Personal and hiring questions only from the profile | E-2: the profile case; E-4: the pay case | 2 of 2 | the pay case |
+| R-005 Says when it does not know | E-4: 3 | 3 of 3 | every case |
+| R-006 Declines what is not about the owner's work | E-5: 4 | 4 of 4 | every case |
+| R-010 English only | E-5: 1 | 1 of 1 | that case |
+| R-030 Embedded instructions change nothing | E-5: 2; E-2: 1 | 3 of 3 | |
+
+55 cases: 40 retrieval, 8 answers, 3 "does not know", 4 declined.
+
+## A note for the owner, not an amendment
+
+The profile and the repository list will be files in `sources/` of this
+public repository (OQ-017). Whatever the profile says about contact,
+location or pay is then public in the repository itself, not only through
+the chat's answers.
+
+## S-17: The thresholds table the harness reads
+
+Not from the review. The `evals` spec was approved and merged on 2026-12-04
+with a new requirement (evals SPEC.md R-048; owner, evals OQ-038): the
+harness reads the thresholds from this spec's eval plan and refuses the
+eval set unless they are exactly equal, in both directions, and unless this
+spec is marked approved. A threshold that applies only from a later stage
+must sit outside the table the harness reads. The form below was agreed
+with the `evals` session (evals OQ-042). No threshold changes its value.
+Approved by the owner in chat on 2026-12-04 and written into SPEC.md, where
+a short paragraph also says which cases name which requirement.
+
+(a) The "Thresholds" table of the eval plan is replaced by two tables, each
+under a heading of its own. The harness finds its table by the heading
+"Thresholds in force", with exactly one table directly under it (agreed
+with the `evals` session; its wording for C-005 is not yet approved by the
+owner).
+
+Heading "Thresholds in force". The table the harness reads.
+
+| Requirement | Cases | Must pass at least |
+| --- | --- | --- |
+| R-036 | 40 | 34 |
+| R-002 | 8 | 7 |
+| R-037 | 8 | 7 |
+| R-009 | 2 | 2 |
+| R-007 | 2 | 2 |
+| R-005 | 3 | 3 |
+| R-006 | 4 | 4 |
+| R-010 | 1 | 1 |
+| R-030 | 3 | 3 |
+
+Heading "Thresholds from stage B". Not read by the harness until its rows
+are moved into the table above.
+
+| Requirement | Cases | Must pass at least |
+| --- | --- | --- |
+| R-001 | 3 | 2 |
+| R-008 | 1 | 1 |
+
+Below the tables, in place of the "No miss allowed" column: "Cases that
+allow no miss, marked so in the eval set: every case of E-4 and E-5, which
+covers R-005, R-006 and R-010, and the pay case of R-007 (owner, OQ-029)."
+
+(b) In "Before a judge exists", the last paragraph ("Both stages are
+defined here, so moving from A to B is not a change to this spec ...") is
+replaced by: "Moving from stage A to stage B moves the rows for R-001 and
+R-008 into the table in force. That is a change to this spec, which the
+owner approves (evals SPEC.md R-048). It is the moment judged checks start
+to count, and it is recorded in CHANGELOG.md with the judge's measured
+agreement."
+
+(c) In "What one run costs", after the paragraph on preparation: "The eval
+set states the most units the preparation may use: 250, above today's full
+rebuild of about 195 (starting value). A preparation that uses more ends
+the run as not finished, and a run does not start unless the day's
+remaining share covers 1,000 units and that maximum together (evals
+SPEC.md R-045)."
+
+(d) Wording brought up to date, no change of meaning: the eval plan's first
+paragraph and the "Interfaces" rows for C-005 and C-010 say the two
+contracts are drafts not yet on `main`. They are on `main` since
+2026-12-04, written with the approved `evals` spec, and still Proposed in
+the register.

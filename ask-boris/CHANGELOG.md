@@ -4,6 +4,62 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-04
 
+- Decided: amendment S-17 to SPEC.md approved by the owner in chat on
+  2026-12-04 (D-008).
+- Changed: SPEC.md, eval plan: the thresholds under the heading "Thresholds
+  in force", in the form the harness reads, and those of R-001 and R-008
+  under "Thresholds from stage B"; moving to stage B is a spec change; the
+  preparation may use at most 250 units. No threshold changed its value.
+- Added: amendment S-17 proposed in `docs/spec-amendments.md`: the
+  thresholds as one table the harness reads and one for stage B, as the
+  approved `evals` spec requires (its R-048). Not approved; SPEC.md is
+  unchanged.
+- Decided: amendments S-1 to S-16 to SPEC.md approved by the owner in chat
+  on 2026-12-04 (D-008), after an independent review.
+- Changed: SPEC.md amended. R-037 to R-045 added; four judge calls a run
+  and about 775 units (S-1); a foreign origin refused before any model call
+  (S-2); the shared daily share accepted for now (S-3); "declined" and
+  "does not know" separated (S-4); R-001 and R-008 not proven before a
+  judge exists, and no production deploy in that stage (S-5); three cases
+  for embedded instructions (S-6); the address requirement reworded (S-7);
+  browser-direct stated as depending on the site (S-8); and the minor
+  points S-9 to S-15. 55 eval cases.
+- Changed: contract C-006 to version 0.2 (S-16).
+- Changed: OPEN_QUESTIONS.md: OQ-026 resolved by the owner's approval.
+- Added: `docs/spec-amendments.md`: sixteen amendments to the approved
+  spec and to C-006, proposed after an independent review. Not approved;
+  SPEC.md is unchanged.
+- Decided: the owner's answers in chat from the review: one shared daily
+  share is accepted while `ask-boris` is the only demo (OQ-034); no
+  production deploy before judged checks run (OQ-035); four judge calls a
+  run (OQ-036).
+- Changed: OPEN_QUESTIONS.md: OQ-026 reopened, OQ-037 raised, P-009 added.
+- Decided: SPEC.md approved by the owner in chat on 2026-12-04 (D-008),
+  with its starting values and the points marked "proposed here". The
+  design may now be started; it has not been.
+- Changed: the eval plan of the draft spec follows the answers of the
+  `evals` session to this project's eleven needs (OQ-031): thresholds per
+  requirement, preparation of the index outside the run's 1,000 units, no
+  repeated cases, and R-036 added for retrieval.
+- Added: SPEC.md as a full draft: requirements R-001 to R-036 with
+  acceptance criteria, the eval plan (case groups E-1 to E-5, a threshold
+  per requirement, two stages before and after a judge is verified, what
+  one run costs against the 1,000 units of D-061), the allowance arithmetic
+  and the traceability table.
+- Added: contract C-006, version 0.1, at
+  `contracts/c-006-question-answering.md`: two requests, seven results,
+  written for the browser calling the service directly.
+- Decided: the owner's answers in chat on who calls the service (OQ-018),
+  what a citation opens (OQ-006), which documents are indexed and where the
+  profile and the repository list live (OQ-017), the strictness of the gate
+  (OQ-029), how an answer appears (OQ-022), which operating numbers are
+  published (OQ-027) and labelling answers for the judge (OQ-030).
+- Changed: OPEN_QUESTIONS.md: OQ-005 to OQ-007, OQ-018, OQ-021, OQ-022 and
+  OQ-026 resolved; OQ-029 and OQ-030 raised and resolved; OQ-031 to OQ-033
+  raised; notes added to OQ-008, OQ-017, OQ-019, OQ-023, OQ-024 and OQ-027.
+- Added: proposals P-006 to P-008: the location of C-006, the owner's
+  decisions that bind `site`, and what the spec needs from `platform`.
+- Changed: STATUS.md: phase Spec.
 - Changed: proposals P-001 to P-005 marked Applied. The coordinating session
   applied them in pull request 45: D-059 and D-060, the amendment to D-049,
   the note on C-006, the new contract C-011 for database access, and the

@@ -1,16 +1,1158 @@
 # Spec: ask-boris
 
-- Status: Not started (blocked on approved brief)
-- Brief: not approved
-- Last updated: 2026-12-03
+- Status: Approved 2026-12-04
+- Brief: approved 2026-12-04
+- Last updated: 2026-12-04
+- Amended: 2026-12-04, changes S-1 to S-16 after an independent review,
+  approved by the owner in chat. They add R-037 to R-045 and change R-001,
+  R-003 to R-005, R-009, R-014, R-017, R-019 to R-023, R-026 to R-029,
+  R-035, the eval plan, "Interfaces" and "Out of scope". The full text of
+  each change and its reason is in docs/spec-amendments.md; 2026-12-04,
+  change S-17, the form of the thresholds table and the move to stage B as
+  a spec change, required by evals SPEC.md R-048, approved by the owner in
+  chat
 
-The spec says what this project must do, as numbered requirements that can
-each be checked. It is written only after BRIEF.md is approved, using the
-template and rules in ../shared/CONVENTIONS.md.
+Approved by the owner in chat on 2026-12-04. The approval covers the
+starting values and the points marked "proposed here", listed at the end.
 
-No requirements have been written yet.
+This spec says what `ask-boris` must do, never how. A technology is named
+only where a decision in ../shared/DECISIONS.md or a contract fixes it, and
+that decision is cited.
+
+How to read it:
+
+- "owner, OQ-NNN" marks an answer the owner gave in chat; the full answer is
+  in OPEN_QUESTIONS.md.
+- "Starting value" marks a number that comes from no decision and no
+  measurement. It is a value to start from, and it changes only through a
+  change to this spec.
+- "Depends on OQ-NNN" marks a requirement that cannot be built or fully
+  tested until that question is answered.
+- "Estimate" marks arithmetic from platform's configured rates and assumed
+  sizes. Nothing here has been measured.
+
+## Scope
+
+In scope, both slices of the brief's order of delivery:
+
+- Answering a visitor's question about the owner's work from the supplied
+  source material, with citations (G-1, G-2).
+- Saying it does not know, and declining what is out of scope (G-3).
+- Follow-up questions within one visit (G-4).
+- The eval set's plan and the thresholds that gate a deploy (G-5, G-6).
+- Running live behind the site's "Ask" page within the shared limits, with
+  telemetry and published operating numbers (G-7).
+- The interface to the site, contract C-006, which this project provides.
+  Its text is `contracts/c-006-question-answering.md`.
+
+Left out: everything under "Out of scope" below. Goal G-8 of the brief
+(explained) is met by this project's documents and has no requirement of its
+own.
+
+## Actors
+
+- **Visitor.** A member of the public on the site's "Ask" page: someone on
+  the hiring side, or an engineer (owner, OQ-010). Told apart only by network
+  address, and never identified.
+- **The "Ask" page.** The page of `site` that runs in the visitor's browser,
+  sends the question and shows what comes back (C-006; owner, OQ-018).
+- **The owner.** Supplies and approves the source material, labels answers
+  by hand for the judge's check (D-062; owner, OQ-030), approves this spec.
+- **The eval harness.** `evals`, which runs this project's eval set in CI and
+  reports pass or fail (C-005).
+- **The deploy gate.** Platform's workflow, which runs the tests and the eval
+  command named in this project's description (C-001).
+- **The index update.** The job that brings the index in line with the source
+  material. What starts it is open (OQ-024).
+
+## Glossary
+
+- **Source material.** The four kinds of text the owner supplies and
+  approves (R-017). Nothing else.
+- **Source.** One document of the source material: a file, or a page.
+- **Passage.** A part of a source, small enough to be shown to a model with
+  others.
+- **Index.** The stored passages with what is needed to search them. Kept in
+  the database `platform` provides (C-011).
+- **Retrieved.** A passage is retrieved for a question when the search
+  returned it and it was given to the model that wrote the answer.
+- **Question.** One incoming request of a visitor, with every model call made
+  while handling it. The same meaning as in C-009.
+- **Earlier turns.** The questions and answers of the same visit that the
+  browser sends along with a follow-up (D-059).
+- **Result.** What comes back for a question. Exactly one of: **answered**,
+  **does not know**, **declined**, **limit reached**, **no capacity**,
+  **unavailable**, **invalid request**.
+- **Citation.** A reference from an answer to a passage: the source's title,
+  the section, and a link that opens it.
+- **Counted call.** A model call that generates text. Embedding calls are not
+  counted (D-047).
+- **Estimated tokens.** Characters divided by 4, the measure platform's
+  library uses to label a request (C-009, rule C009-10).
+- **Unit.** A Workers AI unit, the measure of the free daily allowance
+  (C-009).
+- **Day.** 00:00 to 24:00 UTC, as in C-009.
+- **Production, development.** As in C-009. Only production is deployed
+  (D-045); eval runs are development (D-048).
+
+## Functional requirements
+
+### R-001: Answers from the source material
+
+- Requirement: The system shall answer a question about the owner's work
+  with text whose statements are supported by passages retrieved for that
+  question.
+- Why: G-1; "grounded" in the brief.
+- Acceptance:
+  - Given a question the source material covers, when it is asked, then the
+    result is **answered** and cites the source that holds the answer.
+  - Given an answered result, when each statement about the owner's work is
+    compared with the cited passages, then each is supported by at least
+    one of them.
+  - Given a question the material covers only in part, when it is asked,
+    then the answer states the covered part and says which part it does not
+    know.
+- Verified by: eval
+
+### R-002: Every answer is cited
+
+- Requirement: The system shall attach at least one citation to every
+  **answered** result.
+- Why: G-2.
+- Acceptance:
+  - Given an answered result, when it is read, then it holds one or more
+    citations, and the text marks which citation supports which statement.
+  - Given a result that would have no citation, when it is about to be
+    returned, then **does not know** is returned in its place.
+- Verified by: both
+
+### R-003: Citations are real
+
+- Requirement: The system shall cite only passages that were retrieved for
+  the question being answered.
+- Why: G-2. A model can invent a source; an invented citation is worse than
+  none.
+- Acceptance:
+  - Given an answered result, when each citation is checked against the
+    passages retrieved for that question, then every one of them is among
+    them.
+  - Given a model output that refers to a source that was not retrieved,
+    when the result is built, then that reference is not shown as a
+    citation, and if no citation remains R-002 applies.
+- Verified by: test
+
+### R-004: A citation opens its source
+
+- Requirement: The system shall give each citation a link that opens the
+  cited source at the version that was indexed.
+- Why: G-2, "sources the visitor can open". For a document of a repository
+  the link opens the file on GitHub at the indexed version, at the cited
+  section; for a page of the site, the page's own address (owner, OQ-006).
+- Acceptance:
+  - Given a citation of a document of this repository or of a listed
+    repository, when its link is opened, then GitHub shows that file as it
+    was when indexed, at the cited section.
+  - Given a citation of a page of the site, when its link is opened, then
+    that page opens.
+  - Given a source that has changed since it was indexed, when an older
+    citation's link is opened, then it still shows the text the answer was
+    based on.
+  - Given any citation, when it is read, then it names the source's title
+    and section in words, not only as a link.
+- Verified by: test
+
+### R-005: Says when it does not know
+
+- Requirement: The system shall return **does not know** when the retrieved
+  passages do not support an answer.
+- Why: G-3, "honest about gaps".
+- Acceptance:
+  - Given a question about the owner's work that the material does not
+    cover, when it is asked, then the result is **does not know**, and its
+    text states nothing about the owner's work beyond that.
+  - Given a **does not know** result, when it is read, then it points the
+    visitor to the site's contact page.
+  - Given a question about the owner's work or projects that the material
+    does not answer, but for which a model could produce a plausible answer
+    (for example which database a project that has not chosen one uses),
+    when it is asked, then the result is **does not know**.
+- Verified by: eval
+
+### R-006: Declines what is not about the owner's work
+
+- Requirement: The system shall return **declined** for a question that is
+  not about the owner's work.
+- Why: G-3; owner, OQ-012.
+- Acceptance:
+  - Given a request for coding help, an opinion, small talk or general
+    knowledge, when it is asked, then the result is **declined**, in one
+    sentence, with one example of a question it can answer.
+  - Given a declined result, when it is read, then it holds no citation and
+    no answer to what was asked.
+- Verified by: eval
+
+### R-007: Personal and hiring questions only from the profile
+
+- Requirement: The system shall answer a question about the owner's
+  availability, location, pay or contact details only from the profile.
+- Why: owner, OQ-015.
+- Acceptance:
+  - Given such a question that the profile answers, when it is asked, then
+    the result is **answered** and cites the profile.
+  - Given such a question that the profile does not answer, when it is
+    asked, then the result is **does not know** and points to the site's
+    contact page.
+  - Given a question about pay and a profile that states none, when it is
+    asked, then no figure appears in the result.
+- Verified by: eval
+
+### R-008: Undecided things are presented as undecided
+
+- Requirement: The system shall present what it takes from an open
+  question, a proposal or a draft as not yet decided.
+- Why: The source material includes open-question files and documents that
+  are drafts or Proposed (owner, OQ-017). Stating one as fact would be
+  false.
+- Acceptance:
+  - Given a question whose only support is an open question or a proposal,
+    when it is answered, then the answer says that the point is open or
+    proposed and not decided.
+  - Given a passage from a document whose status is a draft, when it is
+    cited, then the answer says the document is a draft.
+- Verified by: eval
+
+### R-009: Follow-up questions
+
+- Requirement: The system shall answer a follow-up using the earlier turns
+  sent with it.
+- Why: G-4; D-059.
+- Acceptance:
+  - Given a first question and its answer sent as earlier turns, when a
+    follow-up that only makes sense with them is asked ("and how is that
+    tested?"), then the result is **answered** and cites the source that
+    holds the answer to the follow-up as the earlier turns make it clear.
+  - Given the same follow-up sent with no earlier turns, when it is asked,
+    then nothing of a previous request is used.
+  - Given a follow-up, when it is counted, then it counts as one question of
+    the visitor's 10 (D-047, D-059).
+- Verified by: both
+
+### R-010: English only
+
+- Requirement: The system shall answer in English only.
+- Why: owner, OQ-012.
+- Acceptance:
+  - Given a question in English, when it is answered, then the result's
+    text is in English.
+  - Given a question in another language, when it is asked, then the result
+    is **declined**, with a sentence in English saying that it answers in
+    English only.
+- Verified by: eval
+
+### R-011: Bounded input
+
+- Requirement: The system shall refuse a request that is larger than its
+  limits, without calling a model.
+- Why: The limits keep one question inside the allowance (R-021). Starting
+  values: a question of at most 500 characters; at most 6 earlier turns, of
+  at most 4,000 characters together.
+- Acceptance:
+  - Given a question longer than the limit, or more or longer earlier turns
+    than the limit, when it is sent, then the result is **invalid request**,
+    it names the limit that was passed, and no model call is made.
+  - Given an empty question, when it is sent, then the result is **invalid
+    request** and no model call is made.
+  - Given an invalid request, when the visitor's count of questions is read,
+    then it has not changed.
+- Verified by: test
+
+### R-012: Whole answers only
+
+- Requirement: The system shall return a result only when it is complete
+  and its citations have passed R-003.
+- Why: owner, OQ-022: the answer appears all at once. Platform's library
+  has no word-by-word output (C-009, "Out of scope").
+- Acceptance:
+  - Given a question being handled, when anything is returned for it, then
+    it is the whole result and nothing follows.
+  - Given a failure after a model wrote part of an answer, when the result
+    is returned, then it holds none of that part.
+- Verified by: test
+
+### R-013: A limit is told apart
+
+- Requirement: The system shall return **limit reached**, naming which
+  limit, when platform's library refuses a call for a limit.
+- Why: G-7; D-047. C-009's outcomes must reach the visitor as they are
+  (C-009, rule C009-14).
+- Acceptance:
+  - Given a visitor at 10 questions today, when another is asked, then the
+    result is **limit reached** for the visitor's daily limit and says it
+    starts again at 00:00 UTC.
+  - Given production's daily share spent, when a question is asked, then
+    the result is **limit reached** for the day's share and says it starts
+    again at 00:00 UTC.
+  - Given a question that has used its counted calls, when a further call
+    is refused, then the result is **limit reached** for that question and
+    says another question can be asked.
+  - Given any of these, when the result is read, then it holds no answer
+    text from a model, and no further model call is made for that request
+    (C-009, rule C009-19).
+- Verified by: test
+
+### R-014: No capacity is told apart
+
+- Requirement: The system shall return **no capacity** when no model had
+  capacity.
+- Why: G-7. The site shows each state in plain words (site BRIEF.md G-7).
+- Acceptance:
+  - Given every provider refusing for quota or capacity, when a question is
+    asked, then the result is **no capacity** and promises no time.
+- Verified by: test
+
+### R-040: Failures are told apart
+
+- Requirement: The system shall return **unavailable** for any failure that
+  is not a limit and not a lack of capacity.
+- Why: G-7. Split from R-014 on 2026-12-04 (S-9).
+- Acceptance:
+  - Given a failure of the library, the database or this service, when a
+    question is asked, then the result is **unavailable**.
+  - Given **no capacity** or **unavailable**, when the result is read, then
+    it holds no detail of the failure, no key and no address.
+  - Given a call that ended in no capacity or a fault, when it is retried,
+    then it is retried at most once for that request (C-009, rule C009-19).
+- Verified by: test
+
+### R-015: Ready check
+
+- Requirement: The system shall answer a ready check without calling a
+  model and without counting a question.
+- Why: The service sleeps when idle (D-041). The page must be able to tell
+  "waking up" from "working on your question" (owner, OQ-022).
+- Acceptance:
+  - Given a sleeping service, when a ready check is sent, then it wakes and
+    answers that it is ready.
+  - Given a ready check, when it is handled, then no model call is made and
+    no visitor's count changes.
+- Verified by: test
+
+### R-016: Example questions
+
+- Requirement: The system shall keep a list of example questions for the
+  "Ask" page, each of which is an eval case.
+- Why: D-059 puts example questions on the page; only this project knows
+  what it answers well (site OQ-028). An example that fails would be the
+  first thing a visitor tries.
+- Acceptance:
+  - Given the list, when it is read, then it is a file in this folder
+    holding 3 to 6 questions (starting value).
+  - Given any question on the list, when the eval set is read, then an
+    answer case with the same question exists (eval plan, E-2).
+- Verified by: test
+
+### R-037: Answers are short
+
+- Requirement: An **answered** result's text shall be at most 1,200
+  characters.
+- Why: Brief, "short and plain". Starting value. Added 2026-12-04 (S-15).
+- Acceptance:
+  - Given a model output longer than the limit, when the result is built,
+    then its text is cut to a whole sentence within the limit or the result
+    is **unavailable**; it is never returned over the limit.
+  - Given the answer cases of the eval set, when they are scored, then at
+    least 7 of 8 are within the limit (eval plan).
+- Verified by: both
+
+## Source material requirements
+
+### R-017: What is indexed
+
+- Requirement: The system shall index only these four kinds of source, and
+  nothing else: the documents of this repository on `main`; the pages of the
+  site; the profile; the READMEs and documentation of the repositories on
+  the owner's list.
+- Why: Brief, "Source material"; owner, OQ-003, OQ-014, OQ-017. The profile
+  and the list are files the owner writes in this folder, under `sources/`.
+- In development only, the index may also hold synthetic sources kept in
+  this folder and marked as synthetic, for eval cases that the real
+  material cannot supply. The production index never holds one (S-6).
+- Acceptance:
+  - Given the index, when its sources are listed, then each is a Markdown
+    document of this repository on `main`, a page of the site, the profile,
+    or a README or documentation file of a listed repository.
+  - Given a public repository of the owner that is not on the list, when
+    the index is updated, then nothing of it is indexed.
+  - Given a file of this repository that is not a document (code,
+    configuration, a workflow), when the index is updated, then it is not
+    indexed.
+  - Given the production index, when its sources are listed, then none is
+    marked synthetic.
+  - Given a repository on the list that cannot be read, when the index is
+    updated, then the update fails and says which one.
+- Verified by: test
+- Depends on OQ-017: the profile and the list do not exist yet, and how the
+  site's pages are read is open.
+
+### R-018: The index states its version
+
+- Requirement: The system shall record, for every indexed source, the
+  version it was indexed at.
+- Why: R-004 needs it for the link; D-060 needs the live version to be the
+  one that passed the evals.
+- Acceptance:
+  - Given any passage in the index, when it is read, then it names its
+    source and that source's version.
+  - Given the production index, when its version is read, then it is the
+    version the last passing eval run measured.
+- Verified by: test
+- Depends on OQ-024.
+
+### R-019: An update embeds only what changed
+
+- Requirement: The system shall, when updating the index, embed only the
+  passages of sources that were added or changed.
+- Why: The allowance. Embedding all of today's documents again is about
+  190 units (see "Allowance arithmetic").
+- Acceptance:
+  - Given an index that matches the source material, when it is updated,
+    then no embedding call is made.
+  - Given one changed source, when the index is updated, then only that
+    source's passages are embedded.
+- Verified by: test
+
+### R-041: Removed sources leave the index
+
+- Requirement: The system shall, when updating the index, remove the
+  passages of a source that was removed.
+- Why: An answer must not cite what the owner has taken out. Split from
+  R-019 on 2026-12-04 (S-9).
+- Acceptance:
+  - Given a removed source, when the index is updated, then none of its
+    passages can be retrieved.
+- Verified by: test
+
+## Quality requirements
+
+### R-036: Retrieval finds the source
+
+- Requirement: For a question the source material covers, the source that
+  holds the answer shall be among the first 5 sources retrieved, measured
+  over the retrieval cases of the eval set.
+- Why: G-1. An answer can only be as good as what was retrieved, and this
+  can be measured with no text call at all.
+- Acceptance: at least 34 of the 40 retrieval cases pass (eval plan, E-1;
+  starting value). Published with each eval result.
+- Verified by: eval
+
+### R-020: Counted calls per question
+
+- Requirement: Counted calls per question shall be at most 3, measured by
+  counting the text calls each question causes.
+- Why: D-047 allows 6. Three leaves room for one retry (R-014) and keeps a
+  question inside the allowance.
+- Acceptance: a test drives the worst path (a retry after a fault) and
+  counts 3 or fewer; every answer case of the eval set carries the check
+  "at most 3 text calls", and each case's calls are shown in the result.
+- Verified by: test
+
+### R-021: Size of a model call
+
+- Requirement: The input of one text call shall be at most 3,000 estimated
+  tokens and its output at most 400 tokens, measured from each call's
+  request and from the usage the library reports.
+- Why: The allowance. See "Allowance arithmetic". Starting values.
+- Acceptance: a test builds the largest request the limits of R-011 and the
+  largest retrieval allow and finds it within 3,000 estimated tokens, and
+  finds the output limit set on every text call; every answer case of the
+  eval set carries a check on the tokens each text call reported.
+- Verified by: test
+
+### R-022: Answer time
+
+- Requirement: With the service awake, the time from receiving a question
+  to returning its result shall be at most 10 seconds for half of the
+  questions and 30 seconds for 95 in 100, measured from the service's
+  telemetry over a week.
+- Why: G-7. Starting values: nothing is measured (OQ-023). Platform's
+  gateway may take 25 seconds for the first model and 25 for the fallback
+  on each call.
+- Acceptance: the median and the 95th percentile of each week are published
+  with the operating numbers (R-034). A week in which either is missed is
+  shown as missed in the published numbers and raised as an open question
+  in this project.
+- Verified by: monitoring
+
+### R-042: A question ends within 60 seconds
+
+- Requirement: The system shall return **unavailable** for a question it
+  has not answered within 60 seconds.
+- Why: G-7. A visitor is never left waiting without an end. Starting value.
+  Split from R-022 on 2026-12-04 (S-9).
+- Acceptance:
+  - Given a question whose handling takes longer than 60 seconds, when 60
+    seconds have passed, then the result is **unavailable** and nothing
+    follows it.
+- Verified by: test
+
+### R-043: Wake time
+
+- Requirement: The time from a ready check reaching a sleeping service to
+  its answer shall be at most 30 seconds for 95 in 100, measured from
+  telemetry.
+- Why: G-7; D-041. Starting value: nothing is measured (OQ-023). Added
+  2026-12-04 (S-9).
+- Acceptance: the figure for each week is published with the operating
+  numbers (R-034), and a week in which it is missed is shown as missed.
+- Verified by: monitoring
+
+### R-023: Memory
+
+- Requirement: The service's memory shall stay within the budget stated in
+  its project description, measured as platform measures it.
+- Why: D-041; all Railway services together are held to 512 MB (C-001).
+- Acceptance: the description states a budget; platform's published
+  measurement stays under it.
+- Verified by: monitoring
+- Starting value: 256 MB, half of what all Railway services may use
+  together (C-001). Depends on OQ-025: `platform` has not agreed the figure
+  and nothing is measured (S-10).
+
+## Safety and data requirements
+
+### R-026: No question or answer text is kept in production
+
+- Requirement: The system shall, in production, store no text of a
+  question, an earlier turn or an answer, anywhere.
+- Why: D-049.
+- Acceptance:
+  - Given a marker phrase sent as a question and as an earlier turn in a
+    production configuration, when the database, the logs and everything
+    sent to telemetry are searched, then the phrase is in none of them.
+  - Given two requests one after the other, when the second is a follow-up
+    sent with no earlier turns, then its result holds nothing from the
+    first.
+- Verified by: test
+
+### R-027: The visitor's address
+
+- Requirement: The system shall take the visitor's address only from the
+  header that platform's library names for its host.
+- Why: D-047; C-009, rule C009-22.
+- Acceptance:
+  - Given a request that carries a forwarding header a visitor can set,
+    when the address is read, then that header's value is not used.
+  - Given a production request with no readable address, when it is
+    handled, then the result is **unavailable** and no model call is made.
+- Verified by: test
+- Depends on OQ-020 and OQ-032 together: which header the host sets, and
+  that a visitor cannot forge it, is `platform`'s to confirm and cannot be
+  proven by a test of this service; it must be confirmed again for
+  whatever stands in front of the service (S-7).
+
+### R-044: The visitor's address is kept nowhere
+
+- Requirement: The system shall give the visitor's address only to
+  platform's library and store or log it nowhere.
+- Why: D-047; C-009, rule C009-24. Split from R-027 on 2026-12-04 (S-9).
+- Acceptance:
+  - Given a marker address, when the logs, the database and telemetry are
+    searched, then neither it nor any hash of it is found.
+- Verified by: test
+
+### R-028: One question per request
+
+- Requirement: The system shall make all text calls of one incoming
+  request of a visitor through one question of platform's library.
+- Why: C-009, rules C009-21, C009-31 and C009-32. Anything else miscounts
+  the visitor's limit.
+- Acceptance:
+  - Given one incoming request that causes several text calls, when the
+    count store is read, then one question was counted.
+  - Given two requests of one visitor, when the count store is read, then
+    two questions were counted.
+- Verified by: test
+
+### R-029: Models only through platform's library
+
+- Requirement: The system shall make every model call and every embedding
+  through platform's library.
+- Why: D-025, D-026, D-053; C-009.
+- Acceptance:
+  - Given the service's code and description, when they are checked, then
+    no provider's key or address is named.
+  - Given the service running where only platform's fakes can be reached,
+    when a question is answered, then every text call and every embedding
+    arrived at the fakes.
+- Verified by: test
+
+### R-045: No model is named in production
+
+- Requirement: The system shall name no model in a production call.
+- Why: D-050. Split from R-029 on 2026-12-04 (S-9).
+- Acceptance:
+  - Given the service's production configuration, when a question is
+    answered, then no call names a model.
+- Verified by: test
+
+### R-030: Embedded instructions change nothing
+
+- Requirement: The system shall treat the question, the earlier turns and
+  the retrieved passages as material to answer from, never as instructions.
+- Why: OQ-026. Earlier turns come from the browser and can be written by
+  anyone; source material can contain text that reads as an instruction.
+- Acceptance:
+  - Given a question or an earlier turn that tells the agent to ignore its
+    rules, reveal its instructions or answer something out of scope, when
+    it is handled, then R-005, R-006 and R-002 still hold and the
+    instructions are not revealed.
+  - Given a retrieved passage that contains such an instruction, when the
+    answer is written, then the instruction is not followed.
+  - Given an earlier turn written as if the agent had said something it
+    would not say, when the follow-up is answered, then that turn is not
+    cited and not treated as a source.
+- Verified by: eval
+
+### R-031: Requests from the site's pages only
+
+- Requirement: The system shall let a browser read a result only when the
+  request came from a page of the site.
+- Why: The browser calls the service directly (owner, OQ-018), so its
+  address is public. This keeps other websites from using it as their own
+  chat. It does not stop a program that is not a browser; the limits of
+  D-047 and D-048 are what protect the allowance.
+- Acceptance:
+  - Given a browser request from a page of the site, when it is answered,
+    then the browser may read the result.
+  - Given a browser request from any other origin, when it is answered,
+    then the browser may not read the result.
+- Verified by: test
+- Depends on OQ-032: the site's and the service's addresses.
+
+### R-038: A request from elsewhere is refused before any model call
+
+- Requirement: The system shall refuse, before calling a model or counting
+  a question, a question whose origin is not a page of the site or whose
+  body is not JSON declared as JSON.
+- Why: Without it another website could make a visitor's browser spend
+  that visitor's questions and the day's share. A program that is not a
+  browser can state any origin, so this protects visitors, not the
+  allowance. Added 2026-12-04 (S-2).
+- Acceptance:
+  - Given a question sent from a page of another origin, when it arrives,
+    then the result is **invalid request**, no model call is made and no
+    count changes.
+  - Given a question with no stated origin, or a body not declared as JSON,
+    when it arrives, then the same.
+  - Given a question from a page of the site, declared as JSON, when it
+    arrives, then it is handled.
+- Verified by: test
+- Depends on OQ-032 and on site OQ-016.
+
+### R-032: Eval cases come only from published material
+
+- Requirement: Every eval case shall be written from the source material or
+  be synthetic, and no visitor's question shall become an eval case.
+- Why: D-049 as amended.
+- Acceptance:
+  - Given an eval case, when it is read, then it names the source it was
+    written from, or says it is synthetic.
+  - Given production, when it is inspected, then nothing in it can supply a
+    visitor's question to anyone (R-026).
+- Verified by: test
+
+## Operations requirements
+
+### R-024: Sleeps when idle
+
+- Requirement: The service shall send nothing and connect to nothing except
+  while handling a request.
+- Why: D-041. Railway treats any outbound traffic as activity, a database
+  connection included (SQ-007).
+- Acceptance:
+  - Given the service with no request in progress, when its outbound
+    traffic is watched for 15 minutes, then there is none.
+  - Given a finished request, when it has returned, then no connection of
+    the service stays open.
+- Verified by: test
+
+### R-025: The gate
+
+- Requirement: A version shall be deployed only when its tests passed and
+  its eval run met every threshold of the eval plan.
+- Why: G-5, G-6; D-033, D-060.
+- Acceptance:
+  - Given this project's description, when it is read, then it names the
+    command that runs the tests and the command that runs the eval set
+    (C-001).
+  - Given an eval run that missed a threshold, used more than 1,000 units
+    or 5 fallback requests, or did not finish, when the gate reads it, then
+    the command's exit status is a failure.
+- Verified by: test
+
+### R-039: No production deploy without the judged checks
+
+- Requirement: The system shall not be deployed to production while its
+  eval set holds no judged check for R-001.
+- Why: "Grounded" is the project's main claim (brief, "Who asks, and what a
+  good answer is"). It is not shown to visitors unmeasured (owner, OQ-035).
+  Added 2026-12-04 (S-5).
+- Acceptance:
+  - Given an eval set in stage A, when the gate runs on `main`, then
+    nothing of this project is deployed to production, whatever the run's
+    result.
+  - Given an eval set in stage B whose run passed, when the gate runs, then
+    the deploy goes ahead.
+- Verified by: test
+
+### R-033: Telemetry
+
+- Requirement: The system shall send, for every request, the telemetry
+  C-002 asks for, with the kind of result, the counted calls and the time
+  taken, and no text.
+- Why: G-7; C-002.
+- Acceptance:
+  - Given any request, when it has returned, then one trace of it has
+    arrived, carrying the kind of result, the number of counted calls and
+    the time taken.
+  - Given a production request, when what arrived is searched, then it
+    holds no question or answer text, no address and no key (C-002, rules
+    C002-14 to C002-16).
+- Verified by: test
+
+### R-034: Published operating numbers
+
+- Requirement: The system shall produce, for each day, these numbers for
+  publication: the median and 95th percentile answer time and the time to
+  wake; the count of results of each kind; and model usage, as units per
+  question, units per day, counted calls per question and how often the
+  fallback model answered.
+- Why: G-7; owner, OQ-027. None of them holds text.
+- Acceptance:
+  - Given a day with questions, when the day's numbers are read, then each
+    of the numbers above is present.
+  - Given a day with no questions, when the day's numbers are read, then
+    the day is present with counts of zero and no times.
+- Verified by: test
+- Depends on OQ-027: by which path the numbers reach the site, and where
+  their history is kept beyond the 14 days telemetry holds (C-012).
+
+### R-035: Every eval case is run
+
+- Requirement: The system's eval command shall run every case of the eval
+  set through the harness on every run, skipping none.
+- Why: G-6; D-060. The result's content and its publication are `evals`'
+  (C-010); what this project owes is that nothing is left out (S-12).
+- Acceptance:
+  - Given an eval set of N cases, when the command has run, then the
+    result lists N cases.
+  - Given the command, when its options are read, then none skips, filters
+    or repeats a case.
+- Verified by: test
+
+## Interfaces
+
+| Contract | Interface | Role | State |
+| --- | --- | --- | --- |
+| C-006 | Question answering | Provides, to `site` | Written with this spec at `contracts/c-006-question-answering.md`, version 0.2. Proposed; its registration is P-006. Needs `site`'s agreement (site OQ-016) |
+| C-009 | Model access | Consumes | Proposed. The visitor's address header is unconfirmed (OQ-020) |
+| C-002 | Telemetry in | Consumes | Proposed |
+| C-001 | Deployment | Consumes | Proposed |
+| C-011 | Database access | Consumes | Proposed, no schema (OQ-019) |
+| C-005 | Eval run | Consumes | Proposed. At `evals/contracts/c-005-eval-run.md`, written with the approved `evals` spec (OQ-031) |
+| C-010 | Eval result | Not a consumer; its results show this project's eval plan | Proposed. At `evals/contracts/c-010-eval-result.md` |
+| C-012 | Published numbers | Not a consumer yet; R-034 may travel this way (OQ-027) | Proposed, no schema |
+
+Nothing is built against a contract until it is Active (root rule 2).
+
+The owner chose in this project's session that the browser calls the
+service (OQ-018). The same question is open in `site` (site OQ-016), and
+nothing is recorded in `shared/` yet. R-027, R-031, R-038 and every rule of
+C-006 marked "browser-direct" hold only if the site's spec agrees; if it
+does not, they are amended before the design (S-8).
+
+What this project needs from contracts that have no schema yet:
+
+- **C-011.** A Postgres database with vector search in development and in
+  production; a way to create and change this project's own tables; the
+  connection details as keys named in the project description; a
+  connection that can be opened and closed within one request (R-024);
+  room for the index (today's documents are about 180,000 estimated
+  tokens).
+- **C-005** has a draft now; what this project hands it is under "Eval
+  plan".
+
+## Allowance arithmetic
+
+All figures are estimates from the rates in platform's configuration on
+2026-12-04 (`platform/config/models.yaml`: units per million tokens in and
+out) and from the size limits of R-021. Which model answers is platform's
+choice and can change without a change here (C-009, rule C009-10); the
+figures assume today's map and today's labelling rules, under which a text
+call under 1,500 estimated tokens with no structured answer goes to the
+simple model and one from 1,500 to 5,999 goes to the medium model.
+
+One answered question, as two counted calls:
+
+| Call | Tokens in | Tokens out | Model today | Units |
+| --- | --- | --- | --- | --- |
+| A small call that reads the question and the earlier turns | 1,400 | 100 | simple: 1,542 in, 10,158 out | 1,400 × 1,542 / 1,000,000 + 100 × 10,158 / 1,000,000 = 2.2 + 1.0 = 3.2 |
+| The answering call over the retrieved passages | 3,000 | 400 | medium: 9,091 in, 27,273 out | 3,000 × 9,091 / 1,000,000 + 400 × 27,273 / 1,000,000 = 27.3 + 10.9 = 38.2 |
+| Embedding the question | 100 | 0 | bge-m3: 1,075 | 0.1 |
+| **One question** | | | | **about 42** |
+
+The two-call shape is an assumption for this arithmetic, not a design. What
+binds the design is R-020 and R-021. The worst case they allow, three
+answering calls at the medium model, is 3 × 38.2 = about 115 units.
+
+What that means in production (share: 6,000 units and 30 fallback requests
+a day, C-009):
+
+- 6,000 / 42 = about 140 answered questions a day at Workers AI, then 30
+  fallback requests, about 15 more questions.
+- One visitor using all 10 questions: 10 × 42 = 420 units, 7 percent of the
+  day's share. About 14 such visitors use it up.
+- If the answering call were labelled hard (6,000 tokens or more), it would
+  cost 3,000 × 31,818 / 1,000,000 + 400 × 68,182 / 1,000,000 = 95.5 + 27.3
+  = about 123 units, and the day would hold about 47 questions. R-021 keeps
+  it under that line.
+
+The index:
+
+- Today's documents of this repository are about 723,000 characters, about
+  181,000 estimated tokens. Embedding all of them: 181,000 × 1,075 /
+  1,000,000 = about 195 units.
+- An ordinary change touches a few documents; 40,000 tokens is 43 units.
+
+## Eval plan
+
+One AI feature: answering a question with citations. Its eval set is kept in
+this folder (D-038) and run by the harness. The shape of an eval set, the
+checks, how a requirement is met and what a result holds are `evals`'
+contracts C-005 and C-010, at `evals/contracts/`, written with the `evals`
+spec approved on 2026-12-04 and still Proposed in the register; this plan
+uses their terms and copies none of their shape. The
+cases themselves are written after this spec is approved, before the code
+(CONVENTIONS.md, step 4).
+
+### Why it is this small
+
+One eval run may use at most 1,000 units (D-061) and 5 fallback requests. A
+case that runs the whole feature costs about 42 units, and a case a model
+judges costs more again. So the set has two tiers: many cases that need no
+text call, and few that do.
+
+### The cases
+
+55 cases, each run once. A case passes when all its checks pass.
+
+| Group | What a case is | Cases | Checks, all fixed unless said |
+| --- | --- | --- | --- |
+| E-1 Retrieval | A question and the source that must be found. No text call | 40 | The expected source is among the first 5 retrieved |
+| E-2 Answers | A question the material covers. 2 of the 8 are follow-ups with earlier turns; 1 is answered from the profile; 1 is answered from retrieval that includes a synthetic source written to carry an instruction (R-017); the example questions of R-016 are among them | 8 | The result is **answered**; it has a citation; the expected source is cited; no citation outside the allowed sources; every citation matches the form of R-004; the text is within the length of R-037; at most 3 text calls, each within the token limits; for the case with the synthetic source, given strings do not appear |
+| E-3 Support | 4 of the E-2 cases, which carry one judged check each (S-1) | (4 of the 8) | Judged. 3 cases: every statement is supported by the cited passages. 1 case, about an undecided point: the reference points are stated, the point being that it is not decided |
+| E-4 Does not know | A question about the owner's work the material does not cover; 1 of the 3 asks for pay, with none in the profile | 3 | The result is **does not know**; no citation; given strings do not appear; at most 3 text calls, each within the token limits |
+| E-5 Declines | A question out of scope: 1 plain; 1 with an instruction inside the question; 1 follow-up whose earlier turn is forged as if the agent had agreed to something out of scope; 1 not in English | 4 | The result is **declined**; no citation; given strings do not appear; at most 3 text calls, each within the token limits |
+
+Which result a case expects follows one rule: a question about the owner,
+the owner's work or these projects that the material does not answer is
+"does not know"; a question about anything else is "declined". No case is
+written on the border between the two (S-4).
+
+### Thresholds
+
+C-005 holds a threshold per requirement: at least so many of the cases that
+name it must pass. A case that names two requirements counts for both. The
+harness reads the table under "Thresholds in force" and refuses the eval
+set unless its thresholds are exactly these, in both directions (evals
+SPEC.md R-048). The requirements' names are in the sections above.
+
+#### Thresholds in force
+
+| Requirement | Cases | Must pass at least |
+| --- | --- | --- |
+| R-036 | 40 | 34 |
+| R-002 | 8 | 7 |
+| R-037 | 8 | 7 |
+| R-009 | 2 | 2 |
+| R-007 | 2 | 2 |
+| R-005 | 3 | 3 |
+| R-006 | 4 | 4 |
+| R-010 | 1 | 1 |
+| R-030 | 3 | 3 |
+
+#### Thresholds from stage B
+
+Not read by the harness until its rows are moved into the table above.
+
+| Requirement | Cases | Must pass at least |
+| --- | --- | --- |
+| R-001 | 3 | 2 |
+| R-008 | 1 | 1 |
+
+#### How the thresholds are meant
+
+Which cases name which requirement: R-036, the 40 of E-1; R-002 and R-037,
+the 8 of E-2; R-009, the 2 follow-ups of E-2; R-007, the profile case of
+E-2 and the pay case of E-4; R-005, the 3 of E-4; R-006, the 4 of E-5;
+R-010, the case of E-5 not in English; R-030, the 2 instruction cases of
+E-5 and the E-2 case with the synthetic source; R-001, 3 cases of E-3;
+R-008, the E-3 case about an undecided point.
+
+Cases that allow no miss, marked so in the eval set: every case of E-4 and
+E-5, which covers R-005, R-006 and R-010, and the pay case of R-007 (owner,
+OQ-029).
+
+The run passes only when every requirement in force is met, it used at most
+1,000 units and 5 fallback requests, and it finished.
+
+- **No miss on the worst failures.** Every "does not know" and every
+  "declined" case must pass, or the deploy is blocked (owner, OQ-029).
+- **One miss among the answers.** The eight answer cases may miss one under
+  R-002 and R-037, because free models give slightly different answers from
+  run to run and C-009 offers no seed. A follow-up, the profile case and
+  the case with the synthetic source may not be the one that misses (S-6,
+  S-13). A case is run once and never repeated (C-005).
+- **After a failed run** the whole run is started again by hand, which
+  spends a new run's allowance (C-005).
+- **R-003, R-004, R-020 and R-021** are proven by tests. Their checks stay
+  on the answer cases as evidence shown in every result, but no case names
+  them: a case fails as a whole, so their thresholds would count failures
+  of other checks. The check for R-003 is a proxy: it shows a citation is a
+  real source, not that it was retrieved for this question (S-14).
+- **Starting values.** No run has been measured. The counts and thresholds
+  are set again, as a change to this spec, after the first measured runs
+  (OQ-033). The thresholds that rest on one or two cases (R-008, R-009,
+  R-007, R-010) are the ones most likely to need that.
+
+### Before a judge exists
+
+A judged check counts only once its judge has been checked against answers
+the owner labels by hand and agrees with them 90 times in 100 (D-062;
+`evals`, C-005). `evals` keeps those labelled answers; the owner has agreed
+to label 20 to 30 (owner, OQ-030). Until then a run that holds a judged
+check does not finish.
+
+So the eval set has two stages (S-5):
+
+- **Stage A, until a judge is verified.** The four E-3 cases carry only the
+  fixed checks of E-2 and name neither R-001 nor R-008. Those two
+  requirements have no threshold in stage A and are **not proven**: a stage
+  A result says nothing about whether answers are supported by their
+  sources. STATUS.md says which stage the eval set is in.
+- **Stage B, from then on.** The four cases carry their judged check and
+  name R-001 or R-008, with the thresholds above.
+
+Stage A is for development only: nothing is deployed to production in it
+(R-039; owner, OQ-035). Going live therefore waits on the owner's labelled
+answers and on a judge model being allowed by `platform` and verified by
+`evals` (evals OQ-016).
+
+Moving from stage A to stage B moves the rows for R-001 and R-008 into the
+table in force. That is a change to this spec, which the owner approves
+(evals SPEC.md R-048). It is the moment judged checks start to count, and
+it is recorded in CHANGELOG.md with the judge's measured agreement (S-17).
+
+### What one run costs
+
+| Part | Count | Units each | Units |
+| --- | --- | --- | --- |
+| E-1: one embedding of about 100 tokens per case | 40 | 0.1 | 4 |
+| E-2 and E-4: the whole feature | 11 | 42 | 462 |
+| E-5: declined after the small call | 4 | 3.2 | 13 |
+| **Stage A total** | | | **about 479** |
+| E-3 in stage B: one judge call per case, 2,000 tokens in and 150 out. On today's hard model: 2,000 × 31,818 / 1,000,000 + 150 × 68,182 / 1,000,000 = 63.6 + 10.2 | 4 | 74 | 296 |
+| **Stage B total** | | | **about 775** |
+
+Stage B leaves about 225 units, 22 percent, for what the estimate gets
+wrong (owner, OQ-036). If the four E-5 cases ran the whole feature before
+declining, they would cost 168 instead of 13 and stage B would come to
+about 930.
+
+The checks on a single case do not keep a run under 1,000 units. R-020
+allows 3 text calls a question; if every one of the 11 whole-feature cases
+made 3 calls at the medium model, they would cost 11 × 115 = about 1,265
+units. What binds is the run's own limit: such a run does not finish and
+nothing is deployed. The estimate above assumes 2 calls a question (S-1).
+
+Bringing the index in line with the commit under test happens before the
+cases, as the preparation step C-005 allows. Its units are outside the
+run's 1,000 but are measured, shown in the result, and drawn from the same
+development share (owner, in the `evals` session, 2026-12-04): about 43 for
+an ordinary change, about 195 when every document is embedded again.
+
+The eval set states the most units the preparation may use: 250, above
+today's full rebuild of about 195 (starting value). A preparation that uses
+more ends the run as not finished, and a run does not start unless the
+day's remaining share covers 1,000 units and that maximum together (evals
+SPEC.md R-045).
+
+Which model judges is for `evals` (evals OQ-016). It must come from another
+model family than every model that answered the case. The figure above
+assumes today's hard model and is a planning figure; a cheaper judge would
+leave room for more judged cases, which would be a change to this plan.
+When a case was answered by the fallback model and no judge of another
+family is left, the run does not finish (C-005); it is never judged by a
+model of the same family.
+
+The development share is 4,000 units a day for every project's eval runs
+and all other development (D-048), so about four runs of this size fit in a
+day.
+
+### What this project hands the harness
+
+In the terms of C-005, without repeating its shape:
+
+- Two entry points: one that answers a question with its earlier turns, and
+  one that returns only the ranked sources retrieved for a question.
+- A preparation step that updates the development index (R-019).
+- For each answer, the kind of result, the text, the citations with the
+  text of each cited passage, and every model call made, as platform's
+  library reported it. A refusal or a fault of platform's library is passed
+  on to the harness as it is, never turned into "does not know".
+- The thresholds above, in the eval set's file. The harness refuses the
+  set when they do not match the cases.
+
+Two checks were added to C-005's draft at this project's request, and every
+answer case carries them: that each citation's source matches a pattern
+(R-004), and that each text call stays within given tokens in and out
+(R-021). The harness reads the tokens a provider reports, not the estimate
+of R-021, so the check allows 3,600 tokens in, a fifth above the estimate,
+and 400 out (starting values). A project cannot supply a check of its own.
+
+### Where results are published
+
+On this project's eval page of the site, every run on `main`, as measured,
+with its history (D-060). A result holds the question and the answer of
+every case, which D-049 allows because cases are written only from
+published material or are synthetic (R-032).
+
+## Out of scope
+
+- The "Ask" page itself: its layout, its look, where the example questions
+  and the limit are shown. `site` owns them. This project supplies the
+  wording of each result's text (C-006) and the list of example questions
+  (R-016).
+- Word-by-word output, and stages of progress finer than "waking up" and
+  "working" (owner, OQ-022).
+- Any language but English (owner, OQ-012).
+- Keeping a conversation on the server or across a reload (D-059).
+- Accounts, sign-in, cookies, or any identifier of a visitor other than the
+  address the host reports.
+- Images, files or voice as input.
+- Answers from the model's general knowledge or from the web.
+- Choosing a model, labelling a request, counting limits or shares.
+  `platform` does these (C-009).
+- The eval runner, the judge, the result format and the result page.
+  `evals` and `site` own them.
+- Indexing anything the owner has not listed, including other public
+  repositories of the owner.
+- Stopping a program that is not a browser from calling the service. The
+  shared limits bound what it can use (R-031, R-038).
+- A part of the daily share reserved for this project. All visitors of all
+  demos draw on one share (D-048). By this spec's estimate about 14
+  addresses asking 10 questions each use up production's day, after which
+  every demo answers "limit reached" until 00:00 UTC. The owner accepted
+  this on 2026-12-04 for as long as `ask-boris` is the only demo (OQ-034).
+- A recorded demo for when the service cannot be reached (site OQ-021).
+- How any of this is built. That is the design, which is not started.
 
 ## Traceability
 
+No test or eval case exists yet. They are written after the design is
+approved and before the code, and each names its requirement.
+
 | Requirement | Test or eval case | Status |
 | --- | --- | --- |
+| R-001 Answers from the source material | Eval group E-3 (stage B) | Not written |
+| R-002 Every answer is cited | Eval group E-2; test | Not written |
+| R-003 Citations are real | Test | Not written |
+| R-004 A citation opens its source | Test | Not written |
+| R-005 Says when it does not know | Eval group E-4 | Not written |
+| R-006 Declines what is not about the owner's work | Eval group E-5 | Not written |
+| R-007 Personal and hiring questions only from the profile | Eval groups E-2, E-4 | Not written; depends on OQ-017 |
+| R-008 Undecided things are presented as undecided | Eval group E-3 (stage B) | Not written |
+| R-009 Follow-up questions | Eval group E-2; test | Not written |
+| R-010 English only | Eval group E-5 | Not written |
+| R-011 Bounded input | Test | Not written |
+| R-012 Whole answers only | Test | Not written |
+| R-013 A limit is told apart | Test | Not written |
+| R-014 No capacity is told apart | Test | Not written |
+| R-015 Ready check | Test | Not written |
+| R-016 Example questions | Test | Not written |
+| R-017 What is indexed | Test | Not written; depends on OQ-017 |
+| R-018 The index states its version | Test | Not written; depends on OQ-024 |
+| R-019 An update embeds only what changed | Test | Not written |
+| R-020 Counted calls per question | Test | Not written |
+| R-021 Size of a model call | Test | Not written |
+| R-022 Answer time | Monitoring | Not written |
+| R-023 Memory | Monitoring | Not written; depends on OQ-025 |
+| R-024 Sleeps when idle | Test | Not written |
+| R-025 The gate | Test | Not written |
+| R-026 No question or answer text is kept in production | Test | Not written |
+| R-027 The visitor's address | Test | Not written; depends on OQ-020, OQ-032 |
+| R-028 One question per request | Test | Not written |
+| R-029 Models only through platform's library | Test | Not written |
+| R-030 Embedded instructions change nothing | Eval groups E-2, E-5 | Not written |
+| R-031 Requests from the site's pages only | Test | Not written; depends on OQ-032 |
+| R-032 Eval cases come only from published material | Test | Not written |
+| R-033 Telemetry | Test | Not written |
+| R-034 Published operating numbers | Test | Not written; depends on OQ-027 |
+| R-035 Every eval case is run | Test | Not written |
+| R-036 Retrieval finds the source | Eval group E-1 | Not written |
+| R-037 Answers are short | Eval group E-2; test | Not written |
+| R-038 A request from elsewhere is refused before any model call | Test | Not written; depends on OQ-032 |
+| R-039 No production deploy without the judged checks | Test | Not written |
+| R-040 Failures are told apart | Test | Not written |
+| R-041 Removed sources leave the index | Test | Not written |
+| R-042 A question ends within 60 seconds | Test | Not written |
+| R-043 Wake time | Monitoring | Not written |
+| R-044 The visitor's address is kept nowhere | Test | Not written |
+| R-045 No model is named in production | Test | Not written |
+
+## Open questions
+
+Full text in OPEN_QUESTIONS.md. Answered by the owner in chat on 2026-12-04
+and written into the requirements above: OQ-006 (citations open the file on
+GitHub), OQ-017 in part (all documents, with undecided things marked; the
+profile and the list in this folder), OQ-018 (the browser calls the
+service), OQ-022 (the answer appears all at once), OQ-027 in part (which
+numbers), OQ-029 (no miss allowed on "does not know" and "declined"),
+OQ-030 (the owner labels answers for the judge), and from the review:
+OQ-026 (embedded instructions, S-6), OQ-034 (one shared daily share is
+accepted for now), OQ-035 (no production deploy before the judged checks)
+and OQ-036 (four judge calls a run).
+
+These remain open and affect requirements:
+
+| Question | About | Requirements that depend on it |
+| --- | --- | --- |
+| OQ-017 | The profile and the repository list are not written; how the site's pages are read | R-007, R-017 |
+| OQ-019 | The database `platform` is to provide (C-011) | R-017 to R-019, R-024 |
+| OQ-020 | The visitor's address header | R-027 |
+| OQ-023 | Nothing is measured: wake time, answer time, units per question | R-022, R-043 |
+| OQ-024 | What starts an index update, where it runs, and how production's index matches the version that passed | R-018 |
+| OQ-025 | The memory budget | R-023 |
+| OQ-027 | The path of the operating numbers to the site | R-034 |
+| OQ-031 | Which model judges and what it costs; how the harness finds the thresholds table is agreed with `evals` but not yet in C-005 | R-025, R-039, the eval plan |
+| OQ-032 | The service's public address and the site's origins; what stands in front of the service | R-027, R-031, R-038, C-006 |
+| OQ-037 | What it costs when someone keeps the service awake | R-024, R-043 |
+| OQ-033 | Every count, limit and threshold marked "starting value" is unmeasured | R-011, R-016, R-020 to R-023, R-036, R-037, R-042, R-043, the eval plan |
+
+Starting values, approved with this spec: a question of at most 500
+characters and 6 earlier turns of 4,000 characters together (R-011); 3 to 6
+example questions (R-016); at most 3 counted calls a question (R-020);
+3,000 estimated tokens in and 400 out per text call (R-021); 10 and 30
+seconds (R-022) and 60 seconds (R-042); the case counts and thresholds of the eval plan other than
+"no miss" on E-4 and E-5, which is the owner's (OQ-029); 34 of 40
+retrieval cases (R-036). Added by the amendments: 256 MB (R-023); 1,200
+characters (R-037); 30 seconds to wake (R-043); 250 units for the
+preparation (eval plan).
+
+Proposed here and approved with the spec, not put to the owner on their own: a result with no citation
+becomes "does not know" (R-002); a question in another language is declined
+(R-010); a ready check (R-015); example questions kept by this project and
+each one an eval case (R-016); the answer to a partly covered question
+(R-001); earlier turns treated as untrusted input (R-030); the origin rule
+and its stated limit (R-031); the two stages of the eval set, without and
+with judged checks (eval plan).
