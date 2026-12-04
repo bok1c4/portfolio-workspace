@@ -4,6 +4,36 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-04
 
+- Changed: the development count store is deployed. The owner turned on
+  `PLATFORM_STORE_DEV_ENABLED`, and the `cloudflare-dev` job of the run on
+  `main` for commit 661574b applied the tables, deployed `counts-dev`, set
+  its secret and verified it (health 200 for `dev`, schema 1; 401 without
+  the secret and with a wrong one). Production is not deployed.
+- Decided: the owner approved amendment S-8 to R-022 (with the glossary,
+  the note to R-023 and R-056's first and fourth criteria) on 2026-12-04
+  (OQ-053): the per-visitor limit counts questions, 10 a day across every
+  demo, at most 6 counted calls per question. The owner accepted that one
+  visitor can then cause up to about 60 counted calls a day with the
+  daily shares still capping everyone. The design (new task T-25 for the
+  Worker) and C-009 (`models.question`,
+  `LimitReached(limit="per_question")`, rules C009-31 and C009-32) follow
+  it. Nothing built is changed.
+- Decided: the owner's answers to the points contract C-009 left pending
+  (OQ-048 to OQ-051, OQ-052 (b) and (c)), each as proposed. The library
+  reads `PLATFORM_GATEWAY_URL`, `PLATFORM_COUNT_STORE_URL` and
+  `PLATFORM_ENVIRONMENT`, and with the environment missing or wrong every
+  call raises `InvalidCall` and sends nothing (OQ-048);
+  `max_output_tokens` defaults to 1,024 with a ceiling of 4,096 in
+  configuration, `InvalidCall` above it (OQ-049); the gateway request has
+  60 seconds and `settle` 2 seconds (OQ-050); the library never retries,
+  and a consumer retries at most once per incoming request after
+  `NoCapacity` or a fault, never in a loop, never after `LimitReached` or
+  `InvalidCall` (OQ-051); a `visitor_address` that is not an IPv4 or IPv6
+  address is `InvalidCall` (OQ-052 (b)); T-01 gains a tool call and a
+  JSON-schema answer for each model of the map and the fallback
+  (OQ-052 (c)). C-009 is now version 0.2. OQ-052 (a), a named model with
+  an image, stays open.
+- Added: contract C-009, model access (`platform/contracts/c-009-model-access.md`), proposed for registration (P-018). It is not an interface until the coordinating session registers it.
 - Added: the development `COUNT_STORE_SECRET`, in the key record. At the
   owner's word the platform session made it and piped it into the GitHub
   secret without displaying it. `docs/key-rotation.md` gains "Everything to

@@ -6,7 +6,7 @@
 | Gate | State |
 | --- | --- |
 | Brief | Approved 2026-12-03 |
-| Spec | Approved 2026-12-03 (G-1 to G-4 only); amended the same day, S-1 to S-6 |
+| Spec | Approved 2026-12-03 (G-1 to G-4 only); amended the same day, S-1 to S-6, and on 2026-12-04, S-7 and S-8 (the per-visitor limit counts questions) |
 | Design document | Approved 2026-12-03; count-store sections rewritten for ADR-0006 (Worker in front of D1) and approved 2026-12-04 |
 | Code | In progress: `platformctl` (validate, railway plan, keys check) and telemetry helpers in Python and Go, on branches |
 | Eval set and published result | None |
@@ -88,5 +88,12 @@ whose wording the owner must confirm: a new goal for the Supabase databases
   rewrite for ADR-0006 and for T-02's measurement of one Worker call, which
   needs the development edit token to be allowed to deploy Workers (design,
   "Key changes this design needs", item 1). No Worker code exists.
-- Contracts C-001, C-002 and C-009 are still Proposed; the schema of C-009
-  is task T-05c, after T-01.
+- Contracts C-001, C-002 and C-009 are still Proposed. C-009 is written
+  (T-05c, `contracts/c-009-model-access.md`) and proposed for registration
+  (P-018), with one point pending the owner (OQ-052 (a)) and its gateway
+  facts unconfirmed until T-01. The per-visitor limit counted in questions
+  (spec amendment S-8, OQ-053) was approved on 2026-12-04 and is written
+  into it.
+- Changing the count store Worker to count questions (T-25) is the next
+  build task for the count store: S-8 was approved by the owner on
+  2026-12-04 (OQ-053).
