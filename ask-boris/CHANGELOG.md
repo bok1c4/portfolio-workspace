@@ -4,6 +4,10 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-04
 
+- Added: amendment S-17 proposed in `docs/spec-amendments.md`: the
+  thresholds as one table the harness reads and one for stage B, as the
+  approved `evals` spec requires (its R-048). Not approved; SPEC.md is
+  unchanged.
 - Decided: amendments S-1 to S-16 to SPEC.md approved by the owner in chat
   on 2026-12-04 (D-008), after an independent review.
 - Changed: SPEC.md amended. R-037 to R-045 added; four judge calls a run

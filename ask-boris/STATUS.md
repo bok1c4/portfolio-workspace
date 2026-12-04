@@ -30,6 +30,8 @@ is not deployed before stage B, when judged checks run (R-039).
 
 ## Next
 
+- The owner decides on amendment S-17 (the form of the thresholds table,
+  required by the approved `evals` spec; `docs/spec-amendments.md`).
 - The owner approves the `evals` spec, whose draft contracts C-005 and
   C-010 the eval plan is written to (OQ-031).
 - The coordinating session looks at proposals P-006 to P-009.

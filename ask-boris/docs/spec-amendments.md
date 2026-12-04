@@ -1,6 +1,6 @@
 # Amendments S-1 to S-16 to SPEC.md: ask-boris
 
-- Status: Approved 2026-12-04
+- Status: S-1 to S-16 approved 2026-12-04; S-17 proposed, not approved
 - Date: 2026-12-04
 - Applies to: SPEC.md as approved on 2026-12-04, and
   `contracts/c-006-question-answering.md`, version 0.1
@@ -359,3 +359,62 @@ The profile and the repository list will be files in `sources/` of this
 public repository (OQ-017). Whatever the profile says about contact,
 location or pay is then public in the repository itself, not only through
 the chat's answers.
+
+## S-17: The thresholds table the harness reads (proposed, not approved)
+
+Not from the review. The `evals` spec was approved and merged on 2026-12-04
+with a new requirement (evals SPEC.md R-048; owner, evals OQ-038): the
+harness reads the thresholds from this spec's eval plan and refuses the
+eval set unless they are exactly equal, in both directions, and unless this
+spec is marked approved. A threshold that applies only from a later stage
+must sit outside the table the harness reads. The form below was agreed
+with the `evals` session (evals OQ-042). No threshold changes its value.
+
+(a) The "Thresholds" table of the eval plan is replaced by two tables.
+
+**Thresholds in force.** The table the harness reads.
+
+| Requirement | Cases | Must pass at least |
+| --- | --- | --- |
+| R-036 | 40 | 34 |
+| R-002 | 8 | 7 |
+| R-037 | 8 | 7 |
+| R-009 | 2 | 2 |
+| R-007 | 2 | 2 |
+| R-005 | 3 | 3 |
+| R-006 | 4 | 4 |
+| R-010 | 1 | 1 |
+| R-030 | 3 | 3 |
+
+**Thresholds from stage B.** Not read by the harness until they are moved
+into the table above.
+
+| Requirement | Cases | Must pass at least |
+| --- | --- | --- |
+| R-001 | 3 | 2 |
+| R-008 | 1 | 1 |
+
+Below the tables, in place of the "No miss allowed" column: "Cases that
+allow no miss, marked so in the eval set: every case of E-4 and E-5, which
+covers R-005, R-006 and R-010, and the pay case of R-007 (owner, OQ-029)."
+
+(b) In "Before a judge exists", the last paragraph ("Both stages are
+defined here, so moving from A to B is not a change to this spec ...") is
+replaced by: "Moving from stage A to stage B moves the rows for R-001 and
+R-008 into the table in force. That is a change to this spec, which the
+owner approves (evals SPEC.md R-048). It is the moment judged checks start
+to count, and it is recorded in CHANGELOG.md with the judge's measured
+agreement."
+
+(c) In "What one run costs", after the paragraph on preparation: "The eval
+set states the most units the preparation may use: 250, above today's full
+rebuild of about 195 (starting value). A preparation that uses more ends
+the run as not finished, and a run does not start unless the day's
+remaining share covers 1,000 units and that maximum together (evals
+SPEC.md R-045)."
+
+(d) Wording brought up to date, no change of meaning: the eval plan's first
+paragraph and the "Interfaces" rows for C-005 and C-010 say the two
+contracts are drafts not yet on `main`. They are on `main` since
+2026-12-04, written with the approved `evals` spec, and still Proposed in
+the register.
