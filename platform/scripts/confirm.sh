@@ -249,6 +249,40 @@ for model in "workers-ai/$M_MEDIUM" "openrouter/$OPENROUTER_MODEL"; do
   jq -c '{finish: .choices[0].finish_reason, content: .choices[0].message.content, usage}' "$last" 2>/dev/null | sed 's/^/   shape: /' 
 done
 
+# Other free OpenRouter models (OQ-058): which of them the account's privacy
+# settings let through (no endpoint that trains on request data, R-045), and
+# what each can do. One plain call each; only a model that answers gets the
+# tool, JSON-schema and image calls. Google's free models are left out
+# (R-044, D-051), and nvidia's and liquid's (blocked for training, SQ-009).
+# Only ids ending in `:free` are called, so nothing here can be billed.
+CANDIDATES="${CONFIRM_OPENROUTER_CANDIDATES:-baidu/ernie-5.5-flash-preview:free recursive/flint-v1.1:free scaledown/toolcall:free respan/span-01-lite:free}"
+if [ "${CONFIRM_PROBE_FREE:-false}" = true ]; then
+  echo
+  echo "# OQ-058: other free OpenRouter models"
+  for candidate in $CANDIDATES; do
+    case $candidate in
+    *:free) ;;
+    *)
+      echo "   skipped $candidate: its id does not end in :free"
+      continue
+      ;;
+    esac
+    compat "free candidate, plain call, $candidate" \
+      "$(jq -cn --arg m "openrouter/$candidate" '{model:$m,messages:[{role:"user",content:"Reply with the single word: ok"}],max_tokens:256}')"
+    jq -c '{model, provider, finish: .choices[0].finish_reason, content: .choices[0].message.content, usage}' "$last" 2>/dev/null | sed 's/^/   shape: /'
+    jq -e '.choices[0].message' "$last" >/dev/null 2>&1 || continue
+    compat "free candidate, tool offered, $candidate" \
+      "$(jq -cn --arg m "openrouter/$candidate" --argjson t "$tool" '{model:$m,messages:[{role:"user",content:"What is the weather in Paris? Use the tool."}],tools:$t,max_tokens:256}')"
+    jq -c '{finish: .choices[0].finish_reason, tool_calls: .choices[0].message.tool_calls}' "$last" 2>/dev/null | sed 's/^/   shape: /'
+    compat "free candidate, JSON-schema answer, $candidate" \
+      "$(jq -cn --arg m "openrouter/$candidate" --argjson f "$schema" '{model:$m,messages:[{role:"user",content:"Name the capital of France as JSON."}],response_format:$f,max_tokens:256}')"
+    jq -c '{finish: .choices[0].finish_reason, content: .choices[0].message.content}' "$last" 2>/dev/null | sed 's/^/   shape: /'
+    compat "free candidate, image input, $candidate" \
+      "$(jq -cn --arg m "openrouter/$candidate" --arg u "$png" '{model:$m,messages:[{role:"user",content:[{type:"text",text:"What colour is this image? One word."},{type:"image_url",image_url:{url:$u}}]}],max_tokens:256}')"
+    jq -c '{finish: .choices[0].finish_reason, content: .choices[0].message.content}' "$last" 2>/dev/null | sed 's/^/   shape: /'
+  done
+fi
+
 # A model that does not exist: what a fault looks like, beside the 410 of a
 # retired model.
 compat "a model name that does not exist" \
