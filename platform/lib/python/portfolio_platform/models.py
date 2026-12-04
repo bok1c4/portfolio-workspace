@@ -54,7 +54,16 @@ for a name on ``ALLOWED_MODELS`` (C009-7, R-054). A named model together with
 an image is refused (OQ-052 (a) is undecided; see
 ``NAMED_MODEL_WITH_IMAGE_ALLOWED``).
 
-Not built yet: the LLM span of every call (T-15).
+LLM spans (task T-15, C009-27, C002-12, C002-13; R-010, R-051). Every call
+opens one ``CLIENT`` span when the library is entered and ends it when the
+call returns or raises, whatever the outcome, an ``InvalidCall`` included, as
+a child of the current request's span through ``telemetry.get_tracer()``. The
+span carries the attributes of C002-13 and no other. It never carries the text
+of a message, a tool definition, an answer or an embedded input, in either
+environment, never a visitor's address or its hash, never a key, and no
+exception message or stack trace (an exception is recorded by its class name
+only). Spans observe: they change no result, and when telemetry is not set up,
+or fails, the call goes on as if no span existed.
 
 Configuration (C009-2), read on every call from these variables and nothing
 else: ``PLATFORM_ENVIRONMENT``, ``PLATFORM_GATEWAY_URL``,
@@ -79,6 +88,10 @@ from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, field
 from typing import Any, Literal
 from urllib.parse import urlsplit
+
+from opentelemetry import trace
+
+from portfolio_platform import telemetry
 
 __all__ = [
     "NOT_A_VISITOR",
@@ -181,6 +194,13 @@ _ENVIRONMENTS = {"development": "dev", "production": "prod"}
 _ROLES = ("system", "user", "assistant", "tool")
 _PROVIDERS = ("workers-ai", "openrouter")
 _MEASURES = {"workers-ai": "workers_ai.unit", "openrouter": "openrouter.request"}
+
+# The LLM span's names and values (C002-12, C002-13). The route's name is what
+# C002-13 shows for `gen_ai.request.model` of a labelled call; the library
+# sends the gateway `ROUTE_MODEL`, which is another form of it (OQ-057).
+SPAN_ROUTE_NAME = "portfolio-route"
+SPAN_EMBEDDING_MODEL = "bge-m3"
+_SPAN_PROVIDERS = {"workers-ai": "cloudflare.workers_ai", "openrouter": "openrouter"}
 
 
 # ---------------------------------------------------------------------------
@@ -325,6 +345,107 @@ def _read_config() -> _Config:
         values["PLATFORM_COUNT_STORE_URL"].rstrip("/"),
         values["COUNT_STORE_SECRET"],
     )
+
+
+# ---------------------------------------------------------------------------
+# The LLM span (C009-27; C002-12, C002-13; R-010, R-051).
+
+
+class _LlmSpan:
+    """One LLM span for one call, used as a ``with`` block around everything
+    the public function does. It records only the values C002-13 names, taken
+    from the :class:`Answer` or :class:`Embeddings` returned, or from the class
+    of the exception raised (and ``LimitReached.limit``): never the text of the
+    request or answer, never an exception message, never a visitor's address.
+    Nothing here raises into the call and nothing waits: the span is held in
+    memory and sent with the request's flush (C002-9)."""
+
+    def __init__(self, operation: Literal["chat", "embeddings"]):
+        self._operation = operation
+        self._label = "none"
+        self._model = SPAN_ROUTE_NAME if operation == "chat" else SPAN_EMBEDDING_MODEL
+        self._result: Answer | Embeddings | None = None
+        self._span: Any = None
+        try:
+            self._span = telemetry.get_tracer().start_span(
+                f"{operation} {self._model}", kind=trace.SpanKind.CLIENT
+            )
+        except Exception:  # noqa: BLE001 - not set up, or failing: no span, the call goes on
+            self._span = None
+
+    def __enter__(self) -> _LlmSpan:
+        return self
+
+    def label(self, label: str | None) -> None:
+        self._label = label or "none"
+
+    def requested_model(self, model: str) -> None:
+        """A named model, only once it is on the allowed list."""
+        self._model = model
+        try:
+            if self._span is not None:
+                self._span.update_name(f"{self._operation} {model}")
+        except Exception:  # noqa: BLE001
+            pass
+
+    def answered(self, result: Answer | Embeddings) -> None:
+        self._result = result
+
+    def __exit__(self, exc_type: Any, exc: Any, tb: Any) -> None:
+        span, self._span = self._span, None
+        if span is None:
+            return None
+        try:
+            attributes: dict[str, Any] = {
+                "gen_ai.operation.name": self._operation,
+                "portfolio.llm.label": self._label,
+                "gen_ai.request.model": self._model,
+            }
+            failed_with: str | None = None
+            if self._result is not None and exc is None:
+                result = self._result
+                fell_back = isinstance(result, Answer) and result.fell_back
+                attributes.update(
+                    {
+                        "gen_ai.provider.name": _SPAN_PROVIDERS[result.provider],
+                        "gen_ai.response.model": result.model,
+                        "gen_ai.usage.input_tokens": result.usage.input_tokens,
+                        "gen_ai.usage.output_tokens": result.usage.output_tokens,
+                        "portfolio.llm.allowance.amount": float(result.usage.allowance_amount or 0),
+                        "portfolio.llm.allowance.measure": result.usage.allowance_measure,
+                        "portfolio.llm.outcome": "fell_back" if fell_back else "succeeded",
+                    }
+                )
+            else:
+                # Refused or failed: no provider answered (C002-13).
+                attributes.update(
+                    {
+                        "gen_ai.provider.name": "none",
+                        "gen_ai.usage.input_tokens": 0,
+                        "gen_ai.usage.output_tokens": 0,
+                        "portfolio.llm.allowance.amount": 0.0,
+                        "portfolio.llm.allowance.measure": "none",
+                    }
+                )
+                if isinstance(exc, LimitReached):
+                    attributes["portfolio.llm.outcome"] = "refused"
+                    attributes["portfolio.llm.refusal"] = f"limit_reached.{exc.limit}"
+                elif isinstance(exc, NoCapacity):
+                    attributes["portfolio.llm.outcome"] = "refused"
+                    attributes["portfolio.llm.refusal"] = "no_capacity"
+                else:
+                    attributes["portfolio.llm.outcome"] = "failed"
+                failed_with = type(exc).__name__ if exc is not None else "ModelFault"
+                attributes["error.type"] = failed_with
+            span.set_attributes(attributes)
+            if failed_with is not None:
+                # No description and no recorded exception: a message or a
+                # stack trace could carry text (C002-16).
+                span.set_status(trace.Status(trace.StatusCode.ERROR))
+            span.end()
+        except Exception:  # noqa: BLE001 - telemetry never fails a call
+            pass
+        return None
 
 
 # ---------------------------------------------------------------------------
@@ -959,23 +1080,28 @@ def generate(
 
     ``visitor_address`` is ``NOT_A_VISITOR`` or ``None`` only (C009-21): a
     visitor's calls are made through :func:`question`."""
-    config = _read_config()
-    request = _check_request(messages, tools, response_format, max_output_tokens)
-    named = _check_named_model(config, model, request) if model is not None else None
-    if visitor_address is not None and visitor_address != NOT_A_VISITOR:
-        # Also a value of the wrong type; the value is never quoted (R-053).
-        raise InvalidCall(
-            "generate() takes NOT_A_VISITOR or None; a visitor's calls are made "
-            "in a question: models.question(address)"
-        )
-    if config.environment == "production":
-        if visitor_address is None:
-            # C009-21: a forgotten address must not skip the limit.
-            raise InvalidCall("a production call needs a question or NOT_A_VISITOR")
-        who = _Who(visitor=NOT_A_VISITOR)
-    else:
-        who = _NO_ONE  # development: nothing about a visitor is sent
-    return _generate(config, request, who, named)
+    with _LlmSpan("chat") as span:
+        config = _read_config()
+        request = _check_request(messages, tools, response_format, max_output_tokens)
+        named = _check_named_model(config, model, request) if model is not None else None
+        if named is not None:
+            span.requested_model(named)
+        if visitor_address is not None and visitor_address != NOT_A_VISITOR:
+            # Also a value of the wrong type; the value is never quoted (R-053).
+            raise InvalidCall(
+                "generate() takes NOT_A_VISITOR or None; a visitor's calls are made "
+                "in a question: models.question(address)"
+            )
+        if config.environment == "production":
+            if visitor_address is None:
+                # C009-21: a forgotten address must not skip the limit.
+                raise InvalidCall("a production call needs a question or NOT_A_VISITOR")
+            who = _Who(visitor=NOT_A_VISITOR)
+        else:
+            who = _NO_ONE  # development: nothing about a visitor is sent
+        answer = _generate(config, request, who, named, span)
+        span.answered(answer)
+        return answer
 
 
 def _check_named_model(config: _Config, model: Any, request: _Request) -> str:
@@ -991,7 +1117,13 @@ def _check_named_model(config: _Config, model: Any, request: _Request) -> str:
     return model
 
 
-def _generate(config: _Config, request: _Request, who: _Who, named: str | None = None) -> Answer:
+def _generate(
+    config: _Config,
+    request: _Request,
+    who: _Who,
+    named: str | None = None,
+    span: _LlmSpan | None = None,
+) -> Answer:
     call_id = str(uuid.uuid4())
     if named is None:
         label: str | None
@@ -1000,6 +1132,8 @@ def _generate(config: _Config, request: _Request, who: _Who, named: str | None =
             raise ModelFault("the request has no known label", call_id=call_id)
     else:
         label, tokens_in = None, _estimate_input_tokens(request)  # no label (R-054)
+    if span is not None:
+        span.label(label)
     try:
         return _call(config, request, label, tokens_in, call_id, who, named)
     except ModelAccessError:
@@ -1058,20 +1192,23 @@ class Question:
     ) -> Answer:
         """As :func:`generate` for a call the question's visitor caused
         (C009-31). Outside the ``with`` block it raises ``InvalidCall``."""
-        if self._state != "open":
-            raise InvalidCall("q.generate() is called inside the question's with block")
-        config = _read_config()
-        request = _check_request(messages, tools, response_format, max_output_tokens)
-        if config.environment != "production":
-            who = _Who(pending=self._pending)
-        elif self._visitor is None:
-            # Opened while the environment was not production, with no address.
-            raise InvalidCall("a production question needs the visitor's address")
-        elif self._visitor == NOT_A_VISITOR:
-            who = _Who(visitor=NOT_A_VISITOR, pending=self._pending)  # no cap of 6
-        else:
-            who = _Who(visitor=self._visitor, question=self._id, pending=self._pending)
-        return _generate(config, request, who)
+        with _LlmSpan("chat") as span:
+            if self._state != "open":
+                raise InvalidCall("q.generate() is called inside the question's with block")
+            config = _read_config()
+            request = _check_request(messages, tools, response_format, max_output_tokens)
+            if config.environment != "production":
+                who = _Who(pending=self._pending)
+            elif self._visitor is None:
+                # Opened while the environment was not production, with no address.
+                raise InvalidCall("a production question needs the visitor's address")
+            elif self._visitor == NOT_A_VISITOR:
+                who = _Who(visitor=NOT_A_VISITOR, pending=self._pending)  # no cap of 6
+            else:
+                who = _Who(visitor=self._visitor, question=self._id, pending=self._pending)
+            answer = _generate(config, request, who, None, span)
+            span.answered(answer)
+            return answer
 
 
 def question(visitor_address: str) -> Question:
@@ -1223,15 +1360,18 @@ def embed(texts: Sequence[str]) -> Embeddings:
     environment. Never counted for the per-visitor limit; its units count
     against the environment's Workers AI share. Returns :class:`Embeddings`
     or raises one of the exceptions of :func:`generate`."""
-    config = _read_config()
-    inputs = _check_texts(texts)
-    call_id = str(uuid.uuid4())
-    try:
-        return _call_embed(config, inputs, call_id)
-    except ModelAccessError:
-        raise
-    except Exception:  # noqa: BLE001 - C009-14: no other exception leaves the library
-        raise ModelFault("the call failed unexpectedly", call_id=call_id) from None
+    with _LlmSpan("embeddings") as span:
+        config = _read_config()
+        inputs = _check_texts(texts)
+        call_id = str(uuid.uuid4())
+        try:
+            result = _call_embed(config, inputs, call_id)
+        except ModelAccessError:
+            raise
+        except Exception:  # noqa: BLE001 - C009-14: no other exception leaves the library
+            raise ModelFault("the call failed unexpectedly", call_id=call_id) from None
+        span.answered(result)
+        return result
 
 
 def _read_embeddings(body: Any, count: int) -> tuple[list[list[float]], str | None, int] | None:
