@@ -8,7 +8,7 @@
 | Brief | Approved 2026-12-03 |
 | Spec | Approved 2026-12-03 (G-1 to G-4 only); amended the same day, S-1 to S-6, and on 2026-12-04, S-7 and S-8 (the per-visitor limit counts questions) |
 | Design document | Approved 2026-12-03; count-store sections rewritten for ADR-0006 (Worker in front of D1) and approved 2026-12-04 |
-| Code | In progress: `platformctl` (validate, railway plan, keys check) and telemetry helpers in Python and Go, on branches |
+| Code | In progress: `platformctl` (validate, railway plan, keys check), telemetry helpers in Python and Go, the count store Worker, and the core of the model library (T-12, on a branch) |
 | Eval set and published result | None |
 | Live deployment | None |
 
@@ -94,4 +94,12 @@ whose wording the owner must confirm: a new goal for the Supabase databases
   facts unconfirmed until T-01. The per-visitor limit counted in questions
   (spec amendment S-8, OQ-053) was approved on 2026-12-04 and is written
   into it.
-- T-13, the library's question object, can start: T-25 is merged.
+- T-12, the core of the model library, is built on a branch against the
+  fake gateway and the fake count store, development calls only. It rests
+  on gateway facts not yet confirmed (T-01): the label route's
+  `dynamic/<route>` name and metadata header, what `cf-aig-step` holds for
+  a routed answer, where a quota error code sits in an error body, and that
+  the key record's identifier is the one Cloudflare's token check returns
+  (T-04). Until the record holds that identifier, a live call fails closed.
+- T-13, the library's question object, can start once T-12 is merged: T-25
+  is merged.
