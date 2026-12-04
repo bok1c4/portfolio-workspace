@@ -4,6 +4,10 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-04
 
+- Changed: proposal P-019 marked Applied. The coordinating session amended
+  D-052 in `shared/DECISIONS.md` to name `recursive/flint-v1.1:free`, with
+  the rule that only free OpenRouter models are used and that a request
+  with an image has no fallback.
 - Deployed in development: the fallback `recursive/flint-v1.1:free` and
   the rule that a request with an image has no fallback (S-9). Seen live:
   flint answers through the gateway, and the library's live check passes
