@@ -811,7 +811,8 @@ calls in one checked place. Layout:
 | `platform/store/worker/wrangler.toml` | Two environments, `dev` and `prod`, each with its Worker name and its database binding; observability off |
 | `platform/store/worker/package.json`, `package-lock.json` | `wrangler`, `vitest`, the pool, `typescript`, pinned |
 
-`scripts/test.sh` gains a step after Python: when Node.js 20 or newer is
+`scripts/test.sh` gains a step after Python: when Node.js 22.12 or newer
+(what `wrangler` 4 requires; seen 2026-12-04) is
 on the PATH, `npm ci` and `npm test` (type check, then Vitest) in
 `platform/store/worker`; otherwise the step is skipped with a message, as
 the Python step is. The `tests` job installs Node with
