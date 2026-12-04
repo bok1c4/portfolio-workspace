@@ -178,11 +178,19 @@ for word in granite gemma gpt-oss bge-m3; do
 done
 
 # The dynamic routes of the development gateway. Cloudflare's pages name no
-# address for them; this one is a guess, and its answer is the finding.
+# address for them; this one was a guess that answered.
 CUT=3000 call "dynamic routes of $GATEWAY (address is a guess)" \
   "$CF_API/accounts/$ACCOUNT/ai-gateway/gateways/$GATEWAY/routes" \
   -H "Authorization: Bearer $CLOUDFLARE_EDIT_TOKEN"
-routes=$(jq -r '.result[]? | (.name // .id // empty)' "$last" 2>/dev/null | head -5)
+# Seen on 2026-12-04: the address answers, with the routes under `data.routes`.
+routes=$(jq -r '.data.routes[]?.name // empty' "$last" 2>/dev/null | head -5)
+route_ids=$(jq -r '.data.routes[]?.id // empty' "$last" 2>/dev/null | head -5)
+for rid in $route_ids; do
+  # What the route holds (its elements and conditions). The address is a guess.
+  CUT=4000 call "dynamic route $rid (address is a guess)" \
+    "$CF_API/accounts/$ACCOUNT/ai-gateway/gateways/$GATEWAY/routes/$rid" \
+    -H "Authorization: Bearer $CLOUDFLARE_EDIT_TOKEN"
+done
 [ -n "${CONFIRM_ROUTE:-}" ] && routes="$CONFIRM_ROUTE"
 if [ -z "$routes" ]; then
   echo "   no route name found; name one in CONFIRM_ROUTE to call it"
@@ -230,12 +238,14 @@ for model in "workers-ai/$M_SIMPLE" "workers-ai/$M_MEDIUM" "workers-ai/$M_HARD" 
   jq -c '{finish: .choices[0].finish_reason, content: .choices[0].message.content}' "$last" 2>/dev/null | sed 's/^/   shape: /'
 done
 
-# An image (R-055): a 1x1 PNG made here, sent to the model the map marks as
-# reading images and to the fallback.
-png="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg=="
+# An image (R-055): a 16x16 red PNG, sent to the model the map marks as
+# reading images and to the fallback. The first run sent 1x1 and Workers AI
+# refused it: an image must be at least 10 pixels each way.
+png="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAIAAACQkWg2AAAAFklEQVR42mP4z8BAEmIY1TCqYfhqAACQ+f8B8u7oVwAAAABJRU5ErkJggg=="
 for model in "workers-ai/$M_MEDIUM" "openrouter/$OPENROUTER_MODEL"; do
   compat "image input, $model" \
-    "$(jq -cn --arg m "$model" --arg u "$png" '{model:$m,messages:[{role:"user",content:[{type:"text",text:"What colour is this image? One word."},{type:"image_url",image_url:{url:$u}}]}],max_tokens:16}')"
+    "$(jq -cn --arg m "$model" --arg u "$png" '{model:$m,messages:[{role:"user",content:[{type:"text",text:"What colour is this image? One word."},{type:"image_url",image_url:{url:$u}}]}],max_tokens:256}')"
+  jq -c '{finish: .choices[0].finish_reason, content: .choices[0].message.content, usage}' "$last" 2>/dev/null | sed 's/^/   shape: /' 
 done
 
 # A model that does not exist: what a fault looks like, beside the 410 of a

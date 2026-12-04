@@ -101,6 +101,17 @@ whose wording the owner must confirm: a new goal for the Supabase databases
   quota error code sits in an error body, and that the key record's
   identifier is the one Cloudflare's token check returns (T-04). Until the
   record holds that identifier, a live call fails closed.
+- T-01, second part, ran on 2026-12-04 (`confirm` runs 47359271901 and
+  47359493101). Confirmed on the development gateway: the `dynamic/<route>`
+  form with a live request, the headers `cf-aig-provider` and `cf-aig-model`
+  on a routed answer, embeddings at `/compat/embeddings`, the model ids of
+  the map, tool calls and JSON-schema answers from every model, `neurons`
+  in a Workers AI answer, and that the token check returns an id, not the
+  token's name. Still unconfirmed: branching on our metadata, a condition
+  on a fallback output, a quota refusal, an image answer from the image
+  model. What this changes in the library and the design is OQ-058; the
+  first point there, that the fallback model's answers report a cost above
+  zero, needs the owner.
 - T-13, the library's visitors and questions, is merged: `models.question`, `NOT_A_VISITOR`, the IPv6 cut, the
   per-question and per-visitor refusals, give-backs sent before a question's
   next `reserve`, and production calls. `address_from_headers` exists but
@@ -117,7 +128,7 @@ whose wording the owner must confirm: a new goal for the Supabase databases
   change. What T-14 had to interpret is OQ-056. The embeddings address and
   body, how an image request is routed, and how a named model is addressed
   are unconfirmed until T-01.
-- T-15, the library's LLM spans, is built on a branch against the fakes and
+- T-15, the library's LLM spans, is merged: built against the fakes and
   the fake OTLP receiver: one `CLIENT` span per call on every exit path
   with the attributes of C002-13 and no text, address, key or exception
   message in any of them, in both environments. It rests on no new
