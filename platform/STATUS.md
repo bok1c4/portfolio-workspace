@@ -8,7 +8,7 @@
 | Brief | Approved 2026-12-03 |
 | Spec | Approved 2026-12-03 (G-1 to G-4 only); amended the same day, S-1 to S-6, and on 2026-12-04, S-7 and S-8 (the per-visitor limit counts questions) |
 | Design document | Approved 2026-12-03; count-store sections rewritten for ADR-0006 (Worker in front of D1) and approved 2026-12-04 |
-| Code | In progress: `platformctl` (validate, railway plan, keys check), telemetry helpers in Python and Go, the count store Worker, and the model library's core (T-12), its visitors and questions (T-13), both merged, its embeddings, images and named model (T-14), all merged, and its LLM spans (T-15, on a branch) |
+| Code | In progress: `platformctl` (validate, railway plan, keys check; gateway render on a branch, T-16), telemetry helpers in Python and Go, the count store Worker, and the model library's core (T-12), its visitors and questions (T-13), both merged, its embeddings, images and named model (T-14), all merged, and its LLM spans (T-15, on a branch) |
 | Eval set and published result | None |
 | Live deployment | None |
 
@@ -36,8 +36,8 @@ increments (OQ-040).
 
 Two parts of these tasks are deferred, with the reason:
 
-- T-06: checking the blocked model lists (R-044, R-045) waits for the model
-  configuration file, which T-12 and T-16 introduce.
+- T-06: checking the blocked model lists (R-044, R-045) is done by T-16
+  (on a branch), which introduces the model configuration file.
 - T-07: reading key names from Railway and Vercel waits for T-03, which
   finds out what their APIs expose.
 
@@ -134,5 +134,16 @@ whose wording the owner must confirm: a new goal for the Supabase databases
   message in any of them, in both environments. It rests on no new
   gateway fact. What it had to interpret is OQ-057, notably that an
   `InvalidCall` gets a span, that development spans carry no text either,
-  and that a fault after a model answered states 0 tokens. T-16 (route,
-  limits, `config/models.yaml`) is next for the library.
+  and that a fault after a model answered states 0 tokens.
+- T-16, the model configuration and its application, is on a branch
+  (`feat/platform-gateway-config`), not merged: `config/models.yaml`,
+  `platformctl gateway render`, the configuration checks in `platformctl
+  validate`, and step 4 of the count store deploy (gateway settings read
+  back, limits written through the Worker, route `portfolio` created or
+  updated, deployed and read back). Tested against stubs only. Once merged,
+  the first run of `cloudflare-dev` on `main` writes the development
+  store's limits, which ends its failing closed, and applies the route to
+  `portfolio-dev`; it is also the first test of Cloudflare's route-writing
+  calls, whose answer shapes are not documented, and of branching on our
+  metadata (OQ-059). The production gateway is checked and given the route
+  only when `cloudflare-prod` is switched on at go-live.

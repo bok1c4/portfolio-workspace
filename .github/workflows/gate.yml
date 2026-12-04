@@ -28,7 +28,8 @@
 # is the owner's decision (platform/docs/key-rotation.md).
 #   PLATFORM_DEPLOY_ENABLED      `keys`, `evals`, `deploy`
 #   PLATFORM_STORE_DEV_ENABLED   `cloudflare-dev`: the development count
-#                                store (tables, Worker, secret). Needs
+#                                store (tables, Worker, secret, limits,
+#                                gateway route). Needs
 #                                COUNT_STORE_SECRET in `development` first.
 #   PLATFORM_STORE_PROD_ENABLED  `cloudflare-prod`: the same for production.
 #                                Needs COUNT_STORE_SECRET in `production`
@@ -271,7 +272,12 @@ jobs:
   # ---------------------------------------------------------------------
   # The count store (design, "Deploy", "Count store Worker deploy"; ADR-0006;
   # T-11; R-006, R-025, R-056): tables, Worker, secret and verification, by
-  # platform/scripts/deploy-count-store.sh. Development first; production
+  # platform/scripts/deploy-count-store.sh; and, its step 4 (T-16; R-017,
+  # R-018, R-019, R-043, R-046, R-055), the gateway's settings checked, the
+  # limits written through the Worker and the gateway route applied, all
+  # rendered from platform/config/models.yaml by platformctl. The `store`
+  # output of `changed` covers platform/config/ and the rendering code (the
+  # script's `paths`). Development first; production
   # only after development passed on the same commit. Each job runs only on
   # a push to main, only when the change touches the count store (the
   # `changed` job's `store` output), and only when its own switch is the
@@ -302,6 +308,10 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      # platformctl renders the limits and the gateway route from
+      # platform/config/models.yaml for step 4 of the script (T-16). No
+      # secret here.
+      - uses: ./.github/actions/setup-platformctl
       # wrangler 4 needs Node.js 22.12 or newer.
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
@@ -309,7 +319,7 @@ jobs:
       - name: Install wrangler from the lock file (no secret here)
         working-directory: platform/store/worker
         run: npm ci --no-audit --no-fund
-      - name: Tables, Worker, secret and verification (development)
+      - name: Tables, Worker, secret, limits, gateway route and verification (development)
         env:
           CLOUDFLARE_EDIT_TOKEN: ${{ secrets.CLOUDFLARE_EDIT_TOKEN }}
           COUNT_STORE_SECRET: ${{ secrets.COUNT_STORE_SECRET }}
@@ -334,6 +344,10 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      # platformctl renders the limits and the gateway route from
+      # platform/config/models.yaml for step 4 of the script (T-16). No
+      # secret here.
+      - uses: ./.github/actions/setup-platformctl
       # wrangler 4 needs Node.js 22.12 or newer.
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
@@ -341,7 +355,7 @@ jobs:
       - name: Install wrangler from the lock file (no secret here)
         working-directory: platform/store/worker
         run: npm ci --no-audit --no-fund
-      - name: Tables, Worker, secret and verification (production)
+      - name: Tables, Worker, secret, limits, gateway route and verification (production)
         env:
           CLOUDFLARE_EDIT_TOKEN: ${{ secrets.CLOUDFLARE_EDIT_TOKEN }}
           COUNT_STORE_SECRET: ${{ secrets.COUNT_STORE_SECRET }}

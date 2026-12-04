@@ -6,7 +6,8 @@
 #   2. go vet ./...
 #   3. go test -count=1 ./... (includes the checks of gate.yml in
 #      internal/gateworkflow)
-#   3a. scripts/deploy-count-store_test.sh: the count store deploy script
+#   3a. scripts/deploy-count-store_test.sh: the count store deploy script,
+#      with its step 4 (T-16) rendered by a platformctl it builds,
 #      against stub wrangler, curl and git; no network, no key, about two
 #      seconds. Skipped, with a message, when bash or jq is missing.
 #   4. the Python suite in lib/python (pytest and ruff), in a throwaway
@@ -21,7 +22,8 @@
 # The Python package and the store folder are copied to a temporary folder
 # before anything is installed, so the installs leave nothing behind in the
 # repository. The Python tests read schema.sql and the shared examples from
-# the repository's store folder (PLATFORM_STORE_DIR).
+# the repository's store folder (PLATFORM_STORE_DIR), and the model configuration
+# from its config folder (PLATFORM_CONFIG_DIR).
 set -eu
 
 here=$(cd "$(dirname "$0")/.." && pwd)
@@ -69,7 +71,7 @@ else
 	"$tmp/venv/bin/python" -m pip install --quiet --disable-pip-version-check -e "$tmp/python[dev]"
 	(
 		cd "$tmp/python"
-		PLATFORM_STORE_DIR="$here/store" "$tmp/venv/bin/python" -m pytest -q
+		PLATFORM_STORE_DIR="$here/store" PLATFORM_CONFIG_DIR="$here/config" "$tmp/venv/bin/python" -m pytest -q
 		"$tmp/venv/bin/python" -m ruff check .
 	)
 fi
