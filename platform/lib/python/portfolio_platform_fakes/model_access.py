@@ -76,6 +76,7 @@ class ModelAccessFakes:
         self._limits = limits
         self._saved_env: dict[str, str | None] = {}
         self._saved_verify_url = models.TOKEN_VERIFY_URL
+        self._saved_plain_http = False
 
     def set_limits(self, overrides: dict[str, Any] | None = None) -> None:
         """Writes the base limits with ``overrides`` over them (``None``
@@ -110,6 +111,10 @@ class ModelAccessFakes:
             self._saved_env[name] = os.environ.get(name)
             os.environ[name] = value
         models.TOKEN_VERIFY_URL = self.gateway.verify_url
+        # The fakes serve plain http on localhost; a production configuration
+        # may point at a loopback address over http while they run (T-13).
+        self._saved_plain_http = models._PLAIN_HTTP_TO_LOOPBACK_FOR_FAKES
+        models._PLAIN_HTTP_TO_LOOPBACK_FOR_FAKES = True
         models._reset_process_state()
         return self
 
@@ -121,6 +126,7 @@ class ModelAccessFakes:
             else:
                 os.environ[name] = value
         models.TOKEN_VERIFY_URL = self._saved_verify_url
+        models._PLAIN_HTTP_TO_LOOPBACK_FOR_FAKES = self._saved_plain_http
         models._reset_process_state()
         self.gateway.stop()
         self.store.stop()

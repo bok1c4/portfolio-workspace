@@ -3,9 +3,8 @@ fake count store Worker, both on localhost, through
 ``portfolio_platform_fakes.model_access.ModelAccessFakes``. Each test names
 the requirement it proves; C-009 rules are named in the docstrings.
 
-The library runs in development here: in production every ``generate()``
-call is refused until the visitor's question exists (T-13), so production
-paths are proven only where they share the development code.
+The library runs in development here; the production path (visitors,
+questions, ``NOT_A_VISITOR``) is in ``test_models_visitors.py`` (T-13).
 """
 
 from __future__ import annotations
@@ -491,8 +490,8 @@ def test_r039_a_production_token_in_development_fails_every_call_and_reaches_not
 
 
 def test_r039_a_development_token_in_production_is_refused_by_the_token_check():
-    """The production path of the check, called directly: production calls
-    reach it only once T-13 lets a production call through."""
+    """The production path of the check, called directly; through a production
+    call it is in test_models_visitors.py."""
     with ModelAccessFakes() as f:  # a gateway that knows both tokens
         config = models._Config(
             "production", f.gateway.url, DEV_GATEWAY_TOKEN, f.store.url, f.store.secret

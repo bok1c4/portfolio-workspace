@@ -26,13 +26,22 @@ background thread, so giving back never delays the caller (C009-18). When the
 store cannot be reached the gateway is not called: ``NoCapacity`` (R-056,
 R-048).
 
+Visitors (task T-13, C009-21 to C009-24, C009-31). A call a visitor caused is
+made inside ``with models.question(address) as q:`` as ``q.generate(...)``;
+the library makes the question's identifier, and in production sends it with
+the address (an IPv6 address cut to its first 64 bits) in ``reserve``. A call
+no visitor caused passes ``visitor_address=NOT_A_VISITOR``. In production a
+call with neither is ``InvalidCall``; a visitor's address passed to
+``generate()`` is ``InvalidCall`` in both environments. In development
+neither the address nor the question is sent: the count store ignores them.
+The address is never put in an exception message or a log line and is kept
+only, cut, in the ``Question`` until it is dropped. ``address_from_headers``
+reads it from the header the host sets; the header names wait for T-03 (see
+``_ADDRESS_HEADERS``), so until then it finds none.
+
 Not built yet, and refused with ``InvalidCall`` until it is, so that nothing
 half-built can be sent:
 
-- ``visitor_address`` (T-13). With it ``None`` a development call is answered;
-  in production every ``generate()`` call is refused, as C009-21 refuses a
-  call with neither an address nor ``NOT_A_VISITOR``. ``question()``,
-  ``NOT_A_VISITOR`` and ``address_from_headers`` come with T-13.
 - ``model=`` (T-14; always refused in production, C009-7), ``embed()`` and
   images in ``messages`` (T-14; an image sent through the label route could
   reach a model that cannot read it, which C009-6 forbids).
@@ -49,6 +58,7 @@ from __future__ import annotations
 
 import hashlib
 import http.client
+import ipaddress
 import json
 import math
 import os
@@ -62,15 +72,22 @@ from typing import Any, Literal
 from urllib.parse import urlsplit
 
 __all__ = [
+    "NOT_A_VISITOR",
     "Answer",
     "InvalidCall",
     "LimitReached",
     "ModelAccessError",
     "ModelFault",
     "NoCapacity",
+    "Question",
     "Usage",
+    "address_from_headers",
     "generate",
+    "question",
 ]
+
+# The explicit value for a call no visitor caused (C009-21).
+NOT_A_VISITOR = "NOT_A_VISITOR"
 
 # ---------------------------------------------------------------------------
 # Platform's configuration held by the library.
@@ -210,8 +227,22 @@ class _Config:
         return _ENVIRONMENTS[self.environment]
 
 
+# Set only by the fakes' helper (portfolio_platform_fakes.model_access), which
+# serves plain http on localhost: it lets a production configuration point at
+# a loopback address over http, and at nothing else.
+_PLAIN_HTTP_TO_LOOPBACK_FOR_FAKES = False
+
+
+def _plain_http_ok(parts: Any) -> bool:
+    return _PLAIN_HTTP_TO_LOOPBACK_FOR_FAKES and parts.hostname in ("127.0.0.1", "localhost", "::1")
+
+
+def _environment_name() -> str | None:
+    return os.environ.get("PLATFORM_ENVIRONMENT")
+
+
 def _read_config() -> _Config:
-    environment = os.environ.get("PLATFORM_ENVIRONMENT")
+    environment = _environment_name()
     if environment not in _ENVIRONMENTS:
         raise InvalidCall("PLATFORM_ENVIRONMENT must be development or production")
     values = {}
@@ -229,7 +260,7 @@ def _read_config() -> _Config:
         parts = urlsplit(values[name])
         if parts.scheme not in ("http", "https") or not parts.hostname:
             raise InvalidCall(f"{name} must be an http or https address")
-        if environment == "production" and parts.scheme != "https":
+        if environment == "production" and parts.scheme != "https" and not _plain_http_ok(parts):
             raise InvalidCall(f"{name} must be an https address in production")
         if parts.query or parts.fragment:
             raise InvalidCall(f"{name} must hold no query or fragment")
@@ -454,7 +485,47 @@ _give_backs: list[threading.Thread] = []
 _give_backs_lock = threading.Lock()
 
 
-def _give_back(config: _Config, call_id: str, outcome: str) -> None:
+class _Pending:
+    """The give-backs of one question that may still be on their way. The
+    question's next ``reserve`` waits for them (design, "Per-visitor limit":
+    the one retry C009-19 allows is never refused because of the call it
+    retries)."""
+
+    def __init__(self) -> None:
+        self._lock = threading.Lock()
+        self._threads: list[threading.Thread] = []
+
+    def add(self, thread: threading.Thread) -> None:
+        with self._lock:
+            self._threads[:] = [t for t in self._threads if t.is_alive()]
+            self._threads.append(thread)
+
+    def wait(self) -> None:
+        deadline = time.monotonic() + GIVE_BACK_SECONDS + 1.0
+        with self._lock:
+            threads = list(self._threads)
+        for thread in threads:
+            thread.join(max(0.0, deadline - time.monotonic()))
+
+
+@dataclass(frozen=True)
+class _Who:
+    """What a call sends about the visitor, decided before anything is sent.
+    ``visitor`` is the cut address or NOT_A_VISITOR, and ``question`` the
+    question's identifier; both are None in development, where the store
+    ignores them. ``pending`` belongs to the question the call is made in."""
+
+    visitor: str | None = field(default=None, repr=False)
+    question: str | None = field(default=None, repr=False)
+    pending: _Pending | None = None
+
+
+_NO_ONE = _Who()
+
+
+def _give_back(
+    config: _Config, call_id: str, outcome: str, pending: _Pending | None = None
+) -> None:
     """``settle`` for a call not answered, on a thread of its own, so the
     caller is not kept waiting. If it fails the counts stand (over-counted,
     never lost)."""
@@ -469,6 +540,8 @@ def _give_back(config: _Config, call_id: str, outcome: str) -> None:
     with _give_backs_lock:
         _give_backs[:] = [t for t in _give_backs if t.is_alive()]
         _give_backs.append(thread)
+    if pending is not None:
+        pending.add(thread)
     thread.start()
 
 
@@ -491,7 +564,9 @@ class _Reservation:
 _REFUSALS = {"daily": "daily", "visitor": "per_visitor", "question": "per_question"}
 
 
-def _reserve(config: _Config, call_id: str, label: str, tokens_in: int, tokens_out: int):
+def _reserve(
+    config: _Config, call_id: str, label: str, tokens_in: int, tokens_out: int, who: _Who = _NO_ONE
+):
     body = {
         "id": call_id,
         "kind": "generate",
@@ -500,14 +575,21 @@ def _reserve(config: _Config, call_id: str, label: str, tokens_in: int, tokens_o
         "tokens_in_estimate": tokens_in,
         "tokens_out_max": tokens_out,
     }
+    if who.visitor is not None:
+        body["visitor"] = who.visitor
+    if who.question is not None:
+        body["question"] = who.question
+    if who.pending is not None:
+        who.pending.wait()
+    pending = who.pending
     try:
         response = _store(config, "reserve", body, RESERVE_SECONDS)
     except _Unreachable:
         # The reservation may have been written before the time ran out.
-        _give_back(config, call_id, "not_sent")
+        _give_back(config, call_id, "not_sent", pending)
         raise NoCapacity("the count store could not be reached", call_id=call_id) from None
     if response.status >= 500:
-        _give_back(config, call_id, "not_sent")
+        _give_back(config, call_id, "not_sent", pending)
         raise NoCapacity(
             "the count store could not be reached (it answered an error)", call_id=call_id
         )
@@ -515,7 +597,7 @@ def _reserve(config: _Config, call_id: str, label: str, tokens_in: int, tokens_o
     if "env" in answer and answer["env"] != config.store_env:
         # Every answer of the Worker names its environment (C009-4).
         if response.status == 200:
-            _give_back(config, call_id, "not_sent")
+            _give_back(config, call_id, "not_sent", pending)
         raise ModelFault(
             "the count store did not answer for this environment",
             status=response.status,
@@ -527,7 +609,7 @@ def _reserve(config: _Config, call_id: str, label: str, tokens_in: int, tokens_o
             "the count store refused the reserve call", status=response.status, call_id=call_id
         )
     if answer.get("env") != config.store_env:
-        _give_back(config, call_id, "not_sent")
+        _give_back(config, call_id, "not_sent", pending)
         raise ModelFault(
             "the count store's answer named no environment", status=200, call_id=call_id
         )
@@ -546,7 +628,7 @@ def _reserve(config: _Config, call_id: str, label: str, tokens_in: int, tokens_o
         or not isinstance(codes, list)
         or not all(isinstance(c, str | int) and not isinstance(c, bool) for c in codes)
     ):
-        _give_back(config, call_id, "not_sent")
+        _give_back(config, call_id, "not_sent", pending)
         raise ModelFault(
             "the count store's answer was not understood", status=response.status, call_id=call_id
         )
@@ -713,6 +795,26 @@ def _read_reply(body: Any) -> _Reply | None:
 # One call.
 
 
+def _cut_address(address: Any) -> str | None:
+    """The address as the library sends it, or None when it is not an IPv4 or
+    IPv6 address in text form (C009-22). An IPv6 address is cut to its first
+    64 bits and written as that block's first address; an IPv4-mapped IPv6
+    address is the IPv4 address it carries (cutting it would put every IPv4
+    visitor of a dual-stack host in one block). Nothing about the value goes
+    into an error."""
+    if not isinstance(address, str) or not address:
+        return None
+    try:
+        ip = ipaddress.ip_address(address)
+    except ValueError:
+        return None
+    if isinstance(ip, ipaddress.IPv4Address):
+        return str(ip)
+    if ip.ipv4_mapped is not None:
+        return str(ip.ipv4_mapped)
+    return str(ipaddress.IPv6Address(int(ip) >> 64 << 64))
+
+
 def generate(
     messages: Sequence[Mapping[str, Any]],
     tools: Sequence[Mapping[str, Any]] | None = None,
@@ -724,52 +826,167 @@ def generate(
 ) -> Answer:
     """One text call (C009-5). Returns an :class:`Answer` or raises one of
     :class:`LimitReached`, :class:`NoCapacity`, :class:`ModelFault` (of which
-    :class:`InvalidCall` is one)."""
+    :class:`InvalidCall` is one).
+
+    ``visitor_address`` is ``NOT_A_VISITOR`` or ``None`` only (C009-21): a
+    visitor's calls are made through :func:`question`."""
     config = _read_config()
     request = _check_request(messages, tools, response_format, max_output_tokens)
     if model is not None:
         if config.environment == "production":
             raise InvalidCall("a named model is refused in production")
         raise InvalidCall("a named model is not accepted yet (task T-14)")
-    if visitor_address is not None:
-        raise InvalidCall("visitor_address is not accepted yet (task T-13)")
+    if visitor_address is not None and visitor_address != NOT_A_VISITOR:
+        # Also a value of the wrong type; the value is never quoted (R-053).
+        raise InvalidCall(
+            "generate() takes NOT_A_VISITOR or None; a visitor's calls are made "
+            "in a question: models.question(address)"
+        )
     if config.environment == "production":
-        # C009-21: in production a text call needs a question or NOT_A_VISITOR,
-        # neither of which exists before T-13.
-        raise InvalidCall("a production call needs a visitor or NOT_A_VISITOR (task T-13)")
+        if visitor_address is None:
+            # C009-21: a forgotten address must not skip the limit.
+            raise InvalidCall("a production call needs a question or NOT_A_VISITOR")
+        who = _Who(visitor=NOT_A_VISITOR)
+    else:
+        who = _NO_ONE  # development: nothing about a visitor is sent
+    return _generate(config, request, who)
+
+
+def _generate(config: _Config, request: _Request, who: _Who) -> Answer:
     call_id = str(uuid.uuid4())
     label, tokens_in = _label(request)
     if label not in LABELS:  # the rules can give nothing else; refuse before any call
         raise ModelFault("the request has no known label", call_id=call_id)
     try:
-        return _call(config, request, label, tokens_in, call_id)
+        return _call(config, request, label, tokens_in, call_id, who)
     except ModelAccessError:
         raise
     except Exception:  # noqa: BLE001 - C009-14: no other exception leaves the library
         raise ModelFault("the call failed unexpectedly", call_id=call_id) from None
 
 
-def _call(config: _Config, request: _Request, label: str, tokens_in: int, call_id: str) -> Answer:
+# ---------------------------------------------------------------------------
+# A question (C009-31; S-8).
+
+
+class Question:
+    """One incoming request of a visitor, with every text call made while
+    handling it. Use it as ``with models.question(address) as q:`` and call
+    ``q.generate(...)`` inside the block. Opening it sends nothing and counts
+    nothing. It holds the question's random identifier, which nothing sets or
+    reads, and the visitor's address cut as it is sent, which nothing reads;
+    neither is in its ``repr``."""
+
+    __slots__ = ("_id", "_visitor", "_state", "_pending")
+
+    def __init__(self, visitor_address: str):
+        if visitor_address == NOT_A_VISITOR:
+            visitor: str | None = NOT_A_VISITOR
+        else:
+            visitor = _cut_address(visitor_address)
+            if visitor is None and _environment_name() == "production":
+                raise InvalidCall(
+                    "question() needs the visitor's IPv4 or IPv6 address in production"
+                )
+        self._id = str(uuid.uuid4())
+        self._visitor = visitor
+        self._state = "new"  # new, open, closed: a question is used once
+        self._pending = _Pending()
+
+    def __repr__(self) -> str:
+        return f"<Question {self._state}>"
+
+    def __enter__(self) -> Question:
+        if self._state != "new":
+            raise InvalidCall("a question is opened once, for one incoming request")
+        self._state = "open"
+        return self
+
+    def __exit__(self, *exc_info: object) -> None:
+        self._state = "closed"
+
+    def generate(
+        self,
+        messages: Sequence[Mapping[str, Any]],
+        tools: Sequence[Mapping[str, Any]] | None = None,
+        response_format: Mapping[str, Any] | None = None,
+        *,
+        max_output_tokens: int | None = None,
+    ) -> Answer:
+        """As :func:`generate` for a call the question's visitor caused
+        (C009-31). Outside the ``with`` block it raises ``InvalidCall``."""
+        if self._state != "open":
+            raise InvalidCall("q.generate() is called inside the question's with block")
+        config = _read_config()
+        request = _check_request(messages, tools, response_format, max_output_tokens)
+        if config.environment != "production":
+            who = _Who(pending=self._pending)
+        elif self._visitor is None:
+            # Opened while the environment was not production, with no address.
+            raise InvalidCall("a production question needs the visitor's address")
+        elif self._visitor == NOT_A_VISITOR:
+            who = _Who(visitor=NOT_A_VISITOR, pending=self._pending)  # no cap of 6
+        else:
+            who = _Who(visitor=self._visitor, question=self._id, pending=self._pending)
+        return _generate(config, request, who)
+
+
+def question(visitor_address: str) -> Question:
+    """Opens a question for one incoming request of a visitor (C009-31).
+    In production an address that is not IPv4 or IPv6 in text form (and is not
+    ``NOT_A_VISITOR``) raises ``InvalidCall`` here and nothing is sent."""
+    return Question(visitor_address)
+
+
+# The one request header per host that the host itself sets with the visitor's
+# address and a visitor cannot send (C009-22). Not confirmed: T-03 finds out
+# which header that is for each host and whether it can be forged. Until it
+# does the names are not set, the helper finds no address, and in production
+# nothing can be asked on a visitor's behalf (fail closed). Never
+# X-Forwarded-For or another header a visitor can set.
+_ADDRESS_HEADERS: dict[str, str | None] = {"railway": None, "vercel": None}
+
+
+def address_from_headers(
+    headers: Mapping[str, str], host: Literal["railway", "vercel"]
+) -> str | None:
+    """The visitor's address from the header the host sets, exactly as the host
+    gave it, or ``None`` when the header is absent (C009-22). Header names are
+    compared without regard to case."""
+    if host not in _ADDRESS_HEADERS:
+        raise InvalidCall("host must be railway or vercel")
+    name = _ADDRESS_HEADERS[host]
+    if name is None or not isinstance(headers, Mapping):
+        return None
+    for key, value in headers.items():
+        if isinstance(key, str) and key.lower() == name.lower():
+            return value if isinstance(value, str) and value else None
+    return None
+
+
+def _call(
+    config: _Config, request: _Request, label: str, tokens_in: int, call_id: str, who: _Who
+) -> Answer:
     _check_gateway_key(config, call_id)
-    reservation = _reserve(config, call_id, label, tokens_in, request.max_output_tokens)
+    reservation = _reserve(config, call_id, label, tokens_in, request.max_output_tokens, who)
 
     try:
         response = _gateway_request(config, request, label, reservation)
     except _Unreachable:
-        _give_back(config, call_id, "failed")
+        _give_back(config, call_id, "failed", who.pending)
         raise ModelFault(
             "the gateway could not be reached or did not answer in time", call_id=call_id
         ) from None
     except Exception:
-        _give_back(config, call_id, "failed")
+        _give_back(config, call_id, "failed", who.pending)
         raise
 
     if response.status != 200:
         codes = _error_codes(response.body)
         if response.status == 429 or codes & reservation.quota_codes:
-            _give_back(config, call_id, "refused")
+            _give_back(config, call_id, "refused", who.pending)
             raise NoCapacity("every provider refused the call for quota", call_id=call_id)
-        _give_back(config, call_id, "failed")
+        _give_back(config, call_id, "failed", who.pending)
         raise ModelFault("the gateway answered an error", status=response.status, call_id=call_id)
 
     # From here a model has answered: the reservation is never given back.
