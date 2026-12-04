@@ -4,6 +4,18 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-04
 
+- Added: the core of the model library `portfolio_platform.models` (T-12;
+  C-009 version 0.2, development calls only): `generate()` with the label
+  rules, `reserve` and its tiers, one gateway request through the label
+  route, `settle`, `LimitReached`, `NoCapacity` and `ModelFault` with
+  `InvalidCall`, failing closed when the count store cannot be reached, the
+  `Answer` object, the gateway token's identifier checked against the key
+  record, and the count store's environment checked on every answer. Added
+  with it: the fake gateway (`portfolio_platform_fakes.gateway`) and the
+  helper that starts both fakes for the library (`portfolio_platform_fakes.model_access`).
+  Visitors and every production call (T-13), named models, images and
+  embeddings (T-14) and LLM spans (T-15) are refused with `InvalidCall`
+  until built. The gateway facts it rests on are unconfirmed until T-01.
 - Changed: proposal P-018 marked Applied. The coordinating session
   registered C-009 in `shared/CONTRACTS.md` and amended D-047 to the
   questions limit of S-8. T-25 is merged and `counts-dev` runs schema

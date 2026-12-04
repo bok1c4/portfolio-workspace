@@ -1,0 +1,138 @@
+"""Tests of the fake gateway (T-12) itself, spoken to with plain HTTP rather
+than the library, so that what the library's tests rely on is pinned: the
+call form, the token check, the route's tiers and the scripted failures.
+"""
+
+from __future__ import annotations
+
+import http.client
+import json
+import subprocess
+import sys
+
+import pytest
+
+from portfolio_platform_fakes.gateway import GATEWAY_PATH, VERIFY_PATH, GatewayFake, Step
+
+TOKEN = "fake-gateway-token-test-0001"
+
+
+@pytest.fixture
+def gw():
+    with GatewayFake(TOKEN, token_ids={TOKEN: "portfolio-dev-gateway"}) as g:
+        yield g
+
+
+def send(gw, body, *, token=TOKEN, metadata=None, path=None):
+    headers = {"Content-Type": "application/json"}
+    if token:
+        headers["cf-aig-authorization"] = f"Bearer {token}"
+    if metadata is not None:
+        headers["cf-aig-metadata"] = json.dumps(metadata)
+    conn = http.client.HTTPConnection("127.0.0.1", gw.port, timeout=5)
+    try:
+        conn.request(
+            "POST",
+            path or f"{GATEWAY_PATH}/compat/chat/completions",
+            body=json.dumps(body),
+            headers=headers,
+        )
+        r = conn.getresponse()
+        return r.status, {k.lower(): v for k, v in r.getheaders()}, json.loads(r.read())
+    finally:
+        conn.close()
+
+
+def routed(label="simple", tier="primary", fallback_allowed=True):
+    return {"label": label, "tier": tier, "fallback_allowed": fallback_allowed, "image": False}
+
+
+CHAT = {"model": "dynamic/portfolio", "messages": [{"role": "user", "content": "hi"}]}
+
+
+def test_r015_the_fake_refuses_a_call_without_the_gateway_token(gw):
+    for token in (None, "fake-wrong-token"):
+        status, _, _ = send(gw, CHAT, token=token, metadata=routed())
+        assert status == 401
+    assert all(not r.authorized for r in gw.requests)
+    assert all("cf-aig-authorization" not in r.headers for r in gw.requests)
+
+
+def test_r017_the_fake_route_answers_with_the_model_of_the_label(gw):
+    for label, model in gw.model_map.items():
+        status, headers, body = send(gw, CHAT, metadata=routed(label))
+        assert status == 200 and body["model"] == model
+        assert headers["cf-aig-step"] == "0" and len(headers["cf-aig-log-id"]) == 32
+
+
+def test_r017_the_fake_route_refuses_an_unknown_label(gw):
+    status, _, _ = send(gw, CHAT, metadata=routed("enormous"))
+    assert status == 400
+
+
+def test_r019_the_fake_route_falls_back_only_when_allowed(gw):
+    gw.workers_ai = Step(kind="quota")
+    status, headers, body = send(gw, CHAT, metadata=routed())
+    assert (status, headers["cf-aig-step"], body["model"]) == (200, "1", gw.fallback_model)
+    status, _, _ = send(gw, CHAT, metadata=routed(fallback_allowed=False))
+    assert status == 429
+    status, headers, body = send(gw, CHAT, metadata=routed(tier="fallback", fallback_allowed=False))
+    assert (status, headers["cf-aig-step"], body["model"]) == (200, "0", gw.fallback_model)
+
+
+def test_r020_the_fake_scripts_quota_codes_errors_and_retired_models(gw):
+    gw.workers_ai = Step(kind="quota_code", status=400, code=3036)
+    status, _, body = send(gw, CHAT, metadata=routed(fallback_allowed=False))
+    assert status == 400 and body["errors"][0]["code"] == 3036
+    gw.workers_ai = Step(kind="error", status=503)
+    assert send(gw, CHAT, metadata=routed(fallback_allowed=False))[0] == 503
+    gw.workers_ai = Step()
+    gw.retired.add("workers-ai/@cf/example/simple")
+    assert send(gw, CHAT, metadata=routed(fallback_allowed=False))[0] == 410
+
+
+def test_r021_the_fake_answers_a_named_model_directly(gw):
+    status, _, body = send(gw, {**CHAT, "model": "workers-ai/@cf/example/named"})
+    assert status == 200 and body["model"] == "@cf/example/named"
+    status, _, body = send(gw, {**CHAT, "model": "openrouter/example/free"})
+    assert status == 200 and body["model"] == "example/free"
+
+
+def test_r039_the_fake_token_check_returns_the_identifier_of_a_known_token(gw):
+    def verify(token):
+        conn = http.client.HTTPConnection("127.0.0.1", gw.port, timeout=5)
+        try:
+            conn.request("GET", VERIFY_PATH, headers={"Authorization": f"Bearer {token}"})
+            r = conn.getresponse()
+            return r.status, json.loads(r.read())
+        finally:
+            conn.close()
+
+    status, body = verify(TOKEN)
+    assert status == 200 and body["result"] == {"id": "portfolio-dev-gateway", "status": "active"}
+    assert verify("fake-unknown-token")[0] == 401
+
+
+def test_r015_the_fake_gateway_runs_as_its_own_process():
+    proc = subprocess.Popen(
+        [sys.executable, "-m", "portfolio_platform_fakes.gateway", "--port", "0", "--token", TOKEN],
+        stdout=subprocess.PIPE,
+        text=True,
+    )
+    try:
+        port = int(proc.stdout.readline().split()[-1])
+        conn = http.client.HTTPConnection("127.0.0.1", port, timeout=5)
+        conn.request(
+            "POST",
+            f"{GATEWAY_PATH}/compat/chat/completions",
+            body=json.dumps(CHAT),
+            headers={
+                "cf-aig-authorization": f"Bearer {TOKEN}",
+                "cf-aig-metadata": json.dumps(routed()),
+            },
+        )
+        assert conn.getresponse().status == 200
+        conn.close()
+    finally:
+        proc.terminate()
+        proc.wait(5)

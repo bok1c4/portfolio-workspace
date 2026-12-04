@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "portfolio-platform"
 version = "0.1.0"
-description = "Platform helpers for the portfolio projects: telemetry (contract C-002) and the fake OTLP receiver used to test it."
+description = "Platform helpers for the portfolio projects: telemetry (contract C-002), model access (contract C-009), and the fakes used to test them."
 requires-python = ">=3.11"
 dependencies = [
     "opentelemetry-api>=1.45.3,<1.47",
