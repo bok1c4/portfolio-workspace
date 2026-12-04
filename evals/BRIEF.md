@@ -6,7 +6,8 @@
 Rewritten by the `evals` project session on 2026-12-04 from the decisions in
 ../shared/DECISIONS.md and from what `platform` has already built for an eval
 run. Points that no decision covers are marked as proposed here and are
-approved, or changed, with this brief. Unknowns are in OPEN_QUESTIONS.md.
+approved, or changed, with this brief. Points marked "owner" were given by
+the owner in chat on 2026-12-04. Unknowns are in OPEN_QUESTIONS.md.
 
 ## Purpose
 
@@ -75,18 +76,20 @@ defined (OQ-011, OQ-012).
   measured, on which version, by which models, and what was left out (C-005).
 - **G-4 Published results.** A result from a run on `main` becomes a public
   page on the site, for every project, with earlier results kept so a reader
-  can see the trend. Failed runs are shown as plainly as passed ones (D-017,
-  D-029, D-037; the last sentence is proposed here).
-- **G-5 Scoring that can be believed.** Proposed here: a case is scored by a
+  can see the trend. Failed runs are shown as plainly as passed ones, and a
+  run that did not finish is listed with its reason and no score (D-017,
+  D-029, D-037; owner, OQ-012).
+- **G-5 Scoring that can be believed.** A case is scored by a
   fixed check wherever one can decide it, and by a judge model only where
   none can. The judge comes from a different model family than the model
-  judged (SQ-009). The judge is itself measured against cases whose right
-  score is already known, and that measurement is published next to the
-  results it stands behind. A result never hides which cases a model judged.
-- **G-6 Fits the free allowance.** A run costs no money and stays within a
-  stated part of the development share of the daily model allowance, so that
-  eval runs do not crowd out each other or the owner's own development
-  (D-044, D-048). Running out is a failed run, never a pass and never a
+  judged (SQ-009). The judge is itself measured against cases the owner has
+  labelled by hand, and its agreement with them is published next to the
+  results it stands behind (owner, OQ-018). Fixed checks first is proposed
+  here. A result never hides which cases a model judged.
+- **G-6 Fits the free allowance.** A run costs no money and uses at most a
+  quarter of the development share of the daily model allowance, 1,000
+  Workers AI units, so that eval runs do not crowd out each other or the
+  owner's own development (D-044, D-048; owner, OQ-013). Running out is a failed run, never a pass and never a
   silently smaller run.
 - **G-7 Traceable to requirements.** Each case names the requirement it
   proves, and a result shows, for each requirement, which cases stand behind
@@ -111,9 +114,11 @@ defined (OQ-011, OQ-012).
   (D-043).
 - Any path to a model other than platform's client library, and any model
   that costs money (D-042, D-052, D-053).
-- A deployed service or a dashboard of its own. Proposed here: the harness
-  runs inside CI and its public face is the pages the site shows, so nothing
-  of `evals` runs on Railway or Vercel (OQ-010).
+- A deployed service or a dashboard of its own. The harness runs inside CI
+  and its public face is the pages the site shows, so nothing of `evals`
+  runs on Railway or Vercel (owner, OQ-010).
+- Scheduled eval runs. For now an eval set runs when its project, the
+  harness or the model map changes, not on a timer (owner, OQ-019).
 - Scoring real visitors' conversations. Production stores no prompt or
   answer text (D-049); evals run on synthetic cases only.
 - People scoring cases as part of a gate. A gate must be able to run with
@@ -145,7 +150,12 @@ defined (OQ-011, OQ-012).
   (platform SPEC.md R-048), shared by every project's eval runs and all other
   development. By the estimate in SQ-009, not measured, one question to the
   hard model costs about 123 units, so the whole share is roughly 30 such
-  calls. Eval sets must be small and judge calls few.
+  calls. One run may use at most 1,000 units (owner, OQ-013), about 8 such
+  calls or about 26 to the medium model. Eval sets must be small and judge
+  calls few.
+- **When a run happens.** When a change touches the project, the harness or
+  platform's model map (owner, OQ-019). Platform's workflow covers only the
+  first today (P-004).
 - **Naming a model.** Only a development call may name a model, and only one
   on the allowed list in platform's configuration (D-050). That list is
   empty today, so no judge can be named yet (OQ-016).
@@ -163,7 +173,9 @@ defined (OQ-011, OQ-012).
   Vercel (D-037), and it publishes every project's eval page (D-017). The
   gate job's token can only read this repository. History of published
   numbers is stored by us, since the telemetry store keeps 14 days (D-029).
-  How a result gets from the run to the site is open (OQ-012).
+  The owner's direction: results are files in this repository, apart from
+  `main`'s code, which the site reads when it builds (OQ-012). It needs
+  platform's and site's agreement, and the details are open (OQ-025).
 - **Cost.** Nothing `evals` uses may add to the budget (D-020, D-044).
 - **Keys.** `evals` holds no keys of its own. No key or token value appears
   in the repository, a log or a result.
@@ -208,12 +220,16 @@ Proposed here.
 
 See OPEN_QUESTIONS.md. The ones this brief depends on:
 
-- OQ-010: does `evals` deploy anything, or is its public face the site only?
-- OQ-011, OQ-012: the result format, and how a result reaches the site.
-- OQ-013, OQ-014: how much of the development share one run may use, and
-  what happens when it runs out mid-run.
-- OQ-016, OQ-018: which model judges, and how the judge is checked.
+- OQ-011, OQ-025: the result format, and the details of how a result file
+  is written and reaches the site.
+- OQ-014, OQ-015: what happens when the share runs out mid-run, and whether
+  a run can know beforehand.
+- OQ-016: which model judges.
 - OQ-017: what repeatability can be promised.
+- OQ-020: what `ask-boris` needs first.
+
+Answered by the owner in chat on 2026-12-04 and taken in above: OQ-010,
+OQ-012, OQ-013, OQ-018, OQ-019.
 
 ## Cross-project decisions that bind this project
 

@@ -11,6 +11,13 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
   OQ-009 resolved from decisions already made; OQ-010 to OQ-024 added.
 - Added: proposals P-001 to P-004 for `shared/` and `platform`.
 - Changed: STATUS.md, phase Brief.
+- Decided: by the owner in chat, taken into BRIEF.md: no deployed service
+  (OQ-010); at most 1,000 Workers AI units per eval run (OQ-013); the owner
+  labels cases by hand to check the judge (OQ-018); eval sets run again when
+  the harness or the model map changes, with no scheduled run (OQ-019);
+  results are files in this repository, failed runs are published, and an
+  unfinished run is listed with no score (OQ-012).
+- Added: OQ-025, OQ-026 and proposal P-005.
 
 ## 2026-12-03
 

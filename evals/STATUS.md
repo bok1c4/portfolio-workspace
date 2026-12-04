@@ -15,8 +15,9 @@
 ## Now
 
 BRIEF.md is rewritten from the shared decisions and from what `platform`
-already expects of an eval run. It waits for the owner's answers to the
-questions marked for the owner in OPEN_QUESTIONS.md, and then for approval.
+already expects of an eval run, and holds the owner's answers of 2026-12-04
+to OQ-010, OQ-012, OQ-013, OQ-018 and OQ-019. It waits for the owner's
+approval.
 
 ## Next
 
@@ -25,6 +26,6 @@ brief against `ask-boris`'s brief (OQ-020).
 
 ## Blocked on
 
-- The owner: OQ-010, OQ-012, OQ-013, OQ-018, OQ-019, and approval of the brief.
-- The coordinating session: proposals P-001 and P-002.
+- The owner: approval of the brief.
+- The coordinating session: proposals P-001, P-002 and P-005.
 - `platform`: proposals P-003 and P-004.
