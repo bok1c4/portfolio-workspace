@@ -136,7 +136,7 @@ Every project folder has the same skeleton:
 | Project | Brief | Spec | Design | Code | Live |
 | --- | --- | --- | --- | --- | --- |
 | `platform` | Approved | Approved | Approved | In progress | Development only |
-| `evals` | Approved | Not started | | | |
+| `evals` | Approved | Approved | Not started | | |
 | `ask-boris` | Approved | Not started | | | |
 | `site` | Approved | Not started | | | |
 | `odoo-copilot` | Draft | | | | |
