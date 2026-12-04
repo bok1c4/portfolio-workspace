@@ -4,6 +4,7 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-04
 
+- Added: the `cloudflare-dev` and `cloudflare-prod` jobs of `gate` and `platform/scripts/deploy-count-store.sh` (T-11, second part). Both are off until the owner sets `PLATFORM_STORE_DEV_ENABLED` or `PLATFORM_STORE_PROD_ENABLED`; nothing is deployed yet.
 - Added: the count store Worker (T-11, first part): `platform/store/schema.sql`, the TypeScript Worker and its tests, the Python fake and the shared examples. Not deployed; the deploy jobs and the secret are the second part.
 - Decided: the count store is built on the measured Worker timing
   (OQ-047), with Cloudflare's placement setting on and the Railway service

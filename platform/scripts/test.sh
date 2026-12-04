@@ -4,7 +4,11 @@
 #
 #   1. gofmt -l prints nothing
 #   2. go vet ./...
-#   3. go test -count=1 ./...
+#   3. go test -count=1 ./... (includes the checks of gate.yml in
+#      internal/gateworkflow)
+#   3a. scripts/deploy-count-store_test.sh: the count store deploy script
+#      against stub wrangler, curl and git; no network, no key, about two
+#      seconds. Skipped, with a message, when bash or jq is missing.
 #   4. the Python suite in lib/python (pytest and ruff), in a throwaway
 #      virtual environment. Skipped, with a message, when no Python 3.11 or
 #      newer is on the PATH. When one is, installing its dev dependencies
@@ -36,6 +40,13 @@ go vet ./...
 
 echo "== go test"
 go test -count=1 ./...
+
+echo "== deploy script (count store)"
+if command -v bash >/dev/null 2>&1 && command -v jq >/dev/null 2>&1; then
+	bash scripts/deploy-count-store_test.sh
+else
+	echo "deploy script: bash or jq is not on the PATH; its tests are skipped"
+fi
 
 echo "== python"
 py=
