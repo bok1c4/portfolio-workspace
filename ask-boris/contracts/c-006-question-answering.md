@@ -5,18 +5,25 @@ what it gets back.
 
 - Contract: C-006, "Question answering: a question in, an answer with
   citations out" (../../shared/CONTRACTS.md)
-- Version: 0.1 (draft)
+- Version: 0.2 (draft)
 - Status in the register: **Proposed**. This file is the schema the
   register's "Schema location" column is to point to (P-006 in
   ../OPEN_QUESTIONS.md). It is not an interface to build against yet. Only
   the coordinating session can register it and make the contract Active,
   once both sides' specs refer to it (root CLAUDE.md, rule 2).
 - Written: 2026-12-04, with ../SPEC.md.
+- Amended: 2026-12-04, version 0.2 (a minor version, see "Versioning"),
+  with spec amendments S-2, S-8 and S-16, approved by the owner in chat:
+  C006-2 refuses a foreign origin and a body not declared as JSON before
+  any model call; C006-7 is corrected for `per_question`; C006-4 notes
+  that anyone can keep the service awake.
 - Needs `site`'s agreement before it can become Active. The owner chose, in
   the `ask-boris` session on 2026-12-04, that the visitor's browser calls
   `ask-boris` directly (ask-boris OQ-018); the same question is open on the
-  site's side (site OQ-016). Every rule that would change if the site's
-  server passed the question on instead is marked "browser-direct".
+  site's side (site OQ-016), and nothing is recorded in `shared/` yet.
+  Every rule that would change if the site's server passed the question on
+  instead is marked "browser-direct"; those rules hold only if the site's
+  spec agrees, and are amended before the design if it does not.
 
 ## Purpose
 
@@ -38,7 +45,7 @@ requirements of ../SPEC.md it carries.
 ## Requirements carried
 
 From ../SPEC.md: R-002, R-004 to R-006, R-009 to R-016, R-026, R-027,
-R-030, R-031.
+R-030, R-031, R-037, R-038, R-040, R-042, R-044.
 
 ## Out of scope
 
@@ -115,11 +122,19 @@ reads the visitor's address from the header its own host sets (C-009, rule
 C009-22); the page MUST NOT send an address or any other identifier of the
 visitor, and the service ignores any it receives.
 
-**C006-2. Origins.** (R-031; browser-direct)
+**C006-2. Origins.** (R-031, R-038; browser-direct)
 The service lets a browser read its answers only for requests from the
 site's origins, which are configuration of the service. The list is not
 fixed yet (ask-boris OQ-032). The service sets no cookie and the page MUST
 NOT send credentials.
+- That alone only stops another website from reading an answer. So the
+  service also refuses, with `invalid_request` and before any model call
+  or count, a question whose `Origin` is not one of the site's origins or
+  whose content type is not `application/json`. The page MUST send
+  questions as `application/json`.
+- A program that is not a browser can state any origin. This rule protects
+  a visitor from another website spending their questions; the shared
+  limits are what bound the allowance.
 
 **C006-3. Versions in the path.** Every address begins with `/v1`. See
 "Versioning".
@@ -135,6 +150,10 @@ longer; how long is not measured (ask-boris OQ-023).
   type, and MAY show "waking up" until it answers.
 - The page MUST NOT send it on a timer. A timer would keep the service
   awake, which D-041 forbids.
+- Anyone can keep the service awake by sending ready checks or questions;
+  the service cannot tell that from a visitor. What that costs within the
+  Railway plan, and whether `platform` limits it, is open (ask-boris
+  OQ-037).
 
 ### A question
 
@@ -164,7 +183,9 @@ Unknown fields are refused. The sizes are starting values of ../SPEC.md
 **C006-7. One question, one count.** (R-009; D-047)
 Every `POST /v1/questions` that reaches a model counts as one of the
 visitor's 10 questions a day, a follow-up included. A request that ends in
-`invalid_request` or `limit_reached` counts as none. One that ends in
+`invalid_request`, or in `limit_reached` for `per_visitor` or `daily`,
+counts as none. One that ends in `limit_reached` for `per_question` was
+already counted when its first call was answered. One that ends in
 `no_capacity` or `unavailable` counts as none when no model call was
 answered (C-009, rule C009-23).
 
@@ -182,7 +203,7 @@ each.
 | `limit_reached` | 429 | A limit refused the question before any answer | none | `limit`, `resets_at` |
 | `no_capacity` | 503 | No model had capacity | none | |
 | `unavailable` | 503 | Any other failure, or no answer within 60 seconds | none | |
-| `invalid_request` | 400 | The request broke C006-5 | none | |
+| `invalid_request` | 400 | The request broke C006-5 or C006-2 | none | |
 
 The body always holds `result` and `text`, also for an error status. A
 response with no such body (the service asleep and not yet answering, a
@@ -193,7 +214,7 @@ network failure) is not a result; the page shows it as "cannot be reached".
 | Field | Type | Meaning |
 | --- | --- | --- |
 | `result` | one of the seven values of C006-8 | The kind of result |
-| `text` | string | What to show the visitor, in English, worded by `ask-boris`. For `answered` it is the answer, with citation marks of the form `[n]` |
+| `text` | string | What to show the visitor, in English, worded by `ask-boris`. For `answered` it is the answer, at most 1,200 characters, with citation marks of the form `[n]` |
 | `citations` | list | Empty unless `result` is `answered` |
 | `citations[].number` | integer from 1 | The `n` of the marks in `text` |
 | `citations[].title` | string | The source's title |
@@ -260,7 +281,7 @@ Nothing can be run yet: neither side has a design.
 | --- | --- | --- |
 | Each of the seven results has the status and the fields of C006-8 and C006-9 | C006-8, C006-9 | ask-boris |
 | A request over a limit of C006-5, or with an unknown field, is `invalid_request` and reaches no model | C006-5 | ask-boris |
-| A browser request from an origin not on the list cannot read the answer | C006-2 | ask-boris |
+| A browser request from an origin not on the list cannot read the answer; a question from such an origin, with no origin, or not declared as JSON is `invalid_request` and reaches no model | C006-2 | ask-boris |
 | The ready check reaches no model and changes no count | C006-4 | ask-boris |
 | A marker phrase sent as a question and as a turn is found in nothing the service stored or sent to telemetry | C006-12 | ask-boris |
 | The page shows each of the seven results, and "cannot be reached", as what it is, built against a fake service that returns each | C006-8, C006-9 | site |

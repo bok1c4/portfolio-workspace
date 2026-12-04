@@ -1,16 +1,18 @@
-# Proposed amendments to SPEC.md: ask-boris
+# Amendments S-1 to S-16 to SPEC.md: ask-boris
 
-- Status: Proposed, not approved
+- Status: Approved 2026-12-04
 - Date: 2026-12-04
 - Applies to: SPEC.md as approved on 2026-12-04, and
   `contracts/c-006-question-answering.md`, version 0.1
 
 An independent review of the approved spec, sent by the coordinating
 session at the owner's request, found the points below. Each was checked
-against the texts by the `ask-boris` session. This file holds the proposed
-wording. SPEC.md is not changed until the owner approves it in chat (D-008,
-root rule 4); on approval the amendments are written into SPEC.md, listed in
-its header as S-1 to S-16, and this file is marked Approved.
+against the texts by the `ask-boris` session. This file holds the wording
+as it was put to the owner. The owner approved S-1 to S-16 in chat on
+2026-12-04 (D-008, root rule 4); they are written into SPEC.md and into
+C-006, version 0.2, and listed in the spec's header. This file is kept as
+the record of what changed and why. Where it and SPEC.md differ, SPEC.md
+holds.
 
 Three points needed the owner's decision and were answered in chat on
 2026-12-04: the shared daily share (S-3), going live before a judge exists

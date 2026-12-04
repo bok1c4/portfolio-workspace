@@ -4,6 +4,18 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-04
 
+- Decided: amendments S-1 to S-16 to SPEC.md approved by the owner in chat
+  on 2026-12-04 (D-008), after an independent review.
+- Changed: SPEC.md amended. R-037 to R-045 added; four judge calls a run
+  and about 775 units (S-1); a foreign origin refused before any model call
+  (S-2); the shared daily share accepted for now (S-3); "declined" and
+  "does not know" separated (S-4); R-001 and R-008 not proven before a
+  judge exists, and no production deploy in that stage (S-5); three cases
+  for embedded instructions (S-6); the address requirement reworded (S-7);
+  browser-direct stated as depending on the site (S-8); and the minor
+  points S-9 to S-15. 55 eval cases.
+- Changed: contract C-006 to version 0.2 (S-16).
+- Changed: OPEN_QUESTIONS.md: OQ-026 resolved by the owner's approval.
 - Added: `docs/spec-amendments.md`: sixteen amendments to the approved
   spec and to C-006, proposed after an independent review. Not approved;
   SPEC.md is unchanged.

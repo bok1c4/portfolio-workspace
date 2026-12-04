@@ -6,7 +6,7 @@
 | Gate | State |
 | --- | --- |
 | Brief | Approved 2026-12-04 |
-| Spec | Approved 2026-12-04 |
+| Spec | Approved 2026-12-04; amended the same day, S-1 to S-16 |
 | Design document | Not started (the owner starts it as a separate step) |
 | Code | None (blocked on approved design document) |
 | Eval set and published result | None |
@@ -14,23 +14,25 @@
 
 ## Now
 
-SPEC.md is written: 36 requirements, the eval plan with its thresholds and
-the allowance arithmetic, and the traceability table. Contract C-006 is
-written at `contracts/c-006-question-answering.md`, version 0.1. The owner
-started the spec on 2026-12-04, relayed by the coordinating session, and
-approved it in chat the same day.
+SPEC.md is approved, with amendments S-1 to S-16: 45 requirements, the eval
+plan with its thresholds and the allowance arithmetic, and the traceability
+table. Contract C-006 is written at `contracts/c-006-question-answering.md`,
+version 0.2.
 
-An independent review of the approved spec followed. Sixteen amendments are
-proposed in `docs/spec-amendments.md` and wait for the owner; SPEC.md is
-unchanged until then.
+The owner started the spec on 2026-12-04, relayed by the coordinating
+session, and approved it in chat the same day. An independent review
+followed; its findings became amendments S-1 to S-16, which the owner
+approved in chat on 2026-12-04 (`docs/spec-amendments.md`). Nothing is in
+progress.
+
+The eval set is planned in two stages. No eval set exists yet. Production
+is not deployed before stage B, when judged checks run (R-039).
 
 ## Next
 
-- The owner approves the proposed amendments S-1 to S-16, or asks for
-  changes. Pull request 54 stays unmerged until then.
 - The owner approves the `evals` spec, whose draft contracts C-005 and
   C-010 the eval plan is written to (OQ-031).
-- The coordinating session looks at proposals P-006 to P-008.
+- The coordinating session looks at proposals P-006 to P-009.
 - The design is a separate step, started by the owner.
 
 ## Blocked on
@@ -48,5 +50,7 @@ Nothing blocks the design being written. For the build:
   rule is `platform`'s to change.
 - The source material the owner supplies: the profile and the list of other
   repositories (OQ-017).
+- Going live waits on a verified judge: the owner's labelled answers, and a
+  judge model allowed by `platform` and verified by `evals` (OQ-035).
 - Nothing is measured; every starting value is to be set again after the
   first runs (OQ-033).
