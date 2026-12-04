@@ -36,8 +36,9 @@ call with neither is ``InvalidCall``; a visitor's address passed to
 neither the address nor the question is sent: the count store ignores them.
 The address is never put in an exception message or a log line and is kept
 only, cut, in the ``Question`` until it is dropped. ``address_from_headers``
-reads it from the header the host sets; the header names wait for T-03 (see
-``_ADDRESS_HEADERS``), so until then it finds none.
+reads it from the header the host sets (see ``_ADDRESS_HEADERS``): on Railway
+``X-Real-Ip``, seen on 2026-12-04 (T-03); Vercel's is not known, so there it
+finds none.
 
 Embeddings, images and a named model (task T-14). ``embed(texts)`` always
 asks ``bge-m3`` on Workers AI (``EMBEDDING_MODEL``, D-028) with no fallback,
@@ -1287,12 +1288,21 @@ def question(visitor_address: str) -> Question:
 
 
 # The one request header per host that the host itself sets with the visitor's
-# address and a visitor cannot send (C009-22). Not confirmed: T-03 finds out
-# which header that is for each host and whether it can be forged. Until it
-# does the names are not set, the helper finds no address, and in production
-# nothing can be asked on a visitor's behalf (fail closed). Never
-# X-Forwarded-For or another header a visitor can set.
-_ADDRESS_HEADERS: dict[str, str | None] = {"railway": None, "vercel": None}
+# address and a visitor cannot send (C009-22).
+#
+# Railway: X-Real-Ip. Seen on 2026-12-04 with a header-echoing service on
+# Railway (T-03; platform/OPEN_QUESTIONS.md, OQ-063): Railway's edge sets it
+# to the caller's address and replaces one the caller sends. Not seen: a
+# caller on IPv6. Only true for a service reached through Railway's own
+# public address; behind another proxy the header holds that proxy's address.
+#
+# Vercel: not known (no project deploys there yet), so the name is not set,
+# the helper finds no address, and in production nothing can be asked on a
+# visitor's behalf there (fail closed).
+#
+# Never X-Forwarded-For, Forwarded, True-Client-Ip, Cf-Connecting-Ip or any
+# other header: Railway passes on the ones a caller sends unchanged.
+_ADDRESS_HEADERS: dict[str, str | None] = {"railway": "X-Real-Ip", "vercel": None}
 
 
 def address_from_headers(

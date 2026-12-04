@@ -6,7 +6,7 @@ and what it gets back.
 - Contract: C-009, "Model access: how a service calls a model through the
   gateway, including the request's label and the limits that apply"
   (../../shared/CONTRACTS.md)
-- Version: 0.3 (draft)
+- Version: 0.4 (draft)
 - Status in the register: **Proposed**. This file is the schema the
   register's "Schema location" column will point to once P-018 in
   ../OPEN_QUESTIONS.md is applied. It is not an interface to build
@@ -30,6 +30,10 @@ and what it gets back.
   fail after (an image request that the fallback used to answer is now
   refused); the contract is still Proposed and stays `0.x`, so it is the
   minor number that rises, as it did for S-8 in version 0.2.
+- Amended: 2026-12-04, version 0.4. Task T-03 saw the visitor's address
+  header on Railway, `X-Real-Ip` (../OPEN_QUESTIONS.md, OQ-063), and
+  C009-22 names it. Nothing a consumer built is broken by it: the helper
+  returned `None` for `railway` before.
 - Written before task T-01 has finished. Every rule that rests on a
   gateway fact not yet tried with a live request says so, as
   "Unconfirmed", with the task that settles it. Every rule that rests on a
@@ -599,11 +603,18 @@ OQ-053)
   absent. A consumer SHOULD use it rather than read a header itself, and
   MUST NOT take the address from `X-Forwarded-For` or any header a
   visitor can set.
-- Unconfirmed: which header that is on Railway and on Vercel, and that a
-  visitor cannot forge it (T-03). Until T-03, the helper's headers are
-  not named, and this contract cannot be built against for visitor
-  calls. If the header can be forged, the per-visitor limit can be
-  bypassed and only the daily share protects the allowance (design,
+- On Railway the header is `X-Real-Ip`. Seen on 2026-12-04 (T-03;
+  ../OPEN_QUESTIONS.md, OQ-063): Railway sets it to the caller's address
+  and replaces one the caller sends, and passes on unchanged every other
+  address-like header a caller sends. This holds only for a service
+  reached through its own Railway address; a consumer that puts another
+  proxy in front of its service MUST NOT use the helper. Not seen: the
+  header for a caller on IPv6.
+- Unconfirmed: which header that is on Vercel, and that a visitor cannot
+  forge it (T-03). Until then the helper finds no address for `vercel`,
+  and this contract cannot be built against for visitor calls of a
+  service on Vercel. If a header can be forged, the per-visitor limit can
+  be bypassed and only the daily share protects the allowance (design,
   "Risks").
 - The consumer passes the same header name to
   `telemetry.setup(client_address_headers=...)`, so that telemetry drops
@@ -871,8 +882,8 @@ with a live request, embeddings and images through the gateway, a named
 OpenRouter model with the stored key, the `cf-aig-step` header on a
 routed answer, the time of a provider's quota refusal (T-01); that
 Cloudflare keeps no body of a count store request (T-02); the time of a
-count store call from Railway (T-17); the visitor address header per host
-(T-03).
+count store call from Railway (T-17); the visitor address header on
+Vercel, and on Railway for a caller on IPv6 (T-03).
 
 ## Sources
 
