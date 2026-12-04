@@ -4,6 +4,11 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-04
 
+- Fixed: the rendered route gives the fallback model node a fallback
+  output, leading to the end. Cloudflare refused the route without one on
+  the first run of `cloudflare-dev` (HTTP 400, "Required"). The same run
+  read the gateway's settings back and wrote the 18 limits into the
+  development count store.
 - Added: the model configuration and its application (T-16).
   `config/models.yaml` holds the label rules, the model map of D-043 with
   D-052's fallback and D-028's embedding model, the empty allowed list, the

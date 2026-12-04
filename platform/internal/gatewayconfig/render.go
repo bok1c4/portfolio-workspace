@@ -83,14 +83,13 @@ func branch(t, f string) map[string]Output {
 //	         never a default model, R-017)
 //	each primary model: success -> end; fallback (refused, failed, timed
 //	out) -> fallback allowed? yes: the fallback model; no: end
-//	the fallback model: success -> end; no fallback output, so its failure
-//	is the answer's error.
+//	the fallback model: success -> end; fallback -> end. Cloudflare requires
+//	a fallback output on every model node (seen on 2026-12-04: creating the
+//	route without one was refused, HTTP 400 code 7001 "Required"), so the
+//	fallback model's leads to the end and no other model is asked.
 func BuildRoute(c *Config) RouteBody {
 	model := func(id, m string, timeout int, fallback string) Element {
-		out := map[string]Output{"success": {idEnd}}
-		if fallback != "" {
-			out["fallback"] = Output{fallback}
-		}
+		out := map[string]Output{"success": {idEnd}, "fallback": {fallback}}
 		return Element{
 			ID:   id,
 			Type: "model",
@@ -123,7 +122,7 @@ func BuildRoute(c *Config) RouteBody {
 	els = append(els,
 		model(idModelImage, c.Map.Image, primary, idFallbackAllowed),
 		Element{ID: idFallbackAllowed, Type: "conditional", Properties: eq("fallback_allowed", true), Outputs: branch(idModelFallback, idEnd)},
-		model(idModelFallback, c.Map.Fallback, c.Route.FallbackTimeoutMS, ""),
+		model(idModelFallback, c.Map.Fallback, c.Route.FallbackTimeoutMS, idEnd),
 		Element{ID: idEnd, Type: "end", Outputs: map[string]Output{}},
 		Element{ID: idNoModel, Type: "end", Outputs: map[string]Output{}},
 	)
