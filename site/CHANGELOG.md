@@ -4,6 +4,9 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-04
 
+- Changed: proposals P-001 to P-006 marked Applied; the coordinating
+  session applied them in pull request 51 as D-064, D-065, C-012, C-013 and
+  notes in the shared files.
 - Decided: BRIEF.md approved by the owner in chat, covering the goals, the
   non-goals and the order of delivery (D-008). OQ-001 resolved with it.
 - Changed: BRIEF.md rewritten from the shared decisions, the approved briefs

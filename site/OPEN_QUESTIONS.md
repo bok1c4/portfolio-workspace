@@ -60,24 +60,24 @@ Unknowns are written here, never assumed. Entry format is described in
 - **P-001** (2026-12-04) File: CONTRACTS.md
   Change: add a contract for published numbers that are not eval results: the format of `platform`'s load-test, uptime and cost records and where the site reads them. Provider `platform`; consumer `site`. Proposed, schema location not yet defined. Say in its note whether a project's own operating numbers (ask-boris OQ-027) travel the same way.
   Reason: platform's approved brief (G-6) and D-018 have these numbers published on the site with history, and no contract records the interface (root rule 2; site OQ-022). It belongs to a later slice of both projects, so it only needs to exist before either builds against it.
-  Status: Proposed
+  Status: Applied 2026-12-04 (pull request 51), as C-012
 - **P-002** (2026-12-04) File: CONVENTIONS.md
   Change: under "STATUS.md", state that the `Phase:` line and the gate table are read by the site to show each project's status, so the `Phase:` value is exactly one of the listed words and the gate table keeps its six rows in order.
   Reason: the owner decided that every project's page shows its true phase (site OQ-011). The site can only read it if the format every project already uses is a stated rule and not a habit (site OQ-020).
-  Status: Proposed
+  Status: Applied 2026-12-04 (pull request 51)
 - **P-003** (2026-12-04) File: CONTRACTS.md
   Change: add a contract for the reachability signal of D-036: the health address the site checks to learn whether a demo on the home server can be reached, and what it returns. Provider `platform`; consumer `site`. Proposed, schema location not yet defined.
   Reason: D-036 and platform's brief (G-11) create an interface between `platform` and `site` that the register does not hold (site OQ-021). It is needed only when stage 2 starts (D-024).
-  Status: Proposed
+  Status: Applied 2026-12-04 (pull request 51), as C-013
 - **P-004** (2026-12-04) File: CONTRACTS.md
   Change: in the notes on C-001, say what it means for `site`: its code is in another repository (D-037), so of platform's requirements only the gate duty in the note to R-003 applies, and whether `site` writes a project description at all is open (site OQ-027).
   Reason: the register lists `site` as a consumer of C-001 without that limit, while `platform/contracts/c-001-project-description.md` states it.
-  Status: Proposed
+  Status: Applied 2026-12-04 (pull request 51)
 - **P-005** (2026-12-04) File: DECISIONS.md
   Change: record the owner's decisions of 2026-12-04 given in the `site` session, because they bind other projects. (1) The site's code is in `bok1c4/prtf`, confirming what D-037 and SQ-003 left unconfirmed (OQ-009). (2) The existing site is extended, not rebuilt (OQ-010). (3) Every project has a page on the site from the start, showing its true phase; a demo or eval part appears only when it exists (OQ-011). (4) Architecture and decisions pages are made from this repository's documents when the site builds (OQ-012). (5) The site has no AI feature and no eval set; its deploy is gated on tests, and it publishes its uptime and a page-speed and accessibility score (OQ-015). Each takes effect with the approval of `site/BRIEF.md`.
   Reason: (3) and (4) make every project's documents and STATUS.md public pages, which every project session should know when it writes them; (4) also touches `ask-boris`, whose source material and citations are the same documents and pages; (5) answers evals OQ-023 and is an exception to root rule 5 of the kind D-018 makes for `platform`.
-  Status: Proposed
+  Status: Applied 2026-12-04 (pull request 51), as D-064 and D-065, and in D-037
 - **P-006** (2026-12-04) File: OPEN_QUESTIONS.md (shared)
   Change: under SQ-003, note that the owner confirmed `bok1c4/prtf` on 2026-12-04. Under SQ-017, note that `site/BRIEF.md` takes it in as goal G-9 and that it stays open until the site's spec has the requirement (site OQ-018). Under SQ-019, add the site's side: reading needs no key because the repository is public, and what remains for the site is how a rebuild is started and what a build does with a missing or malformed file (site OQ-017).
   Reason: all three name `site` and were waiting on its brief.
-  Status: Proposed
+  Status: Applied 2026-12-04 (pull request 51)

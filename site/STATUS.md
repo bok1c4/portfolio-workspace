@@ -25,5 +25,6 @@ The spec, started by the owner as a separate step. Its first slice (project page
 
 - For slice 2: C-010 Active and a first result file (OQ-017, SQ-019).
 - For slice 3: C-006 Active and `ask-boris` live (OQ-016).
-- Proposals P-001 to P-006 in OPEN_QUESTIONS.md, for the coordinating
-  session.
+- For slice 4: C-012 and C-013, both Proposed (OQ-021, OQ-022).
+- The owner's word on when the site may enter build, given the limit of
+  two projects in build at once (D-022).
