@@ -182,8 +182,8 @@ https://api.cloudflare.com/*)
       (.versions | last) as $latest | .deployed as $d |
       (first(.versions[] | select(.version_id == $d)) // $latest) as $shown |
       {success: true, result: {id, name,
-        elements: (if $changed == "" then $shown.elements else ($shown.elements | map(. + {extra: 1})) end),
-        version: {version_id: $latest.version_id, active: "true", data: "x"},
+        version: {version_id: $latest.version_id, active: true,
+          data: (if $changed == "" then $shown.elements else ($shown.elements | map(. + {extra: 1})) end)},
         deployment: (if .deployed then {version_id: .deployed, deployment_id: "d"} else null end)}}' "$routes")" ;;
   *) echo "BAD: unexpected API call $method $path" >>"$STUB_STATE/calls"; reply 404 '{"success":false}' ;;
   esac

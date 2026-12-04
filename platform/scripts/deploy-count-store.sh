@@ -373,7 +373,10 @@ say "4b. limits: $written written"
 # wrapper each answer uses (`result` or `data`, both are read), whether a
 # new route is deployed at once, where a new version's id is given (read
 # from the answer if present, else the newest of the version list), and
-# that `elements` of a route are those of its deployed version. Any
+# that the elements a route shows are those of its deployed version. Seen
+# on 2026-12-04 (runs 47375069988 and 47376121471): a route is created and
+# a version deployed with the calls above, and `GET .../routes/{id}` holds
+# the elements under `result.version.data`, not under `elements`. Any
 # surprise fails the step with the status and the start of the answer.
 
 # canon FILE FILTER: the elements selected by FILTER, keys sorted, elements
@@ -411,7 +414,7 @@ apply_route() {
   api_ok "$code" "$tmp/route-now.json" "GET route $route_name ($id)"
   [ "$(jq -r "$route_of | .name" "$tmp/route-now.json")" = "$route_name" ] ||
     die 9 "route $id is not named $route_name; nothing changed"
-  have=$(canon "$tmp/route-now.json" "$route_of | .elements" 2>/dev/null) || have=none
+  have=$(canon "$tmp/route-now.json" "$route_of | (.elements // .version.data)" 2>/dev/null) || have=none
   deployed=$(jq -r "$route_of | .deployment.version_id // empty" "$tmp/route-now.json")
   latest=$(jq -r "$route_of | .version.version_id // empty" "$tmp/route-now.json")
 
@@ -450,7 +453,7 @@ apply_route() {
   deployed=$(jq -r "$route_of | .deployment.version_id // empty" "$tmp/route-after.json")
   [ "$deployed" = "$version_id" ] ||
     die 9 "route $route_name reads back deployment '$deployed', not version $version_id"
-  have=$(canon "$tmp/route-after.json" "$route_of | .elements" 2>/dev/null) || have=none
+  have=$(canon "$tmp/route-after.json" "$route_of | (.elements // .version.data)" 2>/dev/null) || have=none
   [ "$have" = "$want" ] ||
     die 9 "route $route_name reads back other elements than were rendered: $(cut_body "$tmp/route-after.json")"
   say "4c. route: $route_name reads back version $version_id deployed, with the rendered elements"
