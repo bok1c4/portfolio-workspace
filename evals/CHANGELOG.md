@@ -4,6 +4,59 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-04
 
+- Decided: an amendment to the approved SPEC.md, C-005, C-010 and BRIEF.md,
+  approved by the owner in chat (D-008). It was drafted after an
+  independent review passed on by the coordinating session. Changes:
+  S-1, a judge measurement has its own allowance of 2,000 units, one check
+  and one judge to a run (new R-046; R-015; owner, OQ-037).
+  S-2, no run above its allowance gets a verdict, also when the last case
+  crosses it (R-020).
+  S-3, preparation states a maximum, and a run does not start unless the
+  day's share covers the run and that maximum (R-021, R-045); BRIEF.md G-6.
+  S-4, the judge is chosen case by case among verified judges, and the
+  family of every model is listed (R-013, R-014, new R-047).
+  S-5, a changed label set does not end an agreement until a new
+  measurement replaces it; dependencies on how a measurement is started
+  and ordered are stated (R-014, R-015, R-041).
+  S-6, the harness produces result files; who places them is left to
+  SQ-019 (R-027, R-033 to R-035, R-037).
+  S-7, thresholds must equal the project's approved spec, compared in both
+  directions (new R-048; owner, OQ-038).
+  S-8, the tests that need platform's fake gateway say so (R-009, R-022,
+  R-026, R-040, R-044).
+  S-9, a result holds each case's expected values and judge usage, and the
+  cited passages are stated to be public (R-028, R-029; C005-6).
+  S-10, C-010 and its schema: reasons are an open list with four new ones;
+  a judge measurement has its own shape and an example; the schema refuses
+  a passed result with an unmet requirement and five similar cases.
+  S-11, smaller points: tighter acceptance in R-002, R-008, R-010, R-024,
+  R-025, R-028 and R-031; R-023 counts preparation time; R-040 and R-045
+  moved to where they belong; group headings no longer look like
+  requirements; one judge call for each judged check (owner, OQ-039).
+- Added: OQ-037 to OQ-042, proposal P-009, and additions to P-004, P-006
+  and P-008.
+- Decided: SPEC.md approved by the owner in chat (D-008), R-001 to R-045.
+  The approval covers the points marked "proposed here": a case passes only
+  if all its checks pass, no judge call after a failed fixed check, the
+  make-up of a label set, the 25-minute limit, published results never
+  changed, and a run failing when its result cannot be published.
+- Added: SPEC.md as a full draft, R-001 to R-044, with its eval plan (the
+  judge measured against the owner's labels) and traceability table.
+- Added: `contracts/c-005-eval-run.md`, and `contracts/c-010-eval-result.md`
+  with its schema and three examples. Both Proposed.
+- Decided: by the owner in chat, taken into SPEC.md: a judge counts toward a
+  gate only at 90 percent agreement on at least 20 labelled cases (OQ-027);
+  a run with an unverified judge fails (OQ-028); at most 5 OpenRouter
+  requests per run (OQ-026); a published result holds each case's full text
+  (OQ-029).
+- Changed: OPEN_QUESTIONS.md. OQ-005, OQ-011, OQ-022, OQ-023 and OQ-026
+  resolved; OQ-030 to OQ-035 added; proposals P-006 to P-008 added.
+- Changed: STATUS.md, phase Spec.
+- Changed: C-005, C-010 and SPEC.md after `ask-boris` stated its needs:
+  several entry points and a retrieval output, thresholds as "N of M", four
+  more fixed checks, calls and units for each case, and R-045 for
+  preparation, which the owner decided is outside the 1,000 units but
+  measured and published (OQ-036). OQ-035 resolved.
 - Decided: an amendment to the approved BRIEF.md, approved by the owner in
   chat: eval cases are synthetic or drawn from material the owner has
   already published, and a visitor's question is never an eval case, as

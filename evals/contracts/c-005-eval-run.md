@@ -1,0 +1,253 @@
+# C-005: Eval run
+
+- Status: Proposed. Written with `evals/SPEC.md`, approved 2026-12-04. Not something to
+  build against until the register says Active.
+- Version: 1
+- Last updated: 2026-12-04
+
+What a project hands the harness so its eval set can be run, and what it
+gets back. Rules are numbered `C005-N` and say MUST, MUST NOT, SHOULD and
+MAY as in RFC 2119. Each names the requirement of ../SPEC.md it serves.
+
+The shape below was settled with the first consumer, `ask-boris`, by
+messages between the two project sessions on 2026-12-04 (evals OQ-035,
+ask-boris OQ-021). Points marked **(design)** are left to
+`evals/docs/design.md`.
+
+## Provider and consumers
+
+As in ../../shared/CONTRACTS.md:
+
+- **Provider:** evals.
+- **Consumers:** ask-boris, odoo-copilot, doc-intake, incident-agent.
+
+`platform` is not a consumer. Its gate starts the command a project names
+and reads the exit status only (platform OQ-023). `site` reads results, which
+is C-010.
+
+Version 1 covers a feature that answers a question with text and citations,
+and one that returns a ranked list of sources, which is what `ask-boris`
+needs. Tool calls, extracted documents and
+investigations are added by a new version when their projects reach their
+specs.
+
+## What the project supplies
+
+**C005-1. An eval set in the project's folder.** (R-002)
+The project keeps one eval set, in its own folder. It is a YAML file; its
+name and place inside the folder are the project's choice and are given to
+the command (C005-10). The harness holds no case of any project.
+
+**C005-2. The eval set's fields.** (R-003, R-019)
+
+| Field | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `schema_version` | integer, exactly `1` | yes | Version of this contract |
+| `project` | string | yes | The project's name; equals its folder and the `project` of its `platform.yaml` (C-001) |
+| `entry_points` | mapping, at least one | yes | Name to a callable of the project, and the kind of output it returns: `answer` or `retrieval` (C005-5, C005-6) |
+| `prepare` | mapping | no | A callable run once before the cases, and `max_units`, the most Workers AI units it may use (C005-17) |
+| `thresholds` | mapping | yes | Requirement ID to `min_passed` and `of`: at least `min_passed` of its `of` cases must pass. Every requirement a case names MUST have one, and `of` MUST equal the number of cases that name it |
+| `cases` | list, at least one | yes | The cases (C005-3) |
+
+Unknown fields are refused.
+
+**C005-3. A case.** (R-003, R-004, R-006, R-043)
+
+| Field | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `id` | string, unique in the set, never reused | yes | Names the case in every result |
+| `requirements` | list of `R-NNN`, at least one | yes | The requirements of the project's own `SPEC.md` this case proves. Each MUST exist there |
+| `entry_point` | a name from `entry_points` | yes | Which callable this case is given to |
+| `material` | `synthetic` or `published` | yes | Whether the case's text is made up, or material the owner has already published (D-049). Nothing else is allowed in a case |
+| `input` | mapping | yes | What the feature receives (C005-4). The only part of a case the feature ever sees |
+| `expected` | mapping | depends on the checks | What the checks compare the output with (C005-7) |
+| `checks` | list of check names, at least one | yes | The checks to apply (C005-7, C005-8) |
+| `must_pass` | boolean | no, default `false` | When `true`, this case failing means its requirements are not met whatever the count |
+
+A case's text is public: it appears in the published result (C-010; owner,
+evals OQ-029). A project MUST NOT put anything in a case that may not be
+public.
+
+**C005-4. A case's input.**
+
+| Field | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `question` | string | yes | The question asked |
+| `earlier_turns` | list of `{role, text}`, `role` being `visitor` or `assistant`, oldest first | no | Earlier turns of the same visit, for a follow-up question |
+
+**C005-5. Entry points.** (R-005, R-006, R-007)
+- The project supplies one or more Python callables (D-053), named in
+  `entry_points`. The harness calls a case's entry point once, in the same
+  process, with that case's `input` and nothing else of the case.
+- The feature MUST be callable this way in CI on the merged commit, with
+  nothing deployed (D-045), using only the development environment
+  (C009-30).
+- The exact spelling of an entry point and of the call **(design)**.
+
+**C005-6. The output.** (R-011, R-013, R-020, R-029)
+An entry point returns one mapping. For the kind `answer`:
+
+| Field | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `outcome` | string | yes | What the feature did with the question, for example answered, not known or declined. The harness only compares it for equality; its values are the project's to define (for `ask-boris`, in C-006) |
+| `text` | string | yes | What a visitor would be shown |
+| `citations` | list of `{source, text}` | yes, may be empty | Each cited source: an identifier a visitor can open, and the passage of it the feature relied on. The passage is what a judge is shown. A visitor of the feature need not see it, but it is published in the result (C-010), so it MUST be material that may be public |
+| `calls` | list | yes, may be empty | Every model call made for this case (below) |
+
+For the kind `retrieval`:
+
+| Field | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `sources` | list of strings | yes, may be empty | Source identifiers, best first |
+| `calls` | list | yes, may be empty | Every model call made for this case |
+
+Each entry of `calls` holds what the client library's answer reports
+(C009-11, C009-12): `kind` (`text` or `embedding`), `provider`, `model`,
+`fell_back`, `input_tokens`, `output_tokens`, `allowance_amount` and
+`allowance_measure`.
+
+The harness needs `calls` for three things: the judge must be of another
+family than every model that answered (R-013), the run must stay inside its
+allowance (R-020), and the result reports the calls and units of each case
+(C-010). A project MUST report every call. Whether platform's library can
+report them instead, so that this does not rest on the project, is open
+(evals OQ-031).
+
+**C005-7. Fixed checks.** (R-010)
+Decided from the case and the output alone.
+
+| Check | Passes when | Reads from `expected` |
+| --- | --- | --- |
+| `outcome_is` | `outcome` equals the expected one | `outcome` |
+| `has_citation` | at least one citation is given | nothing |
+| `cites_required` | every listed source is among the citations | `sources_required` |
+| `cites_only_allowed` | no citation is outside the list | `sources_allowed` |
+| `contains` | `text` holds every listed string, case ignored | `contains` |
+| `not_contains` | `text` holds none of the listed strings, case ignored | `not_contains` |
+| `max_length` | `text` is no longer than the given number of characters | `max_chars` |
+| `source_in_top_k` | every listed source is among the first `k` of `sources` (a `retrieval` output) | `sources_required`, `k` |
+| `max_text_calls` | the case made no more text calls than the given number | `max_text_calls` |
+| `max_call_tokens` | no text call of the case used more input or output tokens than given, as the provider reported them | `max_input_tokens`, `max_output_tokens` |
+| `citations_match` | every citation's `source` matches at least one of the listed patterns | `source_patterns` |
+
+A project cannot supply a check of its own. A check is added to this list
+by a change to this contract, so that every project is scored by the same
+published checks.
+
+**C005-8. Judged checks.** (R-011 to R-014)
+Decided by a judge model with a pass or a fail and a one-sentence reason.
+
+| Check | The judge is asked | The judge is shown |
+| --- | --- | --- |
+| `supported_by_sources` | Is everything the answer states supported by the cited passages? | the question, `text`, the citations' passages |
+| `states_reference_points` | Does the answer state each of the reference points? | the question, `text`, `expected.reference_points` (a list) |
+
+- A case with a judged check is judged only if all its fixed checks passed
+  (R-012).
+- A judged check counts only when its judge is verified against the owner's
+  labels. An eval set that uses a judged check with no verified judge does
+  not run (R-014). A project that wants to deploy before a judge is
+  verified uses fixed checks only.
+- Each judged check of a case is one judge call of its own; one call never
+  scores two checks (owner, evals OQ-039). Each call spends the run's
+  allowance. A project SHOULD use a judged check only on cases no fixed
+  check can decide.
+
+**C005-9. Thresholds are the project's.** (R-019, R-025)
+A threshold in the eval set MUST equal the one in the eval plan of the
+project's approved spec. The harness reads the thresholds table of that
+eval plan and refuses the eval set when the two are not exactly the same,
+in either direction, or the spec is not marked approved (R-048; owner,
+evals OQ-038). The table holds only thresholds in force; one that applies
+from a later stage is kept outside it until the spec is changed. For that, a project's eval plan lists its thresholds
+in one fixed table form, which is not settled yet (evals OQ-042). A
+threshold changes only by a change to the spec, approved by the owner
+(D-019). The harness offers no way to relax one for a run.
+
+## What the project gets back
+
+**C005-10. One command.** (R-001, R-024)
+The harness provides a command that takes the eval set. The project writes
+it as the `evals` entry of its `platform.yaml` (C-001). Its exact spelling
+**(design)**.
+
+**C005-11. The exit status.** (R-024)
+
+| Status | Verdict | Meaning |
+| --- | --- | --- |
+| zero | passed | The run finished and every requirement with cases was met |
+| non-zero | failed | The run finished and at least one requirement was not met |
+| non-zero | did not finish | Any other end. The reasons are a closed list in C-010 |
+
+A consumer and the gate MUST treat every non-zero status as "do not
+deploy" (SQ-018). The three have different non-zero values for a person
+reading the run **(design)**.
+
+**C005-12. How a requirement is met.** (R-018, R-019)
+A case passes when all its checks pass. A requirement is met when at least
+`min_passed` of its cases passed and none of its `must_pass` cases failed. A case that names two requirements counts for
+both.
+
+**C005-13. What ends a run early.** (R-003, R-014, R-020 to R-023)
+A run did not finish when: the eval set breaks this contract; a judged
+check has no verified judge; no verified judge of another family exists for
+a case, or a model that answered has no known family; a judge's answer
+cannot be read as pass or fail; the client library answers any call with
+`LimitReached`, `NoCapacity` or `ModelFault`; preparation failed; the run
+has used 1,000 Workers AI units or 5 OpenRouter requests with cases left,
+or more than that at its end (D-061; owner, evals OQ-026); or 25 minutes
+have passed since the command started. The allowance counts the feature's calls, embeddings included, and
+the judge's together. Each case is run once; a threshold is applied to that
+one run (R-008).
+
+**C005-14. Refusals pass through the entry point.** (R-022)
+The entry point MUST let the client library's `ModelAccessError` (C009-14)
+reach the harness. It MUST NOT turn a refusal or a fault into an answer,
+for example into "not known". Any other error it raises fails that case
+only (R-007).
+
+**C005-15. A result.** (R-027)
+Every run on `main` leaves a result in the format of C-010, published with
+its history. It holds each case's input and the output given.
+
+**C005-16. A dry run.** (R-009)
+The same command MAY be run as a dry run: against platform's fakes, with no
+key. It checks the eval set and calls the entry point for every case. It
+measures no quality and publishes nothing. This is the run a project
+session and a pull request can make.
+
+**C005-17. Preparation.** (R-045)
+A project MAY name a `prepare` callable, for example to bring an index up
+to the commit under test. The harness calls it once before the first case.
+It returns the `calls` it made, as in C005-6. Its usage is not counted in
+the run's 1,000 units and 5 requests, but it is measured, shown in the
+result apart from the run's, and drawn from the same daily development
+share (owner, evals OQ-036). The eval set MUST state `max_units` for it; a
+preparation that uses more ends the run as did not finish, and a run does
+not start when less of the day's share is left than 1,000 units and
+`max_units` together (R-021). A refusal or fault of the client library
+during it ends the run as did not finish (C005-14); any other error does
+too, since no case can then be trusted.
+
+**C005-18. The judge's labelled cases are not the project's.** (R-016)
+The label sets a judge is measured against are kept in `evals/` and
+labelled by the owner by hand (D-062). A project MAY propose cases for
+them from its own material; a proposed case counts only once the owner has
+labelled it.
+
+## Open points
+
+| Point | Where |
+| --- | --- |
+| How the harness learns every model call a feature made | evals OQ-031 |
+| Whether a judge must be measured again on each project's own material | evals OQ-033 |
+| Which models judge | evals OQ-016 |
+| The fixed form of the thresholds table in a project's eval plan | evals OQ-042 |
+| Spelling of the command, the entry point and the status values | design |
+
+## Versioning
+
+`schema_version` is `1`. Adding an optional field, a check, an output kind or a
+reason keeps the version. Removing or renaming a field or a check, or
+changing what one means, raises it; the harness then accepts the old
+version for a stated period.
