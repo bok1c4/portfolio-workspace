@@ -4,8 +4,9 @@ Unknowns are written here, never assumed. Entry format is described in
 ../shared/CONVENTIONS.md. Questions that span projects are in
 ../shared/OPEN_QUESTIONS.md.
 
-Questions marked **(owner)** need the owner's answer. The others are for the
-spec to answer, or wait on another project.
+The questions that needed the owner were answered on 2026-12-04 and are under
+Resolved. The open ones are for the spec to answer, or wait on another
+project.
 
 ## Open
 
