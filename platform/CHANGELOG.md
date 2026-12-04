@@ -5,6 +5,14 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 ## 2026-12-04
 
 - Added: the count store Worker (T-11, first part): `platform/store/schema.sql`, the TypeScript Worker and its tests, the Python fake and the shared examples. Not deployed; the deploy jobs and the secret are the second part.
+- Decided: the count store is built on the measured Worker timing
+  (OQ-047), with Cloudflare's placement setting on and the Railway service
+  in a European region; the time from Railway is measured at first deploy.
+- Changed: the Worker timing ran (OQ-047). One call with one D1 statement
+  took a median of 0.188 seconds from a GitHub runner, above the 0.15 the
+  design set and well below the REST API's figures. The account's
+  `workers.dev` subdomain is `bok1c4`. The timing script now reads from the
+  Worker's address whether its deletion worked.
 - Added: the Worker timing of T-02's first step. `confirm` gains an opt-in
   job that deploys a throwaway Worker (`platform/store/measure`) bound to
   the development database, times 20 calls and deletes it

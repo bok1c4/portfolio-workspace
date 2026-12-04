@@ -40,8 +40,17 @@ echo "measure: Worker address $url"
 
 cleanup() {
   curl -sS --max-time 20 -X POST "$url/drop" -H "Authorization: Bearer $secret" >/dev/null 2>&1
-  (cd "$dir" && npx --yes "$WRANGLER" delete --name "$NAME" --force >/dev/null 2>&1) \
-    && echo "measure: Worker deleted" || echo "measure: could not delete the Worker $NAME; delete it by hand" >&2
+  # wrangler's own exit status was non-zero on runs where the Worker was in
+  # fact removed, so the result is read from the address: Cloudflare answers
+  # 404 for a Worker that does not exist, and this Worker answers 401.
+  (cd "$dir" && npx --yes "$WRANGLER" delete --name "$NAME" --force 2>&1 | tail -4)
+  sleep 5
+  code=$(curl -sS -o /dev/null -w '%{http_code}' --max-time 15 "$url/health" 2>/dev/null)
+  if [ "$code" = 404 ]; then
+    echo "measure: Worker deleted (its address answers 404)"
+  else
+    echo "measure: the Worker $NAME still answers $code; delete it by hand" >&2
+  fi
 }
 
 secret=$(openssl rand -hex 32)
