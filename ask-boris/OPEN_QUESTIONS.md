@@ -1,24 +1,78 @@
 # Open questions: ask-boris
 
 Unknowns are written here, never assumed. Entry format is described in
-../shared/CONVENTIONS.md.
+../shared/CONVENTIONS.md. Questions that span projects are in
+../shared/OPEN_QUESTIONS.md.
 
 ## Open
 
 - **OQ-001** (2026-12-03) What are the non-goals of this project? None were stated at initialization.
-- **OQ-003** (2026-12-03) Which sources count as 'my work' for the retrieval corpus?
-- **OQ-004** (2026-12-03) Which model providers, and are local models used? Tracked as D-003 in ../shared/DECISIONS.md.
+  Note (2026-12-04): a list is proposed in BRIEF.md, "Non-goals", partly from the owner's answers (OQ-012, OQ-013, OQ-015). It is settled when the owner approves the brief.
 - **OQ-005** (2026-12-03) What does the eval set measure, and where are results published?
+  Note (2026-12-04): at brief level, the set covers correct answers, citations that support the answer, questions it must say it does not know, and questions it must decline (BRIEF.md G-5); results are published on the site, as measured, with history (OQ-016). Still open for the spec: how many cases, how each is scored, and the pass threshold (see OQ-021).
 - **OQ-006** (2026-12-03) What form do citations take, and what do they point to?
+  Note (2026-12-04): at brief level, a citation is a source the visitor can open (BRIEF.md G-2). Still open for the spec: whether it points to a file, a section or a quoted passage; at which address (the repository on GitHub, or a page on the site); and whether a citation stays valid after the source document changes.
 - **OQ-007** (2026-12-03) How does this project use the shared eval harness, and where does that harness live?
+  Note (2026-12-04): it lives in `evals/` (D-010) and the eval set stays here (D-038). How the set is handed to it is C-005, not yet defined; see OQ-021.
 - **OQ-008** (2026-12-03) What does this project need from platform (deployment, LLM tracing, metrics)? Each becomes an entry in ../shared/CONTRACTS.md.
-- **OQ-009** (2026-12-03) Language for any backend service outside the AI layer (Go or Rust)? Tracked as D-001.
+  Note (2026-12-04): model calls and embeddings (C-009), telemetry (C-002) and the deploy path (C-001) exist as Proposed contracts. What is missing is split into OQ-019 (the database), OQ-020 (the visitor's address), OQ-022 (streaming), OQ-024 (building the index), OQ-025 (memory) and OQ-027 (published numbers). This entry stays open until those are answered.
+- **OQ-017** (2026-12-04) In what form is each kind of source material handed over, and where is it kept? Known: the four kinds and that the owner approves all of it (OQ-003, OQ-014). Not known: (a) the profile does not exist yet; where it is kept (this folder is public, D-057) and in what format; (b) the list of other public repositories does not exist yet, nor which files of each count; (c) how the site's pages reach this project, since the site's code is in another repository (D-037): read from that repository, or from the published pages; (d) which documents of this repository are left out, if any (for example the open-question files, which record things not yet decided); (e) whether a document is included as of `main` only.
+- **OQ-018** (2026-12-04) How does the "Ask" page reach the backend? This defines C-006, which this project provides and which has no schema. Two shapes are possible and nothing decides between them: the visitor's browser calls the Railway service directly, or the site's own server on Vercel receives the question and passes it on. It matters because of the per-visitor limit: the library must be given the visitor's address from a header the host itself sets (C-009, rule C009-22). If the site passes the question on, the address Railway reports is the site's, not the visitor's, and the visitor's address would have to arrive some other way that a visitor cannot forge. Also open: what the answer looks like on the wire (citations, the "does not know" and "declined" cases, the limit and no-capacity cases), and how the earlier turns of a visit are sent with a follow-up (OQ-013). Needs `site`; proposed as P-001.
+- **OQ-019** (2026-12-04) When and how does `platform` provide Postgres with vector search? D-054 makes `platform` the owner of two Supabase projects, as a later slice that is not in its approved brief yet (platform STATUS.md). No contract says how a project gets a database, its tables or its connection details (P-002). Not confirmed: that vector search is available on Supabase's free plan (SQ-007); that the index of the source material fits in 500 MB; that connecting to the database from a sleeping Railway service does not keep it awake, since any outbound traffic counts (SQ-007). Blocks the first slice of BRIEF.md.
+- **OQ-020** (2026-12-04) The visitor's address. `platform` has not confirmed which header Railway and Vercel set, or that a visitor cannot forge it (platform task T-03; C-009, rule C009-22). Until then a production call for a visitor fails closed, so this project cannot go live. Tied to OQ-018.
+- **OQ-021** (2026-12-04) What does `evals` provide, and what must this project hand it? C-005 has no schema and the `evals` brief is being written. This project needs: (a) a way to run its eval set in CI and locally; (b) scoring of an answer against the source material by a judge model of another family than the one judged, and scoring that needs no model (did it cite, did it decline, did it say it does not know); (c) a pass or fail for the deploy gate, failing when a run did not finish (SQ-018); (d) a result with history that the site can publish, good or bad (OQ-016); (e) to know who sets the pass threshold and who approves a change to it (evals OQ-004); (f) to know how many eval runs a day the development share allows (4,000 units, D-048).
+- **OQ-022** (2026-12-04) Does an answer need to appear word by word as it is written? C-009 leaves streaming out, and an asynchronous form of the calls. With a backend that wakes from sleep and a model that may take several seconds, a visitor may otherwise look at an empty box. For the spec to decide; if needed, it is a request to `platform`.
+- **OQ-023** (2026-12-04) How long does a visitor wait, and how many questions a day can be answered? Not measured: the time for the Railway service to wake; the time of an answer on each model; the units one question costs. Production's share is 6,000 Workers AI units and 30 fallback requests a day (C-009); at the estimate in SQ-009 that is roughly 50 to 600 questions a day depending on the model, an estimate only. Also open: what the page shows while the service wakes, and when a limit is reached or no model has capacity (the wording is this project's, C-009 "Out of scope").
+- **OQ-024** (2026-12-04) How and when is the index rebuilt when the source material changes? Not known: what triggers it (a merge to `main`, a manual step); where it runs (CI or the deployed service, which holds no state and sleeps); which environment's embedding share it draws on when it builds the production index, since CI runs are development (D-045, D-048); how a new index replaces the old one without a gap; whether the live index always matches the version that passed the evals (OQ-016).
+- **OQ-025** (2026-12-04) What memory budget does the service get? All Railway services together are held to 512 MB (C-001, platform R-035), and a Python service's idle memory is not measured.
+- **OQ-026** (2026-12-04) Source material may contain text that reads as an instruction to the model, and a visitor's question may too. What must the agent withstand, and how is that covered in the eval set? For the spec.
+- **OQ-027** (2026-12-04) Which operating numbers does this project publish (root CLAUDE.md: "publish its own eval results and metrics"), and by which path do they reach the site? Platform's brief G-6 covers platform's own numbers; nothing says how a project's numbers (for example answer time, share of questions answered, declined or not known) are kept beyond the 14 days the telemetry store holds (D-029) and shown on the site.
+- **OQ-028** (2026-12-04) May the owner's real, public source material be sent in development and in eval runs? D-049 lets development and eval runs store text because they "use only synthetic data", and C-009 (rule C009-29) says a consumer must send only synthetic data there. This project's eval set cannot be synthetic: it asks about the owner's real work and retrieves the real documents. All of that material is public and approved by the owner (OQ-003), but it is not synthetic, and the profile is personal. Needs the owner; spans `platform` and `evals` (P-004). Recommended: allow it, stated as "synthetic data, or material the owner has already published", with visitors' questions never used as eval cases.
 
 ## Resolved
 
 - **OQ-002** (raised 2026-12-03, resolved 2026-12-03) Where does the portfolio site live, and which project owns it? It is not one of the five listed projects.
   Answer: In its own project, site/ (D-017). Accepted by the owner.
+- **OQ-003** (raised 2026-12-03, resolved 2026-12-04) Which sources count as 'my work' for the retrieval corpus?
+  Answer: Four kinds, all supplied and approved by the owner: this repository's public documents; the site's own pages; a profile the owner writes; and the owner's other public repositories. Nothing from a client or employer. Given by the owner in chat. The form of each is OQ-017.
+- **OQ-004** (raised 2026-12-03, resolved 2026-12-04) Which model providers, and are local models used? Tracked as D-003 in ../shared/DECISIONS.md.
+  Answer: Free models only, through platform's library: Cloudflare Workers AI first, OpenRouter's free models as fallback, `bge-m3` for embeddings, no local model (D-003, D-025 to D-028, D-042, D-043, D-052). Decided by the owner on 2026-12-03 and 2026-12-04, recorded in ../shared/DECISIONS.md.
+- **OQ-009** (raised 2026-12-03, resolved 2026-12-04) Language for any backend service outside the AI layer (Go or Rust)? Tracked as D-001.
+  Answer: Go for services outside the AI layer (D-001). This project plans none: its one service calls models, and the model library exists only in Python (D-053), so it is written in Python. Decided by the owner on 2026-12-03, recorded in ../shared/DECISIONS.md.
+- **OQ-010** (raised 2026-12-04, resolved 2026-12-04) Who is the chat mainly for?
+  Answer: People on the hiring side, checking fit for AI engineer and forward deployed engineer roles, and engineers who want to see how the projects were built. Given by the owner in chat.
+- **OQ-011** (raised 2026-12-04, resolved 2026-12-04) Where does the chat appear on the site?
+  Answer: On its own "Ask" page, linked from the navigation and the home page, with example questions, the daily limit stated and a link to the eval results. Not a box on the home page and not a widget on every page. Given by the owner in chat. The page itself is the `site` project's to build (P-003).
+- **OQ-012** (raised 2026-12-04, resolved 2026-12-04) What does it do with a question that is not about the owner's work, and in which language does it answer?
+  Answer: It declines, says it only answers questions about the owner's work, and suggests one it can answer. English only in the first version. Given by the owner in chat.
+- **OQ-013** (raised 2026-12-04, resolved 2026-12-04) Can a visitor ask a follow-up that builds on the previous answer?
+  Answer: Yes. The conversation is kept only in the visitor's browser and is gone on reload; the server keeps nothing. Each follow-up counts as one of the visitor's 10 questions a day. Given by the owner in chat.
+- **OQ-014** (raised 2026-12-04, resolved 2026-12-04) How are the owner's other public repositories chosen as source material?
+  Answer: Only those on a list the owner approves, kept in this folder; READMEs and documentation only. Nothing is picked up automatically. Given by the owner in chat.
+- **OQ-015** (raised 2026-12-04, resolved 2026-12-04) What does it do with personal and hiring questions (availability, location, pay, how to make contact)?
+  Answer: It answers them only from what the profile states. Otherwise it says it does not know and points to the site's contact page. It never guesses, and never states pay unless the profile does. Given by the owner in chat.
+- **OQ-016** (raised 2026-12-04, resolved 2026-12-04) If an eval result is poor, is it published?
+  Answer: Yes. Every result is published as measured, good or bad, with history. A result under the threshold blocks the deploy, so the live version is always the last one that passed. Given by the owner in chat.
 
 ## Proposed changes to shared/
 
-None yet. Add proposals here; the coordinating session applies them.
+- **P-001** (2026-12-04) File: CONTRACTS.md
+  Change: add a note to C-006 saying what its schema must be able to carry, and name where the schema will live: `ask-boris/contracts/c-006-question-answering.md`, written with this project's spec. It must carry: a question together with the earlier turns of the same visit, which the browser supplies; an answer with citations, each a source the visitor can open; the distinct results "does not know", "declined", "limit reached" (per visitor, per question, daily) and "no capacity"; and the visitor's address, reaching this project in a form a visitor cannot forge. It must not require either side to store question or answer text (D-049). Which of the two shapes in OQ-018 it takes is open and needs `site`.
+  Reason: C-006 says only "a question in, an answer with citations out". The owner's answers of 2026-12-04 (OQ-011, OQ-013) and C-009's rules on the visitor's address fix more than that before any schema exists, and the site's spec should not contradict them.
+  Status: Proposed
+- **P-002** (2026-12-04) File: CONTRACTS.md
+  Change: add a contract for database access: how a project gets Postgres with vector search in development and in production, including who creates its tables and how it receives its connection details. Provider `platform`; consumer `ask-boris`, and any later project that stores data.
+  Reason: D-054 makes `platform` the owner of the Supabase projects, and this project cannot build its first slice without one, but no contract records the interface (root CLAUDE.md, rule 2; OQ-019).
+  Status: Proposed
+- **P-003** (2026-12-04) File: DECISIONS.md
+  Change: record the owner's decisions of 2026-12-04 given as answers to this project's open questions, since they bind other projects: the chat appears on its own "Ask" page of the site, with example questions, the daily limit stated and a link to the eval results (OQ-011; binds `site`); a visit's conversation is kept only in the visitor's browser, and a follow-up is a question (OQ-013; binds `site`, C-006); every eval result is published as measured, good or bad, with history, and the live version is the last that passed (OQ-016; binds `evals`, `site`); the chat answers in English only and declines questions not about the owner's work (OQ-012; binds `site`).
+  Reason: they were given in this project's session and constrain the briefs and specs of `site` and `evals`, which are being written now.
+  Status: Proposed
+- **P-004** (2026-12-04) File: OPEN_QUESTIONS.md (shared)
+  Change: add a cross-project question from OQ-028: may material the owner has already published be sent in development and eval runs, where the gateway and telemetry may store text, although D-049 and C-009 (rule C009-29) allow only synthetic data there? If the owner allows it, D-049's wording and rule C009-29 need the matching change.
+  Reason: this project's eval set must ask about the owner's real work. It spans `platform` (C-009, the data register) and `evals`, and only the owner can decide it.
+  Status: Proposed
+- **P-005** (2026-12-04) File: ARCHITECTURE.md
+  Change: in "Who talks to whom" and the system map, show that `ask-boris` reads its index from the Supabase database `platform` owns, with the contract P-002 asks for; and in the opening paragraph, say that a service that calls models is written in Python (D-053), next to the sentence that backend services outside the AI layer are written in Go (D-001).
+  Reason: the map shows no database for `ask-boris`, and the Go sentence alone reads as if it covered this project's backend.
+  Status: Proposed
