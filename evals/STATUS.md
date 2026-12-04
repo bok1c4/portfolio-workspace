@@ -27,5 +27,5 @@ The design, as a separate step the owner starts.
 
 - `platform`: proposals P-003, P-004 and P-006 (its OQ-061), and its side
   of SQ-019.
-- The coordinating session: proposals P-007, P-008 and P-009.
-- `ask-boris`: its thresholds table in the fixed form (OQ-042).
+- The owner: the wording of C005-9 for the thresholds table (OQ-042),
+  drafted in chat, not made.
