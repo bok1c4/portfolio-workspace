@@ -1,0 +1,68 @@
+{
+  "requirement": "R-023",
+  "about": "settle turns the reservation into the units really used, at the rate in the store, and gives back the OpenRouter request",
+  "env": "dev",
+  "steps": [
+    {
+      "call": "reserve",
+      "body": {
+        "id": "$uuid:a",
+        "kind": "generate",
+        "label": "simple",
+        "tokens_in_estimate": 1000,
+        "tokens_out_max": 1000
+      },
+      "expect": {
+        "status": 200,
+        "body": {
+          "tier": "primary",
+          "units_reserved": 10
+        }
+      }
+    },
+    {
+      "call": "settle",
+      "body": {
+        "id": "$uuid:a",
+        "outcome": "answered",
+        "provider": "workers-ai",
+        "model": "workers-ai/@cf/example/simple",
+        "tokens_in": 500,
+        "tokens_out": 700
+      },
+      "expect": {
+        "status": 200,
+        "body": {
+          "env": "dev",
+          "known": true,
+          "units_used": 7
+        }
+      }
+    },
+    {
+      "call": "usage",
+      "query": {
+        "day": "$day"
+      },
+      "expect": {
+        "status": 200,
+        "body": {
+          "usage": [
+            {
+              "day": "$day",
+              "provider": "openrouter",
+              "reserved": 0,
+              "used": 0
+            },
+            {
+              "day": "$day",
+              "provider": "workers-ai",
+              "reserved": 0,
+              "used": 7
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

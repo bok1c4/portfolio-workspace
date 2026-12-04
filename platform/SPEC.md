@@ -1084,19 +1084,19 @@ No test exists yet: nothing may be written before the design is approved.
 | R-015 One gateway for every model call | Not yet written | Not started |
 | R-016 Requests are labelled | Not yet written | Not started |
 | R-017 The label picks the model | Not yet written | Not started |
-| R-018 The model map is configuration | Not yet written | Not started |
-| R-019 Fall back when a quota is used up | Not yet written | Not started |
+| R-018 The model map is configuration | Worker tests titled `R-018: ...` in `store/worker/test`, `test_r018_...` (Python fake of the Worker); shared examples `limits-refuse-unknown-names`, `limits-take-effect-on-the-next-call` in `store/examples`, run against both | Partly: the count store enforces the limits it holds from the next call; generating them from configuration (T-16) and the model map are not built; not deployed |
+| R-019 Fall back when a quota is used up | Worker tests titled `R-019: ...` in `store/worker/test`; shared examples `reserve-primary-with-fallback`, `fallback-when-primary-share-spent`, `settle-answered-by-fallback` in `store/examples`, run against both | Partly: the count store's tiers and fallback reservation are tested; the library and the gateway route (T-12, T-16) are not built |
 | R-020 No capacity is reported, not hidden | Not yet written | Not started |
 | R-021 The answer names its model | Not yet written | Not started |
-| R-022 Per-visitor limit | Not yet written | Not started |
-| R-023 Daily cap | Not yet written | Not started |
+| R-022 Per-visitor limit | Worker tests titled `R-022: ...` in `store/worker/test`, `test_r022_...` (Python fake of the Worker); shared examples `visitor-limit`, `settle-failed-gives-back`, `production-needs-a-visitor` in `store/examples`, run against both | Partly: the count store's per-visitor count is tested, including 20 calls at once; the library's refusal (T-13) is not built; not deployed |
+| R-023 Daily cap | Worker tests titled `R-023: ...` in `store/worker/test`, `test_r023_...` (Python fake of the Worker); shared examples `daily-cap-reached`, `reserve-twice`, `settle-answered-by-primary`, `settle-refused-gives-back`, `settle-twice`, `bad-input-names-the-field` in `store/examples`, run against both | Partly: shares, the daily refusal and 20 calls at once against room for 10 are tested in the local runtime and the fake; the library (T-12) is not built; not yet confirmed on Cloudflare's D1 (T-02) |
 | R-024 Embeddings use one model | Not yet written | Not started |
-| R-025 Development and production calls are told apart | Not yet written | Not started |
+| R-025 Development and production calls are told apart | Worker tests titled `R-025: ...` in `store/worker/test`, `test_r025_...` (Python fake of the Worker); shared examples `secret-refused` in `store/examples`, run against both | Partly: one store per environment, refusing any other secret, with separate totals, is tested locally; not deployed |
 | R-026 Railway services sleep when idle | `TestR026PlanSaysSleepingOn` in `internal/railwayplan` | Partly: the plan is tested; the setting and the sleep test need Railway (T-17, T-18) |
 | R-027 Nothing stateful on Railway | Tests named `TestR027...` in `internal/description` | Partly: refusal tested; the account listing needs T-18 |
 | R-028 Every Railway service states a memory budget | `TestR028MissingMemoryBudgetIsRefused` in `internal/description` | Tests written and passing, merged |
 | R-029 Memory use is measured | `test_r029_...` (Python), `TestR029...` (Go) | Partly: the metric is tested against a fake receiver |
-| R-030 Monthly cost record | Not yet written | Not started |
+| R-030 Monthly cost record | Worker tests titled `R-030: ...` in `store/worker/test`, `test_r030_...` (Python fake of the Worker); shared examples `monthly-record`, `production-only-calls` in `store/examples`, run against both | Partly: the production count store keeps the record, shows "not measured" and refuses a second record of a month; producing the record (T-19) is not built |
 | R-031 Spending alert on Railway | Not yet written | Not started |
 | R-032 Total monthly cost | Monitoring, not yet set up | Not started |
 | R-033 Model spend | Monitoring, not yet set up | Not started |
@@ -1114,15 +1114,15 @@ No test exists yet: nothing may be written before the design is approved.
 | R-045 No provider that trains on prompts | Not yet written | Not started |
 | R-046 Production prompt and answer text is not stored | Not yet written | Not started |
 | R-047 No client or employer data | `TestR047EveryDataFileIsRegistered` and six unit tests in `internal/dataregister` | Tests written, passing and merged |
-| R-048 Development cannot use up what visitors need | Not yet written | Not started |
+| R-048 Development cannot use up what visitors need | Worker tests titled `R-048: ...` in `store/worker/test`; shared examples `development-share-spent` in `store/examples`, run against both | Partly: the development count store refuses past its share and leaves production's untouched; the library (T-12) is not built |
 | R-049 A service over its memory budget is reported | Not yet written | Not started |
 | R-050 No always-on service on Railway | `TestR050AlwaysOnRailwayIsRefused` in `internal/description` | Tests written and passing, merged |
 | R-051 What an LLM trace states | Not yet written | Not started |
 | R-052 Hard stop on Railway | Not yet written | Not started |
-| R-053 A visitor's network address is not kept | `test_r053_...` (Python), `TestR053...` (Go) | Partly: the telemetry side is tested; the hash, salt and purge are T-13 |
-| R-054 Only development may name a model | Not yet written | Not started |
+| R-053 A visitor's network address is not kept | `test_r053_...` (Python: telemetry, and the fake of the count store Worker), `TestR053...` (Go), Worker tests titled `R-053: ...` in `store/worker/test` | Partly: the telemetry side, and the Worker's hash, salt and purge, are tested locally; that Cloudflare keeps no request body with observability off is unconfirmed (T-02); the library's side (T-13) is not built |
+| R-054 Only development may name a model | Shared examples `production-refuses-a-named-model`, `development-accepts-a-named-model` in `store/examples`, run against the Worker and its Python fake | Partly: the production count store refuses a named model; the library (T-14) is not built |
 | R-055 A request with an image goes to a model that reads images | Not yet written | Not started |
-| R-056 Counts outlast a sleeping service | Not yet written | Not started |
+| R-056 Counts outlast a sleeping service | Worker tests titled `R-056: ...` in `store/worker/test`, `test_r056_...` (Python fake of the Worker); shared examples `health` in `store/examples`, run against both | Partly: the count store's tables, its schema version and its refusal when it holds no limits are tested locally; failing closed in the library (T-12) is not built; not deployed |
 
 ## Open questions
 

@@ -9,9 +9,15 @@
 #      virtual environment. Skipped, with a message, when no Python 3.11 or
 #      newer is on the PATH. When one is, installing its dev dependencies
 #      must work: a broken install is a failure, never a skipped check.
+#   5. the count store Worker in store/worker: `npm ci`, then `npm test`
+#      (type check, then Vitest in Cloudflare's local runtime). Skipped, with
+#      a message, when no Node.js 22.12 or newer (what wrangler 4 needs) is
+#      on the PATH. When one is, the install must work, as for Python.
 #
-# The Python package is copied to a temporary folder before it is installed
-# in editable mode, so the install leaves nothing behind in the repository.
+# The Python package and the store folder are copied to a temporary folder
+# before anything is installed, so the installs leave nothing behind in the
+# repository. The Python tests read schema.sql and the shared examples from
+# the repository's store folder (PLATFORM_STORE_DIR).
 set -eu
 
 here=$(cd "$(dirname "$0")/.." && pwd)
@@ -40,18 +46,35 @@ for candidate in python3 python; do
 		break
 	fi
 done
-if [ -z "$py" ]; then
-	echo "python: no Python 3.11 or newer on the PATH; the Python suite is skipped"
-	exit 0
-fi
-
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT INT TERM
-cp -R lib/python "$tmp/python"
-find "$tmp/python" -name __pycache__ -type d -prune -exec rm -rf {} +
-"$py" -m venv "$tmp/venv"
-"$tmp/venv/bin/python" -m pip install --quiet --disable-pip-version-check -e "$tmp/python[dev]"
-cd "$tmp/python"
-"$tmp/venv/bin/python" -m pytest -q
-"$tmp/venv/bin/python" -m ruff check .
+
+if [ -z "$py" ]; then
+	echo "python: no Python 3.11 or newer on the PATH; the Python suite is skipped"
+else
+	cp -R lib/python "$tmp/python"
+	find "$tmp/python" -name __pycache__ -type d -prune -exec rm -rf {} +
+	"$py" -m venv "$tmp/venv"
+	"$tmp/venv/bin/python" -m pip install --quiet --disable-pip-version-check -e "$tmp/python[dev]"
+	(
+		cd "$tmp/python"
+		PLATFORM_STORE_DIR="$here/store" "$tmp/venv/bin/python" -m pytest -q
+		"$tmp/venv/bin/python" -m ruff check .
+	)
+fi
+
+echo "== node (count store Worker)"
+if command -v node >/dev/null 2>&1 && command -v npm >/dev/null 2>&1 &&
+	node -e 'const [a, b] = process.versions.node.split(".").map(Number); process.exit(a > 22 || (a === 22 && b >= 12) ? 0 : 1)' 2>/dev/null; then
+	echo "node $(node --version), npm $(npm --version)"
+	mkdir "$tmp/store"
+	(cd store && tar --exclude=./worker/node_modules --exclude=./worker/.wrangler -cf - .) | (cd "$tmp/store" && tar -xf -)
+	(
+		cd "$tmp/store/worker"
+		npm ci --no-audit --no-fund
+		npm test
+	)
+else
+	echo "node: no Node.js 22.12 or newer on the PATH; the Worker's tests are skipped"
+fi
 echo "== done"

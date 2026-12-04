@@ -1,0 +1,152 @@
+{
+  "requirement": "R-030",
+  "about": "the monthly record is kept, with a provider that could not be read shown as not measured, never zero; a second record of the same month is refused with 409",
+  "env": "prod",
+  "steps": [
+    {
+      "call": "figures",
+      "body": {
+        "month": "2026-01",
+        "figures": [
+          {
+            "key": "grafana.peak_memory_mb.sample",
+            "value": 212.5,
+            "collected_on": "2026-01-08"
+          },
+          {
+            "key": "railway.usage",
+            "value": "not measured",
+            "collected_on": "2026-01-08"
+          }
+        ]
+      },
+      "expect": {
+        "status": 200,
+        "body": {
+          "written": 2
+        }
+      }
+    },
+    {
+      "call": "record",
+      "body": {
+        "month": "2026-01",
+        "monthly": [
+          {
+            "provider": "cloudflare",
+            "usd": 0,
+            "usage": 61234,
+            "source": "analytics API"
+          },
+          {
+            "provider": "railway",
+            "usd": null,
+            "usage": null,
+            "source": "not measured"
+          }
+        ],
+        "service_memory": [
+          {
+            "service": "sample",
+            "budget_mb": 256,
+            "peak_mb": 212.5
+          }
+        ]
+      },
+      "expect": {
+        "status": 200,
+        "body": {
+          "written": 3,
+          "usage_deleted": 0
+        }
+      }
+    },
+    {
+      "call": "record",
+      "body": {
+        "month": "2026-01",
+        "monthly": [
+          {
+            "provider": "cloudflare",
+            "usd": 1,
+            "usage": 1,
+            "source": "typed by hand"
+          }
+        ]
+      },
+      "expect": {
+        "status": 409,
+        "body": {
+          "env": "prod",
+          "error": "conflict"
+        }
+      }
+    },
+    {
+      "call": "month",
+      "query": {
+        "month": "2026-01"
+      },
+      "expect": {
+        "status": 200,
+        "body": {
+          "month": "2026-01",
+          "figures": [
+            {
+              "key": "grafana.peak_memory_mb.sample",
+              "value": 212.5,
+              "collected_on": "2026-01-08"
+            },
+            {
+              "key": "railway.usage",
+              "value": "not measured",
+              "collected_on": "2026-01-08"
+            }
+          ],
+          "usage": [],
+          "records": {
+            "monthly": [],
+            "service_memory": []
+          }
+        }
+      }
+    },
+    {
+      "call": "month",
+      "query": {
+        "month": "2026-02"
+      },
+      "expect": {
+        "status": 200,
+        "body": {
+          "records": {
+            "monthly": [
+              {
+                "month": "2026-01",
+                "provider": "cloudflare",
+                "usd": 0,
+                "usage": 61234,
+                "source": "analytics API"
+              },
+              {
+                "month": "2026-01",
+                "provider": "railway",
+                "usd": null,
+                "usage": null,
+                "source": "not measured"
+              }
+            ],
+            "service_memory": [
+              {
+                "month": "2026-01",
+                "service": "sample",
+                "budget_mb": 256,
+                "peak_mb": 212.5
+              }
+            ]
+          }
+        }
+      }
+    }
+  ]
+}

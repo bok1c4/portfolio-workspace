@@ -1,0 +1,43 @@
+{
+  "requirement": "R-048",
+  "about": "with the development share spent at every provider, reserve answers refused: daily and writes nothing",
+  "env": "dev",
+  "limits": {
+    "share.workers-ai": 5,
+    "share.openrouter": 0
+  },
+  "steps": [
+    {
+      "call": "reserve",
+      "body": {
+        "id": "$uuid",
+        "kind": "generate",
+        "label": "simple",
+        "tokens_in_estimate": 1000,
+        "tokens_out_max": 1000
+      },
+      "expect": {
+        "status": 200,
+        "body": {
+          "env": "dev",
+          "tier": null,
+          "fallback_allowed": false,
+          "units_reserved": 0,
+          "refused": "daily"
+        }
+      }
+    },
+    {
+      "call": "usage",
+      "query": {
+        "day": "$day"
+      },
+      "expect": {
+        "status": 200,
+        "body": {
+          "usage": []
+        }
+      }
+    }
+  ]
+}

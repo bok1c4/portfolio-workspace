@@ -1,0 +1,91 @@
+{
+  "requirement": "R-022",
+  "about": "a failed call gives back its reservation and the visitor's count, so it does not use up the visitor's limit",
+  "env": "prod",
+  "steps": [
+    {
+      "call": "reserve",
+      "repeat": 9,
+      "body": {
+        "id": "$uuid",
+        "kind": "generate",
+        "label": "simple",
+        "tokens_in_estimate": 100,
+        "tokens_out_max": 100,
+        "visitor": "203.0.113.30"
+      },
+      "expect": {
+        "status": 200,
+        "body": {
+          "tier": "primary"
+        }
+      }
+    },
+    {
+      "call": "reserve",
+      "body": {
+        "id": "$uuid:tenth",
+        "kind": "generate",
+        "label": "simple",
+        "tokens_in_estimate": 100,
+        "tokens_out_max": 100,
+        "visitor": "203.0.113.30"
+      },
+      "expect": {
+        "status": 200,
+        "body": {
+          "tier": "primary"
+        }
+      }
+    },
+    {
+      "call": "settle",
+      "body": {
+        "id": "$uuid:tenth",
+        "outcome": "failed"
+      },
+      "expect": {
+        "status": 200,
+        "body": {
+          "known": true,
+          "units_used": 0
+        }
+      }
+    },
+    {
+      "call": "reserve",
+      "body": {
+        "id": "$uuid",
+        "kind": "generate",
+        "label": "simple",
+        "tokens_in_estimate": 100,
+        "tokens_out_max": 100,
+        "visitor": "203.0.113.30"
+      },
+      "expect": {
+        "status": 200,
+        "body": {
+          "tier": "primary",
+          "refused": null
+        }
+      }
+    },
+    {
+      "call": "reserve",
+      "body": {
+        "id": "$uuid",
+        "kind": "generate",
+        "label": "simple",
+        "tokens_in_estimate": 100,
+        "tokens_out_max": 100,
+        "visitor": "203.0.113.30"
+      },
+      "expect": {
+        "status": 200,
+        "body": {
+          "refused": "visitor"
+        }
+      }
+    }
+  ]
+}

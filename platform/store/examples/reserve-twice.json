@@ -1,0 +1,51 @@
+{
+  "requirement": "R-023",
+  "about": "a repeated reserve with the same id answers the same and reserves nothing more",
+  "env": "dev",
+  "steps": [
+    {
+      "call": "reserve",
+      "repeat": 2,
+      "body": {
+        "id": "$uuid:a",
+        "kind": "generate",
+        "label": "simple",
+        "tokens_in_estimate": 1000,
+        "tokens_out_max": 1000
+      },
+      "expect": {
+        "status": 200,
+        "body": {
+          "tier": "primary",
+          "fallback_allowed": true,
+          "units_reserved": 10
+        }
+      }
+    },
+    {
+      "call": "usage",
+      "query": {
+        "day": "$day"
+      },
+      "expect": {
+        "status": 200,
+        "body": {
+          "usage": [
+            {
+              "day": "$day",
+              "provider": "openrouter",
+              "reserved": 1,
+              "used": 0
+            },
+            {
+              "day": "$day",
+              "provider": "workers-ai",
+              "reserved": 10,
+              "used": 0
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

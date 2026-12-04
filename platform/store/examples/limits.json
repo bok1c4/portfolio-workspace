@@ -1,0 +1,26 @@
+{
+  "_comment": "Limits every example starts from, written through the `limits` call. Synthetic: the model names are made up and the rates are chosen so the arithmetic is easy (a simple call of 1,000 tokens in and 1,000 out costs 10 units; one of 100 and 100 costs 1). They are not Cloudflare's rates.",
+  "limits": {
+    "share.workers-ai": 100,
+    "share.openrouter": 2,
+    "visitor.limit": 10,
+    "model.simple": "workers-ai/@cf/example/simple",
+    "model.medium": "workers-ai/@cf/example/medium",
+    "model.hard": "workers-ai/@cf/example/hard",
+    "model.image": "workers-ai/@cf/example/vision",
+    "model.embed": "workers-ai/@cf/example/embed",
+    "rate_in.workers-ai/@cf/example/simple": 4000,
+    "rate_out.workers-ai/@cf/example/simple": 6000,
+    "rate_in.workers-ai/@cf/example/medium": 8000,
+    "rate_out.workers-ai/@cf/example/medium": 12000,
+    "rate_in.workers-ai/@cf/example/hard": 20000,
+    "rate_out.workers-ai/@cf/example/hard": 30000,
+    "rate_in.workers-ai/@cf/example/vision": 8000,
+    "rate_out.workers-ai/@cf/example/vision": 12000,
+    "rate_in.workers-ai/@cf/example/embed": 1000,
+    "rate_out.workers-ai/@cf/example/embed": 1000,
+    "rate_in.workers-ai/@cf/example/named": 2000,
+    "rate_out.workers-ai/@cf/example/named": 2000,
+    "quota_codes": [3036, "example-quota-code"]
+  }
+}

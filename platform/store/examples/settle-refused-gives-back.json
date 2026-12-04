@@ -1,0 +1,92 @@
+{
+  "requirement": "R-023",
+  "about": "a call refused by every provider, or never sent, gives back everything it reserved",
+  "env": "dev",
+  "steps": [
+    {
+      "call": "reserve",
+      "body": {
+        "id": "$uuid:a",
+        "kind": "generate",
+        "label": "simple",
+        "tokens_in_estimate": 1000,
+        "tokens_out_max": 1000
+      },
+      "expect": {
+        "status": 200,
+        "body": {
+          "tier": "primary"
+        }
+      }
+    },
+    {
+      "call": "reserve",
+      "body": {
+        "id": "$uuid:b",
+        "kind": "generate",
+        "label": "simple",
+        "tokens_in_estimate": 1000,
+        "tokens_out_max": 1000
+      },
+      "expect": {
+        "status": 200,
+        "body": {
+          "tier": "primary"
+        }
+      }
+    },
+    {
+      "call": "settle",
+      "body": {
+        "id": "$uuid:a",
+        "outcome": "refused"
+      },
+      "expect": {
+        "status": 200,
+        "body": {
+          "known": true,
+          "units_used": 0
+        }
+      }
+    },
+    {
+      "call": "settle",
+      "body": {
+        "id": "$uuid:b",
+        "outcome": "not_sent"
+      },
+      "expect": {
+        "status": 200,
+        "body": {
+          "known": true,
+          "units_used": 0
+        }
+      }
+    },
+    {
+      "call": "usage",
+      "query": {
+        "day": "$day"
+      },
+      "expect": {
+        "status": 200,
+        "body": {
+          "usage": [
+            {
+              "day": "$day",
+              "provider": "openrouter",
+              "reserved": 0,
+              "used": 0
+            },
+            {
+              "day": "$day",
+              "provider": "workers-ai",
+              "reserved": 0,
+              "used": 0
+            }
+          ]
+        }
+      }
+    }
+  ]
+}
