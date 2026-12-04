@@ -565,18 +565,35 @@ def test_r022_address_from_headers_reads_the_one_header_of_the_host(monkeypatch)
     assert models.address_from_headers({}, "railway") is None
     assert models.address_from_headers({"X-Test-Railway-Address": ""}, "railway") is None
     forgeable = {"X-Forwarded-For": "203.0.113.5", "X-Real-IP": "203.0.113.6", "Forwarded": "x"}
-    assert models.address_from_headers(forgeable, "railway") is None  # never these
+    assert models.address_from_headers(forgeable, "railway") is None  # only the one named
     assert models.address_from_headers(forgeable, "vercel") is None
     with pytest.raises(models.InvalidCall):
         models.address_from_headers(both, "heroku")  # type: ignore[arg-type]
 
 
-def test_r022_until_t03_the_helper_finds_no_address_and_a_production_visitor_call_fails_closed():
-    """The header names wait for T-03 (C009-22), so no header is read."""
-    assert models._ADDRESS_HEADERS == {"railway": None, "vercel": None}
+def test_r022_on_railway_the_address_is_read_from_x_real_ip_and_from_nothing_else():
+    """T-03, seen on 2026-12-04 (OQ-063): Railway sets X-Real-Ip itself and
+    passes on every other address-like header a caller sends (C009-22)."""
+    assert models._ADDRESS_HEADERS["railway"] == "X-Real-Ip"
+    as_railway_sends = {
+        "X-Real-Ip": "203.0.113.6",
+        "X-Forwarded-For": "203.0.113.6, 198.51.100.1",
+        "Forwarded": "for=203.0.113.9",
+        "True-Client-Ip": "203.0.113.9",
+        "Cf-Connecting-Ip": "203.0.113.9",
+        "X-Envoy-External-Address": "203.0.113.9",
+    }
+    assert models.address_from_headers(as_railway_sends, "railway") == "203.0.113.6"
+    assert models.address_from_headers({"x-real-ip": "203.0.113.6"}, "railway") == "203.0.113.6"
+    without = {k: v for k, v in as_railway_sends.items() if k != "X-Real-Ip"}
+    assert models.address_from_headers(without, "railway") is None
+
+
+def test_r022_on_vercel_the_helper_finds_no_address_so_a_visitor_call_fails_closed():
+    """Vercel's header is not known yet (C009-22), so no header is read there."""
+    assert models._ADDRESS_HEADERS["vercel"] is None
     headers = {"X-Forwarded-For": "203.0.113.5", "X-Real-IP": "203.0.113.6"}
-    for host in ("railway", "vercel"):
-        assert models.address_from_headers(headers, host) is None  # type: ignore[arg-type]
+    assert models.address_from_headers(headers, "vercel") is None
 
 
 def test_r022_a_limit_refusal_is_not_a_fault_and_carries_a_call_id(prod):

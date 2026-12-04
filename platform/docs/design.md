@@ -1202,7 +1202,8 @@ and `NoCapacity`; the rule that production callers must pass `visitor_address` o
 visitor's address may be taken. It also names the variables a service sets
 for `models`: the gateway's address and token, and the count store
 Worker's address and `COUNT_STORE_SECRET`. Written on 2026-12-04 (T-05c)
-and proposed for registration (P-018); the header per host waits for T-03.
+and proposed for registration (P-018); the header on Railway is `X-Real-Ip`
+(seen on 2026-12-04, OQ-063), and Vercel's waits for T-03.
 S-8 (OQ-053): a visitor's calls are
 made inside a question, `models.question(visitor_address)`, whose calls are
 refused past 6 with `LimitReached(per_question)`.

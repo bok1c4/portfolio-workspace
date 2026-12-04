@@ -4,6 +4,13 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-04
 
+- Changed: `address_from_headers` reads `X-Real-Ip` for `railway`, the
+  header T-03 saw Railway set and overwrite (OQ-063 (e)), and C-009 names
+  it (version 0.4, C009-22). A production call for a visitor of a service
+  on Railway no longer fails closed for want of a header. Vercel's header
+  is still not known; there the helper finds no address. Not seen: a
+  caller on IPv6.
+  Decided: the owner, in chat on 2026-12-04 ("Yes, write it").
 - Added: the first Railway deploy. The sample service `probe` runs in
   the Railway project `optimistic-grace`, region EU West, set as
   `platformctl railway plan` prints, and answers at

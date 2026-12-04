@@ -144,9 +144,10 @@ whose wording the owner must confirm: a new goal for the Supabase databases
   the new fallback.
 - T-13, the library's visitors and questions, is merged: `models.question`, `NOT_A_VISITOR`, the IPv6 cut, the
   per-question and per-visitor refusals, give-backs sent before a question's
-  next `reserve`, and production calls. `address_from_headers` exists but
-  names no header until T-03 finds out which header each host sets: until
-  then it finds no address, and a production visitor call fails closed.
+  next `reserve`, and production calls. `address_from_headers` reads
+  `X-Real-Ip` on Railway since 2026-12-04 (T-03, OQ-063; C-009 version 0.4).
+  Vercel's header is not known: there it finds no address, and a production
+  visitor call fails closed.
 - T-14, the library's embeddings, images and named model, is merged: `models.embed` and `Embeddings` (always `bge-m3`,
   no fallback, no label, no visitor), image parts in messages (marked in
   `reserve` and in the gateway's metadata, with a fixed token estimate), and
