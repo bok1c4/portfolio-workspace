@@ -4,9 +4,9 @@
 - Last updated: 2026-12-04
 - Amended: 2026-12-04, the wording on eval data brought in line with D-049
   as amended, with the owner's approval in chat
-- Amendment drafted 2026-12-04, awaiting the owner's approval: G-6 and the
-  allowance constraint name preparation and the judge's measurement as
-  apart from a run's 1,000 units (OQ-036, OQ-037)
+- Amended: 2026-12-04, G-6 names preparation and the judge's measurement as
+  apart from a run's 1,000 units (OQ-036, OQ-037), with the owner's
+  approval in chat
 
 Rewritten by the `evals` project session on 2026-12-04 from the decisions in
 ../shared/DECISIONS.md and from what `platform` has already built for an eval

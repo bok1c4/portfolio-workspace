@@ -3,9 +3,9 @@
 - Status: Approved 2026-12-04
 - Brief: approved 2026-12-04
 - Last updated: 2026-12-04
-- Amendment drafted 2026-12-04, awaiting the owner's approval: changes S-1
-  to S-11, listed in CHANGELOG.md, after an independent review. The text
-  below is the amended text; it is not in force until approved.
+- Amended: 2026-12-04, changes S-1 to S-11, listed in CHANGELOG.md, made
+  after an independent review and approved by the owner in chat; they add
+  R-046, R-047 and R-048
 
 This spec covers all nine goals of BRIEF.md for the first user, `ask-boris`.
 It says what the harness does, never how. A technology is named only where a

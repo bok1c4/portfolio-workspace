@@ -4,9 +4,9 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-04
 
-- Changed: an amendment to the approved SPEC.md, C-005, C-010 and BRIEF.md
-  is drafted after an independent review passed on by the coordinating
-  session. Not in force until the owner approves it. Changes:
+- Decided: an amendment to the approved SPEC.md, C-005, C-010 and BRIEF.md,
+  approved by the owner in chat (D-008). It was drafted after an
+  independent review passed on by the coordinating session. Changes:
   S-1, a judge measurement has its own allowance of 2,000 units, one check
   and one judge to a run (new R-046; R-015; owner, OQ-037).
   S-2, no run above its allowance gets a verdict, also when the last case
@@ -20,8 +20,8 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
   and ordered are stated (R-014, R-015, R-041).
   S-6, the harness produces result files; who places them is left to
   SQ-019 (R-027, R-033 to R-035, R-037).
-  S-7, thresholds must equal the project's approved spec (new R-048;
-  owner, OQ-038).
+  S-7, thresholds must equal the project's approved spec, compared in both
+  directions (new R-048; owner, OQ-038).
   S-8, the tests that need platform's fake gateway say so (R-009, R-022,
   R-026, R-040, R-044).
   S-9, a result holds each case's expected values and judge usage, and the
