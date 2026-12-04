@@ -4,9 +4,13 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-04
 
+- Decided: SPEC.md approved by the owner in chat (D-008), R-001 to R-045.
+  The approval covers the points marked "proposed here": a case passes only
+  if all its checks pass, no judge call after a failed fixed check, the
+  make-up of a label set, the 25-minute limit, published results never
+  changed, and a run failing when its result cannot be published.
 - Added: SPEC.md as a full draft, R-001 to R-044, with its eval plan (the
-  judge measured against the owner's labels) and traceability table. Not
-  approved.
+  judge measured against the owner's labels) and traceability table.
 - Added: `contracts/c-005-eval-run.md`, and `contracts/c-010-eval-result.md`
   with its schema and three examples. Both Proposed.
 - Decided: by the owner in chat, taken into SPEC.md: a judge counts toward a

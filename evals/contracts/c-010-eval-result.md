@@ -1,6 +1,6 @@
 # C-010: Eval result
 
-- Status: Proposed. Written with `evals/SPEC.md` (draft). Not something to
+- Status: Proposed. Written with `evals/SPEC.md`, approved 2026-12-04. Not something to
   build against until the register says Active.
 - Format version: 1
 - Last updated: 2026-12-04

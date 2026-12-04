@@ -1,6 +1,6 @@
 # Spec: evals
 
-- Status: Draft, awaiting the owner's approval
+- Status: Approved 2026-12-04
 - Brief: approved 2026-12-04
 - Last updated: 2026-12-04
 
@@ -10,8 +10,8 @@ decision in ../shared/DECISIONS.md fixes it, and that decision is cited.
 
 A requirement marked "Depends on" cannot be built or fully tested until the
 named question or the named work of another project is settled. A point
-marked "proposed here" was not put to the owner on its own; it is approved,
-or changed, with this spec. Answers the owner gave to open questions are
+marked "proposed here" was not put to the owner on its own; it was approved
+with this spec by the owner in chat on 2026-12-04. Answers the owner gave to open questions are
 cited as "owner, OQ-NNN"; the full answers are in OPEN_QUESTIONS.md.
 
 ## Scope
