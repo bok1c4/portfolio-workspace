@@ -173,15 +173,18 @@ GIVE_BACK_SECONDS = 2.0
 GATEWAY_SECONDS = 60.0
 KEY_CHECK_SECONDS = 2.0
 
-# The gateway token's identifier per environment, as the key record
-# (platform/keys/record.yaml, entries CLOUDFLARE_GATEWAY_TOKEN) holds it. A
-# test compares the two, so they cannot drift apart. Unconfirmed (T-01, T-04):
-# that the identifier the record holds is the one Cloudflare's token-verify
-# call returns. If it is not, every call fails with ModelFault (fail closed)
-# until the record holds the identifier Cloudflare returns.
+# The gateway token's provider id per environment: the `provider_id` of the
+# entries CLOUDFLARE_GATEWAY_TOKEN in the key record (platform/keys/record.yaml),
+# which is the id Cloudflare's own token check returns for the key (seen in the
+# `confirm` run of 2026-12-04: 32 lowercase hexadecimal characters; OQ-054 (b)).
+# It is an identifier, not the key, and not secret. A test compares this with
+# the record, so the two cannot drift apart. An environment with no entry has
+# no known id, and a call there fails closed with ModelFault before anything is
+# sent: the production gateway token's id has not been read yet (it is read
+# with the `confirm` workflow after the token is created at go-live,
+# platform/docs/key-rotation.md, and written into the record and here).
 GATEWAY_TOKEN_IDENTIFIERS = {
-    "development": "portfolio-dev-gateway",
-    "production": "portfolio-prod-gateway",
+    "development": "d64d636d84520dc1b6ce36d646114a22",
 }
 
 # Cloudflare's token-verify call, which returns a token's identifier (seen in
@@ -232,7 +235,13 @@ class Answer:
 @dataclass(frozen=True)
 class Embeddings:
     """The answer to :func:`embed` (C009-12): one vector per text, in the
-    order given, always from ``bge-m3`` on Workers AI."""
+    order given, always from ``bge-m3`` on Workers AI.
+
+    ``usage.input_tokens`` is the number the gateway reports when it reports
+    one; the gateway reports 0 for an embedding, and then it holds the
+    library's own estimate of the texts (their compact JSON, in characters,
+    divided by 4, rounded up), which is also what the count store settles with.
+    It is an estimate, not a measure."""
 
     vectors: tuple[tuple[float, ...], ...]
     provider: Literal["workers-ai"]
@@ -647,6 +656,13 @@ _key_checked: dict[tuple[str, str], bool] = {}
 
 
 def _check_gateway_key(config: _Config, call_id: str) -> None:
+    expected = GATEWAY_TOKEN_IDENTIFIERS.get(config.environment)
+    if not expected:
+        # Fail closed: nothing is sent, not even the token check, so the token
+        # never leaves for an environment whose id is not known.
+        raise ModelFault(
+            "no gateway token identifier is known for this environment", call_id=call_id
+        )
     key = (config.environment, hashlib.sha256(config.gateway_token.encode()).hexdigest())
     with _key_lock:
         known = _key_checked.get(key)
@@ -674,7 +690,7 @@ def _check_gateway_key(config: _Config, call_id: str) -> None:
     identifier = result.get("id") if isinstance(result, dict) else None
     if not isinstance(identifier, str) or not identifier:
         raise ModelFault("the token check gave no identifier", call_id=call_id)
-    if identifier != GATEWAY_TOKEN_IDENTIFIERS[config.environment]:
+    if identifier != expected:
         # Remembered: a token of the other environment fails every call.
         with _key_lock:
             _key_checked[key] = False
@@ -898,33 +914,54 @@ def _settle_answered(
 # ---------------------------------------------------------------------------
 # The gateway's call form.
 #
-# Seen in the `confirm` runs (OQ-045): the compat address, the token in
-# `cf-aig-authorization`, the answer headers `cf-aig-log-id` and
-# `cf-aig-step`, HTTP 410 for a retired model. Unconfirmed until T-01, and
-# kept to this section so that what T-01 finds changes only here:
 #
-# - ROUTE_MODEL: the label route's name, written where the model goes
-#   (`dynamic/<route>`). T-16 generates the route and must give it this name.
-# - METADATA_HEADER: the label, tier, fallback flag and image flag travel in
-#   Cloudflare's metadata header, which the route's conditions read.
-# - _who_answered: what `cf-aig-step` holds for an answer through the route.
-# - _error_codes: where a provider's quota error code sits in an error body.
+# SEEN on the real gateway `portfolio-dev` (the `confirm` runs of 2026-12-03
+# and 2026-12-04; OQ-027 and OQ-045):
 #
-# Added with T-14, all unconfirmed until T-01 (OQ-027b):
+# - the compat address, with the gateway token in `cf-aig-authorization`
+#   (COMPAT_PATH), and HTTP 410 for a retired model;
+# - a dynamic route written where the model goes, `dynamic/<route>`
+#   (ROUTE_MODEL), and answered on the free plan;
+# - the metadata header `cf-aig-metadata` accepted on a request
+#   (METADATA_HEADER); that a route branches on it is NOT seen, see below;
+# - embeddings at `/compat/embeddings` (EMBEDDINGS_PATH), the model written
+#   `workers-ai/@cf/baai/bge-m3`, `input` a list; the answer holds one vector
+#   per text, `model` `@cf/baai/bge-m3` and `usage.prompt_tokens` 0 (the REST
+#   form has `usage` null), so the gateway does not say what an embedding
+#   used (_read_embeddings, _call_embed);
+# - a routed answer carries `cf-aig-provider` (`workers-ai`) and
+#   `cf-aig-model` (`@cf/ibm-granite/granite-4.0-h-micro`); a call that names
+#   a model directly carries neither; `cf-aig-step` was `0` on every answer and
+#   says nothing (_who_answered). Workers AI answers a model name `@cf/...`
+#   with no provider prefix; OpenRouter answers `particle-ai/particle-1`, with
+#   a body field `provider` naming OpenRouter's upstream, which is not read;
+# - the model ids of the map (D-043) and the fallback, each returning tool
+#   calls (`finish_reason` `tool_calls`, arguments a JSON string) and a
+#   JSON-schema answer;
+# - `max_tokens` is honoured, and the reasoning models count their reasoning
+#   against it (an answer can stop with `finish_reason` `length` and no text);
+# - an error for a model that does not exist is HTTP 400 with `internalCode`
+#   5007 in a body of the shape `name`, `internalCode`, `httpCode`, `message`,
+#   `description`, `requestId` (_error_codes).
 #
-# - EMBEDDINGS_PATH and _embed_request: that embeddings are asked at the
-#   compat address's `/compat/embeddings`, in the OpenAI form (`model`,
-#   `input` a list of texts), with the model written `workers-ai/<model>`,
-#   and answered as OpenAI answers (`data`: a list of `embedding` with its
-#   `index`; `model`; `usage.prompt_tokens`).
-# - the `image` metadata flag of a request with an image: that the label route
-#   reads it and picks the image-reading model node (design, "Images"), and
-#   that an `image_url` part passes through the compat address at all, as a
-#   `data:` address or an `https` one (_image_address_ok).
-# - _gateway_request with `named`: that a named model is addressed by writing
-#   its `workers-ai/<model>` or `openrouter/<model>` name where the route's
-#   name goes, with no metadata header. Seen for Workers AI (OQ-045);
-#   unconfirmed for an OpenRouter model with the stored key.
+# STILL UNCONFIRMED, kept to this section so that what is found changes only
+# here (T-16 applies the generated route and settles most of them):
+#
+# - that the route branches on OUR metadata (label, tier, fallback flag, image
+#   flag): the hand-made route sent every label to one model;
+# - a condition on a model node's fallback output;
+# - a quota refusal's shape and how fast it comes back (_error_codes reads the
+#   codes of the shapes seen, so a quota refusal in a new shape may be
+#   reported as a fault);
+# - an image answer from the image model (Workers AI refused the 1x1 test
+#   image, so only OpenRouter's model has answered one), and that an
+#   `image_url` part passes through at all as a `data:` or `https` address
+#   (_image_address_ok);
+# - a named OpenRouter model addressed as `openrouter/<model>` with the stored
+#   key (seen for Workers AI, OQ-045).
+#
+# ROUTE_MODEL is the label route's name; T-16 generates the route and must
+# give it this name (the route that exists by hand is `by-label`).
 
 COMPAT_PATH = "/compat/chat/completions"
 EMBEDDINGS_PATH = "/compat/embeddings"
@@ -966,28 +1003,36 @@ def _embed_request(config: _Config, texts: list[str]) -> _Response:
     return _http("POST", config.gateway_url + EMBEDDINGS_PATH, headers, body, GATEWAY_SECONDS)
 
 
-def _who_answered(reported_model: str, step: str | None, tier: str) -> str | None:
+def _who_answered(reported_model: str, provider_header: str | None) -> str | None:
     """The provider that answered, or None when it cannot be told.
 
-    A model name the answer reports with a provider prefix says it outright.
-    Otherwise: with tier ``fallback`` the route runs only the OpenRouter
-    fallback; with tier ``primary`` step ``0`` is the Workers AI model of the
-    label and step ``1`` the fallback (design, "A model call")."""
+    First source: the header ``cf-aig-provider`` of a routed answer, when it
+    holds one of the two known providers (seen: ``workers-ai``). Second: a
+    provider prefix in the model name the body reports. Nothing else says it:
+    ``cf-aig-step`` was ``0`` on every answer and is not read, and the body's
+    own ``provider`` field (OpenRouter's upstream, for example ``Particle AI``)
+    is not ours and is not read."""
+    named = (provider_header or "").strip().lower()
+    if named in _PROVIDERS:
+        return named
     for provider in _PROVIDERS:
         if reported_model.startswith(provider + "/"):
             return provider
-    if tier == "fallback":
-        return "openrouter"
-    return {"0": "workers-ai", "1": "openrouter"}.get((step or "").strip())
+    return None
 
 
 def _error_codes(body: Any) -> set[str]:
-    """The error codes in a gateway error body, in either shape seen from
-    Cloudflare: ``{"errors": [{"code": ...}]}`` and ``{"error": {"code":
-    ...}}`` (also a list there)."""
+    """The error codes in a gateway error body, in the shapes seen from
+    Cloudflare: ``{"errors": [{"code": ...}]}``, ``{"error": {"code": ...}}``
+    (also a list there) and the AI error ``{"name": "AiError", "internalCode":
+    5007, "httpCode": 400, ...}``, whose code is ``internalCode`` (seen for a
+    model that does not exist; a quota refusal in this shape is not yet seen)."""
     found: set[str] = set()
     if not isinstance(body, dict):
         return found
+    internal = body.get("internalCode")
+    if isinstance(internal, str | int) and not isinstance(internal, bool):
+        found.add(str(internal))
     entries: list = []
     for key in ("errors", "error"):
         value = body.get(key)
@@ -1313,7 +1358,7 @@ def _call(
         provider = named.split("/", 1)[0]
         counted_model = named
     else:
-        found = _who_answered(reply.model, response.headers.get("cf-aig-step"), reservation.tier)
+        found = _who_answered(reply.model, response.headers.get("cf-aig-provider"))
         if found is None:
             raise ModelFault(
                 "the gateway's answer did not say which provider answered",
@@ -1376,13 +1421,25 @@ def embed(texts: Sequence[str]) -> Embeddings:
 
 def _read_embeddings(body: Any, count: int) -> tuple[list[list[float]], str | None, int] | None:
     """The vectors (in the order of the texts), the model the answer names (or
-    None) and the tokens in, or None if the body is not an embeddings answer
-    for ``count`` texts."""
+    None) and the tokens in the answer reports (0 when it reports none), or
+    None if the body is not an embeddings answer for ``count`` texts.
+
+    The real gateway reports ``usage.prompt_tokens`` as 0 for an embedding
+    and the REST form has ``usage`` null, so a missing or null ``usage`` (or
+    ``prompt_tokens``) is read as 0; the caller then uses its own estimate."""
     try:
         data = body["data"]
-        tokens_in = body["usage"]["prompt_tokens"]
+        usage = body.get("usage")
         model = body.get("model")
     except (KeyError, TypeError, AttributeError):
+        return None
+    if usage is None:
+        tokens_in: Any = 0
+    elif isinstance(usage, dict):
+        tokens_in = usage.get("prompt_tokens")
+        if tokens_in is None:
+            tokens_in = 0
+    else:
         return None
     if (
         not isinstance(data, list)
@@ -1431,7 +1488,11 @@ def _call_embed(config: _Config, texts: list[str], call_id: str) -> Embeddings:
     read = _read_embeddings(response.body, len(texts))
     if read is None:
         raise ModelFault("the gateway's answer was not understood", status=200, call_id=call_id)
-    vectors, reported, tokens_used = read
+    vectors, reported, tokens_reported = read
+    # The gateway does not say how many tokens an embedding used (it reports
+    # 0), and the store counts units from tokens, so an answer that reports
+    # none is settled with the call's own input estimate (OQ-058 (d)).
+    tokens_used = tokens_reported if tokens_reported > 0 else tokens_in
     model = reported or EMBEDDING_MODEL
     if "bge-m3" not in model.lower():
         # R-024: never answered by a different embedding model.
