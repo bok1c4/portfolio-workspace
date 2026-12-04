@@ -4,6 +4,16 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-04
 
+- Added: the second part of T-01 to the `confirm` checks, and its findings
+  (OQ-027, OQ-054, new OQ-058). Seen on the development gateway: the dynamic
+  route answers a live request and names who answered in `cf-aig-provider`
+  and `cf-aig-model`; embeddings work at `/compat/embeddings`; every model
+  of the map and the fallback returns tool calls and JSON-schema answers;
+  Workers AI reports `neurons` per answer; Cloudflare's token check returns
+  an id, not the token's name. Not seen: branching on our metadata, a
+  condition on a fallback output, a quota refusal, an image answer from the
+  image model. Found: the fallback model's answers report a cost above zero
+  (OQ-058 (a)).
 - Added: LLM spans in `portfolio_platform.models` (T-15; C-002 version 0.2, C009-27): every `generate()`, `Question.generate()` and `embed()` call opens one `CLIENT` span in the request's trace through the telemetry helper, on every exit path (answered, fell back, `LimitReached` of each kind, `NoCapacity`, fault, `InvalidCall`), with the attributes of C002-13 and no other. No prompt or answer text, no address or hash, no key, no exception message or event is ever put in a span, in either environment; with telemetry not set up or failing the call is unchanged. Tests in `test_models_spans.py`. The points T-15 had to interpret are OQ-057.
 - Added: embeddings, images and the named model in
   `portfolio_platform.models` (T-14; C-009 version 0.2): `embed()` and
