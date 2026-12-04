@@ -4,8 +4,13 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-04
 
-- Added: SPEC.md as a full draft: requirements R-001 to R-035 with
-  acceptance criteria, the eval plan (groups E-1 to E-7, thresholds, what
+- Changed: the eval plan of the draft spec follows the answers of the
+  `evals` session to this project's eleven needs (OQ-031): thresholds per
+  requirement, preparation of the index outside the run's 1,000 units, no
+  repeated cases, and R-036 added for retrieval.
+- Added: SPEC.md as a full draft: requirements R-001 to R-036 with
+  acceptance criteria, the eval plan (case groups E-1 to E-5, a threshold
+  per requirement, two stages before and after a judge is verified, what
   one run costs against the 1,000 units of D-061), the allowance arithmetic
   and the traceability table. Status: Draft, awaiting the owner's approval.
 - Added: contract C-006, version 0.1, at

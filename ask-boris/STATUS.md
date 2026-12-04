@@ -14,7 +14,7 @@
 
 ## Now
 
-SPEC.md is written: 35 requirements, the eval plan with its thresholds and
+SPEC.md is written: 36 requirements, the eval plan with its thresholds and
 the allowance arithmetic, and the traceability table. Contract C-006 is
 written at `contracts/c-006-question-answering.md`, version 0.1. Both wait
 for the owner's approval. The owner started the spec on 2026-12-04, relayed
@@ -23,7 +23,8 @@ by the coordinating session.
 ## Next
 
 - The owner approves the spec, or asks for changes.
-- The `evals` session answers what C-005 and C-010 will carry (OQ-031).
+- The owner approves the `evals` spec, whose draft contracts C-005 and
+  C-010 the eval plan is written to (OQ-031).
 - The coordinating session looks at proposals P-006 to P-008.
 - The design is a separate step, started by the owner.
 
