@@ -4,6 +4,11 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-04
 
+- Found: OpenRouter refuses the free fallback, `particle-ai/particle-1:free`
+  (HTTP 404). Its only endpoint trains on request data, which the account's
+  privacy setting forbids, as R-045 requires. The fallback path does not
+  answer until the owner chooses between another free model, no fallback,
+  or allowing such endpoints (OQ-058).
 - Changed: the fallback is OpenRouter's free variant,
   `particle-ai/particle-1:free`. The id without the suffix is billed, which
   is why its answers reported a cost (OQ-058 (a)). `platformctl validate`
