@@ -370,9 +370,13 @@ spec is marked approved. A threshold that applies only from a later stage
 must sit outside the table the harness reads. The form below was agreed
 with the `evals` session (evals OQ-042). No threshold changes its value.
 
-(a) The "Thresholds" table of the eval plan is replaced by two tables.
+(a) The "Thresholds" table of the eval plan is replaced by two tables, each
+under a heading of its own. The harness finds its table by the heading
+"Thresholds in force", with exactly one table directly under it (agreed
+with the `evals` session; its wording for C-005 is not yet approved by the
+owner).
 
-**Thresholds in force.** The table the harness reads.
+Heading "Thresholds in force". The table the harness reads.
 
 | Requirement | Cases | Must pass at least |
 | --- | --- | --- |
@@ -386,8 +390,8 @@ with the `evals` session (evals OQ-042). No threshold changes its value.
 | R-010 | 1 | 1 |
 | R-030 | 3 | 3 |
 
-**Thresholds from stage B.** Not read by the harness until they are moved
-into the table above.
+Heading "Thresholds from stage B". Not read by the harness until its rows
+are moved into the table above.
 
 | Requirement | Cases | Must pass at least |
 | --- | --- | --- |
