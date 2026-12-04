@@ -6,8 +6,6 @@ Unknowns are written here, never assumed. Entry format is described in
 
 ## Open
 
-- **OQ-001** (2026-12-03) What are the non-goals of this project? None were stated at initialization.
-  Note (2026-12-04): a list is proposed in BRIEF.md, "Non-goals", partly from the owner's answers (OQ-012, OQ-013, OQ-015). It is settled when the owner approves the brief.
 - **OQ-005** (2026-12-03) What does the eval set measure, and where are results published?
   Note (2026-12-04): at brief level, the set covers correct answers, citations that support the answer, questions it must say it does not know, and questions it must decline (BRIEF.md G-5); results are published on the site, as measured, with history (OQ-016). Still open for the spec: how many cases, how each is scored, and the pass threshold (see OQ-021).
 - **OQ-006** (2026-12-03) What form do citations take, and what do they point to?
@@ -31,6 +29,8 @@ Unknowns are written here, never assumed. Entry format is described in
 
 ## Resolved
 
+- **OQ-001** (raised 2026-12-03, resolved 2026-12-04) What are the non-goals of this project? None were stated at initialization.
+  Answer: The list in BRIEF.md, "Non-goals", approved with the brief. Given by the owner in chat.
 - **OQ-002** (raised 2026-12-03, resolved 2026-12-03) Where does the portfolio site live, and which project owns it? It is not one of the five listed projects.
   Answer: In its own project, site/ (D-017). Accepted by the owner.
 - **OQ-003** (raised 2026-12-03, resolved 2026-12-04) Which sources count as 'my work' for the retrieval corpus?

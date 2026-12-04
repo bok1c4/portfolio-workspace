@@ -5,8 +5,8 @@
 
 | Gate | State |
 | --- | --- |
-| Brief | Draft, awaiting the owner's approval |
-| Spec | Not started (blocked on approved brief) |
+| Brief | Approved 2026-12-04 |
+| Spec | Not started (the owner starts it as a separate step) |
 | Design document | Not started (blocked on approved spec) |
 | Code | None (blocked on approved design document) |
 | Eval set and published result | None |
@@ -14,22 +14,21 @@
 
 ## Now
 
-BRIEF.md is rewritten from the shared decisions and the owner's answers of
-2026-12-04 (OQ-003, OQ-010 to OQ-016) and waits for the owner's approval.
+BRIEF.md, rewritten from the shared decisions and the owner's answers of
+2026-12-04 (OQ-003, OQ-010 to OQ-016), was approved by the owner in chat on
+2026-12-04. Nothing is in progress.
 
 ## Next
 
-- The owner approves the brief, or asks for changes.
 - The owner answers OQ-028: whether real, already published material may be
   sent in development and eval runs.
 - The coordinating session looks at proposals P-001 to P-005 in
   OPEN_QUESTIONS.md.
-- The spec is a separate step, started by the owner after the brief is
-  approved.
+- The spec is a separate step, started by the owner.
 
 ## Blocked on
 
-Nothing blocks the brief. For the steps after it:
+Nothing blocks the spec being written. For the design and the build:
 
 - The database `platform` is to provide (OQ-019, P-002).
 - The visitor's address, platform task T-03 (OQ-020).

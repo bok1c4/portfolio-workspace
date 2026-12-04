@@ -1,13 +1,15 @@
 # Brief: ask-boris
 
-- Status: Draft, awaiting the owner's approval
+- Status: Approved 2026-12-04
 - Last updated: 2026-12-04
 
 Written by the `ask-boris` project session on 2026-12-04 from the decisions in
 ../shared/DECISIONS.md and from the owner's answers in chat that day, which
 are recorded in OPEN_QUESTIONS.md (OQ-003, OQ-010 to OQ-016). It says why the
 project exists and within what limits. What it must do, point by point,
-belongs to SPEC.md, which is not started.
+belongs to SPEC.md, which is not started. Approved by the owner in chat on
+2026-12-04; the approval covers the goals, the non-goals and the order of
+delivery.
 
 ## Purpose
 

@@ -4,10 +4,11 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-04
 
+- Decided: BRIEF.md approved by the owner in chat on 2026-12-04 (D-008).
+  The spec may now be started; it has not been.
 - Changed: BRIEF.md rewritten as a full draft: purpose, who asks and what a
   good answer is, source material, goals G-1 to G-8, non-goals, constraints
-  with their decisions, dependencies and order of delivery. Status: Draft,
-  awaiting the owner's approval.
+  with their decisions, dependencies and order of delivery.
 - Decided: the owner's answers in chat on the audience, the source material,
   the "Ask" page, questions out of scope and the language, follow-up
   questions, the list of other repositories, personal questions, and
