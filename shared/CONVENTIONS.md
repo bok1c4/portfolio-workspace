@@ -146,6 +146,21 @@ For each AI feature: what the eval set contains, how many cases, how a case is
 scored, the pass threshold that gates a deploy, and where results are
 published.
 
+A project whose eval set is run by the shared harness lists the thresholds
+in force under a heading "Thresholds in force", in exactly one table
+directly under it, in this form, one row for each requirement that has
+eval cases. The harness reads it and refuses an eval set whose
+thresholds differ (D-066):
+
+| Requirement | Cases | Must pass at least |
+| --- | --- | --- |
+| R-NNN | 8 | 7 |
+
+The cells hold a bare requirement ID and bare numbers. A threshold that
+applies only from a later stage is kept in a separate table outside this
+one, and comes into force by a spec change the owner approves. Cases that
+must pass are marked in the eval set, not in this table.
+
 ## Out of scope
 
 Things a reader might expect that this spec deliberately excludes.
