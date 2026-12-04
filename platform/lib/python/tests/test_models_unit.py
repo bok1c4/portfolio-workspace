@@ -194,21 +194,13 @@ def test_r023_max_output_tokens_defaults_to_1024_and_stops_at_the_ceiling():
     assert top.max_output_tokens == 4_096
 
 
-def test_r015_an_image_is_refused_until_images_are_built(configured, no_network):
-    """C009-6: an image must never reach a model that cannot read it; the
-    image route arrives with T-14, so until then an image is refused."""
-    image = {"type": "image_url", "image_url": {"url": "data:image/png;base64,AAAA"}}
-    with pytest.raises(models.InvalidCall):
-        models.generate([{"role": "user", "content": [image]}])
-    assert no_network == []
-
-
 @pytest.mark.parametrize("environment", ["development", "production"])
-def test_r015_a_named_model_is_refused_until_named_models_are_built(
+def test_r054_a_named_model_is_refused_when_the_allowed_list_holds_none(
     configured, no_network, monkeypatch, environment
 ):
-    """C009-7: always refused in production; in development it arrives with
-    T-14."""
+    """C009-7: always refused in production; in development only a name on
+    the allowed list, which the library holds empty until T-16 (the accepted
+    cases are in test_models_embed_images.py)."""
     monkeypatch.setenv("PLATFORM_ENVIRONMENT", environment)
     if environment == "production":
         monkeypatch.setenv("PLATFORM_GATEWAY_URL", "https://gateway.example.test/v1/a/g")

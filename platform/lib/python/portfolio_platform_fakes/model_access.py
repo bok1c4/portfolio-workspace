@@ -36,6 +36,20 @@ DEV_GATEWAY_TOKEN = "fake-gateway-token-dev-0001"
 PROD_GATEWAY_TOKEN = "fake-gateway-token-prod-0001"
 STORE_SECRET = "fake-count-store-secret"
 
+# Synthetic. The embedding model's name and rates stand in for what T-16 writes
+# from `config/models.yaml` (the store's `model.embed` and the rates of the
+# model the answer names); the base examples name `@cf/example/embed` instead.
+EMBEDDING_MODEL = f"workers-ai/{models.EMBEDDING_MODEL}"
+EMBEDDING_LIMITS = {
+    "model.embed": EMBEDDING_MODEL,
+    f"rate_in.{EMBEDDING_MODEL}": 10000,
+    f"rate_out.{EMBEDDING_MODEL}": 10000,
+}
+# The library's allowed list for the tests of a named model (R-054): one model
+# at each provider. The store holds a rate for the first (`limits.json`); an
+# OpenRouter model costs one request.
+ALLOWED_NAMES = frozenset({"workers-ai/@cf/example/named", "openrouter/example/judge"})
+
 VARIABLES = (
     "PLATFORM_ENVIRONMENT",
     "PLATFORM_GATEWAY_URL",
@@ -77,11 +91,13 @@ class ModelAccessFakes:
         self._saved_env: dict[str, str | None] = {}
         self._saved_verify_url = models.TOKEN_VERIFY_URL
         self._saved_plain_http = False
+        self._saved_allowed = models.ALLOWED_MODELS
 
     def set_limits(self, overrides: dict[str, Any] | None = None) -> None:
         """Writes the base limits with ``overrides`` over them (``None``
         removes a name) through the store's own ``limits`` call."""
         limits = base_limits()
+        limits.update(EMBEDDING_LIMITS)
         for name, value in (overrides or {}).items():
             if value is None:
                 limits.pop(name, None)
@@ -115,6 +131,8 @@ class ModelAccessFakes:
         # may point at a loopback address over http while they run (T-13).
         self._saved_plain_http = models._PLAIN_HTTP_TO_LOOPBACK_FOR_FAKES
         models._PLAIN_HTTP_TO_LOOPBACK_FOR_FAKES = True
+        self._saved_allowed = models.ALLOWED_MODELS
+        models.ALLOWED_MODELS = ALLOWED_NAMES
         models._reset_process_state()
         return self
 
@@ -127,6 +145,7 @@ class ModelAccessFakes:
                 os.environ[name] = value
         models.TOKEN_VERIFY_URL = self._saved_verify_url
         models._PLAIN_HTTP_TO_LOOPBACK_FOR_FAKES = self._saved_plain_http
+        models.ALLOWED_MODELS = self._saved_allowed
         models._reset_process_state()
         self.gateway.stop()
         self.store.stop()
