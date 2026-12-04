@@ -73,7 +73,7 @@ func TestR017MapIsD043(t *testing.T) {
 		Medium:    "workers-ai/@cf/google/gemma-4-26b-a4b-it",
 		Hard:      "workers-ai/@cf/openai/gpt-oss-120b",
 		Image:     "workers-ai/@cf/google/gemma-4-26b-a4b-it",
-		Fallback:  "openrouter/particle-ai/particle-1",
+		Fallback:  "openrouter/particle-ai/particle-1:free",
 		Embedding: "workers-ai/@cf/baai/bge-m3",
 	}
 	if m != want {
@@ -97,8 +97,8 @@ func TestR044R045BlockedEntriesAreRefused(t *testing.T) {
 		name, old, new, field, rule string
 	}{
 		{"gemini in the allowed list", `allowed_models: []`, `allowed_models: ["openrouter/x/Gemini-Pro"]`, "allowed_models[0]", "R-044"},
-		{"google on openrouter as fallback", `fallback: "openrouter/particle-ai/particle-1"`, `fallback: "openrouter/google/gemma-4-31b-it:free"`, "map.fallback", "R-044"},
-		{"nvidia as fallback", `fallback: "openrouter/particle-ai/particle-1"`, `fallback: "openrouter/nvidia/nemotron:free"`, "map.fallback", "R-045"},
+		{"google on openrouter as fallback", `fallback: "openrouter/particle-ai/particle-1:free"`, `fallback: "openrouter/google/gemma-4-31b-it:free"`, "map.fallback", "R-044"},
+		{"nvidia as fallback", `fallback: "openrouter/particle-ai/particle-1:free"`, `fallback: "openrouter/nvidia/nemotron:free"`, "map.fallback", "R-045"},
 		{"liquid in the allowed list", `allowed_models: []`, `allowed_models: ["openrouter/liquid/lfm"]`, "allowed_models[0]", "R-045"},
 	}
 	for _, c := range cases {
@@ -108,6 +108,31 @@ func TestR044R045BlockedEntriesAreRefused(t *testing.T) {
 				t.Fatalf("no %s problem on %s: %v", c.rule, c.field, ps)
 			}
 		})
+	}
+}
+
+// TestR033OnlyFreeOpenRouterModels proves the owner's rule of 2026-12-04
+// (OQ-058 (a)) at the configuration: an OpenRouter model whose id does not
+// end in `:free` is refused wherever it is named, so no call can be billed.
+// The committed configuration names only free ones.
+func TestR033OnlyFreeOpenRouterModels(t *testing.T) {
+	if ps := Check(repoConfig(t)); len(ps) != 0 {
+		t.Fatalf("the committed configuration has problems: %v", ps)
+	}
+	if !strings.HasSuffix(repoConfig(t).Map.Fallback, ":free") {
+		t.Fatalf("the committed fallback is not a free variant: %s", repoConfig(t).Map.Fallback)
+	}
+	ps := Check(edit(t, `fallback: "openrouter/particle-ai/particle-1:free"`, `fallback: "openrouter/particle-ai/particle-1"`))
+	if !hasProblem(ps, "map.fallback", "R-033") {
+		t.Fatalf("a billed fallback passed: %v", ps)
+	}
+	ps = Check(edit(t, `allowed_models: []`, `allowed_models: ["openrouter/particle-ai/particle-1"]`))
+	if !hasProblem(ps, "allowed_models[0]", "R-033") {
+		t.Fatalf("a billed model on the allowed list passed: %v", ps)
+	}
+	ps = Check(edit(t, `allowed_models: []`, `allowed_models: ["openrouter/particle-ai/particle-1:free"]`))
+	if len(ps) != 0 {
+		t.Fatalf("a free model on the allowed list was refused: %v", ps)
 	}
 }
 
@@ -123,7 +148,7 @@ func TestR054AllowedListNeedsAProviderInUse(t *testing.T) {
 	if !hasProblem(ps, "rates", "R-018") {
 		t.Fatalf("a Workers AI entry with no rate passed: %v", ps)
 	}
-	ps = Check(edit(t, `allowed_models: []`, `allowed_models: ["openrouter/particle-ai/particle-1"]`))
+	ps = Check(edit(t, `allowed_models: []`, `allowed_models: ["openrouter/particle-ai/particle-1:free"]`))
 	if len(ps) != 0 {
 		t.Fatalf("an OpenRouter entry in use needs no rate: %v", ps)
 	}
@@ -179,7 +204,7 @@ func TestR018NumbersAreChecked(t *testing.T) {
 		{"calls_per_question: 6", "calls_per_question: 0", "visitor", "R-022"},
 		{"quota_codes: [3036, 3040]", "quota_codes: []", "quota_codes", "R-020"},
 		{`embedding: "workers-ai/@cf/baai/bge-m3"`, `embedding: "workers-ai/@cf/baai/bge-large"`, "map.embedding", "R-024"},
-		{`simple: "workers-ai/@cf/ibm-granite/granite-4.0-h-micro"`, `simple: "openrouter/particle-ai/particle-1"`, "map.simple", "R-019"},
+		{`simple: "workers-ai/@cf/ibm-granite/granite-4.0-h-micro"`, `simple: "openrouter/particle-ai/particle-1:free"`, "map.simple", "R-019"},
 		{"primary_timeout_ms: 25000", "primary_timeout_ms: 50000", "route", "R-020"},
 	} {
 		if ps := Check(edit(t, c.old, c.new)); !hasProblem(ps, c.field, c.rule) {

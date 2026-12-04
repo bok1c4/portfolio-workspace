@@ -1152,7 +1152,7 @@ No test exists yet: nothing may be written before the design is approved.
 | R-030 Monthly cost record | Worker tests titled `R-030: ...` in `store/worker/test`, `test_r030_...` (Python fake of the Worker); shared examples `monthly-record`, `production-only-calls` in `store/examples`, run against both | Partly: the production count store keeps the record, shows "not measured" and refuses a second record of a month; producing the record (T-19) is not built |
 | R-031 Spending alert on Railway | Not yet written | Not started |
 | R-032 Total monthly cost | Monitoring, not yet set up | Not started |
-| R-033 Model spend | Monitoring, not yet set up | Not started |
+| R-033 Model spend | Monitoring, not yet set up; `TestR033OnlyFreeOpenRouterModels` in `internal/gatewayconfig` | Partly: the configuration check refuses any OpenRouter model that is not a free variant, so a billed model cannot be configured or deployed. Not proven: the providers' own billing figures, which the monthly record of R-030 will show |
 | R-034 Railway usage within the included credit | Monitoring, not yet set up | Not started |
 | R-035 Total Railway memory budget | Tests named `TestR035...` in `internal/description` | Tests written and passing, merged |
 | R-036 Daily model allowance | Monitoring, not yet set up | Not started |

@@ -94,9 +94,12 @@ map:
   # whatever its label.
   image: "workers-ai/@cf/google/gemma-4-26b-a4b-it"
   # D-052, R-019: the fallback for every label and for images (it reads
-  # images: shared/OPEN_QUESTIONS.md SQ-009). OQ-058 (a): its answers report
-  # a cost above zero; the owner has not yet said whether it is charged.
-  fallback: "openrouter/particle-ai/particle-1"
+  # images: shared/OPEN_QUESTIONS.md SQ-009). The FREE variant: the id ends
+  # in `:free`. The same id without the suffix is billed per token (seen on
+  # 2026-12-04, OQ-058 (a)). The owner's rule of that day: no model call may
+  # cost money, so `platformctl validate` refuses any OpenRouter model whose
+  # id does not end in `:free` (R-033).
+  fallback: "openrouter/particle-ai/particle-1:free"
   # D-028, R-024: the one embedding model, never replaced. models.py
   # EMBEDDING_MODEL holds the id without the provider.
   embedding: "workers-ai/@cf/baai/bge-m3"

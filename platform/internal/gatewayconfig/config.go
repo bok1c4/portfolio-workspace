@@ -262,6 +262,12 @@ func Check(c *Config) []Problem {
 		if !slices.Contains(c.ProvidersInUse, Provider(m)) {
 			add(f, "R-054", "%s is not a provider in use", Provider(m))
 		}
+		// R-033 (owner, 2026-12-04, OQ-058 (a)): no model call may cost
+		// money. On OpenRouter only a free variant costs nothing, and its id
+		// ends in `:free`; the same id without the suffix is billed.
+		if Provider(m) == "openrouter" && !strings.HasSuffix(m, ":free") {
+			add(f, "R-033", "%s is not a free OpenRouter model: its id must end in `:free`", m)
+		}
 		for _, list := range sortedKeys(c.Blocked) {
 			if blocked(c.Blocked[list], m) {
 				rule := "R-045"

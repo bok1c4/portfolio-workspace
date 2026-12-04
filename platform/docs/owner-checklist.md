@@ -112,6 +112,16 @@ the record must be accurate (ADR-0002, design "Risks", R-039).
 
 Unblocks: T-01 (the fallback path), T-12 onwards.
 
+- [ ] No model call can be charged (owner, 2026-12-04; OQ-058 (a)). The
+  configuration names only free OpenRouter models (ids ending in `:free`)
+  and `platformctl validate` refuses any other. What only you can see, on
+  OpenRouter's site: the Credits page shows a balance of 0 or above (a
+  balance below zero refuses every call, free ones included; about ten
+  calls reached a billed model on 2026-12-04, for well under 0.01 USD in
+  all); the Billing page shows no payment method; and, as a second lock,
+  each of the two keys has a credit limit of 0 on the Keys page. Done when
+  you have looked at all three and told the platform session what the
+  balance is.
 - [x] Routing to providers that train on prompts is forbidden. On
   OpenRouter's Privacy settings page, under "Data Training", "Allow free
   endpoints that train on request data" was on by default and was turned
