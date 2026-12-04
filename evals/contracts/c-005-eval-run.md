@@ -155,9 +155,11 @@ Decided by a judge model with a pass or a fail and a one-sentence reason.
 
 **C005-9. Thresholds are the project's.** (R-019, R-025)
 A threshold in the eval set MUST equal the one in the eval plan of the
-project's approved spec. The harness reads that eval plan and refuses the
-eval set when a threshold differs or the spec is not marked approved (R-048;
-owner, evals OQ-038). For that, a project's eval plan lists its thresholds
+project's approved spec. The harness reads the thresholds table of that
+eval plan and refuses the eval set when the two are not exactly the same,
+in either direction, or the spec is not marked approved (R-048; owner,
+evals OQ-038). The table holds only thresholds in force; one that applies
+from a later stage is kept outside it until the spec is changed. For that, a project's eval plan lists its thresholds
 in one fixed table form, which is not settled yet (evals OQ-042). A
 threshold changes only by a change to the spec, approved by the owner
 (D-019). The harness offers no way to relax one for a run.

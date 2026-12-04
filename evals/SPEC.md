@@ -607,8 +607,8 @@ reaches its spec. See "Out of scope".
 
 ### R-048: Thresholds equal the project's approved spec
 
-- Requirement: The system shall refuse an eval set in which the threshold
-  of a requirement differs from the one in the eval plan of the project's
+- Requirement: The system shall refuse an eval set whose thresholds are not
+  exactly those in the thresholds table of the eval plan of the project's
   `SPEC.md`, or whose project's spec is not marked approved.
 - Why: G-2; D-019. Otherwise a commit could lower a threshold without the
   spec change the owner approves (owner, OQ-038).
@@ -617,12 +617,18 @@ reaches its spec. See "Out of scope".
     set that says 6 of 8, when the run starts, then the set is refused as
     in R-003 and the requirement is named.
   - Given a requirement with a threshold in the eval set and none in the
-    spec's eval plan, when the run starts, then the set is refused.
+    spec's table, when the run starts, then the set is refused.
+  - Given a row in the spec's table for a requirement that no case of the
+    eval set names, when the run starts, then the set is refused. So cases
+    cannot be dropped to escape a threshold.
   - Given a project whose spec's status line does not say approved, when
     the run starts, then the set is refused.
 - Verified by: test
 - Depends on: every project's eval plan listing its thresholds in one fixed
   table form (OQ-042; proposed for `shared/CONVENTIONS.md` as P-009).
+- Note: the table holds only the thresholds in force. A threshold that is
+  to apply from a later stage of a project is kept outside it, and comes
+  into force by a change to that project's spec, which the owner approves.
 ### R-026: Only development, only through the library
 
 - Requirement: The system shall make model calls only through platform's
