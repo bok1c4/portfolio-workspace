@@ -11,7 +11,7 @@ import type { Ctx, EnvName, Reply } from "./calls";
 import { BadInput, isObj, type Obj } from "./input";
 
 // Kept equal to the `schema_version` line of ../../schema.sql.
-export const SCHEMA_VERSION = 1;
+export const SCHEMA_VERSION = 2;
 
 export interface Env {
   DB: D1Database;

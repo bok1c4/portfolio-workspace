@@ -33,7 +33,7 @@
         "status": 200,
         "body": {
           "env": "dev",
-          "written": 21
+          "written": 22
         }
       }
     },

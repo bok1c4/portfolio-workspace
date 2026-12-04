@@ -1,9 +1,10 @@
 {
-  "_comment": "Limits every example starts from, written through the `limits` call. Synthetic: the model names are made up and the rates are chosen so the arithmetic is easy (a simple call of 1,000 tokens in and 1,000 out costs 10 units; one of 100 and 100 costs 1). They are not Cloudflare's rates.",
+  "_comment": "Limits every example starts from, written through the `limits` call. Synthetic: the model names are made up and the rates are chosen so the arithmetic is easy (a simple call of 1,000 tokens in and 1,000 out costs 10 units; one of 100 and 100 costs 1). They are not Cloudflare's rates. `visitor.limit` counts a visitor's questions a day and `visitor.calls_per_question` the calls one question may hold (R-022, S-8), at their starting values.",
   "limits": {
     "share.workers-ai": 100,
     "share.openrouter": 2,
     "visitor.limit": 10,
+    "visitor.calls_per_question": 6,
     "model.simple": "workers-ai/@cf/example/simple",
     "model.medium": "workers-ai/@cf/example/medium",
     "model.hard": "workers-ai/@cf/example/hard",

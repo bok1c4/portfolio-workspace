@@ -8,6 +8,7 @@ import { forgetMemory, NOT_A_VISITOR } from "../src/calls";
 import { SCHEMA_VERSION } from "../src/index";
 import {
   applySchema,
+  ask,
   BASE_LIMITS,
   call,
   DEV,
@@ -157,21 +158,38 @@ describe("reserve", () => {
     expect(answer.body).toMatchObject({ tier: null, refused: "daily" });
   });
 
-  it("R-022: the development Worker ignores a visitor", async () => {
-    await setLimits(DEV, { "visitor.limit": 1 });
+  it("R-022: the development Worker ignores a visitor and a question", async () => {
+    await setLimits(DEV, { "visitor.limit": 1, "visitor.calls_per_question": 1 });
+    const question = crypto.randomUUID();
     for (let i = 0; i < 3; i++) {
-      const answer = await call(DEV, "reserve", { body: simple({ visitor: VISITOR, tokens_in_estimate: 100, tokens_out_max: 100 }) });
-      expect(answer.body.refused).toBeNull();
+      for (const extra of [{}, { question }, { question: crypto.randomUUID() }]) {
+        const answer = await call(DEV, "reserve", {
+          body: simple({ visitor: VISITOR, tokens_in_estimate: 100, tokens_out_max: 100, ...extra }),
+        });
+        expect(answer.body.refused).toBeNull();
+      }
     }
     const stored = await dump(env.DB);
     expect(stored.visitor_counts).toEqual([]);
+    expect(stored.questions).toEqual([]);
     expect(stored.salts).toEqual([]);
+    expect(stored.reservations.every((r) => r.question === null && r.visitor_hmac === null)).toBe(true);
   });
 
   it("R-022: a visitor at the limit with every share spent is refused: daily, not visitor", async () => {
     await setLimits(PROD, { "visitor.limit": 1, "share.workers-ai": 10, "share.openrouter": 0 });
-    expect((await call(PROD, "reserve", { body: simple({ visitor: VISITOR }) })).body.tier).toBe("primary");
-    expect((await call(PROD, "reserve", { body: simple({ visitor: VISITOR }) })).body.refused).toBe("daily");
+    const body = () => simple({ visitor: VISITOR, question: crypto.randomUUID() });
+    expect((await call(PROD, "reserve", { body: body() })).body.tier).toBe("primary");
+    expect((await call(PROD, "reserve", { body: body() })).body.refused).toBe("daily");
+  });
+
+  it("R-022: a question at its 6 calls with every share spent is refused: daily, not question", async () => {
+    await setLimits(PROD, { "visitor.calls_per_question": 1, "share.workers-ai": 10, "share.openrouter": 0 });
+    const question = crypto.randomUUID();
+    expect((await call(PROD, "reserve", { body: simple({ visitor: VISITOR, question }) })).body.tier).toBe("primary");
+    expect((await call(PROD, "reserve", { body: simple({ visitor: VISITOR, question }) })).body.refused).toBe("daily");
+    await setLimits(PROD, { "visitor.calls_per_question": 1 });
+    expect((await call(PROD, "reserve", { body: simple({ visitor: VISITOR, question }) })).body.refused).toBe("question");
   });
 
   it("R-022: NOT_A_VISITOR is not counted against any visitor", async () => {
@@ -185,17 +203,21 @@ describe("reserve", () => {
     expect((await dump(env.DB_PROD)).visitor_counts).toEqual([]);
   });
 
-  it("R-022: a refused call does not use up the visitor's limit", async () => {
+  it("R-022: a call refused by the daily share uses up neither the visitor's questions nor the question's calls", async () => {
     await setLimits(PROD, { "share.workers-ai": 0, "share.openrouter": 0 });
+    const question = crypto.randomUUID();
     for (let i = 0; i < 12; i++) {
-      expect((await call(PROD, "reserve", { body: simple({ visitor: VISITOR }) })).body.refused).toBe("daily");
+      expect((await call(PROD, "reserve", { body: simple({ visitor: VISITOR, question: crypto.randomUUID() }) })).body.refused).toBe("daily");
+      expect((await call(PROD, "reserve", { body: simple({ visitor: VISITOR, question }) })).body.refused).toBe("daily");
     }
-    expect((await dump(env.DB_PROD)).visitor_counts).toEqual([]);
+    const stored = await dump(env.DB_PROD);
+    expect(stored.visitor_counts).toEqual([]);
+    expect(stored.questions).toEqual([]);
   });
 
   it("R-022: a visitor at the limit on one day is answered again the next day", async () => {
     await setLimits(PROD, { "visitor.limit": 2 });
-    const body = () => simple({ visitor: VISITOR, tokens_in_estimate: 100, tokens_out_max: 100 });
+    const body = () => simple({ visitor: VISITOR, question: crypto.randomUUID(), tokens_in_estimate: 100, tokens_out_max: 100 });
     await call(PROD, "reserve", { body: body(), now: DAY1 });
     await call(PROD, "reserve", { body: body(), now: DAY1 });
     expect((await call(PROD, "reserve", { body: body(), now: DAY1 })).body.refused).toBe("visitor");
@@ -218,7 +240,7 @@ describe("reserve", () => {
     await setLimits(DEV, { "share.workers-ai": 0, "share.openrouter": 0 });
     await setLimits(PROD);
     expect((await call(DEV, "reserve", { body: simple() })).body.refused).toBe("daily");
-    expect((await call(PROD, "reserve", { body: simple({ visitor: VISITOR }) })).body.tier).toBe("primary");
+    expect((await call(PROD, "reserve", { body: simple({ visitor: VISITOR, question: crypto.randomUUID() }) })).body.tier).toBe("primary");
   });
 
   it("R-025: usage is counted in each environment's own store and read back as one total each", async () => {
@@ -226,7 +248,7 @@ describe("reserve", () => {
     await setLimits(PROD);
     await call(DEV, "reserve", { body: simple() });
     await call(DEV, "reserve", { body: simple() });
-    await call(PROD, "reserve", { body: simple({ visitor: VISITOR }) });
+    await call(PROD, "reserve", { body: simple({ visitor: VISITOR, question: crypto.randomUUID() }) });
     const day = todayUtc();
     const dev = await call(DEV, "usage", { query: { day } });
     const prod = await call(PROD, "usage", { query: { day } });
@@ -259,11 +281,13 @@ describe("concurrency", () => {
     expect(stored.usage.find((u) => u.provider === "workers-ai")).toMatchObject({ reserved: 100 });
   });
 
-  it("R-022: 20 calls of one visitor at once, on a fresh instance, let exactly 10 through", async () => {
+  it("R-022: 20 new questions of one visitor at once, on a fresh instance, with room for 10, let exactly 10 through", async () => {
     await setLimits(PROD, { "share.workers-ai": 100000, "share.openrouter": 0 });
     forgetMemory(); // every call also races for the day's salt
     const answers = await Promise.all(
-      Array.from({ length: 20 }, () => call(PROD, "reserve", { body: simple({ visitor: VISITOR }) })),
+      Array.from({ length: 20 }, () =>
+        call(PROD, "reserve", { body: simple({ visitor: VISITOR, question: crypto.randomUUID() }) }),
+      ),
     );
     expect(answers.every((a) => a.status === 200)).toBe(true);
     expect(answers.filter((a) => a.body.tier === "primary")).toHaveLength(10);
@@ -273,6 +297,47 @@ describe("concurrency", () => {
     expect(stored.visitor_counts).toEqual([
       { day: todayUtc(), visitor_hmac: expect.stringMatching(/^[0-9a-f]{64}$/), n: 10 },
     ]);
+    expect(stored.questions).toHaveLength(10);
+    expect(stored.questions.every((q) => q.calls === 1)).toBe(true);
+    expect(stored.reservations).toHaveLength(10);
+  });
+
+  it("R-022: 20 calls of one question at once, on a fresh instance, let exactly 6 through", async () => {
+    await setLimits(PROD, { "share.workers-ai": 100000, "share.openrouter": 0 });
+    forgetMemory();
+    const question = crypto.randomUUID();
+    const answers = await Promise.all(
+      Array.from({ length: 20 }, () => call(PROD, "reserve", { body: simple({ visitor: VISITOR, question }) })),
+    );
+    expect(answers.every((a) => a.status === 200)).toBe(true);
+    expect(answers.filter((a) => a.body.tier === "primary")).toHaveLength(6);
+    expect(answers.filter((a) => a.body.refused === "question")).toHaveLength(14);
+    const stored = await dump(env.DB_PROD);
+    expect(stored.visitor_counts.map((v) => v.n)).toEqual([1]);
+    expect(stored.questions).toEqual([
+      { day: todayUtc(), visitor_hmac: expect.stringMatching(/^[0-9a-f]{64}$/), question, calls: 6 },
+    ]);
+    expect(stored.reservations).toHaveLength(6);
+  });
+
+  it("R-022: a visitor at 9 questions sending 10 calls of an open question and 10 new questions at once gets 5 and 1", async () => {
+    await setLimits(PROD, { "share.workers-ai": 100000, "share.openrouter": 0 });
+    for (let i = 0; i < 8; i++) await call(PROD, "reserve", { body: ask(VISITOR, crypto.randomUUID()) });
+    const open = crypto.randomUUID();
+    await call(PROD, "reserve", { body: ask(VISITOR, open) });
+    const answers = await Promise.all([
+      ...Array.from({ length: 10 }, () => call(PROD, "reserve", { body: ask(VISITOR, open) })),
+      ...Array.from({ length: 10 }, () => call(PROD, "reserve", { body: ask(VISITOR, crypto.randomUUID()) })),
+    ]);
+    const ofOpen = answers.slice(0, 10);
+    const ofNew = answers.slice(10);
+    expect(ofOpen.filter((a) => a.body.tier === "primary")).toHaveLength(5);
+    expect(ofOpen.filter((a) => a.body.refused === "question")).toHaveLength(5);
+    expect(ofNew.filter((a) => a.body.tier === "primary")).toHaveLength(1);
+    expect(ofNew.filter((a) => a.body.refused === "visitor")).toHaveLength(9);
+    const stored = await dump(env.DB_PROD);
+    expect(stored.visitor_counts.map((v) => v.n)).toEqual([10]);
+    expect(stored.questions.find((q) => q.question === open)?.calls).toBe(6);
   });
 });
 
@@ -303,29 +368,30 @@ describe("the visitor's address (R-053)", () => {
   it("R-053: no stored row contains a visitor's address, only its HMAC", async () => {
     await setLimits(PROD);
     for (const visitor of [VISITOR, VISITOR_V6]) {
-      const body = simple({ visitor, tokens_in_estimate: 100, tokens_out_max: 100 });
+      const body = ask(visitor, crypto.randomUUID());
       await call(PROD, "reserve", { body });
-      await call(PROD, "reserve", { body: simple({ visitor, tokens_in_estimate: 100, tokens_out_max: 100 }) });
+      await call(PROD, "reserve", { body: ask(visitor, crypto.randomUUID()) });
       await call(PROD, "settle", { body: { id: body.id, outcome: "failed" } });
     }
     const stored = JSON.stringify(await dump(env.DB_PROD));
     expect(stored).not.toContain(VISITOR);
     expect(stored).not.toContain("203.0.113");
     expect(stored).not.toContain("2001:db8");
-    const counts = (await dump(env.DB_PROD)).visitor_counts;
-    expect(counts).toHaveLength(2);
-    for (const row of counts) expect(row.visitor_hmac).toMatch(/^[0-9a-f]{64}$/);
+    const all = await dump(env.DB_PROD);
+    expect(all.visitor_counts).toHaveLength(2);
+    expect(all.questions).toHaveLength(2);
+    for (const row of [...all.visitor_counts, ...all.questions]) expect(row.visitor_hmac).toMatch(/^[0-9a-f]{64}$/);
   });
 
   it("R-053: the same visitor has a different hash on another day, and the earlier day's salt no longer exists", async () => {
     await setLimits(PROD);
-    await call(PROD, "reserve", { body: simple({ visitor: VISITOR }), now: DAY1 });
+    await call(PROD, "reserve", { body: ask(VISITOR, crypto.randomUUID()), now: DAY1 });
     const first = await dump(env.DB_PROD);
     expect(first.salts).toHaveLength(1);
     const salt1 = first.salts[0].salt;
     const hash1 = first.visitor_counts[0].visitor_hmac;
 
-    await call(PROD, "reserve", { body: simple({ visitor: VISITOR }), now: DAY2 });
+    await call(PROD, "reserve", { body: ask(VISITOR, crypto.randomUUID()), now: DAY2 });
     const second = await dump(env.DB_PROD);
     expect(second.salts).toEqual([{ day: "2026-03-11", salt: expect.stringMatching(/^[0-9a-f]{64}$/) }]);
     expect(second.salts[0].salt).not.toBe(salt1);
@@ -336,20 +402,21 @@ describe("the visitor's address (R-053)", () => {
     expect(second.reservations.every((r) => r.day === "2026-03-11")).toBe(true);
   });
 
-  it("R-053: purge deletes earlier days' salts, visitor rows and reservations, and keeps today's", async () => {
+  it("R-053: purge deletes earlier days' salts, visitor rows, questions and reservations, and keeps today's", async () => {
     await setLimits(PROD);
-    await call(PROD, "reserve", { body: simple({ visitor: VISITOR }), now: DAY1 });
-    await call(PROD, "reserve", { body: simple({ visitor: "203.0.113.8" }), now: DAY1 });
+    await call(PROD, "reserve", { body: ask(VISITOR, crypto.randomUUID()), now: DAY1 });
+    await call(PROD, "reserve", { body: ask("203.0.113.8", crypto.randomUUID()), now: DAY1 });
     forgetMemory(); // a fresh instance: the next call is the purge itself
     const answer = await call(PROD, "purge", { now: DAY2 });
     expect(answer.body).toEqual({
       env: "prod",
       day: "2026-03-11",
-      deleted: { salts: 1, visitor_counts: 2, reservations: 2 },
+      deleted: { salts: 1, visitor_counts: 2, questions: 2, reservations: 2 },
     });
     const stored = await dump(env.DB_PROD);
     expect(stored.salts.map((s) => s.day)).toEqual(["2026-03-11"]);
     expect(stored.visitor_counts).toEqual([]);
+    expect(stored.questions).toEqual([]);
     expect(stored.reservations).toEqual([]);
     // Usage is kept in production until the month's record is written.
     expect(stored.usage.map((u) => u.day)).toEqual(["2026-03-10", "2026-03-10"]);
@@ -357,15 +424,16 @@ describe("the visitor's address (R-053)", () => {
     expect((await call(PROD, "purge", { now: DAY2 })).body.deleted).toEqual({
       salts: 0,
       visitor_counts: 0,
+      questions: 0,
       reservations: 0,
     });
   });
 
   it("R-053: purge by a warm instance whose memory holds an earlier day's salt still deletes it", async () => {
     await setLimits(PROD);
-    await call(PROD, "reserve", { body: simple({ visitor: VISITOR }), now: DAY1 });
+    await call(PROD, "reserve", { body: ask(VISITOR, crypto.randomUUID()), now: DAY1 });
     const answer = await call(PROD, "purge", { now: DAY2 });
-    expect(answer.body.deleted).toMatchObject({ salts: 1, visitor_counts: 1 });
+    expect(answer.body.deleted).toMatchObject({ salts: 1, visitor_counts: 1, questions: 1 });
   });
 
   it("R-053: the development store keeps no salt; its purge drops usage older than the previous month", async () => {
@@ -373,7 +441,7 @@ describe("the visitor's address (R-053)", () => {
     await call(DEV, "reserve", { body: simple(), now: new Date("2026-01-15T12:00:00Z") });
     await call(DEV, "reserve", { body: simple(), now: new Date("2026-02-15T12:00:00Z") });
     const answer = await call(DEV, "purge", { now: new Date("2026-03-11T00:05:00Z") });
-    expect(answer.body.deleted).toEqual({ salts: 0, visitor_counts: 0, reservations: 1, usage: 2 });
+    expect(answer.body.deleted).toEqual({ salts: 0, visitor_counts: 0, questions: 0, reservations: 1, usage: 2 });
     const stored = await dump(env.DB);
     expect(stored.salts).toEqual([]);
     expect(stored.usage.map((u) => u.day)).toEqual(["2026-02-15", "2026-02-15"]);
@@ -386,7 +454,29 @@ describe("limits (R-018)", () => {
     await setLimits(DEV, { "rate_in.workers-ai/@cf/example/named": null, "rate_out.workers-ai/@cf/example/named": null });
     const names = (await dump(env.DB)).limits.map((l) => l.name);
     expect(names).not.toContain("rate_in.workers-ai/@cf/example/named");
-    expect(names).toHaveLength(19);
+    expect(names).toHaveLength(20);
+  });
+
+  it("R-018: visitor.calls_per_question is required and must be a whole number of at least 1", async () => {
+    for (const [value, status] of [[undefined, 400], [0, 400], [-1, 400], [2.5, 400], ["6", 400], [1, 200], [6, 200]] as const) {
+      const limits: Record<string, unknown> = { ...BASE_LIMITS, "visitor.calls_per_question": value };
+      if (value === undefined) delete limits["visitor.calls_per_question"];
+      const answer = await call(DEV, "limits", { body: { limits } });
+      expect(answer.status, String(value)).toBe(status);
+      if (status === 400) expect(answer.body.field).toBe("limits.visitor.calls_per_question");
+    }
+  });
+
+  it("R-056: limits stored without visitor.calls_per_question (as a version 1 store holds them) make reserve fail closed", async () => {
+    await setLimits(PROD);
+    await env.DB_PROD.prepare("delete from limits where name = 'visitor.calls_per_question'").run();
+    for (const body of [ask(VISITOR, crypto.randomUUID()), simple({ visitor: NOT_A_VISITOR })]) {
+      const answer = await call(PROD, "reserve", { body });
+      expect(answer).toMatchObject({ status: 500, body: { error: "store_error" } });
+    }
+    const stored = await dump(env.DB_PROD);
+    expect(stored.reservations).toEqual([]);
+    expect(stored.questions).toEqual([]);
   });
 
   it("R-018: a model without both rates is refused, naming the missing rate", async () => {
@@ -410,8 +500,8 @@ describe("limits (R-018)", () => {
 describe("record (R-030)", () => {
   it("R-030: record deletes that month's usage rows only", async () => {
     await setLimits(PROD);
-    await call(PROD, "reserve", { body: simple({ visitor: VISITOR }), now: new Date("2026-01-20T10:00:00Z") });
-    await call(PROD, "reserve", { body: simple({ visitor: VISITOR }), now: new Date("2026-02-01T10:00:00Z") });
+    await call(PROD, "reserve", { body: simple({ visitor: VISITOR, question: crypto.randomUUID() }), now: new Date("2026-01-20T10:00:00Z") });
+    await call(PROD, "reserve", { body: simple({ visitor: VISITOR, question: crypto.randomUUID() }), now: new Date("2026-02-01T10:00:00Z") });
     const answer = await call(PROD, "record", {
       body: { month: "2026-01", monthly: [{ provider: "cloudflare", usd: 0, usage: 10, source: "count store" }] },
     });
@@ -423,7 +513,7 @@ describe("record (R-030)", () => {
     await setLimits(PROD);
     const record = { month: "2026-03", monthly: [{ provider: "cloudflare", usd: 0, usage: 1, source: "x" }] };
     expect((await call(PROD, "record", { body: record })).status).toBe(200);
-    await call(PROD, "reserve", { body: simple({ visitor: VISITOR }), now: new Date("2026-03-20T10:00:00Z") });
+    await call(PROD, "reserve", { body: simple({ visitor: VISITOR, question: crypto.randomUUID() }), now: new Date("2026-03-20T10:00:00Z") });
     const before = await dump(env.DB_PROD);
     const again = await call(PROD, "record", {
       body: { ...record, monthly: [{ provider: "openrouter", usd: 0, usage: 1, source: "y" }], service_memory: [{ service: "s", budget_mb: 1, peak_mb: 1 }] },

@@ -16,7 +16,8 @@
         "label": "simple",
         "tokens_in_estimate": 1000,
         "tokens_out_max": 1000,
-        "visitor": "203.0.113.20"
+        "visitor": "203.0.113.20",
+        "question": "$uuid"
       },
       "expect": {
         "status": 200,
@@ -35,7 +36,8 @@
         "label": "simple",
         "tokens_in_estimate": 1000,
         "tokens_out_max": 1000,
-        "visitor": "203.0.113.21"
+        "visitor": "203.0.113.21",
+        "question": "$uuid"
       },
       "expect": {
         "status": 200,
@@ -53,7 +55,8 @@
         "label": "simple",
         "tokens_in_estimate": 1000,
         "tokens_out_max": 1000,
-        "visitor": "203.0.113.22"
+        "visitor": "203.0.113.22",
+        "question": "$uuid"
       },
       "expect": {
         "status": 200,
