@@ -232,7 +232,54 @@ func TestR006CountStoreJobs(t *testing.T) {
 			if withKeys != 1 {
 				t.Errorf("%d steps hold keys, want 1", withKeys)
 			}
+			// T-16: platformctl is built, with no secret, before the step
+			// that runs the script, whose step 4 renders the limits and
+			// the gateway route with it.
+			setup, keyed := -1, -1
+			for i, s := range j.Steps {
+				if s.Uses == "./.github/actions/setup-platformctl" {
+					setup = i
+					if len(s.Env) > 0 || len(s.With) > 0 {
+						t.Errorf("setup-platformctl is given %v %v", s.Env, s.With)
+					}
+				}
+				if len(s.Env) > 0 {
+					keyed = i
+				}
+			}
+			if setup < 0 || setup > keyed {
+				t.Errorf("setup-platformctl at step %d, the script at %d: want it before", setup, keyed)
+			}
 		})
+	}
+}
+
+// TestR018StorePathsCoverTheModelConfig proves R-018's "when the change is
+// applied": the `changed` job's `store` output comes from the deploy
+// script's `paths`, which must name the model configuration and the code
+// that renders it, so a change to either runs the `cloudflare-*` jobs and
+// is applied (T-16).
+func TestR018StorePathsCoverTheModelConfig(t *testing.T) {
+	raw, err := os.ReadFile("../../scripts/deploy-count-store.sh")
+	if err != nil {
+		t.Fatal(err)
+	}
+	m := regexp.MustCompile(`(?m)^PATHS="([^"]*)"$`).FindStringSubmatch(string(raw))
+	if m == nil {
+		t.Fatal("no PATHS line in deploy-count-store.sh")
+	}
+	paths := strings.Fields(m[1])
+	for _, want := range []string{
+		"platform/store", "platform/config", "platform/scripts/deploy-count-store.sh",
+		"platform/internal/gatewayconfig", "platform/cmd/platformctl/gateway_render.go",
+	} {
+		if !slices.Contains(paths, want) {
+			t.Errorf("PATHS %v lacks %s", paths, want)
+		}
+	}
+	w := load(t)
+	if !strings.Contains(w.Jobs["changed"].raw, "deploy-count-store.sh paths") {
+		t.Error("the changed job does not read the script's paths")
 	}
 }
 

@@ -9,8 +9,9 @@
 #                                     deploy (read by the `changed` job)
 #
 # Needs, in the environment: CLOUDFLARE_EDIT_TOKEN and COUNT_STORE_SECRET of
-# the job's GitHub environment, and wrangler already installed from the lock
-# file by `npm ci` in platform/store/worker.
+# the job's GitHub environment, wrangler already installed from the lock
+# file by `npm ci` in platform/store/worker, and platformctl on the PATH (or
+# named by PLATFORMCTL).
 #
 # Steps, in the design's order:
 #   0. this commit's count store is the one on main (a re-run of an older
@@ -25,7 +26,21 @@
 #      database's own shape decides, so a second run applies nothing;
 #   2. deploy the Worker (`wrangler deploy --env <env>`);
 #   3. set the Worker secret COUNT_STORE_SECRET, read from standard input;
-#   4. limits and gateway route: not built yet (T-16);
+#   4. limits and gateway route (T-16), all rendered from
+#      ../config/models.yaml by `platformctl gateway render` before step 1,
+#      so a bad configuration stops the deploy before anything changes:
+#      4a. read the gateway's settings back and fail unless they are what
+#          the configuration requires (authentication on; on production,
+#          log collection off: R-043, R-046);
+#      4b. write the limits through the Worker's `limits` call, with the
+#          secret on standard input (R-018);
+#      4c. apply the dynamic route named in the configuration (`portfolio`)
+#          to the environment's gateway: create it if absent; if the
+#          elements in force differ, make a new version and deploy it;
+#          read it back and fail unless the deployed version holds the
+#          rendered elements. A second run with the same configuration
+#          changes nothing. No other route (such as `by-label`) is ever
+#          written (R-017, R-019, R-055);
 #   5. verify: `GET /v1/health` with the secret until 200, the answer naming
 #      this environment and this commit's schema version; without the
 #      secret and with a wrong one, 401.
@@ -43,15 +58,18 @@
 #
 # Exit status: 0 deployed and verified, or nothing to do (superseded);
 # 2 bad use or a missing key or tool; 3 tables or a migration; 4 deploy; 5 secret;
-# 6 verification; 7 could not compare with main.
+# 6 verification; 7 could not compare with main; 8 limits; 9 gateway
+# settings or route.
 set -eu
 set -o pipefail
 export LC_ALL=C
 
 # A change under one of these starts a deploy (design: "when
 # platform/store/, platform/config/ or platform/gateway/ changed"; this
-# script added, so a change to how the deploy is made is deployed too).
-PATHS="platform/store platform/config platform/gateway platform/scripts/deploy-count-store.sh"
+# script added, so a change to how the deploy is made is deployed too; and,
+# with T-16, the code that renders the route and the limits, so a change to
+# what is rendered is applied too).
+PATHS="platform/store platform/config platform/gateway platform/scripts/deploy-count-store.sh platform/internal/gatewayconfig platform/cmd/platformctl/gateway_render.go"
 
 ACCOUNT="45269997070c24d696e17209fea4b432" # not a secret (design, "Public repository")
 SUBDOMAIN="bok1c4"                         # the account's workers.dev subdomain
@@ -92,6 +110,8 @@ esac
 for tool in curl git jq; do
   command -v "$tool" >/dev/null 2>&1 || die 2 "$tool is not installed"
 done
+platformctl_bin=${PLATFORMCTL:-platformctl}
+command -v "$platformctl_bin" >/dev/null 2>&1 || die 2 "platformctl is not installed (the job's setup-platformctl step builds it)"
 
 here=$(cd "$(dirname "$0")/.." && pwd) # platform/
 store="$here/store"
@@ -153,6 +173,20 @@ tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
 
 say "environment $env_name, database $database, Worker $url, schema version $want_schema"
+
+# What step 4 applies, rendered now from ../config/models.yaml, so that a
+# configuration with a problem stops the deploy before anything changes.
+config="$here/config/models.yaml"
+for what in route limits gateway; do
+  "$platformctl_bin" gateway render --config "$config" "$what" "$env_name" >"$tmp/$what.json" 2>"$tmp/render.log" ||
+    { cat "$tmp/render.log" >&2; die 2 "platformctl gateway render $what $env_name failed; nothing was changed"; }
+done
+gateway=$(jq -er '.gateway' "$tmp/gateway.json") || die 2 "the rendered gateway settings name no gateway"
+route_name=$(jq -er '.name' "$tmp/route.json") || die 2 "the rendered route has no name"
+# The route made by hand on portfolio-dev (OQ-027) is never written.
+[ "$route_name" != by-label ] || die 2 "the rendered route is named by-label, which is never written"
+limit_count=$(jq -er '.limits | length' "$tmp/limits.json") || die 2 "the rendered limits are not the JSON expected"
+say "rendered from config/models.yaml: route '$route_name' for gateway $gateway, $limit_count limits"
 
 # 0. Superseded? A re-run of an older run, or a run that waited while a
 # newer push changed the count store, must not put an older Worker back.
@@ -243,8 +277,185 @@ printf '%s' "$secret" | wrangler secret put COUNT_STORE_SECRET --env "$env_name"
   { tail -n 10 "$tmp/secret.log" >&2; die 5 "wrangler secret put failed; the Worker runs with its previous secret, or none"; }
 tail -n 3 "$tmp/secret.log"
 
-# 4. Limits and the gateway route: T-16 adds them here.
-say "4. limits and gateway route: not built yet (T-16)"
+# 4. The gateway's settings, the limits and the gateway route (T-16).
+#
+# Cloudflare's API with the edit token. The token reaches curl on standard
+# input only, as the Worker secret does in get_health. An answer is kept in
+# a file; what is printed of it is its status and, on a failure, at most
+# 300 characters of its body (Cloudflare's error answers hold no key).
+api="https://api.cloudflare.com/client/v4/accounts/$ACCOUNT/ai-gateway/gateways/$gateway"
+
+# cf_api METHOD PATH OUTFILE [BODYFILE]: prints the HTTP status, or 000.
+cf_api() {
+  local code
+  if [ -n "${4:-}" ]; then
+    code=$(printf 'Authorization: Bearer %s\n' "$token" |
+      curl -sS -o "$3" -w '%{http_code}' --max-time 30 -X "$1" -H @- -H 'Content-Type: application/json' \
+        --data-binary "@$4" "$api$2" 2>/dev/null) || code=000
+  else
+    code=$(printf 'Authorization: Bearer %s\n' "$token" |
+      curl -sS -o "$3" -w '%{http_code}' --max-time 30 -X "$1" -H @- "$api$2" 2>/dev/null) || code=000
+  fi
+  echo "${code:-000}"
+}
+
+# cut FILE: the start of an answer's body, on one line, for a message.
+cut_body() { head -c 300 "$1" 2>/dev/null | tr '\n\r' '  '; }
+
+# api_ok STATUS FILE WHAT: fails (9) unless the call answered 2xx with
+# `success` not false.
+api_ok() {
+  case $1 in
+  2??) ;;
+  *) die 9 "$3 answered HTTP $1: $(cut_body "$2")" ;;
+  esac
+  [ "$(jq -r 'if type == "object" then (.success // true) else false end' "$2" 2>/dev/null)" = true ] ||
+    die 9 "$3 answered HTTP $1 but not success: $(cut_body "$2")"
+}
+
+# 4a. The gateway's settings (R-043, R-046). Documented: GET of a gateway,
+# whose object holds `authentication` and `collect_logs`.
+say "4a. gateway: reading the settings of $gateway"
+code=$(cf_api GET "" "$tmp/gw.json")
+api_ok "$code" "$tmp/gw.json" "GET gateway $gateway"
+for key in $(jq -r '.expect | keys[]' "$tmp/gateway.json"); do
+  want=$(jq -c --arg k "$key" '.expect[$k]' "$tmp/gateway.json")
+  have=$(jq -c --arg k "$key" '(.result // .data // {})[$k]' "$tmp/gw.json" 2>/dev/null) || have="not JSON"
+  [ "$have" = "$want" ] || die 9 "gateway $gateway has $key = $have, the configuration requires $want (R-043, R-046)"
+  say "4a. gateway: $key = $have, as required"
+done
+
+# 4b. Limits through the Worker (R-018). A new version and a new secret take
+# a moment to be served (seen in T-02), so the call is repeated while the
+# Worker cannot be reached, refuses the secret or answers 500 or above; a
+# 400 names the limit the Worker refused and fails at once.
+say "4b. limits: writing $limit_count limits through counts-$env_name /v1/limits"
+written=
+code=000
+for i in $(seq 1 "$HEALTH_TRIES"); do
+  code=$(printf 'Authorization: Bearer %s\n' "$secret" |
+    curl -sS -o "$tmp/limits-answer.json" -w '%{http_code}' --max-time 10 -X POST -H @- \
+      -H 'Content-Type: application/json' --data-binary "@$tmp/limits.json" "$url/v1/limits" 2>/dev/null) || code=000
+  code=${code:-000}
+  case $code in
+  200)
+    got_env=$(jq -r '.env // "none"' "$tmp/limits-answer.json" 2>/dev/null) || got_env="not JSON"
+    [ "$got_env" = "$env_name" ] || die 8 "limits answered for env '$got_env', not '$env_name'"
+    written=$(jq -r '.written // "none"' "$tmp/limits-answer.json" 2>/dev/null) || written="not JSON"
+    break
+    ;;
+  000 | 401 | 404 | 5??) ;;
+  *) die 8 "limits answered HTTP $code: $(cut_body "$tmp/limits-answer.json")" ;;
+  esac
+  [ "$i" = "$HEALTH_TRIES" ] || sleep "$HEALTH_WAIT"
+done
+[ "$code" = 200 ] || die 8 "limits did not answer 200 within $((HEALTH_TRIES * HEALTH_WAIT)) seconds (last status $code)"
+[ "$written" = "$limit_count" ] || die 8 "limits wrote '$written' rows, not $limit_count"
+say "4b. limits: $written written"
+
+# 4c. The route. Every Cloudflare call this makes is in this one function,
+# so that what the first run on main finds changes only here.
+#
+# Documented (developers.cloudflare.com/api/resources/ai_gateway/
+# subresources/dynamic_routing/, read 2026-12-04), shapes partly seen:
+#   GET  .../routes                         list; seen: `data.routes`, each
+#                                           with id, name, version, deployment
+#   POST .../routes                         create: {name, elements}
+#   GET  .../routes/{id}                    one route: `result` with
+#                                           elements, version {version_id},
+#                                           deployment {version_id}
+#   POST .../routes/{id}/versions           new version: {elements}; serves
+#                                           no traffic until deployed
+#   GET  .../routes/{id}/versions           `data.versions`, each with
+#                                           version_id, created_at
+#   POST .../routes/{id}/deployments        deploy: {version_id}
+# NOT documented, guessed and proven only by the first run on main: which
+# wrapper each answer uses (`result` or `data`, both are read), whether a
+# new route is deployed at once, where a new version's id is given (read
+# from the answer if present, else the newest of the version list), and
+# that `elements` of a route are those of its deployed version. Any
+# surprise fails the step with the status and the start of the answer.
+
+# canon FILE FILTER: the elements selected by FILTER, keys sorted, elements
+# sorted by id, on one line.
+canon() { jq -cS "[$2[]] | sort_by(.id)" "$1"; }
+# route_of FILE: the route object of a GET answer.
+route_of='(.result // .data // .) | (.route // .)'
+
+apply_route() {
+  local code id want have deployed latest version_id
+  want=$(canon "$tmp/route.json" .elements) || die 9 "the rendered route has no elements"
+  jq -c '{elements: .elements}' "$tmp/route.json" >"$tmp/version-body.json"
+
+  code=$(cf_api GET /routes "$tmp/routes.json")
+  api_ok "$code" "$tmp/routes.json" "GET routes of $gateway"
+  jq -e '(.data.routes // .result.routes // .result) | type == "array"' "$tmp/routes.json" >/dev/null 2>&1 ||
+    die 9 "GET routes of $gateway: no list of routes in $(cut_body "$tmp/routes.json")"
+  say "4c. route: $gateway holds $(jq -r '[(.data.routes // .result.routes // .result)[].name] | join(", ") | if . == "" then "no route" else . end' "$tmp/routes.json")"
+  id=$(jq -r --arg n "$route_name" '[(.data.routes // .result.routes // .result)[] | select(.name == $n) | .id] |
+    if length > 1 then "MANY" else (.[0] // "") end' "$tmp/routes.json")
+  [ "$id" != MANY ] || die 9 "$gateway holds more than one route named $route_name; nothing changed"
+
+  if [ -z "$id" ]; then
+    say "4c. route: creating $route_name on $gateway"
+    code=$(cf_api POST /routes "$tmp/created.json" "$tmp/route.json")
+    api_ok "$code" "$tmp/created.json" "POST route $route_name"
+    id=$(jq -r '(.result // .data // .) | (.route // .) | .id // empty' "$tmp/created.json")
+    [ -n "$id" ] || die 9 "POST route $route_name gave no id: $(cut_body "$tmp/created.json")"
+  fi
+  case $id in
+  *[!A-Za-z0-9_-]*) die 9 "route id '$id' is not the form expected" ;;
+  esac
+
+  code=$(cf_api GET "/routes/$id" "$tmp/route-now.json")
+  api_ok "$code" "$tmp/route-now.json" "GET route $route_name ($id)"
+  [ "$(jq -r "$route_of | .name" "$tmp/route-now.json")" = "$route_name" ] ||
+    die 9 "route $id is not named $route_name; nothing changed"
+  have=$(canon "$tmp/route-now.json" "$route_of | .elements" 2>/dev/null) || have=none
+  deployed=$(jq -r "$route_of | .deployment.version_id // empty" "$tmp/route-now.json")
+  latest=$(jq -r "$route_of | .version.version_id // empty" "$tmp/route-now.json")
+
+  if [ "$have" = "$want" ] && [ -n "$deployed" ] && [ "$deployed" = "$latest" ]; then
+    say "4c. route: $route_name ($id) already holds the rendered elements, version $deployed deployed; nothing changed"
+    return 0
+  fi
+
+  if [ "$have" = "$want" ] && [ -n "$latest" ]; then
+    version_id=$latest
+    say "4c. route: $route_name holds the rendered elements in version $version_id, not deployed"
+  else
+    say "4c. route: $route_name ($id) differs from the rendered elements; making a new version"
+    code=$(cf_api POST "/routes/$id/versions" "$tmp/version.json" "$tmp/version-body.json")
+    api_ok "$code" "$tmp/version.json" "POST version of $route_name"
+    version_id=$(jq -r '(.result // .data // .) | (.version_id // .version.version_id // empty)' "$tmp/version.json")
+    if [ -z "$version_id" ]; then
+      code=$(cf_api GET "/routes/$id/versions" "$tmp/versions.json")
+      api_ok "$code" "$tmp/versions.json" "GET versions of $route_name"
+      version_id=$(jq -r '(.data.versions // .result.versions // .result // []) | sort_by(.created_at) | last | .version_id // empty' "$tmp/versions.json")
+    fi
+    [ -n "$version_id" ] || die 9 "the new version of $route_name has no id: $(cut_body "$tmp/version.json")"
+  fi
+  case $version_id in
+  *[!A-Za-z0-9_-]*) die 9 "version id '$version_id' is not the form expected" ;;
+  esac
+
+  say "4c. route: deploying version $version_id of $route_name"
+  jq -n --arg v "$version_id" '{version_id: $v}' >"$tmp/deploy-body.json"
+  code=$(cf_api POST "/routes/$id/deployments" "$tmp/deployed.json" "$tmp/deploy-body.json")
+  api_ok "$code" "$tmp/deployed.json" "POST deployment of $route_name"
+
+  # Read back by observation.
+  code=$(cf_api GET "/routes/$id" "$tmp/route-after.json")
+  api_ok "$code" "$tmp/route-after.json" "GET route $route_name after the deployment"
+  deployed=$(jq -r "$route_of | .deployment.version_id // empty" "$tmp/route-after.json")
+  [ "$deployed" = "$version_id" ] ||
+    die 9 "route $route_name reads back deployment '$deployed', not version $version_id"
+  have=$(canon "$tmp/route-after.json" "$route_of | .elements" 2>/dev/null) || have=none
+  [ "$have" = "$want" ] ||
+    die 9 "route $route_name reads back other elements than were rendered: $(cut_body "$tmp/route-after.json")"
+  say "4c. route: $route_name reads back version $version_id deployed, with the rendered elements"
+}
+apply_route
 
 # 5. Verify by observation. A new version and a new secret take a moment to
 # be served (seen in T-02), so `health` is asked until it says 200 with

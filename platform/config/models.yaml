@@ -1,0 +1,180 @@
+# The model configuration of platform: the one place that holds the label
+# rules, the model map, the fallback, the embedding model, the named models
+# development may call, the unit rates, the shares, the per-visitor limits,
+# the quota error codes and the gateway route's name (R-016, R-017, R-018,
+# R-019, R-024, R-044, R-045, R-054, R-055; design, "A model call"; T-16).
+#
+# What reads it:
+#   - `platformctl gateway render` turns it into the dynamic route of each
+#     gateway and the body of each count store Worker's `limits` call; the
+#     `cloudflare-*` jobs of gate.yml apply both (scripts/deploy-count-store.sh,
+#     step 4). A change here reaches every consumer with no change to any of
+#     them (R-018).
+#   - `platformctl validate` checks it (blocked lists, providers in use,
+#     rates present, numbers in range).
+#   - lib/python/tests/test_models_config.py checks that the constants the
+#     client library holds (`portfolio_platform/models.py`) agree with it,
+#     since C009-2 lets the library read no file at run time.
+#
+# Format rules, so that the small reader of the Python test can read it too:
+# two-space indentation, mappings only (no block lists), every text value in
+# double quotes, numbers written plainly (no `_`), lists written inline as
+# `[a, b]`, comments after `#`.
+#
+# Every value says where it comes from. "STARTING VALUE" marks a number no
+# decision, requirement or published page gives; it is chosen here, listed in
+# OQ-059, and tuned when measured.
+
+# The gateway route. The library asks for `dynamic/<name>` (models.py,
+# ROUTE_MODEL = "dynamic/portfolio"), so the name is `portfolio`. The route
+# `by-label`, made by hand on portfolio-dev on 2026-12-03, is a different
+# route and is never read for its content, changed or deleted (OQ-027, note
+# of 2026-12-04).
+route:
+  name: "portfolio"
+  # Milliseconds a model node waits before its fallback output is taken.
+  # STARTING VALUE: the library gives the whole gateway request 60 seconds
+  # (owner, OQ-050; models.py GATEWAY_SECONDS), so a primary node and the
+  # fallback node after it must fit inside that together.
+  primary_timeout_ms: 25000
+  fallback_timeout_ms: 25000
+  # Retries of a model node inside the gateway. STARTING VALUE 0: a quota
+  # refusal retried only comes back later, and "no capacity" must reach the
+  # caller within 5 seconds (R-020); the library retries nothing either.
+  retries: 0
+
+# One gateway per environment (ADR-0002; design, "Deployment and
+# operations"). Names are not secret. What the apply step reads back from
+# each gateway's settings and requires:
+#   require_authentication: the gateway refuses a call with no token, so a
+#     service can reach a provider only through it with a gateway token and
+#     never holds a provider key (R-043; seen on portfolio-dev, OQ-027).
+#   require_logs_off: the gateway stores no request or answer (R-046:
+#     production only; development may keep text, R-046 note).
+gateways:
+  dev:
+    name: "portfolio-dev"
+    require_authentication: true
+    require_logs_off: false
+  prod:
+    name: "portfolio-prod"
+    require_authentication: true
+    require_logs_off: true
+
+# Label rules (R-016; design, "Labels"; models.py HARD_MIN_TOKENS,
+# HARD_MIN_TOOLS, MEDIUM_MIN_TOKENS). First match wins: hard at this many
+# estimated input tokens or tools offered; medium at any tool, a structured
+# answer, or this many estimated input tokens; simple otherwise. Tokens are
+# characters divided by 4. The design calls these "starting rules ... to be
+# tuned against eval results".
+labels:
+  hard_min_tokens: 6000
+  hard_min_tools: 4
+  medium_min_tokens: 1500
+  # What one image adds to the estimate. STARTING VALUE chosen by task T-14
+  # (OQ-056 (c); models.py IMAGE_TOKEN_ESTIMATE); no decision gives it.
+  image_token_estimate: 1000
+
+# max_output_tokens a call may ask for (owner, OQ-049; C009-5; models.py
+# DEFAULT_MAX_OUTPUT_TOKENS and MAX_OUTPUT_TOKENS_CEILING).
+max_output_tokens:
+  default: 1024
+  ceiling: 4096
+
+# The model map, written `<provider>/<model id>` as the count store names
+# models. Ids seen on the real gateway on 2026-12-04 (OQ-027, T-01 second
+# part, point 5).
+map:
+  # D-043: simple granite-4.0-h-micro, medium gemma-4-26b-a4b-it, hard
+  # gpt-oss-120b, all on Cloudflare Workers AI (R-017).
+  simple: "workers-ai/@cf/ibm-granite/granite-4.0-h-micro"
+  medium: "workers-ai/@cf/google/gemma-4-26b-a4b-it"
+  hard: "workers-ai/@cf/openai/gpt-oss-120b"
+  # D-043, D-050, R-055: a request with an image goes to the medium model,
+  # whatever its label.
+  image: "workers-ai/@cf/google/gemma-4-26b-a4b-it"
+  # D-052, R-019: the fallback for every label and for images (it reads
+  # images: shared/OPEN_QUESTIONS.md SQ-009). OQ-058 (a): its answers report
+  # a cost above zero; the owner has not yet said whether it is charged.
+  fallback: "openrouter/particle-ai/particle-1"
+  # D-028, R-024: the one embedding model, never replaced. models.py
+  # EMBEDDING_MODEL holds the id without the provider.
+  embedding: "workers-ai/@cf/baai/bge-m3"
+
+# Named models development may call (R-054, D-050; models.py ALLOWED_MODELS).
+# Empty: no decision names one yet, so nothing can be named (fail closed).
+# Each entry is `workers-ai/<id>` or `openrouter/<id>`; a Workers AI entry
+# needs a rate below.
+allowed_models: []
+
+# Providers in use, in order (D-042): Workers AI first, then OpenRouter.
+providers_in_use: ["workers-ai", "openrouter"]
+
+# Workers AI units ("neurons") per million tokens, in and out (design,
+# "Units": "copied from Cloudflare's price list"; R-036). Read on 2026-12-04
+# from https://developers.cloudflare.com/workers-ai/platform/pricing/ .
+# OpenRouter's fallback has no rate: it is counted in requests (R-019).
+rates:
+  "workers-ai/@cf/ibm-granite/granite-4.0-h-micro":
+    in: 1542
+    out: 10158
+  "workers-ai/@cf/google/gemma-4-26b-a4b-it":
+    in: 9091
+    out: 27273
+  "workers-ai/@cf/openai/gpt-oss-120b":
+    in: 31818
+    out: 68182
+  "workers-ai/@cf/baai/bge-m3":
+    # Price list: 1075 per million input tokens. An embedding has no output
+    # tokens (the library reserves and settles 0 out), but the Worker's
+    # `limits` call needs a rate out for every model; STARTING VALUE equal to
+    # the rate in, which multiplies 0.
+    in: 1075
+    out: 1075
+
+# Daily shares per environment (R-023, R-048; D-048: 60 percent production,
+# 40 percent development, of 10,000 Workers AI units and 50 OpenRouter
+# requests a day, R-036).
+shares:
+  dev:
+    workers-ai: 4000
+    openrouter: 20
+  prod:
+    workers-ai: 6000
+    openrouter: 30
+
+# Per-visitor limit (R-022, S-8, D-047; OQ-053): 10 questions a day, at most
+# 6 counted calls per question. Written to both stores; the development
+# Worker ignores visitors.
+visitor:
+  questions_per_day: 10
+  calls_per_question: 6
+
+# Quota error codes: an error carrying one of these (or HTTP 429) is a quota
+# or capacity refusal, so the library reports NoCapacity, never a fault
+# (R-020; design, "The two refusals and faults"). Read on 2026-12-04 from
+# https://developers.cloudflare.com/workers-ai/platform/errors/ : 3036
+# "Account limited" (the free daily neurons used up, HTTP 429) and 3040 "Out
+# of capacity" (HTTP 429). OpenRouter's quota refusal is HTTP 429; no code of
+# it was seen (OQ-058 (g)).
+quota_codes: [3036, 3040]
+
+# Blocked lists (R-044, R-045; design, "Gemini, AI Studio, training").
+# `platformctl validate` fails if the map, the fallback or the allowed list
+# holds an entry that starts with one of `prefixes` or contains one of
+# `contains` (case ignored).
+blocked:
+  # Providers that may train on prompts: on OpenRouter's free list, the
+  # models served by Nvidia and Liquid (shared/OPEN_QUESTIONS.md SQ-009,
+  # read 2026-12-03). OpenRouter's account setting forbids routing to them
+  # too (owner's checklist, Group 3).
+  train_on_prompts:
+    prefixes: ["openrouter/nvidia/", "openrouter/liquid/"]
+    contains: []
+  # Anything served by Google: Gemini anywhere, and every `google/` model on
+  # OpenRouter, which it serves through Google AI Studio or Vertex (D-027,
+  # R-044; SQ-009). Gemma on Workers AI is served by Cloudflare, not Google,
+  # and is not blocked (OQ-059 (f)).
+  google:
+    prefixes: ["openrouter/google/"]
+    contains: ["gemini"]

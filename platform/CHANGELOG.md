@@ -4,6 +4,24 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-04
 
+- Added: the model configuration and its application (T-16).
+  `config/models.yaml` holds the label rules, the model map of D-043 with
+  D-052's fallback and D-028's embedding model, the empty allowed list, the
+  Workers AI rates from Cloudflare's price list, the shares of D-048, the
+  per-visitor limits of S-8, the quota codes, the output-token limits and
+  the route's name `portfolio`, each with its source. `platformctl gateway
+  render route|limits|gateway dev|prod` renders from it the dynamic route,
+  the Worker's `limits` body and the gateway settings to check, byte for
+  byte the same each time; `platformctl validate` now checks the file
+  (blocked lists, providers in use, rates; the part of T-06 moved here).
+  Step 4 of `scripts/deploy-count-store.sh` reads the gateway's settings
+  back (authentication on; on production, log collection off), writes the
+  limits through the Worker and creates or updates, deploys and reads back
+  the route `portfolio`, never touching `by-label`; a second run changes
+  nothing. The `cloudflare-*` jobs build platformctl first, and a change to
+  the configuration or its rendering code runs them. A Python test keeps
+  the library's constants equal to the file. Not yet run against
+  Cloudflare; what was interpreted is OQ-059.
 - Changed: the model library follows the gateway facts of the second part of
   T-01 (OQ-058 (b), (d), (g); OQ-054 (b)). Who answered is read from the
   header `cf-aig-provider` (when it names a known provider), then from a
