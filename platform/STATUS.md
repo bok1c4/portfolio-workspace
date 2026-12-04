@@ -7,7 +7,7 @@
 | --- | --- |
 | Brief | Approved 2026-12-03 |
 | Spec | Approved 2026-12-03 (G-1 to G-4 only); amended the same day, S-1 to S-6 |
-| Design document | Approved 2026-12-03; count-store sections rewritten 2026-12-04 for ADR-0006 (Worker in front of D1), not yet approved |
+| Design document | Approved 2026-12-03; count-store sections rewritten for ADR-0006 (Worker in front of D1) and approved 2026-12-04 |
 | Code | In progress: `platformctl` (validate, railway plan, keys check) and telemetry helpers in Python and Go, on branches |
 | Eval set and published result | None |
 | Live deployment | None |

@@ -7,9 +7,8 @@
   store is reached through a Worker): "Summary", "Components", "Deploy",
   "A model call", the new section "The count store Worker", "Monthly record
   and housekeeping", "Data", "Test strategy", "Deployment and operations",
-  "Risks", "Task breakdown" and "Open questions". This rewrite is not yet
-  approved by the owner; until it is, the sections it replaces stand as
-  approved on 2026-12-03, and nothing of it is built.
+  "Risks", "Task breakdown" and "Open questions". Approved by the owner in
+  chat on 2026-12-04.
 
 This design covers the minimal platform: requirements R-001 to R-056 of
 ../SPEC.md, goals G-1 to G-4. The owner approved it in chat on 2026-12-03,
@@ -1359,7 +1358,7 @@ T-08 adds the key-scan job after T-17 is merged), the daily verification
 (T-18), the scheduled jobs (T-19, extended by T-20 only after T-19 is
 merged).
 
-Changed for ADR-0006 (2026-12-04, not yet approved): T-02 is redone for the
+Changed for ADR-0006 (2026-12-04, approved by the owner): T-02 is redone for the
 Worker and starts with the measurement; T-11 builds the Worker and adds
 the `cloudflare-*` jobs to `gate.yml` after T-08 is merged, and T-16 adds
 its step to those jobs only after T-11 is merged; T-13 loses the salt and
