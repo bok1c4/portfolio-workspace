@@ -74,8 +74,9 @@ func TestR039CommittedRecordPasses(t *testing.T) {
 	if all := r.Check(); len(all) > 0 {
 		t.Fatalf("committed record fails its checks: %s", joined(all))
 	}
-	// The keys were created on 2026-12-03: five for development, seven for
-	// production (the hosts have no development key).
+	// The keys were created on 2026-12-03, five for development and seven for
+	// production (the hosts have no development key); the development count
+	// store secret was added on 2026-12-04.
 	var dev, prod int
 	for _, k := range r.Keys {
 		switch k.Environment {
@@ -85,8 +86,8 @@ func TestR039CommittedRecordPasses(t *testing.T) {
 			prod++
 		}
 	}
-	if dev != 5 || prod != 7 {
-		t.Errorf("committed record lists %d development and %d production keys, want 5 and 7", dev, prod)
+	if dev != 6 || prod != 7 {
+		t.Errorf("committed record lists %d development and %d production keys, want 6 and 7", dev, prod)
 	}
 	if strings.Join(r.ProductionOnlyProviders, ",") != "railway,vercel" {
 		t.Errorf("production_only_providers = %v", r.ProductionOnlyProviders)
