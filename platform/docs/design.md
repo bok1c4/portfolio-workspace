@@ -9,6 +9,13 @@
   and housekeeping", "Data", "Test strategy", "Deployment and operations",
   "Risks", "Task breakdown" and "Open questions". Approved by the owner in
   chat on 2026-12-04.
+- Amended: 2026-12-04, proposed, NOT yet approved by the owner: the
+  per-visitor limit counted in questions, at most 6 counted calls each
+  (spec change S-8, OQ-053), in "A model call", "The count store Worker",
+  "Data", "Risks", "Task breakdown" (T-13 and the new T-25) and "Spec
+  changes this design needed". Each changed passage is marked "S-8,
+  proposed". It follows S-8's approval; until then the count store Worker
+  as built, which counts calls, stands.
 
 This design covers the minimal platform: requirements R-001 to R-056 of
 ../SPEC.md, goals G-1 to G-4. The owner approved it in chat on 2026-12-03,
@@ -390,16 +397,19 @@ sequenceDiagram
     participant ORR as OpenRouter
     participant Tel as telemetry
 
-    App->>Lib: generate(messages, tools, visitor_address)
+    App->>Lib: q.generate(messages, tools) in a question opened with the visitor's address
     Lib->>Lib: Label by fixed rules (simple, medium, hard)
-    Lib->>WK: reserve(id, label, image, token estimate, visitor address)
-    Note over WK: One D1 batch: visitor limit, both shares, reservation
+    Lib->>WK: reserve(id, label, image, token estimate, visitor address, question)
+    Note over WK: One D1 batch: visitor and question limits, both shares, reservation
     alt share spent at every provider
         WK-->>Lib: refused: daily
         Lib-->>App: LimitReached(daily)
-    else visitor already at 10 (production)
+    else new question and visitor already at 10 questions (production)
         WK-->>Lib: refused: visitor
         Lib-->>App: LimitReached(per visitor)
+    else question already at 6 calls (production)
+        WK-->>Lib: refused: question
+        Lib-->>App: LimitReached(per question)
     else a tier was reserved (primary or fallback)
         WK-->>Lib: tier, fallback_allowed, quota error codes
         Lib->>GW: Chat request at the compat address, metadata {label, tier, fallback_allowed, image}
@@ -538,21 +548,57 @@ How it works:
   `cf-aig-step` header, which says which step answered. The header came
   back on answers through `portfolio-dev` (seen, OQ-045); unconfirmed for
   an answer through a dynamic route (T-01).
-- **Per-visitor limit (R-022, R-053).** The calling service passes the
-  visitor's network address to the library, which passes it, cut as
-  below, in the body of the `reserve` call. The Worker computes
-  HMAC-SHA256 of the address with the day's salt and uses the result as
-  the key of a counter. In the same D1 batch as the reservation, the
-  counter is raised by 1 only if it is below 10 and only if a share was
-  reserved, and the reservation is made only if the counter is below 10;
-  so two services cannot both let the eleventh call through, a refused
-  call does not use up the limit, and a call refused for the visitor
-  limit reserves nothing. If the visitor is at 10 and a share is left,
-  the Worker answers `refused: visitor`; if both are spent, `refused:
-  daily`. Embedding requests are sent with no visitor and skip this step.
-  The address is never written anywhere: not in the store, not in a log
-  of the Worker (whose logging is off in `wrangler.toml`, see "The count
-  store Worker"), not in telemetry. The hash is kept in the store only.
+- **Per-visitor limit (R-022, R-053).** (S-8, proposed, not yet approved
+  by the owner; OQ-053. The Worker as built counts calls; task T-25
+  changes it.) The limit counts questions: 10 a day per visitor, across
+  every demo, and at most 6 counted calls per question. The calling
+  service opens one question for each incoming request of a visitor
+  (C-009, `models.question`); the library makes the question's
+  identifier, a random UUID, when it is opened, and no consumer can pass
+  one. Every text call of the question sends that identifier and the
+  visitor's address, cut as below, in the body of `reserve`. The Worker
+  computes HMAC-SHA256 of the address with the day's salt. In the same D1
+  batch as the reservation, the one statement that inserts the
+  reservation row decides: the call is allowed for the visitor if this
+  question already holds a call today for this visitor and holds fewer
+  than 6, or if the question is new today and the visitor has fewer than
+  10 questions; the row is inserted only if that holds and a share was
+  reserved. If the row was inserted, the batch then raises the visitor's
+  question count by 1 if the question is new, and raises the question's
+  call count by 1. So two services cannot both let the eleventh question
+  or the seventh call of a question through, a refused call uses up
+  nothing, and a call refused for the visitor reserves nothing. If a
+  share is left, the Worker answers `refused: question` when the question
+  is at 6, and `refused: visitor` when the question is new and the
+  visitor is at 10; if both shares are spent, `refused: daily`, whatever
+  the visitor's counts.
+  - *What a question holds.* Its call count holds every call answered or
+    still reserved, so 7 calls at once cannot all pass. `settle` for a
+    refused or failed call (or `not_sent`) lowers it by 1 and, in the same
+    batch, when that leaves the question holding no call, deletes the
+    question and lowers the visitor's question count by 1. An answered
+    call is never given back, so a question with an answered call stays
+    counted, and a question no model answered costs the visitor nothing,
+    unless giving back fails, which over-counts as before.
+  - *Keys and days.* A question is kept per day, visitor hash and
+    identifier: an identifier sent for two visitors makes two questions,
+    and a question still running at 00:00 UTC is a new question on the
+    new day, with its own 6 calls. A give-back of the earlier day changes
+    nothing, as for any earlier-day `settle`.
+  - *Retry.* The library sends a question's pending give-backs before
+    that question's next `reserve`, so the one retry C009-19 allows is
+    never refused because the call it retries still holds a place.
+  - *What is not a question.* Embedding requests and `NOT_A_VISITOR`
+    calls are sent with no visitor and no question and skip this step.
+    In development the Worker ignores both, as it ignores the visitor
+    today.
+  - *What is kept.* The question identifier is random and holds nothing
+    about the visitor; it is kept only in the production store and
+    deleted with the visitor rows of its day (R-056, fourth criterion as
+    S-8 proposes it). The address is never written anywhere: not in the
+    store, not in a log of the Worker (whose logging is off in
+    `wrangler.toml`, see "The count store Worker"), not in telemetry. The
+    hash is kept in the store only.
   - *Why the Worker hashes, not the library.* Chosen here: the salt never
     leaves the store and the Worker, so no service holds it, and the
     library needs no separate call to fetch the day's salt, which a
@@ -570,12 +616,15 @@ How it works:
     limit can be bypassed and only the daily cap protects the allowance. An
     IPv6 address is cut to its first 64 bits by the library before it is
     sent, since one visitor usually controls a whole such block.
-  - *No address.* In production `generate()` must be given either an
-    address or the explicit value `NOT_A_VISITOR` (for work no visitor
-    caused); a call with neither is a fault, so a consumer cannot skip the
-    limit by forgetting it. The production Worker refuses a `reserve` for
-    a text call that has neither, with 400, as a second line. Development
-    calls skip the limit: the development Worker ignores a visitor.
+  - *No address.* In production a text call must come either from a
+    question opened with an address or from `generate()` with the
+    explicit value `NOT_A_VISITOR` (for work no visitor caused); a call
+    with neither is a fault, so a consumer cannot skip the limit by
+    forgetting it. The production Worker refuses a `reserve` for a text
+    call that has neither, with 400, as a second line, and (S-8,
+    proposed) refuses with 400 a call with an address and no question,
+    or a question and no address. Development calls skip the limit: the
+    development Worker ignores a visitor.
   - *The salt.* A random value per UTC day in the `salts` table, keyed by
     the day, made by the Worker. When the Worker has no salt for today in
     memory it runs one batch first: insert today's salt "if absent", read
@@ -594,7 +643,7 @@ How it works:
   with the call's id after returning, which gives it back; if that fails
   too, the day is over-counted.
 - **Limits are configuration (R-018).** The route carries the model map.
-  The numbers that are enforced (shares, the per-visitor limit, unit
+  The numbers that are enforced (shares, the per-visitor limits, unit
   rates, the model each label, image request and named model is reserved
   at, quota error codes) are written from `config/models.yaml` into the
   `limits` table of each count store by the `cloudflare-*` jobs, through
@@ -656,7 +705,7 @@ JSON and carries `env` (`dev` or `prod`).
 
 | Call | Used by | Input | Output | Errors |
 | --- | --- | --- | --- | --- |
-| `reserve` | `models`, before the gateway call | `id` (made by the library, a random UUID), `kind` (`generate` or `embed`), `label` or `model`, `image`, `tokens_in_estimate`, `tokens_out_max`, `visitor` (address, or `NOT_A_VISITOR`; absent for embeddings and in development) | `day`, `tier` (`primary`, `fallback` or none), `fallback_allowed`, `units_reserved`, `refused` (none, `daily` or `visitor`), `quota_codes` | 400 bad input (names the field; in production also a text call with no visitor, or a named model); 401; 500 store error |
+| `reserve` | `models`, before the gateway call | `id` (made by the library, a random UUID), `kind` (`generate` or `embed`), `label` or `model`, `image`, `tokens_in_estimate`, `tokens_out_max`, `visitor` (address, or `NOT_A_VISITOR`; absent for embeddings and in development), `question` (S-8, proposed: the question's random UUID, with an address only) | `day`, `tier` (`primary`, `fallback` or none), `fallback_allowed`, `units_reserved`, `refused` (none, `daily`, `visitor` or, S-8 proposed, `question`), `quota_codes` | 400 bad input (names the field; in production also a text call with no visitor, or a named model, and, S-8 proposed, an address with no question or a question with no address); 401; 500 store error |
 | `settle` | `models`, after the gateway call | `id`, `outcome` (`answered`, `refused`, `failed`, `not_sent`), and when answered: `provider`, `model`, `tokens_in`, `tokens_out` | `units_used`; `known: false` if no such reservation is open (already settled, never made, or of an earlier day) | 400, 401, 500 |
 | `purge` | daily job (`platformctl purge`) | none | rows deleted per table | 401, 500 |
 | `limits` | `cloudflare-*` jobs | the whole set of limits rendered from `config/models.yaml` | number of rows written | 400 (an unknown or missing name), 401, 500 |
@@ -707,11 +756,11 @@ sequenceDiagram
     WK-->>Lib: refused daily
     Note over Lib: LimitReached(daily)
 
-    Note over Lib,GW: 3. Visitor at 10: one round trip, no gateway call
-    Lib->>WK: reserve
-    WK->>D1: batch: visitor count at 10, nothing written
-    WK-->>Lib: refused visitor
-    Note over Lib: LimitReached(per visitor)
+    Note over Lib,GW: 3. New question with the visitor at 10 questions, or question at 6 calls (S-8, proposed): one round trip, no gateway call
+    Lib->>WK: reserve(question)
+    WK->>D1: batch: visitor at 10 questions or question at 6 calls, nothing written
+    WK-->>Lib: refused visitor, or refused question
+    Note over Lib: LimitReached(per visitor), or LimitReached(per question)
 
     Note over Lib,GW: 4. Gateway fault after a reservation
     Lib->>WK: reserve
@@ -720,7 +769,7 @@ sequenceDiagram
     GW-->>Lib: error (not a quota refusal)
     Note over Lib: fault returned to the caller first
     Lib->>WK: settle(failed)
-    WK->>D1: batch: reservation and visitor count given back
+    WK->>D1: batch: reservation and the question's call given back, and the question itself if it holds no call (S-8, proposed)
 
     Note over Lib,GW: 5. Worker unreachable or slow
     Lib-xWK: reserve, no answer within 2 seconds
@@ -735,16 +784,25 @@ it takes effect if one statement fails; and that each D1 database is
 single-threaded and processes queries one at a time. `reserve` is one
 batch: make sure today's usage rows exist; insert the reservation row with
 the units it holds, its conditions evaluated in the same statement on the
-current usage, shares and visitor count (the row is inserted only if some
-share has room and the visitor is below 10); add the row's units to
-`usage.reserved`; raise the visitor counter only if the row was inserted;
-read the row back. So the decision and the writes it allows are one
-statement and one transaction: a second `reserve` that arrives at the same
-moment runs after the first and sees its writes, and two calls cannot both
-take the last of a share or the tenth visitor call. A flag on the
+current usage, shares and visitor counts (the row is inserted only if some
+share has room and the visitor is allowed: as built, below 10 calls; S-8,
+proposed, either the question already holds a call today and fewer than
+6, or it is new and the visitor has fewer than 10 questions); add the
+row's units to `usage.reserved`; raise the visitor counter only if the row
+was inserted (S-8, proposed: raise the visitor's question count only if
+the row was inserted and the question is new, then raise the question's
+call count); read the row back. So the decision and the writes it allows
+are one statement and one transaction: a second `reserve` that arrives at
+the same moment runs after the first and sees its writes, and two calls
+cannot both take the last of a share, the tenth question or the sixth
+call of a question. A flag on the
 reservation row makes a repeated `reserve` with the same `id` change
 nothing. `settle` is one batch guarded by "the reservation with this `id`
 exists" and ending by deleting it, so settling twice changes nothing.
+(S-8, proposed) For a call not answered, the same batch first lowers the
+visitor's question count if the question holds only this call, then
+lowers the question's call count, then deletes a question left holding
+none, each guarded by the same "exists".
 Unconfirmed by test: the documented transaction and the one-at-a-time
 processing; T-02 sends 20 `reserve` calls at once against a share with
 room for 10 and checks that exactly 10 are granted.
@@ -829,9 +887,10 @@ load per day is estimated here from the shares, not measured.
 | Workers CPU time per request | 10 ms | one HMAC, JSON and the batch; waiting on D1 is not CPU time | documentation; unconfirmed that `reserve` fits (T-02 reads CPU time from the Worker's metrics) |
 | Subrequests per request (D1 queries count) | 50 | at most 2 batches per call | documentation, 2026-12-04 |
 | Workers per account | 100 | 2 | documentation, 2026-12-04 |
-| D1 rows written | 100,000 a day | about 16 per model call (about 8 per batch, counting index writes, which add one row each), so about 18,000 a day at the most | documentation, 2026-12-04; per call estimate unconfirmed (T-02 reads `rows_written` from each batch) |
+| D1 rows written | 100,000 a day | about 16 per model call (about 8 per batch, counting index writes, which add one row each), so about 18,000 a day at the most. S-8, proposed: a visitor call also writes its question row and its index entry, and a given-back call may delete both, so about 20 per visitor call and about 22,000 a day at the most | documentation, 2026-12-04; per call estimate unconfirmed (T-02 reads `rows_written` from each batch) |
 | D1 rows read | 5,000,000 a day | a few dozen per call | documentation, 2026-12-04 |
 | D1 storage | 500 MB per database, 5 GB per account | small tables, purged daily, except the monthly records | documentation, 2026-12-04 |
+| Counted calls per visitor (S-8, proposed) | not a provider limit | at most 60 a day (10 questions of at most 6 calls), against 10 as built; the Workers and D1 figures above are set by the shares, not by visitors, so they do not change | spec, R-022 as proposed |
 
 The binding limit is the Workers daily request count, and it is shared by
 both Workers and by anyone who sends requests to their public addresses
@@ -1027,7 +1086,7 @@ How it works:
 | R-019 | Worker `reserve` against each share; `fallback_allowed`; fallback output in the route |
 | R-020 | `NoCapacity` only for quota refusals and an unreachable Worker or store; other errors are faults; 2 seconds for `reserve` inside the 5 |
 | R-021 | `provider` and `model` on the answer object |
-| R-022 | Per-visitor counter raised in the same Worker batch as the reservation, only below 10; address required in production by the library and the production Worker |
+| R-022 | Per-visitor counter raised in the same Worker batch as the reservation, only below 10; address required in production by the library and the production Worker. S-8, proposed: the counter counts questions, below 10, and each question's calls, below 6, in the same batch (T-25) |
 | R-023, R-048 | Per-environment usage rows and shares, checked in one batch by `reserve`; `LimitReached(daily)`; fail closed when the store cannot be reached |
 | R-024 | `embed()` fixed to `bge-m3`; no fallback |
 | R-025 | One count store and one Worker per environment, each bound to its own database and accepting only its own environment's secret; `usage` call reads each total |
@@ -1095,6 +1154,9 @@ visitor's address may be taken. It also names the variables a service sets
 for `models`: the gateway's address and token, and the count store
 Worker's address and `COUNT_STORE_SECRET`. Written on 2026-12-04 (T-05c)
 and proposed for registration (P-018); the header per host waits for T-03.
+S-8, proposed, not yet approved by the owner (OQ-053): a visitor's calls are
+made inside a question, `models.question(visitor_address)`, whose calls are
+refused past 6 with `LimitReached(per_question)`.
 
 Fakes of the gateway, the count store Worker and the telemetry receiver are kept
 beside the schemas, because ../../shared/CONTRACTS.md has consumers build
@@ -1110,10 +1172,11 @@ Synthetic demo data only. What platform stores, and where:
 
 | Data | Where | Kept for |
 | --- | --- | --- |
-| Visitor counter: HMAC of address, day, count | Count store, production | Until the next day's purge |
+| Visitor counter: HMAC of address, day, count (as built, of calls; S-8, proposed, of questions) | Count store, production | Until the next day's purge |
+| Question counter (S-8, proposed): day, HMAC of address, the question's random identifier, count of calls held | Count store, production | Until the next day's purge, or until the question holds no call |
 | Day's salt | Count store, production | Until the next day's purge |
 | Usage per environment, provider and day | Count store | Production: until the month's record is written. Development: deleted by its Worker once older than the previous month |
-| Open reservations: id, day, units, OpenRouter request, the visitor's hash | Count store | Until settled, or until the next day's purge |
+| Open reservations: id, day, units, OpenRouter request, the visitor's hash, and (S-8, proposed) the question's identifier | Count store | Until settled, or until the next day's purge |
 | Limits in force | Count store | Replaced on each change |
 | Monthly records, with the figures collected for them | Count store, production | Indefinitely |
 | Telemetry without prompt or answer text | Grafana Cloud | 14 days (the plan's limit) |
@@ -1124,6 +1187,9 @@ Count store tables, each with its key before the semicolon:
 `visitor_counts(day, visitor_hmac; n)`, `salts(day; salt)`,
 `usage(day, provider; reserved, used)`,
 `reservations(id; day, visitor_hmac, wai_units, or_requests, applied)`,
+and, S-8 proposed, `questions(day, visitor_hmac, question; calls)`, a
+column `question` in `reservations`, and `n` in `visitor_counts` counting
+questions,
 `limits(name; value)`,
 `record_figures(month, key; value, collected_on)`,
 `monthly(month, provider; usd, usage, source)`,
@@ -1291,6 +1357,7 @@ needed. Names only; the values are the owner's.
 | Railway's "Wait for CI" waits for every check on the commit | An unrelated project's failing check blocks another project's deploy | Jobs run only for the projects a change touches; a change touching two projects gates both, which is intended |
 | Eval runs on every merge use the development share (4,000 units) | Late merges on a busy day are not deployed until 00:00 UTC | Evals run once per change, on `main` only; the size of eval sets is for `evals` and each project to set |
 | Evals run after the merge, not before | A change can be merged and then fail its evals | The deploy is skipped and the previous version keeps serving; `main` holds an undeployed commit until it is fixed |
+| One visitor may cause up to 60 counted calls a day, not 10 (S-8, proposed; accepted by the owner, OQ-053) | At the per-call costs of R-023's note, one visitor using a full day's limit on hard calls can spend all of production's Workers AI share, and two or three on medium calls; other visitors then get the fallback, then `LimitReached(daily)` until 00:00 UTC | Accepted: the daily share still caps all visitors together, so the budget (G-4) holds and only availability is lost. The cap of 6 calls per question bounds a consumer's runaway agent loop; nothing else in this design limits one visitor further |
 | The header carrying the visitor's address can be forged | The per-visitor limit can be bypassed | T-03 confirms the header per host; the daily cap still holds |
 | Free tiers change | Limits or models stop working | Every limit and model is in configuration (R-018) |
 | Railway's configuration file is deprecated (works until 2027-01-01) | Any reliance on it would break | Not used; settings are set by hand and verified |
@@ -1333,7 +1400,7 @@ applied.
 | T-10 | Go telemetry helper, passing the same tests | R-007 to R-009, R-011 to R-014, R-029, R-042 | T-05b, T-09 | Sonnet |
 | T-11 | Count store Worker: `platform/store/schema.sql`; the TypeScript Worker with the calls `reserve`, `settle`, `purge`, `limits`, `usage`, `figures`, `month`, `record`, `health`; its tests in the local runtime; the Python fake Worker and the shared examples; the `cloudflare-dev` and `cloudflare-prod` jobs of `gate` with their store steps (tables, deploy, secret, verification); the Node step of `scripts/test.sh` and Node in the `tests` job; the `COUNT_STORE_SECRET` steps in `docs/key-rotation.md` | R-018, R-019, R-022, R-023, R-025, R-030, R-048, R-053, R-056 | T-02 passed (or the owner decided); T-17 and T-08 merged, since they own `gate.yml` before it; key change (a)2 before the development deploy | Opus |
 | T-12 | `models` core: labelling, `reserve` and tiers, `settle`, both refusals and faults, fail closed when the Worker cannot be reached, answer object, gateway key identifier check, Worker environment check, with the fake gateway and the fake Worker | R-015 to R-021, R-023, R-039, R-048, R-056 | T-01, T-05c, T-11 | Opus |
-| T-13 | `models`: per-visitor limit (the address, cut for IPv6, sent to `reserve`; `NOT_A_VISITOR`; a call with neither is a fault), the address helper. The salt, the HMAC and the purge are the Worker's (T-11) | R-022, R-053 | T-12 | Sonnet |
+| T-13 | `models`: per-visitor limit (the address, cut for IPv6, sent to `reserve`; `NOT_A_VISITOR`; a call with neither is a fault), the address helper. The salt, the HMAC and the purge are the Worker's (T-11). S-8, proposed: the question object of C-009 (`models.question`, its identifier, calls refused outside its block, `LimitReached(per_question)`, pending give-backs sent before the question's next `reserve`) | R-022, R-053 | T-12; for the question object, S-8 approved and T-25 merged | Sonnet |
 | T-14 | `models`: embeddings, images, named model | R-024, R-054, R-055 | T-13 | Sonnet |
 | T-15 | LLM spans and the no-text rule | R-010, R-046, R-051 | T-09, T-14 | Sonnet |
 | T-16 | Gateway route and limits generated from configuration; the route applied and the limits written through the Worker's `limits` call, as step 4 of the `cloudflare-*` jobs; the two gateways' settings read back and checked | R-017 to R-019, R-043, R-046, R-055 | T-01, T-11, T-12 | Sonnet |
@@ -1344,6 +1411,7 @@ applied.
 | T-21 | Data register and its test | R-047 | none | Haiku |
 | T-22 | Runbook: what each failure means and what to do | all operational steps | T-17 to T-20 | Sonnet |
 | T-23 | Review of the whole build against the spec, and the traceability table brought up to date | all | all | Opus |
+| T-25 | After S-8 is approved (OQ-053), not before: change the count store Worker, already built (T-11), to count questions. `schema.sql` gains the table `questions` and the column `question` in `reservations`, and its schema version rises to 2 with `SCHEMA_VERSION` in the Worker; since SQLite cannot add a column "if not exists", the column is added by a second reviewed SQL file that the deploy job applies only when the column is missing, and the deploy job's table check and `health` then expect version 2. `reserve` takes `question` and answers `refused: question`; `settle` gives back the question; `limits` accepts `visitor.calls_per_question` (starting value 6), and `visitor.limit` now counts questions; the day batch and `purge` delete earlier questions. The Python fake and the shared examples change with it, and new examples cover the sixth and seventh call of a question, a visitor at 10 questions whose open question still makes calls, a question given back when its only call fails, and an address sent with no question; a question across 00:00 UTC and 20 calls of one question at once (exactly 6 granted) are tested in the Worker's and the fake's own tests, since the examples do not move the clock. New work on something built: tested in the local runtime and the fake before the deploy job applies the new schema to `counts-dev` | R-022, R-053, R-056 | S-8 approved; T-11 merged | Opus |
 | T-24 | The owner's setup checklist: accounts, both sets of keys, the key record, Railway settings, gateway settings, repository settings. Done first, because T-00 to T-04 need what it describes | R-006, R-026, R-031, R-039, R-041, R-052 | none | Sonnet |
 
 No two tasks write the same files at the same time. T-06, T-07, T-18 and T-19 are separate sub-commands in separate files of `platformctl`.
@@ -1360,6 +1428,11 @@ time, never in parallel. Each workflow file belongs to one task at a time: `gate
 T-08 adds the key-scan job after T-17 is merged), the daily verification
 (T-18), the scheduled jobs (T-19, extended by T-20 only after T-19 is
 merged).
+
+Proposed for S-8 (2026-12-04, not yet approved by the owner, OQ-053): T-25
+changes the Worker built in T-11 to count questions, and T-13 builds the
+question object only after T-25 is merged. Neither starts before the owner
+approves S-8.
 
 Changed for ADR-0006 (2026-12-04, approved by the owner): T-02 is redone for the
 Worker and starts with the measurement; T-11 builds the Worker and adds
@@ -1383,6 +1456,7 @@ approved these in chat on 2026-12-03 (OQ-035) and they are made in
 | S-5 | R-003 | On Vercel, an always-on setting, a volume or a database is refused as not applicable, and a memory budget is ignored (owner, OQ-037, raised by task T-05a) | A description should not carry settings that silently do nothing |
 | S-6 | R-039 | A provider whose services exist only in production has production keys only and is named so in the key record (owner, OQ-039, raised by task T-07) | Railway and Vercel have no development keys, because development is never deployed |
 | S-7 | R-014, third criterion | A send not accepted within 1 second is abandoned and never attempted again; logs and traces are lost; metrics are running totals, so a later send includes the missed counts (owner, OQ-040, raised by the first `confirm` run) | Grafana Cloud refuses a sum sent as increments (HTTP 400) and accepts a running total, so "not sent later" cannot hold for metrics |
+| S-8 | R-022; glossary; R-023, note; R-056, first and fourth criteria | Proposed 2026-12-04, not yet approved by the owner (OQ-053): the per-visitor limit counts questions, 10 a day across every demo, with at most 6 counted calls per question; a question is one request a visitor makes to one demo; a call not answered gives back its place in the question, and a question no model answered is given back; the store also holds the day's question identifiers (decided in substance by the owner on 2026-12-04; the wording awaits approval, OQ-053) | An agent takes about 4 to 5 model calls per question, so 10 calls gave a visitor about 2 questions a day |
 
 ADR-0006 needs no change to the spec. Each requirement the count store
 touches was checked against the rewrite of 2026-12-04:

@@ -4,6 +4,16 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-04
 
+- Decided: in substance, by the owner in chat, the per-visitor limit
+  counts questions, not model calls: 10 questions a day per visitor,
+  across every demo, with at most 6 counted calls per question, accepting
+  that one visitor can then cause up to about 60 counted calls a day with
+  the daily shares still capping everyone. The wording of S-8 awaits the
+  owner's approval (OQ-053): it is written into SPEC.md (R-022, the
+  glossary, the note to R-023, R-056) marked proposed, and the design
+  (new task T-25 for the Worker) and C-009 (`models.question`,
+  `LimitReached(limit="per_question")`, rules C009-31 and C009-32) follow
+  it, marked the same way. Nothing built is changed.
 - Decided: the owner's answers to the points contract C-009 left pending
   (OQ-048 to OQ-051, OQ-052 (b) and (c)), each as proposed. The library
   reads `PLATFORM_GATEWAY_URL`, `PLATFORM_COUNT_STORE_URL` and

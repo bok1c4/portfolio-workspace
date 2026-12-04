@@ -90,5 +90,8 @@ whose wording the owner must confirm: a new goal for the Supabase databases
   "Key changes this design needs", item 1). No Worker code exists.
 - Contracts C-001, C-002 and C-009 are still Proposed. C-009 is written
   (T-05c, `contracts/c-009-model-access.md`) and proposed for registration
-  (P-018), with five points pending the owner (OQ-048 to OQ-052) and its
-  gateway facts unconfirmed until T-01.
+  (P-018), with two points pending the owner (OQ-052 (a), and OQ-053, the
+  wording of spec amendment S-8 that counts the per-visitor limit in
+  questions) and its gateway facts unconfirmed until T-01.
+- Changing the count store Worker to count questions (T-25) waits for the
+  owner's approval of S-8 (OQ-053).
