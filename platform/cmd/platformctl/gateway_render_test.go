@@ -108,7 +108,7 @@ func TestR044ValidateChecksTheModelConfig(t *testing.T) {
 	if status, out, errs := exec(t, "validate", "--root", root, "--schema", schemaFile); status != 0 {
 		t.Fatalf("the repository's file: status %d, out %q, err %q", status, out, errs)
 	}
-	bad := strings.Replace(repoModels(t), `fallback: "openrouter/particle-ai/particle-1"`, `fallback: "openrouter/nvidia/nemotron"`, 1)
+	bad := strings.Replace(repoModels(t), `fallback: "openrouter/particle-ai/particle-1:free"`, `fallback: "openrouter/nvidia/nemotron"`, 1)
 	root = platformRoot(t, bad)
 	status, out, _ := exec(t, "validate", "--root", root, "--schema", schemaFile)
 	if status != 1 || !strings.Contains(out, "platform/config/models.yaml: map.fallback:") || !strings.Contains(out, "(R-045)") {

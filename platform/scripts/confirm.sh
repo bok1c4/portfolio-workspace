@@ -27,7 +27,8 @@ OTLP="https://otlp-gateway-prod-eu-central-0.grafana.net/otlp"
 # completions address (HTTP 410). The default is the model Cloudflare's own
 # page uses in its example; the workflow can name another.
 WORKERS_MODEL="${CONFIRM_WORKERS_MODEL:-@cf/meta/llama-3.3-70b-instruct-fp8-fast}"
-OPENROUTER_MODEL="${CONFIRM_OPENROUTER_MODEL:-particle-ai/particle-1}"
+# The free variant: the same id without `:free` is billed (OQ-058 (a)).
+OPENROUTER_MODEL="${CONFIRM_OPENROUTER_MODEL:-particle-ai/particle-1:free}"
 
 CF_API="https://api.cloudflare.com/client/v4"
 GW="https://gateway.ai.cloudflare.com/v1/$ACCOUNT/$GATEWAY"

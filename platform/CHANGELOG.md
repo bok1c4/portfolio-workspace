@@ -4,6 +4,14 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-04
 
+- Changed: the fallback is OpenRouter's free variant,
+  `particle-ai/particle-1:free`. The id without the suffix is billed, which
+  is why its answers reported a cost (OQ-058 (a)). `platformctl validate`
+  now refuses any OpenRouter model whose id does not end in `:free`
+  (R-033), so a billed model cannot be configured, rendered or deployed.
+- Decided: no model call a visitor or a project causes may cost money; only
+  free models are used (the owner in chat, 2026-12-04; OQ-058 (a); P-019
+  proposes the wording of D-052).
 - Added: a hand-started live check of the model library (`confirm`, input
   `library_check`). Its first run made six calls through the library on the
   real development gateway and count store, and all behaved as specified:
