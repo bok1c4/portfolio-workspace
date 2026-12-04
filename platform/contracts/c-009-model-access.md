@@ -209,7 +209,7 @@ Where each name comes from:
 | `ModelAccessError`, `ModelFault`, `InvalidCall` | Proposed here. The design says "raised as a fault" but names no type |
 | `LimitReached.limit` values `daily`, `per_visitor` | Proposed here, matching C002-13's `limit_reached.daily` and `limit_reached.per_visitor` |
 | `question()`, `Question`, `Question.generate()` | Proposed in this contract |
-| `LimitReached.limit` value `per_question` | Proposed in this contract. C002-13 has no matching value yet; `limit_reached.per_question` is to be added to it (OQ-053) |
+| `LimitReached.limit` value `per_question` | Proposed in this contract, matching C002-13's `limit_reached.per_question` (C-002 version 0.2; OQ-053) |
 
 ## Rules
 
@@ -793,7 +793,7 @@ glance", but can run none of the checks below.
 | The fake count store `unreachable`, or `delay` above 2 seconds: `NoCapacity` within 5 seconds, and the fake gateway sees nothing | C009-16, C009-26 |
 | The fake gateway answers 500 or 410, or the fake count store `refuse_secret`: `ModelFault`, not `NoCapacity` | C009-17 |
 | Shares set to 0: `LimitReached(limit="daily")`; the consumer shows its own wording and makes no further call for that request | C009-15, C009-18, C009-19, C009-20 |
-| With the count store fake in `prod`: in one question the sixth text call is answered and the seventh raises `LimitReached(limit="per_question")`; the first call of a visitor's eleventh question raises `LimitReached(limit="per_visitor")`; a question already counted still answers when the visitor is at 10; another address is answered; `embed()` is answered. The fake counts calls, not questions, until design task T-25 | C009-21, C009-23, C009-31 |
+| With the count store fake in `prod`: in one question the sixth text call is answered and the seventh raises `LimitReached(limit="per_question")`; the first call of a visitor's eleventh question raises `LimitReached(limit="per_visitor")`; a question already counted still answers when the visitor is at 10; another address is answered; `embed()` is answered. The fake counts questions since design task T-25 | C009-21, C009-23, C009-31 |
 | `q.generate()` outside its `with` block, and `generate()` with a visitor's address, raise `InvalidCall`, and neither fake sees a request (owner, OQ-053) | C009-9, C009-21, C009-31 |
 | In production configuration: a text call with no `visitor_address`, or with `model=`, raises `InvalidCall` and neither fake sees a request | C009-7, C009-9, C009-21 |
 | The address passed is exactly what `address_from_headers` returned; a marker address appears nowhere in what the fake OTLP receiver got, nor in the consumer's logs | C009-22, C009-24, C009-28 |
