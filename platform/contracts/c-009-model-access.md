@@ -6,7 +6,7 @@ and what it gets back.
 - Contract: C-009, "Model access: how a service calls a model through the
   gateway, including the request's label and the limits that apply"
   (../../shared/CONTRACTS.md)
-- Version: 0.1 (draft)
+- Version: 0.2 (draft)
 - Status in the register: **Proposed**. This file is the schema the
   register's "Schema location" column will point to once P-018 in
   ../OPEN_QUESTIONS.md is applied. It is not an interface to build
@@ -14,6 +14,9 @@ and what it gets back.
   make the contract Active, once the consuming projects' specs refer to it
   (root CLAUDE.md, rule 2).
 - Written: 2026-12-04, task T-05c of ../docs/design.md.
+- Amended: 2026-12-04, version 0.2. The owner's answers to OQ-048 to
+  OQ-051 and to OQ-052 (b) and (c) are applied, and the rules they settle
+  are no longer pending.
 - Written before task T-01 has finished. Every rule that rests on a
   gateway fact not yet tried with a live request says so, as
   "Unconfirmed", with the task that settles it. Every rule that rests on a
@@ -174,7 +177,7 @@ Where each name comes from:
 | `NOT_A_VISITOR` | Design ("A model call", per-visitor limit) |
 | `LimitReached` (with which limit), `NoCapacity` | Design |
 | `Answer` fields `text`, `provider`, `model`, `label`, `usage` | Design (the type's name `Answer` is proposed here) |
-| `max_output_tokens` | Proposed here, pending OQ-049. The design reserves units for "the requested maximum output" but names no argument |
+| `max_output_tokens` | Decided by the owner (OQ-049). The design reserves units for "the requested maximum output" but named no argument |
 | `address_from_headers` | Proposed here. The design says only that the library "offers a helper that reads" the address |
 | `Answer.tool_calls`, `finish_reason`, `fell_back`, `call_id`, `gateway_log_id` | Proposed here |
 | `Usage` and its fields | Proposed here; the names follow C002-13 |
@@ -202,17 +205,16 @@ or a provider itself (C009-3), and asks for a library in its own
 How a Railway build installs a package from outside the project's own
 folder is a deploy matter (C-001, design task T-17), not settled here.
 
-**C009-2. Configuration.** (R-015, R-039, R-043; pending OQ-048 for the
-two address names and for a missing environment)
+**C009-2. Configuration.** (R-015, R-039, R-043; owner, OQ-048)
 The library reads its configuration from these environment variables
 and from nothing else:
 
 | Variable | Value | Kind |
 | --- | --- | --- |
 | `PLATFORM_ENVIRONMENT` | `development` or `production`; the same variable as C002-2 | Setting |
-| `PLATFORM_GATEWAY_URL` | The base address of the environment's gateway, from the owner's setup. Proposed name, pending OQ-048 | Setting |
+| `PLATFORM_GATEWAY_URL` | The base address of the environment's gateway, from the owner's setup (owner, OQ-048) | Setting |
 | `CLOUDFLARE_GATEWAY_TOKEN` | The environment's gateway token | Key |
-| `PLATFORM_COUNT_STORE_URL` | The address of the environment's count store, from the owner's setup. Proposed name, pending OQ-048 | Setting |
+| `PLATFORM_COUNT_STORE_URL` | The address of the environment's count store, from the owner's setup (owner, OQ-048) | Setting |
 | `COUNT_STORE_SECRET` | The environment's count store secret | Key |
 
 - In production the owner sets them as host variables of each service
@@ -225,7 +227,7 @@ and from nothing else:
   or use either key for anything. They are the library's.
 - When `PLATFORM_ENVIRONMENT` is missing or holds anything other than the
   two values, every call raises `InvalidCall` and makes no network call
-  (pending OQ-048). It is never taken to be development, which would
+  (owner, OQ-048). It is never taken to be development, which would
   accept a named model and skip the per-visitor limit.
 
 **C009-3. The library is the only way to a model.** (R-015, R-043)
@@ -253,7 +255,7 @@ and from nothing else:
 
 ### Requests
 
-**C009-5. A text request.** (R-015, R-016, R-022; pending OQ-049 for
+**C009-5. A text request.** (R-015, R-016, R-022; owner, OQ-049 for
 `max_output_tokens`)
 `generate()` takes, in the shape of the OpenAI chat completions request
 (the gateway's OpenAI-compatible address carries it; OQ-045):
@@ -265,11 +267,13 @@ and from nothing else:
 | `response_format` | mapping, or `None` | A structured answer requested, in the OpenAI form (`json_object`, or `json_schema` with its schema) |
 | `visitor_address` | string, or `None` | The visitor's network address as received, or `NOT_A_VISITOR` (C009-21, C009-22) |
 | `model` | string, or `None` | A named model, development only (C009-7) |
-| `max_output_tokens` | int, or `None` | The most tokens the answer may hold. Default when `None`: 1,024; above a ceiling kept in configuration (proposed starting value 4,096), `InvalidCall`. Pending OQ-049 |
+| `max_output_tokens` | int, or `None` | The most tokens the answer may hold. Default when `None`: 1,024; above a ceiling kept in platform's model configuration (starting value 4,096), `InvalidCall` (owner, OQ-049) |
 
 - Unconfirmed: that tool calls and `response_format` pass through the
   gateway's compatible address to each model of the map and to the
-  fallback. No task checks it yet; OQ-052 (c) proposes adding it to T-01.
+  fallback. T-01 checks it with one call with a tool offered and one with
+  a JSON-schema answer requested, for each model of the map and the
+  fallback (owner, OQ-052 (c)).
 - The library does not parse or check a structured answer: it returns
   the model's text (C009-11).
 - An argument outside the types above, or no message at all, raises
@@ -328,7 +332,7 @@ a named model with an image)
 | `generate(model=...)`, on the allowed list | Answered by that model | `InvalidCall`, nothing sent |
 | `generate(model=...)`, not on the list | `InvalidCall`, nothing sent | `InvalidCall`, nothing sent |
 | `generate(model=...)` with an image | Pending OQ-052 (a); proposed: answered by that model | `InvalidCall`, nothing sent |
-| `generate()` with a `visitor_address` that is not an IPv4 or IPv6 address | Not checked (the address is not used) | Pending OQ-052 (b); proposed: `InvalidCall`, nothing sent |
+| `generate()` with a `visitor_address` that is not an IPv4 or IPv6 address | Not checked (the address is not used) | `InvalidCall`, nothing sent (owner, OQ-052 (b)) |
 | `embed()` | Answered | Answered, counted for no visitor |
 
 "Nothing sent" means no call to the count store and none to the gateway.
@@ -372,7 +376,7 @@ R-018)
 | `label` | `"simple"`, `"medium"`, `"hard"` or `None` | The request's label; `None` for a named-model call |
 | `fell_back` | `bool` | `True` when the fallback provider answered |
 | `usage.input_tokens`, `usage.output_tokens` | `int` | As the provider reports them |
-| `usage.allowance_amount` | `float` or `None` | Usage counted against the provider's allowance: Workers AI units, or `1` for an OpenRouter request. `None` when the library could not learn it (pending OQ-050) |
+| `usage.allowance_amount` | `float` or `None` | Usage counted against the provider's allowance: Workers AI units, or `1` for an OpenRouter request. `None` when the library could not learn it, because `settle` ran out of its 2 seconds (owner, OQ-050; C009-26) |
 | `usage.allowance_measure` | `"workers_ai.unit"` or `"openrouter.request"` | What `allowance_amount` counts |
 | `call_id` | `str` | A random UUID the library makes for the call. Holds nothing about the visitor or the request |
 | `gateway_log_id` | `str` or `None` | The gateway's identifier of the request (`cf-aig-log-id`), when the gateway sent one |
@@ -444,7 +448,8 @@ request, no address and no key value.
   that a provider's quota refusal comes back within about a second
   (T-01), on which those 5 seconds rely.
 - A provider that neither answers nor refuses is a fault after the
-  gateway timeout, not no capacity (C009-17; pending OQ-050).
+  gateway request's 60 seconds, not no capacity (C009-17, C009-26;
+  owner, OQ-050).
 
 **C009-17. Faults.** (R-020, R-039)
 - `ModelFault` is every other failure: the gateway unreachable or timing
@@ -472,13 +477,11 @@ R-048)
   `LimitReached`. There is no call that reports the remaining share or a
   visitor's remaining calls.
 
-**C009-19. Retrying.** (pending OQ-051)
-Neither the spec nor the design says when a consumer may retry. Proposed
-here:
-- The library makes one gateway request per call and does not retry it;
+**C009-19. Retrying.** (owner, OQ-051)
+- The library makes one gateway request per call and never retries it;
   the gateway's fallback is the only second attempt.
-- A consumer MUST NOT retry after `LimitReached` before the next 00:00
-  UTC, and MUST NOT retry after `InvalidCall`.
+- A consumer MUST NOT retry after `LimitReached`, and MUST NOT retry after
+  `InvalidCall`.
 - After `NoCapacity` or another `ModelFault` a consumer MAY retry at most
   once for the same incoming request, never in a loop. A retry is a new
   call: it is reserved and, if answered, counted on its own.
@@ -507,10 +510,14 @@ The exception's message is written for logs, not for a visitor.
 - Each call counts: an agent that makes four text calls for one question
   uses four of the visitor's ten.
 
-**C009-22. The visitor's address.** (R-022, R-053; pending OQ-052 (b))
+**C009-22. The visitor's address.** (R-022, R-053; owner, OQ-052 (b))
 - The consumer passes the address exactly as its host gives it: not
   hashed, cut, rewritten or combined with anything. The library cuts an
   IPv6 address to its first 64 bits itself.
+- In production, a value that is not an IPv4 or IPv6 address in text form
+  (and is not `NOT_A_VISITOR`) raises `InvalidCall` before anything is
+  sent, so a consumer's mistake cannot become one count shared by
+  unrelated visitors or a fresh count on every call (owner, OQ-052 (b)).
 - The address is read from the one request header that the host itself
   sets and a visitor cannot send. `address_from_headers(headers, host)`
   reads it for `railway` or `vercel` and returns `None` when it is
@@ -577,18 +584,19 @@ R-056)
 
 ### Time
 
-**C009-26. What the library adds to a call.** (R-020; pending OQ-050)
+**C009-26. What the library adds to a call.** (R-020; owner, OQ-050)
 
 | Step | When | Budget | Measured |
 | --- | --- | --- | --- |
 | Reserve, one call to the count store | Before the gateway, every call except `InvalidCall` | 2 seconds; past it, `NoCapacity` | One store call with one D1 statement: median 0.188 s (0.164 to 0.204) from a GitHub runner (OQ-047). The reserve itself, from Railway: not measured (T-17) |
-| Settle, one call to the count store | After an answer, before returning it | Not set by the design; proposed 2 seconds, pending OQ-050 | As above |
+| Settle, one call to the count store | After an answer, before returning it | 2 seconds (owner, OQ-050). Past it, the answer is still returned with `usage.allowance_amount` `None`, the LLM span records 0 units, and the reservation stands, so the day is over-counted | As above |
 | Give back | After a refusal by a provider or a fault | None on the consumer's path: it runs after the return | |
 | Token identifier check | First call of a process | Not set | Not measured |
-| Gateway request | Every call that reserved | Not set by the design; proposed 60 seconds, pending OQ-050 | |
+| Gateway request | Every call that reserved | 60 seconds from the moment it is sent, kept in platform's configuration, not a consumer argument (owner, OQ-050). Past it, `ModelFault` | |
 
 - So an answered call takes the model's time plus about two store calls,
-  about 0.4 seconds from a GitHub runner; a call refused by a limit takes
+  about 0.4 seconds from a GitHub runner, and at most about 64 seconds in
+  all (2 for `reserve`, 60 for the gateway, 2 for `settle`); a call refused by a limit takes
   one store call and no model time; `NoCapacity` comes within 5 seconds
   (C009-16).
 - If the time from Railway proves poor, settling may move to after the
@@ -712,11 +720,11 @@ given. Full text in ../OPEN_QUESTIONS.md.
 
 | Question | About | Rules |
 | --- | --- | --- |
-| OQ-048 | The names of the two address variables; what the library does with a missing environment | C009-2 |
-| OQ-049 | `max_output_tokens`: its default and ceiling | C009-5, C009-25 |
-| OQ-050 | The gateway timeout and the settle budget; units unknown after a slow settle | C009-11, C009-16, C009-26 |
-| OQ-051 | When a consumer may retry | C009-19 |
-| OQ-052 | A named model with an image; a visitor value that is not an address; tools and structured answers through the gateway | C009-5, C009-7, C009-9, C009-22 |
+| OQ-052 (a) | A named model with an image | C009-7, C009-9 |
+
+Answered by the owner on 2026-12-04 and no longer pending: OQ-048
+(C009-2), OQ-049 (C009-5, C009-25), OQ-050 (C009-11, C009-16, C009-26),
+OQ-051 (C009-19), OQ-052 (b) (C009-9, C009-22) and (c) (C009-5).
 
 Facts not yet confirmed, and the task that confirms each: the label route
 with a live request, embeddings and images through the gateway, a named
