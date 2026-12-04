@@ -4,6 +4,8 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-04
 
+- Added: OQ-043, what makes a judge be measured again after a label set
+  changes; a point for the design from the coordinating session's review.
 - Decided: an amendment to the approved SPEC.md, C-005, C-010 and BRIEF.md,
   approved by the owner in chat (D-008). It was drafted after an
   independent review passed on by the coordinating session. Changes:
