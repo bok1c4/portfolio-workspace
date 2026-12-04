@@ -218,10 +218,10 @@ def test_r015_a_named_model_is_refused_until_named_models_are_built(
     assert no_network == []
 
 
-@pytest.mark.parametrize("address", ["203.0.113.7", "NOT_A_VISITOR", ""])
-def test_r015_a_visitor_address_is_refused_until_visitors_are_built(
-    configured, no_network, address
-):
+@pytest.mark.parametrize("address", ["203.0.113.7", "2001:db8::1", "", 5])
+def test_r022_a_visitors_address_passed_to_generate_is_refused(configured, no_network, address):
+    """C009-9, C009-21: a visitor's calls are made in a question. The full
+    set of cases, in both environments, is in test_models_visitors.py."""
     with pytest.raises(models.InvalidCall):
         models.generate(HELLO, visitor_address=address)
     assert no_network == []

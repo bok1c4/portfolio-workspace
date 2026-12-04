@@ -4,6 +4,19 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-04
 
+- Added: visitors and questions in `portfolio_platform.models` (T-13; C-009
+  version 0.2): `models.question()` and its `Question` (an identifier made
+  by the library, calls refused outside the `with` block, `LimitReached`
+  with `per_question`, a question's pending give-backs sent before its next
+  `reserve`), `NOT_A_VISITOR`, `address_from_headers` (it names no header
+  until T-03, so it finds no address), the IPv6 cut to 64 bits, and the
+  `visitor` and `question` fields of `reserve`. Production calls now work:
+  with neither a question nor `NOT_A_VISITOR` a production call is
+  `InvalidCall`, and a visitor's address passed to `generate()` is
+  `InvalidCall` in both environments. The fakes' helper may point a
+  production configuration at a loopback address over http while the fakes
+  run. Named models, images and embeddings (T-14) and LLM spans (T-15) are
+  still refused or not built.
 - Added: the core of the model library `portfolio_platform.models` (T-12;
   C-009 version 0.2, development calls only): `generate()` with the label
   rules, `reserve` and its tiers, one gateway request through the label
