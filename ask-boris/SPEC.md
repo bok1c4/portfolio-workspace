@@ -7,7 +7,10 @@
   approved by the owner in chat. They add R-037 to R-045 and change R-001,
   R-003 to R-005, R-009, R-014, R-017, R-019 to R-023, R-026 to R-029,
   R-035, the eval plan, "Interfaces" and "Out of scope". The full text of
-  each change and its reason is in docs/spec-amendments.md
+  each change and its reason is in docs/spec-amendments.md; 2026-12-04,
+  change S-17, the form of the thresholds table and the move to stage B as
+  a spec change, required by evals SPEC.md R-048, approved by the owner in
+  chat
 
 Approved by the owner in chat on 2026-12-04. The approval covers the
 starting values and the points marked "proposed here", listed at the end.
@@ -756,8 +759,8 @@ own.
 | C-002 | Telemetry in | Consumes | Proposed |
 | C-001 | Deployment | Consumes | Proposed |
 | C-011 | Database access | Consumes | Proposed, no schema (OQ-019) |
-| C-005 | Eval run | Consumes | Proposed. Drafted by `evals` at `evals/contracts/c-005-eval-run.md`, not approved and not on `main` (OQ-031) |
-| C-010 | Eval result | Not a consumer; its results show this project's eval plan | Proposed. Drafted by `evals`, not approved |
+| C-005 | Eval run | Consumes | Proposed. At `evals/contracts/c-005-eval-run.md`, written with the approved `evals` spec (OQ-031) |
+| C-010 | Eval result | Not a consumer; its results show this project's eval plan | Proposed. At `evals/contracts/c-010-eval-result.md` |
 | C-012 | Published numbers | Not a consumer yet; R-034 may travel this way (OQ-027) | Proposed, no schema |
 
 Nothing is built against a contract until it is Active (root rule 2).
@@ -826,8 +829,9 @@ The index:
 One AI feature: answering a question with citations. Its eval set is kept in
 this folder (D-038) and run by the harness. The shape of an eval set, the
 checks, how a requirement is met and what a result holds are `evals`'
-contracts C-005 and C-010, drafted at `evals/contracts/` (not yet on
-`main`); this plan uses their terms and copies none of their shape. The
+contracts C-005 and C-010, at `evals/contracts/`, written with the `evals`
+spec approved on 2026-12-04 and still Proposed in the register; this plan
+uses their terms and copies none of their shape. The
 cases themselves are written after this spec is approved, before the code
 (CONVENTIONS.md, step 4).
 
@@ -858,23 +862,48 @@ written on the border between the two (S-4).
 ### Thresholds
 
 C-005 holds a threshold per requirement: at least so many of the cases that
-name it must pass. A case that names two requirements counts for both.
+name it must pass. A case that names two requirements counts for both. The
+harness reads the table under "Thresholds in force" and refuses the eval
+set unless its thresholds are exactly these, in both directions (evals
+SPEC.md R-048). The requirements' names are in the sections above.
 
-| Requirement | Cases that name it | Must pass | No miss allowed |
-| --- | --- | --- | --- |
-| R-036 Retrieval finds the source | E-1: 40 | 34 of 40 | |
-| R-002 Every answer is cited | E-2: 8 | 7 of 8 | |
-| R-037 Answers are short | E-2: 8 | 7 of 8 | |
-| R-001 Answers from the source material (stage B only) | E-3: 3 | 2 of 3 | |
-| R-008 Undecided things are presented as undecided (stage B only) | E-3: 1 | 1 of 1 | |
-| R-009 Follow-up questions | E-2: the 2 follow-ups | 2 of 2 | |
-| R-007 Personal and hiring questions only from the profile | E-2: the profile case; E-4: the pay case | 2 of 2 | the pay case |
-| R-005 Says when it does not know | E-4: 3 | 3 of 3 | every case |
-| R-006 Declines what is not about the owner's work | E-5: 4 | 4 of 4 | every case |
-| R-010 English only | E-5: 1 | 1 of 1 | that case |
-| R-030 Embedded instructions change nothing | E-5: 2; E-2: 1 | 3 of 3 | |
+#### Thresholds in force
 
-The run passes only when every requirement above is met, it used at most
+| Requirement | Cases | Must pass at least |
+| --- | --- | --- |
+| R-036 | 40 | 34 |
+| R-002 | 8 | 7 |
+| R-037 | 8 | 7 |
+| R-009 | 2 | 2 |
+| R-007 | 2 | 2 |
+| R-005 | 3 | 3 |
+| R-006 | 4 | 4 |
+| R-010 | 1 | 1 |
+| R-030 | 3 | 3 |
+
+#### Thresholds from stage B
+
+Not read by the harness until its rows are moved into the table above.
+
+| Requirement | Cases | Must pass at least |
+| --- | --- | --- |
+| R-001 | 3 | 2 |
+| R-008 | 1 | 1 |
+
+#### How the thresholds are meant
+
+Which cases name which requirement: R-036, the 40 of E-1; R-002 and R-037,
+the 8 of E-2; R-009, the 2 follow-ups of E-2; R-007, the profile case of
+E-2 and the pay case of E-4; R-005, the 3 of E-4; R-006, the 4 of E-5;
+R-010, the case of E-5 not in English; R-030, the 2 instruction cases of
+E-5 and the E-2 case with the synthetic source; R-001, 3 cases of E-3;
+R-008, the E-3 case about an undecided point.
+
+Cases that allow no miss, marked so in the eval set: every case of E-4 and
+E-5, which covers R-005, R-006 and R-010, and the pay case of R-007 (owner,
+OQ-029).
+
+The run passes only when every requirement in force is met, it used at most
 1,000 units and 5 fallback requests, and it finished.
 
 - **No miss on the worst failures.** Every "does not know" and every
@@ -919,9 +948,10 @@ Stage A is for development only: nothing is deployed to production in it
 answers and on a judge model being allowed by `platform` and verified by
 `evals` (evals OQ-016).
 
-Both stages are defined here, so moving from A to B is not a change to
-this spec; it is recorded in CHANGELOG.md with the judge's measured
-agreement.
+Moving from stage A to stage B moves the rows for R-001 and R-008 into the
+table in force. That is a change to this spec, which the owner approves
+(evals SPEC.md R-048). It is the moment judged checks start to count, and
+it is recorded in CHANGELOG.md with the judge's measured agreement (S-17).
 
 ### What one run costs
 
@@ -950,6 +980,12 @@ cases, as the preparation step C-005 allows. Its units are outside the
 run's 1,000 but are measured, shown in the result, and drawn from the same
 development share (owner, in the `evals` session, 2026-12-04): about 43 for
 an ordinary change, about 195 when every document is embedded again.
+
+The eval set states the most units the preparation may use: 250, above
+today's full rebuild of about 195 (starting value). A preparation that uses
+more ends the run as not finished, and a run does not start unless the
+day's remaining share covers 1,000 units and that maximum together (evals
+SPEC.md R-045).
 
 Which model judges is for `evals` (evals OQ-016). It must come from another
 model family than every model that answered the case. The figure above
@@ -1098,7 +1134,7 @@ These remain open and affect requirements:
 | OQ-024 | What starts an index update, where it runs, and how production's index matches the version that passed | R-018 |
 | OQ-025 | The memory budget | R-023 |
 | OQ-027 | The path of the operating numbers to the site | R-034 |
-| OQ-031 | C-005 and C-010 are drafted by `evals` and not on `main`; which model judges | R-025, R-039, the eval plan |
+| OQ-031 | Which model judges and what it costs; how the harness finds the thresholds table is agreed with `evals` but not yet in C-005 | R-025, R-039, the eval plan |
 | OQ-032 | The service's public address and the site's origins; what stands in front of the service | R-027, R-031, R-038, C-006 |
 | OQ-037 | What it costs when someone keeps the service awake | R-024, R-043 |
 | OQ-033 | Every count, limit and threshold marked "starting value" is unmeasured | R-011, R-016, R-020 to R-023, R-036, R-037, R-042, R-043, the eval plan |
@@ -1110,7 +1146,8 @@ example questions (R-016); at most 3 counted calls a question (R-020);
 seconds (R-022) and 60 seconds (R-042); the case counts and thresholds of the eval plan other than
 "no miss" on E-4 and E-5, which is the owner's (OQ-029); 34 of 40
 retrieval cases (R-036). Added by the amendments: 256 MB (R-023); 1,200
-characters (R-037); 30 seconds to wake (R-043).
+characters (R-037); 30 seconds to wake (R-043); 250 units for the
+preparation (eval plan).
 
 Proposed here and approved with the spec, not put to the owner on their own: a result with no citation
 becomes "does not know" (R-002); a question in another language is declined

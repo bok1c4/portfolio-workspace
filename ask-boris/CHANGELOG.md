@@ -4,6 +4,12 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-04
 
+- Decided: amendment S-17 to SPEC.md approved by the owner in chat on
+  2026-12-04 (D-008).
+- Changed: SPEC.md, eval plan: the thresholds under the heading "Thresholds
+  in force", in the form the harness reads, and those of R-001 and R-008
+  under "Thresholds from stage B"; moving to stage B is a spec change; the
+  preparation may use at most 250 units. No threshold changed its value.
 - Added: amendment S-17 proposed in `docs/spec-amendments.md`: the
   thresholds as one table the harness reads and one for stage B, as the
   approved `evals` spec requires (its R-048). Not approved; SPEC.md is

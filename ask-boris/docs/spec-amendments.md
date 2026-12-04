@@ -1,6 +1,6 @@
 # Amendments S-1 to S-16 to SPEC.md: ask-boris
 
-- Status: S-1 to S-16 approved 2026-12-04; S-17 proposed, not approved
+- Status: Approved 2026-12-04 (S-1 to S-16, and S-17 later the same day)
 - Date: 2026-12-04
 - Applies to: SPEC.md as approved on 2026-12-04, and
   `contracts/c-006-question-answering.md`, version 0.1
@@ -360,7 +360,7 @@ public repository (OQ-017). Whatever the profile says about contact,
 location or pay is then public in the repository itself, not only through
 the chat's answers.
 
-## S-17: The thresholds table the harness reads (proposed, not approved)
+## S-17: The thresholds table the harness reads
 
 Not from the review. The `evals` spec was approved and merged on 2026-12-04
 with a new requirement (evals SPEC.md R-048; owner, evals OQ-038): the
@@ -369,6 +369,8 @@ eval set unless they are exactly equal, in both directions, and unless this
 spec is marked approved. A threshold that applies only from a later stage
 must sit outside the table the harness reads. The form below was agreed
 with the `evals` session (evals OQ-042). No threshold changes its value.
+Approved by the owner in chat on 2026-12-04 and written into SPEC.md, where
+a short paragraph also says which cases name which requirement.
 
 (a) The "Thresholds" table of the eval plan is replaced by two tables, each
 under a heading of its own. The harness finds its table by the heading

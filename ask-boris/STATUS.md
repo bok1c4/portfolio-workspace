@@ -6,7 +6,7 @@
 | Gate | State |
 | --- | --- |
 | Brief | Approved 2026-12-04 |
-| Spec | Approved 2026-12-04; amended the same day, S-1 to S-16 |
+| Spec | Approved 2026-12-04; amended the same day, S-1 to S-17 |
 | Design document | Not started (the owner starts it as a separate step) |
 | Code | None (blocked on approved design document) |
 | Eval set and published result | None |
@@ -14,7 +14,7 @@
 
 ## Now
 
-SPEC.md is approved, with amendments S-1 to S-16: 45 requirements, the eval
+SPEC.md is approved, with amendments S-1 to S-17: 45 requirements, the eval
 plan with its thresholds and the allowance arithmetic, and the traceability
 table. Contract C-006 is written at `contracts/c-006-question-answering.md`,
 version 0.2.
@@ -26,12 +26,11 @@ approved in chat on 2026-12-04 (`docs/spec-amendments.md`). Nothing is in
 progress.
 
 The eval set is planned in two stages. No eval set exists yet. Production
-is not deployed before stage B, when judged checks run (R-039).
+is not deployed before stage B, when judged checks run (R-039); moving to
+stage B is a spec change the owner approves (S-17).
 
 ## Next
 
-- The owner decides on amendment S-17 (the form of the thresholds table,
-  required by the approved `evals` spec; `docs/spec-amendments.md`).
 - The owner approves the `evals` spec, whose draft contracts C-005 and
   C-010 the eval plan is written to (OQ-031).
 - The coordinating session looks at proposals P-006 to P-009.
