@@ -4,6 +4,12 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-04
 
+- Added: a hand-started live check of the model library (`confirm`, input
+  `library_check`). Its first run made six calls through the library on the
+  real development gateway and count store, and all behaved as specified:
+  a text call, a tool call, an image (answered by the image model), an
+  embedding, a call inside a question, and a named model refused (OQ-027).
+  Not yet seen live: the fallback path and a quota refusal.
 - Fixed: the deploy reads a route's elements from `result.version.data`,
   where Cloudflare holds them. The second run of `cloudflare-dev` created,
   versioned and deployed the route `portfolio` on `portfolio-dev` and then

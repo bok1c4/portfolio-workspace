@@ -124,6 +124,12 @@ whose wording the owner must confirm: a new goal for the Supabase databases
   `internalCode` is read as an error code. The fake gateway sends the headers
   as seen. Still unconfirmed as before; OQ-054 (a) (where the expected id comes
   from) stays the owner's choice.
+- T-16 is merged and applied in development: `config/models.yaml`, the
+  route `portfolio` live on `portfolio-dev`, the limits in `counts-dev`.
+  On 2026-12-04 the first live calls went through the library to the real
+  development gateway and count store and behaved as specified (`confirm`
+  run 47379796766). Not yet seen live: the fallback path to OpenRouter and
+  a quota refusal. Production is untouched until the go-live rotation.
 - T-13, the library's visitors and questions, is merged: `models.question`, `NOT_A_VISITOR`, the IPv6 cut, the
   per-question and per-visitor refusals, give-backs sent before a question's
   next `reserve`, and production calls. `address_from_headers` exists but
