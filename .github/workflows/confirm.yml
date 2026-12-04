@@ -41,6 +41,11 @@ on:
         description: Workers AI id for the hard label (empty for the default)
         required: false
         default: ""
+      library_check:
+        description: Also make live calls through the model library (development)
+        type: boolean
+        required: false
+        default: false
       measure_worker:
         description: Also deploy the throwaway Worker and time 20 calls (T-02)
         type: boolean
@@ -101,3 +106,31 @@ jobs:
         env:
           CLOUDFLARE_EDIT_TOKEN: ${{ secrets.CLOUDFLARE_EDIT_TOKEN }}
         run: bash platform/scripts/measure-worker.sh
+
+  # One live pass through the model library (T-01, T-16): the token check,
+  # `reserve` at the development count store, the development gateway and
+  # `settle`, for a text call, a tool call, an image, an embedding and a
+  # question. Off unless asked for. The library is installed in a step that
+  # holds no secret; the keys reach only the step that runs the check.
+  library-check:
+    if: github.ref == 'refs/heads/main' && inputs.library_check
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: development
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Install the library (no secret here)
+        run: python -m pip install --quiet --disable-pip-version-check ./platform/lib/python
+      - name: Call through the library, with the development keys
+        env:
+          PLATFORM_ENVIRONMENT: development
+          PLATFORM_GATEWAY_URL: https://gateway.ai.cloudflare.com/v1/45269997070c24d696e17209fea4b432/portfolio-dev
+          PLATFORM_COUNT_STORE_URL: https://counts-dev.bok1c4.workers.dev
+          CLOUDFLARE_GATEWAY_TOKEN: ${{ secrets.CLOUDFLARE_GATEWAY_TOKEN }}
+          COUNT_STORE_SECRET: ${{ secrets.COUNT_STORE_SECRET }}
+        run: python platform/scripts/live_library_check.py
