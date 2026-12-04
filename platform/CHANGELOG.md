@@ -4,6 +4,12 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-04
 
+- Fixed: the deploy reads a route's elements from `result.version.data`,
+  where Cloudflare holds them. The second run of `cloudflare-dev` created,
+  versioned and deployed the route `portfolio` on `portfolio-dev` and then
+  failed reading it back. Seen with the route live: each label is answered
+  by its own model, a request with no metadata is refused (HTTP 500, no
+  model), and the image model answers about an image (OQ-027).
 - Fixed: the rendered route gives the fallback model node a fallback
   output, leading to the end. Cloudflare refused the route without one on
   the first run of `cloudflare-dev` (HTTP 400, "Required"). The same run
