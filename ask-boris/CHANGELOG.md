@@ -4,6 +4,24 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-04
 
+- Added: SPEC.md as a full draft: requirements R-001 to R-035 with
+  acceptance criteria, the eval plan (groups E-1 to E-7, thresholds, what
+  one run costs against the 1,000 units of D-061), the allowance arithmetic
+  and the traceability table. Status: Draft, awaiting the owner's approval.
+- Added: contract C-006, version 0.1, at
+  `contracts/c-006-question-answering.md`: two requests, seven results,
+  written for the browser calling the service directly.
+- Decided: the owner's answers in chat on who calls the service (OQ-018),
+  what a citation opens (OQ-006), which documents are indexed and where the
+  profile and the repository list live (OQ-017), the strictness of the gate
+  (OQ-029), how an answer appears (OQ-022), which operating numbers are
+  published (OQ-027) and labelling answers for the judge (OQ-030).
+- Changed: OPEN_QUESTIONS.md: OQ-005 to OQ-007, OQ-018, OQ-021, OQ-022 and
+  OQ-026 resolved; OQ-029 and OQ-030 raised and resolved; OQ-031 to OQ-033
+  raised; notes added to OQ-008, OQ-017, OQ-019, OQ-023, OQ-024 and OQ-027.
+- Added: proposals P-006 to P-008: the location of C-006, the owner's
+  decisions that bind `site`, and what the spec needs from `platform`.
+- Changed: STATUS.md: phase Spec.
 - Changed: proposals P-001 to P-005 marked Applied. The coordinating session
   applied them in pull request 45: D-059 and D-060, the amendment to D-049,
   the note on C-006, the new contract C-011 for database access, and the

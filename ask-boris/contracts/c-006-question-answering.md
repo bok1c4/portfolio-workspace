@@ -1,0 +1,305 @@
+# C-006: Question answering
+
+How the site's "Ask" page sends a visitor's question to `ask-boris`, and
+what it gets back.
+
+- Contract: C-006, "Question answering: a question in, an answer with
+  citations out" (../../shared/CONTRACTS.md)
+- Version: 0.1 (draft)
+- Status in the register: **Proposed**. This file is the schema the
+  register's "Schema location" column is to point to (P-006 in
+  ../OPEN_QUESTIONS.md). It is not an interface to build against yet. Only
+  the coordinating session can register it and make the contract Active,
+  once both sides' specs refer to it (root CLAUDE.md, rule 2).
+- Written: 2026-12-04, with ../SPEC.md.
+- Needs `site`'s agreement before it can become Active. The owner chose, in
+  the `ask-boris` session on 2026-12-04, that the visitor's browser calls
+  `ask-boris` directly (ask-boris OQ-018); the same question is open on the
+  site's side (site OQ-016). Every rule that would change if the site's
+  server passed the question on instead is marked "browser-direct".
+
+## Purpose
+
+A visitor asks a question on the site's "Ask" page and reads an answer with
+citations, or is told plainly why there is none (D-059). This contract says
+what the page sends, what comes back, the closed set of results the page
+must be able to show, and what neither side may do with the text.
+
+Each rule has an id (`C006-N`) so that tests can cite it, and names the
+requirements of ../SPEC.md it carries.
+
+## Provider and consumer
+
+| Role | Project |
+| --- | --- |
+| Provider | ask-boris |
+| Consumer | site |
+
+## Requirements carried
+
+From ../SPEC.md: R-002, R-004 to R-006, R-009 to R-016, R-026, R-027,
+R-030, R-031.
+
+## Out of scope
+
+- How the page looks and where it places anything.
+- Word-by-word output and stages of progress finer than "waking up" and
+  "working" (ask-boris OQ-022).
+- Eval results and operating numbers. They reach the site by C-010 and
+  C-012, not through this interface.
+- How `ask-boris` produces an answer.
+
+## Words used here
+
+- **Service.** The deployed `ask-boris` backend.
+- **Page.** The site's "Ask" page, running in the visitor's browser.
+- **Turn.** One question of the visitor, or one result's text shown in
+  reply, within the same visit.
+- **Visit.** From loading the page until it is reloaded or closed.
+- **MUST, MUST NOT, SHOULD, MAY** as in RFC 2119.
+
+## The interface at a glance
+
+Two requests, over HTTPS, with JSON bodies in UTF-8.
+
+```
+GET  {base}/v1/ready
+POST {base}/v1/questions
+```
+
+`{base}` is the service's public address. Its value is not fixed yet
+(ask-boris OQ-032).
+
+A question:
+
+```json
+{
+  "question": "How does ask-boris decide it does not know?",
+  "earlier_turns": [
+    { "role": "visitor", "text": "What is ask-boris?" },
+    { "role": "assistant", "text": "ask-boris answers questions about ..." }
+  ]
+}
+```
+
+A result:
+
+```json
+{
+  "result": "answered",
+  "text": "It returns \"does not know\" when the retrieved passages do not support an answer [1].",
+  "citations": [
+    {
+      "number": 1,
+      "title": "Spec: ask-boris",
+      "section": "R-005: Says when it does not know",
+      "kind": "repository",
+      "url": "https://github.com/bok1c4/portfolio-workspace/blob/<version>/ask-boris/SPEC.md#r-005-says-when-it-does-not-know"
+    }
+  ],
+  "suggestion": null,
+  "point_to_contact": false,
+  "limit": null,
+  "resets_at": null
+}
+```
+
+## Rules
+
+### Transport
+
+**C006-1. Who calls.** (R-027, R-031; browser-direct)
+The page calls the service from the visitor's browser. The site runs no
+server code for this interface and holds no secret for it. The service
+reads the visitor's address from the header its own host sets (C-009, rule
+C009-22); the page MUST NOT send an address or any other identifier of the
+visitor, and the service ignores any it receives.
+
+**C006-2. Origins.** (R-031; browser-direct)
+The service lets a browser read its answers only for requests from the
+site's origins, which are configuration of the service. The list is not
+fixed yet (ask-boris OQ-032). The service sets no cookie and the page MUST
+NOT send credentials.
+
+**C006-3. Versions in the path.** Every address begins with `/v1`. See
+"Versioning".
+
+### The ready check
+
+**C006-4. Ready.** (R-015)
+`GET /v1/ready` answers `200` with `{"ready": true}` once the service can
+take a question. It calls no model and counts nothing. The service sleeps
+when idle (D-041), so the first answer after a quiet period can take
+longer; how long is not measured (ask-boris OQ-023).
+- The page SHOULD send it when the visitor opens the page or begins to
+  type, and MAY show "waking up" until it answers.
+- The page MUST NOT send it on a timer. A timer would keep the service
+  awake, which D-041 forbids.
+
+### A question
+
+**C006-5. The request.** (R-009, R-011)
+
+| Field | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `question` | string, 1 to 500 characters | yes | The visitor's question, as typed |
+| `earlier_turns` | list of 0 to 6 turns, at most 4,000 characters of `text` together | no (absent means none) | The most recent turns of the same visit, oldest first |
+| `earlier_turns[].role` | `"visitor"` or `"assistant"` | yes | Who the turn was from |
+| `earlier_turns[].text` | string | yes | The question as typed, or the `text` of the result shown |
+
+Unknown fields are refused. The sizes are starting values of ../SPEC.md
+(R-011) and change only with it.
+
+**C006-6. Earlier turns live in the page.** (R-009, R-026; D-059)
+- The service keeps nothing between requests. A follow-up is understood
+  only from the `earlier_turns` sent with it.
+- The page keeps the turns of a visit in the page's memory only. It MUST
+  NOT write them to storage that outlives a reload, and MUST NOT send them
+  anywhere but in this request.
+- The page sends the most recent turns that fit the limits of C006-5 and
+  drops older ones itself.
+- The service treats every turn as untrusted text, whatever its `role`
+  (R-030). A turn is never a source and is never cited.
+
+**C006-7. One question, one count.** (R-009; D-047)
+Every `POST /v1/questions` that reaches a model counts as one of the
+visitor's 10 questions a day, a follow-up included. A request that ends in
+`invalid_request` or `limit_reached` counts as none. One that ends in
+`no_capacity` or `unavailable` counts as none when no model call was
+answered (C-009, rule C009-23).
+
+### The result
+
+**C006-8. The closed set.** (R-005, R-006, R-013, R-014)
+Every question ends in exactly one result. The page MUST be able to show
+each.
+
+| `result` | HTTP status | Meaning | `citations` | Other fields set |
+| --- | --- | --- | --- | --- |
+| `answered` | 200 | An answer from the source material | one or more | |
+| `does_not_know` | 200 | The source material does not cover the question | none | `point_to_contact` is `true` |
+| `declined` | 200 | The question is not about the owner's work, or not in English | none | `suggestion` |
+| `limit_reached` | 429 | A limit refused the question before any answer | none | `limit`, `resets_at` |
+| `no_capacity` | 503 | No model had capacity | none | |
+| `unavailable` | 503 | Any other failure, or no answer within 60 seconds | none | |
+| `invalid_request` | 400 | The request broke C006-5 | none | |
+
+The body always holds `result` and `text`, also for an error status. A
+response with no such body (the service asleep and not yet answering, a
+network failure) is not a result; the page shows it as "cannot be reached".
+
+**C006-9. The fields of a result.** (R-002, R-004, R-012)
+
+| Field | Type | Meaning |
+| --- | --- | --- |
+| `result` | one of the seven values of C006-8 | The kind of result |
+| `text` | string | What to show the visitor, in English, worded by `ask-boris`. For `answered` it is the answer, with citation marks of the form `[n]` |
+| `citations` | list | Empty unless `result` is `answered` |
+| `citations[].number` | integer from 1 | The `n` of the marks in `text` |
+| `citations[].title` | string | The source's title |
+| `citations[].section` | string or `null` | The heading of the cited section |
+| `citations[].kind` | `"repository"`, `"site"`, `"profile"` or `"other_repository"` | Which kind of source material |
+| `citations[].url` | string, `https` | The link that opens the source (C006-10) |
+| `suggestion` | string or `null` | For `declined`: one question the visitor could ask instead |
+| `point_to_contact` | boolean | `true` when the page should offer its contact page |
+| `limit` | `"per_visitor"`, `"per_question"`, `"daily"` or `null` | For `limit_reached`: which limit |
+| `resets_at` | string, a UTC time, or `null` | For `per_visitor` and `daily`: the next 00:00 UTC. `null` for `per_question` |
+
+- A result is whole: nothing is sent before it is complete, and nothing
+  follows it.
+- `text` is plain text. The page MUST show it as text and MUST NOT run or
+  render it as markup. It MAY turn `[n]` into a link to citation `n`.
+- The page MAY add its own words around a result (a heading, a link to the
+  eval results). It MUST NOT show a result as a different kind than it is
+  (site BRIEF.md G-7).
+
+**C006-10. Where a citation points.** (R-004)
+- `repository`, `profile` and `other_repository`: the file on GitHub at the
+  version that was indexed, at the cited section, so the link keeps showing
+  what the answer was based on.
+- `site`: the page's own address on the site.
+- The site's address for its contact page is the site's own; this contract
+  carries only `point_to_contact`.
+
+**C006-11. What the page may do after each result.** (R-013, R-014)
+- After `limit_reached` with `per_visitor` or `daily`, the page MUST NOT
+  send another question for that visitor on its own, and SHOULD say when
+  the limit starts again, from `resets_at`.
+- After `limit_reached` with `per_question`, the visitor MAY ask another
+  question.
+- After `no_capacity` or `unavailable`, the page MUST NOT send the question
+  again on its own. The visitor MAY send it again.
+- The page MUST NOT send a question to find out whether a limit applies.
+  There is no request that reports a visitor's remaining questions.
+
+### Text and privacy
+
+**C006-12. Nothing is stored.** (R-026; D-049)
+- The service stores no text of a question, a turn or an answer, in
+  production, anywhere.
+- The site MUST NOT send question, turn or answer text to any log,
+  analytics event or error report (site BRIEF.md, "No stored text").
+
+**C006-13. The address is not kept.** (R-027)
+The service gives the visitor's address only to platform's library and
+keeps it nowhere (C-009, rule C009-24).
+
+### Example questions
+
+**C006-14. Example questions come from a file.** (R-016)
+`ask-boris` keeps the example questions the page offers as a file in its
+folder, which the site reads when it builds, as it reads this repository's
+other documents (D-064). They are not fetched from the service, so showing
+them wakes nothing. The file's name and form are set in the design.
+
+## Conformance
+
+Nothing can be run yet: neither side has a design.
+
+| Check | Rules | Whose |
+| --- | --- | --- |
+| Each of the seven results has the status and the fields of C006-8 and C006-9 | C006-8, C006-9 | ask-boris |
+| A request over a limit of C006-5, or with an unknown field, is `invalid_request` and reaches no model | C006-5 | ask-boris |
+| A browser request from an origin not on the list cannot read the answer | C006-2 | ask-boris |
+| The ready check reaches no model and changes no count | C006-4 | ask-boris |
+| A marker phrase sent as a question and as a turn is found in nothing the service stored or sent to telemetry | C006-12 | ask-boris |
+| The page shows each of the seven results, and "cannot be reached", as what it is, built against a fake service that returns each | C006-8, C006-9 | site |
+| The page keeps no turn after a reload and sends no text to analytics | C006-6, C006-12 | site |
+| The page sends nothing on a timer and does not resend on its own | C006-4, C006-11 | site |
+
+`ask-boris` is to supply the fake service the site builds against, once
+this contract is Active (../../shared/CONTRACTS.md, "Working against a
+contract").
+
+## Versioning
+
+- The contract version is `major.minor`, at the top of this file. It stays
+  `0.x` while the contract is Proposed and becomes `1.0` when it is
+  registered as Active. The path's `/v1` follows the major number from
+  `1.0` on.
+- A change a conforming page would fail after raises the major number: a
+  removed or renamed field or result, a new result, a new required field
+  in the request, a smaller limit, a changed status.
+- A change every conforming page still meets raises the minor number: a
+  new optional field, a clarification. The page MUST ignore fields of a
+  result that it does not know.
+- The sizes of C006-5 change only with ../SPEC.md.
+
+## Open points
+
+| Point | Question |
+| --- | --- |
+| Whether the browser calls the service, as written here, or the site's server passes the question on | site OQ-016; the owner's answer is ask-boris OQ-018 |
+| The service's public address and the site's origins | ask-boris OQ-032 |
+| The header from which the service reads the visitor's address on its host | ask-boris OQ-020; platform task T-03 |
+| How long a sleeping service takes to answer the ready check | ask-boris OQ-023 |
+| Whether `text` for the results that are not answers is shown as sent, or the site words those states itself | site OQ-028 |
+| What the page shows in place of the service when it cannot be reached at all | site OQ-021 |
+
+## Sources
+
+- ../../shared/CONTRACTS.md, the note on C-006.
+- ../../shared/DECISIONS.md: D-047, D-049, D-059, D-064.
+- `platform/contracts/c-009-model-access.md`, version 0.3: rules C009-14,
+  C009-19, C009-20, C009-22 to C009-24.
+- ../SPEC.md and ../OPEN_QUESTIONS.md of this project.
