@@ -6,7 +6,9 @@
 - Amended: 2026-12-03, changes S-1 to S-3 to R-013, R-014, R-015 and R-056
   (OQ-035), S-4 to R-051 (OQ-038), S-5 to R-003 (OQ-037) and S-6 to R-039
   (OQ-039), each approved by the owner in chat; 2026-12-04, change S-7 to
-  R-014 (OQ-040), approved by the owner in chat
+  R-014 (OQ-040), approved by the owner in chat; 2026-12-04, change S-8 to
+  R-022, with the glossary, the note to R-023 and R-056's first and fourth
+  criteria (OQ-053), proposed 2026-12-04, not yet approved by the owner
 
 This spec covers the minimal platform only: goals G-1 to G-4 of BRIEF.md. It
 says what the platform does, never how. A technology is named only where a
@@ -105,8 +107,13 @@ requirements when their turn comes. See "Out of scope".
   use: 60 percent for production, 40 percent for development.
 - **Unit.** The measure in which Cloudflare Workers AI counts its free daily
   allowance (SQ-009).
-- **Per-visitor limit.** The most model calls one visitor may cause in a
-  day: 10 (owner, OQ-013).
+- **Per-visitor limit.** The most questions one visitor may ask in a day,
+  10, and the most counted calls one question may cause, 6 (owner, OQ-013
+  and OQ-053; amended 2026-12-04, S-8, proposed, not yet approved by the
+  owner).
+- **Question.** One request a visitor makes to one demo, together with
+  every counted call the demo's service makes while handling it (R-022,
+  note; added 2026-12-04, S-8, proposed, not yet approved by the owner).
 - **Daily cap.** The most model usage production may cause in one day: its
   share at every provider. The owner set 60 percent of the Workers AI
   allowance (OQ-013, OQ-014); applying the same split to OpenRouter is
@@ -117,9 +124,11 @@ requirements when their turn comes. See "Out of scope".
 - **"No capacity".** The result of a call that our limits allowed but that
   no provider would answer, or that could not be counted because the count
   store could not be reached (R-056).
-- **Counted call.** For the per-visitor limit, a call that generates text.
-  An embedding request is not counted. The count is one per visitor across
-  every demo (owner, OQ-031).
+- **Counted call.** For the per-visitor limit, a call that generates text,
+  counted for the question it belongs to. An embedding request is not
+  counted. The count of questions is one per visitor across every demo
+  (owner, OQ-031; amended 2026-12-04, S-8, proposed, not yet approved by
+  the owner).
 - **Count store.** The one small store outside Railway where platform keeps
   daily counts, the hashes and salts of R-053, the limits in force and
   monthly records, at a cost of 0 USD (owner, OQ-030; amended 2026-12-03,
@@ -472,30 +481,73 @@ requirements when their turn comes. See "Out of scope".
 
 ### R-022: Per-visitor limit
 
-- Requirement: The client library shall refuse counted calls caused by one
-  visitor beyond the per-visitor limit of 10 a day, counted across every
-  demo (owner, OQ-013, OQ-019, OQ-031).
-- Why: G-3, "enforces a per-visitor limit".
+- Proposed: amendment S-8 (OQ-053), 2026-12-04, not yet approved by the
+  owner. Until the owner approves it, R-022 as approved on 2026-12-03
+  stands; that text is quoted in OPEN_QUESTIONS.md, OQ-053.
+- Requirement: The client library shall refuse a counted call caused by
+  one visitor when it would begin that visitor's eleventh question of the
+  day, counted across every demo, or when it would be the seventh counted
+  call of one question (owner, OQ-013, OQ-019, OQ-031, OQ-053; amended
+  2026-12-04, S-8, proposed, not yet approved by the owner).
+- Why: G-3, "enforces a per-visitor limit". An agent makes about 4 to 5
+  model calls for one question, so a limit of 10 calls gave a visitor
+  about 2 questions a day (OQ-053).
 - Acceptance:
-  - Given a visitor below the limit, when they cause a model call, then it
-    is answered.
-  - Given a visitor at the limit, when they cause another model call on the
-    same day, then it is refused with a distinct "limit reached" result,
-    and no model is called.
-  - Given a visitor at the limit, when another visitor causes a model call,
-    then that call is answered.
-  - Given a visitor at the limit on one day, when the next day begins, then
-    their calls are answered again.
-  - Given a visitor who caused 6 counted calls in one demo and 4 in another
-    today, when they cause one more counted call in either demo, then it is
+  - Given a visitor with fewer than 10 questions today, when they ask a
+    question, then its counted calls are answered, up to and including the
+    sixth.
+  - Given a question with 6 counted calls, when the service makes a
+    seventh counted call for it, then that call is refused with a distinct
+    "limit reached" result, no model is called, and the visitor's count of
+    questions does not change.
+  - Given a visitor who asked 10 questions today, when they ask another
+    question, then its first counted call is refused with a distinct
+    "limit reached" result and no model is called.
+  - Given a visitor who asked 10 questions today, when one of those
+    questions makes a further counted call within its 6, then that call is
+    answered.
+  - Given a visitor who asked 10 questions today, when another visitor
+    asks a question, then its calls are answered.
+  - Given a visitor who asked 10 questions on one day, when the next day
+    begins, then their questions are answered again.
+  - Given a visitor who asked 6 questions in one demo and 4 in another
+    today, when they ask one more question in either demo, then it is
     refused.
-  - Given a visitor at the limit, when they cause an embedding request, then
-    it is not refused by this limit.
+  - Given a visitor's question in one demo with 6 counted calls, when
+    another demo makes a counted call for the same visitor while handling
+    another request, then that call is answered as a call of another
+    question.
+  - Given a counted call that is refused by a limit, refused by every
+    provider or failed with a fault, when the visitor's counts are read,
+    then that call does not count toward its question's 6 calls; and a
+    question none of whose counted calls was answered does not count
+    toward the visitor's 10.
+  - Given a question still being handled at 00:00 UTC, when it makes a
+    counted call after midnight, then that call is counted on the new day
+    as the first call of a new question.
+  - Given a visitor who asked 10 questions today, when they cause an
+    embedding request, then it is not refused by this limit.
 - Verified by: test
-- Note: visitors are told apart by network address, handled as R-053
-  says. Visitors behind one shared address share one limit. The gateway
-  cannot enforce this limit: it applies one limit to all requests and never
-  sees the visitor (Cloudflare's documentation, read 2026-12-03).
+- Note: a question is one request a visitor makes to one demo; every
+  counted call the demo's service makes while handling that request
+  belongs to it, and to no other question. The client library tells
+  questions apart by an identifier it makes itself, fresh and random for
+  each question, so no two questions share one, in one demo or across
+  demos, and a question's calls are never spread over two demos: a call
+  another demo makes for the same visitor belongs to a question of that
+  demo. A service that wrongly treats each counted call as a question of
+  its own gives the visitor 10 counted calls a day, the limit as first
+  approved; one that wrongly keeps one question across many requests
+  gives the visitor at most 6 counted calls for all of them. Either
+  mistake costs the visitor, never the allowance. One visitor may cause
+  up to 60 counted calls a day; the daily cap of R-023 holds all visitors
+  together (see its note). If giving back a refused or failed call cannot
+  be recorded, the call stays counted: a visitor is over-counted, never
+  under-counted. Visitors are told apart by network address, handled as
+  R-053 says. Visitors behind one shared address share one limit. The
+  gateway cannot enforce this limit: it applies one limit to all requests
+  and never sees the visitor (Cloudflare's documentation, read
+  2026-12-03).
 
 ### R-023: Daily cap
 
@@ -515,9 +567,13 @@ requirements when their turn comes. See "Out of scope".
 - Verified by: test
 - Note: what the cap buys, at the costs per question in SQ-009 (assumed,
   not measured): 6,000 units is about 48 hard, 158 medium or 660 simple
-  questions a day, plus 30 on the fallback. With 10 calls each, between
-  about 5 and 16 visitors can use their full limit on a day of hard or
-  medium questions.
+  calls a day, plus 30 on the fallback. A visitor may cause up to 60
+  counted calls a day (R-022): at these costs one visitor using their full
+  limit on hard calls could spend the whole share, about 2 to 3 could on
+  medium calls, and about 11 on simple calls (amended 2026-12-04, S-8,
+  proposed, not yet approved by the owner; with the limit of 10 calls
+  first approved it was between about 5 and 16 visitors on hard or medium
+  calls).
 
 ### R-024: Embeddings use one model
 
@@ -611,8 +667,9 @@ requirements when their turn comes. See "Out of scope".
 - Why: G-3 and G-4. Railway services sleep and may hold no state (D-041),
   so a count kept in a service would reset each time it sleeps.
 - Acceptance:
-  - Given a visitor with 4 counted calls today, when the service that
-    answered them has slept and woken, then the visitor's count is still 4.
+  - Given a visitor who asked 4 questions today, when the service that
+    answered them has slept and woken, then the visitor's count is still 4
+    (amended 2026-12-04, S-8, proposed, not yet approved by the owner).
   - Given development usage recorded by a CI run, when a call is made from
     the owner's machine on the same day, then it is counted against the same
     development share.
@@ -620,9 +677,11 @@ requirements when their turn comes. See "Out of scope".
     sent, then it is refused with "no capacity", never answered uncounted
     (proposed here).
   - Given the count store, when everything in it is listed, then it holds
-    only counts, the hashes and salts of R-053, the limits in force, and
-    the records of R-030 with the figures collected for them (amended
-    2026-12-03, S-2).
+    only counts, the hashes and salts of R-053, the random identifiers of
+    the day's questions, the limits in force, and the records of R-030
+    with the figures collected for them (amended 2026-12-03, S-2; the
+    identifiers of questions added 2026-12-04, S-8, proposed, not yet
+    approved by the owner).
 - Verified by: test
 
 **Budget (G-4)**
@@ -1088,7 +1147,7 @@ No test exists yet: nothing may be written before the design is approved.
 | R-019 Fall back when a quota is used up | Worker tests titled `R-019: ...` in `store/worker/test`; shared examples `reserve-primary-with-fallback`, `fallback-when-primary-share-spent`, `settle-answered-by-fallback` in `store/examples`, run against both | Partly: the count store's tiers and fallback reservation are tested; the library and the gateway route (T-12, T-16) are not built |
 | R-020 No capacity is reported, not hidden | Not yet written | Not started |
 | R-021 The answer names its model | Not yet written | Not started |
-| R-022 Per-visitor limit | Worker tests titled `R-022: ...` in `store/worker/test`, `test_r022_...` (Python fake of the Worker); shared examples `visitor-limit`, `settle-failed-gives-back`, `production-needs-a-visitor` in `store/examples`, run against both | Partly: the count store's per-visitor count is tested, including 20 calls at once; the library's refusal (T-13) is not built; not deployed |
+| R-022 Per-visitor limit | Worker tests titled `R-022: ...` in `store/worker/test`, `test_r022_...` (Python fake of the Worker); shared examples `visitor-limit`, `settle-failed-gives-back`, `production-needs-a-visitor` in `store/examples`, run against both | Partly: the count store's per-visitor count is tested, including 20 calls at once; the library's refusal (T-13) is not built; not deployed. S-8 (proposed, not yet approved): the count store counts calls, not questions, until T-25 |
 | R-023 Daily cap | Worker tests titled `R-023: ...` in `store/worker/test`, `test_r023_...` (Python fake of the Worker); shared examples `daily-cap-reached`, `reserve-twice`, `settle-answered-by-primary`, `settle-refused-gives-back`, `settle-twice`, `bad-input-names-the-field` in `store/examples`, run against both | Partly: shares, the daily refusal and 20 calls at once against room for 10 are tested in the local runtime and the fake; the library (T-12) is not built; not yet confirmed on Cloudflare's D1 (T-02) |
 | R-024 Embeddings use one model | Not yet written | Not started |
 | R-025 Development and production calls are told apart | Worker tests titled `R-025: ...` in `store/worker/test`, `test_r025_...` (Python fake of the Worker); shared examples `secret-refused` in `store/examples`, run against both; cases `r025_...` in `scripts/deploy-count-store_test.sh` (the deploy fails unless the Worker answers for its own environment) | Partly: one store per environment, refusing any other secret, with separate totals, is tested locally; not deployed |
@@ -1129,13 +1188,14 @@ No test exists yet: nothing may be written before the design is approved.
 Full text in OPEN_QUESTIONS.md. The owner answered OQ-011, OQ-013 to
 OQ-026 and OQ-028 to OQ-031 in chat on 2026-12-03; they are resolved there
 and written into the requirements above. OQ-032 to OQ-035, raised by the
-design, are also answered; OQ-035 produced the amendments S-1 to S-3. Three remain open:
+design, are also answered; OQ-035 produced the amendments S-1 to S-3. These remain open and affect requirements:
 
 | Question | About | Requirements that depend on it |
 | --- | --- | --- |
 | OQ-002 | Do the stage 1 workloads fit the free tiers? Answered by the first measurements during the build. | R-035 |
 | OQ-009 | What each consuming project needs from platform | the schemas of C-001, C-002, C-009 |
 | OQ-027 | Unconfirmed gateway facts: label routing on a free account, embeddings and images through it, keys, logging per environment. The owner's answer: if the spec is approved, these are checked as the first step of the design. | R-015, R-017, R-019, R-024, R-043, R-046, R-055 |
+| OQ-053 | The wording of amendment S-8: the per-visitor limit counts questions, at most 6 counted calls each | R-022, R-023 (note), R-056 |
 
 Starting values, accepted by the owner on 2026-12-03: telemetry readable
 within 5 minutes (R-007 to R-009); telemetry sent within 30 seconds of a
