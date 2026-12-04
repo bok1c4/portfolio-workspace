@@ -4,6 +4,9 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-04
 
+- Decided: the count store is built on the measured Worker timing
+  (OQ-047), with Cloudflare's placement setting on and the Railway service
+  in a European region; the time from Railway is measured at first deploy.
 - Changed: the Worker timing ran (OQ-047). One call with one D1 statement
   took a median of 0.188 seconds from a GitHub runner, above the 0.15 the
   design set and well below the REST API's figures. The account's
