@@ -1,8 +1,11 @@
 # Spec: ask-boris
 
-- Status: Draft, awaiting the owner's approval
+- Status: Approved 2026-12-04
 - Brief: approved 2026-12-04
 - Last updated: 2026-12-04
+
+Approved by the owner in chat on 2026-12-04. The approval covers the
+starting values and the points marked "proposed here", listed at the end.
 
 This spec says what `ask-boris` must do, never how. A technology is named
 only where a decision in ../shared/DECISIONS.md or a contract fixes it, and
@@ -937,7 +940,7 @@ These remain open and affect requirements:
 | OQ-032 | The service's public address and the site's origins | R-031, C-006 |
 | OQ-033 | Every count, limit and threshold marked "starting value" is unmeasured | R-011, R-016, R-020 to R-022, R-036, the eval plan |
 
-Starting values, put to the owner with this spec: a question of at most 500
+Starting values, approved with this spec: a question of at most 500
 characters and 6 earlier turns of 4,000 characters together (R-011); 3 to 6
 example questions (R-016); at most 3 counted calls a question (R-020);
 3,000 estimated tokens in and 400 out per text call (R-021); 10, 30 and 60
@@ -945,7 +948,7 @@ seconds (R-022); the case counts and thresholds of the eval plan other than
 "no miss" on E-4 and E-5, which is the owner's (OQ-029); 34 of 40
 retrieval cases (R-036).
 
-Proposed here, not put to the owner on their own: a result with no citation
+Proposed here and approved with the spec, not put to the owner on their own: a result with no citation
 becomes "does not know" (R-002); a question in another language is declined
 (R-010); a ready check (R-015); example questions kept by this project and
 each one an eval case (R-016); the answer to a partly covered question

@@ -4,6 +4,9 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-04
 
+- Decided: SPEC.md approved by the owner in chat on 2026-12-04 (D-008),
+  with its starting values and the points marked "proposed here". The
+  design may now be started; it has not been.
 - Changed: the eval plan of the draft spec follows the answers of the
   `evals` session to this project's eleven needs (OQ-031): thresholds per
   requirement, preparation of the index outside the run's 1,000 units, no
@@ -12,7 +15,7 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
   acceptance criteria, the eval plan (case groups E-1 to E-5, a threshold
   per requirement, two stages before and after a judge is verified, what
   one run costs against the 1,000 units of D-061), the allowance arithmetic
-  and the traceability table. Status: Draft, awaiting the owner's approval.
+  and the traceability table.
 - Added: contract C-006, version 0.1, at
   `contracts/c-006-question-answering.md`: two requests, seven results,
   written for the browser calling the service directly.

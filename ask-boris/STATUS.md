@@ -6,8 +6,8 @@
 | Gate | State |
 | --- | --- |
 | Brief | Approved 2026-12-04 |
-| Spec | Draft, awaiting the owner's approval |
-| Design document | Not started (blocked on approved spec) |
+| Spec | Approved 2026-12-04 |
+| Design document | Not started (the owner starts it as a separate step) |
 | Code | None (blocked on approved design document) |
 | Eval set and published result | None |
 | Live deployment | None |
@@ -16,13 +16,12 @@
 
 SPEC.md is written: 36 requirements, the eval plan with its thresholds and
 the allowance arithmetic, and the traceability table. Contract C-006 is
-written at `contracts/c-006-question-answering.md`, version 0.1. Both wait
-for the owner's approval. The owner started the spec on 2026-12-04, relayed
-by the coordinating session.
+written at `contracts/c-006-question-answering.md`, version 0.1. The owner
+started the spec on 2026-12-04, relayed by the coordinating session, and
+approved it in chat the same day. Nothing is in progress.
 
 ## Next
 
-- The owner approves the spec, or asks for changes.
 - The owner approves the `evals` spec, whose draft contracts C-005 and
   C-010 the eval plan is written to (OQ-031).
 - The coordinating session looks at proposals P-006 to P-008.
@@ -30,7 +29,7 @@ by the coordinating session.
 
 ## Blocked on
 
-Nothing blocks the spec's approval. For the design and the build:
+Nothing blocks the design being written. For the build:
 
 - The database `platform` is to provide (OQ-019); its contract, C-011, is
   registered and has no schema yet.
