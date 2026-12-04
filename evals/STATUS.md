@@ -5,7 +5,7 @@
 
 | Gate | State |
 | --- | --- |
-| Brief | Approved 2026-12-04 |
+| Brief | Approved 2026-12-04, amended 2026-12-04 |
 | Spec | Not started; the owner starts it |
 | Design document | Not started (blocked on approved spec) |
 | Code | None (blocked on approved design document) |
@@ -23,5 +23,4 @@ against `ask-boris`'s brief (OQ-020).
 
 ## Blocked on
 
-- The coordinating session: proposals P-001, P-002 and P-005.
 - `platform`: proposals P-003 and P-004.
