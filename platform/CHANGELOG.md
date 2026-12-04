@@ -4,6 +4,17 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-04
 
+- Added: embeddings, images and the named model in
+  `portfolio_platform.models` (T-14; C-009 version 0.2): `embed()` and
+  `Embeddings` (always `bge-m3`, no fallback, no label, no visitor, units
+  against the Workers AI share), image parts in messages (`image` true in
+  `reserve` and in the gateway's metadata, a fixed token estimate per image,
+  only `data:image` and `https` addresses), and `generate(model=...)` in
+  development for a name on the library's allowed list, refused in
+  production. A named model with an image is refused until the owner
+  answers OQ-052 (a). The fake gateway answers embeddings and image
+  requests. LLM spans (T-15) are still not built. The points T-14 had to
+  interpret are OQ-056.
 - Added: visitors and questions in `portfolio_platform.models` (T-13; C-009
   version 0.2): `models.question()` and its `Question` (an identifier made
   by the library, calls refused outside the `with` block, `LimitReached`

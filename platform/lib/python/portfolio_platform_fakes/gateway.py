@@ -45,6 +45,22 @@ Scripting, settable while it runs:
                             before it is answered (to change another fake
                             mid-call, say)
 
+Added with T-14 (unconfirmed against the live gateway, T-01, like the rest):
+
+    POST <gateway base>/compat/embeddings
+        body    ``{"model": "workers-ai/<model>", "input": [texts]}``
+        answer  ``{"data": [{"embedding": [...], "index": n}], "model": ...,
+                "usage": {"prompt_tokens": n, "total_tokens": n}}``; the
+                vectors are made from the text, so equal texts give equal
+                vectors; there is no fallback and no label. Scripted by
+                ``workers_ai`` like a chat request.
+
+    a request with an image (a message part of type ``image_url``) is answered
+    only by a model of :attr:`GatewayFake.image_readers`, otherwise HTTP 400.
+    Through the route, ``image: true`` in the metadata sends it to
+    :attr:`GatewayFake.image_model` (step 0) and, when allowed, the fallback
+    (step 1), whatever the label; the fallback reads images.
+
 Every request is recorded in :attr:`GatewayFake.requests` (path, headers
 without the token's value, parsed body). Nothing is logged.
 """
@@ -76,6 +92,8 @@ DEFAULT_MODEL_MAP = {
     "hard": "@cf/example/hard",
 }
 DEFAULT_FALLBACK = "particle-ai/particle-1"
+DEFAULT_IMAGE_MODEL = "@cf/example/vision"
+EMBEDDING_DIMENSION = 4
 DEFAULT_ROUTE = "portfolio"
 
 
@@ -138,6 +156,7 @@ class GatewayFake:
         route: str = DEFAULT_ROUTE,
         model_map: dict[str, str] | None = None,
         fallback_model: str = DEFAULT_FALLBACK,
+        image_model: str = DEFAULT_IMAGE_MODEL,
         port: int = 0,
     ):
         self.token = token
@@ -145,6 +164,12 @@ class GatewayFake:
         self.route = route
         self.model_map = dict(model_map or DEFAULT_MODEL_MAP)
         self.fallback_model = fallback_model
+        self.image_model = image_model
+        # The models that read images, as "<provider>/<model>".
+        self.image_readers: set[str] = {
+            f"workers-ai/{image_model}",
+            f"openrouter/{fallback_model}",
+        }
         self.workers_ai = Step()
         self.openrouter = Step()
         self.retired: set[str] = set()
@@ -178,6 +203,10 @@ class GatewayFake:
     def chat_requests(self) -> list[Recorded]:
         with self._lock:
             return [r for r in self.requests if r.path.endswith("/chat/completions")]
+
+    def embed_requests(self) -> list[Recorded]:
+        with self._lock:
+            return [r for r in self.requests if r.path.endswith("/embeddings")]
 
     def verify_requests(self) -> list[Recorded]:
         with self._lock:
@@ -268,6 +297,25 @@ class GatewayFake:
             return self._run("openrouter", model[len("openrouter/") :], self.openrouter, "0", body)
         return 400, {}, _error(400, "model must name a provider")
 
+    def embed(self, rec: Recorded) -> tuple[int, dict, Any]:
+        if not rec.authorized:
+            return 401, {}, {"success": False, "error": [{"code": 2009, "message": "Unauthorized"}]}
+        body = rec.body if isinstance(rec.body, dict) else {}
+        model = body.get("model")
+        texts = body.get("input")
+        if (
+            not isinstance(model, str)
+            or not isinstance(texts, list)
+            or not texts
+            or not all(isinstance(t, str) for t in texts)
+        ):
+            return 400, {}, _error(400, "bad request")
+        if not model.startswith("workers-ai/"):
+            return 400, {}, _error(400, "embeddings are answered by Workers AI only")
+        return self._run(
+            "workers-ai", model[len("workers-ai/") :], self.workers_ai, "0", body, embed=True
+        )
+
     def _route(self, route: str, metadata: dict, body: dict) -> tuple[int, dict, Any]:
         if route != self.route:
             return 404, {}, _error(404, "no such route")
@@ -277,15 +325,14 @@ class GatewayFake:
             return 400, {}, _error(400, "the route needs a known label and tier")
         if tier == "fallback":
             return self._run("openrouter", self.fallback_model, self.openrouter, "0", body)
-        status, headers, out = self._run(
-            "workers-ai", self.model_map[label], self.workers_ai, "0", body
-        )
+        first = self.image_model if metadata.get("image") is True else self.model_map[label]
+        status, headers, out = self._run("workers-ai", first, self.workers_ai, "0", body)
         if status >= 400 and metadata.get("fallback_allowed") is True:
             return self._run("openrouter", self.fallback_model, self.openrouter, "1", body)
         return status, headers, out
 
     def _run(
-        self, provider: str, model: str, step: Step, index: str, body: dict
+        self, provider: str, model: str, step: Step, index: str, body: dict, embed: bool = False
     ) -> tuple[int, dict, Any]:
         log_id = step.log_id if step.log_id is not None else uuid.uuid4().hex
         headers = {"cf-aig-log-id": log_id} if log_id else {}
@@ -294,6 +341,8 @@ class GatewayFake:
             headers["cf-aig-step"] = number
         if f"{provider}/{model}" in self.retired:
             return 410, headers, _error(410, "this model has been retired")
+        if _has_image(body) and f"{provider}/{model}" not in self.image_readers:
+            return 400, headers, _error(400, "this model cannot read images")
         if step.kind == "quota":
             return 429, headers, _error(429, "rate limited: daily allowance used up")
         if step.kind == "quota_code":
@@ -308,6 +357,21 @@ class GatewayFake:
             return 200, headers, {"not": "a chat completion"}
         if step.kind == "hang":
             time.sleep(step.delay)
+        if embed:
+            reported = step.model if step.model is not None else model
+            return (
+                200,
+                headers,
+                {
+                    "object": "list",
+                    "data": [
+                        {"object": "embedding", "index": i, "embedding": _vector(t)}
+                        for i, t in enumerate(body["input"])
+                    ],
+                    "model": reported,
+                    "usage": {"prompt_tokens": step.tokens_in, "total_tokens": step.tokens_in},
+                },
+            )
         message: dict[str, Any] = {"role": "assistant", "content": step.text}
         if step.tool_calls:
             message["tool_calls"] = step.tool_calls
@@ -333,6 +397,22 @@ def _same(a: str, b: str) -> bool:
     return hmac.compare_digest(
         hashlib.sha256(a.encode()).digest(), hashlib.sha256(b.encode()).digest()
     )
+
+
+def _has_image(body: dict) -> bool:
+    for message in body.get("messages") or ():
+        content = message.get("content") if isinstance(message, dict) else None
+        if isinstance(content, list) and any(
+            isinstance(p, dict) and p.get("type") == "image_url" for p in content
+        ):
+            return True
+    return False
+
+
+def _vector(text: str) -> list[float]:
+    """A made-up vector for a text: equal texts give equal vectors."""
+    digest = hashlib.sha256(text.encode()).digest()
+    return [round(digest[i] / 255.0, 6) for i in range(EMBEDDING_DIMENSION)]
 
 
 def _error(status: int, message: str) -> dict:
@@ -366,6 +446,8 @@ def _handler(fake: GatewayFake):
                 status, out_headers, out = fake.verify(headers)
             elif path == f"{GATEWAY_PATH}/compat/chat/completions" and method == "POST":
                 status, out_headers, out = fake.chat(rec)
+            elif path == f"{GATEWAY_PATH}/compat/embeddings" and method == "POST":
+                status, out_headers, out = fake.embed(rec)
             else:
                 status, out_headers, out = 404, {}, _error(404, "not found")
             data = json.dumps(out).encode()

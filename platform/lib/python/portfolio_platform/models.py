@@ -39,13 +39,22 @@ only, cut, in the ``Question`` until it is dropped. ``address_from_headers``
 reads it from the header the host sets; the header names wait for T-03 (see
 ``_ADDRESS_HEADERS``), so until then it finds none.
 
-Not built yet, and refused with ``InvalidCall`` until it is, so that nothing
-half-built can be sent:
+Embeddings, images and a named model (task T-14). ``embed(texts)`` always
+asks ``bge-m3`` on Workers AI (``EMBEDDING_MODEL``, D-028) with no fallback,
+no label and no visitor, and returns :class:`Embeddings`; its units are
+reserved against the Workers AI share like any call (C009-8, C009-12). An
+image is an ``image_url`` part of a message; the library marks the request
+``image: true`` in ``reserve`` and in the gateway's metadata, the label route
+sends it to a model that reads images (C009-6), and nothing is sent to a
+model that cannot (an image the route cannot place is a fault). An image
+counts ``IMAGE_TOKEN_ESTIMATE`` tokens toward the request's estimate and its
+address is not counted as characters. ``generate(model=...)`` goes straight to
+the named model, with no label and no fallback, in development only and only
+for a name on ``ALLOWED_MODELS`` (C009-7, R-054). A named model together with
+an image is refused (OQ-052 (a) is undecided; see
+``NAMED_MODEL_WITH_IMAGE_ALLOWED``).
 
-- ``model=`` (T-14; always refused in production, C009-7), ``embed()`` and
-  images in ``messages`` (T-14; an image sent through the label route could
-  reach a model that cannot read it, which C009-6 forbids).
-- The LLM span of every call (T-15).
+Not built yet: the LLM span of every call (T-15).
 
 Configuration (C009-2), read on every call from these variables and nothing
 else: ``PLATFORM_ENVIRONMENT``, ``PLATFORM_GATEWAY_URL``,
@@ -66,7 +75,7 @@ import ssl
 import threading
 import time
 import uuid
-from collections.abc import Mapping, Sequence
+from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, field
 from typing import Any, Literal
 from urllib.parse import urlsplit
@@ -74,6 +83,7 @@ from urllib.parse import urlsplit
 __all__ = [
     "NOT_A_VISITOR",
     "Answer",
+    "Embeddings",
     "InvalidCall",
     "LimitReached",
     "ModelAccessError",
@@ -82,6 +92,7 @@ __all__ = [
     "Question",
     "Usage",
     "address_from_headers",
+    "embed",
     "generate",
     "question",
 ]
@@ -108,6 +119,36 @@ LABELS = ("simple", "medium", "hard")
 # max_output_tokens (owner, OQ-049; C009-5).
 DEFAULT_MAX_OUTPUT_TOKENS = 1_024
 MAX_OUTPUT_TOKENS_CEILING = 4_096
+
+# A named model (R-054, C009-7): the allowed list of platform's model
+# configuration. `config/models.yaml` does not exist yet (T-16), which must
+# generate this or check it; `platformctl validate` will check that every
+# entry is served by a provider in use that does not train on prompts (R-045)
+# and is on no blocked list. Empty until then, so that in development nothing
+# can be named (fail closed); the fakes' helper sets synthetic names for its
+# tests. An entry is written `workers-ai/<model>` or `openrouter/<model>`.
+ALLOWED_MODELS: frozenset[str] = frozenset()
+
+# OQ-052 (a), UNDECIDED by the owner: a named model together with an image.
+# C009-7 proposes accepting it in development and sending it to the named
+# model (the consumer names a model that reads images); the alternative is a
+# check against an allowed list that marks which models read images. Until
+# the owner answers, the most conservative reading is built: refused with
+# InvalidCall, nothing sent. This constant is the one place that decides it:
+# True gives the proposed reading, with no other change (R-054, R-055).
+NAMED_MODEL_WITH_IMAGE_ALLOWED = False
+
+# What an image adds to a request's token estimate. The design says tokens are
+# characters divided by 4 and gives no rule for an image, whose address (often
+# base64) would be counted as text and swamp the estimate; so an image part
+# counts this many tokens and its address no characters. Not in the design or
+# C-009: a starting value kept here until `config/models.yaml` (T-16), tuned
+# like the label thresholds. The provider's own count settles the real use.
+IMAGE_TOKEN_ESTIMATE = 1_000
+
+# The one embedding model (D-028, R-024): Workers AI's id for bge-m3, written
+# with its provider as it is sent. Never configurable, never replaced.
+EMBEDDING_MODEL = "@cf/baai/bge-m3"
 
 # Time budgets in seconds (owner, OQ-050; C009-26). The token check has no
 # budget in C009-26 ("Not set"); 2 seconds is chosen here so that a first
@@ -163,6 +204,19 @@ class Answer:
     model: str
     label: Literal["simple", "medium", "hard"] | None
     fell_back: bool
+    usage: Usage
+    call_id: str
+    gateway_log_id: str | None
+
+
+@dataclass(frozen=True)
+class Embeddings:
+    """The answer to :func:`embed` (C009-12): one vector per text, in the
+    order given, always from ``bge-m3`` on Workers AI."""
+
+    vectors: tuple[tuple[float, ...], ...]
+    provider: Literal["workers-ai"]
+    model: str
     usage: Usage
     call_id: str
     gateway_log_id: str | None
@@ -283,6 +337,7 @@ class _Request:
     tools: list | None
     response_format: dict | None
     max_output_tokens: int
+    images: int = 0  # how many image parts the messages hold (C009-6)
 
 
 def _plain(value: Any, what: str) -> Any:
@@ -302,6 +357,7 @@ def _check_request(
 ) -> _Request:
     if not _is_sequence(messages) or not messages:
         raise InvalidCall("messages must be a non-empty sequence of messages")
+    images = 0
     for i, message in enumerate(messages):
         if not isinstance(message, Mapping):
             raise InvalidCall(f"messages[{i}] must be a mapping")
@@ -315,7 +371,15 @@ def _check_request(
             for j, part in enumerate(content):
                 kind = part.get("type") if isinstance(part, Mapping) else None
                 if kind == "image_url":
-                    raise InvalidCall("images are not accepted yet (task T-14)")
+                    image = part.get("image_url")
+                    url = image.get("url") if isinstance(image, Mapping) else None
+                    if not _image_address_ok(url):
+                        raise InvalidCall(
+                            f"messages[{i}].content[{j}] must hold an image_url with a "
+                            "data:image base64 address or an https address"
+                        )
+                    images += 1
+                    continue
                 if kind != "text" or not isinstance(part.get("text"), str):
                     raise InvalidCall(f"messages[{i}].content[{j}] must be a text part")
         elif not isinstance(content, str):
@@ -336,20 +400,53 @@ def _check_request(
         _plain(list(tools), "tools") if tools else None,
         _plain(dict(response_format), "response_format") if response_format is not None else None,
         max_output_tokens,
+        images,
     )
 
 
+# Which forms of an image address are accepted is unconfirmed (OQ-027b, T-01;
+# C009-6). Only the two that C009-6 names are let through, so that nothing
+# else (a file path, plain http) is handed to a provider to fetch.
+def _image_address_ok(url: Any) -> bool:
+    if not isinstance(url, str) or not url:
+        return False
+    if url.startswith("data:image/"):
+        head, comma, data = url.partition(",")
+        return head.endswith(";base64") and bool(comma) and bool(data)
+    if url.startswith("https://"):
+        return bool(urlsplit(url).hostname)
+    return False
+
+
+def _without_images(messages: list) -> list:
+    """The messages with each image part's address left out, so that what is
+    counted as characters is the text of the request (see
+    ``IMAGE_TOKEN_ESTIMATE``)."""
+    out = []
+    for message in messages:
+        content = message.get("content")
+        if isinstance(content, list):
+            content = [
+                {"type": "image_url"} if p.get("type") == "image_url" else p for p in content
+            ]
+            message = {**message, "content": content}
+        out.append(message)
+    return out
+
+
 def _estimate_input_tokens(request: _Request) -> int:
-    """Characters divided by 4, rounded up. The characters are those of the
-    request's input as JSON: the messages, and the tools and the requested
+    """Characters divided by 4, rounded up, plus ``IMAGE_TOKEN_ESTIMATE`` for
+    each image. The characters are those of the request's input as JSON: the
+    messages (an image's address left out), and the tools and the requested
     answer format when given."""
     chars = 0
-    for part in (request.messages, request.tools, request.response_format):
+    messages = _without_images(request.messages) if request.images else request.messages
+    for part in (messages, request.tools, request.response_format):
         if part is not None:
             chars += len(
                 json.dumps(part, ensure_ascii=False, separators=(",", ":"), sort_keys=True)
             )
-    return max(1, math.ceil(chars / 4))
+    return max(1, math.ceil(chars / 4)) + request.images * IMAGE_TOKEN_ESTIMATE
 
 
 def _label(request: _Request) -> tuple[str, int]:
@@ -565,13 +662,19 @@ _REFUSALS = {"daily": "daily", "visitor": "per_visitor", "question": "per_questi
 
 
 def _reserve(
-    config: _Config, call_id: str, label: str, tokens_in: int, tokens_out: int, who: _Who = _NO_ONE
+    config: _Config,
+    call_id: str,
+    target: dict[str, Any],
+    tokens_in: int,
+    tokens_out: int,
+    who: _Who = _NO_ONE,
 ):
+    """``target`` holds what says what is reserved: ``kind``, ``image`` and
+    ``label`` (a labelled call), ``model`` (a named model) or nothing more
+    (an embedding)."""
     body = {
         "id": call_id,
-        "kind": "generate",
-        "label": label,
-        "image": False,
+        **target,
         "tokens_in_estimate": tokens_in,
         "tokens_out_max": tokens_out,
     }
@@ -685,17 +788,38 @@ def _settle_answered(
 #   Cloudflare's metadata header, which the route's conditions read.
 # - _who_answered: what `cf-aig-step` holds for an answer through the route.
 # - _error_codes: where a provider's quota error code sits in an error body.
+#
+# Added with T-14, all unconfirmed until T-01 (OQ-027b):
+#
+# - EMBEDDINGS_PATH and _embed_request: that embeddings are asked at the
+#   compat address's `/compat/embeddings`, in the OpenAI form (`model`,
+#   `input` a list of texts), with the model written `workers-ai/<model>`,
+#   and answered as OpenAI answers (`data`: a list of `embedding` with its
+#   `index`; `model`; `usage.prompt_tokens`).
+# - the `image` metadata flag of a request with an image: that the label route
+#   reads it and picks the image-reading model node (design, "Images"), and
+#   that an `image_url` part passes through the compat address at all, as a
+#   `data:` address or an `https` one (_image_address_ok).
+# - _gateway_request with `named`: that a named model is addressed by writing
+#   its `workers-ai/<model>` or `openrouter/<model>` name where the route's
+#   name goes, with no metadata header. Seen for Workers AI (OQ-045);
+#   unconfirmed for an OpenRouter model with the stored key.
 
 COMPAT_PATH = "/compat/chat/completions"
+EMBEDDINGS_PATH = "/compat/embeddings"
 ROUTE_MODEL = "dynamic/portfolio"
 METADATA_HEADER = "cf-aig-metadata"
 
 
 def _gateway_request(
-    config: _Config, request: _Request, label: str, reservation: _Reservation
+    config: _Config,
+    request: _Request,
+    label: str | None,
+    reservation: _Reservation,
+    named: str | None = None,
 ) -> _Response:
     body: dict[str, Any] = {
-        "model": ROUTE_MODEL,
+        "model": named or ROUTE_MODEL,
         "messages": request.messages,
         "max_tokens": request.max_output_tokens,
     }
@@ -703,17 +827,22 @@ def _gateway_request(
         body["tools"] = request.tools
     if request.response_format is not None:
         body["response_format"] = request.response_format
-    metadata = {
-        "label": label,
-        "tier": reservation.tier,
-        "fallback_allowed": reservation.fallback_allowed,
-        "image": False,
-    }
-    headers = {
-        "cf-aig-authorization": f"Bearer {config.gateway_token}",
-        METADATA_HEADER: json.dumps(metadata, separators=(",", ":")),
-    }
+    headers = {"cf-aig-authorization": f"Bearer {config.gateway_token}"}
+    if named is None:
+        metadata = {
+            "label": label,
+            "tier": reservation.tier,
+            "fallback_allowed": reservation.fallback_allowed,
+            "image": request.images > 0,
+        }
+        headers[METADATA_HEADER] = json.dumps(metadata, separators=(",", ":"))
     return _http("POST", config.gateway_url + COMPAT_PATH, headers, body, GATEWAY_SECONDS)
+
+
+def _embed_request(config: _Config, texts: list[str]) -> _Response:
+    body = {"model": f"workers-ai/{EMBEDDING_MODEL}", "input": texts}
+    headers = {"cf-aig-authorization": f"Bearer {config.gateway_token}"}
+    return _http("POST", config.gateway_url + EMBEDDINGS_PATH, headers, body, GATEWAY_SECONDS)
 
 
 def _who_answered(reported_model: str, step: str | None, tier: str) -> str | None:
@@ -832,10 +961,7 @@ def generate(
     visitor's calls are made through :func:`question`."""
     config = _read_config()
     request = _check_request(messages, tools, response_format, max_output_tokens)
-    if model is not None:
-        if config.environment == "production":
-            raise InvalidCall("a named model is refused in production")
-        raise InvalidCall("a named model is not accepted yet (task T-14)")
+    named = _check_named_model(config, model, request) if model is not None else None
     if visitor_address is not None and visitor_address != NOT_A_VISITOR:
         # Also a value of the wrong type; the value is never quoted (R-053).
         raise InvalidCall(
@@ -849,16 +975,33 @@ def generate(
         who = _Who(visitor=NOT_A_VISITOR)
     else:
         who = _NO_ONE  # development: nothing about a visitor is sent
-    return _generate(config, request, who)
+    return _generate(config, request, who, named)
 
 
-def _generate(config: _Config, request: _Request, who: _Who) -> Answer:
+def _check_named_model(config: _Config, model: Any, request: _Request) -> str:
+    """The named model, or ``InvalidCall`` with nothing sent (C009-7, R-054):
+    never in production, only a name on ``ALLOWED_MODELS``, and, while
+    OQ-052 (a) is undecided, never together with an image."""
+    if config.environment == "production":
+        raise InvalidCall("a named model is refused in production")
+    if not isinstance(model, str) or model not in ALLOWED_MODELS:
+        raise InvalidCall("the named model is not on the allowed list")
+    if request.images and not NAMED_MODEL_WITH_IMAGE_ALLOWED:
+        raise InvalidCall("a named model with an image is not accepted (OQ-052 (a) is open)")
+    return model
+
+
+def _generate(config: _Config, request: _Request, who: _Who, named: str | None = None) -> Answer:
     call_id = str(uuid.uuid4())
-    label, tokens_in = _label(request)
-    if label not in LABELS:  # the rules can give nothing else; refuse before any call
-        raise ModelFault("the request has no known label", call_id=call_id)
+    if named is None:
+        label: str | None
+        label, tokens_in = _label(request)
+        if label not in LABELS:  # the rules can give nothing else; refuse before any call
+            raise ModelFault("the request has no known label", call_id=call_id)
+    else:
+        label, tokens_in = None, _estimate_input_tokens(request)  # no label (R-054)
     try:
-        return _call(config, request, label, tokens_in, call_id, who)
+        return _call(config, request, label, tokens_in, call_id, who, named)
     except ModelAccessError:
         raise
     except Exception:  # noqa: BLE001 - C009-14: no other exception leaves the library
@@ -964,44 +1107,86 @@ def address_from_headers(
     return None
 
 
-def _call(
-    config: _Config, request: _Request, label: str, tokens_in: int, call_id: str, who: _Who
-) -> Answer:
-    _check_gateway_key(config, call_id)
-    reservation = _reserve(config, call_id, label, tokens_in, request.max_output_tokens, who)
-
+def _send(
+    send: Callable[[], _Response],
+    config: _Config,
+    call_id: str,
+    reservation: _Reservation,
+    pending: _Pending | None,
+) -> _Response:
+    """One gateway request for a reserved call. A reply other than an answer
+    ends the call here: a quota refusal is ``NoCapacity``, anything else a
+    fault, and the reservation is given back for both."""
     try:
-        response = _gateway_request(config, request, label, reservation)
+        response = send()
     except _Unreachable:
-        _give_back(config, call_id, "failed", who.pending)
+        _give_back(config, call_id, "failed", pending)
         raise ModelFault(
             "the gateway could not be reached or did not answer in time", call_id=call_id
         ) from None
     except Exception:
-        _give_back(config, call_id, "failed", who.pending)
+        _give_back(config, call_id, "failed", pending)
         raise
 
     if response.status != 200:
         codes = _error_codes(response.body)
         if response.status == 429 or codes & reservation.quota_codes:
-            _give_back(config, call_id, "refused", who.pending)
+            _give_back(config, call_id, "refused", pending)
             raise NoCapacity("every provider refused the call for quota", call_id=call_id)
-        _give_back(config, call_id, "failed", who.pending)
+        _give_back(config, call_id, "failed", pending)
         raise ModelFault("the gateway answered an error", status=response.status, call_id=call_id)
+    return response
+
+
+def _call(
+    config: _Config,
+    request: _Request,
+    label: str | None,
+    tokens_in: int,
+    call_id: str,
+    who: _Who,
+    named: str | None = None,
+) -> Answer:
+    _check_gateway_key(config, call_id)
+    image = request.images > 0
+    target: dict[str, Any]
+    if named is None:
+        target = {"kind": "generate", "label": label, "image": image}
+    else:
+        target = {"kind": "generate", "model": named, "image": image}
+    reservation = _reserve(config, call_id, target, tokens_in, request.max_output_tokens, who)
+
+    response = _send(
+        lambda: _gateway_request(config, request, label, reservation, named),
+        config,
+        call_id,
+        reservation,
+        who.pending,
+    )
 
     # From here a model has answered: the reservation is never given back.
     # If the answer cannot be used it stands, over-counted (C009-18).
     reply = _read_reply(response.body)
     if reply is None:
         raise ModelFault("the gateway's answer was not understood", status=200, call_id=call_id)
-    provider = _who_answered(reply.model, response.headers.get("cf-aig-step"), reservation.tier)
-    if provider is None:
-        raise ModelFault(
-            "the gateway's answer did not say which provider answered", status=200, call_id=call_id
+    if named is not None:
+        # A named model has no fallback: the provider is the name's, and the
+        # store's rate is the name's (it reserved at it), whatever name the
+        # provider reports for itself.
+        provider = named.split("/", 1)[0]
+        counted_model = named
+    else:
+        found = _who_answered(reply.model, response.headers.get("cf-aig-step"), reservation.tier)
+        if found is None:
+            raise ModelFault(
+                "the gateway's answer did not say which provider answered",
+                status=200,
+                call_id=call_id,
+            )
+        provider = found
+        counted_model = (
+            reply.model if reply.model.startswith(provider + "/") else f"{provider}/{reply.model}"
         )
-    counted_model = (
-        reply.model if reply.model.startswith(provider + "/") else (f"{provider}/{reply.model}")
-    )
     amount = _settle_answered(
         config, call_id, provider, counted_model, reply.tokens_in, reply.tokens_out
     )
@@ -1012,8 +1197,112 @@ def _call(
         provider=provider,  # type: ignore[arg-type]
         model=reply.model,
         label=label,  # type: ignore[arg-type]
-        fell_back=provider == "openrouter",
+        fell_back=named is None and provider == "openrouter",
         usage=Usage(reply.tokens_in, reply.tokens_out, amount, _MEASURES[provider]),  # type: ignore[arg-type]
+        call_id=call_id,
+        gateway_log_id=response.headers.get("cf-aig-log-id") or None,
+    )
+
+
+# ---------------------------------------------------------------------------
+# Embeddings (C009-8, C009-12; R-024).
+
+
+def _check_texts(texts: Any) -> list[str]:
+    if not _is_sequence(texts) or not texts:
+        raise InvalidCall("texts must be a non-empty sequence of texts")
+    for i, text in enumerate(texts):
+        if not isinstance(text, str) or not text:
+            raise InvalidCall(f"texts[{i}] must be a non-empty text")
+    return list(texts)
+
+
+def embed(texts: Sequence[str]) -> Embeddings:
+    """The embeddings of one or more texts (C009-8): always ``bge-m3`` on
+    Workers AI, with no fallback model, no label and no visitor, in either
+    environment. Never counted for the per-visitor limit; its units count
+    against the environment's Workers AI share. Returns :class:`Embeddings`
+    or raises one of the exceptions of :func:`generate`."""
+    config = _read_config()
+    inputs = _check_texts(texts)
+    call_id = str(uuid.uuid4())
+    try:
+        return _call_embed(config, inputs, call_id)
+    except ModelAccessError:
+        raise
+    except Exception:  # noqa: BLE001 - C009-14: no other exception leaves the library
+        raise ModelFault("the call failed unexpectedly", call_id=call_id) from None
+
+
+def _read_embeddings(body: Any, count: int) -> tuple[list[list[float]], str | None, int] | None:
+    """The vectors (in the order of the texts), the model the answer names (or
+    None) and the tokens in, or None if the body is not an embeddings answer
+    for ``count`` texts."""
+    try:
+        data = body["data"]
+        tokens_in = body["usage"]["prompt_tokens"]
+        model = body.get("model")
+    except (KeyError, TypeError, AttributeError):
+        return None
+    if (
+        not isinstance(data, list)
+        or len(data) != count
+        or isinstance(tokens_in, bool)
+        or not isinstance(tokens_in, int)
+        or tokens_in < 0
+        or not (model is None or (isinstance(model, str) and model))
+    ):
+        return None
+    ordered: list[list[float] | None] = [None] * count
+    for position, item in enumerate(data):
+        vector = item.get("embedding") if isinstance(item, dict) else None
+        index = item.get("index", position) if isinstance(item, dict) else None
+        if (
+            isinstance(index, bool)
+            or not isinstance(index, int)
+            or not 0 <= index < count
+            or ordered[index] is not None
+            or not isinstance(vector, list)
+            or not vector
+            or not all(
+                isinstance(x, int | float) and not isinstance(x, bool) and math.isfinite(x)
+                for x in vector
+            )
+        ):
+            return None
+        ordered[index] = [float(x) for x in vector]
+    vectors = [v for v in ordered if v is not None]
+    if len(vectors) != count or len({len(v) for v in vectors}) != 1:
+        return None
+    return vectors, model, tokens_in
+
+
+def _call_embed(config: _Config, texts: list[str], call_id: str) -> Embeddings:
+    _check_gateway_key(config, call_id)
+    chars = len(json.dumps(texts, ensure_ascii=False, separators=(",", ":")))
+    tokens_in = max(1, math.ceil(chars / 4))
+    # No visitor and no question are sent for an embedding (design, "Per-visitor
+    # limit"), and no output tokens are reserved.
+    reservation = _reserve(config, call_id, {"kind": "embed", "image": False}, tokens_in, 0)
+    response = _send(lambda: _embed_request(config, texts), config, call_id, reservation, None)
+
+    # As for a text call: a model has answered, so an answer that cannot be
+    # used leaves the reservation standing (over-counted, never lost).
+    read = _read_embeddings(response.body, len(texts))
+    if read is None:
+        raise ModelFault("the gateway's answer was not understood", status=200, call_id=call_id)
+    vectors, reported, tokens_used = read
+    model = reported or EMBEDDING_MODEL
+    if "bge-m3" not in model.lower():
+        # R-024: never answered by a different embedding model.
+        raise ModelFault("the embedding was not answered by bge-m3", status=200, call_id=call_id)
+    counted = model if model.startswith("workers-ai/") else f"workers-ai/{model}"
+    amount = _settle_answered(config, call_id, "workers-ai", counted, tokens_used, 0)
+    return Embeddings(
+        vectors=tuple(tuple(v) for v in vectors),
+        provider="workers-ai",
+        model=model,
+        usage=Usage(tokens_used, 0, amount, "workers_ai.unit"),
         call_id=call_id,
         gateway_log_id=response.headers.get("cf-aig-log-id") or None,
     )

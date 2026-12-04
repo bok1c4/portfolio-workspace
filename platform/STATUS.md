@@ -8,7 +8,7 @@
 | Brief | Approved 2026-12-03 |
 | Spec | Approved 2026-12-03 (G-1 to G-4 only); amended the same day, S-1 to S-6, and on 2026-12-04, S-7 and S-8 (the per-visitor limit counts questions) |
 | Design document | Approved 2026-12-03; count-store sections rewritten for ADR-0006 (Worker in front of D1) and approved 2026-12-04 |
-| Code | In progress: `platformctl` (validate, railway plan, keys check), telemetry helpers in Python and Go, the count store Worker, and the model library's core (T-12, merged) and its visitors and questions (T-13, on a branch) |
+| Code | In progress: `platformctl` (validate, railway plan, keys check), telemetry helpers in Python and Go, the count store Worker, and the model library's core (T-12), its visitors and questions (T-13), both merged, and its embeddings, images and named model (T-14, on a branch) |
 | Eval set and published result | None |
 | Live deployment | None |
 
@@ -101,10 +101,20 @@ whose wording the owner must confirm: a new goal for the Supabase databases
   quota error code sits in an error body, and that the key record's
   identifier is the one Cloudflare's token check returns (T-04). Until the
   record holds that identifier, a live call fails closed.
-- T-13, the library's visitors and questions, is built on a branch against
-  the fakes: `models.question`, `NOT_A_VISITOR`, the IPv6 cut, the
+- T-13, the library's visitors and questions, is merged: `models.question`, `NOT_A_VISITOR`, the IPv6 cut, the
   per-question and per-visitor refusals, give-backs sent before a question's
   next `reserve`, and production calls. `address_from_headers` exists but
   names no header until T-03 finds out which header each host sets: until
-  then it finds no address, and a production visitor call fails closed. T-14
-  (embeddings, images, named models) is next.
+  then it finds no address, and a production visitor call fails closed.
+- T-14, the library's embeddings, images and named model, is built on a
+  branch against the fakes: `models.embed` and `Embeddings` (always `bge-m3`,
+  no fallback, no label, no visitor), image parts in messages (marked in
+  `reserve` and in the gateway's metadata, with a fixed token estimate), and
+  `generate(model=...)` in development for a name on the library's allowed
+  list. The allowed list is empty until T-16 writes it from
+  `config/models.yaml`, so in development nothing can be named yet. A named
+  model together with an image is refused, the most conservative reading,
+  because the owner has not answered OQ-052 (a); it is one constant to
+  change. What T-14 had to interpret is OQ-056. The embeddings address and
+  body, how an image request is routed, and how a named model is addressed
+  are unconfirmed until T-01. T-15 (spans) is next.
