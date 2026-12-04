@@ -4,6 +4,10 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-04
 
+- Changed: proposal P-018 marked Applied. The coordinating session
+  registered C-009 in `shared/CONTRACTS.md` and amended D-047 to the
+  questions limit of S-8. T-25 is merged and `counts-dev` runs schema
+  version 2; STATUS.md corrected to say so.
 - Changed: the count store counts questions (T-25, S-8): schema version 2
   with the table `questions`, `reserve` and `settle` changed, the Python
   fake and the shared examples follow, and the deploy script migrates a
