@@ -4,6 +4,19 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-04
 
+- Added: SPEC.md as a full draft, R-001 to R-044, with its eval plan (the
+  judge measured against the owner's labels) and traceability table. Not
+  approved.
+- Added: `contracts/c-005-eval-run.md`, and `contracts/c-010-eval-result.md`
+  with its schema and three examples. Both Proposed.
+- Decided: by the owner in chat, taken into SPEC.md: a judge counts toward a
+  gate only at 90 percent agreement on at least 20 labelled cases (OQ-027);
+  a run with an unverified judge fails (OQ-028); at most 5 OpenRouter
+  requests per run (OQ-026); a published result holds each case's full text
+  (OQ-029).
+- Changed: OPEN_QUESTIONS.md. OQ-005, OQ-011, OQ-022, OQ-023 and OQ-026
+  resolved; OQ-030 to OQ-035 added; proposals P-006 to P-008 added.
+- Changed: STATUS.md, phase Spec.
 - Decided: an amendment to the approved BRIEF.md, approved by the owner in
   chat: eval cases are synthetic or drawn from material the owner has
   already published, and a visitor's question is never an eval case, as

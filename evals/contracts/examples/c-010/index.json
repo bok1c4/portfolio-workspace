@@ -1,0 +1,25 @@
+{
+  "format_version": 1,
+  "document": "index",
+  "project": "example",
+  "last_passed": "20261210T101500Z-0123456",
+  "runs": [
+    {
+      "id": "20261211T080000Z-1234567",
+      "file": "runs/20261211T080000Z-1234567.json",
+      "kind": "eval",
+      "ran_at": "2026-12-11T08:00:00Z",
+      "commit": "1234567789abcdef0123456789abcdef01234567",
+      "verdict": "did_not_finish",
+      "reason": "limit_reached"
+    },
+    {
+      "id": "20261210T101500Z-0123456",
+      "file": "runs/20261210T101500Z-0123456.json",
+      "kind": "eval",
+      "ran_at": "2026-12-10T10:15:00Z",
+      "commit": "0123456789abcdef0123456789abcdef01234567",
+      "verdict": "passed"
+    }
+  ]
+}

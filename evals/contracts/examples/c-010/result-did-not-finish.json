@@ -1,0 +1,20 @@
+{
+  "format_version": 1,
+  "document": "result",
+  "id": "20261211T080000Z-1234567",
+  "project": "example",
+  "kind": "eval",
+  "commit": "1234567789abcdef0123456789abcdef01234567",
+  "ran_at": "2026-12-11T08:00:00Z",
+  "harness_version": "0.1.0",
+  "verdict": "did_not_finish",
+  "reason": "limit_reached",
+  "reason_detail": "The development share of the daily allowance was spent after 6 of 20 cases.",
+  "usage": {
+    "workers_ai_units": 388.0,
+    "openrouter_requests": 0,
+    "estimated": false,
+    "limit_workers_ai_units": 1000,
+    "limit_openrouter_requests": 5
+  }
+}
