@@ -12,16 +12,34 @@
 #   2. The workflow token is read-only (`permissions: contents: read`), and no
 #      job asks for more.
 #   3. No job that can run on a pull request names an environment or reads a
-#      secret. Only `keys`, `evals` and `deploy` do, and each is limited to a
-#      push to main. GitHub gives a pull request from a fork no secrets in any
+#      secret. Only `keys`, `evals`, `deploy`, `cloudflare-dev` and
+#      `cloudflare-prod` do, and each is limited to a push to main by its
+#      own `if:`. GitHub gives a pull request from a fork no secrets in any
 #      case, and the environments are restricted to main.
 #   4. Every third-party action is pinned to a full commit SHA, with its
 #      version in a comment.
 #   5. Nothing from the event (branch names, titles) is placed into a shell
-#      command; it goes through `env:` first.
+#      command; it goes through `env:` first. The same holds for secrets:
+#      they reach a script through `env:` on its step only.
 #
-# Unverified until it runs on GitHub: this file has only been linted
-# (actionlint), never run.
+# Switches: repository variables (Settings > Secrets and variables > Actions
+# > Variables). A job runs only when its variable is the text `true`; unset
+# or anything else skips it, and a skipped job passes `gate`. Turning one on
+# is the owner's decision (platform/docs/key-rotation.md).
+#   PLATFORM_DEPLOY_ENABLED      `keys`, `evals`, `deploy`
+#   PLATFORM_STORE_DEV_ENABLED   `cloudflare-dev`: the development count
+#                                store (tables, Worker, secret). Needs
+#                                COUNT_STORE_SECRET in `development` first.
+#   PLATFORM_STORE_PROD_ENABLED  `cloudflare-prod`: the same for production.
+#                                Needs COUNT_STORE_SECRET in `production`
+#                                and a production CLOUDFLARE_EDIT_TOKEN that
+#                                may deploy Workers (design, "Key changes
+#                                this design needs", item 3).
+#
+# Unverified until it runs on GitHub: the `cloudflare-*` jobs and the
+# `store` output of `changed` were not linted (actionlint was not at hand)
+# and have never run; platform/internal/gateworkflow checks the rules above
+# on this file's text.
 
 name: gate
 
@@ -47,6 +65,7 @@ jobs:
     timeout-minutes: 5
     outputs:
       projects: ${{ steps.list.outputs.projects }}
+      store: ${{ steps.list.outputs.store }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -74,6 +93,25 @@ jobs:
           projects=$(platformctl changed --base "$base" --head "$head" --json)
           echo "touched: $projects"
           echo "projects=$projects" >> "$GITHUB_OUTPUT"
+          # Does the change touch the count store (the `cloudflare-*` jobs)?
+          # The paths come from the deploy script. A first push, with no
+          # `before`, counts as touching it; an error fails the job.
+          # The same range as `platformctl changed` (base...head).
+          paths=$(bash platform/scripts/deploy-count-store.sh paths)
+          if [ -z "$(echo "$base" | tr -d 0)" ]; then
+            store=true
+          else
+            rc=0
+            # shellcheck disable=SC2086 # a list of paths with no spaces
+            git diff --quiet "$base...$head" -- $paths || rc=$?
+            case $rc in
+              0) store=false ;;
+              1) store=true ;;
+              *) echo "changed: cannot compare $base and $head" >&2; exit 1 ;;
+            esac
+          fi
+          echo "count store touched: $store"
+          echo "store=$store" >> "$GITHUB_OUTPUT"
 
   # No key in the change (R-040). Found values are masked (--redact); the
   # output names the file and line only.
@@ -155,12 +193,12 @@ jobs:
         run: platformctl run tests "$PROJECT"
 
   # ---------------------------------------------------------------------
-  # The three jobs below exist, but are switched off. They run only on a push
-  # to main AND only when the repository variable PLATFORM_DEPLOY_ENABLED is
-  # the text `true`. The variable is unset today. The owner sets it after the
-  # repository is public, the `development` and `production` environments
-  # exist and restricted to main, and the keys are stored in them (checklist
-  # T-24, task T-00). Until then a push to main runs the jobs above only.
+  # The three jobs below run only on a push to main AND only when the
+  # repository variable PLATFORM_DEPLOY_ENABLED is the text `true`. The owner
+  # set it once the repository was public, the `development` and
+  # `production` environments existed, restricted to main, and the keys were
+  # stored in them (checklist T-24, task T-00). Without it a push to main
+  # runs the jobs above only.
   # ---------------------------------------------------------------------
 
   # Keys are on the host and the key record is clean (R-006, R-041).
@@ -230,12 +268,91 @@ jobs:
         # No project targets Vercel yet, so there is nothing to deploy.
         run: echo "Vercel deploy not built yet; no project targets Vercel"
 
+  # ---------------------------------------------------------------------
+  # The count store (design, "Deploy", "Count store Worker deploy"; ADR-0006;
+  # T-11; R-006, R-025, R-056): tables, Worker, secret and verification, by
+  # platform/scripts/deploy-count-store.sh. Development first; production
+  # only after development passed on the same commit. Each job runs only on
+  # a push to main, only when the change touches the count store (the
+  # `changed` job's `store` output), and only when its own switch is the
+  # text `true` (see the header). Both switches are unset until the owner
+  # sets them, so until then both jobs are skipped and pass `gate`.
+  #
+  # Each job reads two secrets of its environment, CLOUDFLARE_EDIT_TOKEN and
+  # COUNT_STORE_SECRET, on the one step that runs the script. `npm ci` runs
+  # in a step of its own, with no secret in its environment. Each job has
+  # its own concurrency group: the workflow's group gives every push to main
+  # a group of its own, so without this two pushes in quick succession could
+  # deploy the same environment at the same time. A waiting run is replaced
+  # by a newer one (GitHub keeps one pending per group); the replaced run's
+  # job ends `cancelled`, which fails that run's `gate`, and the newer run
+  # deploys.
+  # ---------------------------------------------------------------------
+
+  cloudflare-dev:
+    needs: [changed, secrets, checks, tests]
+    if: success() && github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.PLATFORM_STORE_DEV_ENABLED == 'true' && needs.changed.outputs.store == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment: development
+    concurrency:
+      group: cloudflare-dev
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # wrangler 4 needs Node.js 22.12 or newer.
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "22"
+      - name: Install wrangler from the lock file (no secret here)
+        working-directory: platform/store/worker
+        run: npm ci --no-audit --no-fund
+      - name: Tables, Worker, secret and verification (development)
+        env:
+          CLOUDFLARE_EDIT_TOKEN: ${{ secrets.CLOUDFLARE_EDIT_TOKEN }}
+          COUNT_STORE_SECRET: ${{ secrets.COUNT_STORE_SECRET }}
+        run: bash platform/scripts/deploy-count-store.sh dev
+
+  # Production: needs every check the production `deploy` job needs (key
+  # scan, platform's checks, tests, `keys`, evals) and `cloudflare-dev`, all
+  # succeeded; `success()` skips it if any of them failed, was cancelled or
+  # was skipped. It cannot run until the production CLOUDFLARE_EDIT_TOKEN
+  # may deploy Workers, which is changed only at go-live (design, "Key
+  # changes this design needs", item 3).
+  cloudflare-prod:
+    needs: [changed, secrets, checks, tests, keys, evals, cloudflare-dev]
+    if: success() && github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.PLATFORM_STORE_PROD_ENABLED == 'true' && needs.changed.outputs.store == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment: production
+    concurrency:
+      group: cloudflare-prod
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # wrangler 4 needs Node.js 22.12 or newer.
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "22"
+      - name: Install wrangler from the lock file (no secret here)
+        working-directory: platform/store/worker
+        run: npm ci --no-audit --no-fund
+      - name: Tables, Worker, secret and verification (production)
+        env:
+          CLOUDFLARE_EDIT_TOKEN: ${{ secrets.CLOUDFLARE_EDIT_TOKEN }}
+          COUNT_STORE_SECRET: ${{ secrets.COUNT_STORE_SECRET }}
+        run: bash platform/scripts/deploy-count-store.sh prod
+
   # The one check that branch protection requires. It runs even when a job
   # before it failed or was cancelled, and fails unless every one of them
   # succeeded or was skipped.
   gate:
     if: always()
-    needs: [changed, secrets, checks, tests, keys, evals, deploy]
+    needs: [changed, secrets, checks, tests, keys, evals, deploy, cloudflare-dev, cloudflare-prod]
     runs-on: ubuntu-latest
     timeout-minutes: 2
     steps:

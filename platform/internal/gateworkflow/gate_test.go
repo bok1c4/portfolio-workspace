@@ -1,0 +1,262 @@
+package gateworkflow
+
+import (
+	"os"
+	"regexp"
+	"slices"
+	"strings"
+	"testing"
+
+	"gopkg.in/yaml.v3"
+)
+
+const gatePath = "../../../.github/workflows/gate.yml"
+
+const pushToMain = "github.event_name == 'push' && github.ref == 'refs/heads/main'"
+
+type step struct {
+	Uses             string            `yaml:"uses"`
+	Run              string            `yaml:"run"`
+	With             map[string]any    `yaml:"with"`
+	Env              map[string]string `yaml:"env"`
+	WorkingDirectory string            `yaml:"working-directory"`
+}
+
+type job struct {
+	Needs          any               `yaml:"needs"`
+	If             string            `yaml:"if"`
+	Environment    any               `yaml:"environment"`
+	Permissions    any               `yaml:"permissions"`
+	TimeoutMinutes int               `yaml:"timeout-minutes"`
+	Concurrency    map[string]any    `yaml:"concurrency"`
+	Env            map[string]string `yaml:"env"`
+	Steps          []step            `yaml:"steps"`
+	raw            string
+}
+
+type workflow struct {
+	On          map[string]any `yaml:"on"`
+	Permissions map[string]any `yaml:"permissions"`
+	Jobs        map[string]*job
+}
+
+func load(t *testing.T) workflow {
+	t.Helper()
+	raw, err := os.ReadFile(gatePath)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var w workflow
+	if err := yaml.Unmarshal(raw, &w); err != nil {
+		t.Fatal(err)
+	}
+	// Each job's own text, to search for `secrets.` anywhere in it.
+	var tree struct {
+		Jobs map[string]yaml.Node `yaml:"jobs"`
+	}
+	if err := yaml.Unmarshal(raw, &tree); err != nil {
+		t.Fatal(err)
+	}
+	for name, node := range tree.Jobs {
+		out, err := yaml.Marshal(&node)
+		if err != nil {
+			t.Fatal(err)
+		}
+		w.Jobs[name].raw = string(out)
+	}
+	return w
+}
+
+func needs(j *job) []string {
+	switch v := j.Needs.(type) {
+	case string:
+		return []string{v}
+	case []any:
+		var out []string
+		for _, n := range v {
+			out = append(out, n.(string))
+		}
+		return out
+	}
+	return nil
+}
+
+// TestR040TriggersArePullRequestAndPushOnly proves R-040 (rule 1 of the
+// header): no trigger that runs a fork's code with secrets.
+func TestR040TriggersArePullRequestAndPushOnly(t *testing.T) {
+	w := load(t)
+	var got []string
+	for k := range w.On {
+		got = append(got, k)
+	}
+	slices.Sort(got)
+	if !slices.Equal(got, []string{"pull_request", "push"}) {
+		t.Fatalf("triggers = %v, want pull_request and push only", got)
+	}
+	if len(w.Permissions) != 1 || w.Permissions["contents"] != "read" {
+		t.Fatalf("workflow permissions = %v, want contents: read only", w.Permissions)
+	}
+	for name, j := range w.Jobs {
+		if j.Permissions != nil {
+			t.Errorf("job %s sets its own permissions; the workflow's read-only token is the only one", name)
+		}
+	}
+}
+
+// TestR040NoKeyInAPullRequestJob proves R-040 and R-006 (rule 3): every job
+// that names an environment or reads a secret is limited to a push to main
+// by its own `if:`, and every other job reads none.
+func TestR040NoKeyInAPullRequestJob(t *testing.T) {
+	w := load(t)
+	for name, j := range w.Jobs {
+		readsKey := strings.Contains(j.raw, "secrets.") || j.Environment != nil
+		if readsKey && !strings.Contains(j.If, pushToMain) {
+			t.Errorf("job %s reads a secret or names an environment, but its if (%q) does not limit it to a push to main", name, j.If)
+		}
+	}
+	for _, name := range []string{"changed", "secrets", "checks", "tests", "gate"} {
+		j := w.Jobs[name]
+		if j == nil {
+			t.Fatalf("job %s is missing", name)
+		}
+		if strings.Contains(j.raw, "secrets.") || j.Environment != nil {
+			t.Errorf("job %s runs on pull requests and must not read a secret or name an environment", name)
+		}
+	}
+}
+
+// TestR040ActionsArePinned proves R-040 (rule 4): every action is a local
+// one or pinned to a full commit SHA.
+func TestR040ActionsArePinned(t *testing.T) {
+	w := load(t)
+	pinned := regexp.MustCompile(`^[a-z0-9-]+/[a-z0-9-]+@[0-9a-f]{40}$`)
+	for name, j := range w.Jobs {
+		for _, s := range j.Steps {
+			if s.Uses != "" && !strings.HasPrefix(s.Uses, "./") && !pinned.MatchString(s.Uses) {
+				t.Errorf("job %s uses %q, not pinned to a commit", name, s.Uses)
+			}
+		}
+	}
+}
+
+// TestR006CountStoreJobs proves R-006, R-004 and R-040 for the
+// `cloudflare-*` jobs (design, "Deploy"): push to main only, each behind its
+// own switch, its own environment, the checks before it, its two keys only
+// on the step that runs the script, no key in any command text.
+func TestR006CountStoreJobs(t *testing.T) {
+	w := load(t)
+	cases := []struct {
+		job, env, own, other string
+		needs                []string
+	}{
+		{"cloudflare-dev", "development", "PLATFORM_STORE_DEV_ENABLED", "PLATFORM_STORE_PROD_ENABLED",
+			[]string{"changed", "secrets", "checks", "tests"}},
+		{"cloudflare-prod", "production", "PLATFORM_STORE_PROD_ENABLED", "PLATFORM_STORE_DEV_ENABLED",
+			[]string{"changed", "secrets", "checks", "tests", "keys", "evals", "cloudflare-dev"}},
+	}
+	for _, c := range cases {
+		t.Run(c.job, func(t *testing.T) {
+			j := w.Jobs[c.job]
+			if j == nil {
+				t.Fatalf("job %s is missing", c.job)
+			}
+			for _, want := range []string{
+				"success()", pushToMain,
+				"vars." + c.own + " == 'true'",
+				"needs.changed.outputs.store == 'true'",
+			} {
+				if !strings.Contains(j.If, want) {
+					t.Errorf("if %q lacks %q", j.If, want)
+				}
+			}
+			for _, bad := range []string{"always()", "cancelled()", "failure()", "pull_request", c.other, "||"} {
+				if strings.Contains(j.If, bad) {
+					t.Errorf("if %q contains %q", j.If, bad)
+				}
+			}
+			for _, n := range c.needs {
+				if !slices.Contains(needs(j), n) {
+					t.Errorf("needs %v lacks %s", needs(j), n)
+				}
+			}
+			if j.Environment != c.env {
+				t.Errorf("environment = %v, want %s", j.Environment, c.env)
+			}
+			if j.TimeoutMinutes <= 0 || j.TimeoutMinutes > 30 {
+				t.Errorf("timeout-minutes = %d", j.TimeoutMinutes)
+			}
+			if j.Concurrency["group"] != c.job || j.Concurrency["cancel-in-progress"] != false {
+				t.Errorf("concurrency = %v, want group %s, cancel-in-progress false", j.Concurrency, c.job)
+			}
+			if len(j.Env) > 0 {
+				t.Errorf("job-level env %v: keys go on the script's step only", j.Env)
+			}
+			withKeys := 0
+			for _, s := range j.Steps {
+				if strings.HasPrefix(s.Uses, "actions/checkout@") && s.With["persist-credentials"] != false {
+					t.Errorf("checkout without persist-credentials: false")
+				}
+				if strings.HasPrefix(s.Uses, "actions/setup-node@") && s.With["node-version"] != "22" {
+					t.Errorf("node-version = %v, want 22", s.With["node-version"])
+				}
+				if strings.Contains(s.Run, "${{") {
+					t.Errorf("a run text holds an expression: %q", s.Run)
+				}
+				if strings.Contains(s.Run, "npm ci") && (len(s.Env) > 0 || s.WorkingDirectory != "platform/store/worker") {
+					t.Errorf("npm ci must run in platform/store/worker with no env, got %v in %q", s.Env, s.WorkingDirectory)
+				}
+				if strings.Contains(s.Run, "npx") {
+					t.Errorf("wrangler comes from the lock file, not npx: %q", s.Run)
+				}
+				if len(s.Env) == 0 {
+					continue
+				}
+				withKeys++
+				want := map[string]string{
+					"CLOUDFLARE_EDIT_TOKEN": "${{ secrets.CLOUDFLARE_EDIT_TOKEN }}",
+					"COUNT_STORE_SECRET":    "${{ secrets.COUNT_STORE_SECRET }}",
+				}
+				if len(s.Env) != len(want) {
+					t.Errorf("step env %v, want exactly %v", s.Env, want)
+				}
+				for k, v := range want {
+					if s.Env[k] != v {
+						t.Errorf("step env %s = %q, want %q", k, s.Env[k], v)
+					}
+				}
+				short := map[string]string{"development": "dev", "production": "prod"}[c.env]
+				if s.Run != "bash platform/scripts/deploy-count-store.sh "+short {
+					t.Errorf("the step with the keys runs %q", s.Run)
+				}
+			}
+			if withKeys != 1 {
+				t.Errorf("%d steps hold keys, want 1", withKeys)
+			}
+		})
+	}
+}
+
+// TestR004GateNeedsEveryJob proves R-004: `gate`, the one required check,
+// waits for every job, the count store jobs included, and runs always; and
+// the production deploy's own `if:` is unchanged by them.
+func TestR004GateNeedsEveryJob(t *testing.T) {
+	w := load(t)
+	g := w.Jobs["gate"]
+	if g == nil || g.If != "always()" {
+		t.Fatalf("gate job missing or its if is not always()")
+	}
+	for name := range w.Jobs {
+		if name != "gate" && !slices.Contains(needs(g), name) {
+			t.Errorf("gate does not need %s", name)
+		}
+	}
+	d := w.Jobs["deploy"]
+	if d == nil {
+		t.Fatal("deploy job missing")
+	}
+	for _, n := range []string{"changed", "secrets", "checks", "tests", "keys", "evals"} {
+		if !slices.Contains(needs(d), n) {
+			t.Errorf("deploy does not need %s", n)
+		}
+	}
+}
