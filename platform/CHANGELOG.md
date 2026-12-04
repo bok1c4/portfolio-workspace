@@ -4,6 +4,11 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-04
 
+- Changed: the Worker timing ran (OQ-047). One call with one D1 statement
+  took a median of 0.188 seconds from a GitHub runner, above the 0.15 the
+  design set and well below the REST API's figures. The account's
+  `workers.dev` subdomain is `bok1c4`. The timing script now reads from the
+  Worker's address whether its deletion worked.
 - Added: the Worker timing of T-02's first step. `confirm` gains an opt-in
   job that deploys a throwaway Worker (`platform/store/measure`) bound to
   the development database, times 20 calls and deletes it
