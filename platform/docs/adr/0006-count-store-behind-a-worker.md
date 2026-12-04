@@ -57,7 +57,10 @@ Decided by the owner on 2026-12-04.
   risk ADR-0001 accepted.
 - The `CLOUDFLARE_D1_TOKEN` keys are no longer held by services. Whether
   they are still needed at all (for creating tables from CI) is settled in
-  the design.
+  the design. Settled in the design's rewrite of 2026-12-04 (awaiting the
+  owner's approval): no. Tables are created by the deploy jobs with
+  `CLOUDFLARE_EDIT_TOKEN`, which already holds "D1 Edit", and `platformctl`
+  calls the Worker; both D1 tokens are retired at the go-live rotation.
 - Not measured yet: the time one call to the Worker takes. It is measured
   before the client is written.
 - The design's sections "A model call" and "Deploy", and tasks T-11 and
