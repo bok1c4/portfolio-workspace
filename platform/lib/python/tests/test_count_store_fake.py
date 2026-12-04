@@ -13,11 +13,12 @@ import subprocess
 import sys
 import threading
 import time
+import uuid
 from concurrent.futures import ThreadPoolExecutor
 from datetime import UTC, datetime
 
 import pytest
-from count_store_client import call, set_limits, simple
+from count_store_client import ask, call, set_limits, simple
 
 from portfolio_platform_fakes.count_store import (
     NOT_A_VISITOR,
@@ -32,6 +33,7 @@ VISITOR_V6 = "2001:db8:85a3:8d3::"  # documentation range (RFC 3849)
 SECRET = "fake-count-store-secret"
 TABLES = {
     "visitor_counts",
+    "questions",
     "salts",
     "usage",
     "reservations",
@@ -167,7 +169,7 @@ def test_r025_every_answer_names_its_environment(dev):
 def test_r025_each_environment_counts_in_its_own_store(dev, prod):
     call(dev, "reserve", simple())
     call(dev, "reserve", simple())
-    call(prod, "reserve", simple(visitor=VISITOR))
+    call(prod, "reserve", simple(visitor=VISITOR, question=str(uuid.uuid4())))
     day = datetime.now(UTC).date().isoformat()
     dev_usage = call(dev, "usage", query={"day": day})[1]
     prod_usage = call(prod, "usage", query={"day": day})[1]
@@ -199,22 +201,43 @@ def test_r023_twenty_reserves_at_once_against_room_for_ten_grant_exactly_ten(dev
     assert [u["reserved"] for u in stored["usage"] if u["provider"] == "workers-ai"] == [100]
 
 
-def test_r022_twenty_calls_of_one_visitor_at_once_let_exactly_ten_through(prod):
+def _at_once(fake, bodies):
+    barrier = threading.Barrier(len(bodies))
+
+    def one(body):
+        barrier.wait()
+        return call(fake, "reserve", body)
+
+    with ThreadPoolExecutor(max_workers=len(bodies)) as pool:
+        return list(pool.map(one, bodies))
+
+
+def test_r022_twenty_new_questions_of_one_visitor_at_once_let_exactly_ten_through(prod):
     set_limits(prod, {"share.workers-ai": 100000, "share.openrouter": 0})
     prod.store.forget_memory()
-    barrier = threading.Barrier(20)
-
-    def one(_):
-        barrier.wait()
-        return call(prod, "reserve", simple(visitor=VISITOR))
-
-    with ThreadPoolExecutor(max_workers=20) as pool:
-        answers = list(pool.map(one, range(20)))
+    bodies = [simple(visitor=VISITOR, question=str(uuid.uuid4())) for _ in range(20)]
+    answers = _at_once(prod, bodies)
+    assert all(status == 200 for status, _ in answers)
     assert sum(1 for _, b in answers if b["tier"] == "primary") == 10
     assert sum(1 for _, b in answers if b["refused"] == "visitor") == 10
     stored = prod.store.dump()
     assert len(stored["salts"]) == 1
     assert [row["n"] for row in stored["visitor_counts"]] == [10]
+    assert sorted(row["calls"] for row in stored["questions"]) == [1] * 10
+
+
+def test_r022_twenty_calls_of_one_question_at_once_let_exactly_six_through(prod):
+    set_limits(prod, {"share.workers-ai": 100000, "share.openrouter": 0})
+    prod.store.forget_memory()
+    question = str(uuid.uuid4())
+    answers = _at_once(prod, [simple(visitor=VISITOR, question=question) for _ in range(20)])
+    assert all(status == 200 for status, _ in answers)
+    assert sum(1 for _, b in answers if b["tier"] == "primary") == 6
+    assert sum(1 for _, b in answers if b["refused"] == "question") == 14
+    stored = prod.store.dump()
+    assert [row["n"] for row in stored["visitor_counts"]] == [1]
+    assert [(r["question"], r["calls"]) for r in stored["questions"]] == [(question, 6)]
+    assert len(stored["reservations"]) == 6
 
 
 # -- days, salts and the purge (R-022, R-023, R-053) -----------------------
@@ -224,7 +247,7 @@ def test_r022_a_visitor_at_the_limit_is_answered_again_the_next_day():
     clock = Clock("2026-03-10T23:59:00+00:00")
     with CountStoreFake("prod", SECRET, now=clock) as fake:
         set_limits(fake, {"visitor.limit": 2})
-        body = lambda: simple(visitor=VISITOR, tokens_in_estimate=100, tokens_out_max=100)  # noqa: E731
+        body = lambda: ask(VISITOR, str(uuid.uuid4()))  # noqa: E731
         call(fake, "reserve", body())
         call(fake, "reserve", body())
         assert call(fake, "reserve", body())[1]["refused"] == "visitor"
@@ -245,27 +268,28 @@ def test_r023_the_daily_cap_is_lifted_the_next_day():
 
 def test_r053_no_stored_row_contains_a_visitor_address(prod):
     for visitor in (VISITOR, VISITOR_V6):
-        first = simple(visitor=visitor, tokens_in_estimate=100, tokens_out_max=100)
+        first = ask(visitor, str(uuid.uuid4()))
         call(prod, "reserve", first)
-        call(prod, "reserve", simple(visitor=visitor, tokens_in_estimate=100, tokens_out_max=100))
+        call(prod, "reserve", ask(visitor, str(uuid.uuid4())))
         call(prod, "settle", {"id": first["id"], "outcome": "failed"})
     stored = prod.store.dump()
     text = json.dumps(stored)
     for fragment in (VISITOR, "203.0.113", "2001:db8"):
         assert fragment not in text
     assert len(stored["visitor_counts"]) == 2
-    assert all(len(r["visitor_hmac"]) == 64 for r in stored["visitor_counts"])
+    assert len(stored["questions"]) == 2
+    assert all(len(r["visitor_hmac"]) == 64 for r in stored["visitor_counts"] + stored["questions"])
 
 
 def test_r053_hashes_differ_across_days_and_a_past_salt_no_longer_exists():
     clock = Clock("2026-03-10T12:00:00+00:00")
     with CountStoreFake("prod", SECRET, now=clock) as fake:
         set_limits(fake)
-        call(fake, "reserve", simple(visitor=VISITOR))
+        call(fake, "reserve", ask(VISITOR, str(uuid.uuid4())))
         first = fake.store.dump()
         salt1, hash1 = first["salts"][0]["salt"], first["visitor_counts"][0]["visitor_hmac"]
         clock.now = datetime.fromisoformat("2026-03-11T00:01:00+00:00")
-        call(fake, "reserve", simple(visitor=VISITOR))
+        call(fake, "reserve", ask(VISITOR, str(uuid.uuid4())))
         second = fake.store.dump()
         assert [s["day"] for s in second["salts"]] == ["2026-03-11"]
         assert salt1 not in json.dumps(second)
@@ -277,28 +301,33 @@ def test_r053_purge_deletes_earlier_days_and_reports_what_it_deleted():
     clock = Clock("2026-03-10T23:00:00+00:00")
     with CountStoreFake("prod", SECRET, now=clock) as fake:
         set_limits(fake)
-        call(fake, "reserve", simple(visitor=VISITOR))
-        call(fake, "reserve", simple(visitor="203.0.113.8"))
+        call(fake, "reserve", ask(VISITOR, str(uuid.uuid4())))
+        call(fake, "reserve", ask("203.0.113.8", str(uuid.uuid4())))
         fake.store.forget_memory()
         clock.now = datetime.fromisoformat("2026-03-11T00:05:00+00:00")
         status, body = call(fake, "purge")
         assert (status, body) == (200, {
             "env": "prod",
             "day": "2026-03-11",
-            "deleted": {"salts": 1, "visitor_counts": 2, "reservations": 2},
+            "deleted": {"salts": 1, "visitor_counts": 2, "questions": 2, "reservations": 2},
         })
         stored = fake.store.dump()
         assert [s["day"] for s in stored["salts"]] == ["2026-03-11"]
         assert stored["visitor_counts"] == [] and stored["reservations"] == []
+        assert stored["questions"] == []
 
 
-def test_r053_the_development_store_keeps_no_salt_or_visitor():
+def test_r053_the_development_store_keeps_no_salt_visitor_or_question():
     with CountStoreFake("dev", SECRET) as fake:
-        set_limits(fake, {"visitor.limit": 1})
+        set_limits(fake, {"visitor.limit": 1, "visitor.calls_per_question": 1})
+        question = str(uuid.uuid4())
         for _ in range(3):
             assert call(fake, "reserve", simple(visitor=VISITOR))[1]["refused"] is None
+            assert call(fake, "reserve", ask(VISITOR, question))[1]["refused"] is None
         stored = fake.store.dump()
         assert stored["salts"] == [] and stored["visitor_counts"] == []
+        assert stored["questions"] == []
+        assert all(r["question"] is None for r in stored["reservations"])
 
 
 # -- limits and records -----------------------------------------------------
@@ -311,16 +340,16 @@ def test_r018_a_limits_call_replaces_the_whole_set(dev):
     })
     names = [r["name"] for r in dev.store.dump()["limits"]]
     assert "rate_in.workers-ai/@cf/example/named" not in names
-    assert len(names) == 19
+    assert len(names) == 20
 
 
 def test_r030_record_deletes_that_months_usage_rows_only():
     clock = Clock("2026-01-20T10:00:00+00:00")
     with CountStoreFake("prod", SECRET, now=clock) as fake:
         set_limits(fake)
-        call(fake, "reserve", simple(visitor=VISITOR))
+        call(fake, "reserve", ask(VISITOR, str(uuid.uuid4())))
         clock.now = datetime.fromisoformat("2026-02-01T10:00:00+00:00")
-        call(fake, "reserve", simple(visitor=VISITOR))
+        call(fake, "reserve", ask(VISITOR, str(uuid.uuid4())))
         status, body = call(fake, "record", {
             "month": "2026-01",
             "monthly": [{"provider": "cloudflare", "usd": 0, "usage": 10, "source": "count store"}],

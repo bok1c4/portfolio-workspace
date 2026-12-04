@@ -1,6 +1,6 @@
 {
   "requirement": "R-022",
-  "about": "a visitor's eleventh call of the day is refused: visitor; another visitor and an embedding are not refused by it",
+  "about": "a visitor's eleventh question of the day is refused: visitor at its first call; another visitor and an embedding are not refused by it",
   "env": "prod",
   "steps": [
     {
@@ -12,7 +12,8 @@
         "label": "simple",
         "tokens_in_estimate": 100,
         "tokens_out_max": 100,
-        "visitor": "203.0.113.10"
+        "visitor": "203.0.113.10",
+        "question": "$uuid"
       },
       "expect": {
         "status": 200,
@@ -30,7 +31,8 @@
         "label": "simple",
         "tokens_in_estimate": 100,
         "tokens_out_max": 100,
-        "visitor": "203.0.113.10"
+        "visitor": "203.0.113.10",
+        "question": "$uuid"
       },
       "expect": {
         "status": 200,
@@ -49,7 +51,8 @@
         "label": "simple",
         "tokens_in_estimate": 100,
         "tokens_out_max": 100,
-        "visitor": "203.0.113.11"
+        "visitor": "203.0.113.11",
+        "question": "$uuid"
       },
       "expect": {
         "status": 200,

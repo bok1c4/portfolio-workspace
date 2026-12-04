@@ -218,6 +218,11 @@ def _units_of(model: str, tokens_in: str, tokens_out: str) -> str:
     as x))"""
 
 
+# Parameters as in calls.ts: ?1 id, ?2 day, ?3 visitor hash or null, ?4 named
+# model or null, ?5 limits name of the model, ?6 and ?7 Workers AI and
+# OpenRouter may be reserved, ?8 and ?9 tokens in and out, ?10 question or
+# null (S-8: a production visitor's call has both ?3 and ?10, every other call
+# neither).
 _MODEL = "coalesce(?4, (select value from limits where name = ?5))"
 
 _DECISION = f"""
@@ -226,52 +231,69 @@ select
   (?6 = 1 and u.units is not null and s.wai_share is not null
      and s.wai_spent < s.wai_share and s.wai_spent + u.units <= s.wai_share) as wai_ok,
   (?7 = 1 and s.or_share is not null and s.or_spent < s.or_share) as or_ok,
-  (?3 is null or (s.vlimit is not null and s.vn < s.vlimit)) as visitor_ok,
-  (s.wai_share is not null and s.or_share is not null and s.vlimit is not null) as limits_set
+  (?3 is null or (s.vlimit is not null and s.qlimit is not null and (
+     (s.qcalls is not null and s.qcalls < s.qlimit)
+     or (s.qcalls is null and s.vn < s.vlimit)))) as visitor_ok,
+  (?3 is not null and s.qcalls is not null and s.qlimit is not null
+     and s.qcalls >= s.qlimit) as question_full,
+  (s.wai_share is not null and s.or_share is not null and s.vlimit is not null
+     and s.qlimit is not null) as limits_set
 from
   (select {_units_of(_MODEL, "?8", "?9")} as units) as u,
   (select
      cast((select value from limits where name = 'share.workers-ai') as integer) as wai_share,
      cast((select value from limits where name = 'share.openrouter') as integer) as or_share,
      cast((select value from limits where name = 'visitor.limit') as integer) as vlimit,
+     cast((select value from limits where name = 'visitor.calls_per_question') as integer)
+       as qlimit,
      coalesce((select reserved + used from usage where day = ?2 and provider = 'workers-ai'), 0)
        as wai_spent,
      coalesce((select reserved + used from usage where day = ?2 and provider = 'openrouter'), 0)
        as or_spent,
-     coalesce((select n from visitor_counts where day = ?2 and visitor_hmac = ?3), 0) as vn
+     coalesce((select n from visitor_counts where day = ?2 and visitor_hmac = ?3), 0) as vn,
+     (select calls from questions where day = ?2 and visitor_hmac = ?3 and question = ?10)
+       as qcalls
   ) as s"""
 
+_NEW_ROW = "exists (select 1 from reservations where id = ?1 and applied = 0)"
+
 RESERVE_SQL = [
-    f"""insert into reservations (id, day, visitor_hmac, wai_units, or_requests, applied)
+    f"""insert into reservations
+     (id, day, visitor_hmac, wai_units, or_requests, applied, question)
    select ?1, ?2, ?3,
           case when d.wai_ok then d.units else 0 end,
           case when d.or_ok then 1 else 0 end,
-          0
+          0, ?10
    from ({_DECISION}) as d
    where (d.wai_ok or d.or_ok) and d.visitor_ok and d.limits_set
      and (?6 = 0 or d.units is not null)
      and not exists (select 1 from reservations where id = ?1)""",
-    """insert into usage (day, provider, reserved, used)
+    f"""insert into usage (day, provider, reserved, used)
    select ?2, p.provider, 0, 0
    from (select 'workers-ai' as provider union all select 'openrouter') as p
-   where exists (select 1 from reservations where id = ?1 and applied = 0)
+   where {_NEW_ROW}
    on conflict (day, provider) do nothing""",
-    """update usage set reserved = reserved
+    f"""update usage set reserved = reserved
        + (select wai_units from reservations where id = ?1 and applied = 0)
-   where day = ?2 and provider = 'workers-ai'
-     and exists (select 1 from reservations where id = ?1 and applied = 0)""",
-    """update usage set reserved = reserved
+   where day = ?2 and provider = 'workers-ai' and {_NEW_ROW}""",
+    f"""update usage set reserved = reserved
        + (select or_requests from reservations where id = ?1 and applied = 0)
-   where day = ?2 and provider = 'openrouter'
-     and exists (select 1 from reservations where id = ?1 and applied = 0)""",
-    """insert into visitor_counts (day, visitor_hmac, n)
+   where day = ?2 and provider = 'openrouter' and {_NEW_ROW}""",
+    f"""insert into visitor_counts (day, visitor_hmac, n)
    select ?2, ?3, 1
-   where ?3 is not null and exists (select 1 from reservations where id = ?1 and applied = 0)
+   where ?3 is not null and ?10 is not null and {_NEW_ROW}
+     and not exists (
+       select 1 from questions where day = ?2 and visitor_hmac = ?3 and question = ?10)
    on conflict (day, visitor_hmac) do update set n = n + 1""",
+    f"""insert into questions (day, visitor_hmac, question, calls)
+   select ?2, ?3, ?10, 1
+   where ?3 is not null and ?10 is not null and {_NEW_ROW}
+   on conflict (day, visitor_hmac, question) do update set calls = calls + 1""",
     "update reservations set applied = 1 where id = ?1 and applied = 0",
     f"""select r.wai_units as wai_units, r.or_requests as or_requests, r.day as rday,
           d.units as units, d.wai_ok as wai_ok, d.or_ok as or_ok,
-          d.visitor_ok as visitor_ok, d.limits_set as limits_set,
+          d.visitor_ok as visitor_ok, d.question_full as question_full,
+          d.limits_set as limits_set,
           (select value from limits where name = 'quota_codes') as quota_codes
    from ({_DECISION}) as d left join reservations as r on r.id = ?1""",
 ]
@@ -280,6 +302,12 @@ _OPEN = "exists (select 1 from reservations where id = ?1 and day = ?2 and appli
 _WAI_USED = f"""(case when ?3 = 1
   then coalesce({_units_of("?6", "?7", "?8")}, (select wai_units from reservations where id = ?1))
   else 0 end)"""
+
+# The question row of the reservation being settled (S-8); matches nothing for
+# a reservation with no question.
+_ITS_QUESTION = """day = (select day from reservations where id = ?1)
+     and visitor_hmac = (select visitor_hmac from reservations where id = ?1)
+     and question = (select question from reservations where id = ?1)"""
 
 SETTLE_SQL = [
     f"""update usage set
@@ -293,14 +321,20 @@ SETTLE_SQL = [
     f"""update visitor_counts set n = n - 1
    where ?5 = 1 and n > 0 and {_OPEN}
      and day = (select day from reservations where id = ?1)
-     and visitor_hmac = (select visitor_hmac from reservations where id = ?1)""",
+     and visitor_hmac = (select visitor_hmac from reservations where id = ?1)
+     and exists (select 1 from questions where {_ITS_QUESTION} and calls <= 1)""",
+    f"""update questions set calls = calls - 1
+   where ?5 = 1 and calls > 0 and {_OPEN} and {_ITS_QUESTION}""",
+    f"delete from questions where ?5 = 1 and calls <= 0 and {_OPEN} and {_ITS_QUESTION}",
     f"select {_OPEN} as known, {_WAI_USED} as units_used",
     "delete from reservations where id = ?1 and day = ?2 and applied = 1",
 ]
+_SETTLE_READ = len(SETTLE_SQL) - 2
 
 _NOT_RECORDED = "not exists (select 1 from monthly where month = ?1)"
 
 _WHOLE_NUMBERS = ("share.workers-ai", "share.openrouter", "visitor.limit")
+_POSITIVE_WHOLE_NUMBERS = ("visitor.calls_per_question",)
 _MODEL_NAMES = ("model.simple", "model.medium", "model.hard", "model.image", "model.embed")
 _RATE = re.compile(r"^rate_(in|out)\.(.{1,200})$", re.S)
 _LABELS = ("simple", "medium", "hard")
@@ -388,6 +422,7 @@ class CountStore:
         statements += [
             ("delete from salts where day < ?1", p),
             ("delete from visitor_counts where day < ?1", p),
+            ("delete from questions where day < ?1", p),
             ("delete from reservations where day < ?1", p),
         ]
         if self.env == "dev":
@@ -398,10 +433,11 @@ class CountStore:
         deleted = {
             "salts": results[offset].changes,
             "visitor_counts": results[offset + 1].changes,
-            "reservations": results[offset + 2].changes,
+            "questions": results[offset + 2].changes,
+            "reservations": results[offset + 3].changes,
         }
         if self.env == "dev":
-            deleted["usage"] = results[offset + 3].changes
+            deleted["usage"] = results[offset + 4].changes
         salt_rows = results[-1].rows
         salt = salt_rows[0]["salt"] if (self.env == "prod" and salt_rows) else None
         return salt, deleted
@@ -463,20 +499,42 @@ class CountStore:
             label = _one_of(b, "label", _LABELS)
             limits_name = "model.image" if image else f"model.{label}"
 
+        # The question (S-8): its form is checked wherever it is sent; an
+        # embedding never belongs to one.
+        if kind == "embed":
+            _absent(b, "question", "is not taken by an embedding")
+        sent_question = _uuid(b, "question") if "question" in b else None
+
+        # The visitor and the question (R-022, R-053). Development ignores
+        # both; embeddings skip both.
         visitor = None
+        question = None
         if self.env == "prod" and kind == "generate":
             v = b.get("visitor")
             if not isinstance(v, str) or not v or len(v) > 64:
                 raise BadInput(
                     "visitor", "a text call in production needs a visitor address or NOT_A_VISITOR"
                 )
-            if v != NOT_A_VISITOR:
+            if v == NOT_A_VISITOR:
+                if sent_question is not None:
+                    raise BadInput(
+                        "question", "a question needs a visitor address, not NOT_A_VISITOR"
+                    )
+            else:
+                if sent_question is None:
+                    raise BadInput(
+                        "question", "a text call with a visitor address needs its question"
+                    )
+                question = sent_question
                 visitor = self._visitor_hash(v)
         if visitor is None:
             self._todays_key()
 
         today = self.today()
-        p = [id_, today, visitor, named, limits_name, wai, openrouter, tokens_in, tokens_out]
+        p = [
+            id_, today, visitor, named, limits_name, wai, openrouter, tokens_in, tokens_out,
+            question,
+        ]
         results = self.batch([(sql, p) for sql in RESERVE_SQL])
         row = results[-1].rows[0]
         try:
@@ -501,13 +559,19 @@ class CountStore:
             raise StoreNotReady("the store's limits are not set")
         if not row["limits_set"]:
             raise StoreNotReady("the store's limits are not set")
+        # With no share left, daily whatever the visitor's counts; otherwise
+        # question or visitor, which never both apply (calls.ts, refusal).
         share_left = bool(row["wai_ok"]) or bool(row["or_ok"])
+        if not share_left or row["visitor_ok"]:
+            refused = "daily"
+        else:
+            refused = "question" if row["question_full"] else "visitor"
         return {
             "day": today,
             "tier": None,
             "fallback_allowed": False,
             "units_reserved": 0,
-            "refused": "visitor" if share_left and not row["visitor_ok"] else "daily",
+            "refused": refused,
             "quota_codes": quota_codes,
         }
 
@@ -533,7 +597,7 @@ class CountStore:
             tokens_out,
         ]
         results = self.batch([(sql, p) for sql in SETTLE_SQL])
-        row = results[3].rows[0]
+        row = results[_SETTLE_READ].rows[0]
         return {"known": bool(row["known"]), "units_used": row["units_used"] or 0}
 
     def limits(self, b: dict, query: dict) -> dict:
@@ -548,6 +612,10 @@ class CountStore:
             if name in _WHOLE_NUMBERS:
                 if not _is_whole(value) or value < 0:
                     raise BadInput(field, f"{field} must be a whole number of at least 0")
+                stored.append((name, _number_text(value)))
+            elif name in _POSITIVE_WHOLE_NUMBERS:
+                if not _is_whole(value) or value < 1:
+                    raise BadInput(field, f"{field} must be a whole number of at least 1")
                 stored.append((name, _number_text(value)))
             elif name in _MODEL_NAMES:
                 if not isinstance(value, str) or not value or len(value) > 200:
@@ -567,7 +635,7 @@ class CountStore:
                 stored.append((name, json.dumps(value, separators=(",", ":"))))
             else:
                 raise BadInput(field, f"unknown limit {name}")
-        for name in (*_WHOLE_NUMBERS, *_MODEL_NAMES, "quota_codes"):
+        for name in (*_WHOLE_NUMBERS, *_POSITIVE_WHOLE_NUMBERS, *_MODEL_NAMES, "quota_codes"):
             if given.get(name) is None:
                 raise BadInput(f"limits.{name}", f"missing limit {name}")
         for name in _MODEL_NAMES:

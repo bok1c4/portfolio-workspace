@@ -17,6 +17,12 @@
 #      run, or a run overtaken by a newer push, deploys nothing);
 #   1. create any missing table from ../store/schema.sql, then read the
 #      database's tables back and fail unless every one is there;
+#   1b. migrations (T-25): for each ../store/migrations/NNNN-*.sql, in
+#      order, read the columns of the table its "-- applies_when_missing:
+#      <table>.<column>" line names; apply the file only if that column is
+#      missing, then read the columns again and fail unless it is there.
+#      Nothing records that a file ran (no bookkeeping table, R-056): the
+#      database's own shape decides, so a second run applies nothing;
 #   2. deploy the Worker (`wrangler deploy --env <env>`);
 #   3. set the Worker secret COUNT_STORE_SECRET, read from standard input;
 #   4. limits and gateway route: not built yet (T-16);
@@ -36,7 +42,7 @@
 #   - It prints statuses and the non-secret parts of answers only.
 #
 # Exit status: 0 deployed and verified, or nothing to do (superseded);
-# 2 bad use or a missing key or tool; 3 tables; 4 deploy; 5 secret;
+# 2 bad use or a missing key or tool; 3 tables or a migration; 4 deploy; 5 secret;
 # 6 verification; 7 could not compare with main.
 set -eu
 set -o pipefail
@@ -104,6 +110,24 @@ want_schema=$(sed -n 's/^-- schema_version: \([0-9][0-9]*\)$/\1/p' "$schema")
 want_objects=$(grep -oiE 'create (table|index) if not exists [a-z_][a-z0-9_]*' "$schema" | awk '{print $NF}' | sort -u)
 [ -n "$want_objects" ] || die 2 "no table found in $schema"
 
+# The migrations, checked before anything runs: each names exactly one
+# column it adds, and none is for a version above this commit's schema.
+migration_files=()
+migration_targets=()
+if [ -d "$store/migrations" ]; then
+  for m in "$store/migrations"/[0-9][0-9][0-9][0-9]-*.sql; do
+    [ -e "$m" ] || continue
+    name=${m#"$store/"}
+    target=$(sed -n 's/^-- applies_when_missing: \([a-z_][a-z0-9_]*\.[a-z_][a-z0-9_]*\)$/\1/p' "$m")
+    [ -n "$target" ] && [ "$(printf '%s\n' "$target" | wc -l | tr -d ' ')" = 1 ] ||
+      die 2 "$name needs exactly one line '-- applies_when_missing: <table>.<column>'"
+    number=$(basename "$m" | cut -c1-4)
+    [ "$((10#$number))" -le "$want_schema" ] || die 2 "$name is for a schema version above $want_schema"
+    migration_files+=("$m")
+    migration_targets+=("$target")
+  done
+fi
+
 # wrangler: the edit token in its environment only; the secret never.
 wrangler() {
   (cd "$worker" &&
@@ -169,8 +193,43 @@ missing=$(comm -23 <(echo "$want_objects") <(echo "$have_objects"))
 [ -z "$missing" ] || die 3 "$database lacks: $(echo "$missing" | tr '\n' ' ')"
 say "1. tables: all $(echo "$want_objects" | wc -l | tr -d ' ') tables and indexes of schema.sql are in $database"
 
+# 1b. Migrations: the columns schema.sql cannot add to an existing table
+# (SQLite has no "add column if not exists"). The database's shape decides.
+# The previous Worker keeps serving meanwhile; a migration only adds what it
+# never reads (each file says why that is safe).
+# columns_of TABLE OUTFILE: the table's column names, one per line.
+columns_of() {
+  wrangler d1 execute "$database" --env "$env_name" --remote --json \
+    --command "select name from pragma_table_info('$1')" \
+    >"$tmp/columns.json" 2>"$tmp/d1-columns.log" ||
+    { tail -n 20 "$tmp/d1-columns.log" >&2; die 3 "could not read the columns of $1 from $database; the Worker was not touched"; }
+  jq -r '.[0].results[].name' "$tmp/columns.json" 2>/dev/null >"$2" ||
+    die 3 "the columns of $1 read back from $database are not the JSON expected; the Worker was not touched"
+  [ -s "$2" ] || die 3 "$database has no table $1; the Worker was not touched"
+}
+for i in "${!migration_files[@]}"; do
+  m=${migration_files[$i]}
+  name=${m#"$store/"}
+  table=${migration_targets[$i]%%.*}
+  column=${migration_targets[$i]#*.}
+  columns_of "$table" "$tmp/have-columns"
+  if grep -qx -- "$column" "$tmp/have-columns"; then
+    say "1b. $name: $database already has $table.$column; not applied"
+    continue
+  fi
+  say "1b. $name: $database lacks $table.$column; applying it"
+  wrangler d1 execute "$database" --env "$env_name" --remote --yes --file "$m" >"$tmp/d1-migrate.log" 2>&1 ||
+    { tail -n 20 "$tmp/d1-migrate.log" >&2; die 3 "wrangler d1 execute --file $name failed; the Worker was not touched"; }
+  tail -n 5 "$tmp/d1-migrate.log"
+  columns_of "$table" "$tmp/have-columns"
+  grep -qx -- "$column" "$tmp/have-columns" ||
+    die 3 "$database still lacks $table.$column after $name; the Worker was not touched"
+  say "1b. $name: applied; $database now has $table.$column"
+done
+
 # 2. Worker. If this fails, the previous version keeps serving (design;
-# unconfirmed, T-02); the tables of step 1 only add what was missing.
+# unconfirmed, T-02); steps 1 and 1b only add tables and nullable columns
+# it does not read, so it keeps working on them.
 say "2. Worker: deploying counts-$env_name"
 wrangler deploy --env "$env_name" >"$tmp/deploy.log" 2>&1 ||
   { tail -n 25 "$tmp/deploy.log" >&2; die 4 "wrangler deploy failed"; }

@@ -1,47 +1,71 @@
 {
   "requirement": "R-022",
-  "about": "a failed call gives back its reservation and the visitor's count, so it does not use up the visitor's limit",
+  "about": "a failed call gives back its reservation and its place in its question, so the question may make another call within its 6",
   "env": "prod",
   "steps": [
     {
       "call": "reserve",
-      "repeat": 9,
+      "repeat": 5,
       "body": {
         "id": "$uuid",
         "kind": "generate",
         "label": "simple",
         "tokens_in_estimate": 100,
         "tokens_out_max": 100,
-        "visitor": "203.0.113.30"
+        "visitor": "203.0.113.30",
+        "question": "$uuid:q"
       },
       "expect": {
         "status": 200,
         "body": {
-          "tier": "primary"
+          "tier": "primary",
+          "refused": null
         }
       }
     },
     {
       "call": "reserve",
       "body": {
-        "id": "$uuid:tenth",
+        "id": "$uuid:sixth",
         "kind": "generate",
         "label": "simple",
         "tokens_in_estimate": 100,
         "tokens_out_max": 100,
-        "visitor": "203.0.113.30"
+        "visitor": "203.0.113.30",
+        "question": "$uuid:q"
       },
       "expect": {
         "status": 200,
         "body": {
-          "tier": "primary"
+          "tier": "primary",
+          "refused": null
+        }
+      }
+    },
+    {
+      "call": "reserve",
+      "body": {
+        "id": "$uuid",
+        "kind": "generate",
+        "label": "simple",
+        "tokens_in_estimate": 100,
+        "tokens_out_max": 100,
+        "visitor": "203.0.113.30",
+        "question": "$uuid:q"
+      },
+      "expect": {
+        "status": 200,
+        "body": {
+          "tier": null,
+          "units_reserved": 0,
+          "refused": "question"
         }
       }
     },
     {
       "call": "settle",
       "body": {
-        "id": "$uuid:tenth",
+        "id": "$uuid:sixth",
         "outcome": "failed"
       },
       "expect": {
@@ -60,7 +84,8 @@
         "label": "simple",
         "tokens_in_estimate": 100,
         "tokens_out_max": 100,
-        "visitor": "203.0.113.30"
+        "visitor": "203.0.113.30",
+        "question": "$uuid:q"
       },
       "expect": {
         "status": 200,
@@ -78,12 +103,15 @@
         "label": "simple",
         "tokens_in_estimate": 100,
         "tokens_out_max": 100,
-        "visitor": "203.0.113.30"
+        "visitor": "203.0.113.30",
+        "question": "$uuid:q"
       },
       "expect": {
         "status": 200,
         "body": {
-          "refused": "visitor"
+          "tier": null,
+          "units_reserved": 0,
+          "refused": "question"
         }
       }
     }

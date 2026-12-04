@@ -67,3 +67,11 @@ def simple(**extra) -> dict:
         "tokens_out_max": 1000,
         **extra,
     }
+
+
+def ask(visitor: str, question: str, **extra) -> dict:
+    """A production visitor's text call of one question (S-8): 1 unit at the
+    limits of limits.json."""
+    return simple(
+        visitor=visitor, question=question, tokens_in_estimate=100, tokens_out_max=100, **extra
+    )

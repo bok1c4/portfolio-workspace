@@ -94,6 +94,14 @@ whose wording the owner must confirm: a new goal for the Supabase databases
   facts unconfirmed until T-01. The per-visitor limit counted in questions
   (spec amendment S-8, OQ-053) was approved on 2026-12-04 and is written
   into it.
-- Changing the count store Worker to count questions (T-25) is the next
-  build task for the count store: S-8 was approved by the owner on
-  2026-12-04 (OQ-053).
+- T-25, the count store Worker counting questions (S-8, OQ-053), is built
+  on the branch `feat/platform-count-questions` and awaits review: schema
+  version 2, `reserve`, `settle`, `limits` and the purge changed, the
+  Python fake and the shared examples following, and the deploy script
+  migrating a version 1 database. Merging it deploys it to `counts-dev`
+  at once (`PLATFORM_STORE_DEV_ENABLED` is on), migrating the live
+  development database. While that store holds no limits, or limits
+  written at version 1 (without `visitor.calls_per_question`), `reserve`
+  answers 500 (fails closed) until the limits are written through the
+  `limits` call (T-16). T-13 (the library's question object) waits for it
+  to be merged.

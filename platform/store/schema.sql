@@ -6,21 +6,34 @@
 --
 -- Every statement is idempotent, so applying the file again changes nothing.
 -- There is no migration tool and no bookkeeping table (R-056, fourth
--- criterion): a later change of a column is a new, reviewed SQL file.
+-- criterion): a later change of a column is a new, reviewed SQL file in
+-- migrations/, which the deploy script applies after this file, and only
+-- when the database lacks the column that file adds (README.md, "Schema
+-- versions").
+--
+-- This file is the whole definition for an empty database. A database made
+-- from an earlier version gets the new tables from this file and the new
+-- columns from migrations/; the tests check that both end in the same shape.
+-- No statement here may name a column that a migration adds (an index on
+-- it, say): on an earlier database this file runs before that column
+-- exists.
 --
 -- The schema version below is kept equal to SCHEMA_VERSION in
 -- worker/src/index.ts; `health` returns it, and a test of each layer checks
--- that the two agree.
+-- that the two agree. Version 2 (T-25, S-8): the table `questions` and the
+-- column `reservations.question`; `visitor_counts.n` counts questions.
 --
--- schema_version: 1
+-- schema_version: 2
 --
 -- What is stored (R-056, fourth criterion): counts, the salted hashes and
--- salts of R-053, the limits in force, and the monthly records of R-030 with
--- the figures collected for them. Never a visitor's network address (R-053).
+-- salts of R-053, the random identifiers of the day's questions, the limits
+-- in force, and the monthly records of R-030 with the figures collected for
+-- them. Never a visitor's network address (R-053).
 
 -- Per-visitor counter (R-022): HMAC-SHA256 of the address with the day's
--- salt, per UTC day. Production only; deleted by the first call of the next
--- day and by the daily purge.
+-- salt, per UTC day; `n` is the number of the visitor's questions that day
+-- holding a call (S-8; at version 1 it counted calls). Production only;
+-- deleted by the first call of the next day and by the daily purge.
 create table if not exists visitor_counts (
     day text not null,
     visitor_hmac text not null,
@@ -45,16 +58,33 @@ create table if not exists usage (
     primary key (day, provider)
 );
 
+-- A visitor's questions of the day (R-022, S-8): the question's random
+-- identifier, made by the client library, and `calls`, the calls of it
+-- answered or still reserved. A row exists only while it holds a call:
+-- `settle` deletes it when its last call is given back. Production only;
+-- deleted with the visitor rows of its day (R-053, R-056).
+create table if not exists questions (
+    day text not null,
+    visitor_hmac text not null,
+    question text not null,
+    calls integer not null,
+    primary key (day, visitor_hmac, question)
+);
+
 -- Open reservations, from `reserve` until `settle` (or the next day's purge).
 -- `applied` is 0 only inside the batch that inserted the row; it makes a
--- repeated `reserve` with the same id change nothing.
+-- repeated `reserve` with the same id change nothing. `question` is the
+-- question the call belongs to, or null (development, NOT_A_VISITOR,
+-- embeddings, and rows written at version 1). On a version 1 database the
+-- column is added by migrations/0002-questions.sql.
 create table if not exists reservations (
     id text not null primary key,
     day text not null,
     visitor_hmac text,
     wai_units integer not null,
     or_requests integer not null,
-    applied integer not null default 0
+    applied integer not null default 0,
+    question text
 );
 
 create index if not exists reservations_by_day on reservations (day);

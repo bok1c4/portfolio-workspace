@@ -4,13 +4,18 @@ How a service sends metrics, logs and traces to the store.
 
 - Contract: C-002, "Telemetry in: how a service sends metrics, logs and
   traces" (../../shared/CONTRACTS.md)
-- Version: 0.1 (draft)
+- Version: 0.2 (draft)
 - Status in the register: **Proposed**. This file is the schema the
   register's "Schema location" column will point to. It is not an
   interface to build against yet. Only the coordinating session can
   register this file and make the contract Active, once the consuming
   projects' specs refer to it (root CLAUDE.md, rule 2).
 - Written: 2026-12-03, task T-05b of ../docs/design.md
+- Amended: 2026-12-04, version 0.2 (a minor version, see "Versioning"):
+  C002-13 gains the value `limit_reached.per_question` of
+  `portfolio.llm.refusal`, for a call refused because its question
+  already holds 6 counted calls (spec amendment S-8, OQ-053; contract
+  C-009, `LimitReached(limit="per_question")`). Task T-25.
 - OpenTelemetry names checked against the official documentation on
   2026-12-03; see "Sources".
 
@@ -220,7 +225,7 @@ carry the prefix `portfolio.`.
 | Usage against the allowance | `portfolio.llm.allowance.amount` | double | `9.7`, `1` | Units for Workers AI (computed by the library), requests for OpenRouter; `0` when nothing was used |
 | What that usage is counted in | `portfolio.llm.allowance.measure` | string | `workers_ai.unit`, `openrouter.request` | |
 | Outcome | `portfolio.llm.outcome` | string | `succeeded`, `fell_back`, `refused`, `failed` | `fell_back`: answered by the fallback model. `failed`: a fault (R-020) |
-| Which refusal | `portfolio.llm.refusal` | string | `limit_reached.daily`, `limit_reached.per_visitor`, `no_capacity` | Present only when the outcome is `refused` |
+| Which refusal | `portfolio.llm.refusal` | string | `limit_reached.daily`, `limit_reached.per_visitor`, `limit_reached.per_question`, `no_capacity` | Present only when the outcome is `refused`. `limit_reached.per_question`: the call would have been the seventh of its question (R-022, S-8; added in version 0.2) |
 | Error | `error.type` | string | `LimitReached`, `NoCapacity`, `429` | Present when the outcome is `refused` or `failed`; the span status is then Error |
 
 The generative-AI conventions are marked **Development** (not stable) and

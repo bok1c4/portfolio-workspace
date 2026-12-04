@@ -1,0 +1,25 @@
+-- Brings a count store database made at schema version 1 to version 2
+-- (T-25, S-8; platform design, "The count store Worker", "Schema
+-- ownership"). Reviewed SQL, applied by scripts/deploy-count-store.sh
+-- with `wrangler d1 execute --file`, never by hand.
+--
+-- SQLite has no "add column if not exists", so this file is not
+-- idempotent on its own: applied to a database that already has the
+-- column it fails with "duplicate column name" and changes nothing. The
+-- deploy script therefore applies it only when the line below holds: it
+-- reads the table's columns (`pragma_table_info`) and applies the file
+-- only if the named column is missing, then reads them again and fails
+-- unless the column is there. Nothing records that it ran: the database's
+-- own shape is the record (R-056, fourth criterion: no bookkeeping table).
+--
+-- Order: schema.sql is applied first, so the table `questions` already
+-- exists when this runs; this file adds only what schema.sql cannot.
+--
+-- Safe while the version 1 Worker still serves: the column is nullable
+-- with no default, the version 1 Worker names its columns in every insert
+-- and never reads this one, so its rows get null here, which version 2
+-- reads as "a call of no question" (never given back to a question).
+--
+-- applies_when_missing: reservations.question
+
+alter table reservations add column question text;

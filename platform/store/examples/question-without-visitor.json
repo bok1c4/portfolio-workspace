@@ -1,0 +1,82 @@
+{
+  "requirement": "R-022",
+  "about": "the production Worker refuses with 400 a question sent without a visitor's address: with NOT_A_VISITOR it names the field question, with no visitor at all the field visitor; an embedding never takes a question",
+  "env": "prod",
+  "steps": [
+    {
+      "call": "reserve",
+      "body": {
+        "id": "$uuid",
+        "kind": "generate",
+        "label": "simple",
+        "tokens_in_estimate": 100,
+        "tokens_out_max": 100,
+        "visitor": "NOT_A_VISITOR",
+        "question": "$uuid"
+      },
+      "expect": {
+        "status": 400,
+        "body": {
+          "env": "prod",
+          "error": "bad_input",
+          "field": "question"
+        }
+      }
+    },
+    {
+      "call": "reserve",
+      "body": {
+        "id": "$uuid",
+        "kind": "generate",
+        "label": "simple",
+        "tokens_in_estimate": 100,
+        "tokens_out_max": 100,
+        "question": "$uuid"
+      },
+      "expect": {
+        "status": 400,
+        "body": {
+          "env": "prod",
+          "error": "bad_input",
+          "field": "visitor"
+        }
+      }
+    },
+    {
+      "call": "reserve",
+      "body": {
+        "id": "$uuid",
+        "kind": "embed",
+        "tokens_in_estimate": 1000,
+        "tokens_out_max": 0,
+        "question": "$uuid"
+      },
+      "expect": {
+        "status": 400,
+        "body": {
+          "env": "prod",
+          "error": "bad_input",
+          "field": "question"
+        }
+      }
+    },
+    {
+      "call": "reserve",
+      "body": {
+        "id": "$uuid",
+        "kind": "generate",
+        "label": "simple",
+        "tokens_in_estimate": 100,
+        "tokens_out_max": 100,
+        "visitor": "NOT_A_VISITOR"
+      },
+      "expect": {
+        "status": 200,
+        "body": {
+          "tier": "primary",
+          "refused": null
+        }
+      }
+    }
+  ]
+}

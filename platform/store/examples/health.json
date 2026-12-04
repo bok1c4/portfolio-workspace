@@ -9,7 +9,7 @@
         "status": 200,
         "body": {
           "env": "prod",
-          "schema": 1
+          "schema": 2
         }
       }
     }
