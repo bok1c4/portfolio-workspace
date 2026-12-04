@@ -1,13 +1,13 @@
 # Status: platform
 
-- Last updated: 2026-12-03
+- Last updated: 2026-12-04
 - Phase: Build
 
 | Gate | State |
 | --- | --- |
 | Brief | Approved 2026-12-03 |
 | Spec | Approved 2026-12-03 (G-1 to G-4 only); amended the same day, S-1 to S-6 |
-| Design document | Approved 2026-12-03 |
+| Design document | Approved 2026-12-03; count-store sections rewritten 2026-12-04 for ADR-0006 (Worker in front of D1), not yet approved |
 | Code | In progress: `platformctl` (validate, railway plan, keys check) and telemetry helpers in Python and Go, on branches |
 | Eval set and published result | None |
 | Live deployment | None |
@@ -84,7 +84,9 @@ whose wording the owner must confirm: a new goal for the Supabase databases
 
 ## Blocked on
 
-- Keys: every provider account exists, but no key or token does. Only the
-  owner creates them (checklist Group 6).
+- The count store: T-11 waits for the owner's approval of the design
+  rewrite for ADR-0006 and for T-02's measurement of one Worker call, which
+  needs the development edit token to be allowed to deploy Workers (design,
+  "Key changes this design needs", item 1). No Worker code exists.
 - Contracts C-001, C-002 and C-009 are still Proposed; the schema of C-009
   is task T-05c, after T-01.

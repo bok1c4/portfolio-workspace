@@ -4,6 +4,15 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-04
 
+- Changed: docs/design.md rewritten for ADR-0006 wherever it describes the
+  count store or depends on how it is reached: the Worker's calls, two
+  Worker calls per model call, atomic batches, its secret, the deploy jobs,
+  testing without Cloudflare, free-plan limits, key changes, risks and
+  tasks T-02, T-11 to T-13, T-16, T-19 and T-20. No spec change is needed.
+  The rewrite awaits the owner's approval; no Worker code exists.
+- Decided: the current keys are used as they are until go-live; at go-live
+  both sets are rotated once (owner). Narrowing the gateway token (OQ-027c)
+  moves to that rotation.
 - Changed: both telemetry helpers send metrics as running totals (cumulative
   temporality) and a `service.instance.id` per process, as S-7 and C002-10
   require.
