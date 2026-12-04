@@ -390,6 +390,13 @@ ADR-0005; R-006):
 Unblocks: T-17 (sample service), T-18 (daily verify, sleep test), and every
 Railway deploy. Needs T-06, which writes `platformctl railway plan`.
 
+Status on 2026-12-04: done for the service `probe` (project
+`optimistic-grace`, region EU West) by the platform session in the owner's
+browser at the owner's word; every setting below was read back from
+Railway's list of changes before the deploy (OQ-063). When typing them:
+watch paths start at the repository root (`/platform/**`), and the
+Dockerfile path is relative to the root folder.
+
 Run `platformctl railway plan` and set each Railway service exactly as it
 prints. This is the one place a setting is typed by hand rather than taken
 from the description (design "Railway rules"; R-026, R-027).

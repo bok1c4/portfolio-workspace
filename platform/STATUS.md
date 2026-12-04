@@ -10,7 +10,7 @@
 | Design document | Approved 2026-12-03; count-store sections rewritten for ADR-0006 (Worker in front of D1) and approved 2026-12-04 |
 | Code | In progress: `platformctl` (validate, railway plan, keys check; gateway render on a branch, T-16), telemetry helpers in Python and Go, the count store Worker, and the model library's core (T-12), its visitors and questions (T-13), both merged, its embeddings, images and named model (T-14), all merged, and its LLM spans (T-15, on a branch) |
 | Eval set and published result | None |
-| Live deployment | None |
+| Live deployment | The sample service `probe` on Railway since 2026-12-04 (EU West), `https://probe-production-f23fc0bd.up.railway.app`; it uses no key and calls no model (OQ-063). Nothing else is live |
 
 ## Now
 
@@ -75,8 +75,9 @@ owner's browser at the owner's instruction:
   which switches on the `keys`, `evals` and `deploy` jobs, and the
   confirmation tasks T-01 to T-04 run as workflows the owner starts.
 
-Not built yet from T-17: the Vercel deploy step (no project targets Vercel)
-and the Docker image of the sample service was never built.
+Not built yet from T-17: the Vercel deploy step (no project targets Vercel).
+The Docker image of the sample service was built and deployed to Railway on
+2026-12-04 (OQ-063).
 
 Two of the owner's earlier answers call for a change to the approved brief,
 whose wording the owner must confirm: a new goal for the Supabase databases
