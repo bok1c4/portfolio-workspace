@@ -10,6 +10,8 @@ chat or a file counts as leaked and is rotated before production.
 
 ## When to rotate
 
+- **At go-live, all of them.** See "Everything to replace at go-live"
+  below; it is the complete list.
 - **Before the first production deploy.** Every production key that was
   used while building or testing is replaced (SPEC R-041). The gate refuses
   a production deploy while the key record marks one as used.
@@ -20,6 +22,45 @@ chat or a file counts as leaked and is rotated before production.
   held it.
 - Otherwise there is no fixed schedule. None of these keys expires by
   itself.
+
+## Everything to replace at go-live
+
+Decided by the owner on 2026-12-04: until go-live the keys below are used
+as they are, although their values were seen outside the place they are
+stored. At go-live every one of them is deleted and made again, once, and
+nothing made before that day stays in use. Until that is done, no
+production deploy.
+
+Tick each line when its old key is deleted at the provider and the new one
+is stored and recorded.
+
+| Done | Key | Environment | Why it must be replaced |
+| --- | --- | --- | --- |
+| [ ] | `CLOUDFLARE_GATEWAY_TOKEN` | development | value passed through a chat and was pasted into a file for a moment (never committed); also narrow it to "AI Gateway Run" only and test that a direct call to Workers AI is refused (OQ-027c) |
+| [ ] | `CLOUDFLARE_D1_TOKEN` | development | value passed through a chat; it is no longer needed, so delete it and do not make a new one (ADR-0006) |
+| [ ] | `CLOUDFLARE_EDIT_TOKEN` | development | value passed through a chat |
+| [ ] | OpenRouter key `portfolio-dev` | development | value passed through a chat |
+| [ ] | `GRAFANA_OTLP_TOKEN` | development | value passed through a chat |
+| [ ] | `COUNT_STORE_SECRET` | development | made by a session, not by the owner; the value was piped into the GitHub secret unseen, but it is replaced with the rest so that every secret in use at go-live was made by the owner |
+| [ ] | `CLOUDFLARE_GATEWAY_TOKEN` | production | value passed through a chat; narrow to "AI Gateway Run" only |
+| [ ] | `CLOUDFLARE_D1_TOKEN` | production | value passed through a chat; no longer needed, delete and do not make a new one |
+| [ ] | `CLOUDFLARE_EDIT_TOKEN` | production | value passed through a chat; the new one also needs "Workers Scripts Edit" so `cloudflare-prod` can deploy |
+| [ ] | OpenRouter key `portfolio-prod` | production | value passed through a chat |
+| [ ] | `GRAFANA_OTLP_TOKEN` | production | value passed through a chat |
+| [ ] | `GRAFANA_READ_TOKEN` | production | value passed through a chat |
+| [ ] | `RAILWAY_API_TOKEN` | production | value passed through a chat |
+| [ ] | `COUNT_STORE_SECRET` | production | does not exist yet; made for the first time at go-live, by the owner |
+
+After the last line is ticked:
+
+- [ ] `platform/keys/record.yaml` lists only the new keys as live; the old
+      entries carry `replaced` with the date, and the notes about values
+      seen in a chat are gone from the live entries.
+- [ ] The provider pages (Cloudflare API tokens, OpenRouter keys, Grafana
+      access policies, Railway tokens) list no key made before go-live.
+- [ ] A `confirm` run and a `gate` run on `main` pass with the new keys.
+- [ ] Only then is `PLATFORM_STORE_PROD_ENABLED` set, and production
+      deployed.
 
 ## The same five steps for every key
 

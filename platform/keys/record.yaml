@@ -62,6 +62,13 @@ keys:
     environment: development
     created: 2026-12-03
     used_in_dev_or_test: true
+  - name: COUNT_STORE_SECRET
+    identifier: "counts-dev-secret"
+    provider: cloudflare
+    environment: development
+    created: 2026-12-04
+    used_in_dev_or_test: true
+    note: "Made by the platform session at the owner's word and piped straight into the GitHub secret; never displayed or stored elsewhere. Replaced at go-live with the rest (platform/docs/key-rotation.md)."
   # production
   - name: CLOUDFLARE_GATEWAY_TOKEN
     identifier: "portfolio-prod-gateway"
