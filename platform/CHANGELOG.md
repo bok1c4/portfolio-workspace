@@ -4,6 +4,11 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-04
 
+- Changed: the development count store is deployed. The owner turned on
+  `PLATFORM_STORE_DEV_ENABLED`, and the `cloudflare-dev` job of the run on
+  `main` for commit 661574b applied the tables, deployed `counts-dev`, set
+  its secret and verified it (health 200 for `dev`, schema 1; 401 without
+  the secret and with a wrong one). Production is not deployed.
 - Decided: in substance, by the owner in chat, the per-visitor limit
   counts questions, not model calls: 10 questions a day per visitor,
   across every demo, with at most 6 counted calls per question, accepting
