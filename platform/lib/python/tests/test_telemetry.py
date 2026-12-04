@@ -536,7 +536,16 @@ def test_r029_peak_memory_follows_a_real_allocation(store, monkeypatch):
     telemetry.setup("ask-boris", "api")
     one_request()
     before = [m for m in items(store.records(), "metrics") if "memory" in m["name"]][-1]
-    ballast = bytearray(120 * 1024 * 1024)
+    # The peak is a high-water mark, so a process that used more memory earlier
+    # (the whole suite shares one) must first climb back to it: the ballast is
+    # 120 MiB above the current resident size, not above the old peak.
+    try:
+        with open("/proc/self/statm") as statm:
+            resident = int(statm.read().split()[1]) * os.sysconf("SC_PAGE_SIZE")
+    except (OSError, ValueError):
+        resident = before["points"][0]["value"]
+    gap = max(0, before["points"][0]["value"] - resident)
+    ballast = bytearray(gap + 120 * 1024 * 1024)
     ballast[::4096] = b"x" * len(ballast[::4096])  # touch the pages so they are resident
     one_request()
     after = [m for m in items(store.records(), "metrics") if "memory" in m["name"]][-1]

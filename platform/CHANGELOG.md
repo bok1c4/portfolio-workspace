@@ -4,6 +4,7 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-04
 
+- Added: LLM spans in `portfolio_platform.models` (T-15; C-002 version 0.2, C009-27): every `generate()`, `Question.generate()` and `embed()` call opens one `CLIENT` span in the request's trace through the telemetry helper, on every exit path (answered, fell back, `LimitReached` of each kind, `NoCapacity`, fault, `InvalidCall`), with the attributes of C002-13 and no other. No prompt or answer text, no address or hash, no key, no exception message or event is ever put in a span, in either environment; with telemetry not set up or failing the call is unchanged. Tests in `test_models_spans.py`. The points T-15 had to interpret are OQ-057.
 - Added: embeddings, images and the named model in
   `portfolio_platform.models` (T-14; C-009 version 0.2): `embed()` and
   `Embeddings` (always `bge-m3`, no fallback, no label, no visitor, units
@@ -13,7 +14,7 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
   development for a name on the library's allowed list, refused in
   production. A named model with an image is refused until the owner
   answers OQ-052 (a). The fake gateway answers embeddings and image
-  requests. LLM spans (T-15) are still not built. The points T-14 had to
+  requests. The points T-14 had to
   interpret are OQ-056.
 - Added: visitors and questions in `portfolio_platform.models` (T-13; C-009
   version 0.2): `models.question()` and its `Question` (an identifier made
