@@ -11,8 +11,10 @@
 # It never prints a key. Response bodies are cut to 400 characters; none of
 # the endpoints called here returns a key value.
 #
-# Not covered yet: the dynamic route (none is applied; T-16), embeddings and
-# image input, the Railway checks of T-03, and the usage figures of T-04.
+# The second part of T-01 (the dynamic route with a live request, embeddings,
+# image input, a tool call and a JSON-schema answer per model) is the section
+# "T-01, second part" below. Not covered yet: the Railway checks of T-03 and
+# the usage figures of T-04.
 set -u
 
 ACCOUNT="45269997070c24d696e17209fea4b432"
@@ -44,7 +46,8 @@ done
 
 body=$(mktemp)
 heads=$(mktemp)
-trap 'rm -f "$body" "$heads"' EXIT
+last=$(mktemp) # the whole body of the latest answer, for the checks that read it
+trap 'rm -f "$body" "$heads" "$last"' EXIT
 
 # call NAME curl-args... : one request; prints status, time and a cut body.
 call() {
@@ -55,9 +58,10 @@ call() {
   printf '\n== %s\n   status and seconds: %s\n' "$name" "$out"
   # The gateway's own answer headers (which step answered, the log id). None
   # of them carries a key.
+  cp "$body" "$last"
   grep -i '^cf-aig-' "$heads" | tr -d '\r' | cut -c1-160 | sed 's/^/   header: /'
   printf '   body: '
-  tr -d '\n' <"$body" | cut -c1-400
+  tr -d '\n' <"$body" | cut -c1-"${CUT:-400}"
   printf '\n'
   : >"$body"
   : >"$heads"
@@ -138,6 +142,106 @@ call "OpenRouter through the gateway with the stored key ($OPENROUTER_MODEL)" \
 call "gateway settings read with the edit token (logging, authentication)" \
   "$CF_API/accounts/$ACCOUNT/ai-gateway/gateways/$GATEWAY" \
   -H "Authorization: Bearer $CLOUDFLARE_EDIT_TOKEN"
+
+echo
+echo "# T-01, second part: route, embeddings, images, tools, structured answers"
+
+# The models of the map (D-043) and the fallback (D-052). The Workers AI ids
+# are written from the decision's names and are themselves unconfirmed: a 4xx
+# on one of them is a finding. Each can be overridden from the environment.
+M_SIMPLE="${CONFIRM_MODEL_SIMPLE:-@cf/ibm-granite/granite-4.0-h-micro}"
+M_MEDIUM="${CONFIRM_MODEL_MEDIUM:-@cf/google/gemma-4-26b-a4b-it}"
+M_HARD="${CONFIRM_MODEL_HARD:-@cf/openai/gpt-oss-120b}"
+M_EMBED="${CONFIRM_MODEL_EMBED:-@cf/baai/bge-m3}"
+
+compat() { # compat NAME JSON-BODY [extra curl args]
+  local name=$1 data=$2
+  shift 2
+  call "$name" "$GW/compat/chat/completions" \
+    -H "cf-aig-authorization: Bearer $CLOUDFLARE_GATEWAY_TOKEN" \
+    -H "Content-Type: application/json" -d "$data" "$@"
+}
+
+# A token's identifier (R-039, OQ-054b): the account-owned form of the check,
+# beside the user form above.
+call "token verify, account form, CLOUDFLARE_GATEWAY_TOKEN" \
+  "$CF_API/accounts/$ACCOUNT/tokens/verify" \
+  -H "Authorization: Bearer $CLOUDFLARE_GATEWAY_TOKEN"
+
+# The names Workers AI lists for the models of the map. May be refused: the
+# edit token may hold no Workers AI read permission.
+for word in granite gemma gpt-oss bge-m3; do
+  call "Workers AI model search: $word" \
+    "$CF_API/accounts/$ACCOUNT/ai/models/search?search=$word&per_page=20" \
+    -H "Authorization: Bearer $CLOUDFLARE_EDIT_TOKEN"
+  jq -r '.result[]?.name' "$last" 2>/dev/null | sed 's/^/   model: /'
+done
+
+# The dynamic routes of the development gateway. Cloudflare's pages name no
+# address for them; this one is a guess, and its answer is the finding.
+CUT=3000 call "dynamic routes of $GATEWAY (address is a guess)" \
+  "$CF_API/accounts/$ACCOUNT/ai-gateway/gateways/$GATEWAY/routes" \
+  -H "Authorization: Bearer $CLOUDFLARE_EDIT_TOKEN"
+routes=$(jq -r '.result[]? | (.name // .id // empty)' "$last" 2>/dev/null | head -5)
+[ -n "${CONFIRM_ROUTE:-}" ] && routes="$CONFIRM_ROUTE"
+if [ -z "$routes" ]; then
+  echo "   no route name found; name one in CONFIRM_ROUTE to call it"
+fi
+for route in $routes; do
+  for label in simple medium hard; do
+    compat "route dynamic/$route with label $label" \
+      "$(jq -cn --arg m "dynamic/$route" '{model:$m,messages:[{role:"user",content:"Reply with the single word: ok"}],max_tokens:8}')" \
+      -H "cf-aig-metadata: {\"label\":\"$label\",\"tier\":\"primary\",\"fallback_allowed\":true,\"image\":false}"
+  done
+  compat "route dynamic/$route with no metadata" \
+    "$(jq -cn --arg m "dynamic/$route" '{model:$m,messages:[{role:"user",content:"Reply with the single word: ok"}],max_tokens:8}')"
+done
+
+# Embeddings (R-024): three forms, to learn which the gateway takes.
+embed_body=$(jq -cn --arg m "workers-ai/$M_EMBED" '{model:$m,input:["one short text","another"]}')
+call "embeddings by the gateway's compat address" "$GW/compat/embeddings" \
+  -H "cf-aig-authorization: Bearer $CLOUDFLARE_GATEWAY_TOKEN" \
+  -H "Content-Type: application/json" -d "$embed_body"
+jq -c '{model, usage, vectors: (.data|length?), dims: (.data[0].embedding|length?)}' "$last" 2>/dev/null | sed 's/^/   shape: /'
+call "embeddings by the REST API, gateway named in cf-aig-gateway-id" \
+  "$CF_API/accounts/$ACCOUNT/ai/v1/embeddings" \
+  -H "Authorization: Bearer $CLOUDFLARE_GATEWAY_TOKEN" \
+  -H "cf-aig-gateway-id: $GATEWAY" \
+  -H "Content-Type: application/json" \
+  -d "$(jq -cn --arg m "$M_EMBED" '{model:$m,input:["one short text","another"]}')"
+jq -c '{model, usage, vectors: (.data|length?), dims: (.data[0].embedding|length?)}' "$last" 2>/dev/null | sed 's/^/   shape: /'
+call "embeddings by the gateway's provider address" "$GW/workers-ai/$M_EMBED" \
+  -H "cf-aig-authorization: Bearer $CLOUDFLARE_GATEWAY_TOKEN" \
+  -H "Content-Type: application/json" -d '{"text":["one short text","another"]}'
+
+# One call per model of the map and the fallback: plain, with a tool offered,
+# and with a JSON-schema answer requested (owner, OQ-052 (c)).
+tool='[{"type":"function","function":{"name":"get_weather","description":"Weather for a city","parameters":{"type":"object","properties":{"city":{"type":"string"}},"required":["city"]}}}]'
+schema='{"type":"json_schema","json_schema":{"name":"answer","schema":{"type":"object","properties":{"city":{"type":"string"}},"required":["city"]}}}'
+for model in "workers-ai/$M_SIMPLE" "workers-ai/$M_MEDIUM" "workers-ai/$M_HARD" "openrouter/$OPENROUTER_MODEL"; do
+  compat "plain call, $model" \
+    "$(jq -cn --arg m "$model" '{model:$m,messages:[{role:"user",content:"Reply with the single word: ok"}],max_tokens:64}')"
+  jq -c '{model, finish: .choices[0].finish_reason, usage}' "$last" 2>/dev/null | sed 's/^/   shape: /'
+  compat "tool offered, $model" \
+    "$(jq -cn --arg m "$model" --argjson t "$tool" '{model:$m,messages:[{role:"user",content:"What is the weather in Paris? Use the tool."}],tools:$t,max_tokens:128}')"
+  jq -c '{finish: .choices[0].finish_reason, tool_calls: .choices[0].message.tool_calls}' "$last" 2>/dev/null | sed 's/^/   shape: /'
+  compat "JSON-schema answer, $model" \
+    "$(jq -cn --arg m "$model" --argjson f "$schema" '{model:$m,messages:[{role:"user",content:"Name the capital of France as JSON."}],response_format:$f,max_tokens:128}')"
+  jq -c '{finish: .choices[0].finish_reason, content: .choices[0].message.content}' "$last" 2>/dev/null | sed 's/^/   shape: /'
+done
+
+# An image (R-055): a 1x1 PNG made here, sent to the model the map marks as
+# reading images and to the fallback.
+png="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg=="
+for model in "workers-ai/$M_MEDIUM" "openrouter/$OPENROUTER_MODEL"; do
+  compat "image input, $model" \
+    "$(jq -cn --arg m "$model" --arg u "$png" '{model:$m,messages:[{role:"user",content:[{type:"text",text:"What colour is this image? One word."},{type:"image_url",image_url:{url:$u}}]}],max_tokens:16}')"
+done
+
+# A model that does not exist: what a fault looks like, beside the 410 of a
+# retired model.
+compat "a model name that does not exist" \
+  '{"model":"workers-ai/@cf/none/no-such-model","messages":[{"role":"user","content":"ok"}],"max_tokens":8}'
 
 echo
 echo "# T-02: count store (D1 over the REST API)"
