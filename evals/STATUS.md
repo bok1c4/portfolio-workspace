@@ -14,9 +14,10 @@
 
 ## Now
 
-SPEC.md is drafted: 44 requirements, with the contracts C-005 (the eval run)
+SPEC.md is drafted: 45 requirements, with the contracts C-005 (the eval run)
 and C-010 (the published result) in `contracts/`. It holds the owner's
-answers of 2026-12-04 to OQ-026 to OQ-029. It waits for the owner's approval.
+answers of 2026-12-04 to OQ-026 to OQ-029 and OQ-036, and the hand-over
+settled with `ask-boris` (OQ-035). It waits for the owner's approval.
 
 ## Next
 
@@ -25,7 +26,6 @@ Once the spec is approved: the design, as a separate step the owner starts.
 ## Blocked on
 
 - The owner: approval of the spec.
-- `ask-boris`: its answer on the hand-over in C-005 (OQ-035).
 - `platform`: proposals P-003, P-004 and P-006 (its OQ-061), and its side
   of SQ-019.
 - The coordinating session: proposals P-007 and P-008.

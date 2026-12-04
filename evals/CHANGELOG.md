@@ -17,6 +17,11 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 - Changed: OPEN_QUESTIONS.md. OQ-005, OQ-011, OQ-022, OQ-023 and OQ-026
   resolved; OQ-030 to OQ-035 added; proposals P-006 to P-008 added.
 - Changed: STATUS.md, phase Spec.
+- Changed: C-005, C-010 and SPEC.md after `ask-boris` stated its needs:
+  several entry points and a retrieval output, thresholds as "N of M", two
+  more fixed checks, calls and units for each case, and R-045 for
+  preparation, which the owner decided is outside the 1,000 units but
+  measured and published (OQ-036). OQ-035 resolved.
 - Decided: an amendment to the approved BRIEF.md, approved by the owner in
   chat: eval cases are synthetic or drawn from material the owner has
   already published, and a visitor's question is never an eval case, as

@@ -103,7 +103,7 @@ A history page can be built from this file alone.
 | `id`, `project`, `kind`, `commit`, `ran_at`, `verdict` | | As in the list |
 | `ci_run_url` | string, optional | The public CI run that produced it |
 | `harness_version` | string | Version of the harness that ran |
-| `usage` | object | What the run used of its allowance: `workers_ai_units`, `openrouter_requests`, the two limits (1,000 and 5; D-061, evals OQ-026), and `estimated`, which is `true` when the usage of at least one call was not reported and was counted high (R-020) |
+| `usage` | object | What the run used of its allowance: `workers_ai_units`, `openrouter_requests`, the two limits (1,000 and 5; D-061, evals OQ-026), and `estimated`, which is `true` when the usage of at least one call was not reported and was counted high (R-020). `preparation_workers_ai_units`, when the project prepared before the cases: measured apart and not counted against the limit (owner, evals OQ-036) |
 
 **C010-9. A finished run.** (R-028, R-029, R-031)
 A result whose verdict is `passed` or `failed` also has:
@@ -111,7 +111,7 @@ A result whose verdict is `passed` or `failed` also has:
 | Field | Meaning |
 | --- | --- |
 | `eval_set` | The eval set's schema version, a digest of its content and its number of cases |
-| `requirements` | For each requirement with cases: `id`, `cases`, `passed`, `threshold`, `must_pass_failed`, and `met` |
+| `requirements` | For each requirement with cases: `id`, `cases`, `passed`, `min_passed` (the threshold: at least this many of `cases`), `must_pass_failed`, and `met` |
 | `requirements_without_case` | Requirements of the project's spec that no case names |
 | `checks` | For each check used: `name`, `kind` (`fixed` or `judged`), `cases`, `passed`, and for a judged check `not_judged` |
 | `cases` | Every case (C010-11) |
@@ -151,7 +151,9 @@ reason it does not know as "did not finish" with the reason's text.
 | --- | --- |
 | `id`, `requirements`, `material`, `must_pass` | As in the eval set (C-005) |
 | `input` | The case's input, in full |
-| `output` | `outcome`, `text` and `citations` as the feature returned them. Absent when the feature raised an error |
+| `entry_point` | The entry point of the project the case was given to |
+| `output` | What the feature returned: `outcome`, `text` and `citations` for an answer, or `sources` for a retrieval. Absent when the feature raised an error |
+| `calls` | What the case used: `text_calls`, `embedding_calls`, `workers_ai_units`, `openrouter_requests`, the feature's calls only |
 | `error` | The kind of error, when the feature raised one |
 | `passed` | Whether the case passed |
 | `checks` | For each check: `name`, `kind`, `passed`; for a judged check also `judged_by` and the judge's one-sentence `reason`, or `not_judged: true` when a fixed check had already failed |

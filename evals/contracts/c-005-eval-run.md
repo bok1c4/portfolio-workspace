@@ -9,9 +9,10 @@ What a project hands the harness so its eval set can be run, and what it
 gets back. Rules are numbered `C005-N` and say MUST, MUST NOT, SHOULD and
 MAY as in RFC 2119. Each names the requirement of ../SPEC.md it serves.
 
-Points marked **(unconfirmed)** were proposed to the first consumer,
-`ask-boris`, on 2026-12-04 and have not been answered yet (OQ-035). Points
-marked **(design)** are left to `evals/docs/design.md`.
+The shape below was settled with the first consumer, `ask-boris`, by
+messages between the two project sessions on 2026-12-04 (evals OQ-035,
+ask-boris OQ-021). Points marked **(design)** are left to
+`evals/docs/design.md`.
 
 ## Provider and consumers
 
@@ -25,7 +26,8 @@ and reads the exit status only (platform OQ-023). `site` reads results, which
 is C-010.
 
 Version 1 covers a feature that answers a question with text and citations,
-which is what `ask-boris` needs. Tool calls, extracted documents and
+and one that returns a ranked list of sources, which is what `ask-boris`
+needs. Tool calls, extracted documents and
 investigations are added by a new version when their projects reach their
 specs.
 
@@ -42,8 +44,9 @@ the command (C005-10). The harness holds no case of any project.
 | --- | --- | --- | --- |
 | `schema_version` | integer, exactly `1` | yes | Version of this contract |
 | `project` | string | yes | The project's name; equals its folder and the `project` of its `platform.yaml` (C-001) |
-| `entry_point` | string | yes | Where the harness finds the feature (C005-5) |
-| `thresholds` | mapping | yes | Requirement ID to the smallest share of its cases that must pass, a number from 0 to 1. Every requirement a case names MUST have one |
+| `entry_points` | mapping, at least one | yes | Name to a callable of the project, and the kind of output it returns: `answer` or `retrieval` (C005-5, C005-6) |
+| `prepare` | string | no | A callable run once before the cases (C005-17) |
+| `thresholds` | mapping | yes | Requirement ID to `min_passed` and `of`: at least `min_passed` of its `of` cases must pass. Every requirement a case names MUST have one, and `of` MUST equal the number of cases that name it |
 | `cases` | list, at least one | yes | The cases (C005-3) |
 
 Unknown fields are refused.
@@ -54,11 +57,12 @@ Unknown fields are refused.
 | --- | --- | --- | --- |
 | `id` | string, unique in the set, never reused | yes | Names the case in every result |
 | `requirements` | list of `R-NNN`, at least one | yes | The requirements of the project's own `SPEC.md` this case proves. Each MUST exist there |
+| `entry_point` | a name from `entry_points` | yes | Which callable this case is given to |
 | `material` | `synthetic` or `published` | yes | Whether the case's text is made up, or material the owner has already published (D-049). Nothing else is allowed in a case |
 | `input` | mapping | yes | What the feature receives (C005-4). The only part of a case the feature ever sees |
 | `expected` | mapping | depends on the checks | What the checks compare the output with (C005-7) |
 | `checks` | list of check names, at least one | yes | The checks to apply (C005-7, C005-8) |
-| `must_pass` | boolean | no, default `false` | When `true`, this case failing means its requirements are not met whatever the share **(unconfirmed)** |
+| `must_pass` | boolean | no, default `false` | When `true`, this case failing means its requirements are not met whatever the count |
 
 A case's text is public: it appears in the published result (C-010; owner,
 evals OQ-029). A project MUST NOT put anything in a case that may not be
@@ -69,34 +73,44 @@ public.
 | Field | Type | Required | Meaning |
 | --- | --- | --- | --- |
 | `question` | string | yes | The question asked |
-| `earlier_turns` | list of `{question, answer}` | no | Earlier turns of the same visit, for a follow-up question **(unconfirmed)** |
+| `earlier_turns` | list of `{question, answer}` | no | Earlier turns of the same visit, for a follow-up question |
 
-**C005-5. The entry point.** (R-005, R-006, R-007)
-- The project supplies one Python callable (D-053), named in `entry_point`.
-  The harness calls it once for each case, in the same process, with that
-  case's `input` and nothing else of the case.
+**C005-5. Entry points.** (R-005, R-006, R-007)
+- The project supplies one or more Python callables (D-053), named in
+  `entry_points`. The harness calls a case's entry point once, in the same
+  process, with that case's `input` and nothing else of the case.
 - The feature MUST be callable this way in CI on the merged commit, with
   nothing deployed (D-045), using only the development environment
   (C009-30).
-- Anything the feature needs before the first case, for example an index,
-  is the project's to provide. Whether a set-up step is part of the run and
-  counted in its allowance is not settled **(unconfirmed)**.
-- The exact spelling of `entry_point` and of the call **(design)**.
+- The exact spelling of an entry point and of the call **(design)**.
 
 **C005-6. The output.** (R-011, R-013, R-020, R-029)
-The entry point returns one mapping:
+An entry point returns one mapping. For the kind `answer`:
 
 | Field | Type | Required | Meaning |
 | --- | --- | --- | --- |
-| `outcome` | `answered`, `not_known` or `declined` | yes | What the feature did with the question |
+| `outcome` | string | yes | What the feature did with the question, for example answered, not known or declined. The harness only compares it for equality; its values are the project's to define (for `ask-boris`, in C-006) |
 | `text` | string | yes | What a visitor would be shown |
-| `citations` | list of `{source, text}` | yes, may be empty | Each cited source: an identifier a visitor can open, and the passage of it the feature relied on. The passage is what a judge is shown **(unconfirmed)** |
-| `calls` | list | yes, may be empty | Every model call the feature made for this case, embeddings included: `provider`, `model`, `fell_back`, `allowance_amount` and `allowance_measure` as the client library's answer reports them (C009-11, C009-12) **(unconfirmed)** |
+| `citations` | list of `{source, text}` | yes, may be empty | Each cited source: an identifier a visitor can open, and the passage of it the feature relied on. The passage is for the harness only; it is what a judge is shown |
+| `calls` | list | yes, may be empty | Every model call made for this case (below) |
 
-The harness needs `calls` for two rules: the judge must be of another
-family than every model that answered (R-013), and the run must stay inside
-its allowance (R-020). A project MUST report every call. How this is made
-hard to get wrong is open (evals OQ-031).
+For the kind `retrieval`:
+
+| Field | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `sources` | list of strings | yes, may be empty | Source identifiers, best first |
+| `calls` | list | yes, may be empty | Every model call made for this case |
+
+Each entry of `calls` holds what the client library's answer reports
+(C009-11, C009-12): `kind` (`text` or `embedding`), `provider`, `model`,
+`fell_back`, `allowance_amount` and `allowance_measure`.
+
+The harness needs `calls` for three things: the judge must be of another
+family than every model that answered (R-013), the run must stay inside its
+allowance (R-020), and the result reports the calls and units of each case
+(C-010). A project MUST report every call. Whether platform's library can
+report them instead, so that this does not rest on the project, is open
+(evals OQ-031).
 
 **C005-7. Fixed checks.** (R-010)
 Decided from the case and the output alone.
@@ -110,6 +124,12 @@ Decided from the case and the output alone.
 | `contains` | `text` holds every listed string, case ignored | `contains` |
 | `not_contains` | `text` holds none of the listed strings, case ignored | `not_contains` |
 | `max_length` | `text` is no longer than the given number of characters | `max_chars` |
+| `source_in_top_k` | every listed source is among the first `k` of `sources` (a `retrieval` output) | `sources_required`, `k` |
+| `max_text_calls` | the case made no more text calls than the given number | `max_text_calls` |
+
+A project cannot supply a check of its own. A check is added to this list
+by a change to this contract, so that every project is scored by the same
+published checks.
 
 **C005-8. Judged checks.** (R-011 to R-014)
 Decided by a judge model with a pass or a fail and a one-sentence reason.
@@ -117,7 +137,7 @@ Decided by a judge model with a pass or a fail and a one-sentence reason.
 | Check | The judge is asked | The judge is shown |
 | --- | --- | --- |
 | `supported_by_sources` | Is everything the answer states supported by the cited passages? | the question, `text`, the citations' passages |
-| `agrees_with_reference` | Does the answer agree with the reference facts? | the question, `text`, `expected.reference` |
+| `states_reference_points` | Does the answer state each of the reference points? | the question, `text`, `expected.reference_points` (a list) |
 
 - A case with a judged check is judged only if all its fixed checks passed
   (R-012).
@@ -153,9 +173,8 @@ deploy" (SQ-018). The three have different non-zero values for a person
 reading the run **(design)**.
 
 **C005-12. How a requirement is met.** (R-018, R-019)
-A case passes when all its checks pass. A requirement is met when the share
-of its cases that passed is at least its threshold and none of its
-`must_pass` cases failed. A case that names two requirements counts for
+A case passes when all its checks pass. A requirement is met when at least
+`min_passed` of its cases passed and none of its `must_pass` cases failed. A case that names two requirements counts for
 both.
 
 **C005-13. What ends a run early.** (R-003, R-014, R-020 to R-023)
@@ -164,7 +183,9 @@ check has no verified judge; no judge of another family exists for a case;
 the client library answers any call with `LimitReached`, `NoCapacity` or
 `ModelFault`; the run has used 1,000 Workers AI units or 5 OpenRouter
 requests with cases left (D-061; owner, evals OQ-026); or it has run for 25
-minutes. The allowance counts the feature's calls and the judge's together.
+minutes. The allowance counts the feature's calls, embeddings included, and
+the judge's together. Each case is run once; a threshold is applied to that
+one run (R-008).
 
 **C005-14. Refusals pass through the entry point.** (R-022)
 The entry point MUST let the client library's `ModelAccessError` (C009-14)
@@ -182,19 +203,34 @@ key. It checks the eval set and calls the entry point for every case. It
 measures no quality and publishes nothing. This is the run a project
 session and a pull request can make.
 
+**C005-17. Preparation.** (R-045)
+A project MAY name a `prepare` callable, for example to bring an index up
+to the commit under test. The harness calls it once before the first case.
+It returns the `calls` it made, as in C005-6. Its usage is not counted in
+the run's 1,000 units and 5 requests, but it is measured, shown in the
+result apart from the run's, and drawn from the same daily development
+share (owner, evals OQ-036). A refusal or fault of the client library
+during it ends the run as did not finish (C005-14); any other error does
+too, since no case can then be trusted.
+
+**C005-18. The judge's labelled cases are not the project's.** (R-016)
+The label sets a judge is measured against are kept in `evals/` and
+labelled by the owner by hand (D-062). A project MAY propose cases for
+them from its own material; a proposed case counts only once the owner has
+labelled it.
+
 ## Open points
 
 | Point | Where |
 | --- | --- |
-| Agreement of `ask-boris` on the points marked unconfirmed | evals OQ-035 |
 | How the harness learns every model call a feature made | evals OQ-031 |
-| A set-up step before the cases, and whose allowance it uses | evals OQ-035 |
+| Whether a judge must be measured again on each project's own material | evals OQ-033 |
 | Which models judge | evals OQ-016 |
 | Spelling of the command, the entry point and the status values | design |
 
 ## Versioning
 
-`schema_version` is `1`. Adding an optional field, a check or an outcome
+`schema_version` is `1`. Adding an optional field, a check, an output kind or a
 reason keeps the version. Removing or renaming a field or a check, or
 changing what one means, raises it; the harness then accepts the old
 version for a stated period.

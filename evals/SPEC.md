@@ -32,6 +32,9 @@ Two contracts are written with this spec: C-005, what a project hands the
 harness and gets back, and C-010, the published result. Their detail is in
 `contracts/`; the requirements here say what they must achieve.
 
+C-005 was settled with `ask-boris` by messages between the two project
+sessions on 2026-12-04 (OQ-035).
+
 Left out: the needs of `odoo-copilot`, `doc-intake` and `incident-agent`
 beyond what R-010 already gives them. They get requirements when each
 reaches its spec. See "Out of scope".
@@ -60,7 +63,8 @@ reaches its spec. See "Out of scope".
 - **Case.** One input to the feature, what is expected of the output, the
   checks to apply and the requirement of the project's spec it proves.
 - **Entry point.** What the project supplies so the harness can give its
-  feature one case's input and receive one output.
+  feature one case's input and receive one output. A project may have
+  several; each case names one.
 - **Output.** What the feature returned for a case, including which models
   it called.
 - **Check.** One named test of an output. A **fixed check** needs no model
@@ -74,8 +78,10 @@ reaches its spec. See "Out of scope".
   owner's score.
 - **Verified judge.** A judge with a current agreement for a judged check
   that meets R-032.
-- **Threshold.** For one requirement of a project's spec, the smallest share
-  of its cases that must pass. Set in that project's spec.
+- **Threshold.** For one requirement of a project's spec, the smallest
+  number of its cases that must pass. Set in that project's spec.
+- **Preparation.** Work a project does once before its cases run, for
+  example bringing an index up to the commit under test.
 - **Run.** One execution of one project's eval set. It ends **passed**,
   **failed** (it finished and a threshold was not met) or **did not finish**
   (anything else).
@@ -86,7 +92,8 @@ reaches its spec. See "Out of scope".
   repository, apart from `main`'s code (D-060). Its exact location is open
   (SQ-019).
 - **Run allowance.** What one run may use: 1,000 Workers AI units (D-061)
-  and 5 OpenRouter requests (owner, OQ-026).
+  and 5 OpenRouter requests (owner, OQ-026). Preparation is measured apart
+  (R-045).
 - **Dry run.** A run against platform's fakes, with no keys and no real
   model call.
 
@@ -228,8 +235,11 @@ reaches its spec. See "Out of scope".
 - Verified by: test
 - Note: the first fixed checks are the ones `ask-boris` needs: the kind of
   outcome (answered, not known, declined), whether sources are cited, which
-  sources are cited, texts that must or must not appear, and length. The
-  list is in C-005 and grows by a change to that contract.
+  sources are cited, whether an expected source is among the first few
+  retrieved, texts that must or must not appear, length, and the number of
+  model calls a case made. The list is in C-005 and grows only by a change
+  to that contract; a project cannot supply a check of its own, so that
+  every project is scored by the same published checks.
 
 ### R-011: Judged checks
 
@@ -246,7 +256,7 @@ reaches its spec. See "Out of scope".
     passed.
 - Verified by: test
 - Note: the first judged checks are whether the cited sources support what
-  the answer states, and whether the answer agrees with reference facts
+  the answer states, and whether the answer states the reference points
   written in the case (C-005).
 
 ### R-012: No judge call for a case that already failed a fixed check
@@ -358,15 +368,17 @@ reaches its spec. See "Out of scope".
 ### R-019: A requirement is met by its threshold
 
 - Requirement: The system shall count a requirement as met only when the
-  share of its cases that passed is at least the threshold the project set
+  number of its cases that passed is at least the threshold the project set
   for it, and no case of it marked "must pass" failed.
 - Why: G-2, G-7. Thresholds belong to the project's spec (OQ-004).
 - Acceptance:
-  - Given a requirement with 10 cases, a threshold of 0.8 and 8 passed, when
-    the run is scored, then the requirement is met.
+  - Given a requirement with 10 cases, a threshold of 8 of 10 and 8 passed,
+    when the run is scored, then the requirement is met.
   - Given the same with 7 passed, then it is not met.
   - Given 9 of 10 passed and the failed case marked "must pass", then it is
     not met.
+  - Given a threshold written as "8 of 10" for a requirement that 9 cases
+    name, when the run starts, then the set is refused as in R-003.
 - Verified by: test
 
 ### R-020: The run stays inside its allowance
@@ -497,8 +509,8 @@ reaches its spec. See "Out of scope".
   project, the commit, when it ran, the versions of the harness and of the
   eval set, the verdict, each requirement's cases, passes and threshold,
   each check's totals, each case with its checks' scores, the models that
-  answered and judged, the allowance used, the agreement of each judge
-  used, and what the run did not measure.
+  answered and judged, the allowance used by the run and by each case, the
+  agreement of each judge used, and what the run did not measure.
 - Why: G-3, G-5, G-7.
 - Acceptance:
   - Given a finished run, when its result is read without any other file,
@@ -635,6 +647,24 @@ reaches its spec. See "Out of scope".
     its verdict is the same as with a store that can.
 - Verified by: test
 - Depends on: OQ-032, which names a run's project and service in telemetry.
+
+### R-045: Preparation is measured apart from the run
+
+- Requirement: The system shall run a project's preparation once before the
+  first case, and report what it used apart from the run allowance.
+- Why: G-6. A feature may need its index brought up to the commit under
+  test; that cost is not part of the 1,000 units, but it is measured and
+  shown, and it draws on the same daily share (owner, OQ-036).
+- Acceptance:
+  - Given an eval set that names a preparation using 190 units and cases
+    using 900, when the run is made, then it finishes, and the result shows
+    190 units of preparation and 900 of the run.
+  - Given a preparation that the client library refuses or that raises any
+    error, when the run is made, then it ends did not finish and no case
+    was run.
+  - Given an eval set that names no preparation, when the run is made, then
+    the cases start at once.
+- Verified by: test
 
 ### R-039: A guide with a working example
 
@@ -806,6 +836,7 @@ the code. Each will carry its requirement in its name, for example
 | R-042 No key, token or address in anything the harness writes | None yet | Not started |
 | R-043 Every case declares where its material comes from | None yet | Not started |
 | R-044 The judge is sent only the case and its output | None yet | Not started |
+| R-045 Preparation is measured apart from the run | None yet | Not started |
 
 ## Open questions
 
@@ -821,4 +852,3 @@ See OPEN_QUESTIONS.md. The ones this spec depends on:
   one.
 - OQ-031: how the harness learns the model calls a feature made.
 - OQ-032: how a run is named in telemetry.
-- OQ-035: the points of C-005 that `ask-boris` has not yet confirmed.

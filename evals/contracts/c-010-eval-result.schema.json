@@ -158,10 +158,12 @@
       "required": [
         "id",
         "requirements",
+        "entry_point",
         "material",
         "input",
         "passed",
-        "checks"
+        "checks",
+        "calls"
       ],
       "properties": {
         "id": {
@@ -185,43 +187,59 @@
           "type": "object"
         },
         "output": {
-          "type": "object",
-          "additionalProperties": false,
-          "required": [
-            "outcome",
-            "text",
-            "citations"
-          ],
-          "properties": {
-            "outcome": {
-              "enum": [
-                "answered",
-                "not_known",
-                "declined"
-              ]
+          "oneOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "outcome",
+                "text",
+                "citations"
+              ],
+              "properties": {
+                "outcome": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "text": {
+                  "type": "string"
+                },
+                "citations": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "source"
+                    ],
+                    "properties": {
+                      "source": {
+                        "type": "string"
+                      },
+                      "text": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                }
+              }
             },
-            "text": {
-              "type": "string"
-            },
-            "citations": {
-              "type": "array",
-              "items": {
-                "type": "object",
-                "additionalProperties": false,
-                "required": [
-                  "source"
-                ],
-                "properties": {
-                  "source": {
-                    "type": "string"
-                  },
-                  "text": {
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "sources"
+              ],
+              "properties": {
+                "sources": {
+                  "type": "array",
+                  "items": {
                     "type": "string"
                   }
                 }
               }
             }
-          }
+          ]
         },
         "error": {
           "type": "string"
@@ -248,6 +266,37 @@
           "type": "array",
           "items": {
             "$ref": "#/$defs/model"
+          }
+        },
+        "entry_point": {
+          "type": "string"
+        },
+        "calls": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "text_calls",
+            "embedding_calls",
+            "workers_ai_units",
+            "openrouter_requests"
+          ],
+          "properties": {
+            "text_calls": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "embedding_calls": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "workers_ai_units": {
+              "type": "number",
+              "minimum": 0
+            },
+            "openrouter_requests": {
+              "type": "integer",
+              "minimum": 0
+            }
           }
         }
       }
@@ -432,6 +481,10 @@
             },
             "limit_openrouter_requests": {
               "type": "integer"
+            },
+            "preparation_workers_ai_units": {
+              "type": "number",
+              "minimum": 0
             }
           }
         },
@@ -444,7 +497,7 @@
               "id",
               "cases",
               "passed",
-              "threshold",
+              "min_passed",
               "must_pass_failed",
               "met"
             ],
@@ -460,17 +513,16 @@
                 "type": "integer",
                 "minimum": 0
               },
-              "threshold": {
-                "type": "number",
-                "minimum": 0,
-                "maximum": 1
-              },
               "must_pass_failed": {
                 "type": "integer",
                 "minimum": 0
               },
               "met": {
                 "type": "boolean"
+              },
+              "min_passed": {
+                "type": "integer",
+                "minimum": 0
               }
             }
           }
