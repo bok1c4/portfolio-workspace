@@ -22,6 +22,23 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
   the configuration or its rendering code runs them. A Python test keeps
   the library's constants equal to the file. Not yet run against
   Cloudflare; what was interpreted is OQ-059.
+- Changed: the model library follows the gateway facts of the second part of
+  T-01 (OQ-058 (b), (d), (g); OQ-054 (b)). Who answered is read from the
+  header `cf-aig-provider` (when it names a known provider), then from a
+  provider prefix in the model name; `cf-aig-step` is no longer read, and an
+  answer neither says anything about stays a `ModelFault` with the reservation
+  standing. An embedding answer with `usage` missing, null or 0 is accepted
+  and settled with the library's own input estimate, which `Embeddings.usage`
+  then holds. The key record's entries gain the optional `provider_id` (32
+  lowercase hexadecimal characters for a Cloudflare key; schema, Go check and
+  tests); the development gateway token's is recorded, the production one's
+  has not been read; the library's `GATEWAY_TOKEN_IDENTIFIERS` holds the
+  `provider_id` per environment, and a call in an environment with none fails
+  closed before anything is sent. `_error_codes` also reads `internalCode`.
+  The fake gateway sends `cf-aig-provider` and `cf-aig-model` on routed
+  answers only, `cf-aig-step` `0` always, answers embeddings as the real
+  gateway does (`prompt_tokens` 0) and can answer in the AI error shape.
+  `docs/key-rotation.md` says to read a new gateway token's id with `confirm`.
 - Added: the second part of T-01 to the `confirm` checks, and its findings
   (OQ-027, OQ-054, new OQ-058). Seen on the development gateway: the dynamic
   route answers a live request and names who answered in `cf-aig-provider`

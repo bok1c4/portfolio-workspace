@@ -19,6 +19,13 @@
 #   provider             lower-case provider name, for example cloudflare.
 #   environment          development | production. A key is listed under
 #                        one environment only.
+#   provider_id          optional: the id the provider's own check returns
+#                        for this key (for a Cloudflare token, `result.id` of
+#                        its token-verify call: 32 lowercase hexadecimal
+#                        characters). Not secret. The model library compares
+#                        it with that call's answer, so a gateway token has
+#                        it once it has been read with the `confirm`
+#                        workflow. Quote it.
 #   created              date the key was created, YYYY-MM-DD.
 #   used_in_dev_or_test  true if the key was ever used in building or
 #                        testing. A production key with true blocks the
@@ -34,6 +41,7 @@ keys:
   # development
   - name: CLOUDFLARE_GATEWAY_TOKEN
     identifier: "portfolio-dev-gateway"
+    provider_id: "d64d636d84520dc1b6ce36d646114a22"
     provider: cloudflare
     environment: development
     created: 2026-12-03

@@ -12,7 +12,10 @@ runs saw (OQ-045):
                 or ``workers-ai/<model>`` or ``openrouter/<model>`` (a named
                 model)
     answer  an OpenAI chat completion, with the headers ``cf-aig-log-id`` and
-            ``cf-aig-step``
+            ``cf-aig-step`` (``0`` on every answer, as seen) and, on a routed
+            answer only, ``cf-aig-provider`` (``workers-ai`` or
+            ``openrouter``) and ``cf-aig-model`` (the model that ran); a call
+            naming a model directly carries neither
 
 and, on the same port, Cloudflare's token-verify call, which returns a token's
 identifier (OQ-027, first ``confirm`` run):
@@ -23,13 +26,15 @@ identifier (OQ-027, first ``confirm`` run):
 What the fake does for a route request stands in for the dynamic route that
 T-16 generates: the label in the ``cf-aig-metadata`` header picks the
 Workers AI model of :attr:`GatewayFake.model_map`; with ``tier`` ``primary``
-that model is step 0, and when it fails and ``fallback_allowed`` is true the
-OpenRouter fallback is step 1; with ``tier`` ``fallback`` only the fallback
-runs, as step 0. Unconfirmed against the live gateway (T-01): the
-``dynamic/<route>`` form, the metadata header, a condition on the fallback
-output, and what ``cf-aig-step`` holds for a routed answer. The fake follows the
-design's reading of each; the library keeps its own reading of them in one
-place (``portfolio_platform.models``, "The gateway's call form").
+that model is tried first, and when it fails and ``fallback_allowed`` is true
+the OpenRouter fallback runs; with ``tier`` ``fallback`` only the fallback
+runs. Seen on the live gateway (2026-12-04): the ``dynamic/<route>`` form, and
+the headers a routed answer carries. Unconfirmed: that a route branches on the
+metadata header, a condition on the fallback output, a quota refusal's shape,
+and the headers of a routed OpenRouter answer (the fake sends the same two
+headers, with ``openrouter``). The fake follows the design's reading of each;
+the library keeps its own reading of them in one place
+(``portfolio_platform.models``, "The gateway's call form").
 
 Scripting, settable while it runs:
 
@@ -108,12 +113,20 @@ class Step:
         ``quota_code``  HTTP ``status`` with ``code`` in Cloudflare's error
                         shape (a provider's quota error code)
         ``error``       HTTP ``status`` with an error body (not a quota code)
+        ``ai_error``    HTTP ``status`` (400 unless set) with the AI error body
+                        seen for a model that does not exist: ``name``
+                        ``AiError``, ``internalCode`` ``code`` (5007 there),
+                        ``httpCode``, ``message``, ``description``,
+                        ``requestId``
         ``hang``        no answer for ``delay`` seconds, then an answer
         ``malformed``   HTTP 200 with a body that is not a chat completion
 
-    ``model`` replaces the model name the answer reports; ``step`` replaces
-    the ``cf-aig-step`` header (``""`` leaves it out); ``log_id`` likewise for
-    ``cf-aig-log-id``.
+    ``model`` replaces the model name the answer reports; ``log_id`` likewise
+    for ``cf-aig-log-id``. On a routed answer ``routed_provider`` replaces the
+    ``cf-aig-provider`` header and ``routed_model`` the ``cf-aig-model`` header
+    (``""`` leaves either out). ``embed_usage`` says what an embedding answer's
+    ``usage`` holds: ``zero`` (the real gateway: ``prompt_tokens`` 0),
+    ``reported`` (``tokens_in``), ``null`` or ``missing``.
     """
 
     kind: str = "answer"
@@ -126,12 +139,14 @@ class Step:
     code: int | str = 3036
     delay: float = 0.0
     model: str | None = None
-    step: str | None = None
+    routed_provider: str | None = None
+    routed_model: str | None = None
+    embed_usage: str = "zero"
     log_id: str | None = None
 
     @property
     def fails(self) -> bool:
-        return self.kind in ("quota", "quota_code", "error")
+        return self.kind in ("quota", "quota_code", "error", "ai_error")
 
 
 @dataclass
@@ -324,21 +339,43 @@ class GatewayFake:
         if label not in self.model_map or tier not in ("primary", "fallback"):
             return 400, {}, _error(400, "the route needs a known label and tier")
         if tier == "fallback":
-            return self._run("openrouter", self.fallback_model, self.openrouter, "0", body)
+            return self._run(
+                "openrouter", self.fallback_model, self.openrouter, "0", body, routed=True
+            )
         first = self.image_model if metadata.get("image") is True else self.model_map[label]
-        status, headers, out = self._run("workers-ai", first, self.workers_ai, "0", body)
+        status, headers, out = self._run(
+            "workers-ai", first, self.workers_ai, "0", body, routed=True
+        )
         if status >= 400 and metadata.get("fallback_allowed") is True:
-            return self._run("openrouter", self.fallback_model, self.openrouter, "1", body)
+            return self._run(
+                "openrouter", self.fallback_model, self.openrouter, "1", body, routed=True
+            )
         return status, headers, out
 
     def _run(
-        self, provider: str, model: str, step: Step, index: str, body: dict, embed: bool = False
+        self,
+        provider: str,
+        model: str,
+        step: Step,
+        index: str,
+        body: dict,
+        embed: bool = False,
+        routed: bool = False,
     ) -> tuple[int, dict, Any]:
         log_id = step.log_id if step.log_id is not None else uuid.uuid4().hex
         headers = {"cf-aig-log-id": log_id} if log_id else {}
-        number = step.step if step.step is not None else index
-        if number:
-            headers["cf-aig-step"] = number
+        # As seen on the real gateway: `cf-aig-step` is "0" on every answer,
+        # whoever answered (``index`` says which attempt of the route this was,
+        # and is not sent); a routed answer names its provider and model in
+        # two more headers, a call naming a model directly carries neither.
+        headers["cf-aig-step"] = "0"
+        if routed:
+            shown_provider = step.routed_provider if step.routed_provider is not None else provider
+            shown_model = step.routed_model if step.routed_model is not None else model
+            if shown_provider:
+                headers["cf-aig-provider"] = shown_provider
+            if shown_model:
+                headers["cf-aig-model"] = shown_model
         if f"{provider}/{model}" in self.retired:
             return 410, headers, _error(410, "this model has been retired")
         if _has_image(body) and f"{provider}/{model}" not in self.image_readers:
@@ -353,44 +390,49 @@ class GatewayFake:
             )
         if step.kind == "error":
             return step.status, headers, _error(step.status, "provider error")
+        if step.kind == "ai_error":
+            status = step.status if step.status != 500 else 400
+            return status, headers, _ai_error(status, step.code)
         if step.kind == "malformed":
             return 200, headers, {"not": "a chat completion"}
         if step.kind == "hang":
             time.sleep(step.delay)
         if embed:
             reported = step.model if step.model is not None else model
-            return (
-                200,
-                headers,
-                {
-                    "object": "list",
-                    "data": [
-                        {"object": "embedding", "index": i, "embedding": _vector(t)}
-                        for i, t in enumerate(body["input"])
-                    ],
-                    "model": reported,
-                    "usage": {"prompt_tokens": step.tokens_in, "total_tokens": step.tokens_in},
-                },
-            )
+            usage: dict[str, Any] | None = {"prompt_tokens": 0, "total_tokens": 0}
+            if step.embed_usage == "reported":
+                usage = {"prompt_tokens": step.tokens_in, "total_tokens": step.tokens_in}
+            body_out: dict[str, Any] = {
+                "object": "list",
+                "data": [
+                    {"object": "embedding", "index": i, "embedding": _vector(t)}
+                    for i, t in enumerate(body["input"])
+                ],
+                "model": reported,
+            }
+            if step.embed_usage != "missing":
+                body_out["usage"] = None if step.embed_usage == "null" else usage
+            return 200, headers, body_out
         message: dict[str, Any] = {"role": "assistant", "content": step.text}
         if step.tool_calls:
             message["tool_calls"] = step.tool_calls
-        return (
-            200,
-            headers,
-            {
-                "id": f"chatcmpl-{uuid.uuid4().hex[:12]}",
-                "object": "chat.completion",
-                "created": int(time.time()),
-                "model": step.model if step.model is not None else model,
-                "choices": [{"index": 0, "message": message, "finish_reason": step.finish_reason}],
-                "usage": {
-                    "prompt_tokens": step.tokens_in,
-                    "completion_tokens": step.tokens_out,
-                    "total_tokens": step.tokens_in + step.tokens_out,
-                },
+        answer: dict[str, Any] = {
+            "id": f"chatcmpl-{uuid.uuid4().hex[:12]}",
+            "object": "chat.completion",
+            "created": int(time.time()),
+            "model": step.model if step.model is not None else model,
+            "choices": [{"index": 0, "message": message, "finish_reason": step.finish_reason}],
+            "usage": {
+                "prompt_tokens": step.tokens_in,
+                "completion_tokens": step.tokens_out,
+                "total_tokens": step.tokens_in + step.tokens_out,
             },
-        )
+        }
+        if provider == "openrouter":
+            # OpenRouter's body names its own upstream (seen: "Particle AI"),
+            # which is not our provider and must not be read as one.
+            answer["provider"] = "Particle AI"
+        return 200, headers, answer
 
 
 def _same(a: str, b: str) -> bool:
@@ -413,6 +455,18 @@ def _vector(text: str) -> list[float]:
     """A made-up vector for a text: equal texts give equal vectors."""
     digest = hashlib.sha256(text.encode()).digest()
     return [round(digest[i] / 255.0, 6) for i in range(EMBEDDING_DIMENSION)]
+
+
+def _ai_error(status: int, code: int | str) -> dict:
+    """The body of an AI error as seen for a model that does not exist."""
+    return {
+        "name": "AiError",
+        "internalCode": code,
+        "httpCode": status,
+        "message": "fake AI error",
+        "description": "fake AI error description",
+        "requestId": uuid.uuid4().hex,
+    }
 
 
 def _error(status: int, message: str) -> dict:

@@ -323,20 +323,79 @@ def test_r021_the_public_names_are_those_of_c009():
 
 
 @pytest.mark.parametrize(
-    ("model", "step", "tier", "provider"),
+    ("model", "header", "provider"),
     [
-        ("@cf/example/simple", "0", "primary", "workers-ai"),
-        ("particle-ai/particle-1", "1", "primary", "openrouter"),
-        ("particle-ai/particle-1", "0", "fallback", "openrouter"),
-        ("particle-ai/particle-1", None, "fallback", "openrouter"),
-        ("workers-ai/@cf/example/simple", None, "primary", "workers-ai"),
-        ("openrouter/example/free", None, "primary", "openrouter"),
-        ("@cf/example/simple", None, "primary", None),
-        ("@cf/example/simple", "2", "primary", None),
+        # seen: a routed Workers AI answer, the model without a provider prefix
+        ("@cf/ibm-granite/granite-4.0-h-micro", "workers-ai", "workers-ai"),
+        ("particle-ai/particle-1", "openrouter", "openrouter"),
+        (" @cf/example/simple", " Workers-AI ", "workers-ai"),
+        # the provider prefix in the body's model name is the second source
+        ("workers-ai/@cf/example/simple", None, "workers-ai"),
+        ("openrouter/example/free", None, "openrouter"),
+        ("openrouter/example/free", "", "openrouter"),
+        # the header wins over the name; an unknown header falls to the name
+        ("@cf/example/simple", "workers-ai", "workers-ai"),
+        ("openrouter/example/free", "anthropic", "openrouter"),
+        # neither says: not told
+        ("@cf/example/simple", None, None),
+        ("@cf/example/simple", "", None),
+        ("particle-ai/particle-1", None, None),
+        ("particle-ai/particle-1", "some-other-provider", None),
     ],
 )
-def test_r021_the_provider_is_read_from_the_answer_and_the_step(model, step, tier, provider):
-    assert models._who_answered(model, step, tier) == provider
+def test_r021_the_provider_is_read_from_the_header_then_the_model_name(model, header, provider):
+    assert models._who_answered(model, header) == provider
+
+
+def test_r021_cf_aig_step_and_the_bodys_provider_field_are_not_read():
+    """`cf-aig-step` was 0 on every answer, so it says nothing, and the body's
+    `provider` is OpenRouter's upstream (seen: "Particle AI"), not ours."""
+    assert "step" not in inspect.signature(models._who_answered).parameters
+    assert "cf-aig-step" not in inspect.getsource(models._call)
+    assert models._who_answered("particle-ai/particle-1", "Particle AI") is None
+    reply = models._read_reply(
+        {
+            "choices": [{"message": {"content": "x"}, "finish_reason": "stop"}],
+            "model": "particle-ai/particle-1",
+            "provider": "Particle AI",
+            "usage": {"prompt_tokens": 1, "completion_tokens": 1},
+        }
+    )
+    assert reply is not None and reply.model == "particle-ai/particle-1"
+
+
+# -- error shapes (R-020)
+
+
+@pytest.mark.parametrize(
+    ("body", "codes"),
+    [
+        ({"errors": [{"code": 3036}]}, {"3036"}),
+        ({"error": {"code": "2009"}}, {"2009"}),
+        ({"error": [{"code": 7}, {"code": 8}]}, {"7", "8"}),
+        # seen for a model that does not exist (HTTP 400)
+        (
+            {
+                "name": "AiError",
+                "internalCode": 5007,
+                "httpCode": 400,
+                "message": "m",
+                "description": "d",
+                "requestId": "r",
+            },
+            {"5007"},
+        ),
+        ({"internalCode": "3036"}, {"3036"}),
+        ({"internalCode": True}, set()),
+        ({"internalCode": None}, set()),
+        ({"internalCode": [1]}, set()),
+        ({"name": "AiError"}, set()),
+        ("not a body", set()),
+        (None, set()),
+    ],
+)
+def test_r020_the_error_codes_are_read_from_every_shape_seen(body, codes):
+    assert models._error_codes(body) == codes
 
 
 # -- the key record (R-039; C009-4)
@@ -355,10 +414,90 @@ def _record_entries(text: str) -> list[dict[str, str]]:
 
 
 def test_r039_the_token_identifiers_are_the_key_records():
+    """The library holds the `provider_id` of the live gateway token entries,
+    per environment; an entry with no `provider_id` (production: its id has
+    not been read) is absent from the library."""
     record = Path(store_dir()).parent / "keys" / "record.yaml"
     live = {
-        e["environment"]: e["identifier"]
+        e["environment"]: e["provider_id"]
         for e in _record_entries(record.read_text())
-        if e.get("name") == "CLOUDFLARE_GATEWAY_TOKEN" and "replaced" not in e
+        if e.get("name") == "CLOUDFLARE_GATEWAY_TOKEN"
+        and "replaced" not in e
+        and "provider_id" in e
     }
     assert live == models.GATEWAY_TOKEN_IDENTIFIERS
+    assert live == {"development": "d64d636d84520dc1b6ce36d646114a22"}
+    assert all(re.fullmatch(r"[0-9a-f]{32}", v) for v in models.GATEWAY_TOKEN_IDENTIFIERS.values())
+
+
+def test_r039_the_library_holds_no_name_in_place_of_an_id():
+    """The record's `identifier` is the token's name; Cloudflare's check
+    returns an id, so a name would match nothing (OQ-054 (b))."""
+    record = Path(store_dir()).parent / "keys" / "record.yaml"
+    names = {e["identifier"] for e in _record_entries(record.read_text()) if "identifier" in e}
+    assert not set(models.GATEWAY_TOKEN_IDENTIFIERS.values()) & names
+
+
+def test_r039_an_environment_with_no_known_id_fails_closed_before_anything_is_sent(
+    configured, no_network, monkeypatch
+):
+    monkeypatch.setattr(models, "GATEWAY_TOKEN_IDENTIFIERS", {})
+    config = models._read_config()
+    with pytest.raises(models.ModelFault) as caught:
+        models._check_gateway_key(config, "call-1")
+    assert type(caught.value) is models.ModelFault
+    assert GOOD_ENV["CLOUDFLARE_GATEWAY_TOKEN"] not in str(caught.value)
+    assert caught.value.call_id == "call-1"
+
+
+# -- embeddings read (R-024)
+
+
+def _embedding_body(**changes):
+    body = {
+        "object": "list",
+        "data": [{"object": "embedding", "index": 0, "embedding": [0.5, 0.25]}],
+        "model": "@cf/baai/bge-m3",
+        "usage": {"prompt_tokens": 0, "total_tokens": 0},
+    }
+    body.update(changes)
+    return body
+
+
+@pytest.mark.parametrize(
+    ("changes", "tokens"),
+    [
+        ({}, 0),  # seen: the compat answer reports 0
+        ({"usage": None}, 0),  # seen: the REST form
+        ({"usage": {"prompt_tokens": None}}, 0),
+        ({"usage": {}}, 0),
+        ({"usage": {"prompt_tokens": 7}}, 7),
+    ],
+)
+def test_r024_an_embedding_answer_that_reports_no_tokens_is_read(changes, tokens):
+    read = models._read_embeddings(_embedding_body(**changes), 1)
+    assert read == ([[0.5, 0.25]], "@cf/baai/bge-m3", tokens)
+
+
+def test_r024_an_embedding_answer_with_no_usage_key_is_read():
+    body = _embedding_body()
+    del body["usage"]
+    assert models._read_embeddings(body, 1) == ([[0.5, 0.25]], "@cf/baai/bge-m3", 0)
+
+
+@pytest.mark.parametrize(
+    "usage",
+    [
+        {"prompt_tokens": -1},
+        {"prompt_tokens": True},
+        {"prompt_tokens": "3"},
+        {"prompt_tokens": 1.5},
+        5,
+        "x",
+        [],
+    ],
+)
+def test_r024_an_embedding_answer_with_unreadable_usage_is_still_refused(usage):
+    assert models._read_embeddings(_embedding_body(usage=usage), 1) is None
+
+

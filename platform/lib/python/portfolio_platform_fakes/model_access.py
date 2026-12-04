@@ -15,11 +15,12 @@ On entry it starts the fake count store Worker (``store_env``, ``dev`` by
 default) with the limits of ``platform/store/examples/limits.json`` (and any
 ``limits`` given over them) and the fake gateway; sets the five variables of
 C009-2 for ``environment``; points the library's token check at the fake
-gateway; and makes the library forget its token check, as a new process
+gateway; gives the library a synthetic id for the production gateway token (the
+real one is not known); and makes the library forget its token check, as a new process
 would. On exit it puts all of that back and stops both fakes.
 
-Every token and secret here is an obviously fake string. The token
-identifiers are the key record's, which are not secret.
+Every token and secret here is an obviously fake string. The development
+token's identifier is the key record's, which is not secret.
 """
 
 from __future__ import annotations
@@ -35,6 +36,10 @@ from portfolio_platform_fakes.gateway import GatewayFake
 DEV_GATEWAY_TOKEN = "fake-gateway-token-dev-0001"
 PROD_GATEWAY_TOKEN = "fake-gateway-token-prod-0001"
 STORE_SECRET = "fake-count-store-secret"
+# The production gateway token's id has not been read, so the library holds
+# none and a production call fails closed. While the fakes run, the library is
+# given this synthetic one for production, so the production path can be tested.
+FAKE_PROD_TOKEN_ID = "e" * 32
 
 # Synthetic. The embedding model's name and rates stand in for what T-16 writes
 # from `config/models.yaml` (the store's `model.embed` and the rates of the
@@ -84,7 +89,7 @@ class ModelAccessFakes:
             or (PROD_GATEWAY_TOKEN if environment == "production" else DEV_GATEWAY_TOKEN),
             token_ids={
                 DEV_GATEWAY_TOKEN: models.GATEWAY_TOKEN_IDENTIFIERS["development"],
-                PROD_GATEWAY_TOKEN: models.GATEWAY_TOKEN_IDENTIFIERS["production"],
+                PROD_GATEWAY_TOKEN: FAKE_PROD_TOKEN_ID,
             },
         )
         self._limits = limits
@@ -92,6 +97,7 @@ class ModelAccessFakes:
         self._saved_verify_url = models.TOKEN_VERIFY_URL
         self._saved_plain_http = False
         self._saved_allowed = models.ALLOWED_MODELS
+        self._saved_identifiers = models.GATEWAY_TOKEN_IDENTIFIERS
 
     def set_limits(self, overrides: dict[str, Any] | None = None) -> None:
         """Writes the base limits with ``overrides`` over them (``None``
@@ -133,6 +139,11 @@ class ModelAccessFakes:
         models._PLAIN_HTTP_TO_LOOPBACK_FOR_FAKES = True
         self._saved_allowed = models.ALLOWED_MODELS
         models.ALLOWED_MODELS = ALLOWED_NAMES
+        self._saved_identifiers = models.GATEWAY_TOKEN_IDENTIFIERS
+        models.GATEWAY_TOKEN_IDENTIFIERS = {
+            **self._saved_identifiers,
+            "production": FAKE_PROD_TOKEN_ID,
+        }
         models._reset_process_state()
         return self
 
@@ -146,6 +157,7 @@ class ModelAccessFakes:
         models.TOKEN_VERIFY_URL = self._saved_verify_url
         models._PLAIN_HTTP_TO_LOOPBACK_FOR_FAKES = self._saved_plain_http
         models.ALLOWED_MODELS = self._saved_allowed
+        models.GATEWAY_TOKEN_IDENTIFIERS = self._saved_identifiers
         models._reset_process_state()
         self.gateway.stop()
         self.store.stop()

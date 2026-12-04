@@ -58,6 +58,11 @@ After the last line is ticked:
       seen in a chat are gone from the live entries.
 - [ ] The provider pages (Cloudflare API tokens, OpenRouter keys, Grafana
       access policies, Railway tokens) list no key made before go-live.
+- [ ] The new gateway tokens' ids are read with the `confirm` workflow and
+      written as `provider_id` into `platform/keys/record.yaml` and into
+      `GATEWAY_TOKEN_IDENTIFIERS` in the library (the production token's id
+      has not been read yet; until it is, production model calls fail
+      closed).
 - [ ] A `confirm` run and a `gate` run on `main` pass with the new keys.
 - [ ] Only then is `PLATFORM_STORE_PROD_ENABLED` set, and production
       deployed.
@@ -170,6 +175,14 @@ Making a token from nothing:
 7. Click **Continue to summary** and check the name and permissions listed.
 8. Click **Create Token**, then the copy icon next to the value.
 9. Add or replace the GitHub secret of the same name.
+10. Gateway token only: after creating a gateway token, read its id with the
+    `confirm` workflow (the token check it makes shows the id Cloudflare
+    gives the token; the id is not secret) and write it as `provider_id`
+    on the token's line of `platform/keys/record.yaml` and into
+    `GATEWAY_TOKEN_IDENTIFIERS` in
+    `platform/lib/python/portfolio_platform/models.py`, in the same pull
+    request. A test keeps the two equal. Until both hold the id, the library
+    refuses every model call in that environment (it fails closed).
 
 Do not use the "Create token" button on the gateway's own overview page. It
 adds a Workers AI Edit permission the token does not need.

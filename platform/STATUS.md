@@ -112,6 +112,18 @@ whose wording the owner must confirm: a new goal for the Supabase databases
   model. What this changes in the library and the design is OQ-058; the
   first point there, that the fallback model's answers report a cost above
   zero, needs the owner.
+- On branch `fix/platform-models-gateway-facts` (not merged), the model
+  library follows what T-01 saw (OQ-058 (b), (d), (g) in part; OQ-054 (b)):
+  who answered is read from `cf-aig-provider`, then from a provider prefix in
+  the model's name, never from `cf-aig-step`; an embedding is settled with the
+  library's own estimate because the gateway reports 0 tokens; the library
+  holds the gateway token's `provider_id` (the id Cloudflare's check returns),
+  now in the key record for development, so a development call can pass the
+  token check; the production token's id has not been read, so a production
+  call fails closed until it is (go-live list in `docs/key-rotation.md`);
+  `internalCode` is read as an error code. The fake gateway sends the headers
+  as seen. Still unconfirmed as before; OQ-054 (a) (where the expected id comes
+  from) stays the owner's choice.
 - T-13, the library's visitors and questions, is merged: `models.question`, `NOT_A_VISITOR`, the IPv6 cut, the
   per-question and per-visitor refusals, give-backs sent before a question's
   next `reserve`, and production calls. `address_from_headers` exists but
