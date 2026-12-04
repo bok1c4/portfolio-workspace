@@ -189,7 +189,7 @@ def test_r019_with_the_workers_ai_share_spent_the_fallback_answers(fakes):
     answer = models.generate(HELLO)
     assert (answer.provider, answer.model, answer.fell_back) == (
         "openrouter",
-        "particle-ai/particle-1",
+        "recursive/flint-v1.1:free",
         True,
     )
     (chat,) = fakes.gateway.chat_requests()
@@ -402,7 +402,7 @@ def test_r021_the_answer_states_provider_and_model_and_every_c009_field(fakes):
 def test_r021_after_a_fallback_the_answer_names_the_fallback(fakes):
     fakes.gateway.workers_ai = Step(kind="quota")
     answer = models.generate(HELLO)
-    assert (answer.provider, answer.model) == ("openrouter", "particle-ai/particle-1")
+    assert (answer.provider, answer.model) == ("openrouter", "recursive/flint-v1.1:free")
 
 
 def test_r021_tool_calls_come_back_in_the_openai_form(fakes):
@@ -453,7 +453,7 @@ def test_r021_the_header_decides_over_a_step_that_says_nothing(fakes):
     answer = models.generate(HELLO)
     assert (answer.provider, answer.model, answer.fell_back) == (
         "openrouter",
-        "particle-ai/particle-1",
+        "recursive/flint-v1.1:free",
         True,
     )
     assert answer.usage.allowance_measure == "openrouter.request"
@@ -468,7 +468,7 @@ def test_r021_a_fallback_tier_answer_is_read_from_the_header_too(fakes):
 
 
 def test_r021_the_bodys_own_provider_field_is_not_taken_for_ours(fakes):
-    """An OpenRouter answer's body says `"provider": "Particle AI"`: that is
+    """An OpenRouter answer's body says `"provider": "Recursive"`: that is
     OpenRouter's upstream. With no header and no prefix the call is a fault,
     not an answer by a provider read from that field."""
     fakes.gateway.workers_ai = Step(kind="quota")

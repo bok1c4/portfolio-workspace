@@ -498,6 +498,13 @@ class CountStore:
         else:
             label = _one_of(b, "label", _LABELS)
             limits_name = "model.image" if image else f"model.{label}"
+            if image:
+                # R-055, R-019 (S-9, proposed): the fallback model does not
+                # read images, so a request with an image has no fallback. No
+                # OpenRouter request is reserved, tier `fallback` is never
+                # answered, and with no Workers AI share left it is refused:
+                # daily. Mirrors the Worker (calls.ts, reserve).
+                openrouter = 0
 
         # The question (S-8): its form is checked wherever it is sent; an
         # embedding never belongs to one.

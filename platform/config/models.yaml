@@ -91,15 +91,30 @@ map:
   medium: "workers-ai/@cf/google/gemma-4-26b-a4b-it"
   hard: "workers-ai/@cf/openai/gpt-oss-120b"
   # D-043, D-050, R-055: a request with an image goes to the medium model,
-  # whatever its label.
+  # whatever its label. It has no fallback (below).
   image: "workers-ai/@cf/google/gemma-4-26b-a4b-it"
-  # D-052, R-019: the fallback for every label and for images (it reads
-  # images: shared/OPEN_QUESTIONS.md SQ-009). The FREE variant: the id ends
-  # in `:free`. The same id without the suffix is billed per token (seen on
-  # 2026-12-04, OQ-058 (a)). The owner's rule of that day: no model call may
-  # cost money, so `platformctl validate` refuses any OpenRouter model whose
-  # id does not end in `:free` (R-033).
-  fallback: "openrouter/particle-ai/particle-1:free"
+  # R-019, D-052: the fallback for requests without an image, every label.
+  # Chosen by the owner in chat on 2026-12-04 ("Use flint"; OQ-058, note of
+  # that day), knowing that requests with an image then have no fallback.
+  # Seen on the real gateway that day (`confirm` run 47385588705): free
+  # (`usage.cost` 0), accepted with the account's setting that refuses
+  # endpoints that train on prompts (R-045), returns tool calls and
+  # JSON-schema answers, and does NOT read images (HTTP 404 "No endpoints
+  # found that support image input"). The FREE variant: the id ends in
+  # `:free`; the owner's rule of 2026-12-04 is that no model call may cost
+  # money, so `platformctl validate` refuses any OpenRouter model whose id
+  # does not end in `:free` (R-033). It replaces `particle-ai/particle-1:free`,
+  # which OpenRouter refused because its only endpoint trains on prompts.
+  # The wording of R-019 and R-055 for this (S-9) is proposed and awaits the
+  # owner's approval (OQ-060).
+  fallback: "openrouter/recursive/flint-v1.1:free"
+  # Whether the fallback reads images: it does not (above). So the route and
+  # the count store give a request with an image no fallback (R-055, R-019,
+  # S-9): the route's image branch ends after the image model, and the store
+  # reserves no OpenRouter request for an image. `platformctl validate`
+  # refuses true, since the code is built for false; a fallback that reads
+  # images is a spec change first.
+  fallback_reads_images: false
   # D-028, R-024: the one embedding model, never replaced. models.py
   # EMBEDDING_MODEL holds the id without the provider.
   embedding: "workers-ai/@cf/baai/bge-m3"

@@ -80,6 +80,12 @@ type ModelMap struct {
 	Image     string `yaml:"image"`
 	Fallback  string `yaml:"fallback"`
 	Embedding string `yaml:"embedding"`
+	// FallbackReadsImages states whether the fallback model reads images.
+	// It is false for the configured fallback (OQ-058, 2026-12-04), and the
+	// route and the count store give a request with an image no fallback
+	// (S-9, proposed). Check refuses true: a fallback that reads images
+	// would need the spec changed first, not a configuration line.
+	FallbackReadsImages bool `yaml:"fallback_reads_images"`
 }
 
 // ForLabel returns the model the map names for a label.
@@ -285,6 +291,13 @@ func Check(c *Config) []Problem {
 	}
 	if Provider(c.Map.Fallback) != "openrouter" {
 		add("map.fallback", "R-019", "must be an OpenRouter model (D-042, D-052)")
+	}
+	// R-055, R-019 (S-9, proposed 2026-12-04): a request with an image has
+	// no fallback, and the route and the count store are built that way. A
+	// fallback marked as reading images contradicts them; changing that is a
+	// change to the spec first.
+	if c.Map.FallbackReadsImages {
+		add("map.fallback_reads_images", "R-055", "must be false: a request with an image has no fallback (S-9); the route never sends one to the fallback")
 	}
 	if c.Map.Embedding != "workers-ai/@cf/baai/bge-m3" {
 		add("map.embedding", "R-024", "must be workers-ai/@cf/baai/bge-m3 (D-028); it is never replaced")

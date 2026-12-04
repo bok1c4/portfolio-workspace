@@ -73,7 +73,7 @@ func TestR017MapIsD043(t *testing.T) {
 		Medium:    "workers-ai/@cf/google/gemma-4-26b-a4b-it",
 		Hard:      "workers-ai/@cf/openai/gpt-oss-120b",
 		Image:     "workers-ai/@cf/google/gemma-4-26b-a4b-it",
-		Fallback:  "openrouter/particle-ai/particle-1:free",
+		Fallback:  "openrouter/recursive/flint-v1.1:free",
 		Embedding: "workers-ai/@cf/baai/bge-m3",
 	}
 	if m != want {
@@ -97,8 +97,8 @@ func TestR044R045BlockedEntriesAreRefused(t *testing.T) {
 		name, old, new, field, rule string
 	}{
 		{"gemini in the allowed list", `allowed_models: []`, `allowed_models: ["openrouter/x/Gemini-Pro"]`, "allowed_models[0]", "R-044"},
-		{"google on openrouter as fallback", `fallback: "openrouter/particle-ai/particle-1:free"`, `fallback: "openrouter/google/gemma-4-31b-it:free"`, "map.fallback", "R-044"},
-		{"nvidia as fallback", `fallback: "openrouter/particle-ai/particle-1:free"`, `fallback: "openrouter/nvidia/nemotron:free"`, "map.fallback", "R-045"},
+		{"google on openrouter as fallback", `fallback: "openrouter/recursive/flint-v1.1:free"`, `fallback: "openrouter/google/gemma-4-31b-it:free"`, "map.fallback", "R-044"},
+		{"nvidia as fallback", `fallback: "openrouter/recursive/flint-v1.1:free"`, `fallback: "openrouter/nvidia/nemotron:free"`, "map.fallback", "R-045"},
 		{"liquid in the allowed list", `allowed_models: []`, `allowed_models: ["openrouter/liquid/lfm"]`, "allowed_models[0]", "R-045"},
 	}
 	for _, c := range cases {
@@ -122,7 +122,7 @@ func TestR033OnlyFreeOpenRouterModels(t *testing.T) {
 	if !strings.HasSuffix(repoConfig(t).Map.Fallback, ":free") {
 		t.Fatalf("the committed fallback is not a free variant: %s", repoConfig(t).Map.Fallback)
 	}
-	ps := Check(edit(t, `fallback: "openrouter/particle-ai/particle-1:free"`, `fallback: "openrouter/particle-ai/particle-1"`))
+	ps := Check(edit(t, `fallback: "openrouter/recursive/flint-v1.1:free"`, `fallback: "openrouter/recursive/flint-v1.1"`))
 	if !hasProblem(ps, "map.fallback", "R-033") {
 		t.Fatalf("a billed fallback passed: %v", ps)
 	}
@@ -316,33 +316,88 @@ func TestR017UnknownLabelReachesNoModel(t *testing.T) {
 }
 
 // TestR055ImageGoesToTheImageModel proves R-055's first criterion at the
-// route: with an image, every label goes to the image model, and its
-// fallback is the fallback model, which reads images (SQ-009); never a
-// label's text model.
+// route: with an image and tier primary, every label goes to the image
+// model and never a label's text model.
 func TestR055ImageGoesToTheImageModel(t *testing.T) {
 	c := repoConfig(t)
 	r := BuildRoute(c)
 	for _, label := range Labels {
-		asked, _ := walk(t, r, meta(label, "primary", true, true))
-		if !slices.Equal(asked, []string{c.Map.Image}) {
-			t.Errorf("%s with image: asked %v", label, asked)
-		}
-		asked, _ = walk(t, r, meta(label, "primary", true, true), c.Map.Image)
-		if !slices.Equal(asked, []string{c.Map.Image, c.Map.Fallback}) {
-			t.Errorf("%s with image, image model refused: asked %v", label, asked)
-		}
-		asked, end := walk(t, r, meta(label, "primary", false, true), c.Map.Image)
-		if !slices.Equal(asked, []string{c.Map.Image}) || end != "end" {
-			t.Errorf("%s with image, refused, no fallback allowed: asked %v, ended %q", label, asked, end)
+		for _, fb := range []bool{true, false} {
+			asked, end := walk(t, r, meta(label, "primary", fb, true))
+			if !slices.Equal(asked, []string{c.Map.Image}) || end != "end" {
+				t.Errorf("%s with image (fallback_allowed %v): asked %v, ended %q", label, fb, asked, end)
+			}
 		}
 	}
 }
 
-// TestR019FallbackOnlyWhenAllowed proves R-019 at the route: a primary
-// model that refuses leads to the fallback model only when the count store
-// allowed it (fallback_allowed); tier fallback goes straight to it; the
-// fallback model's own fallback output leads to the end, never to a model
-// (Cloudflare requires the output on every model node).
+// TestR055R019ImageNeverReachesTheFallback proves R-055's second criterion
+// and R-019 as amended by S-9 (proposed 2026-12-04) at the route: the
+// fallback model does not read images, so a request with an image, of any
+// label (known, unknown or missing) and any tier (primary, fallback,
+// unknown or missing), whatever fallback_allowed says and whichever models
+// refuse, never asks the fallback model. With tier primary only the image
+// model is asked, and when it refuses the route ends; with any other tier
+// no model is asked.
+func TestR055R019ImageNeverReachesTheFallback(t *testing.T) {
+	c := repoConfig(t)
+	if c.Map.FallbackReadsImages {
+		t.Fatal("the configuration says the fallback reads images")
+	}
+	r := BuildRoute(c)
+	every := []string{c.Map.Simple, c.Map.Medium, c.Map.Hard, c.Map.Image, c.Map.Fallback}
+	labels := append(slices.Clone(Labels), "extreme", "")
+	tiers := []string{"primary", "fallback", "secondary", ""}
+	for _, label := range labels {
+		for _, tier := range tiers {
+			for _, fb := range []bool{true, false} {
+				m := meta(label, tier, fb, true)
+				if label == "" {
+					delete(m, "label")
+				}
+				if tier == "" {
+					delete(m, "tier")
+				}
+				for _, fail := range [][]string{nil, {c.Map.Image}, every} {
+					asked, end := walk(t, r, m, fail...)
+					if slices.Contains(asked, c.Map.Fallback) {
+						t.Errorf("label %q tier %q fallback_allowed %v failing %v: asked the fallback: %v", label, tier, fb, fail, asked)
+					}
+					want, wantEnd := []string{c.Map.Image}, "end"
+					if tier != "primary" {
+						want, wantEnd = nil, "end-no-model"
+					}
+					if !slices.Equal(asked, want) || end != wantEnd {
+						t.Errorf("label %q tier %q fallback_allowed %v failing %v: asked %v, ended %q; want %v, %q", label, tier, fb, fail, asked, end, want, wantEnd)
+					}
+				}
+			}
+		}
+	}
+	// The image model's fallback output is the end itself.
+	for _, e := range r.Elements {
+		if e.ID == "model-image" && e.Outputs["fallback"].ElementID != "end" {
+			t.Errorf("model-image's fallback output leads to %q", e.Outputs["fallback"].ElementID)
+		}
+	}
+}
+
+// TestR055FallbackReadingImagesIsRefused: the configuration cannot say the
+// fallback reads images while the route and the count store give images no
+// fallback (S-9, proposed).
+func TestR055FallbackReadingImagesIsRefused(t *testing.T) {
+	ps := Check(edit(t, "fallback_reads_images: false", "fallback_reads_images: true"))
+	if !hasProblem(ps, "map.fallback_reads_images", "R-055") {
+		t.Fatalf("a fallback reading images passed: %v", ps)
+	}
+}
+
+// TestR019FallbackOnlyWhenAllowed proves R-019 at the route, for requests
+// without an image: a label's model that refuses leads to the fallback
+// model only when the count store allowed it (fallback_allowed); tier
+// fallback goes straight to it; the fallback model's own fallback output
+// leads to the end, never to a model (Cloudflare requires the output on
+// every model node).
 func TestR019FallbackOnlyWhenAllowed(t *testing.T) {
 	c := repoConfig(t)
 	r := BuildRoute(c)
@@ -527,7 +582,9 @@ func TestR018ChangingAModelChangesOnlyItsNode(t *testing.T) {
 			t.Errorf("element %s: changed %v", a.Elements[i].ID, !bytes.Equal(same, other))
 		}
 	}
-	if (BuildRoute(after).Elements[9].Properties.(ModelProperties)).Model != "@cf/ibm-granite/granite-4.0-h-micro" {
-		t.Fatal("model-hard not changed")
+	for _, e := range BuildRoute(after).Elements {
+		if e.ID == "model-hard" && e.Properties.(ModelProperties).Model != "@cf/ibm-granite/granite-4.0-h-micro" {
+			t.Fatal("model-hard not changed")
+		}
 	}
 }

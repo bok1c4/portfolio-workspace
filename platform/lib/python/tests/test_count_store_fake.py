@@ -186,6 +186,58 @@ def test_r056_with_no_limits_reserve_answers_500_and_writes_nothing():
         assert fake.store.dump()["reservations"] == []
 
 
+# -- images have no fallback (S-9, proposed 2026-12-04) ---------------------
+# The same cases as the Worker's tests titled "R-055, R-019" (worker.test.ts).
+
+
+@pytest.mark.parametrize("label", ["simple", "medium", "hard"])
+def test_r055_r019_image_request_reserves_only_workers_ai(dev, label):
+    status, body = call(dev, "reserve", simple(label=label, image=True))
+    assert status == 200
+    assert (body["tier"], body["fallback_allowed"], body["refused"]) == ("primary", False, None)
+    stored = dev.store.dump()
+    assert [r["or_requests"] for r in stored["reservations"]] == [0]
+    assert [u["reserved"] for u in stored["usage"] if u["provider"] == "openrouter"] in ([], [0])
+
+
+@pytest.mark.parametrize("label", ["simple", "medium", "hard"])
+def test_r055_r019_image_request_with_workers_ai_share_spent_is_refused_daily(dev, label):
+    set_limits(dev, {"share.workers-ai": 0})
+    before = dev.store.dump()
+    status, body = call(dev, "reserve", simple(label=label, image=True))
+    assert status == 200
+    assert body["tier"] is None
+    assert body["fallback_allowed"] is False
+    assert (body["units_reserved"], body["refused"]) == (0, "daily")
+    after = dev.store.dump()
+    assert after["reservations"] == before["reservations"]
+    assert after["usage"] == before["usage"]
+
+
+def test_r055_r019_image_request_that_does_not_fit_the_share_left_is_refused_daily(dev):
+    set_limits(dev, {"share.workers-ai": 19})  # the image call needs 20 units
+    _, body = call(dev, "reserve", simple(image=True))
+    assert (body["tier"], body["refused"]) == (None, "daily")
+    _, text = call(dev, "reserve", simple())
+    assert (text["tier"], text["fallback_allowed"]) == ("primary", True)
+
+
+def test_r055_r019_production_image_request_with_share_spent_counts_no_question(prod):
+    set_limits(prod, {"share.workers-ai": 0})
+    _, body = call(prod, "reserve", ask(VISITOR, str(uuid.uuid4()), image=True))
+    assert (body["tier"], body["fallback_allowed"], body["refused"]) == (None, False, "daily")
+    stored = prod.store.dump()
+    assert stored["reservations"] == []
+    assert stored["visitor_counts"] == []
+    assert stored["questions"] == []
+
+
+def test_r019_text_request_with_workers_ai_share_spent_still_falls_back(dev):
+    set_limits(dev, {"share.workers-ai": 0})
+    _, body = call(dev, "reserve", simple(label="hard"))
+    assert (body["tier"], body["fallback_allowed"], body["refused"]) == ("fallback", False, None)
+
+
 # -- concurrency ------------------------------------------------------------
 
 
