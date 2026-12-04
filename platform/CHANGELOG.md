@@ -4,6 +4,23 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-04
 
+- Changed: the fallback is `recursive/flint-v1.1:free`, chosen by the owner
+  in chat ("Use flint"; OQ-058). It is free, passes the account's
+  no-training setting, and does not read images, so a request with an image
+  has no fallback: `config/models.yaml` says `fallback_reads_images: false`
+  (required by `platformctl validate`); the generated route reads `image`
+  first and ends after the image model; the count store Worker and its
+  Python fake reserve no OpenRouter request for an image and answer
+  `refused: daily` when the Workers AI share cannot cover it; the library
+  raises a fault without calling the gateway if a store ever answers tier
+  `fallback` for an image; the fake gateway's fallback refuses images.
+  `confirm.sh` calls the new model and sends it no image. Built on branch
+  `feat/platform-flint-fallback`, not merged.
+- Proposed: spec amendment S-9 (R-019, R-055, R-023's first criterion and
+  note, the glossary), written into SPEC.md and docs/design.md marked
+  "proposed, not yet approved by the owner"; OQ-060 asks for approval and
+  quotes the text it replaces. P-019 rewritten to name the new fallback in
+  D-052.
 - Found: two free OpenRouter models pass the account's privacy settings
   and return tool calls and JSON-schema answers at a cost of 0:
   `baidu/ernie-5.5-flash-preview:free` and `recursive/flint-v1.1:free`.
