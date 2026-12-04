@@ -88,5 +88,7 @@ whose wording the owner must confirm: a new goal for the Supabase databases
   rewrite for ADR-0006 and for T-02's measurement of one Worker call, which
   needs the development edit token to be allowed to deploy Workers (design,
   "Key changes this design needs", item 1). No Worker code exists.
-- Contracts C-001, C-002 and C-009 are still Proposed; the schema of C-009
-  is task T-05c, after T-01.
+- Contracts C-001, C-002 and C-009 are still Proposed. C-009 is written
+  (T-05c, `contracts/c-009-model-access.md`) and proposed for registration
+  (P-018), with five points pending the owner (OQ-048 to OQ-052) and its
+  gateway facts unconfirmed until T-01.

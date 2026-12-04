@@ -4,6 +4,7 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-04
 
+- Added: contract C-009, model access (`platform/contracts/c-009-model-access.md`), proposed for registration (P-018). It is not an interface until the coordinating session registers it.
 - Added: the development `COUNT_STORE_SECRET`, in the key record. At the
   owner's word the platform session made it and piped it into the GitHub
   secret without displaying it. `docs/key-rotation.md` gains "Everything to

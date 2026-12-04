@@ -1092,7 +1092,8 @@ and `NoCapacity`; the rule that production callers must pass `visitor_address` o
 `NOT_A_VISITOR`; and, per host, the one request header from which the
 visitor's address may be taken. It also names the variables a service sets
 for `models`: the gateway's address and token, and the count store
-Worker's address and `COUNT_STORE_SECRET`.
+Worker's address and `COUNT_STORE_SECRET`. Written on 2026-12-04 (T-05c)
+and proposed for registration (P-018); the header per host waits for T-03.
 
 Fakes of the gateway, the count store Worker and the telemetry receiver are kept
 beside the schemas, because ../../shared/CONTRACTS.md has consumers build
@@ -1323,7 +1324,7 @@ applied.
 | T-04 | Confirm how each provider's usage figure and key identifier can be read | R-030, R-036, R-039 | all accounts; T-00 done, the two environments created, P-007 | Sonnet |
 | T-05a | Schema of C-001, proposed for registration | R-001, R-003, R-028, R-050 (OQ-009) | none | Opus |
 | T-05b | C-002 as a protocol-level contract, proposed for registration | R-007 to R-014, R-051 (OQ-009) | none | Opus |
-| T-05c | C-009, proposed for registration | R-015 to R-025, R-048, R-053 to R-055 (OQ-009) | T-01 | Opus |
+| T-05c | C-009, proposed for registration. Written 2026-12-04 before T-01 finished: the rules that rest on unconfirmed gateway facts are marked, and five points are pending (OQ-048 to OQ-052); proposed as P-018 | R-015 to R-025, R-048, R-053 to R-055 (OQ-009) | T-01 | Opus |
 | T-06 | `platformctl validate` and `railway plan`: description, Railway rules, memory sum, blocked lists | R-001, R-003, R-027, R-028, R-035, R-044, R-045, R-050 | T-05a | Sonnet |
 | T-07 | `platformctl keys check` and `keys/record.yaml` | R-006, R-039, R-041 | T-05a | Sonnet |
 | T-08 | The key-scan job of the `gate` workflow and the weekly scan of every branch and tag | R-040 | T-17, P-007 | Sonnet |
