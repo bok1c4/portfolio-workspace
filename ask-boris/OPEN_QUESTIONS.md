@@ -60,20 +60,20 @@ Unknowns are written here, never assumed. Entry format is described in
 - **P-001** (2026-12-04) File: CONTRACTS.md
   Change: add a note to C-006 saying what its schema must be able to carry, and name where the schema will live: `ask-boris/contracts/c-006-question-answering.md`, written with this project's spec. It must carry: a question together with the earlier turns of the same visit, which the browser supplies; an answer with citations, each a source the visitor can open; the distinct results "does not know", "declined", "limit reached" (per visitor, per question, daily) and "no capacity"; and the visitor's address, reaching this project in a form a visitor cannot forge. It must not require either side to store question or answer text (D-049). Which of the two shapes in OQ-018 it takes is open and needs `site`.
   Reason: C-006 says only "a question in, an answer with citations out". The owner's answers of 2026-12-04 (OQ-011, OQ-013) and C-009's rules on the visitor's address fix more than that before any schema exists, and the site's spec should not contradict them.
-  Status: Proposed
+  Status: Applied 2026-12-04 (pull request 45), as a note on C-006 naming the schema location
 - **P-002** (2026-12-04) File: CONTRACTS.md
   Change: add a contract for database access: how a project gets Postgres with vector search in development and in production, including who creates its tables and how it receives its connection details. Provider `platform`; consumer `ask-boris`, and any later project that stores data.
   Reason: D-054 makes `platform` the owner of the Supabase projects, and this project cannot build its first slice without one, but no contract records the interface (root CLAUDE.md, rule 2; OQ-019).
-  Status: Proposed
+  Status: Applied 2026-12-04 (pull request 45), as C-011
 - **P-003** (2026-12-04) File: DECISIONS.md
   Change: record the owner's decisions of 2026-12-04 given as answers to this project's open questions, since they bind other projects: the chat appears on its own "Ask" page of the site, with example questions, the daily limit stated and a link to the eval results (OQ-011; binds `site`); a visit's conversation is kept only in the visitor's browser, and a follow-up is a question (OQ-013; binds `site`, C-006); every eval result is published as measured, good or bad, with history, and the live version is the last that passed (OQ-016; binds `evals`, `site`); the chat answers in English only and declines questions not about the owner's work (OQ-012; binds `site`).
   Reason: they were given in this project's session and constrain the briefs and specs of `site` and `evals`, which are being written now.
-  Status: Proposed
+  Status: Applied 2026-12-04 (pull request 45), as D-059 and D-060
 - **P-004** (2026-12-04) File: DECISIONS.md
   Change: record the owner's decision of 2026-12-04 (OQ-028) in DECISIONS.md, amending D-049: development and eval runs may send synthetic data or material the owner has already published, and may store its text; a visitor's question is never used as an eval case. Production is unchanged: no prompt or answer text is stored. C-009's rule C009-29 and platform's data register need the matching change, which is `platform`'s to make in its own folder.
   Reason: this project's eval set must ask about the owner's real work, which is public but not synthetic. D-049 and rule C009-29 allow only synthetic data in development today, and the decision binds `platform` and `evals`.
-  Status: Proposed
+  Status: Applied 2026-12-04 (pull request 45), as an amendment to D-049
 - **P-005** (2026-12-04) File: ARCHITECTURE.md
   Change: in "Who talks to whom" and the system map, show that `ask-boris` reads its index from the Supabase database `platform` owns, with the contract P-002 asks for; and in the opening paragraph, say that a service that calls models is written in Python (D-053), next to the sentence that backend services outside the AI layer are written in Go (D-001).
   Reason: the map shows no database for `ask-boris`, and the Go sentence alone reads as if it covered this project's backend.
-  Status: Proposed
+  Status: Applied 2026-12-04 (pull request 45)

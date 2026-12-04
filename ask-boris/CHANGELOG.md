@@ -4,6 +4,12 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-04
 
+- Changed: proposals P-001 to P-005 marked Applied. The coordinating session
+  applied them in pull request 45: D-059 and D-060, the amendment to D-049,
+  the note on C-006, the new contract C-011 for database access, and the
+  architecture file. From the same pull request, for the spec: the eval
+  contract is split into C-005 (the run) and C-010 (the published result),
+  and one eval run may use at most 1,000 Workers AI units (D-061).
 - Decided: material the owner has already published may be sent in
   development and eval runs; a visitor's question is never an eval case
   (OQ-028, given by the owner in chat). P-004 now asks for D-049 to be
