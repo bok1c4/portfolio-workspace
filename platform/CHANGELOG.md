@@ -4,6 +4,13 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-04
 
+- Added: the first Railway deploy. The sample service `probe` runs in
+  the Railway project `optimistic-grace`, region EU West, set as
+  `platformctl railway plan` prints, and answers at
+  `https://probe-production-f23fc0bd.up.railway.app`. Part of T-03 is
+  confirmed with it: "Wait for CI" does not block on a skipped job, and
+  Railway sets `X-Real-Ip` to the caller's address and overwrites one a
+  caller sends. What was seen and what is still open is OQ-063.
 - Added: OQ-062, the further requests to platform from the approved specs
   of `ask-boris` and `evals` (the five points of C-011, a memory budget on
   Railway, the path of daily numbers to the site, what starts an index

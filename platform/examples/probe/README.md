@@ -21,6 +21,6 @@ Run it here: `go run ./examples/probe` from `platform/`.
 Build the image: see the comment at the top of `Dockerfile` (the build context
 is `platform/`).
 
-Deploying it waits for the owner's Railway setup (the account, the service,
-and the settings `platformctl railway plan` prints). Until then it only runs
-locally and in the tests.
+Deployed on Railway since 2026-12-04, set as `platformctl railway plan`
+prints, in the region EU West: `https://probe-production-f23fc0bd.up.railway.app`
+(`platform/OPEN_QUESTIONS.md`, OQ-063).
