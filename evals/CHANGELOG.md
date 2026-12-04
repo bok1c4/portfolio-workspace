@@ -4,6 +4,10 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-04
 
+- Changed: proposals P-001, P-002 and P-005 marked Applied (coordinating
+  session's pull request 45): C-005 is the eval run, C-010 the eval result,
+  SQ-019 the question of how a result reaches the site, and the owner's
+  answers are D-060 to D-063.
 - Decided: BRIEF.md approved by the owner in chat (D-008). The approval
   covers the non-goals, fixed checks before a judge, and the order of
   delivery, which no earlier decision covered.
