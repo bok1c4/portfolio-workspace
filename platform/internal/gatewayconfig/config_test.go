@@ -316,7 +316,8 @@ func TestR055ImageGoesToTheImageModel(t *testing.T) {
 // TestR019FallbackOnlyWhenAllowed proves R-019 at the route: a primary
 // model that refuses leads to the fallback model only when the count store
 // allowed it (fallback_allowed); tier fallback goes straight to it; the
-// fallback model has no fallback of its own.
+// fallback model's own fallback output leads to the end, never to a model
+// (Cloudflare requires the output on every model node).
 func TestR019FallbackOnlyWhenAllowed(t *testing.T) {
 	c := repoConfig(t)
 	r := BuildRoute(c)
@@ -335,7 +336,7 @@ func TestR019FallbackOnlyWhenAllowed(t *testing.T) {
 			t.Errorf("%s tier fallback: asked %v, ended %q", label, asked, end)
 		}
 		asked, end = walk(t, r, meta(label, "fallback", false, false), c.Map.Fallback)
-		if !slices.Equal(asked, []string{c.Map.Fallback}) || end != "" {
+		if !slices.Equal(asked, []string{c.Map.Fallback}) || end != "end" {
 			t.Errorf("%s tier fallback refused: asked %v, ended %q", label, asked, end)
 		}
 	}
@@ -380,7 +381,7 @@ func TestR017RouteIsWellFormed(t *testing.T) {
 		}
 		sort.Strings(got)
 		if e.Type == "model" {
-			if !slices.Equal(got, []string{"fallback", "success"}) && !slices.Equal(got, []string{"success"}) {
+			if !slices.Equal(got, []string{"fallback", "success"}) {
 				t.Errorf("%s outputs %v", e.ID, got)
 			}
 			p := e.Properties.(ModelProperties)
