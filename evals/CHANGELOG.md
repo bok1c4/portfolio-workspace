@@ -2,6 +2,26 @@
 
 Newest first. Format is described in ../shared/CONVENTIONS.md.
 
+## 2026-12-04
+
+- Decided: BRIEF.md approved by the owner in chat (D-008). The approval
+  covers the non-goals, fixed checks before a judge, and the order of
+  delivery, which no earlier decision covered.
+- Changed: BRIEF.md rewritten as a full draft: purpose, users, what a project
+  hands over and gets back, goals G-1 to G-9, non-goals, constraints with
+  their decisions, dependencies and an order of delivery.
+- Changed: OPEN_QUESTIONS.md. OQ-002, OQ-003, OQ-004, OQ-006, OQ-007 and
+  OQ-009 resolved from decisions already made; OQ-010 to OQ-024 added.
+- Added: proposals P-001 to P-004 for `shared/` and `platform`.
+- Changed: STATUS.md, phase Brief.
+- Decided: by the owner in chat, taken into BRIEF.md: no deployed service
+  (OQ-010); at most 1,000 Workers AI units per eval run (OQ-013); the owner
+  labels cases by hand to check the judge (OQ-018); eval sets run again when
+  the harness or the model map changes, with no scheduled run (OQ-019);
+  results are files in this repository, failed runs are published, and an
+  unfinished run is listed with no score (OQ-012).
+- Added: OQ-025, OQ-026 and proposal P-005.
+
 ## 2026-12-03
 
 - Added: repository initialized with CLAUDE.md, BRIEF.md (draft), SPEC.md (not
