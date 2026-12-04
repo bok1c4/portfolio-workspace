@@ -4,6 +4,7 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-04
 
+- Added: the count store Worker (T-11, first part): `platform/store/schema.sql`, the TypeScript Worker and its tests, the Python fake and the shared examples. Not deployed; the deploy jobs and the secret are the second part.
 - Added: the Worker timing of T-02's first step. `confirm` gains an opt-in
   job that deploys a throwaway Worker (`platform/store/measure`) bound to
   the development database, times 20 calls and deletes it
