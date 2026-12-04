@@ -48,7 +48,8 @@ minutes until step 2 is done.
 | --- | --- | --- | --- |
 | `CLOUDFLARE_GATEWAY_TOKEN` | Cloudflare > AI > AI Gateway > the environment's gateway > "Create token" | AI Gateway Run | GitHub environment secret of the same name; for production also the Railway variable of each service that calls models |
 | `CLOUDFLARE_D1_TOKEN` | Cloudflare > profile > API tokens > "Create token" > Account policy | D1 Edit | GitHub environment secret; for production also the Railway variable of each service that calls models |
-| `CLOUDFLARE_EDIT_TOKEN` | Cloudflare > profile > API tokens | AI Gateway Edit and D1 Edit | GitHub environment secret only |
+| `CLOUDFLARE_EDIT_TOKEN` | Cloudflare > profile > API tokens | AI Gateway Edit and D1 Edit; the development one also Workers Scripts Edit (production gains it at go-live) | GitHub environment secret only |
+| `COUNT_STORE_SECRET` | your own terminal: `openssl rand -hex 32` (see "Count store secret" below); no provider makes it | none at any provider: it is the count store Worker's own secret, which the Worker of the same environment checks on every call | GitHub environment secret of the same name; the `cloudflare-dev` or `cloudflare-prod` job copies it into the Worker; for production also the Railway variable of each service that calls models, once services exist |
 | `OPENROUTER_KEY` | OpenRouter > Keys > "New key" (`portfolio-dev` or `portfolio-prod`) | none to choose; credit limit 1 USD | Cloudflare > the environment's gateway > Provider Keys > OpenRouter. Nowhere else |
 | `GRAFANA_OTLP_TOKEN` | Grafana Cloud portal > Access Policies > `portfolio-dev-write` or `portfolio-prod-write` > "Add token" | set by the policy: metrics, logs, traces write | GitHub environment secret; for production also the Railway variable `OTEL_EXPORTER_OTLP_HEADERS` of each service, in the form Grafana's OpenTelemetry page shows |
 | `GRAFANA_READ_TOKEN` | Grafana Cloud portal > Access Policies > `portfolio-read` > "Add token" | set by the policy: metrics, logs, traces read | GitHub `production` secret only |
@@ -179,6 +180,119 @@ again as `default`.
 4. Click **Create**, then the copy icon next to the value. It is shown
    once.
 5. Replace the GitHub production secret `RAILWAY_API_TOKEN`.
+
+### Count store secret (`COUNT_STORE_SECRET`)
+
+One per environment. It is not a provider's key: it is a random value you
+make, and the count store Worker of the same environment refuses every call
+that does not carry it (design, "The count store Worker", Authentication).
+It lives in the GitHub environment secret `COUNT_STORE_SECRET`. The
+`cloudflare-dev` or `cloudflare-prod` job of `gate` sets it as the Worker's
+secret on every deploy; nobody types it into Cloudflare. In production it
+will also be a Railway variable of each service that calls models.
+
+The value goes only into the GitHub secret (and, in production, the
+Railway variables). Never into a file, a chat, a note, or this repository.
+
+**Making the development secret (first time).**
+
+1. Open a terminal of your own, outside the Claude app (a session can read
+   the app's terminal panel). Make the value and put it straight on the
+   clipboard, so it is never shown:
+
+   ```sh
+   openssl rand -hex 32 | tr -d '\n' | wl-copy                 # Wayland
+   openssl rand -hex 32 | tr -d '\n' | xclip -selection clipboard   # X11
+   openssl rand -hex 32 | tr -d '\n' | pbcopy                  # macOS
+   ```
+
+   It is 64 characters of `0-9a-f`. The deploy script refuses a value with
+   a space or line break in it, or shorter than 32 characters, naming
+   only the variable.
+2. Open the GitHub development secrets page, click **Add environment
+   secret**, Name `COUNT_STORE_SECRET`, paste into **Value**, click **Add
+   secret**.
+3. Copy some ordinary text so the value is no longer on the clipboard.
+4. Add it to the key record by pull request. These lines go under
+   `# development` in `platform/keys/record.yaml`, with the date you made
+   it:
+
+   ```yaml
+     - name: COUNT_STORE_SECRET
+       identifier: "counts-dev-secret"
+       provider: cloudflare
+       environment: development
+       created: YYYY-MM-DD
+       used_in_dev_or_test: true
+   ```
+
+   In the same pull request, raise the development count in
+   `TestR039CommittedRecordPasses`
+   (`platform/internal/keyrecord/keyrecord_test.go`) from 5 to 6 and
+   correct its comment; that test counts the keys in the record and fails
+   otherwise. Until the secret exists, the record has no line for it.
+5. Turn the development deploy on (your decision; see "Switches" below):
+   repository Settings > Secrets and variables > Actions > tab
+   **Variables** > **New repository variable**, Name
+   `PLATFORM_STORE_DEV_ENABLED`, Value `true`, **Add variable**.
+6. The next push to `main` that changes the count store
+   (`platform/store/`, `platform/config/`, `platform/gateway/` or
+   `platform/scripts/deploy-count-store.sh`) runs `cloudflare-dev`. Its
+   log ends with `count store: done: counts-dev deployed and verified`.
+   Opening <https://counts-dev.bok1c4.workers.dev/v1/health> in a browser
+   then answers 401 with `"env":"dev"`: the Worker is there and refuses a
+   call without the secret.
+
+**Making the production secret (at go-live).** The same steps with the
+production secrets page, the identifier `counts-prod-secret`,
+`environment: production`, `used_in_dev_or_test: false`, and the
+production count in the test raised from 7 to 8. Turn on
+`PLATFORM_STORE_PROD_ENABLED` only after the production
+`CLOUDFLARE_EDIT_TOKEN` has been replaced by one that may deploy Workers
+(design, "Key changes this design needs", item 3); until then the job
+fails at the deploy step. When services that call models exist, paste the
+same value into each one's Railway variable `COUNT_STORE_SECRET`.
+
+**Rotating it.** There is one secret per Worker and no overlap, so calls
+fail for a short time in between; do it when that is acceptable.
+
+1. Make a new value as in step 1 above.
+2. Replace the GitHub environment secret (pencil icon, **Update secret**).
+   From now until step 3 is done, anything that reads the new value from
+   GitHub (the `evals` job in development) is refused by the Worker, which
+   still holds the old one.
+3. Put the new value into the Worker: in Actions > `gate`, open the newest
+   run on `main` in which `cloudflare-dev` (or `cloudflare-prod`) ran, not
+   skipped, and choose **Re-run jobs** > **Re-run all jobs**. A push to
+   `main` that changes the count store does the same. The script refuses
+   to deploy from a run whose count store differs from `main`'s, so an
+   older run cannot put an older Worker back; it then deploys nothing and
+   says so. Unconfirmed until tried: that a re-run reads the current
+   secret and variable values.
+4. Production only: replace the Railway variable `COUNT_STORE_SECRET` of
+   each service that calls models. Between step 3 and this step those
+   services' calls to the Worker are refused with 401, and the library
+   answers "no capacity" (it fails closed). Changing a variable redeploys
+   the service.
+5. In `platform/keys/record.yaml`, set `created` to today. The identifier
+   stays the same.
+
+If it leaked, do the same at once; there is nothing to delete at a
+provider, because once the Worker holds the new value the old one is
+worth nothing.
+
+**Switches.** Two repository variables turn the deploy jobs on. Each job
+runs only when its variable is the text `true`; unset, or any other value,
+skips it, and a skipped job does not fail `gate`. Setting either is the
+owner's decision, not a session's.
+
+| Variable | Turns on | Set it only when |
+| --- | --- | --- |
+| `PLATFORM_STORE_DEV_ENABLED` | `cloudflare-dev`: tables, Worker and secret of `counts-dev` | `COUNT_STORE_SECRET` is in the `development` environment |
+| `PLATFORM_STORE_PROD_ENABLED` | `cloudflare-prod`: the same for `counts-prod`, after `cloudflare-dev` passed on the same commit | `COUNT_STORE_SECRET` is in `production`, and the production edit token may deploy Workers (go-live) |
+
+To turn one off, delete the variable or set it to `false`. The Worker
+already deployed keeps serving.
 
 ### After any of the above
 

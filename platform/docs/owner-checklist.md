@@ -367,6 +367,13 @@ ADR-0005; R-006):
   OQ-033). T-04 may find a lookup that makes this automatic.
 - [ ] Make no change on Vercel itself. `vercel.json` turns off deploys from
   Git, and T-17 writes it (design "Deployment and operations"; D-033).
+- [ ] Development count store secret, before the development Worker is
+  deployed (design "Key changes this design needs", item 2): make
+  `COUNT_STORE_SECRET` in your own terminal, paste it as a secret of the
+  `development` environment, add its line to the key record, then set the
+  repository variable `PLATFORM_STORE_DEV_ENABLED` to `true`. Steps and the
+  exact lines: `platform/docs/key-rotation.md`, "Count store secret". Done
+  when a `gate` run on `main` shows `cloudflare-dev` passed.
 
 ## Group 9: Railway services
 
