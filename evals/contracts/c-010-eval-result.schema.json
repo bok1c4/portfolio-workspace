@@ -514,6 +514,9 @@
             "preparation_workers_ai_units": {
               "type": "number",
               "minimum": 0
+            },
+            "lower_bound": {
+              "type": "boolean"
             }
           }
         },
@@ -659,6 +662,30 @@
           "items": {
             "$ref": "#/$defs/labelled_case"
           }
+        },
+        "attempted": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "check",
+            "judge",
+            "instructions_version",
+            "label_set_digest"
+          ],
+          "properties": {
+            "check": {
+              "type": "string"
+            },
+            "judge": {
+              "$ref": "#/$defs/model"
+            },
+            "instructions_version": {
+              "type": "string"
+            },
+            "label_set_digest": {
+              "type": "string"
+            }
+          }
         }
       },
       "allOf": [
@@ -787,6 +814,87 @@
                     "met"
                   ]
                 }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "usage": {
+                "properties": {
+                  "lower_bound": {
+                    "const": true
+                  }
+                },
+                "required": [
+                  "lower_bound"
+                ]
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "reason"
+            ],
+            "properties": {
+              "reason": {
+                "enum": [
+                  "no_result",
+                  "result_refused",
+                  "usage_unknown"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "anyOf": [
+              {
+                "properties": {
+                  "kind": {
+                    "const": "eval"
+                  }
+                }
+              },
+              {
+                "properties": {
+                  "verdict": {
+                    "enum": [
+                      "passed",
+                      "failed"
+                    ]
+                  }
+                }
+              }
+            ]
+          },
+          "then": {
+            "properties": {
+              "attempted": false
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "project": {
+                "const": "evals"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "kind": {
+                "const": "judge_agreement"
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "kind": {
+                "const": "eval"
               }
             }
           }

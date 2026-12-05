@@ -1,0 +1,21 @@
+{
+  "format_version": 1,
+  "document": "result",
+  "id": "20261212T070000Z-2345678",
+  "project": "example",
+  "kind": "eval",
+  "commit": "2345678000000000000000000000000000000000",
+  "ran_at": "2026-12-12T07:00:00Z",
+  "harness_version": "0.1.0",
+  "verdict": "did_not_finish",
+  "reason": "no_result",
+  "reason_detail": "The job was cut off before the harness could write a result.",
+  "usage": {
+    "workers_ai_units": 214.0,
+    "openrouter_requests": 0,
+    "estimated": false,
+    "lower_bound": true,
+    "limit_workers_ai_units": 1000,
+    "limit_openrouter_requests": 5
+  }
+}

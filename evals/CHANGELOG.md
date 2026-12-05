@@ -2,6 +2,101 @@
 
 Newest first. Format is described in ../shared/CONVENTIONS.md.
 
+## 2026-12-05
+
+- Decided: `docs/design.md` approved by the owner in chat (D-008), and
+  ADR-0001 to ADR-0004 accepted. The approval covers the harness's side.
+  The results branch and the publish job stay a proposal to `platform`
+  and the owner (SQ-019), as the design says.
+- Changed: the spellings the design fixed are written into
+  `contracts/c-005-eval-run.md`: the `evals` line, an entry point, the
+  call of `prepare`, and the exit statuses 0 to 4. OQ-016 and OQ-046
+  resolved. STATUS.md stays in phase Design until the owner starts the
+  build (D-022).
+- Decided: amendments S-12 to S-16 to SPEC.md, C-005 and C-010, approved by
+  the owner in chat (D-008). They were drafted with the design after three
+  independent reviews.
+  S-12, a job on `main` that failed or was cut off without a result gets a
+  published did-not-finish result, `no_result`, with the usage the harness
+  last recorded, marked as a lower bound (R-020, R-027, R-030; C010-8,
+  C010-10, new C010-17; schema and one example).
+  S-13, a run in which calls were made and none reported its usage does
+  not finish, `usage_unknown` (R-020; C005-13; C010-10).
+  S-14, a result is published only as the project, kind, commit and job
+  attempt's start time the workflow gives; a refused file is replaced by a
+  did-not-finish result, `result_refused` (new R-049; C010-3, C010-6,
+  C010-7, C010-10).
+  S-15, a measurement started without naming a pair measures the first
+  stale, measurable pair that is not excluded, or nothing; an unfinished
+  attempt records its pair (R-015, now verified by test and eval; two
+  glossary terms; C010-10; schema and one example).
+  S-16, R-042 covers what the harness writes itself; what an entry point
+  returns or prints is the project's duty (R-042; new C005-19).
+  `ask-boris` agreed to the changes of C-005, which keeps version 1. C-010
+  keeps format version 1: no result has been published.
+- Changed: `contracts/c-005-eval-run.md` says Active (D-069); the design
+  draft says the amendments are made. OQ-048 resolved; proposal P-014
+  added.
+- Changed: P-013 marked Applied; the register's activation rule is decision
+  D-069. C-001, C-002, C-005 and C-009 are Active, C-010 stays Proposed and
+  its provider's side may be built. The design draft no longer names the
+  rule as a blocker.
+- Changed: final edits to the drafted amendments. S-12, S-13 and S-14 go
+  together; S-14 keeps the result format at version 1 and does not change
+  C-005; S-15's criteria no longer collide, its terms go to the glossary,
+  and an unfinished attempt is recorded only when a pair had been chosen;
+  S-16 covers every text the harness copies unchanged, a judge's reason
+  included, and rewords R-042's title and first criterion. Three needs of
+  the publish job added to P-010. Still a draft.
+- Changed: the design draft after a third review. S-12 applies only to a
+  job that failed or was cut off, and S-15 says a start with nothing to
+  measure is not a run; a result's id comes from the job attempt's start
+  time, so a job started again publishes a new result; the first slice now
+  holds T-24, so nothing is published before a result is held to its job;
+  the `evals` command of this project is its own task, T-26; R-042's gap
+  is put to the owner as amendment S-16 instead of left as a limit; an
+  unfinished measurement is not repeated blindly (S-15); the allowed list
+  is not read at run time. Five amendments for the owner, S-12 to S-16,
+  with their final wording in the design. Still a draft.
+- Changed: the design draft and ADR-0002 and ADR-0003 after a second
+  review. The harness reads no key variable and guards only what it
+  writes itself (R-042); the check of a result file against the workflow
+  is stated as depending on amendment S-14, without which the design
+  should not be approved; a crashed job's result waits for S-12; the write
+  token is on a step that runs git alone; R-034 rests on `publish` being
+  the branch's only writer; the second clock, the marker file and the
+  cross-check of reported calls are removed; installs never happen beside
+  keys; a second measurement comes with the next merge, not a re-run.
+  ADR-0003 is now "the feature reports its model calls". Still a draft.
+- Changed: OQ-048 now holds four amendments for the owner, S-12 to S-15,
+  with their wording in the design; additions to P-010, P-011 and P-012.
+- Changed: the design draft and ADR-0002 to ADR-0004 after an independent
+  review passed on by the coordinating session. `publish` no longer trusts
+  the result file for project, kind and commit; the circular activation of
+  the contracts is named as a fifth dependency (P-013); the order measure,
+  publish, then the other projects, and the two-day sequence for two
+  judged checks, are stated; installing is kept in a step without keys;
+  the command always leaves a result or a marker; the write permission and
+  its conflict with the workflow's own rule are stated plainly; SQ-019 is
+  offered, not settled; candidates are separated from verified judges;
+  eleven fixed checks, not nine; the `validate` sub-command is dropped.
+  Still a draft.
+- Added: OQ-048, three amendments to approved text the design asks the
+  owner for (S-12 to S-14); proposal P-013; additions to P-010.
+- Decided: by the owner in chat, taken into the design draft: the owner
+  labels the judge's cases in chat, and a session records each label
+  exactly as given (OQ-044).
+- Added: `docs/design.md` as a full draft: components, four main flows, how
+  each of the 48 requirements is met, interfaces, data, test strategy,
+  what the gate must do, risks and 23 tasks. Not approved.
+- Added: ADR-0001 (a command-line package), ADR-0002 (results on their own
+  branch, written by a second job), ADR-0003 (the feature reports its model
+  calls), ADR-0004 (the first judge is the hard label's model). All
+  Proposed.
+- Added: OQ-044 to OQ-047; proposals P-010 and P-011 for `platform` and
+  P-012 for `shared/`.
+- Changed: STATUS.md, phase Design.
+
 ## 2026-12-04
 
 - Decided: the wording of C005-9 for the thresholds table, approved by the
