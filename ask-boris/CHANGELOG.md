@@ -4,6 +4,27 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-05
 
+- Decided: amendments S-25 to S-28 approved by the owner in chat on
+  2026-12-05 (D-008). The owner chose the direction on 2026-12-05, relayed
+  by the coordinating session; this session drafted the wording and put it
+  to the owner.
+- Changed: SPEC.md amended. R-047 added, old index versions are removed
+  (S-27). R-011 gains a limit on the request body, 64 KiB, and a
+  criterion for it (S-26). 47 requirements. Traceability: a row for
+  R-047; the row for R-011 names the new limit.
+- Changed: `contracts/c-006-question-answering.md` is version 0.4: rule
+  C006-5 refuses a request body larger than 65,536 bytes before it is
+  read as JSON (S-26). Still Proposed.
+- Changed: `docs/design.md` amended. "Passages": a unit too long for a
+  passage is cut again at line breaks, then sentence ends, then a space
+  (S-25). The line grammar: a bracket is citation-like only when it holds
+  at least one digit (S-28). The removal of old versions is marked with
+  R-047, and R-047 has a row in "How each requirement is met" and in the
+  tasks T-06 and T-10.
+- Changed: `docs/spec-amendments.md` holds the wording of S-25 to S-28
+  as approved. OQ-046, OQ-049 and OQ-055 are resolved; OQ-048 notes that
+  its third point is decided. No code changes with this: each amendment
+  is built as a task of its own, tests first.
 - Fixed: a first call that wrote `QUERY out_of_scope` or `QUERY
   not_english` was read as a decline, because the reader returned the
   bare text for both forms. Only `DECLINE` declines now (R-006, R-030).

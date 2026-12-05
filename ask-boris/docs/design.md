@@ -2,7 +2,12 @@
 
 - Status: Approved 2026-12-05
 - Spec: approved 2026-12-04, amended the same day (S-1 to S-17) and on
-  2026-12-05 (S-18 to S-24)
+  2026-12-05 (S-18 to S-24, and S-26 and S-27)
+- Amended: 2026-12-05, changes S-25 and S-28 to this design, approved by
+  the owner in chat: a unit too long for a passage is cut again
+  ("Passages"), and a bracket is citation-like only when it holds a digit
+  (the line grammar). S-26 and S-27 change the spec; the places they touch
+  here are marked. The text of each is in spec-amendments.md
 - Last updated: 2026-12-05
 - Revised: 2026-12-05, four times, after rounds of independent review. What
   changed, finding by finding, is in ../CHANGELOG.md.
@@ -218,9 +223,10 @@ Details that matter:
   - *A mark group* is a pair of square brackets holding only whole numbers
     separated by commas and spaces: `[1]`, `[1, 2]`. `[1][2]` and
     `[1] [2]` are two groups. A range such as `[1-3]` is not accepted.
-  - *A citation-like bracket* is any pair of square brackets holding only
-    digits, spaces, commas and hyphens. `[1,000]` and `[1-3]` are
-    citation-like; `[0.2]` and `[draft]` are ordinary text.
+  - *A citation-like bracket* is any pair of square brackets holding at
+    least one digit and otherwise only digits, spaces, commas and hyphens.
+    `[1,000]` and `[1-3]` are citation-like; `[0.2]`, `[draft]`, `[]` and
+    `[ ]` are ordinary text (S-28).
   - *A statement line* is: an optional list prefix (`-`, `*`, or a number
     with `.` or `)`), then text, then one or more mark groups, then
     optionally one closing mark of punctuation (`.`, `;`, `,`, `:`, `!`,
@@ -400,8 +406,8 @@ How it is made safe:
   run does not finish and no case runs on an incomplete version. On
   `LimitReached` it stops at once and does not call again in that run
   (C-009, rule C009-18).
-- **Old versions are removed** by the same step, after a successful
-  update, under the same lock, in the database that step works on. It
+- **Old versions are removed** (R-047, S-27) by the same step, after a
+  successful update, under the same lock, in the database that step works on. It
   keeps: the version just completed; the four completed before it, which
   include the one serving until now; any version completed in the last 24
   hours, so a run in progress elsewhere is not disturbed; and any version
@@ -551,6 +557,7 @@ limit before each call (C-009, rule C009-25), which is why both calls set
 | R-044 The visitor's address is kept nowhere | Passed only to `models.question`; access log off; header name given to the telemetry helper to drop | T-10, T-11 |
 | R-045 No model is named in production | No call passes `model=` | T-08 |
 | R-046 A fake of the service for the site | A program of its own that returns each of the seven results from a written list of question texts, and both answers of the ready check; the deployed service holds no such way. Its form is to be agreed with `site` (OQ-045) | T-16 |
+| R-047 Old index versions are removed | The updater removes them after a successful update, under its lock; the ready check records the day it used its version | T-05, T-06, T-10 |
 
 Not fully met by this design, said plainly:
 
@@ -615,6 +622,15 @@ about 350 estimated tokens is cut again at paragraphs; a table is cut by
 row when its rows are long, each row keeping the table's header, so that a
 row of ../shared/DECISIONS.md is a passage of its own. Each passage keeps
 its heading trail.
+
+A paragraph, list item, table row or code block that is longer than a
+passage on its own is cut again: at its line breaks; a line that is still
+too long, at the ends of its sentences; and a sentence that is still too
+long, at a space. Each part is a passage with the heading trail, link,
+section and status mark of the whole. A part of a table row keeps the
+table's header, and a part of a code block stays marked as code. No
+passage is longer than 1,400 characters, its heading trail not counted
+(S-25).
 
 **Links** (R-004). A passage links to its file on GitHub at the pinned
 commit, with the anchor of its nearest heading. Where a heading's text
@@ -793,11 +809,11 @@ start once this design is approved.
 | T-03 | Pin file and source reader with its three checks, the owner's profile and repository list | R-007, R-017 | The owner's profile and list (OQ-017); the pin decision (OQ-038) |
 | T-04 | Chunker: passages, heading trails, table rows, status marks, links; the index version and the recorded version file; the estimate of units and the cap's test | R-004, R-008, R-018, R-019 | Nothing for the code; GitHub from the `tests` job for the Sources tests (P-010) |
 | T-05 | Index store: interface, in-memory store, Postgres store and migration, read and writer roles | R-018, R-024 | Nothing for the in-memory half; C-011 for the Postgres half (OQ-019) |
-| T-06 | Index updater: content-keyed rows, lock, batches, resume, the cap, version list; removal of old versions | R-018, R-019, R-041 | T-04, T-05 |
+| T-06 | Index updater: content-keyed rows, lock, batches, resume, the cap, version list; removal of old versions | R-018, R-019, R-041, R-047 | T-04, T-05 |
 | T-07 | Retriever: embedding, two searches within one version, merge, passage budget, cut-off | R-005, R-021, R-036 | T-05 |
 | T-08 | Pipeline: the index check, call 1, call 2, the question, the deadline, one retry, the call list | R-001, R-005, R-006, R-008, R-009, R-010, R-020, R-021, R-028, R-029, R-030, R-040, R-042, R-045 | T-02, T-07 |
 | T-09 | Result builder: the line grammar, renumbered citations, the fixed "not covered" sentence, length, contact pointer | R-001, R-002, R-003, R-004, R-005, R-007, R-012, R-037 | T-02, T-04 |
-| T-10 | HTTP layer: both requests, origin and content type, input limits, address, the 60 seconds, server settings | R-011, R-012, R-015, R-024, R-026, R-027, R-028, R-031, R-038, R-042, R-044 | T-08, T-09; the origins (OQ-032) |
+| T-10 | HTTP layer: both requests, origin and content type, input limits, address, the 60 seconds, server settings | R-011, R-012, R-015, R-024, R-026, R-027, R-028, R-031, R-038, R-042, R-044, R-047 | T-08, T-09; the origins (OQ-032) |
 | T-11 | Telemetry and the day's numbers, with the view | R-022, R-024, R-026, R-033, R-034, R-043, R-044 | T-10; C-011 for the table |
 | T-12 | Start-up checks and the ready check, with its stamp | R-015, R-017, R-039 | T-05 |
 | T-13 | Eval set in stage A, entry points, example questions, the synthetic source; the dry run passes | R-016, R-029, R-032, R-035, R-036 | The harness's dry run (`evals` design); T-08 |
@@ -847,6 +863,10 @@ record):
 | S-22 | A partly covered question gets a fixed sentence that names no part | R-001, third criterion |
 | S-23 | What is counted in telemetry only: invalid requests, an unreachable database, a late call | R-034 |
 | S-24 | A requirement for the fake service, R-046 | T-16 |
+| S-25 | A unit too long for a passage is cut at line breaks, then sentence ends, then a space (a change to this design) | "Passages"; T-04, T-07 |
+| S-26 | A request body larger than 64 KiB is refused before it is read; C-006 version 0.4 | R-011; T-10 |
+| S-27 | A requirement for removing old index versions, R-047 | "Old versions are removed"; T-05, T-06, T-10 |
+| S-28 | A bracket is citation-like only when it holds a digit (a change to this design) | The line grammar; T-09 |
 
 Decision records, all Accepted 2026-12-05: ADR-0001 (two calls, not an agent loop),
 ADR-0002 (Postgres with vector and text search, merged), ADR-0003 (sources
