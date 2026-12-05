@@ -1184,7 +1184,7 @@ approved and before the code, and each names its requirement.
 | R-008 Undecided things are presented as undecided | Eval group E-3 (stage B); `test_r008_...` in `tests/test_chunker.py` | In part: passages carry their status mark. Telling the model, and the eval case, are T-08 and T-17 |
 | R-009 Follow-up questions | Eval group E-2; test | Not written |
 | R-010 English only | Eval group E-5; `test_r010_...` in `tests/test_results.py` | In part: the wording is English and a decline for another language exists. Deciding the language is the pipeline's (T-08); no eval case yet |
-| R-011 Bounded input | Test | Not written |
+| R-011 Bounded input | `test_r011_...` in `tests/test_request.py` | In part: a request over a limit, an empty question and a request not in the form of C006-5 are refused by a function that calls nothing, naming the limit. That the service calls it before any model call or count is T-10 |
 | R-012 Whole answers only | `test_r012_...` in `tests/test_answer.py` | In part: a result is one whole text, and an unavailable one holds nothing a model wrote. The one response body is T-10 |
 | R-013 A limit is told apart | `test_r013_...` in `tests/test_results.py` | In part: the three results and their wording. Turning a refusal of platform's library into them is T-08 |
 | R-014 No capacity is told apart | `test_r014_...` in `tests/test_results.py` | In part: the result and its wording. Turning a refusal of platform's library into it is T-08 |
@@ -1211,7 +1211,7 @@ approved and before the code, and each names its requirement.
 | R-035 Every eval case is run | Test | Not written |
 | R-036 Retrieval finds the source | Eval group E-1; `test_r036_...` in `tests/test_store_memory.py` | In part: the in-memory store's vector and text search. Merging the two is the retriever's (T-07); no eval case yet |
 | R-037 Answers are short | Eval group E-2; `test_r037_...` in `tests/test_answer.py` | In part: lines beyond 1,200 characters are left out whole. No eval case yet |
-| R-038 A request from elsewhere is refused before any model call | Test | Not written; depends on OQ-032 |
+| R-038 A request from elsewhere is refused before any model call | `test_r038_...` in `tests/test_request.py` | In part: another origin, no origin and a body not declared as JSON are refused by a function that calls nothing. That the service calls it first, with the site's origins, is T-10; depends on OQ-032 |
 | R-039 No production deploy without the judged checks | Test | Not written |
 | R-040 Failures are told apart | `test_r040_...` in `tests/test_results.py` | In part: the result takes no detail of a failure. Its three other criteria are T-08 |
 | R-041 Removed sources leave the index | `test_r041_...` in `tests/test_store_memory.py` | In part: a source left out of a version cannot be found in it, and the older version is untouched. The updater is T-06 |
@@ -1219,7 +1219,7 @@ approved and before the code, and each names its requirement.
 | R-043 Wake time | Monitoring | Not written |
 | R-044 The visitor's address is kept nowhere | Test | Not written |
 | R-045 No model is named in production | Test | Not written |
-| R-046 A fake of the service for the site | `test_r046_...` in `tests/test_fake_service.py` | In part: the fake returns each of the seven results from its written list and both answers of the ready check, calls no model and listens on the loopback address only; nothing else in the package imports it. That the deployed service treats the fake's questions as ordinary ones is proven with the HTTP layer (T-10). Its form is to be agreed with `site` (OQ-045) |
+| R-046 A fake of the service for the site | `test_r046_...` in `tests/test_fake_service.py` | In part: the fake returns each of the seven results from its written list and both answers of the ready check, calls no model and listens on the loopback address only; nothing else in the package imports it; it refuses what the checks of R-011 and R-038 refuse, and a question that begins like one of its list and is not on it. That the deployed service treats the fake's questions as ordinary ones is proven with the HTTP layer (T-10). Its form is to be agreed with `site` (OQ-045) |
 
 ## Open questions
 
