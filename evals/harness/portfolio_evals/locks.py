@@ -48,25 +48,30 @@ def _normal(name: str) -> str:
 def parse(text: str) -> dict[str, Pin]:
     """The pins of a lock file: each an exact version with sha256 hashes."""
     # Join continued lines, drop comments and blank lines.
-    logical, current = [], ""
+    logical, current, continuing = [], "", False
     for raw in text.splitlines():
         line = raw.strip()
-        if not current and (not line or line.startswith("#")):
+        if not continuing and (not line or line.startswith("#")):
             continue
         if line.endswith("\\"):
             current += line[:-1].strip() + " "
+            continuing = True
             continue
-        logical.append((current + line).strip())
-        current = ""
-    if current.strip():
-        logical.append(current.strip())
+        joined = (current + line).strip()
+        if not joined:
+            raise LockRefused("a continued line has nothing on it")
+        logical.append(joined)
+        current, continuing = "", False
+    if continuing:
+        raise LockRefused("the file ends in a continued line")
 
     pins: dict[str, Pin] = {}
-    for line in logical:
+    for number, line in enumerate(logical, start=1):
         parts = line.split()
         found = _PIN.match(parts[0])
         if not found:
-            raise LockRefused(f"not a pin of the form name==version: {parts[0]}")
+            # The line is not repeated: it may hold an address with a token.
+            raise LockRefused(f"entry {number} is not a pin of the form name==version")
         name = _normal(found.group(1))
         hashes = []
         for part in parts[1:]:
@@ -116,6 +121,10 @@ def main(argv: Sequence[str]) -> int:
     except LockRefused as refused:
         print(f"locks: refused: {refused}", file=sys.stderr)
         return 3
+    except Exception as error:  # noqa: BLE001 - never a traceback, never a pass
+        # R-042: an error is reported by its kind, never by its text.
+        print(f"locks: the comparison failed ({type(error).__name__})", file=sys.stderr)
+        return 4
     return 0
 
 

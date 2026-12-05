@@ -10,6 +10,7 @@ import tempfile
 import unittest
 from contextlib import redirect_stderr
 from pathlib import Path
+from unittest import mock
 
 from portfolio_evals import locks
 from portfolio_evals.locks import LockRefused
@@ -55,6 +56,28 @@ class Parsing(unittest.TestCase):
             with self.subTest(text=text):
                 with self.assertRaises(LockRefused):
                     locks.parse(text)
+
+    def test_r001_a_continued_line_with_nothing_on_it_is_refused(self) -> None:
+        # A backslash alone, followed by a blank line or the end of the file,
+        # joins to an empty line. It is refused, not a crash.
+        for text in (
+            "\\\n\n",
+            entry("idna", "3.20", A) + "\\\n",
+            "   \\\n\n" + entry("idna", "3.20", A),
+        ):
+            with self.subTest(text=text):
+                with self.assertRaises(LockRefused):
+                    locks.parse(text)
+
+    def test_r042_a_refused_line_is_not_repeated(self) -> None:
+        # R-042: a line that is not a pin may be an address with a token in
+        # it. The refusal says which entry it is, never what it holds.
+        marker = "MARKER-do-not-print"
+        text = entry("idna", "3.20", A) + f"https://user:{marker}@example.org/x.whl\n"
+        with self.assertRaises(LockRefused) as caught:
+            locks.parse(text)
+        self.assertNotIn(marker, str(caught.exception))
+        self.assertIn("entry 2", str(caught.exception))
 
     def test_r001_a_package_listed_twice_in_one_file_is_refused(self) -> None:
         with self.assertRaises(LockRefused):
@@ -118,6 +141,38 @@ class AsACommand(unittest.TestCase):
         with redirect_stderr(err):
             status = locks.main(["/no/such/harness.lock", "/no/such/project.lock"])
         self.assertNotEqual(status, 0)
+
+    def test_r001_a_file_with_an_empty_continued_line_is_refused_not_a_crash(self) -> None:
+        status, err = self.run_main(HARNESS, "\\\n\n")
+        self.assertEqual(status, 3)
+        self.assertIn("refused", err)
+        self.assertNotIn("Traceback", err)
+
+    def test_r001_a_file_that_is_not_text_ends_non_zero_without_a_traceback(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            h, p = Path(tmp) / "harness.lock", Path(tmp) / "project.lock"
+            h.write_text(HARNESS)
+            p.write_bytes(b"\xff\xfe\x00idna")
+            err = io.StringIO()
+            with redirect_stderr(err):
+                status = locks.main([str(h), str(p)])
+        self.assertEqual(status, 4)
+        self.assertNotIn("Traceback", err.getvalue())
+
+    def test_r042_an_unexpected_error_is_reported_by_its_kind_only(self) -> None:
+        # R-042: the text of an error is never written.
+        marker = "MARKER-do-not-print"
+        err = io.StringIO()
+        with mock.patch.object(locks, "compare", side_effect=RuntimeError(marker)):
+            with tempfile.TemporaryDirectory() as tmp:
+                h, p = Path(tmp) / "harness.lock", Path(tmp) / "project.lock"
+                h.write_text(HARNESS)
+                p.write_text(entry("idna", "3.20", A))
+                with redirect_stderr(err):
+                    status = locks.main([str(h), str(p)])
+        self.assertEqual(status, 4)
+        self.assertIn("RuntimeError", err.getvalue())
+        self.assertNotIn(marker, err.getvalue())
 
     def test_r001_the_harnesss_own_lock_is_read_without_complaint(self) -> None:
         lock = Path(__file__).resolve().parents[1] / "requirements.lock"
