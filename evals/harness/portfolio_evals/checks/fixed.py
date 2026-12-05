@@ -195,7 +195,9 @@ def compile_source_patterns(patterns: Sequence[str]) -> list[re.Pattern[str]]:
             compiled.append(re.compile(pattern))
         except (re.error, TypeError):
             # The pattern itself is not repeated: only that one is not valid.
-            raise BadExpected("a source pattern is not a valid expression") from None
+            raise BadExpected(
+                "source_patterns holds a pattern that is not a valid expression"
+            ) from None
     return compiled
 
 
@@ -260,3 +262,48 @@ def fixed_check(name: str) -> FixedCheck:
         return FIXED_CHECKS[name]
     except KeyError:
         raise UnknownCheck(name) from None
+
+
+# What each check reads from a case's `expected` (C005-7), and of which kind.
+_EXPECTS: Mapping[str, tuple[tuple[str, str], ...]] = MappingProxyType(
+    {
+        "outcome_is": (("outcome", "string"),),
+        "has_citation": (),
+        "cites_required": (("sources_required", "strings"),),
+        "cites_only_allowed": (("sources_allowed", "strings"),),
+        "contains": (("contains", "strings"),),
+        "not_contains": (("not_contains", "strings"),),
+        "max_length": (("max_chars", "count"),),
+        "citations_match": (("source_patterns", "patterns"),),
+        "source_in_top_k": (("sources_required", "strings"), ("k", "count from 1")),
+        "max_text_calls": (("max_text_calls", "count"),),
+        "max_call_tokens": (("max_input_tokens", "count"), ("max_output_tokens", "count")),
+    }
+)
+
+
+def expected_keys(name: str) -> tuple[str, ...]:
+    """The keys of `expected` that the check of that name reads."""
+    if name not in _EXPECTS:
+        raise UnknownCheck(name)
+    return tuple(key for key, _ in _EXPECTS[name])
+
+
+def check_expected(name: str, expected: Mapping[str, Any]) -> None:
+    """Raise `MissingExpected` or `BadExpected` unless the case gives the
+    check of that name everything it reads, of the right kind. For the
+    refusal of an eval set before a run (R-003)."""
+    if name not in _EXPECTS:
+        raise UnknownCheck(name)
+    for key, kind in _EXPECTS[name]:
+        if kind == "string":
+            if not isinstance(_expected(expected, key), str):
+                raise BadExpected(f"{key} is not a string")
+        elif kind == "strings":
+            _expected_strings(expected, key)
+        elif kind == "count":
+            _expected_count(expected, key)
+        elif kind == "count from 1":
+            _expected_count(expected, key, at_least=1)
+        elif kind == "patterns":
+            compile_source_patterns(_expected(expected, key))

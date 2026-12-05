@@ -1,8 +1,8 @@
 # Pinned, hash-checked packages for the environment bin/install.sh builds.
 #
 # What is here: the packages platform's library needs (platform/lib/python,
-# contract C-009) and setuptools, which builds the three local folders with
-# no network. Built packages only: for a package that is compiled, the
+# contract C-009); PyYAML, with which the harness reads an eval set; and
+# setuptools, which builds the three local folders with no network. Built packages only: for a package that is compiled, the
 # wheels for Linux on x86-64 and CPython 3.11 to 3.14. Versions and hashes
 # were read from the public package index on 2026-12-05.
 #
@@ -52,6 +52,12 @@ opentelemetry-semantic-conventions==0.66b3 \
 protobuf==7.36.2 \
     --hash=sha256:89f23aa53c24553a2416fd4fd1ec06f74fa42b14b546d8883128813f775bbfd2 \
     --hash=sha256:bdb3a345d48db958e6ce1f18e508beb0cc981d64f24088427549c866cd039f1e
+PyYAML==6.0.4 \
+    --hash=sha256:15c52bb238a15bb4fd7e6342a5ac71d594507667c7fe0e5a5abbc0f6875d1e91 \
+    --hash=sha256:50588147ab2c6a59b5f990a4905db80899a6c2bd197e046a6201f1e67587e794 \
+    --hash=sha256:622aa875fa6533f25fedcffe23079357d65a690d462200afed5d8e9d0e01ebee \
+    --hash=sha256:93bfb2459195406a518e2f487a9bbf01df240175f31e06f5a252ac6734c7bbf0 \
+    --hash=sha256:c604dc2613c417130479cdd6e55c2faa691b6365aa82b3dafddfcecc2eaf1ac7
 requests==2.34.2 \
     --hash=sha256:2a0d60c172f83ac6ab31e4554906c0f3b3588d37b5cb939b1c061f4907e278e0
 setuptools==84.2.1 \

@@ -8,7 +8,7 @@
 | Brief | Approved 2026-12-04, amended 2026-12-04 |
 | Spec | Approved 2026-12-04, amended 2026-12-04 and 2026-12-05 |
 | Design document | Approved 2026-12-05 |
-| Code | In progress: T-01, T-03, T-06 and T-08 built |
+| Code | In progress: T-01, T-03, T-04, T-06 and T-08 built |
 | Eval set and published result | None |
 | Live deployment | None |
 
@@ -23,6 +23,10 @@ written first:
   pinned, hash-checked `harness/requirements.lock`, and the test command
   `bin/test.sh`. The command cannot run an eval set yet and ends with
   status 4 until it can.
+- T-04: the eval set file. It is read as plain data, with no key twice,
+  and every rule of C-005 that the file alone can show is checked before
+  anything runs, each fault named with its case. The names of the keys
+  inside `entry_points` and `prepare` are a proposal (OQ-053).
 - T-03: platform's library and its fakes install from `evals/` and answer
   a text call and an embedding call on the fakes.
 - T-06: the eleven fixed checks of C005-7, as pure functions of a case's
@@ -41,10 +45,8 @@ not run them yet (see T-02 below).
 
 ## Next
 
-T-04 (the eval set file and its rules; it also has to refuse expected
-values of the wrong type, booleans given as numbers among them, which the
-checks now refuse as a last line), then T-05 (a project's spec and
-its thresholds table) and T-07 (the runner).
+T-05 (a project's spec: its requirement IDs and its thresholds table),
+then T-07 (the runner).
 
 ## Not started, and why
 
@@ -58,6 +60,7 @@ its thresholds table) and T-07 (the runner).
 
 ## Blocked on
 
-- The coordinating session: proposal P-015.
+- `ask-boris` and the owner: the names of the keys inside `entry_points`
+  and `prepare` (OQ-053).
 - `platform`: P-006 (a), P-010, P-011, and its side of SQ-019 (all in its
   OQ-064, none built).

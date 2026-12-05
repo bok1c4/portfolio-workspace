@@ -8,10 +8,8 @@ version = "0.1.0"
 description = "The shared eval harness of the portfolio workspace: runs a project's eval set, scores it, and ends with the verdict as its exit status (contracts C-005 and C-010)."
 requires-python = ">=3.11"
 license = { text = "MIT" }
-# No dependency yet: the command and its exit statuses use the standard
-# library only. Dependencies arrive with the tasks that need them, pinned
-# with hashes in requirements.lock (design, tasks T-03 and T-04).
-dependencies = []
+# Pinned with hashes in requirements.lock, which is what gets installed.
+dependencies = ["PyYAML>=6.0.4,<7"]
 
 [tool.setuptools]
 packages = ["portfolio_evals", "portfolio_evals.checks"]

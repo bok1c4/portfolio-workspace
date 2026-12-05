@@ -4,6 +4,22 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-05
 
+- Added: design task T-04, the eval set file. `harness/portfolio_evals/
+  evalset.py` checks an eval set against every rule of C-005 that the file
+  alone can show and names every fault with its case, never repeating a
+  case's text: fields, unique ids, requirement IDs, entry points and their
+  kind, material, input, checks that exist and apply to the entry point's
+  kind, expected values present and of the right type, patterns, must-pass,
+  thresholds that fit their cases, a maximum for preparation. `evalset_file.py`
+  reads the file as plain data, refuses a key written twice, and holds the
+  eval set's project to the folder it is in. 33 tests on the standard
+  library and 10 on the built environment, written first.
+- Added: PyYAML 6.0.4 to `harness/requirements.lock`, under the age rule
+  (15 days on the index), with hashes read from the public index.
+- Added: OQ-053, the names of the keys inside `entry_points` and `prepare`,
+  which C005-2 does not give. Built as proposed; not agreed yet.
+- Changed: P-015 marked Applied (coordinating session's pull request 91).
+  Traceability of R-002, R-003, R-004, R-010, R-019, R-043 and R-045.
 - Fixed: a lock file with a line holding only a backslash made the
   comparison crash with a traceback instead of refusing. A continued line
   with nothing on it, and a file that ends in a continued line, are now
