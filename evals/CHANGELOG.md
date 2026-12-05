@@ -4,6 +4,16 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-05
 
+- Fixed: the watchdog did not end the process. It handed `os._exit` a
+  member of the status enumeration instead of its number, so at the
+  deadline the result was written, the watchdog's thread died on a type
+  error and the process carried on, ending with status 0. Found by the
+  coordinating session's review of pull request 102; the tests had used a
+  stand-in for the exit and could not see it. It now hands over the
+  number. A run that ends while the watchdog is writing waits for it
+  (`wait_for_the_end`), so the write is not cut short and the status is
+  the watchdog's. 3 tests, two of which start a real child process and
+  check its exit status, written first.
 - Added: design task T-10. `harness/portfolio_evals/ending.py` gives the
   did-not-finish reason for whatever ends a run early: "limit reached",
   "no capacity" or a fault from the client library, each with its own
