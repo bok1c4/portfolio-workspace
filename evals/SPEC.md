@@ -1046,7 +1046,7 @@ test and the rest wait for a later task of the design.
 | R-007 A feature that breaks on a case fails that case | None yet | Not started |
 | R-008 Each case is run once | `test_r008_no_option_repeats_a_case` | Partly (T-01): no declared option repeats. One call per case waits for T-07 |
 | R-009 A dry run needs no key and spends nothing | `test_r009_*` | Partly (T-01): `--dry` exists and is passed on. The dry run itself waits for T-12; depends on platform's fake gateway |
-| R-010 Fixed checks | None yet | Not started |
+| R-010 Fixed checks | `test_r010_*` in `test_checks_fixed.py` | Partly (T-06): ten of the eleven checks of C005-7, each on an output that meets it and one that does not, scored twice; the list is closed. `citations_match` waits for OQ-049; refusing an eval set that names an unknown check waits for T-04 |
 | R-011 Judged checks | None yet | Not started |
 | R-012 No judge call for a case that already failed a fixed check | None yet | Not started |
 | R-013 The judge is of another family than the model judged | None yet | Not started; depends on platform OQ-061 (a) |
@@ -1061,7 +1061,7 @@ test and the rest wait for a later task of the design.
 | R-022 A refused or faulty model call ends the run | None yet | Not started; depends on platform's fake gateway |
 | R-023 The run ends itself before the job is cut off | None yet | Not started |
 | R-024 The exit status is the verdict | `test_r024_*` in `test_cli.py` and `test_run_evals_sh.py` | Partly (T-01): the five values, zero only for passed, an unexpected error and a misused command end non-zero. Verdicts of real runs wait for T-08 |
-| R-025 Nothing lets a run pass below its thresholds | `test_r025_*` | Partly (T-01): the declared options and variables are exactly the known ones. Each option tried on a failing run waits for T-08 |
+| R-025 Nothing lets a run pass below its thresholds | `test_r025_*` | Partly (T-01): the declared options are exactly the known ones, and the package's source is read to show it touches no environment variable. Each option tried on a failing run waits for T-08 |
 | R-026 Only development, only through the library | None yet | Not started; depends on platform's fake gateway |
 | R-027 Every run on main leaves a result | None yet | Not started |
 | R-028 What a result of a finished run says | None yet | Not started |

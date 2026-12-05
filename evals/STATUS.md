@@ -8,7 +8,7 @@
 | Brief | Approved 2026-12-04, amended 2026-12-04 |
 | Spec | Approved 2026-12-04, amended 2026-12-04 and 2026-12-05 |
 | Design document | Approved 2026-12-05 |
-| Code | In progress: task T-01 of the design |
+| Code | In progress: tasks T-01 and T-06 of the design, each in part |
 | Eval set and published result | None |
 | Live deployment | None |
 
@@ -22,6 +22,10 @@ written first:
   statuses of C005-11, `bin/run-evals.sh`, and the test command
   `bin/test.sh`. The command cannot run an eval set yet and ends with
   status 4 until it can.
+- T-06, in part: ten of the eleven fixed checks of C005-7, as pure
+  functions of a case's expected values and the feature's output.
+  `citations_match` is not built: the contract does not say what kind of
+  pattern it takes (OQ-049).
 
 Tests run on the standard library only, with no install and no network.
 They are not run by the gate yet (see T-02 below); they are run by hand
@@ -29,8 +33,10 @@ with `sh evals/bin/test.sh`.
 
 ## Next
 
-T-04 (the eval set file and its rules), T-06 (fixed checks), T-08 (the
-verdict), T-05 (the project's spec and thresholds): their needs are met.
+T-08 (the verdict) and T-05 (reading a project's spec and its thresholds
+table) need no install and come next, one pull request each. T-04 (the
+eval set file) reads YAML, which is a third-party package, so it waits for
+the go-ahead below.
 
 ## Not started, and why
 
@@ -56,6 +62,8 @@ verdict), T-05 (the project's spec and thresholds): their needs are met.
 
 - The owner: the go-ahead to read package hashes from the public index and
   to install the pinned packages on this machine for the tests.
+- `ask-boris` and the owner: what a pattern of `citations_match` is
+  (OQ-049).
 - `platform`: P-006 (a), P-010, P-011, its OQ-062 (k), and its side of
   SQ-019 (all in its OQ-064, none built).
-- The coordinating session: proposals P-012 and P-014.
+- The coordinating session: proposal P-014.

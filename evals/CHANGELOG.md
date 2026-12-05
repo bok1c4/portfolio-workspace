@@ -4,6 +4,16 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-05
 
+- Added: design task T-06, in part. `harness/portfolio_evals/checks/fixed.py`
+  with ten of the eleven fixed checks of C005-7 as pure functions, in a
+  list a project cannot add to. 19 tests, written first, named for R-010.
+  `citations_match` is not built: C005-7 does not say what kind of pattern
+  it takes (OQ-049, asked of `ask-boris`).
+- Changed: the test that the harness reads no environment variable now
+  reads the package's source instead of trusting a table the code declares
+  about itself (R-025), as the coordinating session's review asked.
+- Changed: P-012 marked Applied (coordinating session's pull request 72).
+  Traceability of R-010 and R-025 in SPEC.md.
 - Decided: the build started, at the owner's word, passed on by the
   coordinating session. STATUS.md, phase Build.
 - Added: design task T-01, in part. The package `portfolio_evals` in
