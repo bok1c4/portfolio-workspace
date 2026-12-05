@@ -8,29 +8,33 @@ from __future__ import annotations
 import copy
 import unittest
 
-from portfolio_evals import evalset, runner
+from portfolio_evals import allowance, evalset, runner
 from portfolio_evals.evalset import EvalSetRefused
 from tests.fake_project import entry
 
 ENTRY = "tests.fake_project.entry"
 
 
-def eval_set(*cases, entry_points=None):
+def eval_set(*cases, entry_points=None, prepare=None):
     points = entry_points or {
         "answer": {"callable": f"{ENTRY}:answer", "kind": "answer"},
         "retrieve": {"callable": f"{ENTRY}:retrieve", "kind": "retrieval"},
+        "spend": {"callable": f"{ENTRY}:spend", "kind": "answer"},
     }
     counted: dict = {}
     for case in cases:
         for requirement in case["requirements"]:
             counted[requirement] = counted.get(requirement, 0) + 1
-    return evalset.check({
+    data = {
         "schema_version": 1,
         "project": "example",
         "entry_points": points,
         "thresholds": {r: {"min_passed": n, "of": n} for r, n in counted.items()},
         "cases": list(cases),
-    })
+    }
+    if prepare is not None:
+        data["prepare"] = prepare
+    return evalset.check(data)
 
 
 def case(case_id, question, checks=("outcome_is",), expected=None, entry_point="answer",
@@ -218,6 +222,131 @@ class OutputShapes(unittest.TestCase):
         output = copy.deepcopy(self.GOOD)
         output["calls"] = [call]
         self.assertIs(self.meets(output), True)
+
+
+def spending(*per_case):
+    """An eval set of cases whose calls are the given lists, and a run meter."""
+    entry.RECEIVED.clear()
+    entry.SPENDING[:] = [list(calls) for calls in per_case]
+    cases = [case(f"c{n}", f"case {n}?", entry_point="spend") for n in range(len(per_case))]
+    return eval_set(*cases), allowance.Meter(allowance.RUN_UNITS, allowance.RUN_REQUESTS)
+
+
+class StayingInsideTheAllowance(unittest.TestCase):
+    def test_r020_the_calls_of_every_case_are_counted(self) -> None:
+        cases, meter = spending([entry.call_using(300), entry.call_using(20, kind="embedding")],
+                                [entry.call_using(80)])
+        results = runner.run_cases(cases, meter=meter)
+        self.assertEqual(len(results), 2)
+        self.assertEqual(meter.units, 400)
+
+    def test_r020_no_case_starts_once_1000_units_are_used(self) -> None:
+        cases, meter = spending([entry.call_using(600)], [entry.call_using(400)],
+                                [entry.call_using(1)])
+        with self.assertRaises(runner.AllowanceUsed):
+            runner.run_cases(cases, meter=meter)
+        self.assertEqual(len(entry.RECEIVED), 2)  # the third case made no call
+        self.assertEqual(meter.units, 1000)
+
+    def test_r020_no_case_starts_after_five_fallback_requests(self) -> None:
+        request = entry.call_using(1, "openrouter.request")
+        cases, meter = spending([request] * 3, [request] * 2, [request])
+        with self.assertRaises(runner.AllowanceUsed):
+            runner.run_cases(cases, meter=meter)
+        self.assertEqual(len(entry.RECEIVED), 2)
+
+    def test_r020_the_last_case_may_reach_the_limit_and_the_run_goes_on(self) -> None:
+        cases, meter = spending([entry.call_using(600)], [entry.call_using(400)])
+        self.assertEqual(len(runner.run_cases(cases, meter=meter)), 2)
+        self.assertFalse(meter.over)
+
+    def test_r020_a_last_case_taking_the_total_to_1040_is_over(self) -> None:
+        cases, meter = spending([entry.call_using(600)], [entry.call_using(440)])
+        runner.run_cases(cases, meter=meter)
+        self.assertTrue(meter.over)  # the caller gives no verdict
+
+    def test_r020_a_call_naming_another_measure_does_not_meet_the_contract(self) -> None:
+        cases, meter = spending([entry.call_using(3, "tokens")])
+        results = runner.run_cases(cases, meter=meter)
+        self.assertEqual(results[0].error, runner.MALFORMED)
+
+
+_DEFAULT = object()
+
+
+def prepared(calls=None, raises=None, returns=_DEFAULT, max_units=250):
+    entry.RECEIVED.clear()
+    entry.PREPARED.clear()
+
+    def behaviour():
+        if raises is not None:
+            raise raises
+        return {"calls": list(calls or [])} if returns is _DEFAULT else returns
+
+    entry.PREPARE = behaviour
+    return eval_set(case("a", "Which language?"),
+                    prepare={"callable": f"{ENTRY}:prepare", "max_units": max_units})
+
+
+class Preparation(unittest.TestCase):
+    def test_r045_preparation_runs_once_with_no_argument(self) -> None:
+        runner.prepare(prepared([entry.call_using(190, kind="embedding")]))
+        self.assertEqual(entry.PREPARED, [((), {})])
+        self.assertEqual(entry.RECEIVED, [])  # it runs no case
+
+    def test_r045_what_it_used_is_measured_apart(self) -> None:
+        cases = prepared([entry.call_using(100, kind="embedding"), entry.call_using(90)])
+        meter = allowance.Meter(allowance.RUN_UNITS, allowance.RUN_REQUESTS)
+        used = runner.prepare(cases)
+        runner.run_cases(cases, meter=meter)
+        self.assertEqual(used.units, 190)
+        self.assertEqual(meter.units, 3.0)  # R-020: the run's total has none of it
+
+    def test_r045_no_preparation_named_means_none_is_run(self) -> None:
+        entry.PREPARED.clear()
+        self.assertIsNone(runner.prepare(eval_set(case("a", "Which language?"))))
+        self.assertEqual(entry.PREPARED, [])
+
+    def test_r045_it_may_use_exactly_its_stated_maximum(self) -> None:
+        self.assertEqual(runner.prepare(prepared([entry.call_using(250)])).units, 250)
+
+    def test_r045_using_more_than_stated_is_preparation_failed(self) -> None:
+        with self.assertRaises(runner.PreparationFailed):
+            runner.prepare(prepared([entry.call_using(250.5)]))
+
+    def test_r045_an_unreported_call_is_counted_high_against_the_maximum(self) -> None:
+        with self.assertRaises(runner.PreparationFailed):
+            runner.prepare(prepared([entry.call_using(130), entry.call_using(None)]))
+
+    def test_r045_any_error_it_raises_is_preparation_failed(self) -> None:
+        for error in (RuntimeError("MARKER-do-not-print"), entry.FakeRefusal("refused")):
+            with self.subTest(error=type(error).__name__):
+                with self.assertRaises(runner.PreparationFailed) as raised:
+                    runner.prepare(prepared(raises=error))
+                self.assertNotIn("MARKER", str(raised.exception))
+                self.assertIn(type(error).__name__, str(raised.exception))
+
+    def test_r045_a_return_that_is_not_its_calls_is_preparation_failed(self) -> None:
+        wrong = (None, [], {"calls": "none"}, {"calls": [{"kind": "text"}]},
+                 {"calls": [], "extra": 1}, {})
+        for returned in wrong:
+            with self.subTest(returned=repr(returned)):
+                with self.assertRaises(runner.PreparationFailed):
+                    runner.prepare(prepared(returns=returned))
+
+    def test_r045_calls_made_and_none_reported_is_preparation_failed(self) -> None:
+        with self.assertRaises(runner.PreparationFailed):
+            runner.prepare(prepared([entry.call_using(None)]))
+
+    def test_r003_a_preparation_that_cannot_be_found_refuses_the_set(self) -> None:
+        for target in (f"{ENTRY}:no_such_function", "tests.no_such_module:prepare",
+                       f"{ENTRY}:NOT_CALLABLE"):
+            with self.subTest(target=target):
+                cases = eval_set(case("a", "Which language?"),
+                                 prepare={"callable": target, "max_units": 10})
+                with self.assertRaises(EvalSetRefused) as raised:
+                    runner.load_entry_points(cases)
+                self.assertIn("prepare", "\n".join(raised.exception.faults))
 
 
 if __name__ == "__main__":

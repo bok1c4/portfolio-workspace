@@ -22,6 +22,21 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 - Added: OQ-053 (characters that JSON escapes count more than once in the
   size of a call, and nothing bounds that) and OQ-054 (what the pipeline
   asks of the retriever, set before the retriever exists).
+- Added: a first part of design task T-10, `ask_boris/request.py`: the
+  checks on a request as functions that call nothing. `parse` refuses a
+  body that is not in the form of C-006 (rule C006-5), an empty question,
+  a question over 500 characters, more than 6 earlier turns or more than
+  4,000 characters of them, naming the limit and repeating nothing that
+  was sent (R-011). `check_where_from` refuses an origin that is not the
+  site's, no origin, and a body not declared as JSON (R-038). Tests
+  written first: `tests/test_request.py`.
+- Changed: the fake of the service applies the same checks, so a page
+  that passes its tests against the fake sends what the real service will
+  accept: the body's declared type always, the origin when the fake is
+  started with `--origin`. A question that begins with "fake:" and is not
+  on the written list is refused instead of answered, so a typing mistake
+  in a test cannot pass (R-046). From the coordinating session's review
+  of pull request 93.
 - Changed: the updater's module and two tests state its bound on the
   maximum: it is checked before each batch, so an update passes it by one
   batch at most, and a last batch that passes it still completes the

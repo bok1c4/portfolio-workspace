@@ -8,7 +8,7 @@
 | Brief | Approved 2026-12-04, amended 2026-12-04 |
 | Spec | Approved 2026-12-04, amended 2026-12-04 and 2026-12-05 |
 | Design document | Approved 2026-12-05 |
-| Code | In progress: T-01 and T-03 to T-08 built |
+| Code | In progress: T-01 and T-03 to T-09 built |
 | Eval set and published result | None |
 | Live deployment | None |
 
@@ -44,6 +44,13 @@ written first:
   requirement is met by its threshold and its "must pass" cases; a
   finished run passed only if every requirement was met; the exit status
   follows the verdict.
+- T-09: the allowance. A meter adds up the units and fallback requests of
+  the calls a feature reports; no case starts once 1,000 units or 5
+  requests are used; an unreported call is counted as the largest
+  reported. Preparation runs once and is measured apart against its
+  `max_units`. What is left of the day answers "unknown" until platform
+  offers the figure, so R-021 is not met yet. The usage file is T-25's;
+  ending the run with a result is T-11's.
 
 `sh evals/bin/test.sh` runs two stages: tests on the standard library
 only, with no install and no network; and tests through platform's library
