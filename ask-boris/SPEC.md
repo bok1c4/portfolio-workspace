@@ -1177,11 +1177,11 @@ approved and before the code, and each names its requirement.
 | R-001 Answers from the source material | Eval group E-3 (stage B); test | Not written |
 | R-002 Every answer is cited | Eval group E-2; test | Not written |
 | R-003 Citations are real | Test | Not written |
-| R-004 A citation opens its source | Test | Not written |
+| R-004 A citation opens its source | `test_r004_...` in `tests/test_chunker.py` | In part: the link, title and section of a passage of a repository. Building a citation from them is T-09; the site's pages have no reader (T-18) |
 | R-005 Says when it does not know | Eval group E-4 | Not written |
 | R-006 Declines what is not about the owner's work | Eval group E-5 | Not written |
 | R-007 Personal and hiring questions only from the profile | Eval groups E-2, E-4 | Not written; depends on OQ-017 |
-| R-008 Undecided things are presented as undecided | Eval group E-3 (stage B) | Not written |
+| R-008 Undecided things are presented as undecided | Eval group E-3 (stage B); `test_r008_...` in `tests/test_chunker.py` | In part: passages carry their status mark. Telling the model, and the eval case, are T-08 and T-17 |
 | R-009 Follow-up questions | Eval group E-2; test | Not written |
 | R-010 English only | Eval group E-5; `test_r010_...` in `tests/test_results.py` | In part: the wording is English and a decline for another language exists. Deciding the language is the pipeline's (T-08); no eval case yet |
 | R-011 Bounded input | Test | Not written |
@@ -1191,10 +1191,10 @@ approved and before the code, and each names its requirement.
 | R-015 Ready check | Test | Not written |
 | R-016 Example questions | Test | Not written |
 | R-017 What is indexed | Test | Not written; depends on OQ-017 |
-| R-018 The index states its version | Test | Not written; depends on OQ-024 |
-| R-019 An update embeds only what changed | Test | Not written |
+| R-018 The index states its version | `test_r018_...` in `tests/test_chunker.py` | In part: each passage names its source and version, and the index version is computed. Recording and checking it need the source reader (T-03) and the store (T-05, T-06) |
+| R-019 An update embeds only what changed | `test_r019_...` in `tests/test_chunker.py` | In part: an embedding is keyed by its text, and the estimate and the maximum's rule are computed. The update itself is T-06 |
 | R-020 Counted calls per question | Test | Not written |
-| R-021 Size of a model call | Test | Not written |
+| R-021 Size of a model call | `test_r021_...` in `tests/test_chunker.py` | In part: passages are cut to size, except a single paragraph, item, row or code block that is longer on its own (OQ-046). The budgets of the two calls are T-07 and T-08 |
 | R-022 Answer time | Monitoring | Not written |
 | R-023 Memory | `test_r023_description_states_the_memory_budget` in `tests/test_description.py`; monitoring | In part: the budget is stated. Nothing is measured; depends on OQ-025 |
 | R-024 Sleeps when idle | Test | Not written |
