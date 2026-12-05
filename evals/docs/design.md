@@ -492,6 +492,7 @@ Each has an ADR where a real alternative existed.
 | R-046 | `measure` takes exactly one check and one judge; its meter has the limit 2,000 |
 | R-047 | `config/families.yaml` and the test against platform's configuration |
 | R-048 | `specreader` and `evalset`: exact comparison in both directions; status line must say approved |
+| R-049 | `publish` compares the file's project, kind, commit and start time with the workflow's, names the file from the workflow's values, and writes the `result_refused` result when they differ; `run` and `measure` write the workflow's values into the result |
 
 ## Interfaces to other projects
 
