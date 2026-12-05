@@ -1190,9 +1190,9 @@ approved and before the code, and each names its requirement.
 | R-014 No capacity is told apart | `test_r014_...` in `tests/test_results.py` | In part: the result and its wording. Turning a refusal of platform's library into it is T-08 |
 | R-015 Ready check | Test | Not written |
 | R-016 Example questions | Test | Not written |
-| R-017 What is indexed | Test | Not written; depends on OQ-017 |
-| R-018 The index states its version | `test_r018_...` in `tests/test_chunker.py` and `tests/test_store_memory.py` | In part: each passage names its source and version, the index version is computed, and a store searches only a complete version's own passages. Recording and checking the version need the source reader (T-03); the Postgres store waits on C-011 |
-| R-019 An update embeds only what changed | `test_r019_...` in `tests/test_chunker.py` and `tests/test_store_memory.py` | In part: an embedding is kept per text and model and reported missing only when absent; the estimate and the maximum's rule are computed. The update itself is T-06 |
+| R-017 What is indexed | `test_r017_...` in `tests/test_store_memory.py` and `tests/test_updater.py` | In part: an update refuses a synthetic passage unless it is a development update. Reading only the pinned sources is the source reader's (T-03), which waits on OQ-017 |
+| R-018 The index states its version | `test_r018_...` in `tests/test_chunker.py`, `tests/test_store_memory.py` and `tests/test_updater.py` | In part: each passage names its source and version; an update completes the version computed from its passages; a store searches only a complete version's own passages. Recording and checking the version need the source reader (T-03); the Postgres store waits on C-011 |
+| R-019 An update embeds only what changed | `test_r019_...` in `tests/test_chunker.py`, `tests/test_store_memory.py` and `tests/test_updater.py` | Met on the in-memory store: only texts without an embedding are embedded; an update stops at its maximum and keeps what it embedded; where no usage is reported it counts its own estimate. Reading the rate from platform's configuration, and the Postgres store, are still to come |
 | R-020 Counted calls per question | Test | Not written |
 | R-021 Size of a model call | `test_r021_...` in `tests/test_chunker.py` | In part: passages are cut to size, except a single paragraph, item, row or code block that is longer on its own (OQ-046). The budgets of the two calls are T-07 and T-08 |
 | R-022 Answer time | Monitoring | Not written |
@@ -1202,7 +1202,7 @@ approved and before the code, and each names its requirement.
 | R-026 No question or answer text is kept in production | Test | Not written |
 | R-027 The visitor's address | Test | Not written; depends on OQ-020, OQ-032 |
 | R-028 One question per request | Test | Not written |
-| R-029 Models only through platform's library | Test | Not written |
+| R-029 Models only through platform's library | `test_r029_...` in `tests/test_updater.py` | In part: the updater embeds through platform's library, proven against platform's fakes. The pipeline is T-08 |
 | R-030 Embedded instructions change nothing | Eval groups E-2, E-5 | Not written |
 | R-031 Requests from the site's pages only | Test | Not written; depends on OQ-032 |
 | R-032 Eval cases come only from published material | Test | Not written |

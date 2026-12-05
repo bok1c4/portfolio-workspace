@@ -4,6 +4,26 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-05
 
+- Added: design task T-06, in part, `ask_boris/updater.py`: an update
+  embeds only the texts with no embedding yet, batch by batch, writes the
+  version computed from its passages and marks it complete. It stops and
+  fails when it has used its maximum with texts left, keeping what it
+  embedded; it passes a refusal or fault of platform's library on
+  unchanged and calls nothing again; it counts its own estimate where no
+  usage is reported; it refuses a synthetic passage unless it is a
+  development update; one update runs at a time on a store. It reports
+  every call in the form the eval harness asks of a preparation step.
+  Tests written first: `tests/test_updater.py`, for R-017, R-018, R-019
+  and R-029, the last three of them through platform's library against
+  platform's fakes.
+- Changed: platform's library is this package's first dependency. The test
+  command installs it from `platform/lib/python`, with the packages it
+  needs at the exact versions and hashes of
+  `evals/harness/requirements.lock`, the pins an eval run is installed
+  with. This project needs no `requirements.lock` of its own yet: it
+  imports nothing beyond platform's library (C-005, rule C005-10).
+- Added: OQ-049: no requirement asks for old index versions to be removed,
+  so the updater removes none. A requirement is proposed for the owner.
 - Added: design task T-05, the in-memory half, `ask_boris/store.py`: the
   interface every index store offers, and the store kept in memory for
   tests and dry runs. An embedding is kept once per text and model and

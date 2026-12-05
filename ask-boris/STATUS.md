@@ -27,7 +27,9 @@ call, no real database, nothing deployed.
 | T-09 Result builder | Merged (pull request 86) | Four ordinary outputs it turns into "does not know" are recorded for T-19 (OQ-048) |
 | T-05 Index store, in-memory half | In a pull request | |
 | T-16 Fake service for the site | Next | Can be built; its form is to be agreed with `site` (OQ-045) |
-| T-06 to T-08, T-10 | Not started | After the tasks above; they run on platform's fakes |
+| T-06 Index updater | In a pull request, in part | Done on the in-memory store and platform's fakes. Not done: removing old versions, which no requirement asks for (OQ-049) |
+| T-07 Retriever | Waits on the owner | OQ-046, a unit too long for a passage |
+| T-08, T-10 | Not started | After the tasks above; they run on platform's fakes |
 | T-03 Pin file and sources | Waits on the owner | The profile and the repository list (OQ-017); who moves the pin (OQ-038) |
 | T-05 Postgres half, T-11, T-12 | Waits on `platform` | C-011 has no schema; no database is provided (OQ-019; platform OQ-064) |
 | T-13 Eval set, entry points | Waits on `evals` | The harness and its dry run are not built |
