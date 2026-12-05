@@ -1,6 +1,6 @@
 # ADR-0001: Two model calls per question, not an agent loop
 
-- Status: Proposed
+- Status: Accepted
 - Date: 2026-12-05
 - Related: R-001, R-006, R-009, R-020, R-021, R-030, D-047, D-061
 

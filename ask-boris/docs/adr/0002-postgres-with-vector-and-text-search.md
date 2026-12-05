@@ -1,6 +1,6 @@
 # ADR-0002: The index in Postgres, searched by vector and by text
 
-- Status: Proposed
+- Status: Accepted
 - Date: 2026-12-05
 - Related: R-018, R-019, R-024, R-036, R-041, D-002, D-028, D-041, D-054, C-011, OQ-019
 

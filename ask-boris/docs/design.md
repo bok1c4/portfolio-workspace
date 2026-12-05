@@ -1,6 +1,6 @@
 # Design: ask-boris
 
-- Status: Draft, not approved
+- Status: Approved 2026-12-05
 - Spec: approved 2026-12-04, amended the same day (S-1 to S-17) and on
   2026-12-05 (S-18 to S-24)
 - Last updated: 2026-12-05
@@ -11,8 +11,9 @@
   and C-006 version 0.3. Where a part of this design exists because of one,
   the place is marked with its number.
 
-How `ask-boris` is to be built to meet ../SPEC.md. No code and no test
-exists; none is written before the owner approves this document.
+How `ask-boris` is to be built to meet ../SPEC.md. Approved by the owner
+in chat on 2026-12-05, with the four decision records in `adr/`. No code
+and no test exists yet.
 
 How to read it:
 
@@ -20,7 +21,7 @@ How to read it:
   design says what it needs and does not assume the answer.
 - "Estimate" and "not measured" mark figures nobody has measured.
 - Choices with a real alternative have a decision record in `adr/`. All
-  four are Proposed and are approved or changed with this document.
+  four were accepted with this document.
 - Figures about Railway come from platform's records on `main`
   (platform/CHANGELOG.md and platform/OPEN_QUESTIONS.md OQ-063, read on
   2026-12-05): its sample service wakes from sleep in about 1.2 seconds, is
@@ -846,7 +847,7 @@ record):
 | S-23 | What is counted in telemetry only: invalid requests, an unreachable database, a late call | R-034 |
 | S-24 | A requirement for the fake service, R-046 | T-16 |
 
-Decision records, all Proposed: ADR-0001 (two calls, not an agent loop),
+Decision records, all Accepted 2026-12-05: ADR-0001 (two calls, not an agent loop),
 ADR-0002 (Postgres with vector and text search, merged), ADR-0003 (sources
 pinned to versions), ADR-0004 (the production index is updated by a step
 of the deploy, before a version serves).

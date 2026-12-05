@@ -7,17 +7,17 @@
 | --- | --- |
 | Brief | Approved 2026-12-04 |
 | Spec | Approved 2026-12-04; amended the same day, S-1 to S-17, and on 2026-12-05, S-18 to S-24 |
-| Design document | Draft, not approved |
-| Code | None (blocked on approved design document) |
+| Design document | Approved 2026-12-05 |
+| Code | None (tests and eval cases come first; not started) |
 | Eval set and published result | None |
 | Live deployment | None |
 
 ## Now
 
-`docs/design.md` is a draft and waits for the owner's approval, with four
-decision records in `docs/adr/`, all Proposed. It was revised four times
-on 2026-12-05 after rounds of independent review. No code and no test
-exists.
+`docs/design.md` was approved by the owner in chat on 2026-12-05, with the
+four decision records in `docs/adr/`, now Accepted. It had been revised
+four times that day after rounds of independent review. No code and no
+test exists; nothing is in progress.
 
 SPEC.md is approved, with amendments S-1 to S-24: 46 requirements. S-18 to
 S-24 came from the review of the design and were approved by the owner in
@@ -30,17 +30,16 @@ stage B is a spec change the owner approves (S-17).
 
 ## Next
 
-- The owner approves the design and its four decision records, or asks
-  for changes, and answers OQ-038 (who moves the pin of this repository's
-  documents).
+- The owner answers OQ-038 (who moves the pin of this repository's
+  documents) and supplies the profile and the repository list (OQ-017).
 - `platform` answers proposals P-008 and P-010.
-- After approval: tests and eval cases, then code, starting with the tasks
-  that need nothing from another project (T-01, T-02, T-04, T-09, T-16
-  and the in-memory half of T-05).
+- Tests and eval cases, then code, when the owner starts the build: first
+  the tasks that need nothing from another project (T-01, T-02, T-04,
+  T-09, T-16 and the in-memory half of T-05).
 
 ## Blocked on
 
-Nothing blocks the design's approval. For the build:
+For the build:
 
 - The database `platform` is to provide (OQ-019); its contract, C-011, is
   registered and has no schema yet.

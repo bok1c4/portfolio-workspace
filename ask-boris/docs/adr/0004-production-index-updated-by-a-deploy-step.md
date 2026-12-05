@@ -1,6 +1,6 @@
 # ADR-0004: The production index is updated by a step of the deploy
 
-- Status: Proposed
+- Status: Accepted
 - Date: 2026-12-05
 - Related: R-015, R-018, R-019, R-024, R-041, D-041, D-045, D-048, D-055, D-060, C-011, OQ-024, OQ-043
 

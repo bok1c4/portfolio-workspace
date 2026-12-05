@@ -4,6 +4,9 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-05
 
+- Decided: `docs/design.md` approved by the owner in chat on 2026-12-05
+  (D-008), with decision records ADR-0001 to ADR-0004, now Accepted. Tests
+  and eval cases may now be written, then code; none has been.
 - Decided: amendments S-18 to S-24 to SPEC.md approved by the owner in
   chat on 2026-12-05 (D-008), from the review of the design.
 - Changed: SPEC.md amended. R-046 added, a fake of the service for the

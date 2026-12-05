@@ -1,6 +1,6 @@
 # ADR-0003: Sources are pinned to versions in one file
 
-- Status: Proposed
+- Status: Accepted
 - Date: 2026-12-05
 - Related: R-004, R-017, R-018, R-019, D-060, D-061, D-067, OQ-017, OQ-024, OQ-038
 
