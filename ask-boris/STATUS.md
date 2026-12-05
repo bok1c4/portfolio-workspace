@@ -1,29 +1,26 @@
 # Status: ask-boris
 
 - Last updated: 2026-12-05
-- Phase: Spec
+- Phase: Design
 
 | Gate | State |
 | --- | --- |
 | Brief | Approved 2026-12-04 |
 | Spec | Approved 2026-12-04; amended the same day, S-1 to S-17 |
-| Design document | Not started (the owner starts it as a separate step) |
+| Design document | Draft, not approved |
 | Code | None (blocked on approved design document) |
 | Eval set and published result | None |
 | Live deployment | None |
 
 ## Now
 
-SPEC.md is approved, with amendments S-1 to S-17: 45 requirements, the eval
-plan with its thresholds and the allowance arithmetic, and the traceability
-table. Contract C-006 is written at `contracts/c-006-question-answering.md`,
-version 0.2.
+`docs/design.md` is written as a draft and waits for the owner's approval,
+with four decision records in `docs/adr/`, all Proposed. The owner started
+the design on 2026-12-05, relayed by the coordinating session. No code and
+no test exists.
 
-The owner started the spec on 2026-12-04, relayed by the coordinating
-session, and approved it in chat the same day. An independent review
-followed; its findings became amendments S-1 to S-16, which the owner
-approved in chat on 2026-12-04 (`docs/spec-amendments.md`). Nothing is in
-progress.
+SPEC.md is approved, with amendments S-1 to S-17: 45 requirements. Contract
+C-006 is at version 0.2 and registered, still Proposed (D-067).
 
 The eval set is planned in two stages. No eval set exists yet. Production
 is not deployed before stage B, when judged checks run (R-039); moving to
@@ -31,20 +28,21 @@ stage B is a spec change the owner approves (S-17).
 
 ## Next
 
-- The owner approves the `evals` spec, whose draft contracts C-005 and
-  C-010 the eval plan is written to (OQ-031).
-- `platform` answers proposal P-008: the database, the visitor's address
-  header, the memory budget, the path of the operating numbers and the
-  index update.
-- The design is a separate step, started by the owner.
+- The owner approves the design and its four decision records, or asks
+  for changes, and answers OQ-038 (who moves the pin of this repository's
+  documents).
+- `platform` answers proposals P-008 and P-010.
+- After approval: tests and eval cases, then code, starting with the tasks
+  that need only fakes (T-01, T-02, T-04, T-16).
 
 ## Blocked on
 
-Nothing blocks the design being written. For the build:
+Nothing blocks the design's approval. For the build:
 
 - The database `platform` is to provide (OQ-019); its contract, C-011, is
   registered and has no schema yet.
-- The visitor's address, platform task T-03 (OQ-020).
+- The visitor's address is read on Railway since 2026-12-04; not seen for
+  IPv6 (OQ-020).
 - C-006 is registered at its file and still Proposed (D-067); it needs
   `site`'s spec to agree (site OQ-016) and the addresses (OQ-032).
   C-005 (the eval run) and C-010 (the published result) need `evals`

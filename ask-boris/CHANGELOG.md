@@ -4,6 +4,18 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-05
 
+- Added: `docs/design.md` as a draft: components, the flows of a question,
+  an index update and an eval run, how each of R-001 to R-045 is met, the
+  interfaces, the data, the test strategy, deployment, risks and seventeen
+  tasks. Status: Draft, not approved.
+- Added: decision records ADR-0001 to ADR-0004, all Proposed: two model
+  calls per question; the index in Postgres searched by vector and by
+  text; sources pinned to versions; the production index updated when the
+  service starts.
+- Changed: OPEN_QUESTIONS.md: OQ-038 to OQ-043 raised; notes on OQ-020,
+  OQ-023, OQ-024 and OQ-025 from platform's records; proposal P-010 for
+  `platform`.
+- Changed: STATUS.md: phase Design.
 - Changed: proposals P-006, P-007 and P-009 marked Applied. The
   coordinating session applied them in pull request 66: C-006 registered at
   `contracts/c-006-question-answering.md`, still Proposed; D-067, how the
