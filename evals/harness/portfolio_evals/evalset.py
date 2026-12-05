@@ -90,6 +90,16 @@ def _or(value: Any, kind: Any, otherwise: Any) -> Any:
     return value if isinstance(value, kind) else otherwise
 
 
+def _is_one_of(value: Any, words: frozenset[str]) -> bool:
+    # A list or a mapping cannot be looked up in a set; it is not a word.
+    return isinstance(value, str) and value in words
+
+
+def _shown(key: Any) -> str:
+    """A key of the file as it may be printed: only when it is a plain name."""
+    return key if isinstance(key, str) and _NAME.match(key) else "with a name that is not plain"
+
+
 def _is_count(value: Any) -> bool:
     return isinstance(value, int) and not isinstance(value, bool) and value >= 0
 
@@ -105,7 +115,7 @@ def _keys(mapping: Any, where: str, required: tuple[str, ...], optional: tuple[s
             faults.append(f"{where}: {key} is missing")
     for key in mapping:
         if key not in required and key not in optional:
-            faults.append(f"{where}: unknown field {key}")
+            faults.append(f"{where}: unknown field {_shown(key)}")
     return True
 
 
@@ -130,7 +140,7 @@ def _check_input(value: Any, where: str, faults: list[str]) -> None:
         for turn in turns:
             if not _keys(turn, f"{where} input: an earlier turn", ("role", "text"), (), faults):
                 continue
-            if turn.get("role") not in ROLES:
+            if not _is_one_of(turn.get("role"), ROLES):
                 faults.append(f"{where} input: an earlier turn's role is not visitor or assistant")
             if "text" in turn and not isinstance(turn["text"], str):
                 faults.append(f"{where} input: an earlier turn's text is not a text")
@@ -183,7 +193,9 @@ def _check_checks(case: Mapping[str, Any], where: str, kind: str | None,
             faults.append(f"{where}: the check {name} does not apply to a {kind} output")
     for key in expected:
         if key not in read:
-            faults.append(f"{where}: expected.{key} is read by none of the case's checks")
+            faults.append(
+                f"{where}: an expected value, {_shown(key)}, is read by none of the case's checks"
+            )
     return tuple(name for name in checks if isinstance(name, str))
 
 
@@ -224,7 +236,7 @@ def check(data: Any) -> EvalSet:
                 if "callable" in value:
                     target = _callable(value.get("callable"), where, faults)
                 kind = value.get("kind")
-                if "kind" in value and kind not in KINDS:
+                if "kind" in value and not _is_one_of(kind, KINDS):
                     faults.append(f"{where}: kind is not answer or retrieval")
                     kind = None
                 entry_points[name] = EntryPoint(name=name, callable=target, kind=kind or "")
@@ -283,7 +295,7 @@ def check(data: Any) -> EvalSet:
                 else:
                     kind = entry_points[point].kind or None
 
-            if "material" in raw and raw["material"] not in MATERIALS:
+            if "material" in raw and not _is_one_of(raw["material"], MATERIALS):
                 faults.append(f"{where}: material is not synthetic or published")
             if "input" in raw:
                 _check_input(raw["input"], where, faults)
