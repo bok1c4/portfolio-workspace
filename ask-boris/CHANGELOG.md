@@ -4,6 +4,14 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-05
 
+- Fixed: a first call that wrote `QUERY out_of_scope` or `QUERY
+  not_english` was read as a decline, because the reader returned the
+  bare text for both forms. Only `DECLINE` declines now (R-006, R-030).
+  Test written first, in `tests/test_pipeline.py`. Found by the
+  coordinating session's review of pull request 104.
+- Added: OQ-056 (an error that is not platform's library's passes through
+  the pipeline; the HTTP layer turns it into "unavailable"), and a note on
+  OQ-031 that the eval entry point drops `label` from the list of calls.
 - Added: design task T-08, in part, `ask_boris/pipeline.py`: the steps
   of one question. It checks that the index holds this build's version
   before anything is asked; makes a first call that declines or rewrites
