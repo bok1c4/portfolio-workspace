@@ -201,4 +201,4 @@ For the coordinating session, except P-003 and P-004, which are for
 - **P-016** (2026-12-05) File: CONTRACTS.md
   Change: add to the note on C-005 that on 2026-12-05 C005-2 named the keys inside `entry_points` (`callable`, `kind`) and `prepare` (`callable`, `max_units`) and stated three rules on how an eval set file is read (unknown fields refused everywhere, no key twice, the project's folder found by its `platform.yaml`), and that C005-10 gained the comparison of a project's `requirements.lock` with the harness's if that is not in the note yet. Agreed by `ask-boris`, approved by the owner in the `evals` session (evals OQ-053, OQ-052). Version kept.
   Reason: a change to an Active contract is agreed by the provider and every consumer whose approved spec refers to it (D-069), and the register records what changed.
-  Status: Proposed
+  Status: Applied 2026-12-05 by the coordinating session (its pull request 97): the register's note on C-005 has the key names and the three file-reading rules as its fifth point.
