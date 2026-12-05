@@ -4,6 +4,11 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-05
 
+- Changed: the probe's CPU limit on Railway, from the plan's default of
+  8 vCPU to 0.5 vCPU, the lowest step Railway offers. Set by the platform
+  session in the owner's browser; the service redeployed and answers
+  (OQ-063 (l)).
+  Decided: the owner, in chat on 2026-12-05 ("Yes, lowest step").
 - Changed: the probe's memory limit on Railway, from the plan's default
   of 8 GB to 500 MB, the lowest step Railway offers and the nearest to
   the 512 MB of R-027. Set by the platform session in the owner's
