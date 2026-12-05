@@ -1,0 +1,177 @@
+"""Tests of the command and its exit statuses (design task T-01).
+
+Each test names the requirement of evals/SPEC.md it proves. They use the
+standard library only, so they run with no install and no network.
+"""
+
+from __future__ import annotations
+
+import io
+import os
+import subprocess
+import sys
+import unittest
+from contextlib import redirect_stderr, redirect_stdout
+from pathlib import Path
+from unittest import mock
+
+from portfolio_evals import cli
+from portfolio_evals.status import ExitStatus
+
+HARNESS_DIR = Path(__file__).resolve().parents[1]
+
+
+def run_main(*argv: str) -> tuple[int, str, str]:
+    """Run the command in process; return its status and what it printed."""
+    out, err = io.StringIO(), io.StringIO()
+    with redirect_stdout(out), redirect_stderr(err):
+        status = cli.main(list(argv))
+    return status, out.getvalue(), err.getvalue()
+
+
+class ExitStatusValues(unittest.TestCase):
+    def test_r024_only_passed_is_zero(self) -> None:
+        # R-024: exit status zero only when the run finished and every
+        # requirement was met.
+        zero = [s for s in ExitStatus if s.value == 0]
+        self.assertEqual(zero, [ExitStatus.PASSED])
+
+    def test_r024_failed_unfinished_and_refused_are_three_different_values(self) -> None:
+        # R-024, fifth criterion: three different non-zero values.
+        three = {
+            ExitStatus.FAILED.value,
+            ExitStatus.DID_NOT_FINISH.value,
+            ExitStatus.REFUSED.value,
+        }
+        self.assertEqual(len(three), 3)
+        self.assertNotIn(0, three)
+
+    def test_r024_the_values_are_those_of_c005_11(self) -> None:
+        # C005-11 fixes the numbers a person reading a run sees.
+        self.assertEqual(
+            {s.name: s.value for s in ExitStatus},
+            {
+                "PASSED": 0,
+                "FAILED": 1,
+                "DID_NOT_FINISH": 2,
+                "REFUSED": 3,
+                "HARNESS_FAILED": 4,
+            },
+        )
+
+
+class TheCommand(unittest.TestCase):
+    def test_r001_run_takes_one_eval_set_file(self) -> None:
+        # R-001: one command, started with the project's eval set.
+        with mock.patch.object(cli, "run_eval_set", return_value=ExitStatus.PASSED) as run:
+            status, _, _ = run_main("run", "eval-set.yaml")
+        self.assertEqual(status, 0)
+        run.assert_called_once()
+        self.assertEqual(run.call_args.kwargs["eval_set"], Path("eval-set.yaml"))
+        self.assertIs(run.call_args.kwargs["dry"], False)
+
+    def test_r001_run_without_an_eval_set_is_not_started(self) -> None:
+        with mock.patch.object(cli, "run_eval_set") as run:
+            status, _, err = run_main("run")
+        run.assert_not_called()
+        self.assertEqual(status, ExitStatus.HARNESS_FAILED.value)
+        self.assertIn("eval set", err)
+
+    def test_r001_run_with_two_eval_sets_is_not_started(self) -> None:
+        # R-001, second criterion: each run runs one project's cases only.
+        with mock.patch.object(cli, "run_eval_set") as run:
+            status, _, _ = run_main("run", "a.yaml", "b.yaml")
+        run.assert_not_called()
+        self.assertEqual(status, ExitStatus.HARNESS_FAILED.value)
+
+    def test_r009_dry_is_passed_on_to_the_run(self) -> None:
+        # R-009: the same command offers a dry run.
+        with mock.patch.object(cli, "run_eval_set", return_value=ExitStatus.PASSED) as run:
+            run_main("run", "--dry", "eval-set.yaml")
+        self.assertIs(run.call_args.kwargs["dry"], True)
+
+    def test_r024_the_commands_status_is_the_runs_verdict(self) -> None:
+        for verdict in ExitStatus:
+            with self.subTest(verdict=verdict.name):
+                with mock.patch.object(cli, "run_eval_set", return_value=verdict):
+                    status, _, _ = run_main("run", "eval-set.yaml")
+                self.assertEqual(status, verdict.value)
+
+    def test_r024_an_unexpected_error_ends_with_a_non_zero_status(self) -> None:
+        # R-024, fourth criterion: a harness that itself fails is not a pass.
+        with mock.patch.object(cli, "run_eval_set", side_effect=RuntimeError("boom")):
+            status, _, err = run_main("run", "eval-set.yaml")
+        self.assertEqual(status, ExitStatus.HARNESS_FAILED.value)
+        self.assertIn("RuntimeError", err)
+
+    def test_r042_an_unexpected_error_is_reported_by_its_kind_only(self) -> None:
+        # R-042, second criterion: the text of an error is never written.
+        marker = "MARKER-do-not-print"
+        with mock.patch.object(cli, "run_eval_set", side_effect=RuntimeError(marker)):
+            _, out, err = run_main("run", "eval-set.yaml")
+        self.assertNotIn(marker, out + err)
+
+    def test_r024_a_run_that_cannot_be_made_yet_is_never_a_pass(self) -> None:
+        # Until the runner exists (design tasks T-04 onward) the command must
+        # not end with status zero for any eval set.
+        status, _, err = run_main("run", "eval-set.yaml")
+        self.assertNotEqual(status, 0)
+        self.assertEqual(status, ExitStatus.HARNESS_FAILED.value)
+        self.assertIn("not built yet", err)
+
+    def test_r024_an_unknown_command_or_option_ends_non_zero(self) -> None:
+        for argv in (["frobnicate"], ["run", "--no-such-option", "x.yaml"], []):
+            with self.subTest(argv=argv):
+                status, _, _ = run_main(*argv)
+                self.assertEqual(status, ExitStatus.HARNESS_FAILED.value)
+
+
+class NothingRelaxesARun(unittest.TestCase):
+    def test_r025_the_declared_options_are_exactly_the_known_ones(self) -> None:
+        # R-025: no option makes a run pass below its thresholds. The options
+        # are declared in one table; this test lists them, so adding one means
+        # changing this test and looking at R-025 and R-008 again.
+        declared = {(o.command, o.flag) for o in cli.OPTIONS}
+        self.assertEqual(declared, {("run", "--dry")})
+
+    def test_r025_the_parser_accepts_no_option_outside_the_table(self) -> None:
+        parser = cli.build_parser()
+        found = set()
+        for command, sub in cli.subparsers_of(parser).items():
+            for action in sub._actions:
+                for flag in action.option_strings:
+                    if flag not in ("-h", "--help"):
+                        found.add((command, flag))
+        self.assertEqual(found, {(o.command, o.flag) for o in cli.OPTIONS})
+
+    def test_r025_the_harness_reads_no_variable_that_could_relax_a_run(self) -> None:
+        # The variables the harness itself reads are declared in one table too.
+        # Today it reads none.
+        self.assertEqual(tuple(cli.VARIABLES_READ), ())
+
+    def test_r008_no_option_repeats_a_case(self) -> None:
+        # R-008, second criterion, as far as it can be said before a runner
+        # exists: no declared option is about repeating or retrying.
+        for option in cli.OPTIONS:
+            for word in ("repeat", "retry", "rerun", "again", "attempt"):
+                self.assertNotIn(word, option.flag)
+
+
+class StartedAsAModule(unittest.TestCase):
+    def test_r001_r024_python_m_portfolio_evals_run_ends_with_the_status(self) -> None:
+        env = dict(os.environ)
+        env["PYTHONPATH"] = str(HARNESS_DIR)
+        done = subprocess.run(
+            [sys.executable, "-m", "portfolio_evals", "run", "eval-set.yaml"],
+            env=env,
+            capture_output=True,
+            text=True,
+            timeout=60,
+            check=False,
+        )
+        self.assertEqual(done.returncode, ExitStatus.HARNESS_FAILED.value)
+        self.assertIn("not built yet", done.stderr)
+
+
+if __name__ == "__main__":
+    unittest.main()

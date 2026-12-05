@@ -4,6 +4,18 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-05
 
+- Decided: the build started, at the owner's word, passed on by the
+  coordinating session. STATUS.md, phase Build.
+- Added: design task T-01, in part. The package `portfolio_evals` in
+  `harness/`: the command `run <eval set file>` with `--dry`, every option
+  declared in one table, the exit statuses 0 to 4 of C005-11, and an
+  unexpected error or a misused command ending with status 4 and reported
+  by its kind only. `bin/run-evals.sh`, which starts the command in an
+  environment built beforehand and installs nothing. `bin/test.sh`. 23
+  tests, written first, each named for its requirement (R-001, R-008,
+  R-009, R-024, R-025, R-042). Running an eval set is not built: the
+  command ends with status 4 until it is.
+- Changed: the Traceability table of SPEC.md for those six requirements.
 - Decided: `docs/design.md` approved by the owner in chat (D-008), and
   ADR-0001 to ADR-0004 accepted. The approval covers the harness's side.
   The results branch and the publish job stay a proposal to `platform`
