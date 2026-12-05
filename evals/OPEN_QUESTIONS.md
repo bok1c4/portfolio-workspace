@@ -131,7 +131,7 @@ project.
   Resolved: the owner accepted the three readings as built. Given by the owner in chat on 2026-12-05. The wording is amendment S-17 in SPEC.md (R-020, R-045), docs/design.md and C-010, approved by the owner in chat on 2026-12-05.
 - **OQ-059** (raised 2026-12-05, resolved 2026-12-05) With which exit status does a dry run end? SPEC.md R-009 and C005-16 do not say, and R-025 asks that no option lets a run pass with a requirement not met. A dry run ending with 0 on `main` would let a project whose `evals` line carried `--dry` deploy unmeasured. Found while building design task T-12.
   Answer: With no fault, status 0. An entry point that raises, or returns an output that does not meet C-005, ends it with status 1 and the cases are named; no check is scored against the fakes' answers, so a wrong answer text alone is no fault. `--dry` given to a run on `main` in CI, as the variables GitHub sets say, is refused with status 4 before anything runs. Given by the owner in chat on 2026-12-05 ("0, refused on main" and "Status 1, cases named"). Built in `harness/portfolio_evals/dryrun.py` and `cli.py`. The wording for SPEC.md (R-009, R-025) and C005-16 is proposed to the owner; C-005 is Active, so its part also needs the agreement of `ask-boris`.
-  Note (2026-12-05): `ask-boris` agreed to the addition to C005-16 as worded, by message. The owner's approval of the wording is still open.
+  Note (2026-12-05): `ask-boris` agreed to the addition to C005-16 as worded, by message. The owner approved the wording in chat on 2026-12-05 ("Approve wording"); it is amendment S-18 in SPEC.md (R-009, R-025), C005-16 and docs/design.md. Version of C-005 kept.
 
 ## Proposed changes to shared/
 
@@ -218,4 +218,8 @@ For the coordinating session, except P-003 and P-004, which are for
 - **P-017** (2026-12-05) File: `shared/CONTRACTS.md`
   Change: in the note on C-005 and C-010 dated 2026-12-05, add that C-010's meaning of the reason `usage_unknown` was reworded by the `evals` amendment S-17 ("No Workers AI call reported the units it used"), approved by the owner in chat on 2026-12-05; format version kept at 1, no result published yet.
   Reason: the register's note lists what changed in C-010 with S-12 to S-16 and does not name S-17.
+  Status: Proposed
+- **P-018** (2026-12-05) File: `shared/CONTRACTS.md`
+  Change: add to the note on C-005 that on 2026-12-05 C005-16 gained how a dry run ends (status 0 with no fault; 1 when an entry point raised or returned an output that does not meet C005-6; 3 and 2 as in a real run; `--dry` refused with 4 on `main` in CI, so a project must not write `--dry` in its `evals` command), by the `evals` amendment S-18, agreed by `ask-boris` by message and approved by the owner in chat; an addition, version kept.
+  Reason: a change to an Active contract is agreed by the provider and every consumer whose approved spec refers to it (D-069), and the register records what changed.
   Status: Proposed

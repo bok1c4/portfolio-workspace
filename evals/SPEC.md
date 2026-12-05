@@ -11,7 +11,8 @@
   with the design after three independent reviews and approved by the
   owner in chat; they add R-049; 2026-12-05, change S-17, listed in
   CHANGELOG.md, on usage that is not reported (OQ-055), approved by the
-  owner in chat
+  owner in chat; 2026-12-05, change S-18, listed in CHANGELOG.md, on how a
+  dry run ends (OQ-059), approved by the owner in chat
 
 This spec covers all nine goals of BRIEF.md for the first user, `ask-boris`.
 It says what the harness does, never how. A technology is named only where a
@@ -236,6 +237,10 @@ reaches its spec. See "Out of scope".
     every case, and no request leaves for a real provider.
   - Given a dry run that found no fault, when it ends, then it says that it
     measured no quality, and it writes no result to the results place.
+  - Given a dry run that found no fault, then its exit status is 0.
+  - Given an entry point that raises an error or returns an output that
+    does not meet C-005, then the dry run names the cases and ends with
+    status 1; no check is scored against the fakes' answers.
 - Verified by: test
 - Depends on: platform's fake gateway, which C-009 says does not exist yet
   (its "Conformance", platform task T-12).
@@ -644,6 +649,8 @@ reaches its spec. See "Out of scope".
   - Given each option the command accepts and each variable it reads, as
     the command itself lists them, when a run with a requirement not met is
     made with it, then the exit status is not zero.
+  - Given `--dry` on a run on `main` in CI, as the variables the workflow
+    sets say, then the command ends with status 4 before anything is run.
 - Verified by: test
 
 ### R-048: Thresholds equal the project's approved spec
@@ -1055,7 +1062,7 @@ test and the rest wait for a later task of the design.
 | R-006 The feature never sees what is expected | `test_r006_*` in `test_runner.py` | Built (T-07) |
 | R-007 A feature that breaks on a case fails that case | `test_r007_*` in `test_runner.py` | Built (T-07) |
 | R-008 Each case is run once | `test_r008_*` in `test_runner.py` and `test_cli.py` | Built (T-01, T-07) |
-| R-009 A dry run needs no key and spends nothing | `test_r009_*` in `tests_on_fakes/test_dry_run.py`, `test_cli.py`, `test_run_evals_sh.py` and `tests_on_fakes/test_platform_library.py` | Built (T-01, T-03, T-12) for fixed checks. Its exit statuses follow the owner's ruling of 2026-12-05 (OQ-059), whose wording for this spec and C005-16 is proposed and not yet approved. Scripted judge answers wait for T-15 |
+| R-009 A dry run needs no key and spends nothing | `test_r009_*` in `tests_on_fakes/test_dry_run.py`, `test_cli.py`, `test_run_evals_sh.py` and `tests_on_fakes/test_platform_library.py` | Built (T-01, T-03, T-12) for fixed checks. Its exit statuses are those of S-18 (OQ-059). Scripted judge answers wait for T-15 |
 | R-010 Fixed checks | `test_r010_*` in `test_checks_fixed.py` | Partly (T-06): all eleven checks of C005-7, each on an output that meets it and one that does not, scored twice; the list is closed, and each check says which kind of output it applies to. An eval set that names an unknown or unfitting check, a wrong expected value or an invalid pattern is refused (T-04) |
 | R-011 Judged checks | None yet | Not started |
 | R-012 No judge call for a case that already failed a fixed check | `test_r012_a_failed_fixed_check_leaves_nothing_for_the_judge` in `test_runner.py` | Partly (T-07): such a case is failed and its judged checks marked not judged. The judge itself waits for T-15 |

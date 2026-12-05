@@ -308,6 +308,15 @@ fakes, with no key. It checks the eval set and calls the entry point for every c
 measures no quality and publishes nothing. This is the run a project
 session and a pull request can make.
 
+A dry run ends with status 0 when it found no fault. It ends with status 1,
+naming the cases, when an entry point raised an error or returned an output
+that does not meet C005-6; no check is scored against the fakes' answers,
+so an answer's text alone is never a fault. A refused eval set ends it with
+status 3 as in a real run, and a failed preparation or a call the fakes
+refused with status 2. `--dry` given to a run on `main` in CI is refused
+with status 4 before anything runs, so a project MUST NOT write `--dry` in
+the `evals` command of its `platform.yaml` (R-025).
+
 **C005-17. Preparation.** (R-045)
 A project MAY name a `prepare` callable, for example to bring an index up
 to the commit under test. The harness calls it once before the first case.
@@ -360,7 +369,9 @@ kind of output a check applies to), with the agreement of `ask-boris` and
 the owner's approval; the version is kept. The spellings of C005-5, C005-10, C005-11 and
 C005-17 were filled in on 2026-12-05 from the approved design. C005-19 and the last case of C005-13 were added
 on 2026-12-05 with the agreement of `ask-boris`; both are additions and
-keep the version.
+keep the version. How a dry run ends was added to C005-16 on 2026-12-05
+(evals amendment S-18), with the agreement of `ask-boris` and the owner's
+approval; it is an addition and keeps the version.
 
  Adding an optional field, a check, an output kind or a
 reason keeps the version. Removing or renaming a field or a check, or

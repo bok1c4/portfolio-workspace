@@ -4,6 +4,13 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-05
 
+- Decided: amendment S-18 to SPEC.md (R-009, R-025), C005-16 and
+  docs/design.md: how a dry run ends, as ruled in OQ-059 and already
+  built. `ask-boris` agreed to the addition to C005-16 by message; wording
+  approved by the owner in chat on 2026-12-05. Version of C-005 kept.
+- Added: P-018, the register's note on C-005 to name the addition. OQ-064,
+  a dry run does not reach a feature's whole path when the feature reads a
+  model's answer in an exact form (reported by `ask-boris`).
 - Fixed: two defects found by the coordinating session's review of pull
   requests 99 and 101. (1) A project's code that called `sys.exit(0)`
   could end the command with status 0, which reads as passed: the runner
