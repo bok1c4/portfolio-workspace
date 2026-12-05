@@ -14,13 +14,16 @@ written against. `InMemoryStore` is the one tests and dry runs use. The
 Postgres store (the other half of T-05) waits for the database `platform`
 is to provide (contract C-011) and must pass the same tests.
 
-Removing old versions, and the day a version was last used, belong to the
-updater's task (T-06) and are not here yet.
+Removing old versions, and the day a version was last used, are in the
+approved design but asked for by no requirement of the spec, so they are
+not built (OPEN_QUESTIONS.md, OQ-049).
 """
 
 import math
 import re
-from collections.abc import Iterable, Mapping, Sequence
+import threading
+from collections.abc import Iterable, Iterator, Mapping, Sequence
+from contextlib import AbstractContextManager, contextmanager
 from dataclasses import dataclass
 from datetime import datetime
 from typing import Protocol
@@ -28,6 +31,10 @@ from typing import Protocol
 from ask_boris.chunker import Passage
 
 _WORD = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*")
+
+
+class UpdateInProgress(RuntimeError):
+    """Another update holds this store; one update runs at a time."""
 
 
 @dataclass(frozen=True)
@@ -59,6 +66,11 @@ class IndexStore(Protocol):
 
     def complete_version(self, version: str, *, units: float, at: datetime) -> None: ...
 
+    def exclusive(self) -> AbstractContextManager[None]:
+        """Held by an update for as long as it writes. A second update that
+        asks for it meanwhile gets `UpdateInProgress`; it does not wait."""
+        ...
+
 
 @dataclass
 class _Version:
@@ -80,6 +92,7 @@ class InMemoryStore:
         self._embeddings: dict[tuple[str, str], tuple[float, ...]] = {}
         self._passages: dict[str, Passage] = {}
         self._versions: dict[str, _Version] = {}
+        self._update_lock = threading.Lock()
 
     # --- reading -------------------------------------------------------------
 
@@ -160,6 +173,15 @@ class InMemoryStore:
         if held.completed_at is None:
             held.completed_at = at
             held.units = units
+
+    @contextmanager
+    def exclusive(self) -> Iterator[None]:
+        if not self._update_lock.acquire(blocking=False):
+            raise UpdateInProgress("another update of this index is running")
+        try:
+            yield
+        finally:
+            self._update_lock.release()
 
     def _complete(self, version: str) -> _Version:
         held = self._versions.get(version)
