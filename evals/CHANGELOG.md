@@ -4,6 +4,22 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-05
 
+- Decided: by the owner in chat ("Yes, go ahead"): package hashes may be
+  read from the public package index and the pinned packages installed on
+  this machine for the tests.
+- Added: the rest of design task T-01. `bin/install.sh` builds the
+  environment in two installs: the pinned packages, hash-checked and built
+  packages only, then platform's library, the harness and the project's
+  package from copies, with no network. `harness/requirements.lock` pins
+  17 packages with hashes read from the public package index. 9 tests on a
+  stub, written first.
+- Added: design task T-03. Platform's library and its fakes install from
+  `evals/` and answer a text call and an embedding call on the fakes. 5
+  tests in `harness/tests_on_fakes/`, written first. `bin/test.sh` now has
+  two stages; the second builds its own environment unless `EVALS_VENV`
+  names one.
+- Changed: Traceability of R-001, R-009, R-022 and R-026 in SPEC.md; an
+  answer to platform's OQ-062 (k) added to P-011.
 - Decided: C005-7 made exact, approved by the owner in chat and agreed by
   `ask-boris`: a pattern of `citations_match` is a regular expression the
   whole source must match; a source is read as returned; a text call that
