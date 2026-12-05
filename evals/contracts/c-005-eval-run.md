@@ -11,8 +11,9 @@ MAY as in RFC 2119. Each names the requirement of ../SPEC.md it serves.
 
 The shape below was settled with the first consumer, `ask-boris`, by
 messages between the two project sessions on 2026-12-04 (evals OQ-035,
-ask-boris OQ-021). Points marked **(design)** are left to
-`evals/docs/design.md`.
+ask-boris OQ-021). The spellings first left to the design were written in
+when `evals/docs/design.md` was approved on 2026-12-05; `ask-boris` had
+agreed to them by message.
 
 ## Provider and consumers
 
@@ -82,7 +83,9 @@ public.
 - The feature MUST be callable this way in CI on the merged commit, with
   nothing deployed (D-045), using only the development environment
   (C009-30).
-- The exact spelling of an entry point and of the call **(design)**.
+- An entry point is written `"package.module:function"`. It is called as
+  `function(input)` with the case's `input` mapping and returns the output
+  mapping of C005-6.
 
 **C005-6. The output.** (R-011, R-013, R-020, R-029)
 An entry point returns one mapping. For the kind `answer`:
@@ -184,20 +187,30 @@ A threshold changes only by a change to the spec, approved by the owner
 
 **C005-10. One command.** (R-001, R-024)
 The harness provides a command that takes the eval set. The project writes
-it as the `evals` entry of its `platform.yaml` (C-001). Its exact spelling
-**(design)**.
+it as the `evals` entry of its `platform.yaml` (C-001):
+
+```
+evals: sh ../evals/bin/run-evals.sh <path to the eval set file>
+```
+
+The script starts `python -m portfolio_evals run <file>` in an environment
+that was built beforehand, in a step that holds no key, from platform's
+library, the harness and the project's own package. So a project MUST be
+installable as a Python package from its folder.
 
 **C005-11. The exit status.** (R-024)
 
 | Status | Verdict | Meaning |
 | --- | --- | --- |
-| zero | passed | The run finished and every requirement with cases was met |
-| non-zero | failed | The run finished and at least one requirement was not met |
-| non-zero | did not finish | Any other end. The reasons are a closed list in C-010 |
+| 0 | passed | The run finished and every requirement with cases was met |
+| 1 | failed | The run finished and at least one requirement was not met |
+| 2 | did not finish | Any other end of a run. The reasons are listed in C-010 |
+| 3 | refused | The eval set or a label set broke its rules; nothing was run. Published as did not finish |
+| 4 | harness failed | The harness itself failed |
 
 A consumer and the gate MUST treat every non-zero status as "do not
-deploy" (SQ-018). The three have different non-zero values for a person
-reading the run **(design)**.
+deploy" (SQ-018). The different non-zero values are for a person reading
+the run.
 
 **C005-12. How a requirement is met.** (R-018, R-019)
 A case passes when all its checks pass. A requirement is met when at least
@@ -230,15 +243,16 @@ Every run on `main` leaves a result in the format of C-010, published with
 its history. It holds each case's input and the output given.
 
 **C005-16. A dry run.** (R-009)
-The same command MAY be run as a dry run: against platform's fakes, with no
-key. It checks the eval set and calls the entry point for every case. It
+The same command MAY be run as a dry run, with `--dry`: against platform's
+fakes, with no key. It checks the eval set and calls the entry point for every case. It
 measures no quality and publishes nothing. This is the run a project
 session and a pull request can make.
 
 **C005-17. Preparation.** (R-045)
 A project MAY name a `prepare` callable, for example to bring an index up
 to the commit under test. The harness calls it once before the first case.
-It returns the `calls` it made, as in C005-6. Its usage is not counted in
+It is written like an entry point, called with no argument, and returns
+`{"calls": [...]}`, the calls it made, as in C005-6. Its usage is not counted in
 the run's 1,000 units and 5 requests, but it is measured, shown in the
 result apart from the run's, and drawn from the same daily development
 share (owner, evals OQ-036). The eval set MUST state `max_units` for it; a
@@ -270,11 +284,11 @@ address.
 | How the harness learns every model call a feature made | evals OQ-031 |
 | Whether a judge must be measured again on each project's own material | evals OQ-033 |
 | Which models judge | evals OQ-016 |
-| Spelling of the command, the entry point and the status values | design |
 
 ## Versioning
 
-`schema_version` is `1`. C005-19 and the last case of C005-13 were added
+`schema_version` is `1`. The spellings of C005-5, C005-10, C005-11 and
+C005-17 were filled in on 2026-12-05 from the approved design. C005-19 and the last case of C005-13 were added
 on 2026-12-05 with the agreement of `ask-boris`; both are additions and
 keep the version.
 

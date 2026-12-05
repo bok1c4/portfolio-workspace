@@ -1,6 +1,6 @@
 # ADR-0004: The first judge is the model of the hard label
 
-- Status: Proposed
+- Status: Accepted
 - Date: 2026-12-05
 - Related: R-013, R-032, R-046, OQ-016, OQ-037, D-043, D-050, D-062
 

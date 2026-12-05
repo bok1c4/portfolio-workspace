@@ -1,6 +1,6 @@
 # ADR-0003: The feature reports its model calls; a cross-check is not built
 
-- Status: Proposed
+- Status: Accepted
 - Date: 2026-12-05
 - Related: R-013, R-020, C005-6, OQ-031, OQ-045
 

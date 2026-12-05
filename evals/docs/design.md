@@ -1,12 +1,13 @@
 # Design: evals
 
-- Status: Draft, not approved
+- Status: Approved 2026-12-05
 - Spec: approved 2026-12-04, amended 2026-12-04 and 2026-12-05
 - Last updated: 2026-12-05
 
-How the harness of SPEC.md is built. Nothing here is built yet; no code and
-no test exists. A point marked "proposed here" is a choice this design makes
-and the owner approves, or changes, with it. A point marked "needs platform"
+How the harness of SPEC.md is built. Approved by the owner in chat on
+2026-12-05. Nothing here is built yet; no code and no test exists. A point
+marked "proposed here" is a choice this design made; it was approved with
+the design. A point marked "needs platform"
 cannot be built by `evals` alone: it is asked of `platform` in
 OPEN_QUESTIONS.md and named again under "Deployment and operations". Five
 amendments to the spec and contracts, S-12 to S-16, were drafted with this

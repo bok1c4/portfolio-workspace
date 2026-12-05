@@ -4,6 +4,15 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-05
 
+- Decided: `docs/design.md` approved by the owner in chat (D-008), and
+  ADR-0001 to ADR-0004 accepted. The approval covers the harness's side.
+  The results branch and the publish job stay a proposal to `platform`
+  and the owner (SQ-019), as the design says.
+- Changed: the spellings the design fixed are written into
+  `contracts/c-005-eval-run.md`: the `evals` line, an entry point, the
+  call of `prepare`, and the exit statuses 0 to 4. OQ-016 and OQ-046
+  resolved. STATUS.md stays in phase Design until the owner starts the
+  build (D-022).
 - Decided: amendments S-12 to S-16 to SPEC.md, C-005 and C-010, approved by
   the owner in chat (D-008). They were drafted with the design after three
   independent reviews.

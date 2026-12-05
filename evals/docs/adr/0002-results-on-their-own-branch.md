@@ -1,6 +1,6 @@
 # ADR-0002: Published results live on their own branch, written by a second job
 
-- Status: Proposed
+- Status: Accepted
 - Date: 2026-12-05
 - Related: R-027, R-033, R-034, R-035, R-037, C-010, D-060, SQ-019, OQ-025
 

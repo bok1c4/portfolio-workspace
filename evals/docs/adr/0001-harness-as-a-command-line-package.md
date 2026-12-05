@@ -1,6 +1,6 @@
 # ADR-0001: The harness is a command-line package run in the project's eval job
 
-- Status: Proposed
+- Status: Accepted
 - Date: 2026-12-05
 - Related: R-001, R-005, R-024, C-005, D-053, D-063
 
