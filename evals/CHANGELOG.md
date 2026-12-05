@@ -4,6 +4,15 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-05
 
+- Decided: C005-7 made exact, approved by the owner in chat and agreed by
+  `ask-boris`: a pattern of `citations_match` is a regular expression the
+  whole source must match; a source is read as returned; a text call that
+  reports no tokens fails `max_call_tokens`; an eval set whose case names
+  a check that does not apply to the kind of its entry point is refused.
+  OQ-049 resolved; proposal P-015 added. The version of C-005 is kept.
+- Added: `citations_match`, the eleventh fixed check, and the table of
+  which kind of output each check applies to. 7 more tests, written first.
+  T-06 is complete; refusing an eval set for a check is T-04's.
 - Added: design task T-06, in part. `harness/portfolio_evals/checks/fixed.py`
   with ten of the eleven fixed checks of C005-7 as pure functions, in a
   list a project cannot add to. 19 tests, written first, named for R-010.

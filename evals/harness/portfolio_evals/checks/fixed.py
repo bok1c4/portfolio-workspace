@@ -14,13 +14,15 @@ failed. A case that lacks the expected value a check reads is a fault of the
 eval set, not a score: `MissingExpected` is raised. The eval set is checked
 for that before a run starts (R-003); this is the last line.
 
-Ten of the eleven checks of C005-7 are here. `citations_match` is not built
-until the kind of pattern it takes is settled (evals OQ-049).
+A check applies to one kind of output or to both (`APPLIES_TO`). An eval
+set whose case names a check that does not apply to the kind of its entry
+point is refused before a run (C005-7).
 """
 
 from __future__ import annotations
 
-from collections.abc import Callable, Mapping
+import re
+from collections.abc import Callable, Mapping, Sequence
 from types import MappingProxyType
 from typing import Any
 
@@ -33,6 +35,10 @@ class UnknownCheck(KeyError):
 
 class MissingExpected(KeyError):
     """The case does not give an expected value that the check reads."""
+
+
+class BadExpected(ValueError):
+    """The case gives an expected value the check cannot use."""
 
 
 def _expected(expected: Mapping[str, Any], key: str) -> Any:
@@ -135,12 +141,44 @@ def max_call_tokens(expected: Mapping[str, Any], output: Mapping[str, Any]) -> b
     for call in calls:
         used_in, used_out = call.get("input_tokens"), call.get("output_tokens")
         # A call that does not report its tokens cannot be shown to be within
-        # the limits, so it does not meet the check (evals OQ-049).
+        # the limits, so it does not meet the check (C005-7).
         if not isinstance(used_in, int) or not isinstance(used_out, int):
             return False
         if used_in > max_in or used_out > max_out:
             return False
     return True
+
+
+def compile_source_patterns(patterns: Sequence[str]) -> list[re.Pattern[str]]:
+    """The patterns of `citations_match` as expressions, or `BadExpected`.
+
+    Each is a regular expression in Python's `re` syntax (C005-7). An eval
+    set with one that is not a valid expression is refused before a run.
+    """
+    compiled = []
+    for pattern in patterns:
+        try:
+            compiled.append(re.compile(pattern))
+        except (re.error, TypeError):
+            # The pattern itself is not repeated: only that one is not valid.
+            raise BadExpected("a source pattern is not a valid expression") from None
+    return compiled
+
+
+def citations_match(expected: Mapping[str, Any], output: Mapping[str, Any]) -> bool:
+    """Every citation's source matches, as a whole, at least one pattern.
+
+    The source is read exactly as the entry point returned it: nothing is
+    stripped or normalised, and case is respected (C005-7).
+    """
+    patterns = compile_source_patterns(_expected(expected, "source_patterns"))
+    sources = _cited_sources(output)
+    if sources is None:
+        return False
+    return all(
+        isinstance(source, str) and any(p.fullmatch(source) for p in patterns)
+        for source in sources
+    )
 
 
 # The closed list of C005-7. A project cannot add to it (R-010).
@@ -156,6 +194,28 @@ FIXED_CHECKS: Mapping[str, FixedCheck] = MappingProxyType(
         "source_in_top_k": source_in_top_k,
         "max_text_calls": max_text_calls,
         "max_call_tokens": max_call_tokens,
+        "citations_match": citations_match,
+    }
+)
+
+_ANSWER = frozenset({"answer"})
+_RETRIEVAL = frozenset({"retrieval"})
+_BOTH = _ANSWER | _RETRIEVAL
+
+# The kinds of output each check applies to (C005-7).
+APPLIES_TO: Mapping[str, frozenset[str]] = MappingProxyType(
+    {
+        "outcome_is": _ANSWER,
+        "has_citation": _ANSWER,
+        "cites_required": _ANSWER,
+        "cites_only_allowed": _ANSWER,
+        "contains": _ANSWER,
+        "not_contains": _ANSWER,
+        "max_length": _ANSWER,
+        "citations_match": _ANSWER,
+        "source_in_top_k": _RETRIEVAL,
+        "max_text_calls": _BOTH,
+        "max_call_tokens": _BOTH,
     }
 )
 

@@ -22,10 +22,9 @@ written first:
   statuses of C005-11, `bin/run-evals.sh`, and the test command
   `bin/test.sh`. The command cannot run an eval set yet and ends with
   status 4 until it can.
-- T-06, in part: ten of the eleven fixed checks of C005-7, as pure
-  functions of a case's expected values and the feature's output.
-  `citations_match` is not built: the contract does not say what kind of
-  pattern it takes (OQ-049).
+- T-06: the eleven fixed checks of C005-7, as pure functions of a case's
+  expected values and the feature's output, each with the kind of output
+  it applies to. Refusing an eval set for a check is T-04's.
 
 Tests run on the standard library only, with no install and no network.
 They are not run by the gate yet (see T-02 below); they are run by hand
@@ -62,8 +61,7 @@ the go-ahead below.
 
 - The owner: the go-ahead to read package hashes from the public index and
   to install the pinned packages on this machine for the tests.
-- `ask-boris` and the owner: what a pattern of `citations_match` is
-  (OQ-049).
+- The coordinating session: proposal P-015.
 - `platform`: P-006 (a), P-010, P-011, its OQ-062 (k), and its side of
   SQ-019 (all in its OQ-064, none built).
 - The coordinating session: proposal P-014.

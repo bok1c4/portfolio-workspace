@@ -1046,7 +1046,7 @@ test and the rest wait for a later task of the design.
 | R-007 A feature that breaks on a case fails that case | None yet | Not started |
 | R-008 Each case is run once | `test_r008_no_option_repeats_a_case` | Partly (T-01): no declared option repeats. One call per case waits for T-07 |
 | R-009 A dry run needs no key and spends nothing | `test_r009_*` | Partly (T-01): `--dry` exists and is passed on. The dry run itself waits for T-12; depends on platform's fake gateway |
-| R-010 Fixed checks | `test_r010_*` in `test_checks_fixed.py` | Partly (T-06): ten of the eleven checks of C005-7, each on an output that meets it and one that does not, scored twice; the list is closed. `citations_match` waits for OQ-049; refusing an eval set that names an unknown check waits for T-04 |
+| R-010 Fixed checks | `test_r010_*` in `test_checks_fixed.py` | Partly (T-06): all eleven checks of C005-7, each on an output that meets it and one that does not, scored twice; the list is closed, and each check says which kind of output it applies to. Refusing an eval set that names an unknown or unfitting check, or an invalid pattern, waits for T-04 |
 | R-011 Judged checks | None yet | Not started |
 | R-012 No judge call for a case that already failed a fixed check | None yet | Not started |
 | R-013 The judge is of another family than the model judged | None yet | Not started; depends on platform OQ-061 (a) |
