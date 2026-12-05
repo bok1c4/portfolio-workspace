@@ -41,13 +41,12 @@ scores one judge on one judged check and publishes the agreement. A project
 run looks that agreement up in the published results before it spends
 anything.
 
-Five things the build depends on are not there yet: a rule in the register
-that lets these contracts be built against, since all of them are Proposed
-(P-013); a project description without a deploy target; the changes to the
-`gate` workflow; a judge on platform's allowed list; and the owner's
-labels. The first blocks every task that touches a contract, which is
-nearly all of them. The order of the tasks below is chosen so that
-everything that needs none of the other four is built first.
+Four things the build depends on are not there yet: a project description
+without a deploy target; the changes to the `gate` workflow; a judge on
+platform's allowed list; and the owner's labels. The order of the tasks
+below is chosen so that everything that needs none of them is built first.
+A fifth, a rule that lets the contracts be built against, was settled on
+2026-12-05 (D-069).
 
 ## Components
 
@@ -285,7 +284,7 @@ sequenceDiagram
     Pub->>A: fetch result.json
     Pub->>B: check out
     Pub->>Pub: harness publish, no token: validate against C-010,<br/>refuse to overwrite, add <project>/runs/<id>.json,<br/>rebuild <project>/index.json from all files, commit
-    Note over Pub: with S-14: also hold the file to the workflow's<br/>project, kind, commit and run time
+    Note over Pub: with S-14: also hold the file to the workflow's<br/>project, kind, commit and job attempt's start time
     Pub->>B: push step, token here only: git push, retried after a rebase
     S->>B: read index.json and results when it builds
 ```
@@ -317,7 +316,8 @@ a check, any project's job could leave a schema-valid measurement that
 verifies a judge, or a passed result for another project or commit. No
 requirement of the approved spec covers this, so the check is not part of
 this design until the owner approves amendment S-14; with it, `publish` is
-told the project, the kind, the commit and the run's time by the workflow,
+told the project, the kind, the commit and the start time of the job
+attempt by the workflow,
 never by the file, names the file from those, and refuses one that says
 anything else. **This design should be approved only together with S-14.**
 Even then a project can misstate its own result, as it can write its own
@@ -491,7 +491,7 @@ Each has an ADR where a real alternative existed.
 | R-039 | `docs/guide.md` and `examples/evalset/`; a test dry-runs the example |
 | R-040 | The harness's only calls to the library are in `checks.judged` and `measure` |
 | R-041 | `measure`, published under project `evals`; every judged result copies the agreement into `judges` |
-| R-042 | Met only in part as R-042 is written; amendment S-16 puts the line where the harness can hold it. The harness reads no key (C009-2 forbids a consumer to). In what it authors itself it never copies the environment, a request header or the text of an error: an error is recorded by its kind only, and reason sentences are its own fixed texts. Telemetry goes through platform's helper, which masks. But it also publishes the feature's answer and citations (R-029) and passes the feature's printed output to the job log, and it cannot strike a key from those without knowing the key. S-16 makes that the project's duty under C-005 and keeps the harness's duty to what it authors. A run has no visitor, so no person's address exists in it (C009-30). A test plants markers in every key variable and runs a fake project |
+| R-042 | Met only in part as R-042 is written; amendment S-16 puts the line where the harness can hold it. The harness reads no key (C009-2 forbids a consumer to). In what it writes itself it never copies the environment, a request header or the text of an error: an error is recorded by its kind only, and the sentence that explains why a run did not finish is its own fixed text. A judge's one-sentence reason is the model's text, copied as it came. Telemetry goes through platform's helper, which masks. But it also publishes the feature's answer and citations (R-029) and passes the feature's printed output to the job log, and it cannot strike a key from those without knowing the key. S-16 makes that the project's duty under C-005 and keeps the harness's duty to what it authors. A run has no visitor, so no person's address exists in it (C009-30). A test plants markers in every key variable and runs a fake project |
 | R-043 | `evalset` |
 | R-044 | `checks.judged` builds the request from four named parts only |
 | R-045 | `runner.prepare()`, counted by a second `allowance` meter against `max_units` |
@@ -509,20 +509,17 @@ Each has an ADR where a real alternative existed.
 | C-002 Telemetry in | consumes | `telemetry`, through `portfolio_platform.telemetry` |
 | C-009 Model access | consumes | `checks.judged` and `measure` call `generate` with a named model; everything is tested on `portfolio_platform_fakes`. The contract's own text still says the library and the fake gateway do not exist; the code does (platform OQ-062 (k)) |
 
-All five are Proposed in the register, and nothing is built against a
-Proposed contract (root rule 2). As the register is written today that
-cannot be untied from inside this project: it says C-005 stays Proposed
-until the harness exists and an eval set has run against it, which needs
-the harness built against C-005 first; and C-010 until SQ-019 is settled
-and the site's spec refers to it, and that spec is not started. C-001,
-C-002 and C-009 are built on platform's side and referred to by this
-project's approved spec, but are Proposed too. So no task that touches a
-contract can start. The rule that decides when a contract becomes Active
-belongs to the coordinating session; what this design needs from it is
-asked in P-013: a provider may build its own side of a contract once its
-approved spec and design refer to the contract's file, and a contract is
-Active for a consumer once the file exists and the approved specs of both
-sides refer to it. Each task below that touches a contract names it.
+C-001, C-002, C-005 and C-009 are Active in the register since 2026-12-05;
+C-010 stays Proposed until the site's spec is approved (D-069). A provider
+may build its own side of a Proposed contract once its approved spec and
+approved design refer to the file, so the harness's side of C-010 can be
+built when this design is approved. The site checks C-010 when it writes
+its spec, and what it needs changed then is a contract change (OQ-041).
+Each task below that touches a contract names it.
+
+A change to an Active contract is agreed by the provider and every
+consumer whose approved spec refers to it. Amendments S-13 and S-16 below
+change C-005, which is Active; `ask-boris` has agreed to both.
 
 ## Data
 
@@ -592,7 +589,8 @@ platform's (D-055). What this design needs from it, all asked in P-010:
    steps without the write token; the token only on a last step that runs
    git alone. `publish` is the harness's code from `main`, nothing from
    the project under evaluation. With S-14 the job also tells it the
-   project, the kind, the commit and the run's time. It needs permission
+   project, the kind, the commit and the job attempt's start time. It
+   needs permission
    to write repository contents, which a
    job cannot be given for one branch only, so the branch itself needs a
    rule: no forced push and no deletion on `eval-results`, with `main`
@@ -655,10 +653,9 @@ Operating it:
 | --- | --- | --- |
 | A run spends more than its limit by one case and its judge calls (recorded at spec review) | Up to roughly 200 units over on a day | The verdict cannot pass (R-020); a hard limit would be platform's (P-006 (c)) |
 | A judge measurement uses up to half the day's development share (recorded at spec review), and there are two judged checks | Both measured on one day use about 2,960 units by estimate and up to 4,000, the whole share; a project run on the rest can end on "limit reached", because R-021 cannot stop it beforehand until platform offers the remaining share | One pair to a run; the second on the next day, written into "Operating it"; measured only when judge, instructions or labels change |
-| A result file is written by the process that runs the project's code | A project's job could publish a judge measurement or another project's result | Nothing, until amendment S-14 is approved; with it `publish` holds the file to the workflow's project, kind, commit and run time, and takes measurements only from the `evals` job. The design should not be approved without S-14. A project can still misstate its own result; that code is reviewed on `main` |
+| A result file is written by the process that runs the project's code | A project's job could publish a judge measurement or another project's result | Nothing, until amendment S-14 is approved; with it `publish` holds the file to the workflow's project, kind, commit and job attempt's start time, and takes measurements only from the `evals` job. The design should not be approved without S-14. A project can still misstate its own result; that code is reviewed on `main` |
 | An agreement measured on an old label set keeps counting (recorded at spec review) | A judge could gate on a stale measurement | The `evals` job measures stale pairs whenever `evals/` changes; every judged result shows the label set digest it was measured with |
 | The publish job needs write access to the repository's contents, which cannot be given for one branch | It could push to any branch that is not protected, and the workflow's rule 2 forbids a writing token today | A separate job with no model key, running only the harness's `publish` from `main`, the token on the push step only; `main` stays protected; a rule on `eval-results` against forced pushes and deletion. Platform's to design and the owner's to allow. If refused: SQ-019 is open again and R-033 to R-035 cannot be built; the other way known is a second public repository for results written with a key limited to it, which would change D-060 and is the owner's decision |
-| All five contracts are Proposed and the register's rule for C-005 is circular | No task that touches a contract can start | P-013 asks the coordinating session for a rule that lets a provider build its own side |
 | The feature reports its own model calls | A project that under-reports stays under the limit on paper and may get a judge of the wrong family | Nothing in the harness. Review of the project's entry points; platform offering a record of calls (P-006 (b)) |
 | A measurement that did not finish leaves its pair stale | Without a stop, every later merge that touches `evals/` spends up to 2,000 units trying again and blocks every project on that commit | Amendment S-15: the unfinished attempt is recorded and not repeated by itself unless it stopped for a passing reason; label sets start at 20 short cases. Nothing tells the owner except the failed job and the published result |
 | A job that crashes leaves no published result | R-027 is not met for that run; only the failed job shows it | Amendment S-12 |
@@ -679,17 +676,17 @@ does not start until that is settled.
 | --- | --- | --- | --- |
 | T-01 | Package skeleton, requirements pinned with hashes, `bin/install.sh` and `bin/run-evals.sh`, `cli` with declared options, exit statuses, the test command | R-001, R-024, R-025 | Design approved |
 | T-02 | `platform.yaml` for `evals` with its test command only, so the gate runs the harness's tests | (root rule 4: every requirement's tests run in the gate) | C-001 with a description without a target (P-006 (a)) |
-| T-03 | Install platform's library and fakes from `evals/`; a first test that calls the fake gateway through the library | R-009, R-026 | C-009 usable by a consumer (P-013); platform OQ-062 (k) |
-| T-04 | `evalset`: the file's schema and every rule of C-005; digest | R-002, R-003, R-043 | C-005 buildable by its provider (P-013) |
+| T-03 | Install platform's library and fakes from `evals/`; a first test that calls the fake gateway through the library | R-009, R-026 | C-009, Active (D-069); platform OQ-062 (k) |
+| T-04 | `evalset`: the file's schema and every rule of C-005; digest | R-002, R-003, R-043 | C-005, Active (D-069) |
 | T-05 | `specreader`, and the comparisons with the project's spec | R-004, R-048 | T-04 |
 | T-06 | `checks.fixed`, all eleven | R-010 | T-04 |
 | T-07 | `runner`: entry points, one call per case, errors, input only | R-005, R-006, R-007, R-008 | T-03, T-04 |
 | T-08 | `verdict` | R-018, R-019, R-024 | T-06 |
 | T-09 | `allowance`, the limits, unreported usage; preparation; the `remaining()` adapter answering "unknown" | R-020, R-021, R-045 | T-07. The usage file waits for S-12; ending a run with no reported usage waits for S-13 |
 | T-10 | Refusals and faults end the run; deadline and watchdog | R-022, R-023 | T-07 |
-| T-11 | `result`: every end of a run, validated against C-010; nothing secret in what the harness authors | R-027 to R-031, R-036, R-037, R-042 | T-08, T-09, T-10, T-14; C-010 buildable by its provider (P-013) |
+| T-11 | `result`: every end of a run, validated against C-010; nothing secret in what the harness authors | R-027 to R-031, R-036, R-037, R-042 | T-08, T-09, T-10, T-14; C-010, Proposed, the provider's side (D-069) |
 | T-12 | `run --dry`; the example eval set and `docs/guide.md` | R-009, R-039 | T-11 |
-| T-13 | `telemetry` | R-038 | T-07; C-002 usable by a consumer (P-013); OQ-032 |
+| T-13 | `telemetry` | R-038 | T-07; C-002, Active (D-069); OQ-032 |
 | T-14 | `config/families.yaml` and its test against platform's configuration | R-047 | T-03; OQ-040, the fallback model's maker |
 | T-15 | `checks.judged`: instructions, the request, the structured answer | R-011, R-012, R-040, R-044 | T-07 |
 | T-16 | `judges`: verified judges from the results place, choice by family; the test of `judges.yaml` against platform's allowed list | R-013, R-014, R-032 | T-14, T-15; C-010 (it reads published measurements); C-009 (named models) |
@@ -697,7 +694,7 @@ does not start until that is settled.
 | T-18 | `publish`: place a file, rebuild the list, never overwrite or remove, make one commit; do nothing outside a publish job | R-033, R-034, R-035, R-037 | T-11 |
 | T-24 | `run` and `measure` take project, kind, commit and the attempt's start time from the workflow and write them into the result; `publish` holds a file to them, names it from them, and writes a result for a refused file | R-049 | S-14 approved; T-11, T-18 |
 | T-25 | The usage file, and the result `publish` writes for a job that left none | R-020, R-027, R-030 | S-12 and S-14 approved; T-09, T-24 |
-| T-26 | The `evals` command of this project: measure the first stale, measurable pair, or nothing; the record of an unfinished attempt | R-015 | S-15 approved; T-02, T-16, T-17 |
+| T-26 | The `evals` command of this project: measure the first stale, measurable pair, or nothing; the record of an unfinished attempt | R-015 | S-15 approved; T-02, T-16, T-17, T-21; a judge on the allowed list (P-011) |
 | T-20 | `allowance.remaining()` for real | R-021 | Platform OQ-061 (b) |
 | T-21 | Draft label candidates for the two judged checks; the owner labels them in chat and the labels are recorded as given | R-016, R-017 | The owner |
 | T-22 | First real measurement of the judge | R-015, R-041 | T-17, T-18, T-21, T-24, T-26; a judge on the allowed list (P-011); the gate changes (P-010) |
@@ -709,16 +706,23 @@ each model that answered (C010-11), T-13 because R-038 holds for every
 run, and T-24 because nothing may be published before `publish` holds a
 result to the job that produced it: that is how "approved only together
 with S-14" is kept. `ask-boris`'s stage A needs exactly that slice, plus
-P-010 and the activation rule (P-013).
+P-010.
 
 ## Amendments this design asks for
 
 Each changes approved text, so none is made here. The owner decides on
 them before the design; what depends on one is marked above and is not
-built before the owner's yes. S-12 depends on S-14. S-13, S-14 and S-16
-change C-005, which `ask-boris` consumes; it agreed to S-13 and S-16 by
-message on 2026-12-05 (OQ-048), and S-14 changes nothing it supplies. The cross-check of reported calls,
-asked for in an earlier draft, is withdrawn (ADR-0003).
+built before the owner's yes. S-12, S-13 and S-14 go together: S-12 needs
+the workflow's values that S-14 brings, and the results of S-13 and S-14
+use the `lower_bound` field that S-12 adds. S-13 and S-16 change C-005,
+which is Active and which `ask-boris` consumes; it agreed to both by
+message on 2026-12-05 (OQ-048). By C-005's own versioning rule both keep
+its version at 1: S-13 adds a reason, and S-16 adds a rule that takes no
+field or check away. The register's sentence that a change to an Active
+contract "raises the contract's version" says otherwise; the coordinating
+session is proposing to reword it to follow each contract's own rule, and
+"version kept" depends on that. The cross-check of reported calls, asked
+for in an earlier draft, is withdrawn (ADR-0003).
 
 **S-12. A result for a job that left none** (R-020, R-027, R-030; C-010).
 Depends on S-14.
@@ -749,7 +753,7 @@ Depends on S-14.
   and `ran_at` are the workflow's, as in S-14; under the project `evals`
   the kind is `judge_agreement`, under any other `eval`.
 - `c-010-eval-result.schema.json` gains `usage.lower_bound`, and
-  `examples/c-010/` gains one such result.
+  `evals/contracts/examples/c-010/` gains one such result.
 
 **S-13. Calls were made and none reported its usage** (R-020; C005-13;
 C-010).
@@ -807,49 +811,81 @@ R-049; C-010).
   commit; C010-10, the reason `result_refused`, "The job's result file did
   not match the job that produced it and was not published."
 - C005-13 gets no entry: a refusal happens after the run has ended and
-  changes nothing a project supplies or receives as exit status.
+  changes nothing a project supplies or receives as exit status. S-14
+  does not change C-005.
+- No result is published yet, so `format_version` stays 1, although
+  C010-15 says that changing what a field means raises it and S-14 changes
+  what `ran_at` means.
 
-**S-15. Nothing to measure, and no blind repeats** (R-015; C-010).
+**S-15. Nothing to measure, and no blind repeats** (R-015; the spec's
+Glossary; C-010).
 
+- Glossary, two new terms. "**Pair.** A judged check and a candidate
+  judge. A pair is **measurable** when a label set exists for its check.
+  It is **stale** when its newest finished measurement is missing, or was
+  made with another judge model, other judging instructions or another
+  label set than the ones now in use."
 - R-015, new criteria:
   - "Given the measurement command started without naming a pair, when no
     measurable pair is stale, then it makes no model call, produces no
     result and ends with exit status zero. Such a start is not a run:
     R-027 asks no result of it."
-  - "Given at least one measurable pair that is stale, then it measures
-    the first: candidates in the order of the harness's list of judges,
-    and for one judge the checks in the order of their names."
-  - "Given a pair whose newest published attempt did not finish, was made
-    with the judge model, judging instructions and label set now in use,
-    and stopped for another reason than the day's allowance, no capacity
-    or a model fault, when the command is started without naming a pair,
-    then that pair is not measured."
-- Terms: a pair is a judged check and a candidate judge. It is
-  **measurable** when a label set exists for the check and platform allows
-  the judge to be named. It is **stale** when its newest finished
-  measurement is missing, or was made with another judge model, other
-  judging instructions or another label set than the ones now in use.
+  - "Given at least one stale, measurable pair that the next criterion
+    does not exclude, then it measures the first of them: candidates in
+    the order of the harness's list of judges, and for one judge the
+    checks in the order of their names. When every stale, measurable pair
+    is excluded, then it does as in the first criterion."
+  - "Given a pair whose newest published result is an unfinished attempt
+    at that pair, made with the judge model, judging instructions and
+    label set now in use, and stopped for another reason than the day's
+    allowance, no capacity or a model fault, when the command is started
+    without naming a pair, then that pair is excluded. Naming the pair
+    measures it whatever its earlier attempts."
+- R-015, "Verified by": test and eval. These three criteria make no model
+  call and are proven by tests; the measurement itself stays an eval.
 - C-010, C010-10 and the schema: a did-not-finish result of kind
-  `judge_agreement` carries `attempted`: the check, the judge, the
-  instructions version and the label set digest. Today such a result
-  cannot say which pair it tried.
+  `judge_agreement` carries `attempted` (the check, the judge, the
+  instructions version and the label set digest) when a pair had been
+  chosen before it stopped. A result without it excludes no pair. So a
+  measurement that was killed, or whose result `publish` wrote
+  (`no_result`, `result_refused`), is tried again at the next merge that
+  touches `evals/`.
+- Why "measurable" does not ask whether platform allows the judge: the
+  harness cannot read the allowed list at run time until platform says
+  how (P-011 (a)). A judge that is not allowed is refused at its first
+  call (C009-7); the library reports that as a model fault, which is one
+  of the passing reasons, so the pair is not excluded and is tried again
+  once the judge is allowed. To keep that from spending a merge for
+  nothing, this project's `evals` command is wired only when its judge is
+  on the allowed list and its labels exist (T-26).
 
 **S-16. What R-042 covers** (R-042; C-005).
 
+- R-042, title: "No key, token or address in what the harness writes
+  itself".
 - R-042, requirement: "The system shall never write a key, a token or a
-  network address of a person into anything it authors itself: every
-  field of a result other than the feature's output, its own log lines,
-  and its telemetry."
+  network address of a person into what it writes itself: every part of a
+  result, a log line or telemetry other than text it copies unchanged
+  from the eval set, a label set, the feature's output or a judge's
+  answer."
+- R-042, the existing criterion, reworded: "Given marker values set as
+  every key the run can read, and a feature and a judge whose texts hold
+  no marker, when a run is made, then no marker appears in the result, the
+  harness's output or telemetry."
 - R-042, added criterion: "Given a feature that raises an error whose
   message holds a marker, when the run is made, then the marker is in
   neither the result nor the harness's log lines; the error is recorded by
   its kind."
-- R-042, note: "The feature's answer, its citations and what it prints
-  are published or logged as the feature produced them (R-029). Keeping
-  keys and addresses out of them is the project's duty (C005-19). A run
-  has no visitor, so no person's address reaches it (C009-30). When
-  platform offers a public call that strikes key values from a text, the
-  harness passes the feature's output through it; that is a later
+- R-042, note: "What is copied unchanged is published or logged as it
+  came: a case's input and expected values and a labelled case's shown
+  text, from files in the repository; the feature's answer, citations and
+  printed output (R-029); a judge's one-sentence reason. Keeping keys and
+  addresses out of the first two is the duty of whoever writes those
+  files and of the project (C005-19). A judge is sent only the case and
+  its output (R-044), so its reason can repeat a key only if one of those
+  held it. A run has no visitor, so no person's address reaches it
+  (C009-30). When platform offers a public call that strikes key values
+  from a text, the harness passes copied text through it; that is a later
   amendment."
 - C-005, new rule C005-19: "An entry point MUST NOT return or print a
   key, a token or a network address of a person. What it returns is
@@ -880,8 +916,6 @@ permission are platform's to design and the owner's to allow.
 
 Open, and blocking a task:
 
-- P-013: a rule in the register that lets these contracts be built
-  against. The coordinating session's.
 - P-010, P-006 (a), P-011: the gate changes, a description without a
   target, and a judge on the allowed list, all platform's.
 - S-12 to S-16: five amendments the owner decides before the design. T-24

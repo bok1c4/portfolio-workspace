@@ -4,6 +4,17 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-05
 
+- Changed: P-013 marked Applied; the register's activation rule is decision
+  D-069. C-001, C-002, C-005 and C-009 are Active, C-010 stays Proposed and
+  its provider's side may be built. The design draft no longer names the
+  rule as a blocker.
+- Changed: final edits to the drafted amendments. S-12, S-13 and S-14 go
+  together; S-14 keeps the result format at version 1 and does not change
+  C-005; S-15's criteria no longer collide, its terms go to the glossary,
+  and an unfinished attempt is recorded only when a pair had been chosen;
+  S-16 covers every text the harness copies unchanged, a judge's reason
+  included, and rewords R-042's title and first criterion. Three needs of
+  the publish job added to P-010. Still a draft.
 - Changed: the design draft after a third review. S-12 applies only to a
   job that failed or was cut off, and S-15 says a start with nothing to
   measure is not a run; a result's id comes from the job attempt's start
