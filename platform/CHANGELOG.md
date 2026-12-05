@@ -4,6 +4,11 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-05
 
+- Changed: the probe's memory limit on Railway, from the plan's default
+  of 8 GB to 500 MB, the lowest step Railway offers and the nearest to
+  the 512 MB of R-027. Set by the platform session in the owner's
+  browser; the service redeployed and answers (OQ-063 (l)).
+  Decided: the owner, in chat on 2026-12-05 ("Yes, 512 MB").
 - Confirmed: Railway's API lets the repository's key read every setting
   T-03 asks about (`confirm` run 47470202186): sleeping, watch paths, root
   folder, Dockerfile path, "Wait for CI", volumes, the usage alert (5 USD)
