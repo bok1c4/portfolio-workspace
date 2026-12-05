@@ -61,5 +61,7 @@ its thresholds table) and T-07 (the runner).
 - The coordinating session: proposal P-015.
 - `ask-boris` and the owner: one sentence for C005-7 on checks that pass
   when nothing is cited (OQ-050).
+- `ask-boris` and the owner: how a project's own packages are installed
+  (OQ-051). Needed before the first real run (T-23), not before.
 - `platform`: P-006 (a), P-010, P-011, and its side of SQ-019 (all in its
   OQ-064, none built).

@@ -4,6 +4,16 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-05
 
+- Changed: `harness/requirements.lock` now states a rule for a pin: only a
+  release that has been on the public index for at least 7 days, and where
+  a required range allows none that old, the oldest it allows. Pins
+  changed to follow it: `idna` 3.21 to 3.20, and OpenTelemetry 1.46.1 to
+  1.45.3 with its companions 0.67b1 to 0.66b3. 1.45.3 is four days old and
+  is the one stated exception, because platform's library asks for 1.45.3
+  or newer. Raised by the coordinating session's review of pull request
+  81. Installed again and all tests run.
+- Added: OQ-051, how a project's own packages are installed in the eval
+  environment. Proposed as an addition to C005-10; nothing built.
 - Fixed: three gaps in the fixed checks, found by the coordinating
   session's review of pull request 78. A call that does not say whether it
   is a text or an embedding call (C005-6) no longer slips past
