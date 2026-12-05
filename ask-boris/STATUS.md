@@ -27,7 +27,7 @@ call, no real database, nothing deployed.
 | T-09 Result builder | Merged (pull request 86) | Four ordinary outputs it turns into "does not know" are recorded for T-19 (OQ-048) |
 | T-05 Index store, in-memory half | Merged (pull request 89) | |
 | T-16 Fake service for the site | Merged (pull request 93) | Built with Python's standard library only. Its form is to be agreed with `site` (OQ-045), and it is handed over once C-006 is Active |
-| T-06 Index updater | In a pull request, in part | Done on the in-memory store and platform's fakes. Not done: removing old versions, which no requirement asks for (OQ-049) |
+| T-06 Index updater | Merged in part (pull request 95) | Done on the in-memory store and platform's fakes. Not done: removing old versions, which no requirement asks for (OQ-049) |
 | T-07 Retriever | Waits on the owner | OQ-046, a unit too long for a passage |
 | T-08, T-10 | Not started | After the tasks above; they run on platform's fakes |
 | T-03 Pin file and sources | Waits on the owner | The profile and the repository list (OQ-017); who moves the pin (OQ-038) |
