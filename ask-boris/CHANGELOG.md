@@ -4,6 +4,9 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-05
 
+- Fixed: `docs/design.md`, "How each requirement is met", had no row for
+  R-046, which amendment S-24 added. The row is added (task T-16, form to
+  be agreed with `site`, OQ-045). No decision changes.
 - Decided: `docs/design.md` approved by the owner in chat on 2026-12-05
   (D-008), with decision records ADR-0001 to ADR-0004, now Accepted. Tests
   and eval cases may now be written, then code; none has been.

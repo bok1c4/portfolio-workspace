@@ -550,6 +550,7 @@ limit before each call (C-009, rule C009-25), which is why both calls set
 | R-043 Wake time | The service times its own start; the full wake is measured from outside (OQ-044) | T-11, T-15 |
 | R-044 The visitor's address is kept nowhere | Passed only to `models.question`; access log off; header name given to the telemetry helper to drop | T-10, T-11 |
 | R-045 No model is named in production | No call passes `model=` | T-08 |
+| R-046 A fake of the service for the site | A program of its own that returns each of the seven results from a written list of question texts, and both answers of the ready check; the deployed service holds no such way. Its form is to be agreed with `site` (OQ-045) | T-16 |
 
 Not fully met by this design, said plainly:
 
