@@ -4,6 +4,21 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-05
 
+- Fixed: two defects found by the coordinating session's review of pull
+  requests 99 and 101. (1) A project's code that called `sys.exit(0)`
+  could end the command with status 0, which reads as passed: the runner
+  caught ordinary errors only. An exit in a feature now fails its case, an
+  exit on import refuses the eval set, an exit in a preparation is
+  "preparation failed", and the command turns any exit raised while an
+  eval set is run into status 4. (2) An infinite amount reported by a call
+  made the meter's total not a number, which compares false with both
+  limits and so switched them off. Such an amount no longer meets C005-6,
+  and the meter refuses any amount that is not a finite number of at least
+  0, counting all of a list of calls or none. 10 tests, written first.
+- Added: OQ-061 (usage of a case that raised or returned a wrong output),
+  OQ-062 (a largest reported amount of 0), OQ-063 (what cannot be caught
+  in process, `os._exit`), and P-017 (the register's note on C-010 to name
+  S-17).
 - Added: design task T-12. `harness/portfolio_evals/dryrun.py`: `run --dry`
   checks the eval set as a real run does, runs the preparation and gives
   every case to its entry point once on platform's fakes, with the run's

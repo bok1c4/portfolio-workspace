@@ -21,6 +21,8 @@ def _call(kind="text"):
 def answer(input):  # noqa: A002 - the contract's word
     RECEIVED.append(input)
     question = input["question"]
+    if "exits" in question:
+        raise SystemExit(0)
     if "crash" in question:
         raise RuntimeError("MARKER-do-not-print")
     if "refused" in question:
@@ -91,3 +93,7 @@ PREPARE = None
 def prepare(*args, **kwargs):
     PREPARED.append((args, kwargs))
     return PREPARE()
+
+
+def prepare_that_exits():
+    raise SystemExit(0)

@@ -12,6 +12,7 @@ call is one request whether or not its usage was reported.
 
 from __future__ import annotations
 
+import math
 from collections.abc import Iterable, Mapping
 from typing import Any
 
@@ -37,6 +38,24 @@ class Meter:
         self._unreported_requests = 0
 
     def add(self, calls: Iterable[Mapping[str, Any]]) -> None:
+        """Count a list of calls: all of it, or none of it with `ValueError`.
+
+        An amount must be a finite number of at least 0, or None. A total
+        that is not a number would compare false with every limit and so
+        switch the limits off.
+        """
+        calls = list(calls)
+        for call in calls:
+            amount = call["allowance_amount"]
+            if call["allowance_measure"] not in MEASURES:
+                raise ValueError("a call names a measure the allowance does not have")
+            if amount is not None and not (
+                isinstance(amount, int | float)
+                and not isinstance(amount, bool)
+                and math.isfinite(amount)
+                and amount >= 0
+            ):
+                raise ValueError("a call's amount is not a finite number of at least 0")
         for call in calls:
             amount, measure = call["allowance_amount"], call["allowance_measure"]
             if measure == UNIT:
@@ -46,18 +65,17 @@ class Meter:
                     self._reported_units += amount
                     if self._largest_units is None or amount > self._largest_units:
                         self._largest_units = amount
-            elif measure == REQUEST:
-                if amount is None:
-                    self._unreported_requests += 1
-                    self._requests += 1
-                else:
-                    self._requests += max(amount, 1)
+            elif amount is None:
+                self._unreported_requests += 1
+                self._requests += 1
             else:
-                raise ValueError("a call names a measure the allowance does not have")
+                self._requests += max(amount, 1)
 
     @property
     def units(self) -> float:
-        return self._reported_units + self._unreported_unit_calls * (self._largest_units or 0.0)
+        if not self._unreported_unit_calls or self._largest_units is None:
+            return self._reported_units
+        return self._reported_units + self._unreported_unit_calls * self._largest_units
 
     @property
     def requests(self) -> float:
