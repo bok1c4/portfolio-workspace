@@ -8,8 +8,9 @@
 # Two installs:
 #   1. The pinned packages of harness/requirements.lock and, when the
 #      project has one, of its own requirements.lock (C005-10), from the
-#      public package index, hash-checked, built packages only. Both files
-#      go into one install, so a package pinned at two versions fails it.
+#      public package index, hash-checked, built packages only. The two
+#      files are compared first: a package in both must be at the same
+#      version, with no hash the harness's file does not list.
 #   2. Platform's library, the harness and, when given, the project's own
 #      package: folders of this repository, installed with no dependency
 #      lookup and no network. They are copied into the environment first,
@@ -40,6 +41,16 @@ if [ -n "$project" ]; then
 	[ -d "$project" ] || fail "the project folder does not exist"
 	[ -f "$project/pyproject.toml" ] ||
 		fail "the project is not installable as a Python package: no pyproject.toml (C005-10)"
+fi
+
+# A project's pins are held against the harness's before anything is
+# installed (C005-10): for a package in both, the same version and no hash
+# the harness's file does not list. The installer itself would check only
+# the hashes of the file named first and ignore the other entry silently.
+if [ -n "$project" ] && [ -f "$project/requirements.lock" ]; then
+	PYTHONPATH="$here/harness" "$python" -m portfolio_evals.locks \
+		"$here/harness/requirements.lock" "$project/requirements.lock" ||
+		fail "the project's requirements.lock does not agree with the harness's (C005-10)"
 fi
 
 "$python" -m venv "$EVALS_VENV"

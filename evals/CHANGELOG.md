@@ -4,6 +4,15 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-05
 
+- Decided: an addition to C005-10, approved by the owner in chat and
+  agreed by `ask-boris`; version kept. A project's `requirements.lock` is
+  compared with the harness's before anything is installed: for a package
+  in both, the same version and no hash the harness's file does not list,
+  or the install is refused and the package named (OQ-052).
+- Added: `harness/portfolio_evals/locks.py`, which reads the two files and
+  compares them, and `bin/install.sh` calling it before it builds
+  anything. 15 tests on the standard library, 3 on a stub and 2 real
+  installs, written first.
 - Added: two tests that run `bin/install.sh` for real with a project's own
   `requirements.lock`, in the second stage of `bin/test.sh`: a package
   pinned at two versions fails the install (C005-10), and a project

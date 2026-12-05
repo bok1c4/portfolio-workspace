@@ -73,6 +73,30 @@ class AProjectsOwnPins(unittest.TestCase):
         self.assertNotEqual(done.returncode, 0)
         self.assertFalse((self.tmp / "venv" / "src").exists(), "the local folders were installed")
 
+    def test_r001_a_hash_the_harness_does_not_list_is_refused_before_installing(self) -> None:
+        # C005-10. Without the comparison the installer would check only the
+        # harness's hashes and ignore this entry without a word.
+        version, _ = pinned("idna")
+        (self.project / "requirements.lock").write_text(
+            f"idna=={version} \\\n    --hash=sha256:{'0' * 64}\n"
+        )
+        done = self.install()
+        self.assertEqual(done.returncode, 4)
+        self.assertIn("idna", done.stderr)
+        self.assertFalse((self.tmp / "venv").exists(), "an environment was built")
+
+    def test_r001_a_package_only_the_project_lists_is_installed_from_its_file(self) -> None:
+        # A real package the harness's lock does not hold, with a hash that
+        # matches nothing: the comparison lets it through as the project's
+        # own, and the installer then checks its hash and refuses it.
+        (self.project / "requirements.lock").write_text(
+            f"iniconfig==2.0.0 \\\n    --hash=sha256:{'0' * 64}\n"
+        )
+        done = self.install()
+        self.assertNotEqual(done.returncode, 0)
+        self.assertNotIn("is pinned", done.stderr)
+        self.assertFalse((self.tmp / "venv" / "src").exists())
+
     def test_r001_a_project_repeating_a_pin_exactly_installs(self) -> None:
         # A project's file may repeat a package the harness pins, at the same
         # version with the same hashes, for example because the same file
