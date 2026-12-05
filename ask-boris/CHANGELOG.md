@@ -4,6 +4,17 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-05
 
+- Added: design task T-16, `ask_boris/fake_service.py`, the fake of the
+  service for the site's tests (R-046). A program of its own, started
+  with `python -m ask_boris.fake_service`; a written list of nine question
+  texts brings each of the seven results, the three limits included; the
+  ready check answers ready or not ready, set by a request of the fake's
+  own; while not ready every question is "unavailable". It uses only
+  Python's standard library, calls no model and listens on the loopback
+  address only. Tests written first: `tests/test_fake_service.py`.
+- Fixed: `ask_boris/store.py`, after the review of pull request 89: a
+  version with no passages cannot be completed, and a search's limit below
+  1 is refused.
 - Added: design task T-05, the in-memory half, `ask_boris/store.py`: the
   interface every index store offers, and the store kept in memory for
   tests and dry runs. An embedding is kept once per text and model and
