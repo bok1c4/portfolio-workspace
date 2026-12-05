@@ -6,8 +6,13 @@ moves.
 
 from __future__ import annotations
 
+import os
+import subprocess
+import sys
+import tempfile
 import threading
 import unittest
+from pathlib import Path
 
 from portfolio_evals import allowance, ending, runner
 from portfolio_evals.status import ExitStatus
@@ -169,7 +174,7 @@ class TheWatchdog(unittest.TestCase):
         dog.start()
         self.assertTrue(self.fired.wait(5))
         self.assertEqual(self.written, ["time_limit"])
-        self.assertEqual(self.exits, [ExitStatus.DID_NOT_FINISH])
+        self.assertEqual(self.exits, [2])  # the number, as os._exit wants it
 
     def test_r023_a_run_that_ended_in_time_is_left_alone(self) -> None:
         dog = self.watchdog(0.2)
@@ -191,13 +196,69 @@ class TheWatchdog(unittest.TestCase):
         dog = self.watchdog(0.05, write=broken)
         dog.start()
         self.assertTrue(self.fired.wait(5))
-        self.assertEqual(self.exits, [ExitStatus.HARNESS_FAILED])
+        self.assertEqual(self.exits, [4])
 
     def test_r023_it_does_not_keep_a_finished_process_alive(self) -> None:
         dog = self.watchdog(600)
         dog.start()
         self.assertTrue(dog.daemon)
         dog.finish()
+
+    def test_r023_what_it_hands_to_leave_is_a_plain_number(self) -> None:
+        dog = self.watchdog(0.05)
+        dog.start()
+        self.assertTrue(self.fired.wait(5))
+        self.assertIs(type(self.exits[0]), int)
+
+
+CHILD = """
+import sys, time
+from pathlib import Path
+from portfolio_evals import ending
+
+mode, out = sys.argv[1], Path(sys.argv[2])
+
+def write_result():
+    time.sleep(0.3)  # a write that takes a while
+    out.write_text("time_limit")
+
+dog = ending.Watchdog(ending.Deadline(seconds=0.2), write_result)
+dog.start()
+if mode == "stuck":
+    time.sleep(30)  # the main thread is inside a call at the deadline
+elif mode == "ends-during-the-write":
+    time.sleep(0.3)  # the run comes back while the watchdog is writing
+    if not dog.finish():
+        dog.wait_for_the_end()
+    sys.exit(0)  # only reached if the watchdog did not end the process
+"""
+
+
+class TheWatchdogInARealProcess(unittest.TestCase):
+    """With the real `os._exit`: the stand-in for `leave` above cannot show
+    that the process ends, nor with which status."""
+
+    def child(self, mode: str):
+        harness = Path(__file__).resolve().parents[1]
+        with tempfile.TemporaryDirectory() as folder:
+            out = Path(folder) / "written"
+            done = subprocess.run(
+                [sys.executable, "-c", CHILD, mode, str(out)],
+                env={**os.environ, "PYTHONPATH": str(harness)},
+                capture_output=True, text=True, timeout=20, check=False,
+            )
+            return done, out.read_text() if out.exists() else None
+
+    def test_r023_a_stuck_process_ends_at_the_deadline_as_did_not_finish(self) -> None:
+        done, written = self.child("stuck")
+        self.assertEqual(done.returncode, ExitStatus.DID_NOT_FINISH.value, done.stderr)
+        self.assertEqual(written, "time_limit")
+        self.assertNotIn("Traceback", done.stderr)
+
+    def test_r023_a_run_that_ends_while_the_watchdog_writes_waits_for_it(self) -> None:
+        done, written = self.child("ends-during-the-write")
+        self.assertEqual(done.returncode, ExitStatus.DID_NOT_FINISH.value, done.stderr)
+        self.assertEqual(written, "time_limit")  # the write was not cut short
 
 
 if __name__ == "__main__":

@@ -38,11 +38,20 @@ def fake():
         thread.join(timeout=5)
 
 
-def _call(url: str, body: dict | None = None, method: str | None = None):
+def _call(
+    url: str,
+    body: dict | None = None,
+    method: str | None = None,
+    *,
+    content_type: str | None = "application/json",
+    origin: str | None = None,
+):
     data = None if body is None else json.dumps(body).encode("utf-8")
     request = urllib.request.Request(url, data=data, method=method)
-    if data is not None:
-        request.add_header("Content-Type", "application/json")
+    if data is not None and content_type is not None:
+        request.add_header("Content-Type", content_type)
+    if origin is not None:
+        request.add_header("Origin", origin)
     try:
         with urllib.request.urlopen(request, timeout=5) as response:
             return response.status, json.loads(response.read()), response.headers
@@ -115,6 +124,97 @@ def test_r046_a_request_that_is_not_a_question_is_an_invalid_request(fake):
     assert status == 400 and body["result"] == "invalid_request"
 
 
+# --- the fake refuses what the real service will refuse (R-011, R-038) ------
+#
+# "In the form C-006 gives them" (R-046): a page that sends a request the
+# real service refuses must not pass its tests against the fake.
+
+
+def test_r046_a_mistyped_question_of_the_list_is_refused_not_answered(fake):
+    # Otherwise a typing mistake in the site's tests would bring "answered"
+    # and the test would check the wrong result without anyone noticing.
+    status, body, _ = _ask(fake, "fake: limit_reached per_vistor")
+    assert status == 400 and body["result"] == "invalid_request"
+    assert "--list" in body["text"]
+
+
+def test_r046_r011_the_fake_refuses_a_question_over_the_limit_naming_the_limit(fake):
+    status, body, _ = _ask(fake, "x" * 501)
+    assert status == 400 and body["result"] == "invalid_request"
+    assert "500 characters" in body["text"]
+
+
+def test_r046_r011_the_fake_refuses_too_many_earlier_turns_and_unknown_fields(fake):
+    turns = [{"role": "visitor", "text": "t"}] * 7
+    status, body, _ = _call(
+        f"{fake}/v1/questions", {"question": "fake: answered", "earlier_turns": turns}
+    )
+    assert status == 400 and body["result"] == "invalid_request"
+    assert "6 earlier turns" in body["text"]
+    status, body, _ = _call(f"{fake}/v1/questions", {"question": "fake: answered", "extra": 1})
+    assert status == 400 and body["result"] == "invalid_request"
+
+
+def test_r046_r011_the_fake_takes_a_question_with_earlier_turns_within_the_limits(fake):
+    turns = [
+        {"role": "visitor", "text": "What is ask-boris?"},
+        {"role": "assistant", "text": "It answers questions [1]."},
+    ]
+    status, body, _ = _call(
+        f"{fake}/v1/questions", {"question": "fake: does_not_know", "earlier_turns": turns}
+    )
+    assert status == 200 and body["result"] == "does_not_know"
+
+
+def test_r046_r011_the_fake_answers_a_body_nested_too_deeply_with_invalid_request(fake):
+    data = b"[" * 200_000
+    call = urllib.request.Request(f"{fake}/v1/questions", data=data)
+    call.add_header("Content-Type", "application/json")
+    with pytest.raises(urllib.error.HTTPError) as refused:
+        urllib.request.urlopen(call, timeout=5)
+    assert refused.value.code == 400
+    assert json.loads(refused.value.read())["result"] == "invalid_request"
+    # And the fake still answers afterwards.
+    status, body, _ = _ask(fake, "fake: answered")
+    assert status == 200 and body["result"] == "answered"
+
+
+@pytest.mark.parametrize("content_type", ["text/plain", None])
+def test_r046_r038_the_fake_refuses_a_body_not_declared_as_json(fake, content_type):
+    status, body, _ = _call(
+        f"{fake}/v1/questions", {"question": "fake: answered"}, content_type=content_type
+    )
+    assert status == 400 and body["result"] == "invalid_request"
+
+
+def test_r046_r038_given_an_origin_the_fake_refuses_a_question_from_any_other():
+    server = fake_service.make_server(port=0, origin="http://localhost:3000")
+    thread = threading.Thread(
+        target=server.serve_forever, kwargs={"poll_interval": 0.01}, daemon=True
+    )
+    thread.start()
+    url = f"http://127.0.0.1:{server.server_address[1]}/v1/questions"
+    question = {"question": "fake: answered"}
+    try:
+        status, body, _ = _call(url, question, origin="http://localhost:3000")
+        assert status == 200 and body["result"] == "answered"
+        for origin in ("http://localhost:4000", None):
+            status, body, _ = _call(url, question, origin=origin)
+            assert status == 400 and body["result"] == "invalid_request"
+    finally:
+        server.shutdown()
+        server.server_close()
+        thread.join(timeout=5)
+
+
+def test_r046_with_no_origin_given_the_fake_does_not_check_where_a_question_is_from(fake):
+    # Started without --origin, the fake serves tests that are not a page.
+    status, body, _ = _call(
+        f"{fake}/v1/questions", {"question": "fake: answered"}, origin="http://anywhere.example"
+    )
+    assert status == 200 and body["result"] == "answered"
+
+
 def test_r046_the_list_can_be_printed_for_whoever_writes_the_sites_tests(capsys):
     assert fake_service.main(["--list"]) == 0
     printed = capsys.readouterr().out
@@ -175,7 +275,9 @@ def test_r046_a_page_of_the_given_origin_may_read_the_fakes_answers():
     thread.start()
     base = f"http://127.0.0.1:{server.server_address[1]}"
     try:
-        _, _, headers = _ask(base, "fake: answered")
+        _, _, headers = _call(
+            f"{base}/v1/questions", {"question": "fake: answered"}, origin="http://localhost:3000"
+        )
         assert headers["Access-Control-Allow-Origin"] == "http://localhost:3000"
         # A question sent as JSON makes a browser ask first.
         request = urllib.request.Request(f"{base}/v1/questions", method="OPTIONS")
@@ -215,6 +317,7 @@ def test_r046_the_fake_imports_nothing_that_could_call_a_model_or_reach_out():
         "datetime",
         "http.server",
         "ask_boris",
+        "ask_boris.request",
         "ask_boris.results",
     }
     assert _imports(PACKAGE / "fake_service.py") <= allowed
