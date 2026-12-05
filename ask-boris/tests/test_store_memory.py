@@ -122,6 +122,16 @@ def test_r018_a_complete_version_cannot_be_given_other_passages():
         store.write_version("v1", MODEL, [RAILWAY])
 
 
+def test_r018_a_version_with_no_passages_cannot_be_completed():
+    # An empty index marked complete would look ready and answer every
+    # search with nothing, which the service would show as "does not know".
+    store = InMemoryStore()
+    store.write_version("v1", MODEL, [])
+    with pytest.raises(ValueError):
+        store.complete_version("v1", units=0.0, at=NOW)
+    assert store.version_is_complete("v1") is False
+
+
 # --- R-041: a removed source leaves the index -------------------------------
 
 
@@ -196,6 +206,15 @@ def test_r036_a_search_returns_no_more_than_its_limit():
     store = _complete_store()
     assert len(store.search_by_vector("v1", (1.0, 1.0, 1.0), limit=2)) == 2
     assert len(store.search_by_text("v1", "the service site decision", limit=2)) == 2
+
+
+@pytest.mark.parametrize("limit", [0, -1])
+def test_r036_a_limit_below_one_is_refused(limit):
+    store = _complete_store()
+    with pytest.raises(ValueError):
+        store.search_by_vector("v1", (1.0, 0.0, 0.0), limit=limit)
+    with pytest.raises(ValueError):
+        store.search_by_text("v1", "Railway", limit=limit)
 
 
 def test_r036_a_text_search_finds_an_identifier_exactly():

@@ -1219,7 +1219,7 @@ approved and before the code, and each names its requirement.
 | R-043 Wake time | Monitoring | Not written |
 | R-044 The visitor's address is kept nowhere | Test | Not written |
 | R-045 No model is named in production | Test | Not written |
-| R-046 A fake of the service for the site | Test | Not written; depends on OQ-045 |
+| R-046 A fake of the service for the site | `test_r046_...` in `tests/test_fake_service.py` | In part: the fake returns each of the seven results from its written list and both answers of the ready check, calls no model and listens on the loopback address only; nothing else in the package imports it. That the deployed service treats the fake's questions as ordinary ones is proven with the HTTP layer (T-10). Its form is to be agreed with `site` (OQ-045) |
 
 ## Open questions
 
