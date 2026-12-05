@@ -54,7 +54,8 @@ Check STATUS.md before starting work.
 ## Cross-project decisions that bind this project
 
 Accepted by the owner on 2026-12-03. Full text in ../shared/DECISIONS.md; interfaces
-in ../shared/CONTRACTS.md (all currently Proposed).
+in ../shared/CONTRACTS.md (C-001, C-002 and C-009 Active since 2026-12-05,
+D-069).
 
 - Provides log aggregation alongside metrics (D-011).
 - Owns one tracing pipeline carrying application and LLM traces (D-012).
