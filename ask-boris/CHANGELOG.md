@@ -12,6 +12,14 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
   versions without hashes, and what they depend on at no stated version
   (OQ-051; part of OQ-050). Tests written first:
   `tests/test_test_tools.py`, for R-025.
+- Fixed: a request body nested too deeply for Python's JSON reader made
+  `request.parse` fail with an error of its own instead of refusing the
+  request, and in the fake no result was returned. It is now refused as
+  not JSON (R-011). Tests written first, in `tests/test_request.py` and
+  `tests/test_fake_service.py`. Found by the coordinating session's
+  review of pull request 100.
+- Added: OQ-055 (no limit on a body's size in bytes, with a proposed
+  wording; a question of invisible characters only is not "empty").
 - Added: a first part of design task T-10, `ask_boris/request.py`: the
   checks on a request as functions that call nothing. `parse` refuses a
   body that is not in the form of C-006 (rule C006-5), an empty question,

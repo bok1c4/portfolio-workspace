@@ -108,6 +108,15 @@ def test_r011_a_request_that_is_not_in_the_form_of_c006_5_is_refused(body):
         request.parse(body)
 
 
+@pytest.mark.parametrize("body", [b"[" * 200_000, b'{"question":' + b"[" * 200_000])
+def test_r011_a_body_nested_too_deeply_to_read_is_refused_not_an_error(body):
+    # Python's JSON reader gives up on such a body with RecursionError,
+    # which is not the error it raises for other bodies that are not JSON.
+    with pytest.raises(InvalidRequest) as refused:
+        request.parse(body)
+    assert "not JSON" in refused.value.text
+
+
 def test_r011_a_refusal_names_what_was_wrong_and_repeats_nothing_that_was_sent():
     with pytest.raises(InvalidRequest) as refused:
         request.parse(_body(question="q", secret_field="do-not-echo-me"))

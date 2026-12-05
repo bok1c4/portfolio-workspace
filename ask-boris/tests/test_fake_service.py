@@ -166,6 +166,19 @@ def test_r046_r011_the_fake_takes_a_question_with_earlier_turns_within_the_limit
     assert status == 200 and body["result"] == "does_not_know"
 
 
+def test_r046_r011_the_fake_answers_a_body_nested_too_deeply_with_invalid_request(fake):
+    data = b"[" * 200_000
+    call = urllib.request.Request(f"{fake}/v1/questions", data=data)
+    call.add_header("Content-Type", "application/json")
+    with pytest.raises(urllib.error.HTTPError) as refused:
+        urllib.request.urlopen(call, timeout=5)
+    assert refused.value.code == 400
+    assert json.loads(refused.value.read())["result"] == "invalid_request"
+    # And the fake still answers afterwards.
+    status, body, _ = _ask(fake, "fake: answered")
+    assert status == 200 and body["result"] == "answered"
+
+
 @pytest.mark.parametrize("content_type", ["text/plain", None])
 def test_r046_r038_the_fake_refuses_a_body_not_declared_as_json(fake, content_type):
     status, body, _ = _call(
