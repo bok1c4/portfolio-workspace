@@ -98,8 +98,8 @@ Three things follow from that rule:
   the `evals` session, reworded what C-010's reason `usage_unknown` means:
   no Workers AI call reported the units it used. Format version kept at
   1; no result is published yet (evals P-017).
-- **C-005** was made more exact five times on 2026-12-05, during the
-  build of the harness (evals P-015, P-016). Each was agreed by `ask-boris`, the
+- **C-005** was made more exact six times on 2026-12-05, during the
+  build of the harness (evals P-015, P-016, P-018). Each was agreed by `ask-boris`, the
   one consumer with an approved spec, and approved by the owner in the
   `evals` session, as D-069 asks; each is an addition or a clarification,
   so the version is kept.
@@ -121,6 +121,12 @@ Three things follow from that rule:
     everywhere in the file, a key written twice in one mapping is refused,
     and the project's folder is the nearest one above the file that holds
     a `platform.yaml`, whose `project` the eval set must name.
+  - C005-16, with the `evals` amendment S-18: how a dry run ends. Status
+    0 with no fault; 1, naming the cases, when an entry point raised or
+    returned an output that does not meet C005-6, with no check scored;
+    3 and 2 as in a real run; and `--dry` on `main` in CI is refused with
+    4 before anything runs, so a project does not write `--dry` in the
+    `evals` command of its `platform.yaml`.
 
   Which Python version the gate's eval job uses is not fixed yet, and a
   lock of built packages depends on it (evals P-010, for `platform`).
