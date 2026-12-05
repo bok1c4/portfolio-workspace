@@ -8,7 +8,7 @@
 | Brief | Approved 2026-12-04, amended 2026-12-04 |
 | Spec | Approved 2026-12-04, amended 2026-12-04 and 2026-12-05 |
 | Design document | Approved 2026-12-05 |
-| Code | In progress: T-01 and T-03 to T-09 built |
+| Code | In progress: T-01 and T-03 to T-10 built |
 | Eval set and published result | None |
 | Live deployment | None |
 
@@ -51,6 +51,12 @@ written first:
   `max_units`. What is left of the day answers "unknown" until platform
   offers the figure, so R-021 is not met yet. The usage file is T-25's;
   ending the run with a result is T-11's.
+- T-10: what ends a run early. Each refusal or fault of the client library
+  has its own reason and is never scored as a failed case; a deadline of
+  25 minutes is looked at before every case and after the last; a
+  watchdog thread ends the process at the deadline when the run is stuck
+  inside a call. Writing the result these lead to is T-11's, and the
+  command does not use them yet.
 
 `sh evals/bin/test.sh` runs two stages: tests on the standard library
 only, with no install and no network; and tests through platform's library

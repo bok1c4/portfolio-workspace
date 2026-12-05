@@ -4,6 +4,28 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-05
 
+- Fixed: the watchdog did not end the process. It handed `os._exit` a
+  member of the status enumeration instead of its number, so at the
+  deadline the result was written, the watchdog's thread died on a type
+  error and the process carried on, ending with status 0. Found by the
+  coordinating session's review of pull request 102; the tests had used a
+  stand-in for the exit and could not see it. It now hands over the
+  number. A run that ends while the watchdog is writing waits for it
+  (`wait_for_the_end`), so the write is not cut short and the status is
+  the watchdog's. 3 tests, two of which start a real child process and
+  check its exit status, written first.
+- Added: design task T-10. `harness/portfolio_evals/ending.py` gives the
+  did-not-finish reason for whatever ends a run early: "limit reached",
+  "no capacity" or a fault from the client library, each with its own
+  reason, and the run's own endings (allowance, time limit, preparation).
+  A deadline of 25 minutes is looked at before every case and after the
+  last, so no case starts after it and a run that ends after it gets no
+  verdict. A watchdog thread writes the result and ends the process at
+  the deadline when the main thread is still inside a call; exactly one
+  of the run and the watchdog writes a result. 17 tests on the standard
+  library and 2 with platform's own error classes, written first. The
+  errors in those 2 are made by the test: no test yet makes the fake
+  gateway itself refuse. Traceability of R-022 and R-023.
 - Decided: amendment S-17 to SPEC.md (R-020, R-045), docs/design.md and
   C-010 (the meaning of `usage_unknown`; the contract is Proposed and the
   format version stays 1, since no result is published). It writes down

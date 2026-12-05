@@ -1,4 +1,5 @@
-"""Running the cases of an eval set (R-005 to R-008, R-010, R-012, R-022;
+"""Running the cases of an eval set (R-005 to R-008, R-010, R-012, R-020,
+R-022, R-023, R-045;
 contract C-005, rules C005-5, C005-6 and C005-14).
 
 Each case is run exactly once, in the order of the file. Its entry point is
@@ -167,6 +168,13 @@ class PreparationFailed(Exception):
     """The preparation did not do what R-045 asks; no case is run."""
 
 
+class TimeLimit(Exception):
+    """The deadline passed before the cases were done (R-023)."""
+
+    def __init__(self) -> None:
+        super().__init__("the run reached its time limit")
+
+
 class AllowanceUsed(Exception):
     """A limit of the run was reached with cases left (R-020)."""
 
@@ -231,16 +239,23 @@ def run_cases(
     *,
     stop_on: tuple[type[BaseException], ...] = (),
     meter: Meter | None = None,
+    deadline: Any = None,
 ) -> list[CaseResult]:
     """Run every case once, in order, and score its fixed checks.
 
     With a `meter`, the calls of each case are added to it, and no case
     starts once a limit is reached: `AllowanceUsed` is raised instead, with
     the cases run so far (R-020).
+
+    With a `deadline`, which is anything with a `passed`, no case starts
+    once it has passed, and a run whose last case ends after it gets no
+    result here either: `TimeLimit` is raised (R-023).
     """
     entry_points = load_entry_points(eval_set)
     results: list[CaseResult] = []
     for case in eval_set.cases:
+        if deadline is not None and deadline.passed:
+            raise TimeLimit
         if meter is not None and meter.used_up:
             raise AllowanceUsed(results)
         entry_point = entry_points[case.entry_point]
@@ -259,4 +274,6 @@ def run_cases(
         if meter is not None:
             meter.add(output["calls"])
         results.append(_score(case, output, None))
+    if deadline is not None and deadline.passed:
+        raise TimeLimit
     return results
