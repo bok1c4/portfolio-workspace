@@ -94,6 +94,10 @@ Three things follow from that rule:
   `usage.lower_bound`, `attempted` and a reader rule, C010-17, before any
   result was published, so its format version is kept. The site meets
   C010-17 when it writes its spec.
+  Later the same day the `evals` amendment S-17, approved by the owner in
+  the `evals` session, reworded what C-010's reason `usage_unknown` means:
+  no Workers AI call reported the units it used. Format version kept at
+  1; no result is published yet (evals P-017).
 - **C-005** was made more exact five times on 2026-12-05, during the
   build of the harness (evals P-015, P-016). Each was agreed by `ask-boris`, the
   one consumer with an approved spec, and approved by the owner in the
