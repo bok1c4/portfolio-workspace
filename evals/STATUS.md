@@ -29,6 +29,8 @@ Active contracts.
 - `platform`: P-010 (the gate changes and the results branch), P-006 (a) (a
   description without a deploy target), P-011 (a judge on the allowed
   list), and its side of SQ-019.
-- The register: C-005, C-010, C-002 and C-009 are Proposed, and nothing is
-  built against a Proposed contract.
-- The coordinating session: proposal P-012.
+- The coordinating session: P-013, a rule that lets the five Proposed
+  contracts be built against, without which no task that touches a
+  contract can start; and P-012.
+- The owner: three amendments to approved text the design asks for, S-12
+  to S-14 (OQ-048).

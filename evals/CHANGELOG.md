@@ -4,6 +4,19 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-05
 
+- Changed: the design draft and ADR-0002 to ADR-0004 after an independent
+  review passed on by the coordinating session. `publish` no longer trusts
+  the result file for project, kind and commit; the circular activation of
+  the contracts is named as a fifth dependency (P-013); the order measure,
+  publish, then the other projects, and the two-day sequence for two
+  judged checks, are stated; installing is kept in a step without keys;
+  the command always leaves a result or a marker; the write permission and
+  its conflict with the workflow's own rule are stated plainly; SQ-019 is
+  offered, not settled; candidates are separated from verified judges;
+  eleven fixed checks, not nine; the `validate` sub-command is dropped.
+  Still a draft.
+- Added: OQ-048, three amendments to approved text the design asks the
+  owner for (S-12 to S-14); proposal P-013; additions to P-010.
 - Decided: by the owner in chat, taken into the design draft: the owner
   labels the judge's cases in chat, and a session records each label
   exactly as given (OQ-044).

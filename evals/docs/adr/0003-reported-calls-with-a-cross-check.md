@@ -16,10 +16,12 @@ OQ-062 (i)). It does emit one model span per call (C009-27).
 ## Decision
 
 The entry point returns the list of its calls, as C005-6 says. The harness
-also counts the model spans emitted while the case ran, and ends the run as
-did not finish when that count and the reported list differ. If counting
-spans from a consumer proves not possible (OQ-045), the harness trusts the
-report until platform offers a record of calls.
+also counts the model spans emitted while the case ran and compares the
+two counts. No requirement says yet what a difference does, so until the
+owner approves one the harness only writes it to the job's log; the design
+asks for an amendment (S-13) under which such a run does not finish. If
+counting spans from a consumer proves not possible (OQ-045), the harness
+trusts the report until platform offers a record of calls.
 
 ## Alternatives considered
 

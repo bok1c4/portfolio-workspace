@@ -15,10 +15,11 @@ measurement may use 2,000 units (R-046).
 
 ## Decision
 
-The first judge to be measured is the model platform's configuration names
-for the hard label. It is named as the judge in `config/judges.yaml` only
-if it reaches the bar. Platform is asked to put it on the allowed list
-(P-011).
+The first candidate judge is the model platform's configuration names for
+the hard label. `config/judges.yaml` lists candidates; any candidate can be
+measured, and only a candidate whose published measurement reaches the bar
+is ever chosen to judge a case. Platform is asked to put this one on the
+allowed list (P-011).
 
 ## Alternatives considered
 
@@ -37,7 +38,9 @@ if it reaches the bar. Platform is asked to put it on the allowed list
 ## Consequences
 
 - Easier: the model is already configured, priced and reachable; its
-  maker differs from those of the simple, medium and fallback models;
+  maker differs from those of the simple and medium models, and, going by
+  the fallback model's name, from the fallback's, which is not verified
+  until its provider's page has been read (OQ-040);
   `ask-boris`'s budget and the arithmetic of OQ-037 already assume its
   cost (about 74 units a call, 1,480 for 20 labelled cases, estimates).
 - Harder: a case the hard model answered has no judge, and such a run does
