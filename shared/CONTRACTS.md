@@ -20,7 +20,7 @@ schema exists at the stated location and both sides' specs refer to it.
 | C-003 | Telemetry out: read-only query access to metrics, logs and traces | platform | incident-agent | Not yet defined | Proposed | 2026-12-03 |
 | C-004 | Fault injection: how a fault from the catalogue is triggered and recorded | platform | incident-agent | Not yet defined | Proposed | 2026-12-03 |
 | C-005 | Eval run: what a project hands the harness (eval set, the way to call the feature, thresholds) and the command and exit status it gets back | evals | ask-boris, odoo-copilot, doc-intake, incident-agent | `evals/contracts/c-005-eval-run.md` | Proposed | 2026-12-03 |
-| C-006 | Question answering: a question in, an answer with citations out | ask-boris | site | Not yet defined | Proposed | 2026-12-03 |
+| C-006 | Question answering: a question in, an answer with citations out | ask-boris | site | `ask-boris/contracts/c-006-question-answering.md` | Proposed | 2026-12-03 |
 | C-007 | Draft record creation through the MCP server's write tools | odoo-copilot | doc-intake | Not yet defined | Proposed | 2026-12-03 |
 | C-008 | Odoo demo definition: version, modules, seed data and reset job to run | odoo-copilot | platform | Not yet defined | Proposed | 2026-12-03 |
 | C-009 | Model access: how a service calls a model through platform's client library, including the request's label and the limits that apply | platform | ask-boris, odoo-copilot, doc-intake, incident-agent, evals | `platform/contracts/c-009-model-access.md` | Proposed | 2026-12-03 |
@@ -46,16 +46,22 @@ schema exists at the stated location and both sides' specs refer to it.
   the `ask-boris` spec on `main` refers to it; its shape was settled between
   the two project sessions. C-010 stays Proposed until the place results
   are published to is settled (SQ-019) and the site's spec refers to it.
-- **C-006** is to be written with the `ask-boris` spec, at
-  `ask-boris/contracts/c-006-question-answering.md`. It must be able to
-  carry: a question together with the earlier turns of the same visit, which
-  the browser supplies (D-059); an answer with citations, each a source the
-  visitor can open; the distinct results "does not know", "declined", "limit
-  reached" (per visitor, per question, daily) and "no capacity"; and the
-  visitor's address, reaching `ask-boris` in a form a visitor cannot forge
-  (C-009). It must not require either side to store question or answer text
-  (D-049). Whether the browser or the site's server calls `ask-boris` is
-  open and needs `site`.
+- **C-006** was written with the `ask-boris` spec, approved on 2026-12-04.
+  It is written for the visitor's browser calling `ask-boris` directly, as
+  the owner chose in the `ask-boris` session (D-067). The site has the same
+  question open on its side (site OQ-016), so the rules that depend on it
+  hold only if the site's spec agrees, and the contract stays Proposed
+  until the site's spec refers to it. It carries a question together with
+  the earlier turns of the same visit, which the browser supplies (D-059);
+  an answer with citations, each a source the visitor can open; the
+  distinct results "does not know", "declined", "limit reached" (per
+  visitor, per question, daily), "no capacity" and "invalid request"; and
+  it requires neither side to store question or answer text (D-049). The
+  visitor's address is the one the host reports for the connection
+  (C-009), which waits on platform confirming the header.
+- **C-005** is referred to by the `ask-boris` spec on `main`, its first
+  consumer. It stays Proposed until the harness exists and the eval set
+  has run against it.
 - **C-011** exists because `platform` owns the Supabase projects (D-054) and
   `ask-boris` cannot build its first slice without a database. Providing
   the databases is not yet a goal in platform's approved brief. Any later
