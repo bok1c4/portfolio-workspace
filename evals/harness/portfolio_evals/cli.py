@@ -126,7 +126,17 @@ def main(argv: Sequence[str]) -> int:
         if args.command is None:
             raise _UsageError("a command is needed: run <eval set file>")
         if args.command == "run":
-            return run_eval_set(eval_set=args.eval_set, dry=args.dry).value
+            try:
+                return run_eval_set(eval_set=args.eval_set, dry=args.dry).value
+            except SystemExit:
+                # The project's code runs in this process. If it ends the
+                # process, the status it chose must never be read as a
+                # verdict (R-024): `sys.exit(0)` is not a pass.
+                print(
+                    "portfolio_evals: the harness failed (SystemExit while running)",
+                    file=sys.stderr,
+                )
+                return ExitStatus.HARNESS_FAILED.value
         raise _UsageError(f"unknown command {args.command}")
     except _UsageError as error:
         # The message is the parser's own, about the command line.

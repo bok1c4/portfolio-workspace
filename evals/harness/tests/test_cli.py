@@ -105,6 +105,17 @@ class TheCommand(unittest.TestCase):
         self.assertEqual(status, ExitStatus.HARNESS_FAILED.value)
         self.assertIn("RuntimeError", err)
 
+    def test_r024_project_code_that_exits_with_0_is_never_a_pass(self) -> None:
+        # Whatever slips past the runner: an exit raised while an eval set is
+        # being run is the harness failing, never the status it carries.
+        for code in (0, None, 1, "text"):
+            with self.subTest(code=code), mock.patch.object(
+                cli, "run_eval_set", side_effect=SystemExit(code)
+            ):
+                status, _, err = run_main("run", "eval-set.yaml")
+                self.assertEqual(status, ExitStatus.HARNESS_FAILED.value)
+                self.assertIn("SystemExit", err)
+
     def test_r042_an_unexpected_error_is_reported_by_its_kind_only(self) -> None:
         # R-042, second criterion: the text of an error is never written.
         marker = "MARKER-do-not-print"

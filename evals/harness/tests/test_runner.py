@@ -349,5 +349,49 @@ class Preparation(unittest.TestCase):
                 self.assertIn("prepare", "\n".join(raised.exception.faults))
 
 
+class AFeatureThatEndsTheProcess(unittest.TestCase):
+    """`sys.exit(0)` in a project's code must never read as a pass (R-024)."""
+
+    def test_r007_a_feature_that_exits_fails_its_case_and_the_run_goes_on(self) -> None:
+        results = run(case("a", "exits?"), case("b", "Which language?"))
+        self.assertEqual(results[0].error, "SystemExit")
+        self.assertIs(results[0].passed, False)
+        self.assertIs(results[1].passed, True)
+
+    def test_r003_a_module_that_exits_when_imported_refuses_the_set(self) -> None:
+        points = {"answer": {"callable": "tests.fake_project.exits_on_import:answer",
+                             "kind": "answer"}}
+        with self.assertRaises(EvalSetRefused) as raised:
+            runner.load_entry_points(eval_set(case("a", "q?"), entry_points=points))
+        self.assertIn("SystemExit", "\n".join(raised.exception.faults))
+
+    def test_r003_a_preparation_module_that_exits_when_imported_refuses_the_set(self) -> None:
+        cases = eval_set(case("a", "q?"), prepare={
+            "callable": "tests.fake_project.exits_on_import:prepare", "max_units": 1})
+        with self.assertRaises(EvalSetRefused):
+            runner.load_entry_points(cases)
+
+    def test_r045_a_preparation_that_exits_is_preparation_failed(self) -> None:
+        cases = eval_set(case("a", "q?"), prepare={
+            "callable": f"{ENTRY}:prepare_that_exits", "max_units": 1})
+        with self.assertRaises(runner.PreparationFailed) as raised:
+            runner.prepare(cases)
+        self.assertIn("SystemExit", str(raised.exception))
+
+
+class AmountsThatAreNotNumbers(unittest.TestCase):
+    def test_r020_an_infinite_or_undefined_amount_does_not_meet_the_contract(self) -> None:
+        for amount in (float("inf"), float("-inf"), float("nan")):
+            with self.subTest(amount=amount):
+                cases, meter = spending([entry.call_using(amount)])
+                results = runner.run_cases(cases, meter=meter)
+                self.assertEqual(results[0].error, runner.MALFORMED)
+                self.assertEqual(meter.units, 0)
+
+    def test_r045_a_preparation_reporting_an_infinite_amount_fails(self) -> None:
+        with self.assertRaises(runner.PreparationFailed):
+            runner.prepare(prepared([entry.call_using(float("inf"))]))
+
+
 if __name__ == "__main__":
     unittest.main()

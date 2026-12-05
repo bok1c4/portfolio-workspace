@@ -4,8 +4,9 @@ contract C-005, rules C005-5, C005-6 and C005-14).
 
 Each case is run exactly once, in the order of the file. Its entry point is
 called in this process with a copy of the case's input and nothing else of
-the case. A feature that raises an ordinary error, or returns an output that
-does not meet C005-6, fails that case and the run goes on. An error of the
+the case. A feature that raises an ordinary error, tries to end the process
+(`sys.exit`), or returns an output that does not meet C005-6, fails that
+case and the run goes on. An error of the
 kinds in `stop_on`, which are the client library's refusals and faults, is
 not caught here: it reaches the caller, which ends the run.
 
@@ -17,6 +18,7 @@ from __future__ import annotations
 
 import copy
 import importlib
+import math
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass
 from typing import Any
@@ -68,7 +70,14 @@ def _is_count_or_none(value: Any) -> bool:
 def _is_amount_or_none(value: Any) -> bool:
     if value is None:
         return True
-    return isinstance(value, int | float) and not isinstance(value, bool) and value >= 0
+    # Not infinite and not undefined: such a total would compare false with
+    # every limit (R-020).
+    return (
+        isinstance(value, int | float)
+        and not isinstance(value, bool)
+        and math.isfinite(value)
+        and value >= 0
+    )
 
 
 def _call_meets_contract(call: Any) -> bool:
@@ -132,7 +141,7 @@ def load_entry_points(eval_set: EvalSet) -> dict[str, Callable[[Mapping[str, Any
         module_name, _, function_name = point.callable.partition(":")
         try:
             target = getattr(importlib.import_module(module_name), function_name)
-        except Exception as error:  # noqa: BLE001 - importing runs the project's code
+        except (Exception, SystemExit) as error:  # noqa: BLE001 - importing runs the project's code
             faults.append(f"entry point {name}: cannot be found ({type(error).__name__})")
             continue
         if not callable(target):
@@ -157,7 +166,7 @@ def _find_prepare(eval_set: EvalSet) -> Callable[[], Any]:
     module_name, _, function_name = eval_set.prepare.callable.partition(":")
     try:
         target = getattr(importlib.import_module(module_name), function_name)
-    except Exception as error:  # noqa: BLE001 - importing runs the project's code
+    except (Exception, SystemExit) as error:  # noqa: BLE001 - importing runs the project's code
         raise _NotFound(f"cannot be found ({type(error).__name__})") from None
     if not callable(target):
         raise _NotFound("what it names cannot be called")
@@ -198,7 +207,7 @@ def prepare(eval_set: EvalSet) -> Meter | None:
         raise PreparationFailed(f"the preparation {error}") from None
     try:
         returned = target()
-    except Exception as error:  # noqa: BLE001 - R-045: a refusal or any error
+    except (Exception, SystemExit) as error:  # noqa: BLE001 - R-045: a refusal or any error
         raise PreparationFailed(f"the preparation raised {type(error).__name__}") from None
     if (
         not isinstance(returned, Mapping)
@@ -265,7 +274,7 @@ def run_cases(
             output = entry_point(copy.deepcopy(dict(case.input)))
         except stop_on:
             raise
-        except Exception as error:  # noqa: BLE001 - R-007: any ordinary error fails the case
+        except (Exception, SystemExit) as error:  # noqa: BLE001 - R-007: any error fails the case
             results.append(_score(case, None, type(error).__name__))
             continue
         if not output_meets_contract(output, kind):

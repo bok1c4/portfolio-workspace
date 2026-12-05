@@ -113,5 +113,31 @@ class WhatIsLeftOfTheDay(unittest.TestCase):
         self.assertIsNone(allowance.enough_to_start(None, prepare_max_units=200))
 
 
+class AmountsTheMeterRefuses(unittest.TestCase):
+    """A total that is not a number compares false with every limit, which
+    would switch the limits off. The meter never takes one in."""
+
+    def test_r020_an_amount_that_is_not_a_finite_number_is_refused(self) -> None:
+        for amount in (float("inf"), float("-inf"), float("nan"), -1, True, "3"):
+            for measure in (UNIT, REQUEST):
+                with self.subTest(amount=amount, measure=measure):
+                    meter = run_meter()
+                    with self.assertRaises(ValueError):
+                        meter.add([call_using(amount, measure)])
+                    self.assertEqual((meter.units, meter.requests), (0, 0))
+
+    def test_r020_a_refused_call_leaves_the_earlier_ones_of_its_list_uncounted(self) -> None:
+        meter = run_meter()
+        with self.assertRaises(ValueError):
+            meter.add([call_using(10), call_using(float("inf"))])
+        self.assertEqual(meter.units, 0)  # all of a list or none of it
+
+    def test_r020_the_total_is_always_a_number(self) -> None:
+        meter = run_meter()
+        meter.add([call_using(1e308), call_using(1e308)])  # the sum overflows
+        self.assertTrue(meter.over)
+        self.assertTrue(meter.used_up)
+
+
 if __name__ == "__main__":
     unittest.main()

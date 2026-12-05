@@ -722,6 +722,7 @@ are made in SPEC.md, C-005, C-010 and its schema; CHANGELOG.md lists them.
 | S-15 | A measurement started without naming a pair measures the first stale, measurable pair that is not excluded, or nothing; an unfinished attempt records its pair | R-015; Glossary; C010-10; schema |
 | S-16 | R-042 covers what the harness writes itself; what an entry point returns or prints is the project's duty | R-042; C005-19 |
 | S-17 | Approved after the design, 2026-12-05 (OQ-055). Usage that is not reported: a fallback call is one request; "none reported" is read for units only; a preparation that reported no units fails | R-020, R-045; C010-10 |
+| S-18 | Approved after the design, 2026-12-05 (OQ-059). How a dry run ends: 0 with no fault; 1 when an entry point raised or returned a wrong output, no check scored; refused with 4 on `main` in CI | R-009, R-025; C005-16 |
 
 Withdrawn before approval: ending a run when the calls a feature reported
 differ from the calls the library made (ADR-0003, OQ-045).
