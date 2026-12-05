@@ -2,6 +2,12 @@
 
 Newest first. Format is described in ../shared/CONVENTIONS.md.
 
+## 2026-12-05
+
+- Removed: the throwaway `whoami` service used for the header check of
+  T-03, deleted from the Railway project at the owner's word. Railway
+  showed `probe` as sleeping when idle (OQ-063 (j), (m)).
+
 ## 2026-12-04
 
 - Changed: `address_from_headers` reads `X-Real-Ip` for `railway`, the
