@@ -8,7 +8,7 @@
 | Brief | Approved 2026-12-04 |
 | Spec | Approved 2026-12-04; amended the same day, S-1 to S-17, and on 2026-12-05, S-18 to S-24 |
 | Design document | Approved 2026-12-05 |
-| Code | In progress: T-01 merged (the package skeleton, test command and project description); T-02, the seven results and their wording, on a branch |
+| Code | In progress: T-01 and T-02 merged (the skeleton and project description; the seven results and their wording); T-04, the chunker and index version, on a branch |
 | Eval set and published result | None |
 | Live deployment | None |
 
@@ -22,9 +22,9 @@ call, no real database, nothing deployed.
 | Task | State | Why it waits |
 | --- | --- | --- |
 | T-01 Skeleton, test command, `platform.yaml` | Merged (pull request 74) | The description does not yet name the eval command or the key names: see below. The owner chose to merge it so |
-| T-02 The seven results and their wording | In a pull request | |
-| T-04 Chunker, index version | Next | The tests that read GitHub wait on `platform` (P-010 (l)); the rest does not |
-| T-09 Result builder | Not started | After T-02 and T-04 |
+| T-02 The seven results and their wording | Merged (pull request 77) | |
+| T-04 Chunker, index version | In a pull request, in part | Done: passages, links, status marks, hashes, the index version, the estimate and the maximum's rule. Not done: the recorded version file and the command that checks it, which need the pin file (T-03, the owner) and GitHub from the `tests` job (P-010 (l)) |
+| T-09 Result builder | Next | After T-04 is merged |
 | T-05 Index store, in-memory half | Not started | |
 | T-16 Fake service for the site | Not started | Can be built; its form is to be agreed with `site` (OQ-045) |
 | T-06 to T-08, T-10 | Not started | After the tasks above; they run on platform's fakes |
@@ -56,8 +56,10 @@ Proposed until the site's spec is approved (D-067, D-069).
 
 ## Next
 
-- T-04, then T-09 and the in-memory half of T-05, then T-16, each in its
-  own small pull request.
+- T-09, the in-memory half of T-05, then T-16, each in its own small pull
+  request.
+- The owner decides OQ-046 (a unit too long for a passage) before T-07,
+  and sees OQ-047 (three stale figures).
 - The owner answers OQ-038 and supplies the profile and the repository
   list (OQ-017).
 - `platform` answers proposals P-008 and P-010 (its OQ-064).

@@ -4,6 +4,25 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-05
 
+- Added: design task T-04, in part, `ask_boris/chunker.py`: a source is
+  cut at headings, a long section at paragraphs or list items, a long
+  table by row with its header; each passage has its title, heading trail,
+  section and a link to its file on GitHub at the pinned commit, with the
+  anchor GitHub gives the heading; status marks for open questions,
+  unapplied proposals, drafts, proposed contracts and the undecided
+  section; a hash per passage and per embedded text; the index version
+  over the passages that are not synthetic; the estimate of units and the
+  rule for an update's maximum. Tests written first:
+  `tests/test_chunker.py`, for R-004, R-008, R-018, R-019 and R-021.
+- Changed: not built in T-04: the recorded index version file and the
+  command that checks it. They need the pin file (T-03) and GitHub from
+  the `tests` job (P-010 (l)).
+- Added: OQ-046, a paragraph, item, row or code block too long for a
+  passage, which the design does not cover: 58 of 2,061 passages on this
+  repository's documents, the largest 9,662 characters. OQ-047, three
+  figures in the approved documents that the chunker's measurement
+  corrects: 2,061 passages, not 600 to 900; a maximum of 550 units, not
+  500.
 - Added: design task T-02, `ask_boris/results.py`: the seven results of
   C-006 with their HTTP status and fields, and the English wording of the
   six that are not answers. `unavailable` and `no capacity` take no
