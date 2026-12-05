@@ -1196,9 +1196,9 @@ approved and before the code, and each names its requirement.
 | R-020 Counted calls per question | Test | Not written |
 | R-021 Size of a model call | Test | Not written |
 | R-022 Answer time | Monitoring | Not written |
-| R-023 Memory | Monitoring | Not written; depends on OQ-025 |
+| R-023 Memory | `test_r023_description_states_the_memory_budget` in `tests/test_description.py`; monitoring | In part: the budget is stated. Nothing is measured; depends on OQ-025 |
 | R-024 Sleeps when idle | Test | Not written |
-| R-025 The gate | Test | Not written |
+| R-025 The gate | `test_r025_...` in `tests/test_description.py` and `tests/test_package.py` | In part: the description names the test command. The eval command is not named yet; a strict expected-failure test marks it (design tasks T-13, T-14) |
 | R-026 No question or answer text is kept in production | Test | Not written |
 | R-027 The visitor's address | Test | Not written; depends on OQ-020, OQ-032 |
 | R-028 One question per request | Test | Not written |

@@ -1,0 +1,33 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ask-boris"
+version = "0.1.0"
+description = "Answers questions about the owner's work from supplied sources, with citations."
+requires-python = ">=3.12"
+license = { text = "MIT" }
+# No runtime dependency yet. Each is added by the task whose code needs it
+# (docs/design.md, "Task breakdown").
+dependencies = []
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8",
+    "ruff>=0.6",
+    "pyyaml>=6",
+]
+
+[tool.setuptools]
+packages = ["ask_boris"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "W"]

@@ -4,6 +4,18 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-05
 
+- Added: design task T-01. The installable package `ask_boris` (empty),
+  `pyproject.toml`, the test command `scripts/test.sh` (pytest and ruff in
+  a throwaway environment), and `platform.yaml` naming the service `api`,
+  the Railway target, 256 MB and the test command. Tests written first:
+  `tests/test_description.py` and `tests/test_package.py`, for R-025 and
+  R-023.
+- Changed: `platform.yaml` does not yet name the eval command or the key
+  names. The gate's `evals` and `keys` jobs run on every push to `main`,
+  and neither the harness's script nor a Railway service exists. R-025 is
+  met in part; an expected-failure test marks the gap.
+- Changed: STATUS.md: phase Build, with the state of every task and what
+  each waits for. SPEC.md: traceability rows for R-023 and R-025.
 - Fixed: `docs/design.md`, "How each requirement is met", had no row for
   R-046, which amendment S-24 added. The row is added (task T-16, form to
   be agreed with `site`, OQ-045). No decision changes.

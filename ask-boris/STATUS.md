@@ -1,41 +1,66 @@
 # Status: ask-boris
 
 - Last updated: 2026-12-05
-- Phase: Design
+- Phase: Build
 
 | Gate | State |
 | --- | --- |
 | Brief | Approved 2026-12-04 |
 | Spec | Approved 2026-12-04; amended the same day, S-1 to S-17, and on 2026-12-05, S-18 to S-24 |
 | Design document | Approved 2026-12-05 |
-| Code | None (tests and eval cases come first; not started) |
+| Code | In progress: T-01, the package skeleton, test command and project description, on a branch |
 | Eval set and published result | None |
 | Live deployment | None |
 
 ## Now
 
-`docs/design.md` was approved by the owner in chat on 2026-12-05, with the
-four decision records in `docs/adr/`, now Accepted. It had been revised
-four times that day after rounds of independent review. No code and no
-test exists; nothing is in progress.
+The build started on 2026-12-05 at the owner's word, relayed by the
+coordinating session. Tests are written before the code they prove and
+name their requirement. Everything runs on fakes: no key, no real model
+call, no real database, nothing deployed.
 
-SPEC.md is approved, with amendments S-1 to S-24: 46 requirements. S-18 to
-S-24 came from the review of the design and were approved by the owner in
-chat on 2026-12-05. Contract C-006 is at version 0.3 and registered, still
+| Task | State | Why it waits |
+| --- | --- | --- |
+| T-01 Skeleton, test command, `platform.yaml` | In a pull request | The description does not yet name the eval command or the key names: see below |
+| T-02 The seven results and their wording | Next | |
+| T-04 Chunker, index version | Not started | The tests that read GitHub wait on `platform` (P-010 (l)); the rest does not |
+| T-09 Result builder | Not started | After T-02 and T-04 |
+| T-05 Index store, in-memory half | Not started | |
+| T-16 Fake service for the site | Not started | Can be built; its form is to be agreed with `site` (OQ-045) |
+| T-06 to T-08, T-10 | Not started | After the tasks above; they run on platform's fakes |
+| T-03 Pin file and sources | Waits on the owner | The profile and the repository list (OQ-017); who moves the pin (OQ-038) |
+| T-05 Postgres half, T-11, T-12 | Waits on `platform` | C-011 has no schema; no database is provided (OQ-019; platform OQ-064) |
+| T-13 Eval set, entry points | Waits on `evals` | The harness and its dry run are not built |
+| T-14 Image, first eval run | Waits on `platform` and `evals` | The database, the eval job, how a build gets platform's library (OQ-039) |
+| T-15, T-19 Measuring and tuning | Wait on T-14 | |
+| T-17 Stage B, go-live | Waits on a verified judge, the owner's labels and the deploy step (OQ-043) | |
+| T-18 Reader for the site's pages | Waits on `site` | How pages map to addresses (OQ-017 (c)) |
+
+Found while doing T-01, not in the design: the gate's `evals` and `keys`
+jobs are switched on for every push to `main`. Naming the eval command in
+`platform.yaml` before `evals/bin/run-evals.sh` and this project's eval
+set exist would fail the gate on `main`; listing key names before a
+Railway service exists is likewise premature. So T-01's description names
+only the test command and the memory budget. SPEC.md R-025 is therefore
+met in part; a test marked as an expected failure holds the place and
+fails loudly once the eval command is added. The eval command comes with
+T-13 and T-14, the key names with T-14.
+
+Also to know: `platformctl railway plan` now lists a service for
+`ask-boris`. It is not to be created before the eval set has reached stage
+B (SPEC.md R-039).
+
+SPEC.md is approved, with amendments S-1 to S-24: 46 requirements. The
+design was approved on 2026-12-05. Contract C-006 is at version 0.3, still
 Proposed until the site's spec is approved (D-067, D-069).
-
-The eval set is planned in two stages. No eval set exists yet. Production
-is not deployed before stage B, when judged checks run (R-039); moving to
-stage B is a spec change the owner approves (S-17).
 
 ## Next
 
-- The owner answers OQ-038 (who moves the pin of this repository's
-  documents) and supplies the profile and the repository list (OQ-017).
-- `platform` answers proposals P-008 and P-010.
-- Tests and eval cases, then code, when the owner starts the build: first
-  the tasks that need nothing from another project (T-01, T-02, T-04,
-  T-09, T-16 and the in-memory half of T-05).
+- T-02, then T-04, T-09 and the in-memory half of T-05, each in its own
+  small pull request.
+- The owner answers OQ-038 and supplies the profile and the repository
+  list (OQ-017).
+- `platform` answers proposals P-008 and P-010 (its OQ-064).
 
 ## Blocked on
 
