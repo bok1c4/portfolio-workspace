@@ -4,6 +4,16 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-05
 
+- Added: design task T-05. `harness/portfolio_evals/specreader.py` reads
+  three things from a project's `SPEC.md`: whether its status line says
+  approved, its requirement headings, and the one table directly under
+  "Thresholds in force" in the eval plan. An eval set is refused when a
+  case names a requirement the spec does not have (R-004), when a
+  threshold differs from the spec's in either direction, or when the spec
+  is not approved (R-048). The spec's requirements that no case names are
+  kept for the result (R-028). Loading an eval set now does all of this.
+  20 tests on the standard library and 6 more on the built environment,
+  written first.
 - Decided: the keys inside `entry_points` (`callable`, `kind`) and
   `prepare` (`callable`, `max_units`), with three rules on how an eval set
   file is read, approved by the owner in chat and agreed by `ask-boris`;

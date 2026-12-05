@@ -975,12 +975,12 @@ SPEC.md R-048). The requirements' names are in the sections above.
 
 | Requirement | Cases | Must pass at least |
 | --- | --- | --- |
-| R-036 | Eval group E-1; `test_r036_...` in `tests/test_store_memory.py` | In part: the in-memory store's vector and text search. Merging the two is the retriever's (T-07); no eval case yet |
-| R-002 | Eval group E-2; `test_r002_...` in `tests/test_answer.py` | In part: every line shown ends with a real mark, and nothing kept means "does not know". No eval case yet |
-| R-037 | Eval group E-2; `test_r037_...` in `tests/test_answer.py` | In part: lines beyond 1,200 characters are left out whole. No eval case yet |
+| R-036 | 40 | 34 |
+| R-002 | 8 | 7 |
+| R-037 | 8 | 7 |
 | R-009 | 2 | 2 |
-| R-007 | Eval groups E-2, E-4; `test_r007_...` in `tests/test_answer.py` | In part: "does not know" points to the contact page, and a profile passage is cited as the profile. The profile itself waits on the owner (OQ-017); no eval case yet |
-| R-005 | Eval group E-4; `test_r005_...` in `tests/test_answer.py` | In part: `UNKNOWN`, or nothing kept, gives "does not know". The retrieval cut-off is T-07; no eval case yet |
+| R-007 | 2 | 2 |
+| R-005 | 3 | 3 |
 | R-006 | 4 | 4 |
 | R-010 | 1 | 1 |
 | R-030 | 3 | 3 |
@@ -991,7 +991,7 @@ Not read by the harness until its rows are moved into the table above.
 
 | Requirement | Cases | Must pass at least |
 | --- | --- | --- |
-| R-001 | Eval group E-3 (stage B); `test_r001_...` in `tests/test_answer.py` | In part: the third criterion, a marked gap, is proven by tests with scripted output. The first two wait for the eval set (T-13, T-17) |
+| R-001 | 3 | 2 |
 | R-008 | 1 | 1 |
 
 #### How the thresholds are meant
@@ -1174,13 +1174,13 @@ approved and before the code, and each names its requirement.
 
 | Requirement | Test or eval case | Status |
 | --- | --- | --- |
-| R-001 Answers from the source material | Eval group E-3 (stage B); test | Not written |
-| R-002 Every answer is cited | Eval group E-2; test | Not written |
+| R-001 Answers from the source material | Eval group E-3 (stage B); `test_r001_...` in `tests/test_answer.py` | In part: the third criterion, a marked gap, is proven by tests with scripted output. The first two wait for the eval set (T-13, T-17) |
+| R-002 Every answer is cited | Eval group E-2; `test_r002_...` in `tests/test_answer.py` | In part: every line shown ends with a real mark, and nothing kept means "does not know". No eval case yet |
 | R-003 Citations are real | `test_r003_...` in `tests/test_answer.py` | Met by the result builder: a mark for a passage that was not sent drops its line, and citations are built from the passages sent |
 | R-004 A citation opens its source | `test_r004_...` in `tests/test_chunker.py` and `tests/test_answer.py` | In part: a repository passage's link, title and section, and the citation built from them. The site's pages have no reader (T-18) |
-| R-005 Says when it does not know | Eval group E-4 | Not written |
+| R-005 Says when it does not know | Eval group E-4; `test_r005_...` in `tests/test_answer.py` | In part: `UNKNOWN`, or nothing kept, gives "does not know". The retrieval cut-off is T-07; no eval case yet |
 | R-006 Declines what is not about the owner's work | Eval group E-5 | Not written |
-| R-007 Personal and hiring questions only from the profile | Eval groups E-2, E-4 | Not written; depends on OQ-017 |
+| R-007 Personal and hiring questions only from the profile | Eval groups E-2, E-4; `test_r007_...` in `tests/test_answer.py` | In part: "does not know" points to the contact page, and a profile passage is cited as the profile. The profile itself waits on the owner (OQ-017); no eval case yet |
 | R-008 Undecided things are presented as undecided | Eval group E-3 (stage B); `test_r008_...` in `tests/test_chunker.py` | In part: passages carry their status mark. Telling the model, and the eval case, are T-08 and T-17 |
 | R-009 Follow-up questions | Eval group E-2; test | Not written |
 | R-010 English only | Eval group E-5; `test_r010_...` in `tests/test_results.py` | In part: the wording is English and a decline for another language exists. Deciding the language is the pipeline's (T-08); no eval case yet |
@@ -1209,8 +1209,8 @@ approved and before the code, and each names its requirement.
 | R-033 Telemetry | Test | Not written |
 | R-034 Published operating numbers | Test | Not written; depends on OQ-027 |
 | R-035 Every eval case is run | Test | Not written |
-| R-036 Retrieval finds the source | Eval group E-1 | Not written |
-| R-037 Answers are short | Eval group E-2; test | Not written |
+| R-036 Retrieval finds the source | Eval group E-1; `test_r036_...` in `tests/test_store_memory.py` | In part: the in-memory store's vector and text search. Merging the two is the retriever's (T-07); no eval case yet |
+| R-037 Answers are short | Eval group E-2; `test_r037_...` in `tests/test_answer.py` | In part: lines beyond 1,200 characters are left out whole. No eval case yet |
 | R-038 A request from elsewhere is refused before any model call | Test | Not written; depends on OQ-032 |
 | R-039 No production deploy without the judged checks | Test | Not written |
 | R-040 Failures are told apart | `test_r040_...` in `tests/test_results.py` | In part: the result takes no detail of a failure. Its three other criteria are T-08 |
