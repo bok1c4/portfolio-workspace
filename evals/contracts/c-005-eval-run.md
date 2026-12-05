@@ -45,12 +45,33 @@ the command (C005-10). The harness holds no case of any project.
 | --- | --- | --- | --- |
 | `schema_version` | integer, exactly `1` | yes | Version of this contract |
 | `project` | string | yes | The project's name; equals its folder and the `project` of its `platform.yaml` (C-001) |
-| `entry_points` | mapping, at least one | yes | Name to a callable of the project, and the kind of output it returns: `answer` or `retrieval` (C005-5, C005-6) |
-| `prepare` | mapping | no | A callable run once before the cases, and `max_units`, the most Workers AI units it may use (C005-17) |
+| `entry_points` | mapping, at least one | yes | A name the project chooses, to a mapping with `callable`, written `"package.module:function"`, and `kind`, the kind of output it returns: `answer` or `retrieval` (C005-5, C005-6) |
+| `prepare` | mapping | no | `callable`, written like an entry point's and run once before the cases, and `max_units`, the most Workers AI units it may use (C005-17) |
 | `thresholds` | mapping | yes | Requirement ID to `min_passed` and `of`: at least `min_passed` of its `of` cases must pass. Every requirement a case names MUST have one, and `of` MUST equal the number of cases that name it |
 | `cases` | list, at least one | yes | The cases (C005-3) |
 
-Unknown fields are refused.
+As an eval set writes them:
+
+```yaml
+entry_points:
+  answer: {callable: "example.evals:answer", kind: answer}
+  retrieve: {callable: "example.evals:retrieve", kind: retrieval}
+prepare: {callable: "example.evals:prepare", max_units: 250}
+thresholds:
+  R-001: {min_passed: 7, of: 8}
+```
+
+- **Unknown fields are refused**, everywhere in the file: in the eval set,
+  in an entry point, in `prepare`, in a threshold, in a case, in a case's
+  `input`, and in a case's `expected`, where a key that none of the case's
+  checks reads is refused.
+- **A key written twice** in one mapping is refused. YAML alone would keep
+  the last one without a word.
+- **The project's folder** is the nearest folder above the eval set file
+  that holds a `platform.yaml`. `project` MUST be that folder's name and
+  the `project` that file names. Nothing else of that file is read.
+- The file is read as plain data: text, numbers, true and false, lists and
+  mappings. A file that asks for anything else to be built is refused.
 
 **C005-3. A case.** (R-003, R-004, R-006, R-043)
 
@@ -326,7 +347,10 @@ address.
 
 ## Versioning
 
-`schema_version` is `1`. On 2026-12-05 three additions were made with the
+`schema_version` is `1`. On 2026-12-05 the keys inside `entry_points` and
+`prepare`, which version 1 had left unnamed, were named in C005-2, with
+three rules on how the file is read; agreed by `ask-boris`, approved by
+the owner, version kept. On 2026-12-05 three additions were made with the
 agreement of `ask-boris` and the owner's approval, version kept: what
 C005-7's two "every citation" checks do when nothing is cited; a
 project's own `requirements.lock` in C005-10; and the comparison of that

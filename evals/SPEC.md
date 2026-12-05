@@ -1039,15 +1039,15 @@ test and the rest wait for a later task of the design.
 | Requirement | Test or eval case | Status |
 | --- | --- | --- |
 | R-001 One command runs an eval set | `test_r001_*` in `test_cli.py`, `test_run_evals_sh.py` and `test_install_sh.py` | Partly (T-01): the command, its one eval set file, the script a project calls and the script that builds its environment. Running the cases waits for T-04 to T-07 |
-| R-002 The eval set is read from the project's folder | None yet | Not started |
-| R-003 A faulty eval set is refused before any model is called | None yet | Not started |
-| R-004 Every case names the requirement it proves | None yet | Not started |
+| R-002 The eval set is read from the project's folder | `test_r002_*` in `tests_on_fakes/test_evalset_file.py` | Partly (T-04): the eval set is read from one file, and its project must be the folder it is in and the one its description names. That the harness's own folder holds no other project's case is not tested yet |
+| R-003 A faulty eval set is refused before any model is called | `test_r003_*` in `test_evalset.py` and `tests_on_fakes/test_evalset_file.py` | Partly (T-04): every rule of C-005 that the file alone can show, each fault named with its case. Ending a run on a refusal, with no model call, waits for T-07 |
+| R-004 Every case names the requirement it proves | `test_r004_*` in `test_evalset.py` | Partly (T-04): a case naming no requirement, or one not written as an ID, is refused. That the ID exists in the project's spec waits for T-05 |
 | R-005 The feature is called through the project's entry point | None yet | Not started |
 | R-006 The feature never sees what is expected | None yet | Not started |
 | R-007 A feature that breaks on a case fails that case | None yet | Not started |
 | R-008 Each case is run once | `test_r008_no_option_repeats_a_case` | Partly (T-01): no declared option repeats. One call per case waits for T-07 |
 | R-009 A dry run needs no key and spends nothing | `test_r009_*` in `test_cli.py`, `test_run_evals_sh.py` and `tests_on_fakes/test_platform_library.py` | Partly (T-01, T-03): `--dry` exists and is passed on; a call on platform's fakes needs no real key. The dry run itself waits for T-12 |
-| R-010 Fixed checks | `test_r010_*` in `test_checks_fixed.py` | Partly (T-06): all eleven checks of C005-7, each on an output that meets it and one that does not, scored twice; the list is closed, and each check says which kind of output it applies to. Refusing an eval set that names an unknown or unfitting check, or an invalid pattern, waits for T-04 |
+| R-010 Fixed checks | `test_r010_*` in `test_checks_fixed.py` | Partly (T-06): all eleven checks of C005-7, each on an output that meets it and one that does not, scored twice; the list is closed, and each check says which kind of output it applies to. An eval set that names an unknown or unfitting check, a wrong expected value or an invalid pattern is refused (T-04) |
 | R-011 Judged checks | None yet | Not started |
 | R-012 No judge call for a case that already failed a fixed check | None yet | Not started |
 | R-013 The judge is of another family than the model judged | None yet | Not started; depends on platform OQ-061 (a) |
@@ -1056,7 +1056,7 @@ test and the rest wait for a later task of the design.
 | R-016 Labels come only from the owner | None yet | Not started |
 | R-017 A label set can show a careless judge | None yet | Not started |
 | R-018 A case passes only if all its checks pass | `test_r018_*` in `test_verdict.py` | Partly (T-08): the rule and the names of the failed checks. Showing them in a result waits for T-11 |
-| R-019 A requirement is met by its threshold | `test_r019_*` in `test_verdict.py` | Partly (T-08): the first three criteria, and a threshold that does not fit its cases is never scored. Refusing such an eval set before a run waits for T-04 |
+| R-019 A requirement is met by its threshold | `test_r019_*` in `test_verdict.py` | Partly (T-08): the first three criteria, and a threshold that does not fit its cases is never scored. Such an eval set is refused (T-04) |
 | R-020 The run stays inside its allowance | None yet | Not started; depends on OQ-031 |
 | R-021 A run that cannot finish is told so before it starts | None yet | Not started; depends on platform OQ-061 (b) |
 | R-022 A refused or faulty model call ends the run | `test_r022_the_librarys_refusals_are_one_family_of_errors` | Partly (T-03): the library's refusals and faults are one family of errors. Ending a run on them waits for T-10 |
@@ -1080,9 +1080,9 @@ test and the rest wait for a later task of the design.
 | R-040 The harness spends allowance only on judging | None yet | Not started; depends on platform's fake gateway |
 | R-041 Judge agreement | None yet | Not started; depends on OQ-030, SQ-019 |
 | R-042 No key, token or address in what the harness writes itself | `test_r042_an_unexpected_error_is_reported_by_its_kind_only` | Partly (T-01): the command's own error line. Results and telemetry wait for T-11 and T-13 |
-| R-043 Every case declares where its material comes from | None yet | Not started |
+| R-043 Every case declares where its material comes from | `test_r043_a_case_with_no_source_kind_or_another_value` | Built (T-04) |
 | R-044 The judge is sent only the case and its output | None yet | Not started; depends on platform's fake gateway |
-| R-045 Preparation is measured apart from the run | None yet | Not started |
+| R-045 Preparation is measured apart from the run | `test_r045_a_preparation_without_a_maximum` | Partly (T-04): a preparation without a maximum is refused. Running and measuring it waits for T-09 |
 | R-046 A judge measurement stays inside its own allowance | None yet | Not started |
 | R-047 The family of every model is listed | None yet | Not started |
 | R-048 Thresholds equal the project's approved spec | None yet | Not started |

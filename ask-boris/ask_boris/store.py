@@ -47,7 +47,8 @@ class Hit:
 
 class IndexStore(Protocol):
     """What every index store offers. A search raises `LookupError` for a
-    version that is not complete."""
+    version that is not complete and `ValueError` for a limit below 1. A
+    version with no passages cannot be completed."""
 
     def version_is_complete(self, version: str) -> bool: ...
 
@@ -100,6 +101,7 @@ class InMemoryStore:
         return held is not None and held.completed_at is not None
 
     def search_by_vector(self, version: str, vector: Sequence[float], *, limit: int) -> list[Hit]:
+        _check_limit(limit)
         held = self._complete(version)
         query = tuple(float(x) for x in vector)
         hits = []
@@ -113,6 +115,7 @@ class InMemoryStore:
         return hits[:limit]
 
     def search_by_text(self, version: str, query: str, *, limit: int) -> list[Passage]:
+        _check_limit(limit)
         held = self._complete(version)
         words = set(_WORD.findall(query.lower()))
         if not words:
@@ -160,6 +163,9 @@ class InMemoryStore:
         held = self._versions.get(version)
         if held is None:
             raise LookupError(f"no such version: {version!r}")
+        if not held.passage_hashes:
+            # An empty index would look ready and find nothing for anything.
+            raise ValueError("a version with no passages cannot be completed")
         for passage_hash in held.passage_hashes:
             passage = self._passages[passage_hash]
             if (held.model, passage.text_hash) not in self._embeddings:
@@ -182,6 +188,11 @@ class InMemoryStore:
         if held is None or held.completed_at is None:
             raise LookupError(f"the index holds no complete version {version!r}")
         return held
+
+
+def _check_limit(limit: int) -> None:
+    if limit < 1:
+        raise ValueError("a search's limit is at least 1")
 
 
 def _cosine_distance(a: Sequence[float], b: Sequence[float]) -> float:
