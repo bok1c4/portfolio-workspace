@@ -263,6 +263,34 @@ class WritingTheFile(unittest.TestCase):
                 result.write(finished(BAD), Path(folder))
 
 
+class AWriteThatFails(unittest.TestCase):
+    def test_r027_a_write_cut_short_leaves_no_partial_result(self) -> None:
+        # The file appears under its name only once it is whole.
+        document = finished(GOOD)
+        with tempfile.TemporaryDirectory() as folder:
+            with mock.patch("json.dump", side_effect=OSError("disk")):
+                with self.assertRaises(OSError):
+                    result.write(document, Path(folder))
+            self.assertEqual(list(Path(folder).iterdir()), [])
+            # and a later write is not blocked by what the first left
+            self.assertEqual(result.write(document, Path(folder)).name, "result.json")
+
+    def test_r036_a_number_that_is_not_finite_is_never_written(self) -> None:
+        document = finished(GOOD)
+        document["usage"]["workers_ai_units"] = float("inf")
+        with tempfile.TemporaryDirectory() as folder:
+            with self.assertRaises((result.ResultInvalid, ValueError)):
+                result.write(document, Path(folder))
+            self.assertEqual(list(Path(folder).iterdir()), [])
+
+    def test_r034_two_writers_cannot_both_leave_a_result(self) -> None:
+        with tempfile.TemporaryDirectory() as folder:
+            result.write(finished(GOOD), Path(folder))
+            with self.assertRaises(FileExistsError):
+                result.write(finished(BAD), Path(folder))
+            self.assertEqual([p.name for p in Path(folder).iterdir()], ["result.json"])
+
+
 class OnlyOnMain(unittest.TestCase):
     MAIN = {"GITHUB_ACTIONS": "true", "GITHUB_REF": "refs/heads/main"}
 

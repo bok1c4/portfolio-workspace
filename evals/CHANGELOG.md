@@ -4,6 +4,12 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-05
 
+- Fixed: two notes from the coordinating session's review of pull request
+  103. A result is now written under another name and given its name only
+  when whole, so a process ended in the middle leaves no partial
+  `result.json` that a later write could not replace. A number that is not
+  finite is refused instead of being written as invalid JSON. 3 tests,
+  written first.
 - Added: design task T-11. `harness/portfolio_evals/result.py` builds the
   result of a finished run and of a run that did not finish in the format
   of C-010, and writes it as one file only after it passes the schema; a
