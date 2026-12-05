@@ -60,18 +60,22 @@ class AProjectsOwnPins(unittest.TestCase):
             check=False,
         )
 
-    def test_r001_a_package_pinned_at_two_versions_fails_the_install(self) -> None:
-        # C005-10: "a package pinned in both at two different versions fails
-        # the install". The harness pins idna at one version; the project
-        # asks for another.
-        version, _ = pinned("idna")
+    def test_r001_a_package_pinned_at_two_versions_is_refused_for_the_versions(self) -> None:
+        # C005-10: for a package in both files the version must be the same.
+        # The harness pins idna at one version; the project asks for another.
+        # The project's hash is one the harness's file lists, so the only
+        # thing wrong is the version, and the message has to say so.
+        version, entry = pinned("idna")
         other = "3.19" if version != "3.19" else "3.18"
+        a_listed_hash = re.search(r"sha256:([0-9a-f]{64})", entry).group(1)
         (self.project / "requirements.lock").write_text(
-            f"idna=={other} \\\n    --hash=sha256:{'0' * 64}\n"
+            f"idna=={other} \\\n    --hash=sha256:{a_listed_hash}\n"
         )
         done = self.install()
-        self.assertNotEqual(done.returncode, 0)
-        self.assertFalse((self.tmp / "venv" / "src").exists(), "the local folders were installed")
+        self.assertEqual(done.returncode, 4)
+        self.assertIn(f"idna is pinned at {version} by the harness", done.stderr)
+        self.assertIn(f"at {other} by the project", done.stderr)
+        self.assertFalse((self.tmp / "venv").exists(), "an environment was built")
 
     def test_r001_a_hash_the_harness_does_not_list_is_refused_before_installing(self) -> None:
         # C005-10. Without the comparison the installer would check only the

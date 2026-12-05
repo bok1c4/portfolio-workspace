@@ -4,6 +4,11 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-05
 
+- Fixed: the real-install test of a package pinned at two versions gave
+  the project's pin a hash that matches nothing, so it could not tell a
+  refusal for the versions from one for the hash. It now uses a hash the
+  harness's file lists and checks that the refusal names both versions.
+  Found by the coordinating session's review of pull request 87.
 - Decided: an addition to C005-10, approved by the owner in chat and
   agreed by `ask-boris`; version kept. A project's `requirements.lock` is
   compared with the harness's before anything is installed: for a package
