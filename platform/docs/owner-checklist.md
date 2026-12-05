@@ -395,6 +395,8 @@ browser at the owner's word; every setting below was read back from
 Railway's list of changes before the deploy (OQ-063). When typing them:
 watch paths start at the repository root (`/platform/**`), and the
 Dockerfile path is relative to the root folder.
+On 2026-12-05 the memory limit of `probe` was set to 500 MB, the lowest
+step Railway offers (Settings, "Replica Limits"), at the owner's word.
 
 Run `platformctl railway plan` and set each Railway service exactly as it
 prints. This is the one place a setting is typed by hand rather than taken
