@@ -8,7 +8,7 @@
 | Brief | Approved 2026-12-04 |
 | Spec | Approved 2026-12-04; amended the same day, S-1 to S-17, and on 2026-12-05, S-18 to S-24 |
 | Design document | Approved 2026-12-05 |
-| Code | In progress: T-01, T-02, T-04 (in part), T-09, the in-memory half of T-05 and T-16 merged; T-06, the index updater, and T-08, the pipeline, on branches |
+| Code | In progress: T-01, T-02, T-04 (in part), T-09, the in-memory half of T-05 and T-16 and T-06 (in part) merged; T-08, the pipeline, on a branch |
 | Eval set and published result | None |
 | Live deployment | None |
 
@@ -27,7 +27,7 @@ call, no real database, nothing deployed.
 | T-09 Result builder | Merged (pull request 86) | Four ordinary outputs it turns into "does not know" are recorded for T-19 (OQ-048) |
 | T-05 Index store, in-memory half | Merged (pull request 89) | |
 | T-16 Fake service for the site | Merged (pull request 93) | Built with Python's standard library only. Its form is to be agreed with `site` (OQ-045), and it is handed over once C-006 is Active |
-| T-06 Index updater | In a pull request, in part | Done on the in-memory store and platform's fakes. Not done: removing old versions, which no requirement asks for (OQ-049) |
+| T-06 Index updater | Merged in part (pull request 95) | Done on the in-memory store and platform's fakes. Not done: removing old versions, which no requirement asks for (OQ-049) |
 | T-07 Retriever | Waits on the owner | OQ-046, a unit too long for a passage |
 | T-08 Pipeline | In a pull request, in part | `ask_boris/pipeline.py`, on the in-memory store, platform's fakes and a retrieval handed in as a function, since the retriever (T-07) is not built. The wording of the two sets of rules is a first version (T-19). Open: OQ-053 |
 | T-10 HTTP layer | Not started | After T-08; its request checks are in pull request 100 |
