@@ -4,6 +4,22 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-05
 
+- Added: design task T-09, the allowance. `harness/portfolio_evals/allowance.py`
+  holds the run's two limits and a meter that adds up Workers AI units and
+  OpenRouter requests from the calls a feature reports, counts an
+  unreported call as the largest reported, and says when nothing more may
+  start and when the run is over its limit. The runner counts each case's
+  calls, starts no case once a limit is reached, and runs a preparation
+  once, measured apart against its `max_units`; any error, a wrong return
+  or more use than stated is "preparation failed". A preparation that
+  cannot be found refuses the eval set before any case. A call naming a
+  measure other than the two of C-009 does not meet C005-6. What is left
+  of the day answers "unknown" (platform OQ-061 (b)). 16 tests of the
+  allowance and 16 of the runner, written first.
+- Added: OQ-055 (three readings T-09 made where the design is silent on
+  unreported usage), OQ-056 and OQ-057 (two notes from the coordinating
+  session's review of the spec reader). Traceability of R-020, R-021 and
+  R-045.
 - Added: design task T-07, the runner. `harness/portfolio_evals/runner.py`
   finds every entry point before any case runs, runs each case exactly
   once in the order of the file with a copy of its input and nothing else

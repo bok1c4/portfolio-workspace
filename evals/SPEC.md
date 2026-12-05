@@ -1057,8 +1057,8 @@ test and the rest wait for a later task of the design.
 | R-017 A label set can show a careless judge | None yet | Not started |
 | R-018 A case passes only if all its checks pass | `test_r018_*` in `test_verdict.py` | Partly (T-08): the rule and the names of the failed checks. Showing them in a result waits for T-11 |
 | R-019 A requirement is met by its threshold | `test_r019_*` in `test_verdict.py` | Partly (T-08): the first three criteria, and a threshold that does not fit its cases is never scored. Such an eval set is refused (T-04) |
-| R-020 The run stays inside its allowance | None yet | Not started; depends on OQ-031 |
-| R-021 A run that cannot finish is told so before it starts | None yet | Not started; depends on platform OQ-061 (b) |
+| R-020 The run stays inside its allowance | `test_r020_*` in `test_allowance.py` and `test_runner.py` | Partly (T-09): counting, the two limits, unreported usage and no case after a limit are built. The usage file waits for T-25, judge calls for T-15, and the did-not-finish result for T-11; depends on OQ-031 |
+| R-021 A run that cannot finish is told so before it starts | `test_r021_*` in `test_allowance.py` | Not met: the comparison is built (T-09), but what is left of the day is unknown until platform offers it (its OQ-061 (b); T-20) |
 | R-022 A refused or faulty model call ends the run | `test_r022_the_librarys_refusals_are_one_family_of_errors` | Partly (T-03): the library's refusals and faults are one family of errors. Ending a run on them waits for T-10 |
 | R-023 The run ends itself before the job is cut off | None yet | Not started |
 | R-024 The exit status is the verdict | `test_r024_*` in `test_cli.py` and `test_run_evals_sh.py` | Partly (T-01): the five values, zero only for passed, an unexpected error and a misused command end non-zero. The verdict of a finished run and its status are in `test_verdict.py` (T-08). Ending the command with it waits for T-07 to T-11 |
@@ -1082,7 +1082,7 @@ test and the rest wait for a later task of the design.
 | R-042 No key, token or address in what the harness writes itself | `test_r042_an_unexpected_error_is_reported_by_its_kind_only` | Partly (T-01): the command's own error line. Results and telemetry wait for T-11 and T-13 |
 | R-043 Every case declares where its material comes from | `test_r043_a_case_with_no_source_kind_or_another_value` | Built (T-04) |
 | R-044 The judge is sent only the case and its output | None yet | Not started; depends on platform's fake gateway |
-| R-045 Preparation is measured apart from the run | `test_r045_a_preparation_without_a_maximum` | Partly (T-04): a preparation without a maximum is refused. Running and measuring it waits for T-09 |
+| R-045 Preparation is measured apart from the run | `test_r045_a_preparation_without_a_maximum` | Partly (T-04, T-09): a preparation without a maximum is refused; it runs once, is measured apart, and fails as R-045 says (`test_r045_*` in `test_runner.py`). Showing it in a result waits for T-11 |
 | R-046 A judge measurement stays inside its own allowance | None yet | Not started |
 | R-047 The family of every model is listed | None yet | Not started |
 | R-048 Thresholds equal the project's approved spec | `test_r048_*` in `test_specreader.py` and `tests_on_fakes/test_evalset_file.py` | Built (T-05): the table under "Thresholds in force" is read, compared in both directions, and the spec must be marked approved |
