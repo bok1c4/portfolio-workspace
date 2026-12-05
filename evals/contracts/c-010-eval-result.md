@@ -149,7 +149,7 @@ field.
 | `model_fault` | A model call failed |
 | `run_allowance_used` | The run reached its own limit of 1,000 units or 5 fallback requests |
 | `time_limit` | The run reached its time limit |
-| `usage_unknown` | No model call reported what it used, so the run's usage could not even be estimated |
+| `usage_unknown` | No Workers AI call reported the units it used, so the run's usage could not even be estimated |
 | `no_result` | The job ended without leaving a result: it was cut off, or failed before it could write one |
 | `result_refused` | The job's result file did not match the job that produced it and was not published |
 | `judge_answer_unreadable` | A judge's answer was neither a pass nor a fail |

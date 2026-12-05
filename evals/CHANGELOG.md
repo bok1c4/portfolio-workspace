@@ -4,6 +4,14 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-05
 
+- Decided: amendment S-17 to SPEC.md (R-020, R-045), docs/design.md and
+  C-010 (the meaning of `usage_unknown`; the contract is Proposed and the
+  format version stays 1, since no result is published). It writes down
+  the three readings of OQ-055 as built: an unreported fallback call is
+  one request; usage is unknown when no Workers AI call reported its
+  units, whatever a fallback call reported; a preparation that reported no
+  units is "preparation failed". C-005 is unchanged. Wording approved by
+  the owner in chat on 2026-12-05.
 - Decided: OQ-055. The three readings of unreported usage stand as built.
   Given by the owner in chat on 2026-12-05. The spec and design wording
   follows as a separate amendment.

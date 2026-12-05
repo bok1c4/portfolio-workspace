@@ -9,7 +9,9 @@
   the thresholds table form was settled (OQ-042), approved by the owner in
   chat; 2026-12-05, changes S-12 to S-16, listed in CHANGELOG.md, drafted
   with the design after three independent reviews and approved by the
-  owner in chat; they add R-049
+  owner in chat; they add R-049; 2026-12-05, change S-17, listed in
+  CHANGELOG.md, on usage that is not reported (OQ-055), approved by the
+  owner in chat
 
 This spec covers all nine goals of BRIEF.md for the first user, `ask-boris`.
 It says what the harness does, never how. A technology is named only where a
@@ -509,8 +511,9 @@ reaches its spec. See "Out of scope".
   - Given a run that used the fallback model five times with cases left,
     when a sixth such call would be needed, then the result is the same.
   - Given a call whose usage the client library could not report, when the
-    total is kept, then that call is counted as the largest usage any call
-    of the run has reported, and the result marks the total as estimated.
+    total is kept, then a Workers AI call is counted as the largest number
+    of units any call of the run has reported, a fallback call is counted
+    as one request, and the result marks the total as estimated.
   - Given embedding calls made by the feature during a case, when the total
     is kept, then their units are counted.
   - Given a preparation (R-045), when the total is kept, then its usage is
@@ -518,9 +521,12 @@ reaches its spec. See "Out of scope".
   - Given a run on `main`, when it starts and each time the harness learns
     what a call used, then the run's usage so far is written to a file in
     the run's output folder.
-  - Given a run in which at least one model call was made and none
-    reported its usage, when the run is scored, then it ends did not
-    finish with the reason `usage_unknown`.
+  - Given a run in which at least one Workers AI call was made and no
+    Workers AI call reported its units, when the run is scored, then it
+    ends did not finish with the reason `usage_unknown`.
+  - Given such a run in which a fallback call did report its request, when
+    the run is scored, then the result is the same: a request says nothing
+    about units.
 - Verified by: test
 - Depends on: the harness learning every model call the feature made (C-005;
   OQ-031).
@@ -569,6 +575,9 @@ reaches its spec. See "Out of scope".
     for it, that the client library refuses, or that raises any error, when
     the run is made, then it ends did not finish with the reason
     "preparation failed" and no case was run.
+  - Given a preparation whose calls reported no units at all, when the run
+    is made, then it ends did not finish with the reason "preparation
+    failed", because it cannot be shown to have stayed under its maximum.
   - Given an eval set that names no preparation, when the run is made, then
     the cases start at once.
 - Verified by: test
