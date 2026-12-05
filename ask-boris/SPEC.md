@@ -1198,7 +1198,7 @@ approved and before the code, and each names its requirement.
 | R-022 Answer time | Monitoring | Not written |
 | R-023 Memory | `test_r023_description_states_the_memory_budget` in `tests/test_description.py`; monitoring | In part: the budget is stated. Nothing is measured; depends on OQ-025 |
 | R-024 Sleeps when idle | Test | Not written |
-| R-025 The gate | `test_r025_...` in `tests/test_description.py` and `tests/test_package.py` | In part: the description names the test command. The eval command is not named yet; a strict expected-failure test marks it (design tasks T-13, T-14) |
+| R-025 The gate | `test_r025_...` in `tests/test_description.py`, `tests/test_package.py` and `tests/test_test_tools.py` | In part: the description names the test command, and that command installs its tools only from locks with hashes. The eval command is not named yet; a strict expected-failure test marks it (design tasks T-13, T-14) |
 | R-026 No question or answer text is kept in production | Test | Not written |
 | R-027 The visitor's address | Test | Not written; depends on OQ-020, OQ-032 |
 | R-028 One question per request | `test_r028_...` in `tests/test_pipeline.py` | In part: every text call of a request is made in one question, and through platform's library against its fakes one request counts one question and two count two. The HTTP layer is T-10 |
