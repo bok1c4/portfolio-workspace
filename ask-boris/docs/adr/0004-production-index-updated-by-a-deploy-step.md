@@ -30,9 +30,15 @@ one keeps serving its own version of the index.
 
 This project builds the command and makes it safe to run in that position:
 rows keyed by content, a version as a list of passages, nothing deleted by
-an update, batches that are committed, one run at a time, a cap of 250
-units, and a stop without retry on a refused call (docs/design.md,
-"Updating the index").
+an update, batches that are committed, one run at a time, a cap that
+follows the size of the corpus (500 units today), and a stop without retry
+on a refused call. After a successful update the same step removes old
+versions, keeping the newest five and nothing completed in the last day
+(docs/design.md, "Updating the index").
+
+The step must not be skippable when this project changed: platform has
+seen that Railway's "Wait for CI" lets a deploy through when a job was
+skipped, and the new version would then serve with no index.
 
 Which step runs it is `platform`'s to choose (D-055), in this order of
 preference:
@@ -67,11 +73,15 @@ preference:
 ## Consequences
 
 - Going live depends on a deploy step this project does not own (OQ-043).
-- An ordinary update uses about 43 of production's 6,000 units a day, a
-  full one about 195 (estimates). Whether production's share may be used
-  this way is for `platform` and the owner (OQ-043).
+- An ordinary update uses little of production's 6,000 units a day; the
+  first one, which embeds everything, about 320 (estimate). Whether
+  production's share may be used this way is for `platform` and the owner
+  (OQ-043).
 - If production's share is spent, the step fails and the new version waits
   for a new deploy. Nothing in the service retries.
-- A rollback finds its version already in the database and costs nothing.
-- The serving process answers "not ready" until its version is complete,
-  which needs a small addition to C-006 (S-20).
+- A rollback to one of the five kept versions costs nothing. A rollback
+  further back finds no version and answers "not ready" until a deploy
+  writes it again.
+- The serving process answers "not ready" while its version is not
+  complete, which needs an addition to the spec and to C-006 (S-20), and
+  the spec's rule on sleeping needs to allow this one step (S-18).

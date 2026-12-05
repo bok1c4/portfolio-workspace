@@ -4,6 +4,33 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-05
 
+- Changed: `docs/design.md` revised a second time after a second round of
+  review. By point: (1) the index version is computed over the passages
+  that are not synthetic and is recorded in the commit, in
+  `sources/index-version`; a test, the eval preparation, the image build
+  and the production update each check it, which ties the version that
+  passed to the version deployed. (2) The cap on an index update follows
+  the corpus, which is about 1,023,000 characters and not the spec's
+  723,000: one and a half times the estimate, 500 units today, with a
+  test; a preparation that reaches it fails. (3) Citations are verified
+  line by line, one statement to a line with its marks at the end, so no
+  rule for sentence ends is needed; a partly covered question gets a fixed
+  sentence that names no part. (4) A question while the index lacks the
+  build's version is "unavailable" with no model call. (5) Removal of old
+  versions is defined, with what a rollback past five does; a skipped
+  update step is named as an unsolved risk. (6) The response is ready by
+  second 58, the day's counts are written before it within 2 seconds, and
+  nothing but the one late call and its telemetry happens afterwards. (7)
+  Refused requests are counted in telemetry only; a view gives empty days
+  as zeros; the start time is written in the first ready check. (8) Each
+  task names the contract that must be Active; the fake service waits for
+  C-006; the rules for the model calls are `.txt` files and are not
+  indexed.
+- Changed: amendments S-18 to S-20 reworded and S-21 to S-24 added in
+  `docs/spec-amendments.md`, in their final wording for the owner. Not
+  approved; SPEC.md and C-006 are unchanged.
+- Changed: OPEN_QUESTIONS.md: OQ-043 and P-010 extended; proposal P-011
+  added.
 - Changed: `docs/design.md` and the decision records revised after an
   independent review of the draft. By finding: (1) the index is no longer
   updated by the service at start; the update is a command run as a step

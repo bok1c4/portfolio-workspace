@@ -1,6 +1,6 @@
 # Amendments S-1 to S-16 to SPEC.md: ask-boris
 
-- Status: S-1 to S-17 approved 2026-12-04; S-18 to S-20 proposed 2026-12-05,
+- Status: S-1 to S-17 approved 2026-12-04; S-18 to S-24 proposed 2026-12-05,
   not approved
 - Date: 2026-12-04
 - Applies to: SPEC.md as approved on 2026-12-04, and
@@ -426,63 +426,198 @@ contracts are drafts not yet on `main`. They are on `main` since
 2026-12-04, written with the approved `evals` spec, and still Proposed in
 the register.
 
-## S-18 to S-20: from the review of the design (proposed, not approved)
+## S-18 to S-24: from the review of the design (proposed, not approved)
 
-An independent review of the design draft, sent by the coordinating
-session on 2026-12-05 at the owner's request, found three points where the
-design cannot meet the approved text as written. SPEC.md and C-006 are not
-changed until the owner approves these in chat.
+Two rounds of independent review of the design draft, sent by the
+coordinating session on 2026-12-05 at the owner's request, found points
+where the design cannot meet the approved text as written, and two figures
+in the spec that are out of date. SPEC.md and C-006 are not changed until
+the owner approves these in chat. The design has no fallback for a refused
+amendment: the part it carries would have to be redone.
 
-### S-18: R-024 is about the serving process
+The wording below is the final wording put to the owner. It names no
+design document, so the spec stays readable on its own.
 
-R-024 says "the service shall send nothing and connect to nothing except
-while handling a request". The production index has to be written by
-something holding production's keys before a new version serves. The
-design moves that out of the serving process altogether, into a step of
-the deploy (ADR-0004), so a start connects to nothing. The step still runs
-this project's image, and R-024 as worded could be read to forbid it.
+### S-18: The one index update of a deploy
 
-R-024, requirement, new wording: "The serving process shall send nothing
-and connect to nothing except while handling a request."
+R-024 forbids the service to connect to anything except while handling a
+request. Something holding production's keys has to write the index before
+a new version serves.
 
-Added to its "Why": "The index update that runs once as a step of a
-deploy, before a new version serves, is a separate run and not the serving
-process (docs/design.md, ADR-0004)."
+R-024, requirement, new wording: "The deployed service shall send nothing
+and connect to nothing except while handling a request. The one exception
+is the index update that runs once as a step of a deploy, before the new
+version serves, together with the removal of old index versions that
+follows it."
 
-Its two criteria read "the serving process" where they read "the service".
+R-024 gains a criterion: "Given a deployed service, when it starts, wakes
+or runs any process other than that one step of a deploy, then it sends
+nothing and connects to nothing until a request arrives."
 
-### S-19: A model call still in progress when the 60 seconds end
+"Actors", the entry "The index update", new wording: "The step that brings
+the index in line with the source material: in development the
+preparation of an eval run, in production a step of the deploy that runs
+once before a new version serves."
 
-R-042 returns "unavailable" after 60 seconds. Platform's library has no
-time limit a consumer can set, and one call can take about 64 seconds
-(C-009, rule C009-26). A call that is in progress when the 60 seconds end
-cannot be stopped, so its connection outlives the response. R-024's second
-criterion says no connection stays open once a request has returned.
+### S-19: After a response forced by the 60 seconds
 
-R-024, second criterion, new wording: "Given a finished request, when it
-has returned, then no connection of the serving process stays open, except
-that of one model call that was already in progress when the 60 seconds of
-R-042 ended. That call is not retried, starts nothing further, and ends
-within the library's own limit."
+R-042 returns "unavailable" after 60 seconds. Platform's library offers no
+time limit to a consumer, and one call can take about 64 seconds (C-009,
+rule C009-26). A call in progress when the 60 seconds end cannot be
+stopped. R-024 says nothing is sent outside a request and no connection
+stays open after it; R-033 says a request's telemetry has arrived when it
+has returned.
 
-Added to R-042's acceptance: "Given a question with less than 25 seconds
-of its 60 left, when a further model call or a retry would start, then it
-is not started (starting value)."
+R-024, first criterion, new wording: "Given the deployed service with no
+request in progress and none whose response was returned in the last 45
+seconds, when its outbound traffic is watched for 15 minutes, then there
+is none."
+
+R-024, second criterion, new wording: "Given a request whose response has
+been returned, when 45 seconds have passed, then no connection of the
+service is open. Given a response that was not forced by the 60 seconds of
+R-042, when it has been returned and its telemetry sent, then no
+connection of the service is open."
+
+R-024 gains a criterion: "Given a response forced by the 60 seconds of
+R-042 while one model call was in progress, when that call ends, then the
+service has done nothing for that request since the response except let
+platform's library finish that one call and send the request's telemetry:
+no further model call, no retry and no database write."
+
+The 45 seconds are a starting value: at today's limits a call that is
+allowed to start can end at most about 39 seconds after the response.
+
+R-033, first criterion, new wording: "Given any request, when its work has
+ended, which is at the response or at most 45 seconds after a response
+forced by the 60 seconds of R-042, then one trace of it has arrived,
+carrying the kind of result, the number of counted calls and the time
+taken."
+
+R-042 gains a criterion: "Given a question that needs a further model call
+when too little of its 60 seconds is left for one to be started, when that
+point is reached, then the result is **unavailable** and no further call
+is made."
 
 If `platform` adds a time limit to its library's calls (asked in P-010),
-the exception can be removed again.
+this amendment can be withdrawn.
 
-### S-20: The ready check when the index is not ready
+### S-20: "Not ready"
 
-C-006's rule C006-4 says the ready check answers 200 once the service can
-take a question, and says nothing of the time before. With ADR-0004 a
-serving process can be up while the index does not yet hold its version.
+With the index written by a step of the deploy, a service can be running
+while the index does not hold its version, or while the database cannot be
+reached. The approved text says only what a ready check answers once the
+service can take a question.
 
-R-015 gains a criterion: "Given an index that does not hold this build's
-version, when a ready check is sent, then it answers that it is not ready,
-and no model call is made."
+R-015 gains two criteria: "Given an index that does not hold this build's
+version, or a database that cannot be reached, when a ready check is sent,
+then it answers that the service is not ready." and "Given either of
+those, when the ready check is handled, then no model call is made and no
+visitor's count changes."
+
+R-040 gains a criterion: "Given an index that does not hold this build's
+version, or a database that cannot be reached, when a question is asked,
+then the result is **unavailable**, no model call is made and no visitor's
+count changes."
 
 C-006, rule C006-4, gains: "While the service cannot take a question, the
 ready check answers 503 with `{"ready": false}`. The page shows that as
-'cannot be reached'." C-006 becomes version 0.3, a minor version.
+'cannot be reached'. A question sent in that state is answered
+`unavailable` (C006-8)." C-006 becomes version 0.3, a minor version. It is
+a change to a contract: `site` has to agree to it when its spec is
+written, as for the rest of C-006.
 
+### S-21: The size of the source material, and the preparation's maximum
+
+The spec's figures were counted on 2026-12-04: about 723,000 characters,
+about 195 units to embed everything, and a maximum of 250 units for the
+eval run's preparation. On 2026-12-05 the Markdown of this repository is
+about 1,023,000 characters. A maximum of 250 would stop the first eval run
+and the first production update.
+
+"Allowance arithmetic", "The index", new wording: "The documents of this
+repository were about 1,023,000 characters on 2026-12-05, about 256,000
+estimated tokens. Embedding all of them once: 256,000 × 1,075 / 1,000,000
+= about 275 units, and about 320 with the heading trail each passage
+carries (allowing 15 percent; not measured). The repository grows with
+every project, so this figure is counted again whenever the pinned version
+of the sources changes. An ordinary change embeds only what is new."
+
+R-019, "Why", new wording: "The allowance. Embedding all of the source
+material again is about 320 units (see 'Allowance arithmetic'), a third of
+what one eval run may use (D-061)."
+
+Eval plan, the paragraph on the preparation's maximum (S-17), new wording:
+"The eval set states the most units the preparation may use. It is one and
+a half times the estimate for embedding all of the source material,
+rounded up to the next 50: 500 today. A test fails when the stated maximum
+is below that, so it is raised in the same change that grows the source
+material. A preparation that reaches the maximum fails, so the run does
+not finish and no case is run on an incomplete index; what it embedded is
+kept, so the next run needs less. A run does not start unless the day's
+remaining share covers 1,000 units and that maximum together (evals
+SPEC.md R-045)."
+
+Eval plan, the paragraph on preparation, the figures "about 43 for an
+ordinary change, about 195 when every document is embedded again" become
+"little for an ordinary change, about 320 when everything is embedded
+again".
+
+Eval plan, last paragraph of "What one run costs", new wording: "The
+development share is 4,000 units a day for every project's eval runs and
+all other development (D-048). A run of this size uses about 775 units and
+needs 1,500 to be left before it starts, so about three fit in a day."
+
+The same maximum applies to an index update in production.
+
+### S-22: A partly covered question
+
+R-001's third criterion says the answer "says which part it does not
+know". Every statement shown must carry a citation (R-002), and no text a
+model wrote without one may be shown, or a passage carrying an instruction
+could speak to the visitor through it (R-030). Naming the missing part
+would need exactly such text.
+
+R-001, third criterion, new wording: "Given a question the material covers
+only in part, when it is asked, then the answer states the covered part
+and ends with one fixed sentence saying that its sources do not cover the
+rest of the question."
+
+### S-23: Requests refused before any work
+
+R-034 asks for the count of results of each kind per day. A request
+refused for its origin, its content type or its size comes from anywhere
+and in any number; writing a row for each would let anyone cause database
+writes.
+
+R-034, requirement, the clause on counts, new wording: "the count of
+results of each kind, for questions that passed the checks of R-011 and
+R-038; a request refused by those checks is counted in telemetry only".
+
+R-034 gains a criterion: "Given a request refused under R-011 or R-038,
+when it has been handled, then nothing was written to the database for
+it."
+
+### S-24: A requirement for the fake service
+
+C-006 says `ask-boris` supplies the fake service the site builds against,
+and the workspace's rule is that code with no requirement is not written.
+No requirement asks for it.
+
+New requirement, under "Operations requirements":
+
+"### R-046: A fake of the service for the site
+
+- Requirement: The system shall include a fake of the service that returns,
+  on request, each of the seven results and both answers of the ready
+  check in the form C-006 gives them.
+- Why: A consumer builds against a fake provider (../shared/CONTRACTS.md,
+  'Working against a contract'). The site cannot otherwise test how it
+  shows 'limit reached' or 'no capacity'.
+- Acceptance:
+  - Given the fake, when each of the seven results is asked for, then the
+    response has the status and the fields C-006 gives that result.
+  - Given the fake, when it runs, then it calls no model and reaches
+    nothing outside its own process.
+- Verified by: test
+- Depends on C-006 being Active."
