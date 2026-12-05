@@ -118,6 +118,26 @@ def test_r004_a_heading_inside_a_code_block_is_not_a_heading():
     assert any("# not a heading" in p.text for p in passages)
 
 
+def test_r004_a_code_block_closes_only_on_a_fence_that_stands_alone():
+    # A Markdown example inside a code block holds an opening fence with a
+    # language after it. That line does not close the outer block, so the
+    # heading inside the example stays text.
+    text = (
+        "# Doc\n\n## Real\n\n"
+        "```markdown\n## Inside the example\n\n```python\nprint(1)\n```\n\n"
+        "After the block.\n\n## Next\n\nWords.\n"
+    )
+    passages = chunker.chunk(_source(text))
+    assert {p.section for p in passages} == {"Real", "Next"}
+
+
+def test_r004_a_path_is_escaped_in_the_link_as_github_escapes_it():
+    passage = _only(chunker.chunk(_source("# T\n\nx\n", path="docs/My notes #1.md")))
+    assert passage.url == (f"https://github.com/{REPO}/blob/{COMMIT}/docs/My%20notes%20%231.md#t")
+    # The path itself is kept as it is, for whatever reads the file again.
+    assert passage.path == "docs/My notes #1.md"
+
+
 def test_r004_a_long_tables_row_links_to_the_heading_above_and_names_the_row():
     rows = "".join(f"| D-{n:03d} | Decision {n} | {'outcome ' * 40}|\n" for n in range(1, 6))
     text = f"# Decisions\n\n## Decided\n\n| ID | Decision | Outcome |\n| --- | --- | --- |\n{rows}"

@@ -95,6 +95,25 @@ class Result:
     limit: str | None = None
     resets_at: str | None = None
 
+    def __post_init__(self) -> None:
+        # C006-8: which fields each kind carries. Checked here as well as in
+        # the helper functions, so a result built directly cannot break it.
+        if self.kind not in _STATUS:
+            raise ValueError(f"unknown kind of result: {self.kind!r}")
+        if not self.text.strip():
+            raise ValueError("a result needs its text")
+        if (self.kind == "answered") != bool(self.citations):
+            raise ValueError("an answered result, and no other, carries citations")
+        if (self.kind == "declined") != (self.suggestion is not None):
+            raise ValueError("a declined result, and no other, carries a suggestion")
+        if self.kind == "limit_reached":
+            if self.limit not in _LIMIT_REACHED:
+                raise ValueError(f"unknown limit: {self.limit!r}")
+            if (self.limit == "per_question") != (self.resets_at is None):
+                raise ValueError("only a question's own limit has no time to start again")
+        elif self.limit is not None or self.resets_at is not None:
+            raise ValueError("only a limit_reached result names a limit and a time")
+
     @property
     def http_status(self) -> int:
         return _STATUS[self.kind]
