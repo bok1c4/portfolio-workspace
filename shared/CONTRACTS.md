@@ -87,6 +87,13 @@ Three things follow from that rule:
   one approved consumer spec that refers to it (`evals` and `ask-boris`).
   The other consumers listed have no approved spec yet and check the
   contract when they write one.
+- **C-005 and C-010** changed on 2026-12-05 with the `evals` amendments
+  S-12 to S-16 (D-070). C-005 gained rule C005-19 and one more case in
+  C005-13, agreed by `ask-boris`, its one consumer with an approved spec;
+  both are additions, so its version is kept. C-010 gained three reasons,
+  `usage.lower_bound`, `attempted` and a reader rule, C010-17, before any
+  result was published, so its format version is kept. The site meets
+  C010-17 when it writes its spec.
 - **C-011** exists because `platform` owns the Supabase projects (D-054) and
   `ask-boris` cannot build its first slice without a database. Providing
   the databases is not yet a goal in platform's approved brief. Any later
