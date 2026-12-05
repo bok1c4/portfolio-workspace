@@ -112,16 +112,16 @@ Unknowns are written here, never assumed. Entry format is described in
 - **P-006** (2026-12-04) File: CONTRACTS.md
   Change: set the schema location of C-006 to `ask-boris/contracts/c-006-question-answering.md`, which now exists (version 0.1, draft), and say in its note that the file is written for the browser calling `ask-boris` directly, as the owner chose in the `ask-boris` session (ask-boris OQ-018), that `site` has the same question open (site OQ-016), and that the contract stays Proposed until the site's spec refers to it.
   Reason: the note on C-006 says the file is to be written with this spec and registered when it exists.
-  Status: Proposed
+  Status: Applied 2026-12-05 (pull request 66), C-006 registered at its file, still Proposed
 - **P-007** (2026-12-04) File: DECISIONS.md
   Change: record the owner's decisions of 2026-12-04 given in the `ask-boris` session, because they bind `site`: (1) the visitor's browser calls `ask-boris` directly; the site runs no server code and holds no secret for it, and `ask-boris` lets a browser read an answer only from the site's pages (OQ-018; answers site OQ-016 from this side). (2) A citation of a repository document opens the file on GitHub at the indexed version; a page of the site is cited by its own address (OQ-006; touches site OQ-019). (3) The answer appears all at once; there is no word-by-word output (OQ-022). (4) `ask-boris` keeps the example questions of the "Ask" page as a file in its folder, which the site reads when it builds, and words the text of every result (SPEC.md R-016; C-006, rules C006-9 and C006-14; touches site OQ-028; proposed by this session, approved with the spec if the owner approves it). (5) `ask-boris` publishes answer times, counts of results by kind and model usage (OQ-027; touches C-012 and site OQ-022). Each takes effect with the approval of `ask-boris/SPEC.md`.
   Reason: the site's spec is written next and must not contradict them; (1) decides the shape of C-006.
-  Status: Proposed
+  Status: Applied 2026-12-05 (pull request 66), as D-067
 - **P-008** (2026-12-04) File: `platform/OPEN_QUESTIONS.md` and C-011 (for `platform`)
   Change: record what `ask-boris/SPEC.md` needs from platform that is not provided yet: (a) C-011, with the five points under SPEC.md, "Interfaces"; (b) the visitor's address header on Railway (T-03), without which R-027 cannot be met and the service cannot go live; (c) a memory budget for the service within the 512 MB of all Railway services (OQ-025); (d) the path by which a project's daily operating numbers reach the site and keep their history (C-012; OQ-027); (e) what starts an index update and with which environment's share the production index is built (OQ-024).
   Reason: each is a stated dependency of a requirement, and none is this project's to decide.
-  Status: Proposed
+  Status: Proposed. Passed to the Platform manager session by the coordinating session on 2026-12-04; it is `platform`'s to answer
 - **P-009** (2026-12-04) File: DECISIONS.md
   Change: record the owner's decisions of 2026-12-04 from the review of `ask-boris/SPEC.md`: (1) one daily share for all visitors of all demos is accepted while `ask-boris` is the only demo, and is decided again before a second demo goes live (OQ-034; touches D-047, D-048 and every later demo). (2) `ask-boris` is not deployed to production before its eval set holds a verified judged check (OQ-035; touches the order of delivery of `evals` and `site`).
   Reason: (1) is a risk every later demo inherits; (2) makes the first live demo wait on the judge, which `evals` and `platform` provide.
-  Status: Proposed
+  Status: Applied 2026-12-05 (pull request 66), as D-068

@@ -2,6 +2,15 @@
 
 Newest first. Format is described in ../shared/CONVENTIONS.md.
 
+## 2026-12-05
+
+- Changed: proposals P-006, P-007 and P-009 marked Applied. The
+  coordinating session applied them in pull request 66: C-006 registered at
+  `contracts/c-006-question-answering.md`, still Proposed; D-067, how the
+  site and `ask-boris` connect; D-068, the shared daily share accepted for
+  now and no production deploy before a verified judged check. P-008 is
+  with `platform`.
+
 ## 2026-12-04
 
 - Decided: amendment S-17 to SPEC.md approved by the owner in chat on

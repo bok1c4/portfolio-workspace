@@ -1,6 +1,6 @@
 # Status: ask-boris
 
-- Last updated: 2026-12-04
+- Last updated: 2026-12-05
 - Phase: Spec
 
 | Gate | State |
@@ -33,7 +33,9 @@ stage B is a spec change the owner approves (S-17).
 
 - The owner approves the `evals` spec, whose draft contracts C-005 and
   C-010 the eval plan is written to (OQ-031).
-- The coordinating session looks at proposals P-006 to P-009.
+- `platform` answers proposal P-008: the database, the visitor's address
+  header, the memory budget, the path of the operating numbers and the
+  index update.
 - The design is a separate step, started by the owner.
 
 ## Blocked on
@@ -43,7 +45,8 @@ Nothing blocks the design being written. For the build:
 - The database `platform` is to provide (OQ-019); its contract, C-011, is
   registered and has no schema yet.
 - The visitor's address, platform task T-03 (OQ-020).
-- C-006 needs `site`'s agreement (site OQ-016) and the addresses (OQ-032).
+- C-006 is registered at its file and still Proposed (D-067); it needs
+  `site`'s spec to agree (site OQ-016) and the addresses (OQ-032).
   C-005 (the eval run) and C-010 (the published result) need `evals`
   (OQ-031). C-001, C-002 and C-009 are still Proposed as well.
 - C-009's rule C009-29 still says "synthetic only"; D-049 is amended to
