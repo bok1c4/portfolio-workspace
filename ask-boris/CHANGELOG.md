@@ -4,6 +4,53 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-05
 
+- Added: design task T-08, in part, `ask_boris/pipeline.py`: the steps
+  of one question. It checks that the index holds this build's version
+  before anything is asked; makes a first call that declines or rewrites
+  the question, with the most recent earlier turns that fit; retrieves;
+  makes a second call that answers from the numbered passages; and hands
+  the output to the result builder. Every text call is made in one
+  question of platform's library and none names a model. A limit becomes
+  "limit reached"; no capacity or a fault is retried once for the whole
+  request; no call is started with less than 25 of the 60 seconds left.
+  It returns the result with the list of its calls. Retrieval is handed
+  in as a function, because the retriever (T-07) waits on OQ-046. Tests
+  written first: `tests/test_pipeline.py`, for R-001, R-005, R-006, R-008,
+  R-009, R-010, R-013, R-014, R-020, R-021, R-028, R-029, R-030, R-040,
+  R-042 and R-045, five of them through platform's library against
+  platform's fakes.
+- Added: OQ-053 (characters that JSON escapes count more than once in the
+  size of a call, and nothing bounds that) and OQ-054 (what the pipeline
+  asks of the retriever, set before the retriever exists).
+- Changed: the updater's module and two tests state its bound on the
+  maximum: it is checked before each batch, so an update passes it by one
+  batch at most, and a last batch that passes it still completes the
+  version (R-019). No behaviour changed.
+- Added: OQ-050 (every install must take platform's library from this
+  repository, never from a package index; open for the Railway build),
+  OQ-051 (a hash-checked lock for the test tools) and OQ-052 (the gate
+  does not run these tests when the harness's lock or platform's library
+  changes), from the coordinating session's review of pull request 95.
+- Added: design task T-06, in part, `ask_boris/updater.py`: an update
+  embeds only the texts with no embedding yet, batch by batch, writes the
+  version computed from its passages and marks it complete. It stops and
+  fails when it has used its maximum with texts left, keeping what it
+  embedded; it passes a refusal or fault of platform's library on
+  unchanged and calls nothing again; it counts its own estimate where no
+  usage is reported; it refuses a synthetic passage unless it is a
+  development update; one update runs at a time on a store. It reports
+  every call in the form the eval harness asks of a preparation step.
+  Tests written first: `tests/test_updater.py`, for R-017, R-018, R-019
+  and R-029, the last three of them through platform's library against
+  platform's fakes.
+- Changed: platform's library is this package's first dependency. The test
+  command installs it from `platform/lib/python`, with the packages it
+  needs at the exact versions and hashes of
+  `evals/harness/requirements.lock`, the pins an eval run is installed
+  with. This project needs no `requirements.lock` of its own yet: it
+  imports nothing beyond platform's library (C-005, rule C005-10).
+- Added: OQ-049: no requirement asks for old index versions to be removed,
+  so the updater removes none. A requirement is proposed for the owner.
 - Fixed: SPEC.md, the tables under "Thresholds in force" and "Thresholds
   from stage B". Six of their rows (R-036, R-002, R-037, R-007, R-005 and
   R-001) had been overwritten with traceability text by this session's own

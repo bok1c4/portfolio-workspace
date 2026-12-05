@@ -8,7 +8,7 @@
 | Brief | Approved 2026-12-04 |
 | Spec | Approved 2026-12-04; amended the same day, S-1 to S-17, and on 2026-12-05, S-18 to S-24 |
 | Design document | Approved 2026-12-05 |
-| Code | In progress: T-01, T-02, T-04 (in part), T-09 and the in-memory half of T-05 merged; T-16, the fake service for the site, on a branch |
+| Code | In progress: T-01, T-02, T-04 (in part), T-09, the in-memory half of T-05 and T-16 merged; T-06, the index updater, and T-08, the pipeline, on branches |
 | Eval set and published result | None |
 | Live deployment | None |
 
@@ -26,8 +26,11 @@ call, no real database, nothing deployed.
 | T-04 Chunker, index version | Merged in part (pull request 83) | Done: passages, links, status marks, hashes, the index version, the estimate and the maximum's rule. Not done: the recorded version file and the command that checks it, which need the pin file (T-03, the owner) and GitHub from the `tests` job (P-010 (l)) |
 | T-09 Result builder | Merged (pull request 86) | Four ordinary outputs it turns into "does not know" are recorded for T-19 (OQ-048) |
 | T-05 Index store, in-memory half | Merged (pull request 89) | |
-| T-16 Fake service for the site | In a pull request | Built with Python's standard library only, so it brings no dependency. Its form is to be agreed with `site` (OQ-045), and it is handed over once C-006 is Active |
-| T-06 to T-08, T-10 | Not started | After the tasks above; they run on platform's fakes |
+| T-16 Fake service for the site | Merged (pull request 93) | Built with Python's standard library only. Its form is to be agreed with `site` (OQ-045), and it is handed over once C-006 is Active |
+| T-06 Index updater | In a pull request, in part | Done on the in-memory store and platform's fakes. Not done: removing old versions, which no requirement asks for (OQ-049) |
+| T-07 Retriever | Waits on the owner | OQ-046, a unit too long for a passage |
+| T-08 Pipeline | In a pull request, in part | `ask_boris/pipeline.py`, on the in-memory store, platform's fakes and a retrieval handed in as a function, since the retriever (T-07) is not built. The wording of the two sets of rules is a first version (T-19). Open: OQ-053 |
+| T-10 HTTP layer | Not started | After T-08; its request checks are in pull request 100 |
 | T-03 Pin file and sources | Waits on the owner | The profile and the repository list (OQ-017); who moves the pin (OQ-038) |
 | T-05 Postgres half, T-11, T-12 | Waits on `platform` | C-011 has no schema; no database is provided (OQ-019; platform OQ-064) |
 | T-13 Eval set, entry points | Waits on `evals` | The harness and its dry run are not built |
@@ -56,10 +59,10 @@ Proposed until the site's spec is approved (D-067, D-069).
 
 ## Next
 
-- T-06, the index updater, against the in-memory store and platform's
-  fakes. It is the first task that installs platform's library, so it
-  brings this project's first `requirements.lock` (C-005, rule C005-10).
-- T-08, the pipeline, likewise. T-07, the retriever, waits on OQ-046.
+- T-07, the retriever, waits on OQ-046. With it the pipeline is complete.
+- The owner sees OQ-053 (escaped characters count in the size of a call).
+- The owner decides OQ-049 (no requirement asks for old index versions to
+  be removed).
 - The owner decides OQ-046 (a unit too long for a passage) before T-07,
   and sees OQ-047 (three stale figures).
 - The owner answers OQ-038 and supplies the profile and the repository
