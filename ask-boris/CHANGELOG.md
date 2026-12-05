@@ -4,6 +4,19 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-05
 
+- Fixed: SPEC.md, the tables under "Thresholds in force" and "Thresholds
+  from stage B". Six of their rows (R-036, R-002, R-037, R-007, R-005 and
+  R-001) had been overwritten with traceability text by this session's own
+  edits in pull requests 86 and 89: a search for a traceability row by its
+  requirement's ID found the thresholds row first. The approved numbers
+  are restored exactly as they were, and the text is on the six
+  traceability rows it was meant for. No threshold was ever changed on
+  purpose, and nothing read the damaged table: no eval set exists yet.
+  Found by the `evals` session.
+- Added: `tests/test_spec_tables.py`: the thresholds tables hold the
+  approved numbers in the form the eval harness reads, and every
+  requirement has exactly one traceability row. It fails on the damage
+  above.
 - Added: design task T-16, `ask_boris/fake_service.py`, the fake of the
   service for the site's tests (R-046). A program of its own, started
   with `python -m ask_boris.fake_service`; a written list of nine question
