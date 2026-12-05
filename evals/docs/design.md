@@ -716,13 +716,12 @@ built before the owner's yes. S-12, S-13 and S-14 go together: S-12 needs
 the workflow's values that S-14 brings, and the results of S-13 and S-14
 use the `lower_bound` field that S-12 adds. S-13 and S-16 change C-005,
 which is Active and which `ask-boris` consumes; it agreed to both by
-message on 2026-12-05 (OQ-048). By C-005's own versioning rule both keep
-its version at 1: S-13 adds a reason, and S-16 adds a rule that takes no
-field or check away. The register's sentence that a change to an Active
-contract "raises the contract's version" says otherwise; the coordinating
-session is proposing to reword it to follow each contract's own rule, and
-"version kept" depends on that. The cross-check of reported calls, asked
-for in an earlier draft, is withdrawn (ADR-0003).
+message on 2026-12-05 (OQ-048). Both keep C-005's version at 1: the
+register says a change to an Active contract is versioned as the
+contract's own rule says, and C-005's rule keeps the version for an
+addition. S-13 adds a reason, and S-16 adds a rule that takes no field or
+check away. The cross-check of reported calls, asked for in an earlier
+draft, is withdrawn (ADR-0003).
 
 **S-12. A result for a job that left none** (R-020, R-027, R-030; C-010).
 Depends on S-14.
