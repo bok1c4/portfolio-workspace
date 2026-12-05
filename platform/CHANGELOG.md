@@ -4,6 +4,10 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-05
 
+- Added: OQ-065, what `ask-boris`'s first project description means for
+  the gate and for `platformctl railway plan`: the plan lists its service
+  and cannot mark it "not to be created yet", and a project with no
+  `evals` line passes the `evals` job. Nothing is changed or built.
 - Added: OQ-064, the requests to platform from the approved designs of
   `evals` and `ask-boris`, as reported by the coordinating session. None
   is decided or built; the entry says which need the owner.
