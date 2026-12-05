@@ -5,8 +5,8 @@ Each project's own design lives in that project's `docs/design.md`.
 
 Only the coordinating session edits this file. Diagrams are Mermaid text so
 they are versioned and reviewed like everything else. Every arrow between two
-projects carries the ID of its entry in `CONTRACTS.md`. All of those entries
-are currently Proposed.
+projects carries the ID of its entry in `CONTRACTS.md`, which gives each
+entry's status.
 
 Hosting is staged (D-002): managed free tiers first, a k3s cluster later.
 Backend services outside the AI layer are written in Go (D-001); a service
