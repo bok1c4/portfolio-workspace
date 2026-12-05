@@ -8,7 +8,7 @@
 | Brief | Approved 2026-12-04, amended 2026-12-04 |
 | Spec | Approved 2026-12-04, amended 2026-12-04 and 2026-12-05 |
 | Design document | Approved 2026-12-05 |
-| Code | In progress: T-01, T-03 to T-06 and T-08 built |
+| Code | In progress: T-01 and T-03 to T-08 built |
 | Eval set and published result | None |
 | Live deployment | None |
 
@@ -35,6 +35,11 @@ written first:
 - T-06: the eleven fixed checks of C005-7, as pure functions of a case's
   expected values and the feature's output, each with the kind of output
   it applies to. Refusing an eval set for a check is T-04's.
+- T-07: the runner. Entry points are found before any case; each case is
+  run once, in order, with a copy of its input and nothing else; an
+  ordinary error or a malformed output fails that case; the library's
+  refusals pass through. The command refuses a faulty eval set with
+  status 3.
 - T-08: the verdict. A case passes only if all its checks pass; a
   requirement is met by its threshold and its "must pass" cases; a
   finished run passed only if every requirement was met; the exit status
@@ -48,8 +53,8 @@ not run them yet (see T-02 below).
 
 ## Next
 
-T-07 (the runner), then T-09 and T-10 (the allowance; refusals and the
-deadline), T-11 (the result) and T-12 (the dry run).
+T-09 and T-10 (the allowance; refusals and the deadline), T-11 (the
+result), T-12 (the dry run), T-13 (telemetry).
 
 ## Not started, and why
 
@@ -63,7 +68,6 @@ deadline), T-11 (the result) and T-12 (the dry run).
 
 ## Blocked on
 
-- The coordinating session: proposal P-016.
 - `ask-boris` and the owner: whether an entry point's callable is held to
   the project's own package (OQ-054). Hardening; it blocks nothing.
 - `platform`: P-006 (a), P-010, P-011, and its side of SQ-019 (all in its
