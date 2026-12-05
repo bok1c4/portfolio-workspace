@@ -5,7 +5,9 @@
 - Last updated: 2026-12-04
 - Amended: 2026-12-04, changes S-1 to S-11, listed in CHANGELOG.md, made
   after an independent review and approved by the owner in chat; they add
-  R-046, R-047 and R-048
+  R-046, R-047 and R-048; 2026-12-04, the note on R-048's dependency, once
+  the thresholds table form was settled (OQ-042), approved by the owner in
+  chat
 
 This spec covers all nine goals of BRIEF.md for the first user, `ask-boris`.
 It says what the harness does, never how. A technology is named only where a
@@ -624,8 +626,8 @@ reaches its spec. See "Out of scope".
   - Given a project whose spec's status line does not say approved, when
     the run starts, then the set is refused.
 - Verified by: test
-- Depends on: every project's eval plan listing its thresholds in one fixed
-  table form (OQ-042; proposed for `shared/CONVENTIONS.md` as P-009).
+- Depends on: every project's eval plan listing its thresholds in the fixed
+  table form of C005-9 and `shared/CONVENTIONS.md` (OQ-042, resolved).
 - Note: the table holds only the thresholds in force. A threshold that is
   to apply from a later stage of a project is kept outside it, and comes
   into force by a change to that project's spec, which the owner approves.
@@ -995,7 +997,7 @@ the code. Each will carry its requirement in its name, for example
 | R-045 Preparation is measured apart from the run | None yet | Not started |
 | R-046 A judge measurement stays inside its own allowance | None yet | Not started |
 | R-047 The family of every model is listed | None yet | Not started |
-| R-048 Thresholds equal the project's approved spec | None yet | Not started; depends on OQ-042 |
+| R-048 Thresholds equal the project's approved spec | None yet | Not started |
 
 ## Open questions
 
@@ -1013,6 +1015,5 @@ See OPEN_QUESTIONS.md. The ones this spec depends on:
 - OQ-032: how a run is named in telemetry.
 - OQ-040: the family of each model, the fallback's included.
 - OQ-041: C-010 is not yet agreed with `site`.
-- OQ-042: the fixed form of the thresholds table in a project's eval plan.
 - Platform's fake gateway, which the tests of R-009, R-022, R-026, R-040
   and R-044 need and which does not exist yet (C-009, "Conformance").

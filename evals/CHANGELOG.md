@@ -4,6 +4,14 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-04
 
+- Decided: the wording of C005-9 for the thresholds table, approved by the
+  owner in chat: found by the heading "Thresholds in force", one table,
+  columns Requirement, Cases, Must pass at least. OQ-042 resolved; R-048's
+  dependency note in SPEC.md updated to match.
+- Changed: proposals P-007, P-008 and P-009 marked Applied (coordinating
+  session's pull request 57).
+- Added: OQ-043, what makes a judge be measured again after a label set
+  changes; a point for the design from the coordinating session's review.
 - Decided: an amendment to the approved SPEC.md, C-005, C-010 and BRIEF.md,
   approved by the owner in chat (D-008). It was drafted after an
   independent review passed on by the coordinating session. Changes:
