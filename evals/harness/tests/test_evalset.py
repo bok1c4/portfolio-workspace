@@ -195,7 +195,7 @@ class Refused(unittest.TestCase):
     def test_r010_an_expected_value_no_check_of_the_case_reads(self) -> None:
         # A misspelt key would otherwise be ignored without a word.
         self.refused(lambda d: self.case(d)["expected"].update(source_required=["x"]),
-                     "source_required")
+                     "source_required", "read by none")
 
     def test_r010_a_pattern_that_is_not_an_expression(self) -> None:
         def change(d):
@@ -216,6 +216,50 @@ class Refused(unittest.TestCase):
         self.refused(lambda d: d["prepare"].pop("max_units"), "max_units")
         self.refused(lambda d: d["prepare"].update(max_units=-1), "max_units")
         self.refused(lambda d: d["prepare"].update(max_units=True), "max_units")
+
+    def test_r003_a_list_or_mapping_where_a_word_belongs_is_refused_not_a_crash(self) -> None:
+        # A value that cannot even be looked up in a set of words.
+        for wrong in (["synthetic"], {"kind": "synthetic"}):
+            with self.subTest(wrong=wrong):
+                self.refused(lambda d, w=wrong: self.case(d).update(material=w), "material")
+                self.refused(
+                    lambda d, w=wrong: d["entry_points"]["answer"].update(kind=w), "kind"
+                )
+                self.refused(
+                    lambda d, w=wrong: self.case(d, 1)["input"]["earlier_turns"][0].update(role=w),
+                    "role",
+                )
+
+    def test_r003_other_values_of_the_wrong_shape_are_refused_not_a_crash(self) -> None:
+        self.refused(lambda d: self.case(d).update(entry_point=["answer"]), "entry point")
+        self.refused(lambda d: self.case(d).update(id=["x"]), "id")
+        self.refused(lambda d: self.case(d).update(requirements=[["R-001"]]), "requirements")
+        self.refused(lambda d: self.case(d).update(checks=[["has_citation"]]), "check")
+        self.refused(lambda d: d.update(project=["example"]), "project")
+        self.refused(lambda d: d.update(cases={"a": 1}), "case")
+        self.refused(lambda d: d.update(thresholds=[1]), "thresholds")
+
+    def test_r042_an_unknown_field_is_named_only_when_it_is_a_plain_name(self) -> None:
+        # A key is not a case's text, but it comes from the file: it is
+        # printed only when it is a plain name.
+        marker = "MARKER do not print: https://user:token@example.org"
+        message = self.refused(lambda d: self.case(d).update({marker: 1}), "unknown field")
+        self.assertNotIn("MARKER", message)
+        message = self.refused(lambda d: self.case(d)["expected"].update({marker: 1}), "expected")
+        self.assertNotIn("MARKER", message)
+        message = self.refused(lambda d: d.update({marker: 1}), "unknown field")
+        self.assertNotIn("MARKER", message)
+
+    def test_r019_a_threshold_of_none_of_its_cases_is_accepted_here(self) -> None:
+        # "At least 0 of M" lets every case fail and the requirement still
+        # count as met. The eval set is not where that is stopped: a threshold
+        # must equal the one in the project's approved spec (R-048, D-066), so
+        # it can only stand if the owner approved it there. R-025 is about the
+        # harness never relaxing a threshold for a run, not about how low a
+        # project's approved threshold may be.
+        data = good()
+        data["thresholds"]["R-002"] = {"min_passed": 0, "of": 1}
+        self.assertEqual(evalset.check(data).thresholds["R-002"].min_passed, 0)
 
     def test_r003_must_pass_is_true_or_false(self) -> None:
         self.refused(lambda d: self.case(d).update(must_pass="yes"), "must_pass")
