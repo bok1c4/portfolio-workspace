@@ -122,6 +122,21 @@ def test_r003_a_line_with_a_doubtful_mark_is_dropped_whole(line):
     assert [c.title for c in result.citations] == ["Document 2"]
 
 
+@pytest.mark.parametrize(
+    "line",
+    [
+        "It runs on Railway [\u0661].",  # an Arabic-Indic digit one
+        "It runs on Railway [\uff11].",  # a full-width digit one
+        "As passage [\u0661] says, it runs on Railway [2].",
+    ],
+)
+def test_r003_a_mark_is_written_in_ascii_digits_and_nothing_else(line):
+    # A digit of another script is not a mark, and a bracket that holds one
+    # still reads like a mark, so the line is dropped whole.
+    result = _build(f"{line}\nIt sleeps when idle [2].")
+    assert result.text == "It sleeps when idle [1]."
+
+
 def test_r003_only_passages_that_were_sent_can_be_cited():
     result = _build("It runs on Railway [2].", passages=[_passage(1)])
     assert result.kind == "does_not_know"
