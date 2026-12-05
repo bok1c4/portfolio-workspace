@@ -1,10 +1,8 @@
 # C-001 Deployment: the project description (`platform.yaml`)
 
-> **Status: Proposed.** In ../../shared/CONTRACTS.md, C-001 is still
-> Proposed with no schema location. This file and the schema beside it are
-> platform's proposal (design task T-05a). Only the coordinating session can
-> record the schema location and make the contract Active. Until then no
-> consuming project builds against it.
+> **Status: Active** since 2026-12-05 (D-069 in
+> ../../shared/DECISIONS.md). A change to it is agreed by platform and
+> every consumer whose approved spec refers to it.
 
 - Schema: `platform/contracts/c-001-project-description.schema.json`
   (JSON Schema, draft 2020-12)

@@ -4,6 +4,12 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-05
 
+- Added: OQ-064, the requests to platform from the approved designs of
+  `evals` and `ask-boris`, as reported by the coordinating session. None
+  is decided or built; the entry says which need the owner.
+- Changed: the status lines of C-001, C-002 and C-009 say Active, as D-069
+  decided, and C-009's "Conformance" table says what exists (the library,
+  the fake gateway and the test helper). No rule of a contract changed.
 - Changed: the probe's CPU limit on Railway, from the plan's default of
   8 vCPU to 0.5 vCPU, the lowest step Railway offers. Set by the platform
   session in the owner's browser; the service redeployed and answers

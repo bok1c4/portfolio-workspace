@@ -89,7 +89,9 @@ whose wording the owner must confirm: a new goal for the Supabase databases
   schema version 2, counting questions (T-11, T-25; S-8). Production's is
   deployed at go-live. The development store holds no limits yet, so
   `reserve` answers 500 there, failing closed, until T-16 writes them.
-- Contracts C-001, C-002 and C-009 are still Proposed. C-009 is written
+- Contracts C-001, C-002 and C-009 are Active since 2026-12-05 (D-069);
+  a change to one is agreed with every consumer whose approved spec refers
+  to it. C-009 is written
   (T-05c, `contracts/c-009-model-access.md`) and registered in
   `shared/CONTRACTS.md` (P-018, applied 2026-12-04), with one point pending the owner (OQ-052 (a)) and its gateway
   facts unconfirmed until T-01. The per-visitor limit counted in questions

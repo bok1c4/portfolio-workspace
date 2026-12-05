@@ -5,11 +5,9 @@ How a service sends metrics, logs and traces to the store.
 - Contract: C-002, "Telemetry in: how a service sends metrics, logs and
   traces" (../../shared/CONTRACTS.md)
 - Version: 0.2 (draft)
-- Status in the register: **Proposed**. This file is the schema the
-  register's "Schema location" column will point to. It is not an
-  interface to build against yet. Only the coordinating session can
-  register this file and make the contract Active, once the consuming
-  projects' specs refer to it (root CLAUDE.md, rule 2).
+- Status in the register: **Active** since 2026-12-05 (D-069 in
+  ../../shared/DECISIONS.md). A change to it is agreed by platform and
+  every consumer whose approved spec refers to it.
 - Written: 2026-12-03, task T-05b of ../docs/design.md
 - Amended: 2026-12-04, version 0.2 (a minor version, see "Versioning"):
   C002-13 gains the value `limit_reached.per_question` of

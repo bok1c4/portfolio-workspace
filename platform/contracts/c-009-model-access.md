@@ -7,12 +7,12 @@ and what it gets back.
   gateway, including the request's label and the limits that apply"
   (../../shared/CONTRACTS.md)
 - Version: 0.4 (draft)
-- Status in the register: **Proposed**. This file is the schema the
-  register's "Schema location" column will point to once P-018 in
-  ../OPEN_QUESTIONS.md is applied. It is not an interface to build
-  against yet. Only the coordinating session can register this file and
-  make the contract Active, once the consuming projects' specs refer to it
-  (root CLAUDE.md, rule 2).
+- Status in the register: **Active** since 2026-12-05 (D-069 in
+  ../../shared/DECISIONS.md: the file exists at the registered location
+  and the approved specs of platform, `evals` and `ask-boris` refer to
+  it). A change to it is agreed by platform and every consumer whose
+  approved spec refers to it, and versioned by "Versioning" below. The
+  version number and the "(draft)" beside it are unchanged by this note.
 - Written: 2026-12-04, task T-05c of ../docs/design.md.
 - Amended: 2026-12-04, version 0.2. The owner's answers to OQ-048 to
   OQ-051 and to OQ-052 (b) and (c) are applied, and the rules they settle
@@ -801,18 +801,20 @@ A consumer proves it meets this contract with its own tests, run against
 platform's fakes with the library configured to point at them. Each test
 names the rule it checks.
 
-What exists today (2026-12-04):
+What exists today (2026-12-05), all in `platform/lib/python/`:
 
 | Piece | State |
 | --- | --- |
 | Fake count store (`portfolio_platform_fakes.count_store.CountStoreFake`) | Exists. A local HTTP server answering as platform's count store does, from the same `schema.sql`, run against the same examples as the real one. Switches: `unreachable`, `delay`, `refuse_secret`; `env="dev"` or `"prod"` |
 | Fake OTLP receiver (`portfolio_platform_fakes.otlp_receiver`) | Exists (C-002) |
-| Fake gateway | Does not exist. Arrives with T-12: scripted answers, quota refusals at either step, faults, slow answers |
-| The library (`portfolio_platform.models`) | Does not exist. T-12 (core), T-13 (visitors, including the question object), T-14 (embeddings, images, named model), T-15 (spans) |
-| A test helper that starts both fakes with limits loaded and sets the library's variables | Arrives with T-12; its name is added to this file then. A consumer MUST NOT drive the fake count store's own calls in its tests |
+| Fake gateway (`portfolio_platform_fakes.gateway.GatewayFake`) | Exists since T-12: scripted answers, quota refusals at either step, faults, slow answers |
+| The library (`portfolio_platform.models`) | Exists: T-12 (core), T-13 (visitors, including the question object), T-14 (embeddings, images, named model), T-15 (spans) |
+| A test helper that starts both fakes with limits loaded and sets the library's variables (`portfolio_platform_fakes.model_access.ModelAccessFakes`) | Exists. A consumer MUST NOT drive the fake count store's own calls in its tests |
 
-So today a consumer can write its code against "The interface at a
-glance", but can run none of the checks below.
+So a consumer can write its code against "The interface at a glance" and
+run the checks below. Whether the package can be installed from another
+project's folder with hashed pins is not settled (../OPEN_QUESTIONS.md,
+OQ-064).
 
 | Check | Rules |
 | --- | --- |
