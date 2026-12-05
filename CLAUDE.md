@@ -85,7 +85,8 @@ Every project folder has the same skeleton:
    session writes there (D-055).
 2. **Contracts first.** No interface between two projects exists until it is
    recorded in `shared/CONTRACTS.md`. An entry with status Proposed is not yet
-   an interface to build against.
+   an interface a consumer builds against. The register says when an entry
+   becomes Active and what its provider may build before that (D-069).
 3. **Gates.** Work is spec-driven: brief, then spec, then design, then code.
    No spec before an approved brief. No design before an approved spec. No
    code before an approved design document. Only the owner approves a gate.
