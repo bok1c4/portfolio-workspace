@@ -26,9 +26,10 @@ Three things follow from that rule:
   contract change.
 - **A contract change.** A change to an Active contract is proposed in the
   proposing project's `OPEN_QUESTIONS.md`, agreed by the provider and every
-  consumer whose approved spec refers to it, and raises the contract's
-  version. Active does not mean finished: a rule the file itself marks as
-  open or unconfirmed is still open.
+  consumer whose approved spec refers to it, and is versioned as the
+  contract's own versioning rule says: a contract whose rule keeps the
+  version for an addition keeps it. Active does not mean finished: a rule
+  the file itself marks as open or unconfirmed is still open.
 
 ## Register
 
