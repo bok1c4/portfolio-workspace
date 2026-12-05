@@ -10,7 +10,8 @@ documents that explain why and how each thing was built sit next to the code
 they describe, and are part of what the portfolio shows.
 
 > **State on 2026-12-04.** `platform` is being built and its model access
-> works in development. `ask-boris`, `evals` and `site` have approved briefs. Nothing
+> works in development. `ask-boris` and `evals` have approved specs, and `site`
+> an approved brief. Nothing
 > is live for visitors yet. The table under [Status](#status) is kept current.
 
 ## What is in here
@@ -137,7 +138,7 @@ Every project folder has the same skeleton:
 | --- | --- | --- | --- | --- | --- |
 | `platform` | Approved | Approved | Approved | In progress | Development only |
 | `evals` | Approved | Approved | Not started | | |
-| `ask-boris` | Approved | Not started | | | |
+| `ask-boris` | Approved | Approved | Not started | | |
 | `site` | Approved | Not started | | | |
 | `odoo-copilot` | Draft | | | | |
 | `doc-intake` | Draft | | | | |
