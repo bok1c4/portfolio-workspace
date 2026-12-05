@@ -4,6 +4,13 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-05
 
+- Confirmed: Railway's API lets the repository's key read every setting
+  T-03 asks about (`confirm` run 47470202186): sleeping, watch paths, root
+  folder, Dockerfile path, "Wait for CI", volumes, the usage alert (5 USD)
+  and hard limit (10 USD), the service's memory limit (8 GB) and its usage.
+  The values read back match `platformctl railway plan`. The `builder`
+  field reads `RAILPACK` although the Dockerfile is used (OQ-063 (h)).
+  Decided: the owner, in chat on 2026-12-05 ("Yes, start it"), for the run.
 - Added: `scripts/confirm-railway.sh` and the job `railway` of the
   `confirm` workflow (T-03), off unless asked for and started by hand from
   `main`. It reads, with read-only queries, what Railway's API shows the
