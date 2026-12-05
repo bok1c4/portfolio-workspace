@@ -2,6 +2,19 @@
 
 Newest first. Format is described in ../shared/CONVENTIONS.md.
 
+## 2026-12-05
+
+- Added: `docs/design.md` as a full draft: components, four main flows, how
+  each of the 48 requirements is met, interfaces, data, test strategy,
+  what the gate must do, risks and 23 tasks. Not approved.
+- Added: ADR-0001 (a command-line package), ADR-0002 (results on their own
+  branch, written by a second job), ADR-0003 (reported calls with a
+  cross-check), ADR-0004 (the first judge is the hard label's model). All
+  Proposed.
+- Added: OQ-044 to OQ-047; proposals P-010 and P-011 for `platform` and
+  P-012 for `shared/`.
+- Changed: STATUS.md, phase Design.
+
 ## 2026-12-04
 
 - Decided: the wording of C005-9 for the thresholds table, approved by the
