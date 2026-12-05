@@ -4,6 +4,18 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-05
 
+- Changed: the design draft and ADR-0002 and ADR-0003 after a second
+  review. The harness reads no key variable and guards only what it
+  writes itself (R-042); the check of a result file against the workflow
+  is stated as depending on amendment S-14, without which the design
+  should not be approved; a crashed job's result waits for S-12; the write
+  token is on a step that runs git alone; R-034 rests on `publish` being
+  the branch's only writer; the second clock, the marker file and the
+  cross-check of reported calls are removed; installs never happen beside
+  keys; a second measurement comes with the next merge, not a re-run.
+  ADR-0003 is now "the feature reports its model calls". Still a draft.
+- Changed: OQ-048 now holds four amendments for the owner, S-12 to S-15,
+  with their wording in the design; additions to P-010, P-011 and P-012.
 - Changed: the design draft and ADR-0002 to ADR-0004 after an independent
   review passed on by the coordinating session. `publish` no longer trusts
   the result file for project, kind and commit; the circular activation of
@@ -24,8 +36,8 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
   each of the 48 requirements is met, interfaces, data, test strategy,
   what the gate must do, risks and 23 tasks. Not approved.
 - Added: ADR-0001 (a command-line package), ADR-0002 (results on their own
-  branch, written by a second job), ADR-0003 (reported calls with a
-  cross-check), ADR-0004 (the first judge is the hard label's model). All
+  branch, written by a second job), ADR-0003 (the feature reports its model
+  calls), ADR-0004 (the first judge is the hard label's model). All
   Proposed.
 - Added: OQ-044 to OQ-047; proposals P-010 and P-011 for `platform` and
   P-012 for `shared/`.

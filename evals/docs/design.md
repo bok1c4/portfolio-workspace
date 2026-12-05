@@ -24,8 +24,8 @@ harness checks the eval set against C-005 and against the project's approved
 spec, runs the project's preparation, gives each case's input to the
 project's entry point, scores the output with fixed checks and, where a case
 asks for it, one judge call for each judged check, keeps count of what the
-run used, and ends with the verdict as its exit status. It always writes one
-result file in the format of C-010.
+run used, and ends with the verdict as its exit status. At every end it
+lives to see, it writes one result file in the format of C-010.
 
 A second, short job publishes that file: it adds it to a branch of this
 repository that holds nothing but results, and rebuilds the project's list

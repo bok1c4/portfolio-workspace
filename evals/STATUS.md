@@ -32,5 +32,5 @@ Active contracts.
 - The coordinating session: P-013, a rule that lets the five Proposed
   contracts be built against, without which no task that touches a
   contract can start; and P-012.
-- The owner: three amendments to approved text the design asks for, S-12
-  to S-14 (OQ-048).
+- The owner: four amendments to approved text the design asks for, S-12
+  to S-15 (OQ-048), decided before the design.
