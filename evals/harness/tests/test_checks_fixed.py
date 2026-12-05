@@ -10,7 +10,12 @@ from __future__ import annotations
 import unittest
 
 from portfolio_evals.checks import fixed
-from portfolio_evals.checks.fixed import FIXED_CHECKS, MissingExpected, UnknownCheck
+from portfolio_evals.checks.fixed import (
+    FIXED_CHECKS,
+    BadExpected,
+    MissingExpected,
+    UnknownCheck,
+)
 
 
 def text_call(input_tokens=1000, output_tokens=100):
@@ -97,6 +102,11 @@ MEETS_AND_FAILS = {
         answer(calls=[text_call(3000, 400), embedding_call()]),
         answer(calls=[text_call(1000, 100), text_call(3001, 100)]),
     ),
+    "citations_match": (
+        {"source_patterns": [r"https://example\.org/docs/[a-z-]+\.md(#[a-z0-9-]+)?", r"site:/.*"]},
+        answer(sources=("https://example.org/docs/design.md#language", "site:/about")),
+        answer(sources=("https://example.org/docs/design.md", "https://elsewhere.org/x.md")),
+    ),
 }
 
 
@@ -130,8 +140,7 @@ class EveryFixedCheck(unittest.TestCase):
                 self.assertEqual(meets, output_before)
 
     def test_r010_the_checks_are_those_of_c005_7(self) -> None:
-        # C005-7 lists eleven. Ten are built; `citations_match` waits for the
-        # kind of pattern it takes to be settled (evals OQ-049).
+        # C005-7 lists eleven.
         self.assertEqual(
             set(FIXED_CHECKS),
             {
@@ -145,9 +154,38 @@ class EveryFixedCheck(unittest.TestCase):
                 "source_in_top_k",
                 "max_text_calls",
                 "max_call_tokens",
+                "citations_match",
             },
         )
         self.assertEqual(set(MEETS_AND_FAILS), set(FIXED_CHECKS))
+
+    def test_r010_each_check_says_which_kind_of_output_it_applies_to(self) -> None:
+        # C005-7: an eval set whose case names a check that does not apply to
+        # the kind of its entry point is refused (R-003; the refusal is
+        # T-04's). Here: the table C005-7 gives.
+        self.assertEqual(set(fixed.APPLIES_TO), set(FIXED_CHECKS))
+        answer_only = {
+            "outcome_is",
+            "has_citation",
+            "cites_required",
+            "cites_only_allowed",
+            "contains",
+            "not_contains",
+            "max_length",
+            "citations_match",
+        }
+        for name, kinds in fixed.APPLIES_TO.items():
+            with self.subTest(check=name):
+                if name in answer_only:
+                    self.assertEqual(kinds, frozenset({"answer"}))
+                elif name == "source_in_top_k":
+                    self.assertEqual(kinds, frozenset({"retrieval"}))
+                else:
+                    self.assertEqual(kinds, frozenset({"answer", "retrieval"}))
+
+    def test_r010_the_kinds_table_cannot_be_added_to(self) -> None:
+        with self.assertRaises(TypeError):
+            fixed.APPLIES_TO["my_own_check"] = frozenset({"answer"})  # type: ignore[index]
 
 
 class TheListIsClosed(unittest.TestCase):
@@ -213,6 +251,50 @@ class Details(unittest.TestCase):
         big_embedding = dict(embedding_call(), input_tokens=50_000)
         self.assertIs(check(expected, answer(calls=[big_embedding])), True)
 
+    def test_r010_citations_match_needs_the_whole_source_to_match(self) -> None:
+        # C005-7: a citation matches when its whole source matches the
+        # expression, case respected.
+        check = FIXED_CHECKS["citations_match"]
+        expected = {"source_patterns": [r"docs/[a-z]+\.md"]}
+        self.assertIs(check(expected, answer(sources=("docs/design.md",))), True)
+        self.assertIs(check(expected, answer(sources=("docs/design.md#anchor",))), False)
+        self.assertIs(check(expected, answer(sources=("see docs/design.md",))), False)
+        self.assertIs(check(expected, answer(sources=("docs/Design.md",))), False)
+
+    def test_r010_citations_match_reads_the_source_exactly_as_returned(self) -> None:
+        # C005-7: nothing is stripped or normalised.
+        check = FIXED_CHECKS["citations_match"]
+        expected = {"source_patterns": [r"docs/design\.md"]}
+        self.assertIs(check(expected, answer(sources=(" docs/design.md",))), False)
+        self.assertIs(check(expected, answer(sources=("docs/design.md/",))), False)
+
+    def test_r010_citations_match_needs_every_citation_to_match_some_pattern(self) -> None:
+        check = FIXED_CHECKS["citations_match"]
+        expected = {"source_patterns": [r"a/.*", r"b/.*"]}
+        self.assertIs(check(expected, answer(sources=("a/1", "b/2"))), True)
+        self.assertIs(check(expected, answer(sources=("a/1", "c/3"))), False)
+        self.assertIs(check(expected, answer(sources=())), True)
+
+    def test_r010_a_pattern_that_is_not_an_expression_is_a_fault_of_the_eval_set(self) -> None:
+        # C005-7: such an eval set is refused before any model call (T-04).
+        # The check never gives a score for it.
+        check = FIXED_CHECKS["citations_match"]
+        with self.assertRaises(BadExpected):
+            check({"source_patterns": ["docs/(unclosed"]}, answer())
+        with self.assertRaises(BadExpected):
+            fixed.compile_source_patterns(["docs/(unclosed"])
+        self.assertEqual(len(fixed.compile_source_patterns([r"a", r"b"])), 2)
+
+    def test_r010_max_call_tokens_fails_a_text_call_that_reports_no_tokens(self) -> None:
+        # C005-7: a text call that reports no input or output tokens fails
+        # the check; embedding calls are not looked at.
+        check = FIXED_CHECKS["max_call_tokens"]
+        expected = {"max_input_tokens": 3000, "max_output_tokens": 400}
+        self.assertIs(check(expected, answer(calls=[text_call(None, 100)])), False)
+        self.assertIs(check(expected, answer(calls=[text_call(100, None)])), False)
+        silent_embedding = dict(embedding_call(), input_tokens=None, output_tokens=None)
+        self.assertIs(check(expected, answer(calls=[silent_embedding])), True)
+
     def test_r010_an_output_that_lacks_what_a_check_reads_fails_it(self) -> None:
         # An output that does not carry the field a check reads does not meet
         # the check; it is failed, not an error of the harness.
@@ -237,6 +319,7 @@ class Details(unittest.TestCase):
             ("source_in_top_k", "k"),
             ("max_text_calls", "max_text_calls"),
             ("max_call_tokens", "max_output_tokens"),
+            ("citations_match", "source_patterns"),
         ):
             with self.subTest(check=name):
                 expected = dict(MEETS_AND_FAILS[name][0])

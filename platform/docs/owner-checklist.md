@@ -399,6 +399,11 @@ On 2026-12-05 the limits of `probe` were set to 500 MB of memory and
 0.5 vCPU, the lowest steps Railway offers (Settings, "Replica Limits"),
 at the owner's word.
 
+Not to be created yet: a service for `ask-boris`. Once its description is
+on `main` the plan lists a service `api`, but it is created only when
+that project's eval plan has reached stage B (`ask-boris` R-039, D-068;
+OQ-065 (a)). The plan itself cannot say so.
+
 Run `platformctl railway plan` and set each Railway service exactly as it
 prints. This is the one place a setting is typed by hand rather than taken
 from the description (design "Railway rules"; R-026, R-027).
