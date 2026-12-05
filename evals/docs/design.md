@@ -106,7 +106,7 @@ flowchart TB
 
 | Component | What it does | Requirements |
 | --- | --- | --- |
-| `cli` | The one command and its sub-commands `run`, `measure` and `publish`. Every option is declared in one place, so tests can walk them | R-001, R-008, R-024, R-025 |
+| `cli` | The one command and its sub-commands `run`, `measure` and `publish`. Every option is declared in one place, so tests can walk them. Refuses to start outside development | R-001, R-008, R-024, R-025, R-026 |
 | `evalset` | Reads the eval set, checks every rule of C-005 before any model call, computes its digest | R-002, R-003, R-004, R-043, R-045 |
 | `specreader` | Reads the project's `SPEC.md`: the status line, the `R-NNN` headings, and the one table under "Thresholds in force" | R-004, R-048, R-028 |
 | `runner` | Preparation, then each case once, in order; passes only the input; holds the deadline | R-005 to R-008, R-012, R-022, R-023, R-045 |
@@ -227,7 +227,8 @@ sequenceDiagram
 ```
 
 One pair is measured in a run (R-046). When several pairs are stale the
-rest wait for the next merge that changes `evals/`. This is also the answer to OQ-043, proposed here: a label
+rest wait for the next merge that changes `evals/`. This is also the
+answer to OQ-043, proposed here: a label
 set lives in `evals/`, so changing it starts this job, and the job measures
 exactly the pairs whose published measurement no longer matches the label
 set, the instructions or the judge model. A change to the harness's code
@@ -250,18 +251,25 @@ Three consequences of measuring this way, stated so that nobody is
 surprised by them:
 
 - **A measurement that did not finish reports no agreement** (R-046), so
-  its pair stays stale, and the next change to `evals/` measures it again
-  and spends up to 2,000 units again. That is the wanted retry, but it is
-  not free: after an unfinished measurement, the next merge that touches
-  `evals/` should be made knowing it.
-- **A label set has a largest useful size.** At about 74 units a call with
-  the first candidate, 27 cases reach the 2,000 units of R-046. Label sets
-  are therefore kept at 20 to 25 cases with short passages. The owner's
+  its pair stays stale. Left alone, every later merge that touches
+  `evals/` would measure it again, spend up to 2,000 units again, fail the
+  `evals` project's job again and block every project on that commit. What
+  stops the loop is part of amendment S-15: an unfinished measurement
+  records what it attempted, and the same attempt is not made again by
+  itself unless it stopped for a passing reason (the day's allowance, no
+  capacity, a model fault). A label set too large for 2,000 units, or one
+  that breaks its rules, is tried once and then waits for a change.
+- **A label set has a largest useful size.** The estimate of about 74
+  units a call assumes 2,000 tokens in and 150 out, and is not measured;
+  at 74 units 27 cases reach the 2,000 units of R-046, at 100 units 20 do.
+  So the first label sets have exactly 20 cases with short passages, and
+  the first measurement shows whether there is room for more. The owner's
   "about 20 to 30" (OQ-018) holds at its lower end for this judge.
 - **Doing nothing when nothing is stale** has no requirement behind it
   yet: R-015 describes a measurement, not the decision to make none (needs
-  an amendment, S-15). Until then the `evals` command of this project is
-  not wired to choose by itself; a measurement names its check and judge.
+  an amendment, S-15). Without S-15 the `evals` command of this project is
+  not wired at all (T-26): a command that named a fixed pair would measure
+  it again on every merge that touches `evals/`.
 
 ### Publishing a result
 
@@ -460,7 +468,7 @@ Each has an ADR where a real alternative existed.
 | R-011 | `checks.judged`: one named-model call per judged check, structured answer, unreadable answer ends the run |
 | R-012 | `runner` skips judging when a fixed check failed; the result marks the judged checks "not judged" |
 | R-013 | `judges.choose(answered_by)`: the first candidate in `judges.yaml` that is verified and whose family is not among the families that answered; none, or an unknown family, ends the run |
-| R-014 | `judges.verified()` reads the newest `judge_agreement` results under `evals/` in the results place and compares judge model and instructions version; it also reads platform's `config/models.yaml` and counts a judge only if it is on the allowed list, so a judge removed there is found before any model call; done in step 1 |
+| R-014 | `judges.verified()` reads the newest `judge_agreement` results under `evals/` in the results place and compares judge model and instructions version; done in step 1. Whether a candidate is on platform's allowed list is not read at run time: the list is platform's configuration, not part of C-009, and how a consumer may learn it is asked of platform (P-011). Until that is answered a test compares `judges.yaml` with platform's configuration, as R-047's test does for families, and at run time a judge that is not allowed shows at the first judge call, which the library refuses before sending anything (C009-7) |
 | R-015 | `measure` |
 | R-016 | `measure` refuses a labelled case without `labelled_by: owner`, how the label was given and a date; label files are opened read-only |
 | R-017 | `measure` counts cases, passes and fails before any call |
@@ -471,7 +479,7 @@ Each has an ADR where a real alternative existed.
 | R-023 | Deadline checks in `runner`, and the watchdog |
 | R-024 | `verdict.exit_status()`; a top-level handler turns any unexpected error into status 4 after writing a `harness_error` result |
 | R-025 | No such option exists; a test walks every declared option and every variable the harness reads |
-| R-026 | `cli` refuses to start unless `PLATFORM_ENVIRONMENT` is `development`; the harness imports no HTTP client of its own |
+| R-026 | `cli` refuses to start unless `PLATFORM_ENVIRONMENT` is `development`; the harness imports no HTTP client of its own. That variable is a setting, not a key, and it is C-002's too, but C009-2's table lists it among the variables a consumer does not read; platform is asked to confirm that a consumer may read this one (P-011). The harness reads neither key |
 | R-027 | `result` writes a file on every end of a run on `main` that the harness lives to see. A job that crashed leaves none; closing that gap waits for S-12 |
 | R-028 to R-031 | `result`, validated against the schema of C-010 before it is written |
 | R-032 | `judges.verified()` |
@@ -483,7 +491,7 @@ Each has an ADR where a real alternative existed.
 | R-039 | `docs/guide.md` and `examples/evalset/`; a test dry-runs the example |
 | R-040 | The harness's only calls to the library are in `checks.judged` and `measure` |
 | R-041 | `measure`, published under project `evals`; every judged result copies the agreement into `judges` |
-| R-042 | By what the harness writes, not by masking. It reads no key variable (C009-2 forbids a consumer to). It never copies the environment, a request header or the text of an error into a result or a log line: an error is recorded by its kind only, and the reason sentences are the harness's own fixed texts. Telemetry goes through platform's helper, which masks. What it cannot guard without knowing the values is a feature that puts a key into its own answer text; that needs a public masking call from platform (P-011) and is a stated limit until then. A test plants markers in every key variable and runs a fake project |
+| R-042 | Met only in part as R-042 is written; amendment S-16 puts the line where the harness can hold it. The harness reads no key (C009-2 forbids a consumer to). In what it authors itself it never copies the environment, a request header or the text of an error: an error is recorded by its kind only, and reason sentences are its own fixed texts. Telemetry goes through platform's helper, which masks. But it also publishes the feature's answer and citations (R-029) and passes the feature's printed output to the job log, and it cannot strike a key from those without knowing the key. S-16 makes that the project's duty under C-005 and keeps the harness's duty to what it authors. A run has no visitor, so no person's address exists in it (C009-30). A test plants markers in every key variable and runs a fake project |
 | R-043 | `evalset` |
 | R-044 | `checks.judged` builds the request from four named parts only |
 | R-045 | `runner.prepare()`, counted by a second `allowance` meter against `max_units` |
@@ -610,14 +618,17 @@ Operating it:
 
 - **A failed or unfinished run** is read in the job's log, which names the
   requirement or the reason, and on the site. It is started again by hand
-  from the workflow run's page (OQ-014).
+  from the workflow run's page (OQ-014). A job started again is a new
+  attempt with its own start time, so it publishes a new result beside the
+  first one; neither replaces the other (with S-14 the result's id comes
+  from the attempt's start time and the commit).
 - **Starting a job again by hand has a side effect.** GitHub runs a job's
   dependents again with it, on the original commit. Once the other
   projects' eval jobs depend on the `evals` project's job, starting that
   one again also runs every other project's eval set again on the old
-  commit, spends their allowance, and tries to publish a second result for
-  a run that already has one, which `publish` refuses. So a second
-  measurement is not started that way.
+  commit. Each spends a run's allowance again and publishes one more
+  result for that commit. So a second measurement is better not started
+  that way.
 - **A new judge or new instructions:** one merge makes one measurement.
   The second judged check is measured by the next merge that changes
   `evals/`, on the next day, not the same one: two measurements can use
@@ -627,10 +638,9 @@ Operating it:
   own. A way to start one measurement by hand without the rest of the gate
   would be cleaner; the workflow's rules allow no such trigger today, and
   it is asked of platform as a question (P-010 (7)). Until both checks are
-  measured, project
-  runs with judged checks do not finish; runs with fixed checks only are
-  not affected by the missing measurement, but they are by the spent
-  share.
+  measured, project runs with judged checks do not finish; runs with fixed
+  checks only are not affected by the missing measurement, but they are by
+  the spent share.
 - **New labels for one check:** one pair is stale; one run measures it. The
   earlier measurement counts until the new one is published (R-014).
 - **Bringing the first judge into use** is the same two-day sequence.
@@ -650,8 +660,9 @@ Operating it:
 | The publish job needs write access to the repository's contents, which cannot be given for one branch | It could push to any branch that is not protected, and the workflow's rule 2 forbids a writing token today | A separate job with no model key, running only the harness's `publish` from `main`, the token on the push step only; `main` stays protected; a rule on `eval-results` against forced pushes and deletion. Platform's to design and the owner's to allow. If refused: SQ-019 is open again and R-033 to R-035 cannot be built; the other way known is a second public repository for results written with a key limited to it, which would change D-060 and is the owner's decision |
 | All five contracts are Proposed and the register's rule for C-005 is circular | No task that touches a contract can start | P-013 asks the coordinating session for a rule that lets a provider build its own side |
 | The feature reports its own model calls | A project that under-reports stays under the limit on paper and may get a judge of the wrong family | Nothing in the harness. Review of the project's entry points; platform offering a record of calls (P-006 (b)) |
-| A measurement that did not finish leaves its pair stale | Every later merge that touches `evals/` spends up to 2,000 units trying again | The unfinished measurement is published with its reason; label sets are kept small enough to finish; the owner is told before the next `evals/` merge |
+| A measurement that did not finish leaves its pair stale | Without a stop, every later merge that touches `evals/` spends up to 2,000 units trying again and blocks every project on that commit | Amendment S-15: the unfinished attempt is recorded and not repeated by itself unless it stopped for a passing reason; label sets start at 20 short cases. Nothing tells the owner except the failed job and the published result |
 | A job that crashes leaves no published result | R-027 is not met for that run; only the failed job shows it | Amendment S-12 |
+| The feature's answer, citations and printed output are published or logged as produced | A feature that echoes a key would publish it | Amendment S-16 makes it the project's duty in C-005; a public masking call from platform would let the harness strike keys too (P-011) |
 | The only judge is the hard label's model | A case the hard model answered cannot be judged; the run does not finish | `ask-boris` plans no hard call. A second judge of another maker is added when a project needs one |
 | A failed measurement fails the `evals` project's job | Every project's deploy on that commit is blocked, also those with fixed checks only | Rare; the next run after labels or instructions are corrected clears it. Named for the owner in the report |
 | Platform's library is installed from another project's folder for the first time | The eval job may fail on packaging | Task T-03 tries it first, before anything is built on it (platform OQ-062 (k)) |
@@ -667,7 +678,7 @@ does not start until that is settled.
 | Task | What | Requirements | Needs first |
 | --- | --- | --- | --- |
 | T-01 | Package skeleton, requirements pinned with hashes, `bin/install.sh` and `bin/run-evals.sh`, `cli` with declared options, exit statuses, the test command | R-001, R-024, R-025 | Design approved |
-| T-02 | `platform.yaml` for `evals`: its test command, and its `evals` command, which starts the measurement of R-015 | R-015, R-041 | C-001 with a description without a target (P-006 (a)); choosing the pair by itself waits for S-15 |
+| T-02 | `platform.yaml` for `evals` with its test command only, so the gate runs the harness's tests | (root rule 4: every requirement's tests run in the gate) | C-001 with a description without a target (P-006 (a)) |
 | T-03 | Install platform's library and fakes from `evals/`; a first test that calls the fake gateway through the library | R-009, R-026 | C-009 usable by a consumer (P-013); platform OQ-062 (k) |
 | T-04 | `evalset`: the file's schema and every rule of C-005; digest | R-002, R-003, R-043 | C-005 buildable by its provider (P-013) |
 | T-05 | `specreader`, and the comparisons with the project's spec | R-004, R-048 | T-04 |
@@ -676,57 +687,69 @@ does not start until that is settled.
 | T-08 | `verdict` | R-018, R-019, R-024 | T-06 |
 | T-09 | `allowance`, the limits, unreported usage; preparation; the `remaining()` adapter answering "unknown" | R-020, R-021, R-045 | T-07. The usage file waits for S-12; ending a run with no reported usage waits for S-13 |
 | T-10 | Refusals and faults end the run; deadline and watchdog | R-022, R-023 | T-07 |
-| T-11 | `result`: every end of a run, validated against C-010; nothing secret in it | R-027 to R-031, R-036, R-037, R-042 | T-08, T-14; C-010 buildable by its provider (P-013) |
+| T-11 | `result`: every end of a run, validated against C-010; nothing secret in what the harness authors | R-027 to R-031, R-036, R-037, R-042 | T-08, T-09, T-10, T-14; C-010 buildable by its provider (P-013) |
 | T-12 | `run --dry`; the example eval set and `docs/guide.md` | R-009, R-039 | T-11 |
 | T-13 | `telemetry` | R-038 | T-07; C-002 usable by a consumer (P-013); OQ-032 |
 | T-14 | `config/families.yaml` and its test against platform's configuration | R-047 | T-03; OQ-040, the fallback model's maker |
 | T-15 | `checks.judged`: instructions, the request, the structured answer | R-011, R-012, R-040, R-044 | T-07 |
-| T-16 | `judges`: verified judges from the results place, choice by family | R-013, R-014, R-032 | T-14, T-15 |
-| T-17 | `measure` and label set rules | R-015, R-016, R-017, R-046 | T-15 |
+| T-16 | `judges`: verified judges from the results place, choice by family; the test of `judges.yaml` against platform's allowed list | R-013, R-014, R-032 | T-14, T-15; C-010 (it reads published measurements); C-009 (named models) |
+| T-17 | `measure` for a named check and judge, and label set rules | R-015, R-016, R-017, R-046 | T-15; C-009 (named models); C-010 (the measurement's result) |
 | T-18 | `publish`: place a file, rebuild the list, never overwrite or remove, make one commit; do nothing outside a publish job | R-033, R-034, R-035, R-037 | T-11 |
-| T-24 | `publish` holds a file to what the workflow says and writes a result for a refused file | R-049 | S-14 approved; T-18 |
-| T-25 | The usage file, and the result `publish` writes for a job that left none | R-027, R-030 | S-12 approved; T-18 |
+| T-24 | `run` and `measure` take project, kind, commit and the attempt's start time from the workflow and write them into the result; `publish` holds a file to them, names it from them, and writes a result for a refused file | R-049 | S-14 approved; T-11, T-18 |
+| T-25 | The usage file, and the result `publish` writes for a job that left none | R-020, R-027, R-030 | S-12 and S-14 approved; T-09, T-24 |
+| T-26 | The `evals` command of this project: measure the first stale, measurable pair, or nothing; the record of an unfinished attempt | R-015 | S-15 approved; T-02, T-16, T-17 |
 | T-20 | `allowance.remaining()` for real | R-021 | Platform OQ-061 (b) |
 | T-21 | Draft label candidates for the two judged checks; the owner labels them in chat and the labels are recorded as given | R-016, R-017 | The owner |
-| T-22 | First real measurement of the judge | R-015, R-041 | T-17, T-21; a judge on the allowed list (P-011); the gate changes (P-010) |
-| T-23 | First real run of `ask-boris`'s eval set and first published result | R-027, R-033 | P-010; `ask-boris`'s eval set and entry points |
+| T-22 | First real measurement of the judge | R-015, R-041 | T-17, T-18, T-21, T-24, T-26; a judge on the allowed list (P-011); the gate changes (P-010) |
+| T-23 | First real run of `ask-boris`'s eval set and first published result | R-027, R-033 | T-01 to T-14, T-18, T-24; P-010; `ask-boris`'s eval set and entry points |
 
 The first slice of the brief, run and gate with fixed checks, is T-01 to
-T-12, T-14 and T-18; T-14 is in it because a result names the family of
-each model that answered (C010-11). `ask-boris`'s stage A needs exactly
-that, plus P-010 and P-013.
+T-14, T-18 and T-24. T-14 is in it because a result names the family of
+each model that answered (C010-11), T-13 because R-038 holds for every
+run, and T-24 because nothing may be published before `publish` holds a
+result to the job that produced it: that is how "approved only together
+with S-14" is kept. `ask-boris`'s stage A needs exactly that slice, plus
+P-010 and the activation rule (P-013).
 
 ## Amendments this design asks for
 
 Each changes approved text, so none is made here. The owner decides on
 them before the design; what depends on one is marked above and is not
-built before the owner's yes. The cross-check of reported calls, asked for
-in an earlier draft, is withdrawn (ADR-0003).
+built before the owner's yes. S-12 depends on S-14. S-13, S-14 and S-16
+change C-005, which `ask-boris` consumes; its agreement is asked and
+recorded in OPEN_QUESTIONS.md (OQ-048). The cross-check of reported calls,
+asked for in an earlier draft, is withdrawn (ADR-0003).
 
-**S-12. A result for a job that left none** (R-027, R-030; C-010).
+**S-12. A result for a job that left none** (R-020, R-027, R-030; C-010).
+Depends on S-14.
 
-- R-027, new criterion: "Given a job on `main` that started the harness and
-  ended without a result, when its results are published, then a
-  did-not-finish result with the reason `harness_error` is published for
-  it."
+- R-020, new criterion: "Given a run on `main`, when it starts and each
+  time the harness learns what a call used, then the run's usage so far is
+  written to a file in the run's output folder."
+- R-027, new criterion: "Given a job on `main` whose eval command ended
+  with a non-zero status or was cut off, and left no result, when its
+  results are published, then a did-not-finish result with the reason
+  `no_result` is published for it." A command that ends with status zero
+  and no result is not such a job (S-15).
 - R-030, new criterion: "Given such a result, when it is read, then its
-  usage is the last the harness recorded before it stopped, marked as a
-  lower bound."
-- R-020, added to the requirement's note: the harness records the run's
-  usage so far in a file when it starts, at zero, and again whenever it
-  learns of a call: after each judge call, and after each case and the
-  preparation for the calls they report.
+  usage is what the harness last recorded, marked as a lower bound; with
+  no recorded usage its numbers are zero, marked as a lower bound."
 - C-010, C010-8: `usage` gets an optional field `lower_bound`. Only a
-  result written by `publish` for a job that left none may carry it. When
-  true, `workers_ai_units`, `openrouter_requests` and
-  `preparation_workers_ai_units` are what the harness had recorded when it
-  stopped, and the run used at least that; the two limits are unchanged.
-  `estimated` keeps its meaning and says the opposite thing: a call was
-  counted high. A result can carry both. No recorded usage at all means
-  the harness never started; the numbers are then zero and exact, and
-  `lower_bound` is absent.
-- C-010, reader rule: a reader shows a `lower_bound` usage as "at least"
-  that many units.
+  result with the reason `no_result`, `result_refused` (S-14) or
+  `usage_unknown` (S-13) may carry it. When true, `workers_ai_units`,
+  `openrouter_requests` and `preparation_workers_ai_units` are the least
+  the run used; the two limits are unchanged. `estimated` keeps its
+  meaning, which is the opposite: a call was counted high. A result can
+  carry both.
+- C-010, C010-10: the reason `no_result`, "The job ended without leaving a
+  result: it was cut off, or failed before it could write one."
+- C-010, new rule C010-17: a reader shows a `lower_bound` usage as "at
+  least" that many units, and never as the run's usage.
+- Where the rest of such a result comes from: project, kind, commit, id
+  and `ran_at` are the workflow's, as in S-14; under the project `evals`
+  the kind is `judge_agreement`, under any other `eval`.
+- `c-010-eval-result.schema.json` gains `usage.lower_bound`, and
+  `examples/c-010/` gains one such result.
 
 **S-13. Calls were made and none reported its usage** (R-020; C005-13;
 C-010).
@@ -734,52 +757,114 @@ C-010).
 - R-020, new criterion: "Given a run in which at least one model call was
   made and none reported its usage, when the run is scored, then it ends
   did not finish with the reason `usage_unknown`."
+- The usage such a result carries: zero units, the fallback requests as
+  counted, since a request is counted without a reported usage, and
+  `lower_bound` true (S-12's field).
 - C005-13: add that case to the list of what ends a run early. C010-10:
-  add the reason `usage_unknown`, "No model call reported what it used, so
-  the run's usage could not even be estimated."
-- C005-13 is `ask-boris`'s contract too; it is told when the owner has
-  decided. It changes nothing a project supplies.
+  the reason `usage_unknown`, "No model call reported what it used, so the
+  run's usage could not even be estimated."
+- No change to the schema beyond S-12's field: reasons are an open list.
 
 **S-14. A result is published only as what the workflow says it is** (new
 R-049; C-010).
 
-- R-049: "The system shall publish a result only when its project, kind,
-  commit and run time are those the workflow gives for the job that
-  produced it, and shall publish in its place a did-not-finish result when
-  they are not."
-- Why: G-4, G-5. A result file is written by the process that runs the
-  project's code; without this, one project's job could publish another's
-  result or a measurement that verifies a judge.
-- Acceptance: given a file naming another project, another commit, another
-  kind or another run time than the workflow gave, when it is published,
-  then it is refused, a did-not-finish result with the reason
-  `result_refused` is published under the workflow's project and commit,
-  and the publish ends with a non-zero status. Given the job of the
-  project `evals`, then only the kind `judge_agreement` is accepted from
-  it; given any other project's job, only the kind `eval`. Given an
-  accepted file, then its name and its place in the project's list come
-  from the workflow's run time and commit, not from the file.
-- C-010: C010-7 says the run id is made from the workflow's run time and
-  commit; C010-10 gets the reason `result_refused`, "The job's result file
-  did not match the job that produced it and was not published."
-- Needs platform to pass the four values to both commands (P-010 (3)).
+> ### R-049: A result is published only as what the workflow says it is
+>
+> - Requirement: The system shall publish a result only when its project,
+>   kind, commit and start time are those the workflow gives for the job
+>   attempt that produced it.
+> - Why: G-4, G-5. A result file is written by the process that runs the
+>   project's code; otherwise one project's job could publish another's
+>   result, or a measurement that verifies a judge.
+> - Acceptance:
+>   - Given a file naming another project, another commit, another kind or
+>     another start time than the workflow gave, when it is published,
+>     then it is refused, a did-not-finish result with the reason
+>     `result_refused` is published under the workflow's project and
+>     commit, and the publish ends with a non-zero status.
+>   - Given the job of the project `evals`, when it publishes, then only
+>     the kind `judge_agreement` is accepted from it; given any other
+>     project's job, only the kind `eval`.
+>   - Given an accepted file, when it is published, then its name and its
+>     place in the project's list come from the workflow's start time and
+>     commit, not from the file.
+>   - Given a job started again by hand, when it publishes, then its
+>     result has a new id and stands beside the earlier one.
+> - Verified by: test
+> - Depends on: platform passing the four values to the run and to the
+>   publish (P-010 (3)).
 
-**S-15. Nothing to measure** (R-015).
+- Traceability gets the row "R-049 A result is published only as what the
+  workflow says it is | None yet | Not started".
+- The start time is that of the job attempt, set once by a step that holds
+  no key and given to `run`, `measure` and `publish` alike. `run` and
+  `measure` write the four values into the result; they do not choose
+  them.
+- A `result_refused` result carries zero usage marked `lower_bound`
+  (S-12): the refused file's numbers are not trusted either.
+- C-010: C010-6 and C010-8, `ran_at` is when the job attempt started, as
+  the workflow gives it; C010-7, the run id is made from that time and the
+  commit; C010-10, the reason `result_refused`, "The job's result file did
+  not match the job that produced it and was not published."
+- C005-13 gets no entry: a refusal happens after the run has ended and
+  changes nothing a project supplies or receives as exit status.
 
-- R-015, new criterion: "Given no judged check and judge whose published
+**S-15. Nothing to measure, and no blind repeats** (R-015; C-010).
+
+- R-015, new criteria:
+  - "Given the measurement command started without naming a pair, when no
+    measurable pair is stale, then it makes no model call, produces no
+    result and ends with exit status zero. Such a start is not a run:
+    R-027 asks no result of it."
+  - "Given at least one measurable pair that is stale, then it measures
+    the first: candidates in the order of the harness's list of judges,
+    and for one judge the checks in the order of their names."
+  - "Given a pair whose newest published attempt did not finish, was made
+    with the judge model, judging instructions and label set now in use,
+    and stopped for another reason than the day's allowance, no capacity
+    or a model fault, when the command is started without naming a pair,
+    then that pair is not measured."
+- Terms: a pair is a judged check and a candidate judge. It is
+  **measurable** when a label set exists for the check and platform allows
+  the judge to be named. It is **stale** when its newest finished
   measurement is missing, or was made with another judge model, other
-  judging instructions or another label set than the ones now in use,
-  when the measurement command is started without naming a pair, then it
-  makes no model call, produces no result and ends with exit status zero.
-  Given at least one such pair, then it measures the first."
-- Without it, a measurement always names its check and judge, and the
-  `evals` project's job cannot decide by itself what to measure.
+  judging instructions or another label set than the ones now in use.
+- C-010, C010-10 and the schema: a did-not-finish result of kind
+  `judge_agreement` carries `attempted`: the check, the judge, the
+  instructions version and the label set digest. Today such a result
+  cannot say which pair it tried.
+
+**S-16. What R-042 covers** (R-042; C-005).
+
+- R-042, requirement: "The system shall never write a key, a token or a
+  network address of a person into anything it authors itself: every
+  field of a result other than the feature's output, its own log lines,
+  and its telemetry."
+- R-042, added criterion: "Given a feature that raises an error whose
+  message holds a marker, when the run is made, then the marker is in
+  neither the result nor the harness's log lines; the error is recorded by
+  its kind."
+- R-042, note: "The feature's answer, its citations and what it prints
+  are published or logged as the feature produced them (R-029). Keeping
+  keys and addresses out of them is the project's duty (C005-19). A run
+  has no visitor, so no person's address reaches it (C009-30). When
+  platform offers a public call that strikes key values from a text, the
+  harness passes the feature's output through it; that is a later
+  amendment."
+- C-005, new rule C005-19: "An entry point MUST NOT return or print a
+  key, a token or a network address of a person. What it returns is
+  published (C-010) and what it prints is in the job's public log."
+- Why an amendment and not a stated limit: as approved, R-042 says
+  "anything the harness writes", which includes text the harness cannot
+  inspect without reading keys it is forbidden to read.
 
 ## Open questions
 
-See OPEN_QUESTIONS.md. One answer this design gives takes effect when it
-is approved, because it is inside this project: OQ-016, the first
-candidate judge.
+See OPEN_QUESTIONS.md. Two answers this design gives take effect when it
+is approved, because they are inside this project: OQ-016, the first
+candidate judge, and OQ-046, the spellings of the command, an entry point
+and the exit statuses, which `ask-boris` has agreed to and which are then
+written into C-005.
 
 Proposed here and not settled by approval, because each needs another
 project: OQ-030 and OQ-043, how a measurement starts (a description
@@ -797,13 +882,11 @@ Open, and blocking a task:
   against. The coordinating session's.
 - P-010, P-006 (a), P-011: the gate changes, a description without a
   target, and a judge on the allowed list, all platform's.
-- S-12 to S-15: four amendments the owner decides before the design. T-24
-  waits for S-14, T-25 for S-12.
+- S-12 to S-16: five amendments the owner decides before the design. T-24
+  waits for S-14, T-25 for S-12 and S-14, T-26 for S-15.
 - Platform OQ-062 (k): whether platform's library can be installed and
   used from another project's folder (T-03).
 - OQ-040: the maker of the fallback model, read from its provider's page
   (T-14).
-- OQ-046: writing the command, entry point and exit status spellings into
-  C-005.
 - OQ-047: what starts the site's build after a new result. The site's and
   the owner's, since it needs a key only the owner can create.

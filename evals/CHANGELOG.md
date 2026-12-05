@@ -4,6 +4,16 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-05
 
+- Changed: the design draft after a third review. S-12 applies only to a
+  job that failed or was cut off, and S-15 says a start with nothing to
+  measure is not a run; a result's id comes from the job attempt's start
+  time, so a job started again publishes a new result; the first slice now
+  holds T-24, so nothing is published before a result is held to its job;
+  the `evals` command of this project is its own task, T-26; R-042's gap
+  is put to the owner as amendment S-16 instead of left as a limit; an
+  unfinished measurement is not repeated blindly (S-15); the allowed list
+  is not read at run time. Five amendments for the owner, S-12 to S-16,
+  with their final wording in the design. Still a draft.
 - Changed: the design draft and ADR-0002 and ADR-0003 after a second
   review. The harness reads no key variable and guards only what it
   writes itself (R-042); the check of a result file against the workflow

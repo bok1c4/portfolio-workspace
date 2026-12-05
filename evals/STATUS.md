@@ -19,9 +19,10 @@ owner's approval. No code and no test exists.
 
 ## Next
 
-Once the design is approved: tests, then code, starting with tasks T-01 and
-T-03 to T-12 of the design, which need nothing from another project except
-Active contracts.
+Once the design is approved: tests, then code, starting with the first
+slice of the design, tasks T-01 to T-14, T-18 and T-24. Of these T-02
+needs a project description without a deploy target, T-24 needs amendment
+S-14, and every task that touches a contract needs the activation rule.
 
 ## Blocked on
 
@@ -32,5 +33,5 @@ Active contracts.
 - The coordinating session: P-013, a rule that lets the five Proposed
   contracts be built against, without which no task that touches a
   contract can start; and P-012.
-- The owner: four amendments to approved text the design asks for, S-12
-  to S-15 (OQ-048), decided before the design.
+- The owner: five amendments to approved text the design asks for, S-12
+  to S-16 (OQ-048), decided before the design.
