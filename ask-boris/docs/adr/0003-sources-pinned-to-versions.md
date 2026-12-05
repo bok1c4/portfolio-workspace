@@ -49,7 +49,8 @@ cut gives a new version with the pin unchanged (docs/design.md,
   version, so a reader can see it. Who moves the pin and how often is the
   owner's choice (OQ-038).
 - This repository's documents are read from GitHub at the pinned commit,
-  not from the working tree, so building the image and preparing an eval
-  run need to reach GitHub, without a key.
+  not from the working tree, so building the image, preparing an eval run
+  and the tests that check the recorded index version need to reach
+  GitHub, without a key and without GitHub's API.
 - The site's pages still have no reader: how they map to files and
   addresses is open (OQ-017 (c)).

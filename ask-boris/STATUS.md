@@ -16,7 +16,7 @@
 
 `docs/design.md` is written as a draft and waits for the owner's approval,
 with four decision records in `docs/adr/`, all Proposed. It was revised
-twice on 2026-12-05 after two rounds of independent review. Seven changes
+three times on 2026-12-05 after three rounds of independent review. Seven changes
 to approved text that the design needs are proposed as S-18 to S-24 in
 `docs/spec-amendments.md`. The owner decides on those first; the design
 has no fallback for a refused one. The owner started
@@ -39,7 +39,7 @@ stage B is a spec change the owner approves (S-17).
   made Active).
 - `platform` answers proposals P-008 and P-010.
 - After approval: tests and eval cases, then code, starting with the tasks
-  that need only fakes (T-01, T-02, T-04, T-16).
+  that use no contract (T-02, T-04, T-09 and the in-memory half of T-05).
 
 ## Blocked on
 

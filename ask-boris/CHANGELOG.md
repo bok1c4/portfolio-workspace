@@ -4,6 +4,27 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-05
 
+- Changed: `docs/design.md` revised a third time. (1) The line rule has a
+  full grammar: control lines first, mark groups, what counts as a
+  citation-like bracket, list prefixes, closing punctuation after marks, a
+  statement broken over two lines, renumbering; `UNKNOWN` on any line
+  means "does not know". The claim about uncited text is worded as what
+  code can guarantee. (2) The index is checked at the start of every
+  question, on the question's one connection; every database step has a
+  limit of 5 seconds. (3) Old versions: what is kept, what is deleted, and
+  that the way back past the kept versions is a commit that reverts. (4)
+  The tests that check the recorded index version and the pins need
+  GitHub from the `tests` job, named as its own test level and asked of
+  `platform`. (5) The cap is a rule with a ceiling of 750 units; the
+  corpus is about 1,041,000 characters.
+- Changed: amendments S-19 to S-24 in their final wording: 25 seconds as a
+  number in R-042; one bound of 45 seconds in R-024; the database failing
+  after handling began (S-20); the update's maximum inside R-019, with the
+  stale figures of the spec listed (S-21); how R-001's third criterion is
+  proven and what the visitor loses (S-22); every invalid request, an
+  unreachable database and a late call counted in telemetry only (S-23);
+  both ready answers, how a result is chosen, and no such way in the
+  deployed service (S-24). Not approved; SPEC.md and C-006 are unchanged.
 - Changed: `docs/design.md` revised a second time after a second round of
   review. By point: (1) the index version is computed over the passages
   that are not synthetic and is recorded in the commit, in
