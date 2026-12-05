@@ -4,6 +4,14 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-05
 
+- Changed: the test command installs its test tools from
+  `requirements-test.lock`, a new lock with hashes read from the public
+  package index (pytest, ruff, PyYAML and what pytest needs), and builds
+  the two local folders, platform's library and this one, without looking
+  anything up on the index. Before, the tools were installed at exact
+  versions without hashes, and what they depend on at no stated version
+  (OQ-051; part of OQ-050). Tests written first:
+  `tests/test_test_tools.py`, for R-025.
 - Fixed: a request body nested too deeply for Python's JSON reader made
   `request.parse` fail with an error of its own instead of refusing the
   request, and in the fake no result was returned. It is now refused as

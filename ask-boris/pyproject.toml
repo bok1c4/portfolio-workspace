@@ -19,7 +19,8 @@ dependencies = ["portfolio-platform"]
 [project.optional-dependencies]
 # Exact versions: a new release of a test tool, a formatter above all, must
 # not fail the gate on an unrelated change. Raised on purpose, in a change
-# of their own.
+# of their own, here and in requirements-test.lock, which is what the test
+# command installs, with hashes.
 dev = [
     "pytest==9.2.0",
     "ruff==0.17.6",

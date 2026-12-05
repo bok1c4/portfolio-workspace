@@ -8,7 +8,8 @@
 #      ../evals/harness/requirements.lock, the same pins an eval run of this
 #      project is installed with (contract C-005, rule C005-10); platform's
 #      library from ../platform/lib/python (contract C-009, rule C009-1);
-#      this folder as a package, with its pinned test tools
+#      the test tools, at the exact versions and hashes of
+#      requirements-test.lock; this folder as a package
 #   2. pytest
 #   3. ruff check, and ruff format --check
 #
@@ -19,7 +20,8 @@
 #
 # The tests use no key and no model. Platform's fakes listen on the loopback
 # address; nothing else is reached. Installing does reach the package index,
-# as platform's own test command does.
+# as platform's own test command does, and takes from it only packages whose
+# hash a lock names.
 set -eu
 
 here=$(cd "$(dirname "$0")/.." && pwd)
@@ -57,8 +59,12 @@ pip_install() {
 
 "$py" -m venv "$tmp/venv"
 pip_install --require-hashes --only-binary :all: -r "$repository/evals/harness/requirements.lock"
-pip_install --no-deps "$tmp/platform-python"
-pip_install -e "$tmp/ask-boris[dev]"
+pip_install --require-hashes --only-binary :all: -r "$here/requirements-test.lock"
+# The two local folders are built with the setuptools of the harness's lock
+# and are never looked up on the package index, so nothing can be fetched
+# under their names (OPEN_QUESTIONS.md, OQ-050).
+pip_install --no-index --no-deps --no-build-isolation "$tmp/platform-python"
+pip_install --no-index --no-deps --no-build-isolation -e "$tmp/ask-boris"
 
 # Platform's fake count store reads its schema and example limits from
 # platform's store folder.
