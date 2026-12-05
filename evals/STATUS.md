@@ -8,7 +8,7 @@
 | Brief | Approved 2026-12-04, amended 2026-12-04 |
 | Spec | Approved 2026-12-04, amended 2026-12-04 and 2026-12-05 |
 | Design document | Approved 2026-12-05 |
-| Code | In progress: T-01, T-03 to T-06 and T-08 built |
+| Code | In progress: T-01 and T-03 to T-11 built |
 | Eval set and published result | None |
 | Live deployment | None |
 
@@ -35,10 +35,34 @@ written first:
 - T-06: the eleven fixed checks of C005-7, as pure functions of a case's
   expected values and the feature's output, each with the kind of output
   it applies to. Refusing an eval set for a check is T-04's.
+- T-07: the runner. Entry points are found before any case; each case is
+  run once, in order, with a copy of its input and nothing else; an
+  ordinary error or a malformed output fails that case; the library's
+  refusals pass through. The command refuses a faulty eval set with
+  status 3.
 - T-08: the verdict. A case passes only if all its checks pass; a
   requirement is met by its threshold and its "must pass" cases; a
   finished run passed only if every requirement was met; the exit status
   follows the verdict.
+- T-09: the allowance. A meter adds up the units and fallback requests of
+  the calls a feature reports; no case starts once 1,000 units or 5
+  requests are used; an unreported call is counted as the largest
+  reported. Preparation runs once and is measured apart against its
+  `max_units`. What is left of the day answers "unknown" until platform
+  offers the figure, so R-021 is not met yet. The usage file is T-25's;
+  ending the run with a result is T-11's.
+- T-10: what ends a run early. Each refusal or fault of the client library
+  has its own reason and is never scored as a failed case; a deadline of
+  25 minutes is looked at before every case and after the last; a
+  watchdog thread ends the process at the deadline when the run is stuck
+  inside a call. Writing the result these lead to is T-11's, and the
+  command does not use them yet.
+- T-11: the result. A finished run and a run that did not finish are each
+  built in the format of C-010 and checked against its schema before the
+  one file is written; a result is never written over. Built for runs
+  whose checks are all fixed: the judge's part waits for T-15, and a
+  model's family is shown only when the map knows it (T-14). The command
+  does not write a result yet (T-12).
 
 `sh evals/bin/test.sh` runs two stages: tests on the standard library
 only, with no install and no network; and tests through platform's library
@@ -48,8 +72,8 @@ not run them yet (see T-02 below).
 
 ## Next
 
-T-07 (the runner), then T-09 and T-10 (the allowance; refusals and the
-deadline), T-11 (the result) and T-12 (the dry run).
+T-09 and T-10 (the allowance; refusals and the deadline), T-11 (the
+result), T-12 (the dry run), T-13 (telemetry).
 
 ## Not started, and why
 
@@ -63,7 +87,6 @@ deadline), T-11 (the result) and T-12 (the dry run).
 
 ## Blocked on
 
-- The coordinating session: proposal P-016.
 - `ask-boris` and the owner: whether an entry point's callable is held to
   the project's own package (OQ-054). Hardening; it blocks nothing.
 - `platform`: P-006 (a), P-010, P-011, and its side of SQ-019 (all in its

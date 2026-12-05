@@ -4,6 +4,72 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-05
 
+- Added: design task T-11. `harness/portfolio_evals/result.py` builds the
+  result of a finished run and of a run that did not finish in the format
+  of C-010, and writes it as one file only after it passes the schema; a
+  file already there is never written over. It refuses to give a finished
+  result to a run over its allowance, of unknown usage, or with a case
+  still waiting for a judge. Every word the harness authors in a result is
+  a fixed word or sentence; an error is shown by its kind.
+  `harness/portfolio_evals/schema.py` checks a document against the
+  contract's schema, carried in the package as a copy a test holds
+  identical. The checker is the harness's own, about 130 lines, instead of
+  a new pinned dependency: it knows exactly the keywords the schema uses
+  and raises on any other. Every example of C-010 is now checked by a
+  test, which nothing did before. 32 tests of the result and 20 of the
+  schema, written first. Traceability of R-027 to R-031, R-036, R-037 and
+  R-042.
+- Added: OQ-058, a provider name outside the two C-010 allows.
+- Added: design task T-10. `harness/portfolio_evals/ending.py` gives the
+  did-not-finish reason for whatever ends a run early: "limit reached",
+  "no capacity" or a fault from the client library, each with its own
+  reason, and the run's own endings (allowance, time limit, preparation).
+  A deadline of 25 minutes is looked at before every case and after the
+  last, so no case starts after it and a run that ends after it gets no
+  verdict. A watchdog thread writes the result and ends the process at
+  the deadline when the main thread is still inside a call; exactly one
+  of the run and the watchdog writes a result. 17 tests on the standard
+  library and 2 with platform's own error classes, written first. The
+  errors in those 2 are made by the test: no test yet makes the fake
+  gateway itself refuse. Traceability of R-022 and R-023.
+- Decided: amendment S-17 to SPEC.md (R-020, R-045), docs/design.md and
+  C-010 (the meaning of `usage_unknown`; the contract is Proposed and the
+  format version stays 1, since no result is published). It writes down
+  the three readings of OQ-055 as built: an unreported fallback call is
+  one request; usage is unknown when no Workers AI call reported its
+  units, whatever a fallback call reported; a preparation that reported no
+  units is "preparation failed". C-005 is unchanged. Wording approved by
+  the owner in chat on 2026-12-05.
+- Decided: OQ-055. The three readings of unreported usage stand as built.
+  Given by the owner in chat on 2026-12-05. The spec and design wording
+  follows as a separate amendment.
+- Added: design task T-09, the allowance. `harness/portfolio_evals/allowance.py`
+  holds the run's two limits and a meter that adds up Workers AI units and
+  OpenRouter requests from the calls a feature reports, counts an
+  unreported call as the largest reported, and says when nothing more may
+  start and when the run is over its limit. The runner counts each case's
+  calls, starts no case once a limit is reached, and runs a preparation
+  once, measured apart against its `max_units`; any error, a wrong return
+  or more use than stated is "preparation failed". A preparation that
+  cannot be found refuses the eval set before any case. A call naming a
+  measure other than the two of C-009 does not meet C005-6. What is left
+  of the day answers "unknown" (platform OQ-061 (b)). 16 tests of the
+  allowance and 16 of the runner, written first.
+- Added: OQ-055 (three readings T-09 made where the design is silent on
+  unreported usage), OQ-056 and OQ-057 (two notes from the coordinating
+  session's review of the spec reader). Traceability of R-020, R-021 and
+  R-045.
+- Added: design task T-07, the runner. `harness/portfolio_evals/runner.py`
+  finds every entry point before any case runs, runs each case exactly
+  once in the order of the file with a copy of its input and nothing else
+  of the case, scores its fixed checks, fails a case whose feature raises
+  an ordinary error or returns an output that does not meet C005-6, and
+  lets the client library's refusals pass through. The command now reads
+  the eval set and ends with status 3, the faults named, when it is
+  refused. 20 tests on the standard library with a small fake project, and
+  5 on the built environment, written first.
+- Changed: P-016 marked Applied (coordinating session's pull request 97).
+  Traceability of R-003, R-005 to R-008 and R-012.
 - Fixed: three crashes in the eval set checker, found by the coordinating
   session's review of pull request 92. A list or a mapping where a word
   belongs (a case's `material`, an entry point's `kind`, an earlier turn's

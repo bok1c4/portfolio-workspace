@@ -1,0 +1,309 @@
+"""Writes the result of a run in the format of C-010 (R-027 to R-031, R-036,
+R-037, R-042).
+
+A result is built here from what the run measured and is checked against the
+schema of C-010 before it is written. Everything the harness authors in it
+is a fixed word or sentence of this file or a number; the only text copied
+in is the eval set's and the feature's own (R-042). Who the run is, its
+project, kind, commit and start time, is given by the workflow and is not
+chosen here (R-049).
+"""
+
+from __future__ import annotations
+
+import datetime
+import json
+from collections.abc import Mapping, Sequence
+from dataclasses import dataclass
+from pathlib import Path
+from typing import Any
+
+from portfolio_evals import __version__, schema, verdict
+from portfolio_evals.allowance import REQUEST, UNIT, Meter
+from portfolio_evals.checks import fixed
+from portfolio_evals.evalset import EvalSet
+from portfolio_evals.runner import CaseResult
+
+FORMAT_VERSION = 1
+EVAL_SET_SCHEMA_VERSION = 1
+FILE_NAME = "result.json"
+
+NO_SAMPLING = (
+    "The model library offers no sampling setting, so a second run on the same "
+    "commit may score differently."
+)
+NOT_MEASURED_VARIANCE = "How much scores vary between two runs on the same commit."
+NOT_MEASURED_DAILY_SHARE = (
+    "Whether enough of the day's free allowance was left before the run started: "
+    "the model library does not yet say how much is left."
+)
+
+# The reasons of C010-10 the harness itself gives, each with its sentence.
+REASONS: Mapping[str, str] = {
+    "invalid_eval_set": "The eval set broke its contract; nothing was run.",
+    "wrong_environment": "The run was not started in development; nothing was run.",
+    "judge_not_verified": (
+        "A judged check had no judge verified against the owner's labels; nothing was run."
+    ),
+    "no_judge_of_other_family": "A case was answered by models of every family that has a judge.",
+    "daily_allowance_too_low": "Too little of the day's free allowance was left to start.",
+    "limit_reached": "The day's free allowance ran out during the run.",
+    "no_capacity": "The model providers refused for lack of capacity.",
+    "model_fault": "A model call failed.",
+    "run_allowance_used": (
+        "The run reached its own limit of Workers AI units or of fallback requests."
+    ),
+    "time_limit": "The run reached its time limit.",
+    "usage_unknown": (
+        "No Workers AI call reported the units it used, so the run's usage could not "
+        "even be estimated."
+    ),
+    "judge_answer_unreadable": "A judge's answer was neither a pass nor a fail.",
+    "unknown_model_family": (
+        "A model answered whose family the harness does not know, so no judge could be chosen."
+    ),
+    "preparation_failed": (
+        "The project's preparation before the cases failed or used more than it stated."
+    ),
+    "harness_error": "The harness itself failed.",
+}
+
+
+class ResultInvalid(Exception):
+    """The result does not meet C-010 and was not written."""
+
+    def __init__(self, faults: Sequence[str]) -> None:
+        self.faults = list(faults)
+        super().__init__("; ".join(self.faults))
+
+
+@dataclass(frozen=True)
+class Identity:
+    """Who a run is, as the workflow gives it (R-049)."""
+
+    project: str
+    kind: str
+    commit: str
+    ran_at: datetime.datetime
+    ci_run_url: str | None = None
+
+    def __post_init__(self) -> None:
+        if self.ran_at.utcoffset() != datetime.timedelta(0):
+            raise ValueError("the start time of a run is given in UTC")
+
+
+def run_id(identity: Identity) -> str:
+    """C010-7: the start time and the start of the commit."""
+    return f"{identity.ran_at:%Y%m%dT%H%M%SZ}-{identity.commit[:7]}"
+
+
+def on_main_in_ci(workflow: Mapping[str, str], *, dry: bool) -> bool:
+    """Whether this run writes a result file at all (R-037).
+
+    `workflow` holds the variables GitHub sets for a workflow run. This
+    function is handed them; reading them from the process is the command's,
+    which declares every variable it reads (R-025).
+    """
+    return (
+        not dry
+        and workflow.get("GITHUB_ACTIONS") == "true"
+        and workflow.get("GITHUB_REF") == "refs/heads/main"
+    )
+
+
+def _header(identity: Identity, verdict_word: str) -> dict[str, Any]:
+    document: dict[str, Any] = {
+        "format_version": FORMAT_VERSION,
+        "document": "result",
+        "id": run_id(identity),
+        "project": identity.project,
+        "kind": identity.kind,
+        "commit": identity.commit,
+        "ran_at": f"{identity.ran_at:%Y-%m-%dT%H:%M:%SZ}",
+        "harness_version": __version__,
+        "verdict": verdict_word,
+    }
+    if identity.ci_run_url is not None:
+        document["ci_run_url"] = identity.ci_run_url
+    return document
+
+
+def _usage(meter: Meter, prepared: Meter | None) -> dict[str, Any]:
+    usage: dict[str, Any] = {
+        "workers_ai_units": meter.units,
+        "openrouter_requests": int(meter.requests),
+        "estimated": meter.estimated,
+        "limit_workers_ai_units": meter.limit_units,
+        "limit_openrouter_requests": meter.limit_requests,
+    }
+    if prepared is not None:
+        usage["preparation_workers_ai_units"] = prepared.units
+    return usage
+
+
+def did_not_finish(
+    identity: Identity, reason: str, *, meter: Meter, prepared: Meter | None = None
+) -> dict[str, Any]:
+    """The result of a run that did not finish: a reason, what it used, and
+    no score of any kind (R-030)."""
+    if reason not in REASONS:
+        raise ValueError("not a reason the harness gives")
+    document = _header(identity, verdict.Verdict.DID_NOT_FINISH.value)
+    document["reason"] = reason
+    document["reason_detail"] = REASONS[reason]
+    document["usage"] = _usage(meter, prepared)
+    if reason == "usage_unknown":
+        # The units given are the least the run used (C010-8).
+        document["usage"]["lower_bound"] = True
+    return document
+
+
+def _case_calls(calls: Sequence[Mapping[str, Any]]) -> dict[str, Any]:
+    # A case's units are those its calls reported. A call that reported none
+    # is counted high in the run's total only, which `estimated` says.
+    return {
+        "text_calls": sum(1 for c in calls if c["kind"] == "text"),
+        "embedding_calls": sum(1 for c in calls if c["kind"] == "embedding"),
+        "workers_ai_units": sum(
+            c["allowance_amount"] or 0 for c in calls if c["allowance_measure"] == UNIT
+        ),
+        "openrouter_requests": sum(1 for c in calls if c["allowance_measure"] == REQUEST),
+    }
+
+
+def _answered_by(
+    calls: Sequence[Mapping[str, Any]], families: Mapping[str, str]
+) -> list[dict[str, Any]]:
+    # Embedding calls do not answer a question (design, "Families").
+    models: list[dict[str, Any]] = []
+    for call in calls:
+        if call["kind"] != "text":
+            continue
+        model: dict[str, Any] = {"provider": call["provider"], "model": call["model"]}
+        if call["model"] in families:
+            model["family"] = families[call["model"]]
+        model["fell_back"] = call["fell_back"]
+        if model not in models:
+            models.append(model)
+    return models
+
+
+def _case(outcome: CaseResult, families: Mapping[str, str]) -> dict[str, Any]:
+    case = outcome.case
+    shown: dict[str, Any] = {
+        "id": case.id,
+        "requirements": list(case.requirements),
+        "material": case.material,
+        "must_pass": case.must_pass,
+        "entry_point": case.entry_point,
+        "input": json.loads(json.dumps(case.input)),
+        "expected": json.loads(json.dumps(case.expected)),
+    }
+    if outcome.output is not None:
+        shown["output"] = {k: v for k, v in outcome.output.items() if k != "calls"}
+    if outcome.error is not None:
+        shown["error"] = outcome.error
+    shown["passed"] = outcome.passed
+    checks = []
+    for name in case.checks:
+        if name in fixed.FIXED_CHECKS:
+            # A fixed check of a case whose feature raised was never scored: it failed.
+            checks.append(
+                {"name": name, "kind": "fixed", "passed": outcome.check_scores.get(name, False)}
+            )
+        else:
+            checks.append({"name": name, "kind": "judged", "passed": False, "not_judged": True})
+    shown["checks"] = checks
+    shown["answered_by"] = _answered_by(outcome.calls, families)
+    shown["calls"] = _case_calls(outcome.calls)
+    shown["judge_calls"] = {"calls": 0, "workers_ai_units": 0}
+    return shown
+
+
+def _check_totals(cases: Sequence[dict[str, Any]]) -> list[dict[str, Any]]:
+    totals: dict[str, dict[str, Any]] = {}
+    for case in cases:
+        for check in case["checks"]:
+            total = totals.setdefault(
+                check["name"],
+                {"name": check["name"], "kind": check["kind"], "cases": 0, "passed": 0},
+            )
+            total["cases"] += 1
+            total["passed"] += 1 if check["passed"] else 0
+            if check["kind"] == "judged":
+                total["not_judged"] = total.get("not_judged", 0) + (
+                    1 if check.get("not_judged") else 0
+                )
+    return list(totals.values())
+
+
+def finished(
+    identity: Identity,
+    eval_set: EvalSet,
+    results: Sequence[CaseResult],
+    *,
+    requirements_without_case: Sequence[str],
+    meter: Meter,
+    prepared: Meter | None,
+    families: Mapping[str, str],
+) -> dict[str, Any]:
+    """The result of a run whose every case has its score.
+
+    Refuses, with `ValueError`, a run that may get no verdict: one over its
+    allowance or whose usage is unknown (R-020), and one with a case still
+    waiting for a judge. Those end as did not finish, or are not done.
+    """
+    if meter.over or meter.unknown:
+        raise ValueError("a run over its allowance or of unknown usage gets no verdict")
+    if any(outcome.passed is None for outcome in results):
+        raise ValueError("a case is still waiting for a judge")
+    if len(results) != len(eval_set.cases):
+        raise ValueError("not every case of the eval set was run")
+    scores = [
+        verdict.CaseScore(o.case.id, o.case.requirements, bool(o.passed), o.case.must_pass)
+        for o in results
+    ]
+    requirements = verdict.score_requirements(scores, eval_set.thresholds)
+    cases = [_case(outcome, families) for outcome in results]
+    document = _header(identity, verdict.finished_run_verdict(requirements).value)
+    document["eval_set"] = {
+        "schema_version": EVAL_SET_SCHEMA_VERSION,
+        "digest": eval_set.digest,
+        "cases": len(eval_set.cases),
+    }
+    document["usage"] = _usage(meter, prepared)
+    document["requirements"] = [
+        {
+            "id": r.id,
+            "cases": r.cases,
+            "passed": r.passed,
+            "min_passed": r.min_passed,
+            "must_pass_failed": r.must_pass_failed,
+            "met": r.met,
+        }
+        for r in requirements
+    ]
+    document["requirements_without_case"] = list(requirements_without_case)
+    document["checks"] = _check_totals(cases)
+    document["cases"] = cases
+    document["judges"] = []
+    document["sampling"] = {"settings": None, "note": NO_SAMPLING}
+    document["not_measured"] = [NOT_MEASURED_VARIANCE, NOT_MEASURED_DAILY_SHARE]
+    return document
+
+
+def write(document: Mapping[str, Any], folder: Path) -> Path:
+    """Write the result into `folder` as its one result file.
+
+    A document the schema of C-010 refuses is not written (R-036), and a
+    result already there is never written over.
+    """
+    faults = schema.faults(document)
+    if faults:
+        raise ResultInvalid(faults)
+    folder.mkdir(parents=True, exist_ok=True)
+    path = folder / FILE_NAME
+    with path.open("x", encoding="utf-8") as file:
+        json.dump(document, file, ensure_ascii=False, indent=2)
+        file.write("\n")
+    return path

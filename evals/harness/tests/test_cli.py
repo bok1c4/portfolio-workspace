@@ -8,9 +8,6 @@ from __future__ import annotations
 
 import ast
 import io
-import os
-import subprocess
-import sys
 import unittest
 from contextlib import redirect_stderr, redirect_stdout
 from pathlib import Path
@@ -115,14 +112,6 @@ class TheCommand(unittest.TestCase):
             _, out, err = run_main("run", "eval-set.yaml")
         self.assertNotIn(marker, out + err)
 
-    def test_r024_a_run_that_cannot_be_made_yet_is_never_a_pass(self) -> None:
-        # Until the runner exists (design tasks T-04 onward) the command must
-        # not end with status zero for any eval set.
-        status, _, err = run_main("run", "eval-set.yaml")
-        self.assertNotEqual(status, 0)
-        self.assertEqual(status, ExitStatus.HARNESS_FAILED.value)
-        self.assertIn("not built yet", err)
-
     def test_r024_an_unknown_command_or_option_ends_non_zero(self) -> None:
         for argv in (["frobnicate"], ["run", "--no-such-option", "x.yaml"], []):
             with self.subTest(argv=argv):
@@ -184,22 +173,6 @@ class NothingRelaxesARun(unittest.TestCase):
         for option in cli.OPTIONS:
             for word in ("repeat", "retry", "rerun", "again", "attempt"):
                 self.assertNotIn(word, option.flag)
-
-
-class StartedAsAModule(unittest.TestCase):
-    def test_r001_r024_python_m_portfolio_evals_run_ends_with_the_status(self) -> None:
-        env = dict(os.environ)
-        env["PYTHONPATH"] = str(HARNESS_DIR)
-        done = subprocess.run(
-            [sys.executable, "-m", "portfolio_evals", "run", "eval-set.yaml"],
-            env=env,
-            capture_output=True,
-            text=True,
-            timeout=60,
-            check=False,
-        )
-        self.assertEqual(done.returncode, ExitStatus.HARNESS_FAILED.value)
-        self.assertIn("not built yet", done.stderr)
 
 
 if __name__ == "__main__":

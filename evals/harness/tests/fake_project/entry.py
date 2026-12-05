@@ -1,0 +1,93 @@
+"""Entry points of the fake project. Each records what it was given."""
+
+from __future__ import annotations
+
+RECEIVED: list = []
+
+
+def _call(kind="text"):
+    return {
+        "kind": kind,
+        "provider": "workers-ai",
+        "model": "example-model",
+        "fell_back": False,
+        "input_tokens": 100,
+        "output_tokens": 10,
+        "allowance_amount": 1.5,
+        "allowance_measure": "workers_ai.unit",
+    }
+
+
+def answer(input):  # noqa: A002 - the contract's word
+    RECEIVED.append(input)
+    question = input["question"]
+    if "crash" in question:
+        raise RuntimeError("MARKER-do-not-print")
+    if "refused" in question:
+        raise FakeRefusal("the library refused")
+    if "malformed" in question:
+        return {"outcome": "answered", "text": 5, "citations": [], "calls": []}
+    if "not a mapping" in question:
+        return "an answer"
+    if "weather" in question:
+        return {"outcome": "declined", "text": "I only answer about the project.",
+                "citations": [], "calls": [_call()]}
+    return {
+        "outcome": "answered",
+        "text": "The service is written in Go.",
+        "citations": [{"source": "docs/design.md", "text": "The service is written in Go."}],
+        "calls": [_call(), _call("embedding")],
+    }
+
+
+def retrieve(input):  # noqa: A002
+    RECEIVED.append(input)
+    return {"sources": ["docs/design.md", "README.md"], "calls": [_call("embedding")]}
+
+
+def changes_its_input(input):  # noqa: A002
+    input["question"] = "changed"
+    input.setdefault("earlier_turns", []).append({"role": "visitor", "text": "x"})
+    return answer({"question": "anything"})
+
+
+NOT_CALLABLE = 3
+
+
+class FakeRefusal(Exception):
+    """Stands in for platform's ModelAccessError."""
+
+
+def call_using(amount, measure="workers_ai.unit", kind="text"):
+    """One reported call that used `amount` of `measure`; None is unreported."""
+    fell_back = measure == "openrouter.request"
+    return {
+        "kind": kind,
+        "provider": "openrouter" if fell_back else "workers-ai",
+        "model": "example-fallback" if fell_back else "example-model",
+        "fell_back": fell_back,
+        "input_tokens": None if amount is None else 100,
+        "output_tokens": None if amount is None else 10,
+        "allowance_amount": amount,
+        "allowance_measure": measure,
+    }
+
+
+# What the next calls of `spend` report, one list of calls for each case.
+SPENDING: list = []
+
+
+def spend(input):  # noqa: A002
+    RECEIVED.append(input)
+    return {"outcome": "answered", "text": "An answer.", "citations": [],
+            "calls": SPENDING.pop(0)}
+
+
+PREPARED: list = []
+# What `prepare` does: a callable taking nothing.
+PREPARE = None
+
+
+def prepare(*args, **kwargs):
+    PREPARED.append((args, kwargs))
+    return PREPARE()
