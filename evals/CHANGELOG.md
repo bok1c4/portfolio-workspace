@@ -4,6 +4,11 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-05
 
+- Decided: the keys inside `entry_points` (`callable`, `kind`) and
+  `prepare` (`callable`, `max_units`), with three rules on how an eval set
+  file is read, approved by the owner in chat and agreed by `ask-boris`;
+  written into C005-2, version kept. OQ-053 resolved; proposal P-016
+  added. The code of T-04 already does this.
 - Added: design task T-04, the eval set file. `harness/portfolio_evals/
   evalset.py` checks an eval set against every rule of C-005 that the file
   alone can show and names every fault with its case, never repeating a

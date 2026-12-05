@@ -25,8 +25,7 @@ written first:
   status 4 until it can.
 - T-04: the eval set file. It is read as plain data, with no key twice,
   and every rule of C-005 that the file alone can show is checked before
-  anything runs, each fault named with its case. The names of the keys
-  inside `entry_points` and `prepare` are a proposal (OQ-053).
+  anything runs, each fault named with its case.
 - T-03: platform's library and its fakes install from `evals/` and answer
   a text call and an embedding call on the fakes.
 - T-06: the eleven fixed checks of C005-7, as pure functions of a case's
@@ -60,7 +59,6 @@ then T-07 (the runner).
 
 ## Blocked on
 
-- `ask-boris` and the owner: the names of the keys inside `entry_points`
-  and `prepare` (OQ-053).
+- The coordinating session: proposal P-016.
 - `platform`: P-006 (a), P-010, P-011, and its side of SQ-019 (all in its
   OQ-064, none built).
