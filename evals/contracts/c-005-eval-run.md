@@ -223,9 +223,16 @@ platform's library keeps a file `requirements.lock` at the root of its
 folder: every such package and what it depends on, each at an exact
 version with sha256 hashes, built packages (wheels) only, for Linux on
 x86-64. It is installed together with the harness's own pins
-(`evals/harness/requirements.lock`) in the step that holds no key; a
-package pinned in both at two different versions fails the install. A
-project with no such file gets nothing more. Tools a project uses only for
+(`evals/harness/requirements.lock`) in the step that holds no key. A
+project with no such file gets nothing more.
+
+Before anything is installed the two files are compared. For a package in
+both, the version MUST be the same and every hash the project lists MUST be
+one the harness's file lists; otherwise the install is refused and the
+package named. So a project may repeat a pin of the harness exactly, or
+list fewer of the same hashes, and nothing else. A package that only the
+project's file lists is the project's own: it is installed from that file
+with its own hashes checked. Tools a project uses only for
 its own tests do not belong in it. The harness's file covers CPython 3.11
 to 3.14; which one version the gate's eval job uses is platform's to fix
 and is not fixed yet (evals P-010).
@@ -319,10 +326,11 @@ address.
 
 ## Versioning
 
-`schema_version` is `1`. On 2026-12-05 two additions were made with the
+`schema_version` is `1`. On 2026-12-05 three additions were made with the
 agreement of `ask-boris` and the owner's approval, version kept: what
-C005-7's two "every citation" checks do when nothing is cited, and a
-project's own `requirements.lock` in C005-10. C005-7 was made exact on 2026-12-05 (what a
+C005-7's two "every citation" checks do when nothing is cited; a
+project's own `requirements.lock` in C005-10; and the comparison of that
+file with the harness's before an install. C005-7 was made exact on 2026-12-05 (what a
 pattern is, the source as returned, tokens that are not reported, which
 kind of output a check applies to), with the agreement of `ask-boris` and
 the owner's approval; the version is kept. The spellings of C005-5, C005-10, C005-11 and

@@ -113,6 +113,29 @@ class InstallScript(unittest.TestCase):
         self.assertIn("--require-hashes", first)
         self.assertIn("--only-binary :all:", first)
 
+    def test_r001_the_two_files_are_compared_before_anything_is_installed(self) -> None:
+        # C005-10: a project's pins are held against the harness's first.
+        (self.project / "requirements.lock").write_text("example==1.0\n")
+        self.run_script(str(self.project))
+        calls = self.calls()
+        compare = [i for i, c in enumerate(calls) if "portfolio_evals.locks" in c]
+        venv = [i for i, c in enumerate(calls) if c.startswith("-m venv")]
+        self.assertEqual(len(compare), 1, calls)
+        self.assertLess(compare[0], venv[0])
+        self.assertIn(str(LOCK), calls[compare[0]])
+        self.assertIn(str(self.project / "requirements.lock"), calls[compare[0]])
+
+    def test_r001_a_refused_comparison_installs_nothing(self) -> None:
+        (self.project / "requirements.lock").write_text("example==1.0\n")
+        done = self.run_script(str(self.project), STUB_FAIL_ON="portfolio_evals.locks")
+        self.assertEqual(done.returncode, 4)
+        self.assertEqual(self.pip_calls(), [])
+        self.assertFalse(self.venv.exists())
+
+    def test_r001_without_a_projects_file_nothing_is_compared(self) -> None:
+        self.run_script(str(self.project))
+        self.assertEqual([c for c in self.calls() if "portfolio_evals.locks" in c], [])
+
     def test_r001_a_project_without_pins_gets_only_the_harnesss(self) -> None:
         self.run_script(str(self.project))
         first = self.pip_calls()[0]
