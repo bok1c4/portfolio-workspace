@@ -1032,12 +1032,13 @@ The AI feature of `evals` is the judge.
 
 Tests are written before the code they prove and carry their requirement in
 their name, for example `test_r024_only_passed_is_zero`. They are in
-`harness/tests/`. "Partly" means some of a requirement's criteria have a
+`harness/tests/` (standard library only) and `harness/tests_on_fakes/`
+(through platform's library, on its fakes). "Partly" means some of a requirement's criteria have a
 test and the rest wait for a later task of the design.
 
 | Requirement | Test or eval case | Status |
 | --- | --- | --- |
-| R-001 One command runs an eval set | `test_r001_*` in `test_cli.py` and `test_run_evals_sh.py` | Partly (T-01): the command, its one eval set file and the script a project calls. Running the cases waits for T-04 to T-07 |
+| R-001 One command runs an eval set | `test_r001_*` in `test_cli.py`, `test_run_evals_sh.py` and `test_install_sh.py` | Partly (T-01): the command, its one eval set file, the script a project calls and the script that builds its environment. Running the cases waits for T-04 to T-07 |
 | R-002 The eval set is read from the project's folder | None yet | Not started |
 | R-003 A faulty eval set is refused before any model is called | None yet | Not started |
 | R-004 Every case names the requirement it proves | None yet | Not started |
@@ -1045,7 +1046,7 @@ test and the rest wait for a later task of the design.
 | R-006 The feature never sees what is expected | None yet | Not started |
 | R-007 A feature that breaks on a case fails that case | None yet | Not started |
 | R-008 Each case is run once | `test_r008_no_option_repeats_a_case` | Partly (T-01): no declared option repeats. One call per case waits for T-07 |
-| R-009 A dry run needs no key and spends nothing | `test_r009_*` | Partly (T-01): `--dry` exists and is passed on. The dry run itself waits for T-12; depends on platform's fake gateway |
+| R-009 A dry run needs no key and spends nothing | `test_r009_*` in `test_cli.py`, `test_run_evals_sh.py` and `tests_on_fakes/test_platform_library.py` | Partly (T-01, T-03): `--dry` exists and is passed on; a call on platform's fakes needs no real key. The dry run itself waits for T-12 |
 | R-010 Fixed checks | `test_r010_*` in `test_checks_fixed.py` | Partly (T-06): all eleven checks of C005-7, each on an output that meets it and one that does not, scored twice; the list is closed, and each check says which kind of output it applies to. Refusing an eval set that names an unknown or unfitting check, or an invalid pattern, waits for T-04 |
 | R-011 Judged checks | None yet | Not started |
 | R-012 No judge call for a case that already failed a fixed check | None yet | Not started |
@@ -1058,11 +1059,11 @@ test and the rest wait for a later task of the design.
 | R-019 A requirement is met by its threshold | `test_r019_*` in `test_verdict.py` | Partly (T-08): the first three criteria, and a threshold that does not fit its cases is never scored. Refusing such an eval set before a run waits for T-04 |
 | R-020 The run stays inside its allowance | None yet | Not started; depends on OQ-031 |
 | R-021 A run that cannot finish is told so before it starts | None yet | Not started; depends on platform OQ-061 (b) |
-| R-022 A refused or faulty model call ends the run | None yet | Not started; depends on platform's fake gateway |
+| R-022 A refused or faulty model call ends the run | `test_r022_the_librarys_refusals_are_one_family_of_errors` | Partly (T-03): the library's refusals and faults are one family of errors. Ending a run on them waits for T-10 |
 | R-023 The run ends itself before the job is cut off | None yet | Not started |
 | R-024 The exit status is the verdict | `test_r024_*` in `test_cli.py` and `test_run_evals_sh.py` | Partly (T-01): the five values, zero only for passed, an unexpected error and a misused command end non-zero. The verdict of a finished run and its status are in `test_verdict.py` (T-08). Ending the command with it waits for T-07 to T-11 |
 | R-025 Nothing lets a run pass below its thresholds | `test_r025_*` | Partly (T-01): the declared options are exactly the known ones, and the package's source is read to show it touches no environment variable. Each option tried on a failing run waits for T-08 |
-| R-026 Only development, only through the library | None yet | Not started; depends on platform's fake gateway |
+| R-026 Only development, only through the library | `test_r026_*` in `tests_on_fakes/test_platform_library.py` | Partly (T-03): a text call and an embedding call go through platform's library to its fake gateway, as development. Refusing to start in production, and a whole run observed, wait for T-07 |
 | R-027 Every run on main leaves a result | None yet | Not started |
 | R-028 What a result of a finished run says | None yet | Not started |
 | R-029 A result shows each case's text | None yet | Not started |
