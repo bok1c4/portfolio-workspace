@@ -1030,21 +1030,22 @@ The AI feature of `evals` is the judge.
 
 ## Traceability
 
-No test exists yet; tests are written after the design is approved, before
-the code. Each will carry its requirement in its name, for example
-`test_r024_unfinished_run_exits_nonzero`.
+Tests are written before the code they prove and carry their requirement in
+their name, for example `test_r024_only_passed_is_zero`. They are in
+`harness/tests/`. "Partly" means some of a requirement's criteria have a
+test and the rest wait for a later task of the design.
 
 | Requirement | Test or eval case | Status |
 | --- | --- | --- |
-| R-001 One command runs an eval set | None yet | Not started |
+| R-001 One command runs an eval set | `test_r001_*` in `test_cli.py` and `test_run_evals_sh.py` | Partly (T-01): the command, its one eval set file and the script a project calls. Running the cases waits for T-04 to T-07 |
 | R-002 The eval set is read from the project's folder | None yet | Not started |
 | R-003 A faulty eval set is refused before any model is called | None yet | Not started |
 | R-004 Every case names the requirement it proves | None yet | Not started |
 | R-005 The feature is called through the project's entry point | None yet | Not started |
 | R-006 The feature never sees what is expected | None yet | Not started |
 | R-007 A feature that breaks on a case fails that case | None yet | Not started |
-| R-008 Each case is run once | None yet | Not started |
-| R-009 A dry run needs no key and spends nothing | None yet | Not started; depends on platform's fake gateway |
+| R-008 Each case is run once | `test_r008_no_option_repeats_a_case` | Partly (T-01): no declared option repeats. One call per case waits for T-07 |
+| R-009 A dry run needs no key and spends nothing | `test_r009_*` | Partly (T-01): `--dry` exists and is passed on. The dry run itself waits for T-12; depends on platform's fake gateway |
 | R-010 Fixed checks | None yet | Not started |
 | R-011 Judged checks | None yet | Not started |
 | R-012 No judge call for a case that already failed a fixed check | None yet | Not started |
@@ -1059,8 +1060,8 @@ the code. Each will carry its requirement in its name, for example
 | R-021 A run that cannot finish is told so before it starts | None yet | Not started; depends on platform OQ-061 (b) |
 | R-022 A refused or faulty model call ends the run | None yet | Not started; depends on platform's fake gateway |
 | R-023 The run ends itself before the job is cut off | None yet | Not started |
-| R-024 The exit status is the verdict | None yet | Not started |
-| R-025 Nothing lets a run pass below its thresholds | None yet | Not started |
+| R-024 The exit status is the verdict | `test_r024_*` in `test_cli.py` and `test_run_evals_sh.py` | Partly (T-01): the five values, zero only for passed, an unexpected error and a misused command end non-zero. Verdicts of real runs wait for T-08 |
+| R-025 Nothing lets a run pass below its thresholds | `test_r025_*` | Partly (T-01): the declared options and variables are exactly the known ones. Each option tried on a failing run waits for T-08 |
 | R-026 Only development, only through the library | None yet | Not started; depends on platform's fake gateway |
 | R-027 Every run on main leaves a result | None yet | Not started |
 | R-028 What a result of a finished run says | None yet | Not started |
@@ -1077,7 +1078,7 @@ the code. Each will carry its requirement in its name, for example
 | R-039 A guide with a working example | None yet | Not started |
 | R-040 The harness spends allowance only on judging | None yet | Not started; depends on platform's fake gateway |
 | R-041 Judge agreement | None yet | Not started; depends on OQ-030, SQ-019 |
-| R-042 No key, token or address in what the harness writes itself | None yet | Not started |
+| R-042 No key, token or address in what the harness writes itself | `test_r042_an_unexpected_error_is_reported_by_its_kind_only` | Partly (T-01): the command's own error line. Results and telemetry wait for T-11 and T-13 |
 | R-043 Every case declares where its material comes from | None yet | Not started |
 | R-044 The judge is sent only the case and its output | None yet | Not started; depends on platform's fake gateway |
 | R-045 Preparation is measured apart from the run | None yet | Not started |

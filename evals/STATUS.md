@@ -1,35 +1,61 @@
 # Status: evals
 
 - Last updated: 2026-12-05
-- Phase: Design
+- Phase: Build
 
 | Gate | State |
 | --- | --- |
 | Brief | Approved 2026-12-04, amended 2026-12-04 |
 | Spec | Approved 2026-12-04, amended 2026-12-04 and 2026-12-05 |
 | Design document | Approved 2026-12-05 |
-| Code | None; not started |
+| Code | In progress: task T-01 of the design |
 | Eval set and published result | None |
 | Live deployment | None |
 
 ## Now
 
-`docs/design.md` was approved by the owner on 2026-12-05, with ADR-0001 to
-ADR-0004 accepted. No code and no test exists yet. Nothing is in progress.
+The build was started on 2026-12-05 at the owner's word. Built, with tests
+written first:
+
+- T-01, in part: the package `portfolio_evals`, the command
+  `python -m portfolio_evals run <eval set file>` with `--dry`, the exit
+  statuses of C005-11, `bin/run-evals.sh`, and the test command
+  `bin/test.sh`. The command cannot run an eval set yet and ends with
+  status 4 until it can.
+
+Tests run on the standard library only, with no install and no network.
+They are not run by the gate yet (see T-02 below); they are run by hand
+with `sh evals/bin/test.sh`.
 
 ## Next
 
-Tests, then code, when the owner says to start: the first slice of the
-design, tasks T-01 to T-14, T-18 and T-24. Of these T-02 needs a project
-description without a deploy target. C-001, C-002, C-005 and C-009 are
-Active since 2026-12-05; C-010 is Proposed and its provider's side may be
-built (D-069).
+T-04 (the eval set file and its rules), T-06 (fixed checks), T-08 (the
+verdict), T-05 (the project's spec and thresholds): their needs are met.
+
+## Not started, and why
+
+- **The rest of T-01: `bin/install.sh` and `harness/requirements.lock`.**
+  The harness has no third-party package yet, so there is nothing to pin.
+  The first ones arrive with T-03 and T-04. Pinning needs each package's
+  hash, read from the public package index, which is a download the owner
+  has not been asked about yet.
+- **T-02, the project description of `evals`.** Waits on `platform`: a
+  description must name a deploy target and `evals` has none (P-006 (a);
+  platform OQ-064). Until then the gate does not run the harness's tests.
+- **T-03, installing platform's library from `evals/`.** Needs the
+  packages platform's library depends on to be installed, which is the
+  same download as above; and it is not known whether the library can be
+  used from another project's folder (platform OQ-062 (k)).
+- **T-07 and what follows it (T-09 to T-13).** Wait for T-03.
+- **T-14.** Waits for T-03, and for the maker of the fallback model to be
+  read from its provider's page (OQ-040).
+- **T-18 and T-24, publishing.** Wait for T-11. The publish job and the
+  results branch are platform's (P-010; SQ-019).
 
 ## Blocked on
 
-- `platform`: P-010 (the gate changes and the results branch), P-006 (a) (a
-  description without a deploy target), P-011 (a judge on the allowed
-  list), and its side of SQ-019.
+- The owner: the go-ahead to read package hashes from the public index and
+  to install the pinned packages on this machine for the tests.
+- `platform`: P-006 (a), P-010, P-011, its OQ-062 (k), and its side of
+  SQ-019 (all in its OQ-064, none built).
 - The coordinating session: proposals P-012 and P-014.
-- The owner: the word to start the build. At most two projects are in
-  build at once (D-022).
