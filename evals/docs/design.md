@@ -852,12 +852,15 @@ Glossary; C-010).
   touches `evals/`.
 - Why "measurable" does not ask whether platform allows the judge: the
   harness cannot read the allowed list at run time until platform says
-  how (P-011 (a)). A judge that is not allowed is refused at its first
-  call (C009-7); the library reports that as a model fault, which is one
-  of the passing reasons, so the pair is not excluded and is tried again
-  once the judge is allowed. To keep that from spending a merge for
-  nothing, this project's `evals` command is wired only when its judge is
-  on the allowed list and its labels exist (T-26).
+  how (P-011 (a)). What prevents a measurement with a judge that is not
+  allowed is the gating of T-26: this project's `evals` command is wired
+  only when its judge is on the allowed list and its labels exist. If one
+  is started all the same, the library refuses the first call with
+  `InvalidCall` and sends nothing (C009-7). `InvalidCall` is a kind of
+  `ModelFault` (C009-14), and C005-13 and C010-10 know one reason for
+  every `ModelFault`, `model_fault`, which the third criterion does not
+  exclude. So such a pair is not excluded and is tried again at the next
+  merge that touches `evals/`; no hand trigger is needed to release it.
 
 **S-16. What R-042 covers** (R-042; C-005).
 
