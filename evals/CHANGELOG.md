@@ -4,6 +4,15 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-05
 
+- Fixed: a lock file with a line holding only a backslash made the
+  comparison crash with a traceback instead of refusing. A continued line
+  with nothing on it, and a file that ends in a continued line, are now
+  refused; any other unexpected error ends the comparison with status 4
+  and is reported by its kind only (R-042). A line that is not a pin is
+  no longer repeated in the refusal, since it may be an address with a
+  token in it; the refusal gives its position. 5 tests, written first.
+  The crash was found by the coordinating session's review of pull
+  request 88.
 - Fixed: the real-install test of a package pinned at two versions gave
   the project's pin a hash that matches nothing, so it could not tell a
   refusal for the versions from one for the hash. It now uses a hash the
