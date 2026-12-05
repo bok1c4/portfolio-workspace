@@ -448,6 +448,15 @@ reported under the harness's project name, not this one (`evals` design
 draft). In a dry run the entry points use the in-memory store over a small
 fixture and platform's fakes, and reach nothing else.
 
+What an entry point returns is published and what it prints is in a
+public log. So the entry points print nothing, and an error from the
+database is raised again as an error of this project's own with a fixed
+message: a database library's own message can carry the connection
+address or key. The same wrapping is used in the service, whose logs hold
+only the kind of a failure. The package installs from its folder using
+only pinned packages, with no other network access; reading the pinned
+sources from GitHub happens later, in the preparation.
+
 ## What a question costs
 
 The spec's arithmetic (SPEC.md, "Allowance arithmetic") assumes call 1 is
