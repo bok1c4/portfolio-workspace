@@ -25,7 +25,7 @@ Active contracts.
 
 ## Blocked on
 
-- The owner: approval of the design; how cases are labelled (OQ-044).
+- The owner: approval of the design.
 - `platform`: P-010 (the gate changes and the results branch), P-006 (a) (a
   description without a deploy target), P-011 (a judge on the allowed
   list), and its side of SQ-019.

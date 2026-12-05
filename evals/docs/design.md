@@ -343,7 +343,7 @@ Each has an ADR where a real alternative existed.
 | R-013 | `judges.choose(answered_by)`: the first verified judge in `judges.yaml` whose family is not among the families that answered; none, or an unknown family, ends the run |
 | R-014 | `judges.verified()` reads the newest `judge_agreement` results under `evals/` in the results place and compares judge model and instructions version; done in step 1 |
 | R-015 | `measure` |
-| R-016 | `measure` refuses a labelled case without `labelled_by: owner` and a date; label files are opened read-only |
+| R-016 | `measure` refuses a labelled case without `labelled_by: owner`, how the label was given and a date; label files are opened read-only |
 | R-017 | `measure` counts cases, passes and fails before any call |
 | R-018, R-019 | `verdict` |
 | R-020 | `allowance`, checked after each case, before each judge call and at the end |
@@ -392,11 +392,15 @@ must be Active first.
   written for the guide, synthetic.
 - **Label sets**, `labels/<check>/labels.yaml`: for each case an id, whether
   its material is synthetic or published, what the judge is shown, and the
-  label with `labelled_by: owner` and the date. Synthetic or already
-  published by the owner (D-049). How the owner labels is proposed here: a
-  session drafts candidate cases with an empty label, the owner fills in
-  pass or fail for each in the file and merges that change. A session
-  never fills in a label (OQ-044).
+  label with `labelled_by: owner`, how it was given and the date. Synthetic
+  or already published by the owner (D-049). How the owner labels (owner,
+  OQ-044): a session drafts candidate cases with an empty label and shows
+  them to the owner in chat, a few at a time; the owner answers pass or
+  fail for each; the session writes exactly that answer into the file,
+  marked as given by the owner in chat on that date. A session never
+  decides a label, and never changes one without the owner saying so. The
+  owner sees every recorded label again in the pull request before it is
+  merged.
 - **Judging instructions**, one text file per check, with a version.
 - **Results**, on the branch `eval-results`, public, never changed
   (C010-4). They hold case text, which is synthetic or published.
@@ -511,7 +515,7 @@ does not start until that is settled.
 | T-18 | `publish`: place a file, rebuild the list, never overwrite, write the missing result | R-033, R-034, R-035 | T-11 |
 | T-19 | The span cross-check of reported calls | R-020 | OQ-045 |
 | T-20 | `allowance.remaining()` for real | R-021 | Platform OQ-061 (b) |
-| T-21 | Draft label candidates for the two judged checks; the owner labels them | R-016, R-017 | The owner; OQ-044 |
+| T-21 | Draft label candidates for the two judged checks; the owner labels them in chat and the labels are recorded as given | R-016, R-017 | The owner |
 | T-22 | First real measurement of the judge | R-015, R-041 | T-17, T-21; a judge on the allowed list (P-011); the gate changes (P-010) |
 | T-23 | First real run of `ask-boris`'s eval set and first published result | R-027, R-033 | P-010; `ask-boris`'s eval set and entry points |
 
@@ -529,7 +533,6 @@ Open, and blocking a task:
 
 - P-010, P-006 (a), P-011: the gate changes, a description without a
   target, and a judge on the allowed list, all platform's.
-- OQ-044: how the owner labels cases.
 - OQ-045: whether the harness can count the library's model spans.
 - OQ-040: the maker of the fallback model, read from its provider's page.
 - OQ-046: writing the command, entry point and exit status spellings into

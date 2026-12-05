@@ -4,6 +4,9 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-05
 
+- Decided: by the owner in chat, taken into the design draft: the owner
+  labels the judge's cases in chat, and a session records each label
+  exactly as given (OQ-044).
 - Added: `docs/design.md` as a full draft: components, four main flows, how
   each of the 48 requirements is met, interfaces, data, test strategy,
   what the gate must do, risks and 23 tasks. Not approved.
