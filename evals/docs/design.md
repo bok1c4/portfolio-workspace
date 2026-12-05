@@ -424,12 +424,17 @@ Each has an ADR where a real alternative existed.
   sentence. An answer that is not exactly that ends the run with
   `judge_answer_unreadable` (R-011). The judge is called by name
   (C009-7), so it has no fallback.
-- **Usage that is not reported** is counted as the largest usage any call of
-  the run has reported, whatever its kind, worked out again at the end of
-  the run so that an early unreported call is counted by the run's largest,
-  and the result says the total is estimated (R-020). When calls were made
-  and none reported its usage, the largest reported is nothing, and the
-  run does not finish, with the reason `usage_unknown`.
+- **Usage that is not reported** (R-020, as amended by S-17). A Workers AI
+  call that did not report its units is counted as the largest number of
+  units any call of the run has reported, text or embedding, worked out
+  again each time the total is asked so that an early unreported call is
+  counted by the run's largest. A fallback call that did not report is
+  counted as one request. Either marks the total as estimated. When
+  Workers AI calls were made and none reported its units, the largest
+  reported is nothing, and the run does not finish, with the reason
+  `usage_unknown`; a fallback call that reported its request does not
+  change that. A preparation whose calls reported no units at all ends as
+  "preparation failed" (R-045).
 - **The deadline** (R-023) is 25 minutes from when the command started, as
   the spec says. The install step runs before it and uses some of the
   job's 30 minutes, so an install that takes more than about four minutes
@@ -716,6 +721,7 @@ are made in SPEC.md, C-005, C-010 and its schema; CHANGELOG.md lists them.
 | S-14 | A result is published only as the project, kind, commit and job attempt's start time the workflow gives; a refused file is replaced by a did-not-finish result, `result_refused` | R-049; C010-3, C010-6, C010-7, C010-10 |
 | S-15 | A measurement started without naming a pair measures the first stale, measurable pair that is not excluded, or nothing; an unfinished attempt records its pair | R-015; Glossary; C010-10; schema |
 | S-16 | R-042 covers what the harness writes itself; what an entry point returns or prints is the project's duty | R-042; C005-19 |
+| S-17 | Approved after the design, 2026-12-05 (OQ-055). Usage that is not reported: a fallback call is one request; "none reported" is read for units only; a preparation that reported no units fails | R-020, R-045; C010-10 |
 
 Withdrawn before approval: ending a run when the calls a feature reported
 differ from the calls the library made (ADR-0003, OQ-045).

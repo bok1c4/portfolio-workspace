@@ -56,3 +56,38 @@ NOT_CALLABLE = 3
 
 class FakeRefusal(Exception):
     """Stands in for platform's ModelAccessError."""
+
+
+def call_using(amount, measure="workers_ai.unit", kind="text"):
+    """One reported call that used `amount` of `measure`; None is unreported."""
+    fell_back = measure == "openrouter.request"
+    return {
+        "kind": kind,
+        "provider": "openrouter" if fell_back else "workers-ai",
+        "model": "example-fallback" if fell_back else "example-model",
+        "fell_back": fell_back,
+        "input_tokens": None if amount is None else 100,
+        "output_tokens": None if amount is None else 10,
+        "allowance_amount": amount,
+        "allowance_measure": measure,
+    }
+
+
+# What the next calls of `spend` report, one list of calls for each case.
+SPENDING: list = []
+
+
+def spend(input):  # noqa: A002
+    RECEIVED.append(input)
+    return {"outcome": "answered", "text": "An answer.", "citations": [],
+            "calls": SPENDING.pop(0)}
+
+
+PREPARED: list = []
+# What `prepare` does: a callable taking nothing.
+PREPARE = None
+
+
+def prepare(*args, **kwargs):
+    PREPARED.append((args, kwargs))
+    return PREPARE()

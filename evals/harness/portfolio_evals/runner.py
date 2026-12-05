@@ -20,6 +20,7 @@ from collections.abc import Callable, Mapping
 from dataclasses import dataclass
 from typing import Any
 
+from portfolio_evals.allowance import MEASURES, Meter
 from portfolio_evals.checks import fixed
 from portfolio_evals.evalset import JUDGED_CHECKS, Case, EvalSet, EvalSetRefused
 
@@ -82,6 +83,7 @@ def _call_meets_contract(call: Any) -> bool:
         and _is_count_or_none(call["output_tokens"])
         and _is_amount_or_none(call["allowance_amount"])
         and isinstance(call["allowance_measure"], str)
+        and call["allowance_measure"] in MEASURES
     )
 
 
@@ -136,9 +138,74 @@ def load_entry_points(eval_set: EvalSet) -> dict[str, Callable[[Mapping[str, Any
             faults.append(f"entry point {name}: what it names cannot be called")
             continue
         found[name] = target
+    if eval_set.prepare is not None:
+        try:
+            _find_prepare(eval_set)
+        except _NotFound as error:
+            faults.append(f"prepare: {error}")
     if faults:
         raise EvalSetRefused(faults)
     return found
+
+
+class _NotFound(Exception):
+    pass
+
+
+def _find_prepare(eval_set: EvalSet) -> Callable[[], Any]:
+    module_name, _, function_name = eval_set.prepare.callable.partition(":")
+    try:
+        target = getattr(importlib.import_module(module_name), function_name)
+    except Exception as error:  # noqa: BLE001 - importing runs the project's code
+        raise _NotFound(f"cannot be found ({type(error).__name__})") from None
+    if not callable(target):
+        raise _NotFound("what it names cannot be called")
+    return target
+
+
+class PreparationFailed(Exception):
+    """The preparation did not do what R-045 asks; no case is run."""
+
+
+class AllowanceUsed(Exception):
+    """A limit of the run was reached with cases left (R-020)."""
+
+    def __init__(self, results: list[CaseResult]) -> None:
+        self.results = results
+        super().__init__("the run's allowance is used up")
+
+
+def prepare(eval_set: EvalSet) -> Meter | None:
+    """Run the eval set's preparation once and measure it (R-045).
+
+    Returns what it used, or None when the eval set names none. Any error it
+    raises, a return that is not its calls, or more use than `max_units`
+    raises `PreparationFailed`, which names the kind of fault only (R-042).
+    """
+    if eval_set.prepare is None:
+        return None
+    try:
+        target = _find_prepare(eval_set)
+    except _NotFound as error:
+        raise PreparationFailed(f"the preparation {error}") from None
+    try:
+        returned = target()
+    except Exception as error:  # noqa: BLE001 - R-045: a refusal or any error
+        raise PreparationFailed(f"the preparation raised {type(error).__name__}") from None
+    if (
+        not isinstance(returned, Mapping)
+        or set(returned) != {"calls"}
+        or not isinstance(returned["calls"], list)
+        or not all(_call_meets_contract(c) for c in returned["calls"])
+    ):
+        raise PreparationFailed("what the preparation returned does not meet C-005")
+    meter = Meter(eval_set.prepare.max_units)
+    meter.add(returned["calls"])
+    if meter.unknown:
+        raise PreparationFailed("no call of the preparation reported what it used")
+    if meter.over:
+        raise PreparationFailed("the preparation used more than its max_units")
+    return meter
 
 
 def _score(case: Case, output: Mapping[str, Any] | None, error: str | None) -> CaseResult:
@@ -160,12 +227,22 @@ def _score(case: Case, output: Mapping[str, Any] | None, error: str | None) -> C
 
 
 def run_cases(
-    eval_set: EvalSet, *, stop_on: tuple[type[BaseException], ...] = ()
+    eval_set: EvalSet,
+    *,
+    stop_on: tuple[type[BaseException], ...] = (),
+    meter: Meter | None = None,
 ) -> list[CaseResult]:
-    """Run every case once, in order, and score its fixed checks."""
+    """Run every case once, in order, and score its fixed checks.
+
+    With a `meter`, the calls of each case are added to it, and no case
+    starts once a limit is reached: `AllowanceUsed` is raised instead, with
+    the cases run so far (R-020).
+    """
     entry_points = load_entry_points(eval_set)
-    results = []
+    results: list[CaseResult] = []
     for case in eval_set.cases:
+        if meter is not None and meter.used_up:
+            raise AllowanceUsed(results)
         entry_point = entry_points[case.entry_point]
         kind = eval_set.entry_points[case.entry_point].kind
         try:
@@ -179,5 +256,7 @@ def run_cases(
         if not output_meets_contract(output, kind):
             results.append(_score(case, None, MALFORMED))
             continue
+        if meter is not None:
+            meter.add(output["calls"])
         results.append(_score(case, output, None))
     return results
