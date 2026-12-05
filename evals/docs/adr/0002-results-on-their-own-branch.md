@@ -21,12 +21,18 @@ nothing else and shares no history with `main`. The `evals` job leaves its
 result file as a workflow artifact. A second job, with no model key and
 permission to write repository contents, fetches the artifact, runs the
 harness's `publish` command from `main`, and pushes one commit to
-`eval-results`. The job is told the project, the kind and the commit by
-the workflow and `publish` refuses a file that says otherwise, because the
-file comes from the process that ran the project's code. A rule on the
+`eval-results`. `publish` runs without the write token and ends in one
+commit; a last step holds the token and runs git alone. A rule on the
 branch forbids forced pushes and deletion. `gate` and the deploy need this
 job. The list of results is rebuilt from the result files on every
 publish.
+
+The result file comes from the process that ran the project's code, and
+nothing in the approved spec has `publish` check where it came from. If
+the owner approves the amendment the design asks for (S-14, a new
+requirement R-049), the job is told the project, the kind, the commit and
+the run's time by the workflow and `publish` refuses a file that says
+otherwise. This decision should not be accepted without that amendment.
 
 ## Alternatives considered
 
@@ -56,10 +62,13 @@ publish.
   the check and the platform decision record behind that rule, so platform
   would have to supersede its own rule on purpose. What limits it: the job
   holds no model key and runs only the harness's `publish` from `main`;
-  the token is on the push step only; `main` stays protected; the results
-  branch has its own rule. What GitHub's branch rules can hold a
+  the token is on a last step that runs git alone; `main` stays protected;
+  the results branch has its own rule, which protects its history but not
+  a single earlier file, so that a published result is never changed rests
+  on `publish` being the only writer. What GitHub's branch rules can hold a
   workflow's token to has not been checked here.
-- Two publishes at once must be retried one after the other.
+- Two publishes at once are retried by git alone. Two of the same project
+  at once conflict in that project's list, fail, and are run again.
 - Still open: what starts the site's build after a new result (OQ-047,
   site OQ-017). It needs a key only the owner can create, and belongs to
   `site`.

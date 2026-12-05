@@ -1,4 +1,4 @@
-# ADR-0003: The feature reports its model calls and the harness cross-checks the count
+# ADR-0003: The feature reports its model calls; a cross-check is not built
 
 - Status: Proposed
 - Date: 2026-12-05
@@ -15,18 +15,19 @@ OQ-062 (i)). It does emit one model span per call (C009-27).
 
 ## Decision
 
-The entry point returns the list of its calls, as C005-6 says. The harness
-also counts the model spans emitted while the case ran and compares the
-two counts. No requirement says yet what a difference does, so until the
-owner approves one the harness only writes it to the job's log; the design
-asks for an amendment (S-13) under which such a run does not finish. If
-counting spans from a consumer proves not possible (OQ-045), the harness
-trusts the report until platform offers a record of calls.
+The entry point returns the list of its calls, as C005-6 says, and the
+harness takes that list as it is. Nothing checks it. A cross-check against
+the model spans the library emits is not built.
 
 ## Alternatives considered
 
-- **Trust the report alone.** Not chosen as the end state: a project that
-  forgets a call stays under the limit on paper, and nobody notices.
+- **Cross-check the report against the library's model spans,** and end a
+  run when the counts differ. Not chosen now: no requirement asks for it;
+  whether a consumer can watch those spans is not known (OQ-045); what
+  "the calls the library made" counts is not defined for retries, for
+  preparation and for calls that raised; and it would end a whole run
+  where R-007 fails a case. It can be proposed as a spec amendment once
+  OQ-045 is answered.
 - **Replace the library's functions while a case runs,** to record what
   passes through. Not chosen: it reaches into platform's code, breaks
   when a project imports the functions by name, and C009-2 already says a
@@ -38,7 +39,8 @@ trusts the report until platform offers a record of calls.
 ## Consequences
 
 - Easier: no change to C-005, and nothing to wait for.
-- Harder: the cross-check rests on a property of the library's telemetry
-  that this design has not tried; task T-19 tries it before relying on it.
-- When platform offers a record of calls, `calls` can leave C005-6 by a
-  contract change, and this record is superseded.
+- Harder: a project that forgets a call stays under the limit on paper and
+  may be given a judge of the wrong family, and nothing in the harness
+  notices. Review of a project's entry points is the only guard.
+- When platform offers a record of calls (P-006 (b)), `calls` can leave
+  C005-6 by a contract change, and this record is superseded.
