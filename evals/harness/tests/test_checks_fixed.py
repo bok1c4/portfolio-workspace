@@ -370,6 +370,13 @@ class Details(unittest.TestCase):
         )
         self.assertIs(FIXED_CHECKS["has_citation"]({}, nothing_cited), False)
 
+    def test_r010_an_empty_allowed_list_passes_only_when_nothing_is_cited(self) -> None:
+        # How a case shows that a "does not know" or a declined result cites
+        # nothing: `cites_only_allowed` with an empty list (`ask-boris`'s use).
+        check = FIXED_CHECKS["cites_only_allowed"]
+        self.assertIs(check({"sources_allowed": []}, answer(sources=())), True)
+        self.assertIs(check({"sources_allowed": []}, answer(sources=("a.md",))), False)
+
     def test_r010_an_output_that_lacks_what_a_check_reads_fails_it(self) -> None:
         # An output that does not carry the field a check reads does not meet
         # the check; it is failed, not an error of the harness.
