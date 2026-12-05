@@ -147,12 +147,14 @@ def _kept_statements(lines: list[str], passage_count: int) -> list[tuple[str, li
 
 
 def _citation_like(inside: str) -> bool:
-    """True for what stands in a bracket that holds only digits, spaces, commas, hyphens.
+    """True for what stands in a bracket that holds at least one digit and
+    otherwise only digits, spaces, commas, hyphens (amendment S-28).
 
     A digit of any script counts here, so that a bracket written with other
-    digits is not shown as if it were ordinary text.
+    digits is not shown as if it were ordinary text. `[]` and `[ ]` hold no
+    digit and are ordinary text.
     """
-    return all(c.isdecimal() or c in " \t,-" for c in inside)
+    return any(c.isdecimal() for c in inside) and all(c.isdecimal() or c in " \t,-" for c in inside)
 
 
 def _checked(statement: re.Match, passage_count: int) -> tuple[str, list[int]] | None:
