@@ -1,0 +1,26 @@
+# ask-boris's project description (contract C-001, schema_version 1).
+# It describes the service `api`, which docs/design.md places on Railway.
+#
+# What is deliberately not here yet, and why:
+#
+# - `evals`. The eval command of the design is
+#   `sh ../evals/bin/run-evals.sh evals/eval-set.yaml`. Neither that script
+#   nor this project's eval set exists yet. The gate's evals job runs on
+#   every push to main, so naming the command now would fail it. It is added
+#   with the eval set (design tasks T-13 and T-14). Until then SPEC.md R-025
+#   is not met in full; tests/test_description.py holds a test that says so.
+# - `keys`. The service's key names are listed in docs/design.md. The gate's
+#   keys job compares this list with what the hosts hold, and no Railway
+#   service exists for this project: it is created only when the eval set
+#   has reached stage B (SPEC.md R-039). The names are added with the image
+#   and deploy description (design task T-14).
+#
+# Nothing is deployed from this file today: Railway deploys a service only
+# once the owner has created it.
+schema_version: 1
+project: ask-boris
+service: api
+target: railway
+# SPEC.md R-023: starting value, not measured (OQ-025).
+memory_budget_mb: 256
+tests: sh scripts/test.sh
