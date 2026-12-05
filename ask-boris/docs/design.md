@@ -252,10 +252,10 @@ Details that matter:
   - Any `NOT COVERED` line, with at least one line kept: the result
     builder appends one fixed sentence of its own, "My sources do not
     cover the rest of this question." It names no part. Naming it would
-    mean showing text that ends in no mark (R-002, R-030); the approved
-    R-001 asks the answer to say which part, which is why S-22 is
-    proposed. The sentence appears only when the model writes that line,
-    which code cannot make it do.
+    mean showing text that ends in no mark (R-002, R-030), so R-001's
+    third criterion asks for exactly this fixed sentence (S-22). It
+    appears only when the model writes that line, which code cannot make
+    it do.
   - Length (R-037): the fixed sentence, when present, is counted first and
     is never left out. Kept lines are then added in order while the text
     stays within 1,200 characters; the rest are left out. If not even the
@@ -504,7 +504,7 @@ limit before each call (C-009, rule C009-25), which is why both calls set
 
 | Requirement | Met by | Task |
 | --- | --- | --- |
-| R-001 Answers from the source material | Pipeline: call 2 sees only retrieved passages; line verification; judged in stage B. Third criterion needs S-22 | T-08, T-09, T-17, T-19 |
+| R-001 Answers from the source material | Pipeline: call 2 sees only retrieved passages; line verification; judged in stage B. Third criterion as amended by S-22 | T-08, T-09, T-17, T-19 |
 | R-002 Every answer is cited | Result builder: every kept line ends with valid marks; none kept means "does not know" | T-09 |
 | R-003 Citations are real | Result builder: marks checked against the passages sent | T-09 |
 | R-004 A citation opens its source | Links built by the chunker from repository, pinned commit, path and anchor. Partly met: no reader for the site's pages yet | T-04, T-09, T-18 |
@@ -518,16 +518,16 @@ limit before each call (C-009, rule C009-25), which is why both calls set
 | R-012 Whole answers only | One response body, built after verification | T-09, T-10 |
 | R-013 A limit is told apart | Result wording from `LimitReached` | T-02 |
 | R-014 No capacity is told apart | Result wording from `NoCapacity` | T-02 |
-| R-015 Ready check | HTTP layer; one database query, no model call. The "not ready" answer needs S-20 | T-10, T-12 |
+| R-015 Ready check | HTTP layer; one database query, no model call. The "not ready" answer is S-20's | T-10, T-12 |
 | R-016 Example questions | `sources/example-questions.yaml`; a test compares it with the eval set | T-13 |
 | R-017 What is indexed | Source reader reads only the pin file, with its three checks; synthetic sources only in development. Partly met: the site kind has no reader yet | T-03, T-12, T-18 |
 | R-018 The index states its version | The version computed from the non-synthetic passages and recorded in the commit; four checks against that file; the serving process reads only its own version | T-04, T-05, T-06 |
-| R-019 An update embeds only what changed | Index updater: embeddings keyed by text and model. Figures need S-21 | T-04, T-06 |
+| R-019 An update embeds only what changed | Index updater: embeddings keyed by text and model. The update's maximum is S-21's rule | T-04, T-06 |
 | R-020 Counted calls per question | Pipeline: two calls, one retry for the request | T-08 |
 | R-021 Size of a model call | Token budgets in retriever and pipeline; `max_output_tokens` on both calls | T-07, T-08, T-15 |
 | R-022 Answer time | Measured from telemetry and the day's numbers | T-11, T-15 |
 | R-023 Memory | One process, few libraries. Not measured | T-14, T-15 |
-| R-024 Sleeps when idle | No timer, no background task, nothing contacted at start; the database connection lives inside one step; telemetry sent with the request. Needs S-18 and S-19 | T-05, T-10, T-11 |
+| R-024 Sleeps when idle | No timer, no background task, nothing contacted at start; the database connection lives inside one step; telemetry sent with the request. The deploy step and the late call are the exceptions of S-18 and S-19 | T-05, T-10, T-11 |
 | R-025 The gate | `platform.yaml` names the test and eval commands | T-01, T-14 |
 | R-026 No question or answer text is kept in production | Nothing writes text: no table has a column for it, logs carry only kinds and counts | T-10, T-11 |
 | R-027 The visitor's address | `address_from_headers(headers, "railway")`; the server trusts no proxy header | T-10 |
@@ -537,7 +537,7 @@ limit before each call (C-009, rule C009-25), which is why both calls set
 | R-031 Requests from the site's pages only | Origin list in the HTTP layer | T-10 |
 | R-032 Eval cases come only from published material | Each case's `material` field; a test checks every case names its source | T-13 |
 | R-033 Telemetry | platform's `telemetry` helper around each request. After a response forced by the 60 seconds it is sent late (S-19) | T-11 |
-| R-034 Published operating numbers | Daily numbers table and its view; counts and time ranges. Met up to the database; refused requests need S-23; the path to the site is open (OQ-027) | T-11 |
+| R-034 Published operating numbers | Daily numbers table and its view; counts and time ranges. Met up to the database; refused requests are counted in telemetry only (S-23); the path to the site is open (OQ-027) | T-11 |
 | R-035 Every eval case is run | The eval command is the harness's, with no option of this project; a test reads `platform.yaml` | T-13, T-14 |
 | R-036 Retrieval finds the source | Retriever (ADR-0002); the `retrieve` entry point | T-07, T-13 |
 | R-037 Answers are short | Rules of call 2; whole lines left out beyond the limit | T-09 |
@@ -545,7 +545,7 @@ limit before each call (C-009, rule C009-25), which is why both calls set
 | R-039 No production deploy without the judged checks | The service refuses to start in production when the eval set in its image holds no judged check; the Railway service is created only then | T-12, T-14, T-17 |
 | R-040 Failures are told apart | Result wording for every other failure, including an index that lacks the build's version (S-20) | T-02, T-08 |
 | R-041 Removed sources leave the index | A removed source is not in the new version's list; the serving process reads only its version | T-06 |
-| R-042 A question ends within 60 seconds | HTTP layer's wait; the pipeline's deadline. What follows a forced response needs S-19 | T-08, T-10 |
+| R-042 A question ends within 60 seconds | HTTP layer's wait; the pipeline's deadline. What follows a forced response is bounded by S-19 | T-08, T-10 |
 | R-043 Wake time | The service times its own start; the full wake is measured from outside (OQ-044) | T-11, T-15 |
 | R-044 The visitor's address is kept nowhere | Passed only to `models.question`; access log off; header name given to the telemetry helper to drop | T-10, T-11 |
 | R-045 No model is named in production | No call passes `model=` | T-08 |
@@ -653,8 +653,7 @@ Supabase's free plan (SQ-007).
 - A row is added only for a question that passed the origin, content-type
   and size checks. A request refused by those checks causes no database
   write; it is counted in telemetry only, so the day's count of "invalid
-  request" does not include it. The approved R-034 asks for a count of
-  every kind (S-23).
+  request" does not include it, as R-034 says (S-23).
 - A question answered "unavailable" because the database cannot be
   reached cannot be written either; it too is counted in telemetry only.
   A model call that ends after a response forced by the 60 seconds is not
@@ -769,7 +768,7 @@ including a hostile one; only the eval set shows what real models do
 | A rollback past the kept versions | The service answers "not ready" | The way back is a commit that reverts; its version is written by the deploy step, at the cost of its embeddings |
 | The fixed "not covered" sentence in a judged case | The judge may score the answer as not supported | No exclusion is built: judged cases are questions the material covers fully, so the sentence appearing there is itself a fault worth failing |
 | Production's share is used by index updates | Fewer questions answered that day | Small for an ordinary change, about 320 units of 6,000 the first time, capped at 500 a run (estimates). Whether this use is allowed is open (OQ-043) |
-| A model call is still running when the 60 seconds end | One connection stays open for up to about 45 seconds after the response, and a counted call is spent on a result nobody sees | No call starts with under 25 seconds left; no retry; nothing else is done after the response. Needs S-19, or a time limit in platform's library |
+| A model call is still running when the 60 seconds end | One connection stays open for up to about 45 seconds after the response, and a counted call is spent on a result nobody sees | No call starts with under 25 seconds left; no retry; nothing else is done after the response, as S-19 bounds it. A time limit in platform's library would remove the case |
 | Dropping every line with a doubtful mark | A good answer shown shorter, or as "does not know" | Chosen on purpose over showing an uncited statement. The answer cases of the eval set show how often it happens |
 | A Python service is slower to wake and heavier than the measured Go sample | R-043 or R-023 missed | Few imports, one process, nothing contacted at start. Measured in T-15 before go-live; the budget is a starting value |
 | The database is unavailable or paused (Supabase pauses an idle free project, SQ-007) | Every question is "unavailable" | Keeping it from pausing is platform's (D-054). Not solved here |
