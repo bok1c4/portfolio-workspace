@@ -77,7 +77,8 @@ def parse(body: bytes) -> Question:
     """The question and earlier turns of a request body, or `InvalidRequest` (R-011)."""
     try:
         sent = json.loads(body.decode("utf-8"))
-    except (UnicodeDecodeError, ValueError):
+    except (UnicodeDecodeError, ValueError, RecursionError):
+        # RecursionError: a body nested too deeply for Python's JSON reader.
         raise InvalidRequest("The request body is not JSON.") from None
     if not isinstance(sent, dict):
         raise InvalidRequest("The request body must be a JSON object.")
