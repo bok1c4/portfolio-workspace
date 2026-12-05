@@ -249,6 +249,11 @@ list of calls, and let a refusal or fault of the library pass through
 for every question; the service uses it for telemetry and the day's
 numbers, the entry points hand it to the harness.
 
+The harness installs this project as a Python package from its folder, so
+the code is one installable package, `ask_boris`. Model spans made during
+an eval run are reported under the harness's project name, not this one
+(`evals` design draft).
+
 ## How each requirement is met
 
 | Requirement | Met by | Task |
@@ -308,7 +313,7 @@ numbers, the entry points hand it to the harness.
 | C-002 Telemetry in | Consumes | `telemetry.setup` at start, the request wrapper around each request | Proposed |
 | C-001 Deployment | Consumes | `ask-boris/platform.yaml`: service `api`, target `railway`, 256 MB, the two commands, the key names | Proposed. How a Railway build reaches `platform/lib/python` from this folder is not settled (OQ-039) |
 | C-011 Database access | Consumes | The Postgres store, two tables for the index and one for the day's numbers | **No schema, and not a goal of platform's approved brief** (platform OQ-061 (f), OQ-062 (a)). Blocks tasks T-05 onward against a real database (OQ-019) |
-| C-005 Eval run | Consumes | `evals/eval-set.yaml`, three entry points, the thresholds of SPEC.md | Proposed. The spelling of the command and of an entry point is left to the `evals` design (OQ-042) |
+| C-005 Eval run | Consumes | `evals/eval-set.yaml`; three entry points written `ask_boris.evals:answer`, `ask_boris.evals:retrieve` and `ask_boris.evals:prepare`; the thresholds of SPEC.md. The eval command is `sh ../evals/bin/run-evals.sh evals/eval-set.yaml`, and the same with `--dry` for a dry run | Proposed. These spellings are from the `evals` design draft, not approved (OQ-042). The eval job gets no Python and none of the needed variables today, so stage A cannot run in CI until `platform` changes it (evals P-010; P-010 here) |
 | C-010 Eval result | Not a consumer | The harness publishes; this project supplies cases and outputs | |
 | C-012 Published numbers | Not a consumer yet | The day's numbers are kept in the database; how they reach the site is open | No schema (OQ-027) |
 
@@ -485,7 +490,7 @@ Full text in ../OPEN_QUESTIONS.md.
 | OQ-039 | How a Railway build of this folder is given `platform/lib/python` | T-14 |
 | OQ-040 | Where tests that need a real Postgres run | T-05 |
 | OQ-041 | Whether the day's numbers may be kept in the database, and platform's data register | T-11 |
-| OQ-042 | The spelling of the eval command and of an entry point | T-13 |
+| OQ-042 | The spellings of the eval command and of an entry point come from the `evals` design draft, which is not approved | T-13 |
 | OQ-043 | Whether production's share may be used to embed at start | T-12 |
 
 Decision records, all Proposed: ADR-0001 (two calls, not an agent loop),
