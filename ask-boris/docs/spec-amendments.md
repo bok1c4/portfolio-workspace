@@ -1,9 +1,10 @@
-# Amendments S-1 to S-16 to SPEC.md: ask-boris
+# Amendments to SPEC.md: ask-boris
 
-- Status: Approved 2026-12-04 (S-1 to S-16, and S-17 later the same day)
+- Status: Approved (S-1 to S-17 on 2026-12-04, S-18 to S-24 on 2026-12-05)
 - Date: 2026-12-04
 - Applies to: SPEC.md as approved on 2026-12-04, and
-  `contracts/c-006-question-answering.md`, version 0.1
+  `contracts/c-006-question-answering.md` (version 0.1 for S-1 to S-16,
+  which made it 0.2; version 0.2 for S-20)
 
 An independent review of the approved spec, sent by the coordinating
 session at the owner's request, found the points below. Each was checked
@@ -424,3 +425,267 @@ paragraph and the "Interfaces" rows for C-005 and C-010 say the two
 contracts are drafts not yet on `main`. They are on `main` since
 2026-12-04, written with the approved `evals` spec, and still Proposed in
 the register.
+
+## S-18 to S-24: from the review of the design
+
+Two rounds of independent review of the design draft, sent by the
+coordinating session on 2026-12-05 at the owner's request, found points
+where the design cannot meet the approved text as written, and two figures
+in the spec that are out of date. The owner approved S-18 to S-24 in chat
+on 2026-12-05; they are written into SPEC.md and into C-006, version 0.3.
+Where this record and SPEC.md differ, SPEC.md holds.
+
+The wording below is the wording that was put to the owner. It names no
+design document, so the spec stays readable on its own.
+
+### S-18: The one index update of a deploy
+
+R-024 forbids the service to connect to anything except while handling a
+request. Something holding production's keys has to write the index before
+a new version serves.
+
+R-024, requirement, new wording: "The deployed service shall send nothing
+and connect to nothing except while handling a request. The exceptions
+are the index update that runs once as a step of a deploy, before the new
+version serves, together with the removal of old index versions that
+follows it, and what the criteria below allow after a response forced by
+the 60 seconds of R-042."
+
+R-024 gains a criterion: "Given a deployed service, when it starts, wakes
+or runs any process other than that one step of a deploy, then it sends
+nothing and connects to nothing until a request arrives."
+
+"Actors", the entry "The index update", new wording: "The step that brings
+the index in line with the source material: in development the
+preparation of an eval run, in production a step of the deploy that runs
+once before a new version serves."
+
+### S-19: After a response forced by the 60 seconds
+
+R-042 returns "unavailable" after 60 seconds. Platform's library offers no
+time limit to a consumer, and one call can take about 64 seconds (C-009,
+rule C009-26). A call in progress when the 60 seconds end cannot be
+stopped. R-024 says nothing is sent outside a request and no connection
+stays open after it; R-033 says a request's telemetry has arrived when it
+has returned.
+
+R-042 gains a criterion: "Given a question with less than 25 seconds of
+its 60 left (starting value), when a further model call, an embedding or a
+retry would be needed, then none is started and the result is
+**unavailable**, or **no capacity** when the call that would have been
+retried ended so."
+
+R-024, first criterion, new wording: "Given the deployed service with no
+request in progress and none whose response was returned in the last 45
+seconds, when its outbound traffic is watched for 15 minutes, then there
+is none."
+
+R-024, second criterion, new wording: "Given a request whose response has
+been returned, when 45 seconds have passed, then no connection of the
+service is open."
+
+R-024 gains a criterion: "Given a response forced by the 60 seconds of
+R-042 while one model call was in progress, when that call ends, then the
+service has done nothing for that request since the response except let
+platform's library finish that one call and send the request's telemetry:
+no further model call, no retry and no database write."
+
+Note for the owner: the second criterion now allows 45 seconds for every
+request, not only for one forced by the 60 seconds. The approved text
+allowed none. It is written as one bound so that it can be tested; an
+ordinary request is expected to need only the moment its telemetry takes.
+
+The 45 seconds are a starting value. With the 25 seconds above, a call
+that was allowed to start ends at most about 39 seconds after the
+response at today's limit of about 64 seconds for one call; the rest is
+for sending telemetry.
+
+R-033, first criterion, new wording: "Given any request, when its work has
+ended, which is at the response or at most 45 seconds after a response
+forced by the 60 seconds of R-042, then one trace of it has arrived,
+carrying the kind of result, the number of counted calls and the time
+taken."
+
+If `platform` adds a time limit to its library's calls (asked in P-010),
+this amendment can be withdrawn.
+
+### S-20: "Not ready"
+
+With the index written by a step of the deploy, a service can be running
+while the index does not hold its version, or while the database cannot be
+reached. The approved text says only what a ready check answers once the
+service can take a question.
+
+R-015 gains two criteria: "Given an index that does not hold this build's
+version, or a database that cannot be reached, when a ready check is sent,
+then it answers that the service is not ready." and "Given either of
+those, when the ready check is handled, then no model call is made and no
+visitor's count changes."
+
+R-040 gains two criteria: "Given an index that does not hold this build's
+version, or a database that cannot be reached when the handling of a
+question begins, when that question is asked, then the result is
+**unavailable**, no model call is made and no visitor's count changes."
+and "Given a database that fails after the handling of a question has
+begun, when the failure is met, then the result is **unavailable** and no
+further model call is made; a call already answered stays counted."
+
+C-006, rule C006-4, gains: "While the service cannot take a question, the
+ready check answers 503 with `{"ready": false}`. The page shows that as
+'cannot be reached'. A question sent in that state is answered
+`unavailable` (C006-8)." C-006 becomes version 0.3. It counts as a minor
+version only because the contract is still below 1.0. It is a change to a
+contract: `site` has to agree to it when its spec is written, as for the
+rest of C-006.
+
+### S-21: The size of the source material, and the maximum of an index update
+
+The spec's figures were counted on 2026-12-04: about 723,000 characters,
+about 195 units to embed everything, and a maximum of 250 units for the
+eval run's preparation. On 2026-12-05 the Markdown of this repository is
+about 1,056,000 characters in this branch's checkout and still growing. A
+maximum of 250 would stop the first eval run and the first production
+update.
+
+For the owner's eyes: by the rule below the maximum is 500 units today and
+has to rise to 550 at about 1,078,500 characters, which is 2 percent away.
+The ceiling of 750 units is reached at about 1,618,000 characters; beyond
+that the owner decides.
+
+What binds from now on is a rule; the numbers are today's values of it.
+
+R-019 gains this text and a criterion: "An index update, in development or
+in production, states the most units it may use: one and a half times the
+estimate for embedding all of the source material, the allowance for
+heading trails included, rounded up to the next 50, and never more than 750 without a change to this spec. An update that
+reaches its maximum stops and fails, keeping what it has embedded. Where
+platform's library reports no usage for a call, the update counts its own
+estimate for that call." Criterion: "Given an update that has used its
+maximum, when it would embed more, then it stops, the index version is not
+marked complete, and what was embedded so far is kept."
+
+R-019, "Why", new wording: "The allowance. Embedding all of the source
+material again is about 326 units today (see 'Allowance arithmetic'), a
+third of what one eval run may use (D-061)."
+
+"Allowance arithmetic", "The index", new wording: "The documents of this
+repository were about 1,056,000 characters on 2026-12-05, about 264,000
+estimated tokens. Embedding all of them once: 264,000 × 1,075 / 1,000,000
+= about 284 units, and about 326 with the heading trail each passage
+carries (allowing 15 percent; not measured). The repository grows with
+every project, so the estimate is made again whenever the pinned version
+of the sources changes. An ordinary change embeds only what is new. By the
+rule of R-019 the maximum of an update is 500 units today; it would have
+to rise at about 1,078,500 characters."
+
+"Interfaces", what is needed from C-011: "about 180,000 estimated tokens"
+becomes "about 264,000 estimated tokens on 2026-12-05, and growing".
+
+Eval plan, the paragraph on the preparation's maximum (S-17), new wording:
+"The eval set states the most units the preparation may use, by the rule
+of R-019: 500 today. A test fails when the stated maximum is below what
+the rule gives, so it is raised in the same change that grows the source
+material. A preparation that reaches the maximum fails, so the run does
+not finish and no case is run on an incomplete index; what it embedded is
+kept, so the next run needs less. A run is not to start unless the day's
+remaining share covers 1,000 units and that maximum together (evals
+SPEC.md R-045). The harness cannot check that until `platform` lets it
+read the remaining share."
+
+Eval plan, the paragraph on preparation, the figures "about 43 for an
+ordinary change, about 195 when every document is embedded again" become
+"little for an ordinary change, about 326 when everything is embedded
+again".
+
+Eval plan, last paragraph of "What one run costs", new wording: "The
+development share is 4,000 units a day for every project's eval runs and
+all other development (D-048). A run of this size uses about 775 units and
+needs 1,500 to be left before it starts, so about three fit in a day, and
+one on a day when the judge is measured, which takes about half the
+share."
+
+The list of starting values at the end of the spec: "250 units for the
+preparation (eval plan)" becomes "the factor of one and a half and the
+ceiling of 750 units for an index update (R-019)".
+
+### S-22: A partly covered question
+
+R-001's third criterion says the answer "says which part it does not
+know". Every statement shown must carry a citation (R-002), and no text a
+model wrote without one may be shown, or a passage carrying an instruction
+could speak to the visitor through it (R-030). Naming the missing part
+would need exactly such text.
+
+What the visitor loses: the answer says that something is not covered, not
+what. And it says so only when the model marks the gap; code cannot tell
+on its own that an answer is partial. When the model does not write that
+line, a partial answer looks complete, and no eval case measures how often
+that happens.
+
+R-001, third criterion, new wording: "Given a question the material covers
+only in part and a model output that marks it so, when the result is
+built, then it states the covered part and ends with one fixed sentence
+saying that its sources do not cover the rest of the question."
+
+R-001, "Verified by", becomes "both": that criterion is proven by a test
+with a scripted model output; the first two stay with the eval set. No
+eval case is added for it, because every judged case is a question the
+material covers fully; if the fixed sentence appears in one, the judge may
+fail it, which is the right outcome for a question that is covered.
+
+### S-23: What is counted in telemetry only
+
+R-034 asks for the count of results of each kind per day. Three things
+cannot or should not be written to the database: a request that ends in
+"invalid request", which can come from anywhere in any number, so a row
+for each would let anyone cause database writes; a question answered
+"unavailable" because the database itself cannot be reached; and a model
+call that ends after a response forced by the 60 seconds, after which
+nothing more may be written (S-19).
+
+R-034, requirement, the clause on counts, new wording: "the count of
+results of each kind except **invalid request**; requests that end in
+**invalid request**, for any reason, are counted in telemetry only".
+
+R-034 gains three criteria: "Given a request that ends in **invalid
+request**, when it has been handled, then nothing was written to the
+database for it."; "Given a question answered **unavailable** because the
+database could not be reached, or any question whose day's numbers could
+not be written within their time limit, when the day's numbers are read,
+then it is not among them; it is counted in telemetry."; and "Given a model call that
+ended after a response forced by the 60 seconds of R-042, when the day's
+numbers are read, then that question is counted as **unavailable** with
+the calls and units known at the response; the late call's units are in
+telemetry only."
+
+### S-24: A requirement for the fake service
+
+C-006 says `ask-boris` supplies the fake service the site builds against,
+and the workspace's rule is that code with no requirement is not written.
+No requirement asks for it.
+
+New requirement, under "Operations requirements":
+
+"### R-046: A fake of the service for the site
+
+- Requirement: The system shall include a fake of the service, as a
+  program of its own, that returns each of the seven results and both
+  answers of the ready check in the form C-006 gives them.
+- Why: A consumer builds against a fake provider (../shared/CONTRACTS.md,
+  'Working against a contract'). The site cannot otherwise test how it
+  shows 'limit reached' or 'no capacity'.
+- Acceptance:
+  - Given the fake and its written list of which question text brings
+    which result, when each listed question is sent, then the response has
+    the status and the fields C-006 gives that result.
+  - Given the fake set to ready and then to not ready, when a ready check
+    is sent each time, then it answers 200 with `{"ready": true}` and
+    503 with `{"ready": false}`.
+  - Given the fake, when it runs, then it calls no model and reaches
+    nothing outside its own process.
+  - Given the deployed service, when any question text from the fake's
+    list is sent to it, then it is handled as an ordinary question: the
+    service holds no way to ask for a chosen result.
+- Verified by: test
+- Depends on `site` agreeing to the fake's form, since the site's tests
+  run in its own repository (D-037; OQ-045)."

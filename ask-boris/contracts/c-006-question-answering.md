@@ -5,7 +5,7 @@ what it gets back.
 
 - Contract: C-006, "Question answering: a question in, an answer with
   citations out" (../../shared/CONTRACTS.md)
-- Version: 0.2 (draft)
+- Version: 0.3 (draft)
 - Status in the register: **Proposed**. This file is the schema the
   register's "Schema location" column is to point to (P-006 in
   ../OPEN_QUESTIONS.md). It is not an interface to build against yet. Only
@@ -17,6 +17,11 @@ what it gets back.
   C006-2 refuses a foreign origin and a body not declared as JSON before
   any model call; C006-7 is corrected for `per_question`; C006-4 notes
   that anyone can keep the service awake.
+- Amended: 2026-12-05, version 0.3, with spec amendment S-20, approved by
+  the owner in chat: the ready check answers "not ready" while the service
+  cannot take a question, and a question sent then is `unavailable`. It
+  counts as a minor version only because the contract is still below 1.0;
+  `site` has to agree to it when its spec is written, as for the rest.
 - Needs `site`'s agreement before it can become Active. The owner chose, in
   the `ask-boris` session on 2026-12-04, that the visitor's browser calls
   `ask-boris` directly (ask-boris OQ-018); the same question is open on the
@@ -146,6 +151,11 @@ NOT send credentials.
 take a question. It calls no model and counts nothing. The service sleeps
 when idle (D-041), so the first answer after a quiet period can take
 longer; how long is not measured (ask-boris OQ-023).
+- While the service cannot take a question, because its index does not
+  yet hold the version it was built for or its database cannot be reached,
+  the ready check answers `503` with `{"ready": false}`. The page shows
+  that as "cannot be reached". A question sent in that state is answered
+  `unavailable` (C006-8).
 - The page SHOULD send it when the visitor opens the page or begins to
   type, and MAY show "waking up" until it answers.
 - The page MUST NOT send it on a timer. A timer would keep the service
@@ -282,7 +292,7 @@ Nothing can be run yet: neither side has a design.
 | Each of the seven results has the status and the fields of C006-8 and C006-9 | C006-8, C006-9 | ask-boris |
 | A request over a limit of C006-5, or with an unknown field, is `invalid_request` and reaches no model | C006-5 | ask-boris |
 | A browser request from an origin not on the list cannot read the answer; a question from such an origin, with no origin, or not declared as JSON is `invalid_request` and reaches no model | C006-2 | ask-boris |
-| The ready check reaches no model and changes no count | C006-4 | ask-boris |
+| The ready check reaches no model and changes no count; while the service cannot take a question it answers 503 with `{"ready": false}` and a question is `unavailable` | C006-4 | ask-boris |
 | A marker phrase sent as a question and as a turn is found in nothing the service stored or sent to telemetry | C006-12 | ask-boris |
 | The page shows each of the seven results, and "cannot be reached", as what it is, built against a fake service that returns each | C006-8, C006-9 | site |
 | The page keeps no turn after a reload and sends no text to analytics | C006-6, C006-12 | site |

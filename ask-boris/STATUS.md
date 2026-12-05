@@ -1,29 +1,28 @@
 # Status: ask-boris
 
 - Last updated: 2026-12-05
-- Phase: Spec
+- Phase: Design
 
 | Gate | State |
 | --- | --- |
 | Brief | Approved 2026-12-04 |
-| Spec | Approved 2026-12-04; amended the same day, S-1 to S-17 |
-| Design document | Not started (the owner starts it as a separate step) |
-| Code | None (blocked on approved design document) |
+| Spec | Approved 2026-12-04; amended the same day, S-1 to S-17, and on 2026-12-05, S-18 to S-24 |
+| Design document | Approved 2026-12-05 |
+| Code | None (tests and eval cases come first; not started) |
 | Eval set and published result | None |
 | Live deployment | None |
 
 ## Now
 
-SPEC.md is approved, with amendments S-1 to S-17: 45 requirements, the eval
-plan with its thresholds and the allowance arithmetic, and the traceability
-table. Contract C-006 is written at `contracts/c-006-question-answering.md`,
-version 0.2.
+`docs/design.md` was approved by the owner in chat on 2026-12-05, with the
+four decision records in `docs/adr/`, now Accepted. It had been revised
+four times that day after rounds of independent review. No code and no
+test exists; nothing is in progress.
 
-The owner started the spec on 2026-12-04, relayed by the coordinating
-session, and approved it in chat the same day. An independent review
-followed; its findings became amendments S-1 to S-16, which the owner
-approved in chat on 2026-12-04 (`docs/spec-amendments.md`). Nothing is in
-progress.
+SPEC.md is approved, with amendments S-1 to S-24: 46 requirements. S-18 to
+S-24 came from the review of the design and were approved by the owner in
+chat on 2026-12-05. Contract C-006 is at version 0.3 and registered, still
+Proposed until the site's spec is approved (D-067, D-069).
 
 The eval set is planned in two stages. No eval set exists yet. Production
 is not deployed before stage B, when judged checks run (R-039); moving to
@@ -31,24 +30,26 @@ stage B is a spec change the owner approves (S-17).
 
 ## Next
 
-- The owner approves the `evals` spec, whose draft contracts C-005 and
-  C-010 the eval plan is written to (OQ-031).
-- `platform` answers proposal P-008: the database, the visitor's address
-  header, the memory budget, the path of the operating numbers and the
-  index update.
-- The design is a separate step, started by the owner.
+- The owner answers OQ-038 (who moves the pin of this repository's
+  documents) and supplies the profile and the repository list (OQ-017).
+- `platform` answers proposals P-008 and P-010.
+- Tests and eval cases, then code, when the owner starts the build: first
+  the tasks that need nothing from another project (T-01, T-02, T-04,
+  T-09, T-16 and the in-memory half of T-05).
 
 ## Blocked on
 
-Nothing blocks the design being written. For the build:
+For the build:
 
 - The database `platform` is to provide (OQ-019); its contract, C-011, is
   registered and has no schema yet.
-- The visitor's address, platform task T-03 (OQ-020).
+- The visitor's address is read on Railway since 2026-12-04; not seen for
+  IPv6 (OQ-020).
 - C-006 is registered at its file and still Proposed (D-067); it needs
   `site`'s spec to agree (site OQ-016) and the addresses (OQ-032).
-  C-005 (the eval run) and C-010 (the published result) need `evals`
-  (OQ-031). C-001, C-002 and C-009 are still Proposed as well.
+  C-001, C-002, C-005 and C-009 are Active since 2026-12-05 (D-069). The
+  harness behind C-005 is not built, and the eval job cannot run an eval
+  set yet (OQ-031, P-010).
 - C-009's rule C009-29 still says "synthetic only"; D-049 is amended to
   allow published material in development and eval runs (OQ-028), and the
   rule is `platform`'s to change.

@@ -1,0 +1,854 @@
+# Design: ask-boris
+
+- Status: Approved 2026-12-05
+- Spec: approved 2026-12-04, amended the same day (S-1 to S-17) and on
+  2026-12-05 (S-18 to S-24)
+- Last updated: 2026-12-05
+- Revised: 2026-12-05, four times, after rounds of independent review. What
+  changed, finding by finding, is in ../CHANGELOG.md.
+- Rests on amendments S-18 to S-24 to the spec and to C-006, which the
+  owner approved in chat on 2026-12-05 and which are written into SPEC.md
+  and C-006 version 0.3. Where a part of this design exists because of one,
+  the place is marked with its number.
+
+How `ask-boris` is to be built to meet ../SPEC.md. Approved by the owner
+in chat on 2026-12-05, with the four decision records in `adr/`. No code
+and no test exists yet.
+
+How to read it:
+
+- "Depends on" marks something another project has not provided yet. The
+  design says what it needs and does not assume the answer.
+- "Estimate" and "not measured" mark figures nobody has measured.
+- Choices with a real alternative have a decision record in `adr/`. All
+  four were accepted with this document.
+- Figures about Railway come from platform's records on `main`
+  (platform/CHANGELOG.md and platform/OPEN_QUESTIONS.md OQ-063, read on
+  2026-12-05): its sample service wakes from sleep in about 1.2 seconds, is
+  asleep after 8 minutes idle, and runs with limits of 0.5 vCPU and 500 MB.
+  That service is a small Go program; nothing has been measured for a
+  Python service.
+
+## Summary
+
+One small Python service, `api`, on Railway. It holds no state. For a
+question it makes at most three text calls through platform's library,
+normally two: a small call that decides whether the question is in scope
+and turns a follow-up into a question that stands alone, and one answering
+call over passages retrieved from the index. Everything a model returns is
+checked by code, line by line, before it is shown: a statement without a
+real citation is dropped, and an answer left with nothing becomes "does
+not know".
+
+The index is a set of passages in Postgres with their embeddings and a
+text-search column, searched both ways and merged (ADR-0002). It is built
+from sources pinned to exact versions in one file in this folder, this
+repository included (ADR-0003), so a citation always opens the text the
+answer was based on.
+
+Every commit records its index version, computed from its passages, in a
+file that tests, the eval run, the image build and the deploy step all
+check. The serving process only reads the passages of its own version. Writing
+them is a separate step that runs before a new version serves, outside the
+serving process (ADR-0004).
+
+The same code answers visitors and eval cases. The harness calls it in
+process through entry points; the service calls it behind the two requests
+of C-006.
+
+## Components
+
+```mermaid
+flowchart TB
+    page["Ask page<br/>(site, visitor's browser)"]
+    harness["Eval harness<br/>(evals, in CI)"]
+    deploy["Deploy step<br/>(platform's, before a version serves)"]
+
+    subgraph service["ask-boris service: api (serving process)"]
+        http["HTTP layer<br/>C-006, origin check, limits on input"]
+        pipeline["Pipeline<br/>scope, retrieve, answer, verify"]
+        results["Result builder<br/>seven kinds, wording"]
+        retriever["Retriever<br/>vector and text search, merged"]
+        store["Index store<br/>reads its own version only"]
+        numbers["Daily numbers<br/>counts only"]
+    end
+
+    subgraph offline["Never in the serving process"]
+        sources["Source reader<br/>pinned versions"]
+        chunker["Chunker<br/>passages, status marks, version"]
+        updater["Index updater<br/>embeds what is missing"]
+        entry["Eval entry points<br/>answer, retrieve, prepare"]
+    end
+
+    lib["platform library<br/>models, telemetry (C-009, C-002)"]
+    db[("Postgres with vector search<br/>(platform, C-011)")]
+
+    page -->|C-006| http
+    http --> pipeline
+    pipeline --> retriever
+    pipeline --> results
+    retriever --> store
+    store -->|read role| db
+    numbers --> db
+    http --> numbers
+    pipeline -->|text calls, embeddings| lib
+    harness -->|C-005| entry
+    deploy --> updater
+    entry --> pipeline
+    entry --> updater
+    sources --> chunker --> updater
+    updater -->|writer role| db
+    updater -->|embeddings| lib
+```
+
+| Component | What it does | Does not do |
+| --- | --- | --- |
+| HTTP layer | The two requests of C-006. Refuses a foreign origin, a body not declared as JSON and an oversized request before anything else. Reads the visitor's address with platform's helper. Enforces the 60 second end | Decide anything about the answer |
+| Pipeline | The steps of one question, in a question of platform's library, against a deadline. Keeps the list of its calls | Know about HTTP or the harness |
+| Retriever | Embeds the query, searches the index two ways, merges, picks passages within the token budget | Call a text model |
+| Result builder | Turns what the pipeline found into one of the seven results with its wording; checks every line's citations, the length | Call anything |
+| Index store | An interface with two implementations: Postgres, and one in memory for tests and dry runs. In the serving process it can only read, and stamp the day its version was last used | Hold a connection after the step that opened it |
+| Source reader | Reads the pinned sources: repositories at a commit, the profile, synthetic sources | Reach anything not in the pin file |
+| Chunker | Cuts a source into passages, marks each with its status, computes the index version | Embed |
+| Index updater | Writes the passages of one version, embedding only texts with no stored embedding. Can be stopped and run again | Run in the serving process; delete another version's rows |
+| Eval entry points | `answer`, `retrieve`, `prepare` for the harness; report every call | Catch a refusal of platform's library |
+| Daily numbers | Adds one question's counts to the day's row | Store text, an address or anything about one visitor |
+
+Language and libraries: Python 3.12 (D-053); Starlette and Uvicorn for
+HTTP; psycopg 3 for Postgres; PyYAML; `portfolio-platform` from
+`platform/lib/python` at the same commit (C-009, rule C009-1). The code is
+one installable package, `ask_boris`. No model framework: the pipeline is
+two calls and plain code.
+
+## Main flows
+
+### A question
+
+```mermaid
+sequenceDiagram
+    actor V as Visitor's browser
+    participant H as HTTP layer
+    participant P as Pipeline
+    participant L as platform library
+    participant R as Retriever
+    participant D as Postgres
+
+    V->>H: POST /v1/questions (question, earlier turns)
+    H->>H: origin, content type, sizes (R-038, R-011)
+    H->>H: address from the host's header (R-027)
+    H->>P: handle, inside one question (R-028), deadline set
+    P->>D: is this build's index version complete? (every question)
+    P->>L: text call 1: in scope? standalone question
+    alt not in scope, or not English
+        P-->>H: declined
+    else in scope
+        P->>R: retrieve
+        R->>L: embed the standalone question
+        R->>D: vector search and text search, this version only
+        D-->>R: passages
+        R-->>P: up to 6 passages, with status marks
+        alt nothing relevant retrieved
+            P-->>H: does not know
+        else
+            P->>L: text call 2: answer from these passages
+            P->>P: verify each line's citations, length
+            P-->>H: answered, or does not know
+        end
+    end
+    H->>D: add to the day's counts (R-034)
+    H-->>V: one whole result (R-012)
+```
+
+Details that matter:
+
+- **Is the index there?** Every question begins by opening the pipeline's
+  one database connection and asking whether the index holds this build's
+  version, complete. If it does not, or the database cannot be reached
+  within 5 seconds, the result is "unavailable", no model is called and no
+  visitor's count changes (S-20). Without this, an empty search would be
+  mistaken for "does not know". The connection stays open through
+  retrieval and is closed there. If the database fails between this check
+  and retrieval, the result is also "unavailable", but call 1 has by then
+  been made and counted; S-20's criterion is worded for what is known when
+  handling begins.
+- **Limits on the database.** Connecting and every query have a limit of 5
+  seconds, and the pipeline starts no query with less than 10 seconds of
+  the 60 left, so none of its reads can still be running when the response
+  is due. A question uses at most two connections: the pipeline's, and a
+  second, short one for the single write of the day's counts, which the
+  HTTP layer makes just before responding with a limit of 2 seconds.
+- **Call 1, scope and rewrite.** Input: the rules (at most 200 estimated
+  tokens), the question, and the most recent earlier turns that fit 2,800
+  characters; older turns are left out. That is at most about 1,050
+  estimated tokens. `max_output_tokens` is 100. Output: one line, either
+  `DECLINE` with a reason code (out of scope, not English) or `QUERY`
+  followed by the question rewritten to stand alone. Plain text, parsed by
+  code; a line that is neither is treated as a fault of that call. The
+  rewritten question is cut to 300 characters by code before it is used.
+  Earlier turns are used only here, and only as context for the rewrite
+  (R-009, R-030).
+- **Retrieval.** One embedding of the rewritten question. The index is
+  searched by vector distance and by text search, 20 passages each, only
+  among the passages of this build's index version, and the two lists are
+  merged by rank (ADR-0002). Passages are taken in merged order until 6
+  are chosen or 2,000 estimated tokens are filled. The question's database
+  connection is closed at the end of this step. For the eval entry point
+  `retrieve`, the result is the distinct sources in that order (R-036).
+- **Nothing relevant.** If the best passage's vector distance is beyond a
+  cut-off and the text search found nothing, the result is "does not know"
+  with no second call. The cut-off is a setting; its value is found in the
+  first measured eval runs (OQ-033).
+- **Call 2, the answer.** Input: the rules, the rewritten question and the
+  numbered passages, each with its title, section and status mark: at most
+  about 2,700 estimated tokens, under the 3,000 of R-021.
+  `max_output_tokens` is 400. The rules ask for one of two outputs: the
+  single word `UNKNOWN`; or an answer written one statement to a line,
+  each line ending with one or more marks `[n]`, optionally with one line
+  that reads only `NOT COVERED`.
+- **Verification, in code, line by line.** The unit is the line, so no
+  rule for where a sentence ends is needed. The grammar:
+  - *A control line.* A line whose first word or words, after an optional
+    list prefix, are `UNKNOWN` or `NOT COVERED` in capitals exactly as
+    written here, followed by the end of the line or by a character that
+    is not a letter. `Unknown fields are refused [2].` and `Not covered by
+    the spec is ... [1].` are ordinary lines; `UNKNOWN.` and
+    `NOT COVERED: the rest [1]` are control lines. This rule is applied
+    first and wins over every other: whatever else stands on a control
+    line, marks included, is discarded. Later lines are read as usual.
+  - *A mark group* is a pair of square brackets holding only whole numbers
+    separated by commas and spaces: `[1]`, `[1, 2]`. `[1][2]` and
+    `[1] [2]` are two groups. A range such as `[1-3]` is not accepted.
+  - *A citation-like bracket* is any pair of square brackets holding only
+    digits, spaces, commas and hyphens. `[1,000]` and `[1-3]` are
+    citation-like; `[0.2]` and `[draft]` are ordinary text.
+  - *A statement line* is: an optional list prefix (`-`, `*`, or a number
+    with `.` or `)`), then text, then one or more mark groups, then
+    optionally one closing mark of punctuation (`.`, `;`, `,`, `:`, `!`,
+    `?`). So `An answer [1].` is a statement line, as in C-006's own
+    example, and so is `It does X.[1]`, where the full stop stands before
+    the mark. A line whose marks are not at its end, such as `It does X
+    [1], and also Y.`, is not a statement line.
+  - A statement line is **kept** only if every number in its mark groups
+    is the number of a passage that was sent, and it holds no
+    citation-like bracket outside those trailing groups. Otherwise the
+    whole line is dropped. So a mark in the middle of a line, a mark for a
+    passage that was not sent, a range, and a "[1]" copied from a passage
+    each drop the line.
+  - Any other line is dropped, and what it takes with it depends on how it
+    ends:
+    - It ends a sentence (`.`, `!` or `?`): it is dropped alone.
+    - It ends with `:`: it is a lead-in to a list. It is dropped together
+      with every line directly after it that has a list prefix, kept or
+      not. Otherwise `It does not:` followed by `- store text [1]` would
+      show "store text" with its meaning turned round.
+    - It ends any other way, a comma or semicolon included: it is the
+      first part of a statement broken over lines. It is dropped together
+      with every following line up to and including the first one that is
+      a statement line or ends a sentence, however many lines that is. So
+      the tail of a broken statement is never shown alone.
+
+  What follows from the lines:
+  - Any `UNKNOWN` line: the result is "does not know", whatever else was
+    written. No line kept: the same (R-001 to R-003, R-005).
+  - Any `NOT COVERED` line, with at least one line kept: the result
+    builder appends one fixed sentence of its own, "My sources do not
+    cover the rest of this question." It names no part. Naming it would
+    mean showing text that ends in no mark (R-002, R-030), so R-001's
+    third criterion asks for exactly this fixed sentence (S-22). It
+    appears only when the model writes that line, which code cannot make
+    it do.
+  - Length (R-037): the fixed sentence, when present, is counted first and
+    is never left out. Kept lines are then added in order while the text
+    stays within 1,200 characters; the rest are left out. If not even the
+    first line fits, the result is "unavailable".
+  - The text shown is the kept lines, each without its list prefix, joined
+    by a space. Marks are renumbered from 1 in the order they first
+    appear and written as single groups (`[1][2]`). Each line is written
+    as its text, its marks, then a full stop: punctuation that stood
+    before or after the marks is replaced by that one full stop, so
+    `It does X.[1]` is shown as "It does X [1]." The citation list follows
+    the new numbering. The list is
+    built from the index's own record of each passage, never from model
+    output, so a link cannot be invented (R-004).
+  - What this guarantees, and what it does not: every line shown ends
+    with a mark for a passage that was really sent. Code cannot tell
+    whether that passage supports the line; that is what the judged cases
+    measure.
+  - It errs toward dropping. R-007 and R-009 allow no miss, so a dropped
+    line in the profile case or a follow-up can block a deploy. Writing
+    the rules of call 2 so that real models produce this grammar, and
+    measuring how often a line is dropped, is task T-19; the fakes script
+    each form in tests.
+- **Status marks.** A passage that is undecided carries a mark, and the
+  rules tell the model to say so (R-008). The chunker sets the mark by the
+  rules under "Data".
+- **Personal questions.** No special path. The profile is a source like
+  any other; if it does not hold the answer, retrieval or call 2 leads to
+  "does not know", and the result builder sets `point_to_contact` (R-007).
+- **Refusals and faults.** `LimitReached` becomes "limit reached" with its
+  kind; `NoCapacity` becomes "no capacity"; any other failure becomes
+  "unavailable" (R-013, R-014, R-040). After `NoCapacity` or a fault, one
+  failed call may be made once more: one retry for the whole request,
+  never one per call. So a question makes at most 3 text calls (R-020;
+  C-009, rule C009-19).
+- **The 60 seconds.** The pipeline runs in a worker thread, because
+  platform's library is synchronous and has no time limit a consumer can
+  set: one call can take about 64 seconds (C-009, rule C009-26).
+  - The pipeline carries a deadline. It starts no call of the library, the
+    embedding included, and no retry, when less than 25 seconds of the 60
+    remain. When a call it needs cannot be started, the result is
+    "unavailable".
+  - The HTTP layer has the result at second 58 at the latest: either the
+    pipeline's, or "unavailable". It then adds the day's counts, with a
+    limit of 2 seconds on that write, and responds. A failed or slow write
+    is given up; the response is not held back for it.
+  - A call already in progress at second 58 cannot be stopped. It is left
+    to end and its result is discarded. It can have started at second 35
+    at the latest, so it ends at most about 39 seconds after the response.
+    Until it ends, the request's telemetry wrapper stays open, so that the
+    call's span is sent with its request (C-009, rule C009-27). Nothing
+    else happens for that request after the response: no further call, no
+    retry, no database write. The day's numbers therefore hold that
+    question as "unavailable" with the calls known at second 58; the late
+    call and its units are in telemetry only (S-23).
+  - So after such a response the service still has one model call open,
+    the library's own settling of it, and one telemetry send, for up to
+    about 45 seconds. R-024 and R-033 allow exactly that and no more (S-19).
+    A time limit as an argument of the library's calls would remove it,
+    and is asked of `platform` (P-010).
+
+### Updating the index
+
+```mermaid
+sequenceDiagram
+    participant U as Index updater
+    participant S as Source reader
+    participant C as Chunker
+    participant L as platform library
+    participant D as Postgres
+
+    U->>S: read every source in the pin file
+    S-->>U: documents at their pinned versions
+    U->>C: cut into passages
+    C-->>U: passages, their hashes, the index version
+    U->>D: take the update lock; which texts have no embedding yet?
+    loop in batches, each committed
+        U->>L: embed missing texts (R-019), until the unit cap
+        U->>D: write embeddings and passages, keyed by hash
+    end
+    U->>D: write this version's list of passages; mark it complete (R-018)
+```
+
+How it is made safe:
+
+- **The index version** is a hash over the sorted hashes of every passage
+  that is not synthetic (its text, source, link, heading trail and status
+  mark) and the embedding model's name. Text is brought to one Unicode
+  form (NFC) and to plain line ends before it is hashed. Synthetic passages exist only in
+  development and are left out of it, so development and production
+  compute the same version from the same commit.
+- **The version is recorded in the commit.** A keyless command computes it
+  and writes it to `sources/index-version`. Four things check that file
+  against their own computation and fail when it differs: a test in the
+  `tests` job; the eval set's preparation; the image build; the production
+  update. Each of the four must read the pinned repositories from GitHub,
+  without a key. For the test that means the `tests` job reaches GitHub:
+  it downloads each pinned commit as an archive, and checks that a pin is
+  on its repository's default branch by fetching that branch's history
+  without file contents. Neither uses GitHub's API, whose unauthenticated
+  limit shared runners can exhaust. Whether the `tests` job may do this is
+  asked of `platform` (P-010); if not, the test moves to the eval
+  preparation and a wrong version file is found only after a merge. So the version an eval run measured, the version in the image
+  and the version written to production are the same recorded value, and
+  the gate deploys only the commit whose eval run passed. That is how
+  "this version passed" is tied to "this version is deployed" (R-018). A
+  changed profile, chunking rule or status rule changes the computed
+  version, and the test fails until the file is regenerated, which is a
+  visible change in the pull request.
+- **Rows are keyed by content.** An embedding is stored once per text and
+  model. A passage is stored once per passage hash. A version is a list of
+  passage hashes, with synthetic ones marked. An update adds what is
+  missing and deletes nothing, so two versions can exist side by side and
+  two eval runs preparing at once cannot remove each other's rows. A
+  source that was removed is simply not in the new version's list, so it
+  cannot be retrieved (R-041).
+- **It can be stopped.** Embeddings are written in batches, each
+  committed. A run that is killed or reaches its cap has kept what it
+  embedded, so the next run embeds only the rest. One update runs at a
+  time, under a database lock.
+- **It is capped, and the cap follows the corpus.** The Markdown the pin
+  file would take was about 1,056,000 characters when this was written
+  (1,023,000 a few commits earlier): about 264,000 estimated tokens, about
+  284 units to embed once, and about 326 with heading trails and repeated
+  table headers (allowing 15 percent; not measured). The spec's figures of
+  723,000 characters and a maximum of 250 units are out of date (S-21).
+  The rule, not the number, is what binds: the cap is one and a half times
+  the estimate for embedding everything, heading trails included, rounded
+  up to the next 50. That is 500 today, and it stops being enough at about
+  1,078,500 characters, which is 2 percent away. The keyless command prints the estimate, and a test
+  fails when the stated maximum is below one and a half times it, so the
+  cap is raised in the same commit that moves the pin. It may not pass 750
+  without a change to the spec, so it cannot grow without the owner
+  deciding (S-21). The rate used for the estimate, 1,075 units per million
+  tokens, is read from platform's configuration file at the same commit.
+- **What the updater counts.** The units platform's library reports for
+  each embedding call. When it reports none (`allowance_amount` is `None`,
+  C-009, rule C009-11), the updater counts its own estimate for that
+  batch, so a run can never count less than it may have used.
+- **At the cap, or on a refusal, it stops and fails.** The version is not
+  marked complete. In an eval run the preparation raises an error, so the
+  run does not finish and no case runs on an incomplete version. On
+  `LimitReached` it stops at once and does not call again in that run
+  (C-009, rule C009-18).
+- **Old versions are removed** by the same step, after a successful
+  update, under the same lock, in the database that step works on. It
+  keeps: the version just completed; the four completed before it, which
+  include the one serving until now; any version completed in the last 24
+  hours, so a run in progress elsewhere is not disturbed; and any version
+  a ready check has used in the last 7 days. The ready check stamps its
+  version's row with the day for this, at most once a day; that one column
+  is all the serving process's role may change in the index. Removing a version deletes its
+  list and its state row, then every passage and every embedding that no
+  remaining version uses. An embedding is never changed, only removed
+  with the last version that uses it.
+- **Rolling back.** To a version still kept: nothing to do, it is there.
+  Further back there is no step that can write an old commit's version,
+  because the step runs on the commit being deployed. The way back is a
+  commit that reverts, which passes the gate like any other and has its
+  version written; embeddings that were removed are paid for again.
+
+Where it runs:
+
+- **In development**, as the `prepare` entry point of the eval set, before
+  the cases (SPEC.md, eval plan).
+- **In production**, as a step of the deploy that runs after the eval run
+  passed and before the new version serves, with production's keys and the
+  database's writer role, outside the serving process (ADR-0004; S-18).
+  Which step that is belongs to `platform`: a job of its gate workflow, or
+  Railway's pre-deploy command. If the step **fails**, the new version
+  does not go live. If the step is **skipped**, it would: platform has
+  seen that Railway's "Wait for CI" does not hold a deploy back for a
+  skipped job (platform OQ-063). The new version would then serve "not
+  ready" and the old one would be gone. So the step must be one that
+  cannot be skipped when this project changed; that is part of what is
+  asked of `platform` (OQ-043, P-010).
+- **Never in the serving process.** A start reads settings, makes two
+  checks on what is in the image, and serves. It connects to nothing
+  (R-024). Whether the index holds this build's version is checked inside
+  a request: the ready check, or the start of a question.
+
+### An eval run
+
+```mermaid
+sequenceDiagram
+    participant G as gate, evals job
+    participant E as Harness
+    participant A as ask-boris entry points
+    participant L as platform library
+
+    G->>E: sh ../evals/bin/run-evals.sh evals/eval-set.yaml
+    E->>E: read the eval set; compare thresholds with SPEC.md
+    E->>A: prepare()
+    A-->>E: the calls it made
+    loop each case, once
+        E->>A: retrieve(input) or answer(input)
+        A->>L: calls, development environment
+        A-->>E: output and every call made
+        E->>E: fixed checks, then a judge call where a case has one
+    end
+    E-->>G: exit status
+```
+
+The entry points call the same pipeline as the service, with no visitor
+(`NOT_A_VISITOR`). They return the passages' text for the judge and the
+list of calls, and let a refusal or fault of the library pass through
+(C-005, rules C005-6 and C005-14). The harness installs this project as a
+Python package from its folder. Model spans made during an eval run are
+reported under the harness's project name, not this one (`evals` design
+draft). In a dry run the entry points use the in-memory store over a small
+fixture and platform's fakes, and reach nothing else.
+
+What an entry point returns is published and what it prints is in a
+public log. The `evals` session has drafted two changes to C-005 on this
+(its S-13 and S-16), which this project agreed to and the owner has not
+decided. What follows is taken in ahead of that decision; it is stricter
+than C-005 asks today, so nothing breaks if they are refused. The entry
+points print nothing, and an error from the
+database is raised again as an error of this project's own with a fixed
+message: a database library's own message can carry the connection
+address or key. The same wrapping is used in the service, whose logs hold
+only the kind of a failure. The package installs from its folder using
+only pinned packages, with no other network access; reading the pinned
+sources from GitHub happens later, in the preparation.
+
+## What a question costs
+
+The spec's arithmetic (SPEC.md, "Allowance arithmetic") assumes call 1 is
+labelled simple. Under today's rules it is, with room: about 1,050
+estimated tokens against the 1,500 at which a call becomes medium (C-009,
+rule C009-10). Those rules are platform's and can change. Both cases, at
+platform's rates of 2026-12-04, all estimates:
+
+| | Call 1 simple | Call 1 medium |
+| --- | --- | --- |
+| Call 1 (1,050 in, 100 out) | 1.6 + 1.0 = 2.6 | 9.5 + 2.7 = 12.3 |
+| One answered question | about 41 | about 51 |
+| Eval run, stage A | about 470 | about 610 |
+| Eval run, stage B | about 770 | about 905 |
+
+With call 1 medium, stage B would still fit 1,000 units, with about 10
+percent to spare. The library reserves estimated input plus the output
+limit before each call (C-009, rule C009-25), which is why both calls set
+`max_output_tokens`.
+
+## How each requirement is met
+
+| Requirement | Met by | Task |
+| --- | --- | --- |
+| R-001 Answers from the source material | Pipeline: call 2 sees only retrieved passages; line verification; judged in stage B. Third criterion as amended by S-22 | T-08, T-09, T-17, T-19 |
+| R-002 Every answer is cited | Result builder: every kept line ends with valid marks; none kept means "does not know" | T-09 |
+| R-003 Citations are real | Result builder: marks checked against the passages sent | T-09 |
+| R-004 A citation opens its source | Links built by the chunker from repository, pinned commit, path and anchor. Partly met: no reader for the site's pages yet | T-04, T-09, T-18 |
+| R-005 Says when it does not know | Retrieval cut-off; `UNKNOWN`; verification | T-07, T-08, T-09 |
+| R-006 Declines what is not about the owner's work | Call 1, `DECLINE` | T-08, T-19 |
+| R-007 Personal and hiring questions only from the profile | The profile as its own kind of source, read once; `point_to_contact` | T-03, T-09 |
+| R-008 Undecided things are presented as undecided | Chunker's status marks; rules of call 2 | T-04, T-08, T-17 |
+| R-009 Follow-up questions | Call 1 rewrites with the earlier turns; nothing kept between requests | T-08, T-19 |
+| R-010 English only | Call 1, `DECLINE` not English; every wording in English | T-02, T-08 |
+| R-011 Bounded input | HTTP layer, before any call | T-10 |
+| R-012 Whole answers only | One response body, built after verification | T-09, T-10 |
+| R-013 A limit is told apart | Result wording from `LimitReached` | T-02 |
+| R-014 No capacity is told apart | Result wording from `NoCapacity` | T-02 |
+| R-015 Ready check | HTTP layer; one database query, no model call. The "not ready" answer is S-20's | T-10, T-12 |
+| R-016 Example questions | `sources/example-questions.yaml`; a test compares it with the eval set | T-13 |
+| R-017 What is indexed | Source reader reads only the pin file, with its three checks; synthetic sources only in development. Partly met: the site kind has no reader yet | T-03, T-12, T-18 |
+| R-018 The index states its version | The version computed from the non-synthetic passages and recorded in the commit; four checks against that file; the serving process reads only its own version | T-04, T-05, T-06 |
+| R-019 An update embeds only what changed | Index updater: embeddings keyed by text and model. The update's maximum is S-21's rule | T-04, T-06 |
+| R-020 Counted calls per question | Pipeline: two calls, one retry for the request | T-08 |
+| R-021 Size of a model call | Token budgets in retriever and pipeline; `max_output_tokens` on both calls | T-07, T-08, T-15 |
+| R-022 Answer time | Measured from telemetry and the day's numbers | T-11, T-15 |
+| R-023 Memory | One process, few libraries. Not measured | T-14, T-15 |
+| R-024 Sleeps when idle | No timer, no background task, nothing contacted at start; the database connection lives inside one step; telemetry sent with the request. The deploy step and the late call are the exceptions of S-18 and S-19 | T-05, T-10, T-11 |
+| R-025 The gate | `platform.yaml` names the test and eval commands | T-01, T-14 |
+| R-026 No question or answer text is kept in production | Nothing writes text: no table has a column for it, logs carry only kinds and counts | T-10, T-11 |
+| R-027 The visitor's address | `address_from_headers(headers, "railway")`; the server trusts no proxy header | T-10 |
+| R-028 One question per request | One `with models.question(...)` around the pipeline | T-08, T-10 |
+| R-029 Models only through platform's library | No other client in the code; a test runs with only the fakes reachable | T-08, T-13 |
+| R-030 Embedded instructions change nothing | Turns only in call 1; passages and question passed as marked data; all structure decided by code; every line shown ends with a mark for a passage that was sent | T-08 |
+| R-031 Requests from the site's pages only | Origin list in the HTTP layer | T-10 |
+| R-032 Eval cases come only from published material | Each case's `material` field; a test checks every case names its source | T-13 |
+| R-033 Telemetry | platform's `telemetry` helper around each request. After a response forced by the 60 seconds it is sent late (S-19) | T-11 |
+| R-034 Published operating numbers | Daily numbers table and its view; counts and time ranges. Met up to the database; refused requests are counted in telemetry only (S-23); the path to the site is open (OQ-027) | T-11 |
+| R-035 Every eval case is run | The eval command is the harness's, with no option of this project; a test reads `platform.yaml` | T-13, T-14 |
+| R-036 Retrieval finds the source | Retriever (ADR-0002); the `retrieve` entry point | T-07, T-13 |
+| R-037 Answers are short | Rules of call 2; whole lines left out beyond the limit | T-09 |
+| R-038 A request from elsewhere is refused before any model call | HTTP layer: `Origin` and content type checked first; no database write either | T-10 |
+| R-039 No production deploy without the judged checks | The service refuses to start in production when the eval set in its image holds no judged check; the Railway service is created only then | T-12, T-14, T-17 |
+| R-040 Failures are told apart | Result wording for every other failure, including an index that lacks the build's version (S-20) | T-02, T-08 |
+| R-041 Removed sources leave the index | A removed source is not in the new version's list; the serving process reads only its version | T-06 |
+| R-042 A question ends within 60 seconds | HTTP layer's wait; the pipeline's deadline. What follows a forced response is bounded by S-19 | T-08, T-10 |
+| R-043 Wake time | The service times its own start; the full wake is measured from outside (OQ-044) | T-11, T-15 |
+| R-044 The visitor's address is kept nowhere | Passed only to `models.question`; access log off; header name given to the telemetry helper to drop | T-10, T-11 |
+| R-045 No model is named in production | No call passes `model=` | T-08 |
+| R-046 A fake of the service for the site | A program of its own that returns each of the seven results from a written list of question texts, and both answers of the ready check; the deployed service holds no such way. Its form is to be agreed with `site` (OQ-045) | T-16 |
+
+Not fully met by this design, said plainly:
+
+- R-004 and R-017 are met for three of the four kinds of source. The
+  site's pages have no reader yet: how they map to files and addresses is
+  open (OQ-017 (c)), and task T-18 waits on it.
+- R-034 is met up to the database; the path of the numbers to the site is
+  open (OQ-027).
+- R-043: the service measures only its own start (OQ-044).
+
+## Interfaces to other projects
+
+| Contract | Role | How this design uses it | Depends on |
+| --- | --- | --- | --- |
+| C-006 Question answering | Provides, to `site` | The HTTP layer implements version 0.3 as written, including what S-20 added: a ready check answers 503 with `{"ready": false}` while the index lacks this build's version or the database cannot be reached, and a question in that state is "unavailable". The fake service for the site's tests is task T-16 | Proposed, until the site's spec is approved. This project may build its own side, the HTTP layer and the fake, once its approved spec and approved design refer to the contract's file (D-069). The fake is handed to the site once the contract is Active, as C-006 says. `site`'s spec must agree to the browser calling directly (site OQ-016; D-067), to S-20 and to the fake's form (OQ-045) |
+| C-009 Model access | Consumes | `models.question`, `Question.generate`, `models.embed`, `address_from_headers`; platform's fakes in tests | Active (D-069). Seen on Railway only for IPv4 (platform OQ-063). Rule C009-29 still says development sends only synthetic data, while D-049 as amended allows published material; raised with `platform` (P-010) |
+| C-002 Telemetry in | Consumes | `telemetry.setup` at start, the request wrapper around each request | Active (D-069) |
+| C-001 Deployment | Consumes | `ask-boris/platform.yaml`: service `api`, target `railway`, 256 MB, the two commands, the key names | Active (D-069). How a Railway build reaches `platform/lib/python` from this folder is not settled (OQ-039) |
+| C-011 Database access | Consumes | The Postgres store; four tables for the index and one for the day's numbers; a read role for the serving process and a separate writer role for the updater and the migration | **No schema, and not a goal of platform's approved brief** (platform OQ-061 (f), OQ-062 (a)). Blocks the Postgres half of T-05 and everything that needs a real database (OQ-019) |
+| C-005 Eval run | Consumes | `evals/eval-set.yaml`; three entry points written `ask_boris.evals:answer`, `ask_boris.evals:retrieve` and `ask_boris.evals:prepare`; the thresholds of SPEC.md. The eval command is `sh ../evals/bin/run-evals.sh evals/eval-set.yaml`, and the same with `--dry` for a dry run | Active (D-069). These spellings are from the `evals` design draft, not approved (OQ-042). The eval job gets no Python and none of the needed variables today, so stage A cannot run in CI until `platform` changes it (evals P-010; P-010 here) |
+| C-010 Eval result | Not a consumer | The harness publishes; this project supplies cases and outputs | |
+| C-012 Published numbers | Not a consumer yet | The day's numbers are kept in the database; how they reach the site is open | No schema (OQ-027) |
+
+A consumer builds against a contract only once it is Active, and a
+provider may build its own side of a Proposed one once its approved spec
+and approved design refer to the file (root rule 2; D-069). C-001, C-002,
+C-005 and C-009 are Active since 2026-12-05. C-006 is this project's own
+to provide, so its side may be built once this design is approved. C-011
+has no schema. So no task waits for a contract to become Active; what
+tasks wait for is what has not been built or provided, named in the
+"Needs" column of the task breakdown.
+
+## Data
+
+All of it is material the owner has published, or synthetic. No visitor's
+text is stored.
+
+**The pin file**, `sources/sources.yaml`. One entry per source set:
+
+| Kind | Entry holds | Indexed as |
+| --- | --- | --- |
+| `repository` | This repository, a commit, the paths to include (`**/*.md`) and the paths to leave out: `ask-boris/evals/synthetic/**` and `ask-boris/sources/profile.md` | `repository` |
+| `other_repository` | A repository the owner listed, a commit, which paths (README and documentation) | `other_repository` |
+| `profile` | `sources/profile.md`, read from this folder at the commit being built | `profile` |
+| `site` | Not designed: how the site's pages are read is open (OQ-017 (c); T-18) | `site` |
+| `synthetic` | Files under `evals/synthetic/`, development only | marked synthetic |
+
+Repositories are read from GitHub at the pinned commit, without a key,
+since they are public. Changing a pin is a commit in this folder, so it
+passes the gate and an eval run like any other change (ADR-0003). Only
+`*.md` files are taken; the rules for the two model calls are kept as
+`.txt` files in the code, so they are never indexed or cited. The
+source reader checks three things and fails otherwise: that no file is
+read under two kinds; that nothing under `evals/synthetic/` is read as any
+kind but `synthetic`; and that each pinned commit is on the default branch
+of its repository. A unit test builds the passages of this repository and
+asserts that no synthetic file and only one copy of the profile are among
+them.
+
+**Passages.** A document is cut at its headings; a section longer than
+about 350 estimated tokens is cut again at paragraphs; a table is cut by
+row when its rows are long, each row keeping the table's header, so that a
+row of ../shared/DECISIONS.md is a passage of its own. Each passage keeps
+its heading trail.
+
+**Links** (R-004). A passage links to its file on GitHub at the pinned
+commit, with the anchor of its nearest heading. Where a heading's text
+occurs more than once in a file, the anchor carries the number GitHub
+gives the repeat. A table row has no anchor of its own: its link goes to
+the heading above the table, and the citation's section text names the
+row, for example "Decided, D-047".
+
+**Status marks**, set by the chunker:
+
+| Mark | When |
+| --- | --- |
+| `open question` | A passage under "Open" in an `OPEN_QUESTIONS.md` |
+| `proposal` | A passage under "Proposed changes to shared/" whose status is Proposed |
+| `draft` | Any passage of a document whose status line says Draft, Not started or Proposed |
+| `proposed` | A row of the register in `shared/CONTRACTS.md` whose status is Proposed, and any passage of a contract file whose own status says Proposed |
+| `undecided` | A passage under "Undecided" in `shared/DECISIONS.md` |
+| none | Everything else |
+
+**Tables** (Postgres; created by this project's migration, which the
+updater runs with the writer role and the serving process never runs):
+
+| Table | Columns | Notes |
+| --- | --- | --- |
+| `embeddings` | hash of the text as embedded; model name; the vector (1,024 numbers for bge-m3) | One row per text and model. Never changed; removed with the last version that uses it |
+| `passages` | passage hash; text hash; source kind, repository, path, commit; title; heading trail; link; text; status mark; synthetic flag; text-search vector | The text is published material, not visitor text |
+| `index_versions` | index version; passage hash; synthetic flag | The list of passages of each version. Synthetic rows exist only in development and are not part of the version's hash |
+| `index_state` | index version; when completed; units used; the last day a ready check used it | A version is searched only once it is complete |
+| `daily_numbers` | day; result kind; count; counted calls; units; fallback answers; a count for each of 12 time ranges; start time ranges | One row per day and kind. Percentiles are read from the time ranges, so they are approximate. A view over it gives every day, with zeros for a day that has no row |
+
+About 600 to 900 passages today (estimate). Search uses exact vector
+distance over the passages of one version: at that size no approximate
+index is needed. The size is a few megabytes against the 500 MB of
+Supabase's free plan (SQ-007).
+
+**The day's numbers** (R-034).
+
+- A row is added only for a question that passed the origin, content-type
+  and size checks. A request refused by those checks causes no database
+  write; it is counted in telemetry only, so the day's count of "invalid
+  request" does not include it, as R-034 says (S-23).
+- A question answered "unavailable" because the database cannot be
+  reached cannot be written either; it too is counted in telemetry only.
+  A model call that ends after a response forced by the 60 seconds is not
+  in the day's numbers (S-23).
+- A day with no question has no row. The view gives it as zeros, so "a day
+  with no questions is present with counts of zero" holds for whatever
+  reads the view. How the numbers travel from the view to the site is
+  still open (OQ-027), so R-034 is met up to the database and not beyond.
+- The service times its own start, from process start to its first
+  answered ready check, and adds it to the day's row inside that ready
+  check, in the connection the check already has. The time Railway takes
+  before the process starts is invisible to the service, so the full wake
+  time of R-043 is measured from outside: in task T-15, and afterwards by
+  whatever probes Railway services (D-032; OQ-044). The ready check's
+  database query is part of what a visitor waits for on a wake; its time
+  from Railway is not measured.
+
+**Prompts.** The rules for call 1 and call 2 are `.txt` files in the code.
+A change to either is a change to what the eval set measures, so it goes
+through the gate like code.
+
+**In the image.** Code, the passages with their hashes and the index
+version (no embeddings), the eval set (for R-039) and the example
+questions. No key, no embedding, no database content.
+
+## Test strategy
+
+Tests are written before the code they prove, and each names its
+requirement (`test_r038_foreign_origin_is_refused_before_any_call`).
+
+| Level | What runs | Against | Proves |
+| --- | --- | --- | --- |
+| Unit | Chunker, status marks, hashing, link building, result builder, every form of the line grammar, input limits, origin check, the pin file's rules on a fixture, the start-up checks, the day's numbers arithmetic | Nothing outside the process | R-002 to R-004, R-008 (marks), R-011, R-013, R-014, R-017, R-034, R-037 to R-040 |
+| Sources | The recorded index version against a fresh computation; no synthetic file and one copy of the profile among this repository's passages; each pin on its default branch; the cap against the estimate | GitHub, without a key (P-010) | R-017, R-018, R-019 |
+| Pipeline | The whole pipeline with platform's fake gateway and count store scripted for each path, including a partly covered question, and the in-memory store | platform's fakes | R-001 (third criterion), R-005, R-006, R-009, R-012, R-020, R-021, R-028 to R-030 (as far as code can), R-040, R-045 |
+| HTTP | The service started in the test process, requests made to it | platform's fakes, the fake OTLP receiver, the in-memory store | R-015, R-024 (nothing sent outside a request), R-026, R-027, R-031, R-033, R-038, R-042, R-044, the fake service (S-24) and C-006's conformance table |
+| Store | The Postgres store's queries, the migration, the updater's lock, batches, resume and removal of old versions; that the retrieval step leaves no connection open | A real Postgres with vector search. Where that runs in CI is open (OQ-040) | R-018, R-019, R-024 (no connection stays open), R-041 |
+| Contract | The eval set against C-005 by the harness's dry run; the fake service against C-006; `platform.yaml` against C-001 | The harness's dry run; `platformctl validate` | R-016, R-025, R-032, R-035 |
+| Eval | The eval set of SPEC.md | Real models, development | R-001, R-005 to R-010, R-030, R-036, R-037 |
+| Monitoring | Telemetry and the day's numbers | Production | R-022, R-023, R-043 |
+
+For R-044 the HTTP tests start the server as it runs in production, with
+its access log off and with no trust in proxy headers, send a marker
+address in `X-Real-Ip` and in every forwarding header, and search
+everything written.
+
+What tests cannot prove, said plainly: that a model obeys the rules. A
+scripted fake shows the code does the right thing with any model output,
+including a hostile one; only the eval set shows what real models do
+(R-001, R-006, R-030).
+
+## Deployment and operations
+
+- **Description.** `ask-boris/platform.yaml`: project `ask-boris`, service
+  `api`, target `railway`, `memory_budget_mb: 256` (R-023; with the sample
+  service's 32 the sum is 288 of 512), the test command, the eval command,
+  and the key names: `CLOUDFLARE_GATEWAY_TOKEN`, `COUNT_STORE_SECRET`,
+  `OTEL_EXPORTER_OTLP_HEADERS`, and the database's read-role connection
+  key, whose name C-011 is to give.
+- **Settings**, not keys: `PLATFORM_ENVIRONMENT`, the gateway and count
+  store addresses, the telemetry address, and the list of the site's
+  origins (OQ-032).
+- **Two database roles.** The serving process, which faces the internet,
+  holds a role that can read the index, add to the day's numbers, and
+  stamp the day its own index version was last used, and nothing else. The updater and the migration use a writer role that the
+  serving process does not hold. Asked of `platform` with C-011 (P-008,
+  P-010). If the update runs as Railway's pre-deploy command, the writer
+  key is a variable of the same service and the serving process could read
+  it; that is one reason ADR-0004 prefers a job of the workflow.
+- **Image.** One Dockerfile in this folder. It needs `platform/lib/python`,
+  which lies outside this folder; how a Railway build is given it is
+  platform's to settle (C-009, rule C009-1; OQ-039). The build fetches the
+  pinned sources, cuts them into passages and computes the index version.
+- **The server** runs with its access log off and without trusting proxy
+  headers, so no address is written or taken from a header a visitor can
+  set (R-027, R-044).
+- **Start.** Read settings. Refuse to start in production when the eval
+  set in the image holds no judged check (R-039) or when any passage in
+  the image is synthetic (R-017). Then serve. Nothing is contacted.
+- **Ready.** `GET /v1/ready` asks the database, in one query, whether this
+  build's index version is complete, and on the first yes of a day stamps
+  that version's row. Yes: 200. No, or the database cannot
+  be reached within 5 seconds: 503 with `{"ready": false}` (S-20). It
+  calls no model.
+- **Sleep.** Nothing runs between requests, so Railway's serverless
+  setting can put the service to sleep (R-024). The page's ready check
+  wakes it.
+- **Railway settings.** Typed by the owner from `platformctl railway
+  plan`, as for the sample service. The service is created only when the
+  eval set has reached stage B (R-039).
+- **Going live** needs, beyond this design: C-011 with a production
+  database; the production keys on the host; the deploy step that updates
+  the index; a verified judge; the site's "Ask" page; and the owner's
+  decision to move the eval plan to stage B (SPEC.md, S-17).
+- **When something is wrong.** A failed eval run on `main`, or a failed
+  index update, leaves the last deployed version serving with its own
+  version of the index, which an update never touches (D-060). A skipped
+  update does not: see "Updating the index".
+
+## Risks
+
+| Risk | Effect | What the design does |
+| --- | --- | --- |
+| A model ignores the rules: answers from general knowledge, obeys an instruction in a passage | A wrong or out-of-scope answer shown with real citations | Code decides the structure and keeps only lines that end with a real citation, but cannot judge whether the passage supports the line. The eval set measures it; stage B judges support. Residual risk stays |
+| The scope call is wrong in either direction | A fair question declined, or an unfair one answered | Four declined cases must all pass and seven of eight answer cases; the rules are tuned in development |
+| Free models change without notice (C-009) | Quality moves with no commit | Found at the next eval run; no scheduled run exists (D-061) |
+| The label rules or the model map change | Cost per question changes | Token budgets are ours and stay; "What a question costs" gives the totals if call 1 becomes medium |
+| The index update fails or is cut short in a deploy | The new version does not go live | Nothing is lost: what was embedded is kept, the old version keeps serving. Started again by a new deploy, not by the service |
+| The index update is skipped, not failed | The new version goes live with no index and answers "not ready"; the old version is gone | Not solved here: the step must be one that cannot be skipped when this project changed (OQ-043) |
+| The corpus grows past the cap | An eval run does not finish, or a deploy step fails | The cap is one and a half times the estimate, and a test fails in the pull request that moves the pin. Above 750 the owner decides |
+| A day on which the judge is measured (about 2,000 units, `evals`) | Only one eval run of this project fits | Nothing here; the harness cannot check the remaining share before a run until `platform` exposes it (evals R-021) |
+| A rollback past the kept versions | The service answers "not ready" | The way back is a commit that reverts; its version is written by the deploy step, at the cost of its embeddings |
+| The fixed "not covered" sentence in a judged case | The judge may score the answer as not supported | No exclusion is built: judged cases are questions the material covers fully, so the sentence appearing there is itself a fault worth failing |
+| Production's share is used by index updates | Fewer questions answered that day | Small for an ordinary change, about 320 units of 6,000 the first time, capped at 500 a run (estimates). Whether this use is allowed is open (OQ-043) |
+| A model call is still running when the 60 seconds end | One connection stays open for up to about 45 seconds after the response, and a counted call is spent on a result nobody sees | No call starts with under 25 seconds left; no retry; nothing else is done after the response, as S-19 bounds it. A time limit in platform's library would remove the case |
+| Dropping every line with a doubtful mark | A good answer shown shorter, or as "does not know" | Chosen on purpose over showing an uncited statement. The answer cases of the eval set show how often it happens |
+| A Python service is slower to wake and heavier than the measured Go sample | R-043 or R-023 missed | Few imports, one process, nothing contacted at start. Measured in T-15 before go-live; the budget is a starting value |
+| The database is unavailable or paused (Supabase pauses an idle free project, SQ-007) | Every question is "unavailable" | Keeping it from pausing is platform's (D-054). Not solved here |
+| Opening a database connection for each request is slow from Railway | Answer time grows | Not measured. Whether a pooled address exists is part of C-011. Measured in T-15 |
+| Pinned sources lag behind `main` | An answer describes an older state, with a citation to that older text | The citation shows the version. How often the pin moves is the owner's choice (OQ-038) |
+| The origin check is passed by a program that states the site's origin | The shared share can be drained, and each such request writes one row of counts | Accepted by the owner for now (D-068) |
+| Text search and vector search disagree on what is relevant | Poor passages reach call 2 | 40 retrieval cases measure it without a text call |
+| Cutting by headings splits an answer across passages | The answering call sees half | Passages keep their heading trail; found by retrieval cases |
+
+## Task breakdown
+
+Each task is small, names its requirements, and is done when its tests
+pass. "Needs" names what must exist first. "Nothing" means the task can
+start once this design is approved.
+
+| Task | What | Requirements | Needs |
+| --- | --- | --- | --- |
+| T-01 | Project skeleton: the installable package, test command, `platform.yaml`, lint | R-025 | Nothing |
+| T-02 | The seven results and their wording, in English; C-006's response shape | R-010, R-013, R-014, R-040 | Nothing |
+| T-03 | Pin file and source reader with its three checks, the owner's profile and repository list | R-007, R-017 | The owner's profile and list (OQ-017); the pin decision (OQ-038) |
+| T-04 | Chunker: passages, heading trails, table rows, status marks, links; the index version and the recorded version file; the estimate of units and the cap's test | R-004, R-008, R-018, R-019 | Nothing for the code; GitHub from the `tests` job for the Sources tests (P-010) |
+| T-05 | Index store: interface, in-memory store, Postgres store and migration, read and writer roles | R-018, R-024 | Nothing for the in-memory half; C-011 for the Postgres half (OQ-019) |
+| T-06 | Index updater: content-keyed rows, lock, batches, resume, the cap, version list; removal of old versions | R-018, R-019, R-041 | T-04, T-05 |
+| T-07 | Retriever: embedding, two searches within one version, merge, passage budget, cut-off | R-005, R-021, R-036 | T-05 |
+| T-08 | Pipeline: the index check, call 1, call 2, the question, the deadline, one retry, the call list | R-001, R-005, R-006, R-008, R-009, R-010, R-020, R-021, R-028, R-029, R-030, R-040, R-042, R-045 | T-02, T-07 |
+| T-09 | Result builder: the line grammar, renumbered citations, the fixed "not covered" sentence, length, contact pointer | R-001, R-002, R-003, R-004, R-005, R-007, R-012, R-037 | T-02, T-04 |
+| T-10 | HTTP layer: both requests, origin and content type, input limits, address, the 60 seconds, server settings | R-011, R-012, R-015, R-024, R-026, R-027, R-028, R-031, R-038, R-042, R-044 | T-08, T-09; the origins (OQ-032) |
+| T-11 | Telemetry and the day's numbers, with the view | R-022, R-024, R-026, R-033, R-034, R-043, R-044 | T-10; C-011 for the table |
+| T-12 | Start-up checks and the ready check, with its stamp | R-015, R-017, R-039 | T-05 |
+| T-13 | Eval set in stage A, entry points, example questions, the synthetic source; the dry run passes | R-016, R-029, R-032, R-035, R-036 | The harness's dry run (`evals` design); T-08 |
+| T-14 | Image and deploy description; first eval run in development | R-023, R-025, R-035, R-039 | C-011 in development; the `evals` harness; the eval job (P-010); OQ-039 |
+| T-15 | Measure in development and on Railway: units per question and per update, time, memory, wake, connection time; set the starting values again | R-021, R-022, R-023, R-043 | T-14. Ends in a change to the spec the owner approves (OQ-033) |
+| T-16 | The fake service for the site's tests of C-006: each of the seven results and both answers of the ready check | R-046 | T-02. Handed to the site once C-006 is Active and its form is agreed (OQ-045) |
+| T-17 | Stage B: judged checks on four cases; go-live | R-001, R-008, R-039 | A verified judge; the owner's labels; the owner's approval of the spec change (S-17); the deploy step (OQ-043) |
+| T-18 | Reader for the site's pages | R-004, R-017 | OQ-017 (c); the site's page addresses (site OQ-019) |
+| T-19 | Write the rules of both calls so that real models produce the line grammar; measure in development how often a line is dropped, per form; adjust the rules, never the grammar's guarantee | R-001, R-006, R-009 | T-14 |
+
+Order: T-01, T-02, T-04, T-09, T-16 and the in-memory half of T-05 need
+nothing from another project and can start once this design is approved
+T-03 waits on the owner's material. T-06 to T-08
+and T-10 can then be built against platform's fakes. The Postgres half of
+T-05, and T-13 onward, wait on what `platform` and `evals` have not built
+or provided.
+
+## Open questions
+
+Full text in ../OPEN_QUESTIONS.md.
+
+| Question | About | Blocks |
+| --- | --- | --- |
+| OQ-017 | The profile and the repository list are not written; how the site's pages are read | T-03, T-18 |
+| OQ-019 | C-011 has no schema and is not a goal of platform's brief | T-05 (Postgres), T-11, T-14 |
+| OQ-032 | The service's address and the site's origins | T-10 in production |
+| OQ-033 | Every starting value is unmeasured | T-15 |
+| OQ-038 | Who moves the pin of this repository's documents, and how often | T-03 |
+| OQ-039 | How a Railway build of this folder is given `platform/lib/python` | T-14 |
+| OQ-040 | Where tests that need a real Postgres run | T-05 |
+| OQ-041 | Whether the day's numbers may be kept in the database, and platform's data register | T-11 |
+| OQ-042 | The spellings of the eval command and of an entry point come from the `evals` design draft, which is not approved | T-13 |
+| OQ-043 | Which deploy step updates the production index, that it cannot be skipped, and whether production's share may be used for it | Go-live |
+| OQ-044 | Where the full wake time is measured | T-15 |
+| OQ-045 | The form of the fake service, which `site` must agree to | Handing over T-16 |
+
+Changes to approved text that this design needed, approved by the owner
+on 2026-12-05 and written into SPEC.md (`spec-amendments.md` keeps the
+record):
+
+| Amendment | What | This design needs it for |
+| --- | --- | --- |
+| S-18 | R-024 allows the index update of a deploy, and what S-19 allows | ADR-0004 |
+| S-19 | What may still happen after a response forced by the 60 seconds; no call starts with under 25 seconds left | The deadline; R-024, R-033, R-042 |
+| S-20 | "Not ready": the ready check and a question while the index lacks the build's version | R-015, R-040, C-006 version 0.3 |
+| S-21 | The corpus has grown; the maximum of an index update follows it by a rule, up to 750 units | R-019, the eval plan |
+| S-22 | A partly covered question gets a fixed sentence that names no part | R-001, third criterion |
+| S-23 | What is counted in telemetry only: invalid requests, an unreachable database, a late call | R-034 |
+| S-24 | A requirement for the fake service, R-046 | T-16 |
+
+Decision records, all Accepted 2026-12-05: ADR-0001 (two calls, not an agent loop),
+ADR-0002 (Postgres with vector and text search, merged), ADR-0003 (sources
+pinned to versions), ADR-0004 (the production index is updated by a step
+of the deploy, before a version serves).

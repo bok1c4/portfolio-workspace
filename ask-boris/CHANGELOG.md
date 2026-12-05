@@ -4,6 +4,135 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-05
 
+- Fixed: `docs/design.md`, "How each requirement is met", had no row for
+  R-046, which amendment S-24 added. The row is added (task T-16, form to
+  be agreed with `site`, OQ-045). No decision changes.
+- Decided: `docs/design.md` approved by the owner in chat on 2026-12-05
+  (D-008), with decision records ADR-0001 to ADR-0004, now Accepted. Tests
+  and eval cases may now be written, then code; none has been.
+- Decided: amendments S-18 to S-24 to SPEC.md approved by the owner in
+  chat on 2026-12-05 (D-008), from the review of the design.
+- Changed: SPEC.md amended. R-046 added, a fake of the service for the
+  site (S-24). R-024 allows the index update of a deploy and a bounded 45
+  seconds after a response (S-18, S-19); R-042 starts no call with under
+  25 seconds left; R-015 and R-040 say what "not ready" is (S-20); R-019
+  holds the rule for an update's maximum, 500 units today and never above
+  750 without a spec change, and the figures for the source material are
+  corrected (S-21); R-001's third criterion is a fixed sentence, proven by
+  a test (S-22); R-034 counts invalid requests in telemetry only (S-23).
+- Changed: contract C-006 to version 0.3 (S-20).
+- Changed: `docs/design.md`, final edits before the owner's decision. A
+  control line is matched in capitals exactly as written, so "Unknown
+  fields are refused [2]." is an ordinary line. A markless line is dropped
+  alone when it ends a sentence, with the list items after it when it ends
+  in a colon, and with every line up to the end of the statement
+  otherwise. Each shown line is written as text, marks, full stop. The
+  serving role may also stamp the day its index version was last used. A
+  question uses at most two database connections. C-001, C-002, C-005 and
+  C-009 are Active (D-069), so no task waits for a contract; the fake is
+  built as this project's own side of C-006 and handed over once C-006 is
+  Active. Task T-19 added: writing and tuning the rules of both calls
+  against the line grammar.
+- Changed: amendments in `docs/spec-amendments.md`: S-18 names S-19's
+  allowance as an exception; S-19 keeps "no capacity" when the call that
+  would be retried ended so, and notes that 45 seconds now applies to
+  every request; S-21 says which estimate and gives today's figures; S-22
+  says a partial answer looks complete when the model does not flag it;
+  S-23 covers a failed write of the day's numbers. Not approved.
+- Changed: OPEN_QUESTIONS.md: OQ-045 raised (the fake's form, for `site`);
+  P-011 marked Applied (pull request 70, D-069).
+- Changed: `docs/design.md` (commit 28e16f6): the eval entry points print
+  nothing and raise database errors again with a fixed message, taken in
+  ahead of the owner's decision on two drafted changes of C-005 by
+  `evals`, to which this project agreed.
+- Changed: `docs/design.md` revised a third time. (1) The line rule has a
+  full grammar: control lines first, mark groups, what counts as a
+  citation-like bracket, list prefixes, closing punctuation after marks, a
+  statement broken over two lines, renumbering; `UNKNOWN` on any line
+  means "does not know". The claim about uncited text is worded as what
+  code can guarantee. (2) The index is checked at the start of every
+  question, on the question's one connection; every database step has a
+  limit of 5 seconds. (3) Old versions: what is kept, what is deleted, and
+  that the way back past the kept versions is a commit that reverts. (4)
+  The tests that check the recorded index version and the pins need
+  GitHub from the `tests` job, named as its own test level and asked of
+  `platform`. (5) The cap is a rule with a ceiling of 750 units; the
+  corpus is about 1,041,000 characters.
+- Changed: amendments S-19 to S-24 in their final wording: 25 seconds as a
+  number in R-042; one bound of 45 seconds in R-024; the database failing
+  after handling began (S-20); the update's maximum inside R-019, with the
+  stale figures of the spec listed (S-21); how R-001's third criterion is
+  proven and what the visitor loses (S-22); every invalid request, an
+  unreachable database and a late call counted in telemetry only (S-23);
+  both ready answers, how a result is chosen, and no such way in the
+  deployed service (S-24). Not approved; SPEC.md and C-006 are unchanged.
+- Changed: `docs/design.md` revised a second time after a second round of
+  review. By point: (1) the index version is computed over the passages
+  that are not synthetic and is recorded in the commit, in
+  `sources/index-version`; a test, the eval preparation, the image build
+  and the production update each check it, which ties the version that
+  passed to the version deployed. (2) The cap on an index update follows
+  the corpus, which is about 1,023,000 characters and not the spec's
+  723,000: one and a half times the estimate, 500 units today, with a
+  test; a preparation that reaches it fails. (3) Citations are verified
+  line by line, one statement to a line with its marks at the end, so no
+  rule for sentence ends is needed; a partly covered question gets a fixed
+  sentence that names no part. (4) A question while the index lacks the
+  build's version is "unavailable" with no model call. (5) Removal of old
+  versions is defined, with what a rollback past five does; a skipped
+  update step is named as an unsolved risk. (6) The response is ready by
+  second 58, the day's counts are written before it within 2 seconds, and
+  nothing but the one late call and its telemetry happens afterwards. (7)
+  Refused requests are counted in telemetry only; a view gives empty days
+  as zeros; the start time is written in the first ready check. (8) Each
+  task names the contract that must be Active; the fake service waits for
+  C-006; the rules for the model calls are `.txt` files and are not
+  indexed.
+- Changed: amendments S-18 to S-20 reworded and S-21 to S-24 added in
+  `docs/spec-amendments.md`, in their final wording for the owner. Not
+  approved; SPEC.md and C-006 are unchanged.
+- Changed: OPEN_QUESTIONS.md: OQ-043 and P-010 extended; proposal P-011
+  added.
+- Changed: `docs/design.md` and the decision records revised after an
+  independent review of the draft. By finding: (1) the index is no longer
+  updated by the service at start; the update is a command run as a step
+  of the deploy, with rows keyed by content, versions as lists, a lock,
+  committed batches, a cap of 250 units and no retry after a refusal
+  (ADR-0004 rewritten). (2) The index version is computed from the
+  passages and the embedding model, not from the pin file; the model's
+  name is stored with each embedding. (3) The pin file leaves out the
+  synthetic sources and the profile from this repository's entry, the
+  reader checks that and that a pin is on the default branch, and a unit
+  test asserts it. (4) Citations are verified sentence by sentence. (5)
+  R-004 and R-017 are marked partly met for the site's pages, with task
+  T-18. (6) Call 1 has an output limit, a smaller input and a cap on the
+  rewritten question; the totals if it is labelled medium are stated. (7)
+  The pipeline has a deadline and starts no call with under 25 seconds
+  left. (8) Two database roles; the migration never runs in the serving
+  process. (9) Access log off and no trust in proxy headers; no database
+  write for a request from elsewhere; who fills an empty day and where
+  wake time is measured are stated as open. (10) The requirement and task
+  tables are generated from one list and agree; the test strategy names
+  R-025, R-034, R-039 and R-042 at the right level; more status marks;
+  links for table rows and repeated headings.
+- Added: amendments S-18 to S-20 proposed in `docs/spec-amendments.md`:
+  R-024 is about the serving process; a model call still in progress when
+  the 60 seconds end; the ready check when the index is not ready. Not
+  approved; SPEC.md and C-006 are unchanged.
+- Changed: OPEN_QUESTIONS.md: OQ-043 rewritten, OQ-044 raised, P-010
+  extended with points (g) to (j).
+- Added: `docs/design.md` as a draft: components, the flows of a question,
+  an index update and an eval run, how each of R-001 to R-045 is met, the
+  interfaces, the data, the test strategy, deployment, risks and seventeen
+  tasks. Status: Draft, not approved.
+- Added: decision records ADR-0001 to ADR-0004, all Proposed: two model
+  calls per question; the index in Postgres searched by vector and by
+  text; sources pinned to versions; the production index updated when the
+  service starts.
+- Changed: OPEN_QUESTIONS.md: OQ-038 to OQ-043 raised; notes on OQ-020,
+  OQ-023, OQ-024 and OQ-025 from platform's records; proposal P-010 for
+  `platform`.
+- Changed: STATUS.md: phase Design.
 - Changed: proposals P-006, P-007 and P-009 marked Applied. The
   coordinating session applied them in pull request 66: C-006 registered at
   `contracts/c-006-question-answering.md`, still Proposed; D-067, how the
