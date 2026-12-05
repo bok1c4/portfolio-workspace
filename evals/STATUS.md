@@ -8,7 +8,7 @@
 | Brief | Approved 2026-12-04, amended 2026-12-04 |
 | Spec | Approved 2026-12-04, amended 2026-12-04 and 2026-12-05 |
 | Design document | Approved 2026-12-05 |
-| Code | In progress: T-01, T-03, T-04, T-06 and T-08 built |
+| Code | In progress: T-01, T-03 to T-06 and T-08 built |
 | Eval set and published result | None |
 | Live deployment | None |
 
@@ -28,6 +28,10 @@ written first:
   anything runs, each fault named with its case.
 - T-03: platform's library and its fakes install from `evals/` and answer
   a text call and an embedding call on the fakes.
+- T-05: a project's spec is read for its status line, its requirement
+  headings and the one table under "Thresholds in force"; an eval set is
+  refused unless every requirement it names is in the spec and its
+  thresholds are exactly the spec's.
 - T-06: the eleven fixed checks of C005-7, as pure functions of a case's
   expected values and the feature's output, each with the kind of output
   it applies to. Refusing an eval set for a check is T-04's.
@@ -44,8 +48,8 @@ not run them yet (see T-02 below).
 
 ## Next
 
-T-05 (a project's spec: its requirement IDs and its thresholds table),
-then T-07 (the runner).
+T-07 (the runner), then T-09 and T-10 (the allowance; refusals and the
+deadline), T-11 (the result) and T-12 (the dry run).
 
 ## Not started, and why
 
