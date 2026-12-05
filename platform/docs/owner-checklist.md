@@ -194,10 +194,9 @@ known; its documentation says the smallest is 10 USD. The "Agent" limits
 in the same dialog were left as they were (Railway's own default of 5 USD
 for agent usage).
 
-Unconfirmed, T-03: whether Railway's API exposes these two settings so that
-`platformctl railway verify` can read them back. If not, you tick them by
-hand in a checklist kept in the repository, marked as done by hand (OQ-033,
-design "Risks").
+Confirmed on 2026-12-05, T-03: Railway's API shows both settings to the
+repository's key (alert 5, hard limit 10), so `platformctl railway verify`
+can read them back and nothing is ticked by hand (OQ-063 (h)).
 
 ## Group 6: Keys, development first
 
@@ -417,9 +416,10 @@ For each service:
 - [ ] No database and no volume is attached to any service (R-027, D-041).
   Done when the account lists none.
 
-Unconfirmed, T-03: that Railway's API exposes sleeping, volumes and watch
-paths, and how "Wait for CI" treats a skipped job. If it cannot be read,
-you tick this list by hand (OQ-033).
+Confirmed, T-03: Railway's API shows sleeping, volumes, watch paths and
+"Wait for CI" to the repository's key (2026-12-05), and "Wait for CI" does
+not block on a skipped job (2026-12-04), so this list can be read back by
+`platformctl railway verify` (OQ-063).
 
 ## Group 10: Before the first production deploy
 
