@@ -86,6 +86,31 @@ def test_c006_8_declined_carries_a_suggestion_and_no_other_result_does():
             assert result.suggestion is None
 
 
+@pytest.mark.parametrize(
+    "fields",
+    [
+        {"kind": "answer", "text": "x"},  # not one of the seven
+        {"kind": "answered", "text": "x"},  # an answer with no citation
+        {"kind": "does_not_know", "text": "x", "citations": (CITATION,)},
+        {"kind": "unavailable", "text": "x", "suggestion": "Ask this instead."},
+        {"kind": "declined", "text": "x"},  # a decline with no suggestion
+        {"kind": "limit_reached", "text": "x"},  # no limit named
+        {"kind": "limit_reached", "text": "x", "limit": "hourly"},
+        {"kind": "no_capacity", "text": "x", "limit": "daily"},
+        {"kind": "limit_reached", "text": "x", "limit": "per_question", "resets_at": "x"},
+        {"kind": "limit_reached", "text": "x", "limit": "daily"},  # no time given
+        {"kind": "unavailable", "text": "x", "resets_at": "2026-12-06T00:00:00Z"},
+        {"kind": "unavailable", "text": ""},
+    ],
+)
+def test_c006_8_a_result_that_breaks_the_contract_cannot_be_built_directly(fields):
+    # The helper functions are the intended way to build a result, but
+    # nothing stops other code from building one directly, so the fields
+    # are checked there too.
+    with pytest.raises(ValueError):
+        results.Result(**fields)
+
+
 # --- C006-9: the fields of a result ---------------------------------------
 
 

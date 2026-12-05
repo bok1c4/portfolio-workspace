@@ -4,6 +4,27 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-05
 
+- Added: design task T-09, `ask_boris/answer.py`, the result builder. It
+  reads the answering call's output line by line by the grammar of the
+  design: control lines first, statement lines kept only when every mark
+  is for a passage that was sent and no other bracket reads like a mark, a
+  sentence without a mark dropped alone, a lead-in dropped with its list,
+  a broken statement dropped to its end. Marks are renumbered, citations
+  are built from the passages, the fixed "not covered" sentence is added
+  for a marked gap, and lines beyond 1,200 characters are left out whole.
+  Tests written first: `tests/test_answer.py`, for R-001 to R-005, R-007,
+  R-012 and R-037.
+- Changed: two readings the design left to the code, both on the side of
+  dropping: a line that holds marks and no words is dropped alone, and
+  `UNKNOWN` on any line gives "does not know" even beside kept lines.
+- Changed: `ask_boris/results.py`: a result built directly is checked
+  against C006-8 as the helper functions are, after the review of pull
+  request 77.
+- Fixed: `ask_boris/chunker.py`, after the review of pull request 83: a
+  code block closes only on a fence that stands alone, and a path is
+  escaped in the link.
+- Changed: OPEN_QUESTIONS.md, a note under OQ-031 on two additions to
+  C-005 that `evals` reports approved.
 - Added: design task T-04, in part, `ask_boris/chunker.py`: a source is
   cut at headings, a long section at paragraphs or list items, a long
   table by row with its header; each passage has its title, heading trail,
