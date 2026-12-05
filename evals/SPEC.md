@@ -2,12 +2,14 @@
 
 - Status: Approved 2026-12-04
 - Brief: approved 2026-12-04
-- Last updated: 2026-12-04
+- Last updated: 2026-12-05
 - Amended: 2026-12-04, changes S-1 to S-11, listed in CHANGELOG.md, made
   after an independent review and approved by the owner in chat; they add
   R-046, R-047 and R-048; 2026-12-04, the note on R-048's dependency, once
   the thresholds table form was settled (OQ-042), approved by the owner in
-  chat
+  chat; 2026-12-05, changes S-12 to S-16, listed in CHANGELOG.md, drafted
+  with the design after three independent reviews and approved by the
+  owner in chat; they add R-049
 
 This spec covers all nine goals of BRIEF.md for the first user, `ask-boris`.
 It says what the harness does, never how. A technology is named only where a
@@ -86,6 +88,11 @@ reaches its spec. See "Out of scope".
   platform's allowed list, whose newest agreement for a judged check was
   measured with the judge model and the judging instructions now in use and
   meets R-032.
+- **Pair.** A judged check and a candidate judge. A pair is **measurable**
+  when a label set exists for its check. It is **stale** when its newest
+  finished measurement is missing, or was made with another judge model,
+  other judging instructions or another label set than the ones now in
+  use.
 - **Threshold.** For one requirement of a project's spec, the smallest
   number of its cases that must pass. Set in that project's spec.
 - **Preparation.** Work a project does once before its cases run, for
@@ -358,7 +365,24 @@ reaches its spec. See "Out of scope".
     judge model, the judging instructions and the label set it was made
     with, the date, and separately how many of the owner's fails the judge
     passed and how many of the owner's passes it failed.
-- Verified by: eval
+  - Given the measurement command started without naming a pair, when no
+    measurable pair is stale, then it makes no model call, produces no
+    result and ends with exit status zero. Such a start is not a run:
+    R-027 asks no result of it.
+  - Given at least one stale, measurable pair that the next criterion does
+    not exclude, then it measures the first of them: candidates in the
+    order of the harness's list of judges, and for one judge the checks in
+    the order of their names. When every stale, measurable pair is
+    excluded, then it does as in the criterion before this one.
+  - Given a pair whose newest published result is an unfinished attempt at
+    that pair, made with the judge model, judging instructions and label
+    set now in use, and stopped for another reason than the day's
+    allowance, no capacity or a model fault, when the command is started
+    without naming a pair, then that pair is excluded. Naming the pair
+    measures it whatever its earlier attempts.
+- Verified by: both. The three criteria about a command started without
+  naming a pair make no model call and are proven by tests; the
+  measurement itself is an eval.
 - Note: this measurement is the eval set of `evals` itself (see "Eval
   plan"). It is a run of its own kind, for one check and one judge, with
   its own allowance (R-046).
@@ -491,6 +515,12 @@ reaches its spec. See "Out of scope".
     is kept, then their units are counted.
   - Given a preparation (R-045), when the total is kept, then its usage is
     not in it.
+  - Given a run on `main`, when it starts and each time the harness learns
+    what a call used, then the run's usage so far is written to a file in
+    the run's output folder.
+  - Given a run in which at least one model call was made and none
+    reported its usage, when the run is scored, then it ends did not
+    finish with the reason `usage_unknown`.
 - Verified by: test
 - Depends on: the harness learning every model call the feature made (C-005;
   OQ-031).
@@ -657,6 +687,11 @@ reaches its spec. See "Out of scope".
   - Given a run that passed, one that failed and one that did not finish,
     when each ends, then each has produced one result file in the format of
     C-010.
+  - Given a job on `main` whose eval command ended with a non-zero status
+    or was cut off, and left no result, when its results are published,
+    then a did-not-finish result with the reason `no_result` is published
+    for it. A command that ends with status zero and no result is not such
+    a job (R-015).
 - Verified by: test
 - Note: producing the file is the harness's. Placing it in the results
   place is done by the harness or by a step of platform's workflow; which
@@ -705,6 +740,10 @@ reaches its spec. See "Out of scope".
   - Given a run stopped after 6 of 20 cases, when its result is read, then
     it holds the reason, the commit and the allowance used, and no case
     score or total.
+  - Given a result published for a job that left none (R-027), when it is
+    read, then its usage is what the harness last recorded, marked as a
+    lower bound; with no recorded usage its numbers are zero, marked as a
+    lower bound.
 - Verified by: test
 
 ### R-031: A result says how far it can be repeated
@@ -805,6 +844,37 @@ reaches its spec. See "Out of scope".
 - Verified by: test
 - Depends on: SQ-019.
 
+### R-049: A result is published only as what the workflow says it is
+
+- Requirement: The system shall publish a result only when its project,
+  kind, commit and start time are those the workflow gives for the job
+  attempt that produced it.
+- Why: G-4, G-5. A result file is written by the process that runs the
+  project's code; otherwise one project's job could publish another's
+  result, or a measurement that verifies a judge.
+- Acceptance:
+  - Given a file naming another project, another commit, another kind or
+    another start time than the workflow gave, when it is published, then
+    it is refused, a did-not-finish result with the reason
+    `result_refused` is published under the workflow's project and commit,
+    and the publish ends with a non-zero status.
+  - Given the job of the project `evals`, when it publishes, then only the
+    kind `judge_agreement` is accepted from it; given any other project's
+    job, only the kind `eval`.
+  - Given an accepted file, when it is published, then its name and its
+    place in the project's list come from the workflow's start time and
+    commit, not from the file.
+  - Given a job started again by hand, when it publishes, then its result
+    has a new id and stands beside the earlier one.
+- Verified by: test
+- Depends on: SQ-019; platform passing the four values to the run and to
+  the publish (P-010 (3)).
+- Note: the start time is that of the job attempt, set once by a step that
+  holds no key and given to the run, the measurement and the publish
+  alike. They write the four values into the result; they do not choose
+  them. A `result_refused` result carries zero usage marked as a lower
+  bound: the refused file's numbers are not trusted either.
+
 **Telemetry and the guide**
 
 ### R-038: A run reports itself as development telemetry
@@ -847,15 +917,31 @@ reaches its spec. See "Out of scope".
 
 ## Safety and data requirements
 
-### R-042: No key, token or address in anything the harness writes
+### R-042: No key, token or address in what the harness writes itself
 
 - Requirement: The system shall never write a key, a token or a network
-  address of a person into a result, a log line or telemetry.
+  address of a person into what it writes itself: every part of a result,
+  a log line or telemetry other than text it copies unchanged from the
+  eval set, a label set, the feature's output or a judge's answer.
 - Why: brief, constraints "Keys"; results are public.
 - Acceptance:
-  - Given marker values set as every key the run can read, when a run is
-    made, then no marker appears in the result, the output or telemetry.
+  - Given marker values set as every key the run can read, and a feature
+    and a judge whose texts hold no marker, when a run is made, then no
+    marker appears in the result, the harness's output or telemetry.
+  - Given a feature that raises an error whose message holds a marker,
+    when the run is made, then the marker is in neither the result nor the
+    harness's log lines; the error is recorded by its kind.
 - Verified by: test
+- Note: what is copied unchanged is published or logged as it came: a
+  case's input and expected values and a labelled case's shown text, from
+  files in the repository; the feature's answer, citations and printed
+  output (R-029); a judge's one-sentence reason. Keeping keys and
+  addresses out of the first two is the duty of whoever writes those files
+  and of the project (C005-19). A judge is sent only the case and its
+  output (R-044), so its reason can repeat a key only if one of those held
+  it. A run has no visitor, so no person's address reaches it (C009-30).
+  When platform offers a public call that strikes key values from a text,
+  the harness passes copied text through it; that is a later amendment.
 
 ### R-043: Every case declares where its material comes from
 
@@ -991,13 +1077,14 @@ the code. Each will carry its requirement in its name, for example
 | R-039 A guide with a working example | None yet | Not started |
 | R-040 The harness spends allowance only on judging | None yet | Not started; depends on platform's fake gateway |
 | R-041 Judge agreement | None yet | Not started; depends on OQ-030, SQ-019 |
-| R-042 No key, token or address in anything the harness writes | None yet | Not started |
+| R-042 No key, token or address in what the harness writes itself | None yet | Not started |
 | R-043 Every case declares where its material comes from | None yet | Not started |
 | R-044 The judge is sent only the case and its output | None yet | Not started; depends on platform's fake gateway |
 | R-045 Preparation is measured apart from the run | None yet | Not started |
 | R-046 A judge measurement stays inside its own allowance | None yet | Not started |
 | R-047 The family of every model is listed | None yet | Not started |
 | R-048 Thresholds equal the project's approved spec | None yet | Not started |
+| R-049 A result is published only as what the workflow says it is | None yet | Not started; depends on SQ-019 |
 
 ## Open questions
 

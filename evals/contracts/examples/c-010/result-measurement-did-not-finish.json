@@ -1,0 +1,30 @@
+{
+  "format_version": 1,
+  "document": "result",
+  "id": "20261213T090000Z-3456789",
+  "project": "evals",
+  "kind": "judge_agreement",
+  "commit": "3456789000000000000000000000000000000000",
+  "ran_at": "2026-12-13T09:00:00Z",
+  "harness_version": "0.1.0",
+  "verdict": "did_not_finish",
+  "reason": "run_allowance_used",
+  "reason_detail": "The measurement reached 2,000 units after 17 of 20 labelled cases.",
+  "usage": {
+    "workers_ai_units": 2012.0,
+    "openrouter_requests": 0,
+    "estimated": false,
+    "limit_workers_ai_units": 2000,
+    "limit_openrouter_requests": 0
+  },
+  "attempted": {
+    "check": "supported_by_sources",
+    "judge": {
+      "provider": "workers-ai",
+      "model": "example-judge",
+      "family": "family-b"
+    },
+    "instructions_version": "1",
+    "label_set_digest": "sha256:1111"
+  }
+}

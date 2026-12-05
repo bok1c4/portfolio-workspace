@@ -27,12 +27,11 @@ branch forbids forced pushes and deletion. `gate` and the deploy need this
 job. The list of results is rebuilt from the result files on every
 publish.
 
-The result file comes from the process that ran the project's code, and
-nothing in the approved spec has `publish` check where it came from. If
-the owner approves the amendment the design asks for (S-14, a new
-requirement R-049), the job is told the project, the kind, the commit and
-the run's time by the workflow and `publish` refuses a file that says
-otherwise. This decision should not be accepted without that amendment.
+The result file comes from the process that ran the project's code, so it
+is not trusted for where it came from: the job is told the project, the
+kind, the commit and the start time of the job attempt by the workflow,
+and `publish` refuses a file that says otherwise (R-049, added to the spec
+on 2026-12-05 for this decision).
 
 ## Alternatives considered
 

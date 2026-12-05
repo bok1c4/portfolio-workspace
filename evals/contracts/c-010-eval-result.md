@@ -1,9 +1,10 @@
 # C-010: Eval result
 
-- Status: Proposed. Written with `evals/SPEC.md`, approved 2026-12-04. Not something to
-  build against until the register says Active.
+- Status: Proposed until the site's spec is approved; its provider may
+  build its own side (D-069). Written with `evals/SPEC.md`, approved
+  2026-12-04.
 - Format version: 1
-- Last updated: 2026-12-04
+- Last updated: 2026-12-05
 
 The format of an eval result and of a project's list of results, and where
 published results are read. Written so that a reader can render a project's
@@ -51,6 +52,10 @@ published the same way under the project `evals`.
 **C010-3. Only runs on main.** (R-037)
 Every file under the results root comes from a run on `main` in CI. A run
 on a pull request, a dry run or a run on someone's machine never appears.
+A result is published only when its project, kind, commit and start time
+are those the workflow gives for the job that produced it (R-049). Under
+the project `evals` every result is of the kind `judge_agreement`; under
+any other project, of the kind `eval`.
 
 **C010-4. A result never changes.** (R-034)
 Once written, a file under `runs/` is never altered or removed. A reader
@@ -81,16 +86,20 @@ Each entry of `runs`:
 | `id` | run id | See C010-7 |
 | `file` | string | Path of the result, relative to `index.json` |
 | `kind` | `eval` or `judge_agreement` | A project's eval run, or a measurement of a judge (C010-13) |
-| `ran_at` | date and time, UTC | When the run started |
+| `ran_at` | date and time, UTC | When the job attempt that made the run started, as the workflow gives it (R-049) |
 | `commit` | 40 hexadecimal characters | The commit on `main` that was run |
 | `verdict` | `passed`, `failed`, `did_not_finish` | The run's verdict |
 | `reason` | one of C010-10 | Only when the verdict is `did_not_finish` |
 
 A history page can be built from this file alone.
 
-**C010-7. Run id.**
+**C010-7. Run id.** (R-049)
 `<UTC date and time>-<start of the commit>`, for example
-`20261210T101500Z-0123456`. Ids of one project sort by time.
+`20261210T101500Z-0123456`. The time is the start of the job attempt and
+the commit is the one the workflow ran, both as the workflow gives them,
+never as a result file states them. Ids of one project sort by time. A job
+started again is a new attempt and gets a new id; its result stands beside
+the earlier one.
 
 ## A result
 
@@ -103,7 +112,7 @@ A history page can be built from this file alone.
 | `id`, `project`, `kind`, `commit`, `ran_at`, `verdict` | | As in the list |
 | `ci_run_url` | string, optional | The public CI run that produced it |
 | `harness_version` | string | Version of the harness that ran |
-| `usage` | object | What the run used of its allowance: `workers_ai_units`, `openrouter_requests`, the two limits (1,000 and 5; D-061, evals OQ-026), and `estimated`, which is `true` when the usage of at least one call was not reported and was counted high (R-020). `preparation_workers_ai_units`, when the project prepared before the cases: measured apart and not counted against the limit (owner, evals OQ-036) |
+| `usage` | object | What the run used of its allowance: `workers_ai_units`, `openrouter_requests`, the two limits (1,000 and 5; D-061, evals OQ-026), and `estimated`, which is `true` when the usage of at least one call was not reported and was counted high (R-020). `preparation_workers_ai_units`, when the project prepared before the cases: measured apart and not counted against the limit (owner, evals OQ-036). `lower_bound`, optional: only a result with the reason `no_result`, `result_refused` or `usage_unknown` may carry it. When true, the units and requests given are the least the run used; the two limits are unchanged. `estimated` says the opposite thing, that a call was counted high, and a result can carry both |
 
 **C010-9. A finished run.** (R-028, R-029, R-031)
 A result whose verdict is `passed` or `failed` also has:
@@ -140,11 +149,19 @@ field.
 | `model_fault` | A model call failed |
 | `run_allowance_used` | The run reached its own limit of 1,000 units or 5 fallback requests |
 | `time_limit` | The run reached its time limit |
+| `usage_unknown` | No model call reported what it used, so the run's usage could not even be estimated |
+| `no_result` | The job ended without leaving a result: it was cut off, or failed before it could write one |
+| `result_refused` | The job's result file did not match the job that produced it and was not published |
 | `judge_answer_unreadable` | A judge's answer was neither a pass nor a fail |
 | `unknown_model_family` | A model answered whose family the harness does not know, so no judge could be chosen |
 | `preparation_failed` | The project's preparation before the cases failed or used more than it stated |
 | `invalid_label_set` | A label set broke its rules; no agreement was measured |
 | `harness_error` | The harness itself failed |
+
+A did-not-finish result of the kind `judge_agreement` carries `attempted`
+(the check, the judge, the instructions version and the label set digest)
+when a pair had been chosen before it stopped (R-015). A result without it
+says nothing about any pair.
 
 New reasons MAY be added without a new format version, so the schema
 accepts any lower-case word of this form. A reader MUST show a reason it
@@ -207,7 +224,9 @@ detail, the result `run_id` points to.
 **C010-15. Format versions.** (R-036)
 Every file names `format_version`. Adding an optional field or a reason
 keeps the version. Removing or renaming a field, or changing what one
-means, raises it; earlier results are not rewritten, so a results root may
+means, raises it (the meaning of `ran_at` and of the run id was settled on
+2026-12-05, before any result was published, so the version stayed 1);
+earlier results are not rewritten, so a results root may
 hold several versions. A reader MUST check the version, and SHOULD show a
 result in a version it does not know as "published in a newer format" with
 a link to the file, without failing its build. What the site's build does
@@ -216,6 +235,10 @@ with a missing or malformed file is the site's to decide (site OQ-017).
 **C010-16. Shown as measured.**
 A reader MUST NOT leave out a failed run or a run that did not finish, and
 MUST NOT show a total for a run that did not finish (D-060).
+
+**C010-17. A lower bound is shown as one.** (R-030)
+A reader MUST show a usage marked `lower_bound` as "at least" that many
+units, and never as what the run used.
 
 ## Open points
 

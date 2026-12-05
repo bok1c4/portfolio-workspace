@@ -4,6 +4,30 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-05
 
+- Decided: amendments S-12 to S-16 to SPEC.md, C-005 and C-010, approved by
+  the owner in chat (D-008). They were drafted with the design after three
+  independent reviews.
+  S-12, a job on `main` that failed or was cut off without a result gets a
+  published did-not-finish result, `no_result`, with the usage the harness
+  last recorded, marked as a lower bound (R-020, R-027, R-030; C010-8,
+  C010-10, new C010-17; schema and one example).
+  S-13, a run in which calls were made and none reported its usage does
+  not finish, `usage_unknown` (R-020; C005-13; C010-10).
+  S-14, a result is published only as the project, kind, commit and job
+  attempt's start time the workflow gives; a refused file is replaced by a
+  did-not-finish result, `result_refused` (new R-049; C010-3, C010-6,
+  C010-7, C010-10).
+  S-15, a measurement started without naming a pair measures the first
+  stale, measurable pair that is not excluded, or nothing; an unfinished
+  attempt records its pair (R-015, now verified by test and eval; two
+  glossary terms; C010-10; schema and one example).
+  S-16, R-042 covers what the harness writes itself; what an entry point
+  returns or prints is the project's duty (R-042; new C005-19).
+  `ask-boris` agreed to the changes of C-005, which keeps version 1. C-010
+  keeps format version 1: no result has been published.
+- Changed: `contracts/c-005-eval-run.md` says Active (D-069); the design
+  draft says the amendments are made. OQ-048 resolved; proposal P-014
+  added.
 - Changed: P-013 marked Applied; the register's activation rule is decision
   D-069. C-001, C-002, C-005 and C-009 are Active, C-010 stays Proposed and
   its provider's side may be built. The design draft no longer names the

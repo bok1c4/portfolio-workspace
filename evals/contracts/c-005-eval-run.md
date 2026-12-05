@@ -1,9 +1,9 @@
 # C-005: Eval run
 
-- Status: Proposed. Written with `evals/SPEC.md`, approved 2026-12-04. Not something to
-  build against until the register says Active.
+- Status: Active since 2026-12-05 (D-069). Written with `evals/SPEC.md`,
+  approved 2026-12-04.
 - Version: 1
-- Last updated: 2026-12-04
+- Last updated: 2026-12-05
 
 What a project hands the harness so its eval set can be run, and what it
 gets back. Rules are numbered `C005-N` and say MUST, MUST NOT, SHOULD and
@@ -201,7 +201,8 @@ reading the run **(design)**.
 
 **C005-12. How a requirement is met.** (R-018, R-019)
 A case passes when all its checks pass. A requirement is met when at least
-`min_passed` of its cases passed and none of its `must_pass` cases failed. A case that names two requirements counts for
+`min_passed` of its cases passed and none of its `must_pass` cases failed.
+A case that names two requirements counts for
 both.
 
 **C005-13. What ends a run early.** (R-003, R-014, R-020 to R-023)
@@ -211,9 +212,11 @@ a case, or a model that answered has no known family; a judge's answer
 cannot be read as pass or fail; the client library answers any call with
 `LimitReached`, `NoCapacity` or `ModelFault`; preparation failed; the run
 has used 1,000 Workers AI units or 5 OpenRouter requests with cases left,
-or more than that at its end (D-061; owner, evals OQ-026); or 25 minutes
-have passed since the command started. The allowance counts the feature's calls, embeddings included, and
-the judge's together. Each case is run once; a threshold is applied to that
+or more than that at its end (D-061; owner, evals OQ-026); at least one
+model call was made and none reported its usage; or 25 minutes have passed
+since the command started. The allowance counts the feature's calls,
+embeddings included, and the judge's together. Each case is run once; a
+threshold is applied to that
 one run (R-008).
 
 **C005-14. Refusals pass through the entry point.** (R-022)
@@ -251,6 +254,15 @@ labelled by the owner by hand (D-062). A project MAY propose cases for
 them from its own material; a proposed case counts only once the owner has
 labelled it.
 
+**C005-19. Nothing secret in what an entry point returns or prints.**
+(R-042)
+An entry point MUST NOT return or print a key, a token or a network
+address of a person. What it returns is published (C-010) and what it
+prints is in the job's public log. The harness cannot strike a key from
+that text, because it may not read key variables (C009-2). The public
+address of a service, as quoted in published material, is not a person's
+address.
+
 ## Open points
 
 | Point | Where |
@@ -262,7 +274,11 @@ labelled it.
 
 ## Versioning
 
-`schema_version` is `1`. Adding an optional field, a check, an output kind or a
+`schema_version` is `1`. C005-19 and the last case of C005-13 were added
+on 2026-12-05 with the agreement of `ask-boris`; both are additions and
+keep the version.
+
+ Adding an optional field, a check, an output kind or a
 reason keeps the version. Removing or renaming a field or a check, or
 changing what one means, raises it; the harness then accepts the old
 version for a stated period.
