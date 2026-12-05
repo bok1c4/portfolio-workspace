@@ -94,8 +94,8 @@ Three things follow from that rule:
   `usage.lower_bound`, `attempted` and a reader rule, C010-17, before any
   result was published, so its format version is kept. The site meets
   C010-17 when it writes its spec.
-- **C-005** was made more exact four times on 2026-12-05, during the
-  build of the harness (evals P-015). Each was agreed by `ask-boris`, the
+- **C-005** was made more exact five times on 2026-12-05, during the
+  build of the harness (evals P-015, P-016). Each was agreed by `ask-boris`, the
   one consumer with an approved spec, and approved by the owner in the
   `evals` session, as D-069 asks; each is an addition or a clarification,
   so the version is kept.
@@ -111,6 +111,12 @@ Three things follow from that rule:
   - C005-10: the two lock files are compared before anything is installed.
     For a package in both, the version must be the same and every hash the
     project lists must be one the harness lists.
+  - C005-2: the keys inside `entry_points` (`callable` and `kind`) and
+    inside `prepare` (`callable` and `max_units`) are named, with three
+    rules on how an eval set file is read: unknown fields are refused
+    everywhere in the file, a key written twice in one mapping is refused,
+    and the project's folder is the nearest one above the file that holds
+    a `platform.yaml`, whose `project` the eval set must name.
 
   Which Python version the gate's eval job uses is not fixed yet, and a
   lock of built packages depends on it (evals P-010, for `platform`).
