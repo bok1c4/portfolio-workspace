@@ -15,7 +15,10 @@
 ## Now
 
 `docs/design.md` is written as a draft and waits for the owner's approval,
-with four decision records in `docs/adr/`, all Proposed. The owner started
+with four decision records in `docs/adr/`, all Proposed. It was revised on
+2026-12-05 after an independent review; three changes to approved text
+that the revision needs are proposed as S-18 to S-20 in
+`docs/spec-amendments.md` and wait for the owner as well. The owner started
 the design on 2026-12-05, relayed by the coordinating session. No code and
 no test exists.
 
@@ -28,9 +31,9 @@ stage B is a spec change the owner approves (S-17).
 
 ## Next
 
-- The owner approves the design and its four decision records, or asks
-  for changes, and answers OQ-038 (who moves the pin of this repository's
-  documents).
+- The owner decides on amendments S-18 to S-20, approves the design and
+  its four decision records or asks for changes, and answers OQ-038 (who
+  moves the pin of this repository's documents).
 - `platform` answers proposals P-008 and P-010.
 - After approval: tests and eval cases, then code, starting with the tasks
   that need only fakes (T-01, T-02, T-04, T-16).

@@ -4,6 +4,34 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-05
 
+- Changed: `docs/design.md` and the decision records revised after an
+  independent review of the draft. By finding: (1) the index is no longer
+  updated by the service at start; the update is a command run as a step
+  of the deploy, with rows keyed by content, versions as lists, a lock,
+  committed batches, a cap of 250 units and no retry after a refusal
+  (ADR-0004 rewritten). (2) The index version is computed from the
+  passages and the embedding model, not from the pin file; the model's
+  name is stored with each embedding. (3) The pin file leaves out the
+  synthetic sources and the profile from this repository's entry, the
+  reader checks that and that a pin is on the default branch, and a unit
+  test asserts it. (4) Citations are verified sentence by sentence. (5)
+  R-004 and R-017 are marked partly met for the site's pages, with task
+  T-18. (6) Call 1 has an output limit, a smaller input and a cap on the
+  rewritten question; the totals if it is labelled medium are stated. (7)
+  The pipeline has a deadline and starts no call with under 25 seconds
+  left. (8) Two database roles; the migration never runs in the serving
+  process. (9) Access log off and no trust in proxy headers; no database
+  write for a request from elsewhere; who fills an empty day and where
+  wake time is measured are stated as open. (10) The requirement and task
+  tables are generated from one list and agree; the test strategy names
+  R-025, R-034, R-039 and R-042 at the right level; more status marks;
+  links for table rows and repeated headings.
+- Added: amendments S-18 to S-20 proposed in `docs/spec-amendments.md`:
+  R-024 is about the serving process; a model call still in progress when
+  the 60 seconds end; the ready check when the index is not ready. Not
+  approved; SPEC.md and C-006 are unchanged.
+- Changed: OPEN_QUESTIONS.md: OQ-043 rewritten, OQ-044 raised, P-010
+  extended with points (g) to (j).
 - Added: `docs/design.md` as a draft: components, the flows of a question,
   an index update and an eval run, how each of R-001 to R-045 is met, the
   interfaces, the data, the test strategy, deployment, risks and seventeen

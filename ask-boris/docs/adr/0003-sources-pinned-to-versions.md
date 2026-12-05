@@ -21,6 +21,16 @@ the exact commit it is read at, this repository included. The index is
 built from that file and from nothing else. Moving a pin is a commit in
 this folder, so it passes the gate and an eval run before it is deployed.
 
+The entry for this repository names the paths it leaves out: the synthetic
+sources and the profile, which are kinds of their own. A pinned commit
+must be on the default branch of its repository; the source reader checks
+it.
+
+The pin is not the index's version. The version is computed from the
+passages themselves, so a change to the profile or to how documents are
+cut gives a new version with the pin unchanged (docs/design.md,
+"Updating the index").
+
 ## Alternatives considered
 
 - **Index `main` as it is at each commit.** Always current, but then every

@@ -17,8 +17,9 @@ question cannot be searched for as typed ("and how is that tested?").
 
 One question is two text calls in fixed order: a small call that decides
 scope and rewrites the question to stand alone, then one answering call
-over retrieved passages. A failed call is retried once. Code, not a model,
-decides the order, what is retrieved and what a result looks like.
+over retrieved passages. One failed call may be made once more: one retry
+for the whole request, which is the third call R-020 allows. Code, not a
+model, decides the order, what is retrieved and what a result looks like.
 
 ## Alternatives considered
 
@@ -42,6 +43,5 @@ decides the order, what is retrieved and what a result looks like.
   less well; the eval set will show how often that matters.
 - Cost and time per question are nearly constant, so the allowance
   arithmetic of the spec holds.
-- If eval results call for it, a second retrieval can be added as the
-  third call without changing R-020; a loop would need the spec changed
-  first.
+- The third call R-020 allows is the retry. A second retrieval, or any
+  loop, would need the spec changed first.

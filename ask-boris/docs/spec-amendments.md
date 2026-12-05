@@ -1,6 +1,7 @@
 # Amendments S-1 to S-16 to SPEC.md: ask-boris
 
-- Status: Approved 2026-12-04 (S-1 to S-16, and S-17 later the same day)
+- Status: S-1 to S-17 approved 2026-12-04; S-18 to S-20 proposed 2026-12-05,
+  not approved
 - Date: 2026-12-04
 - Applies to: SPEC.md as approved on 2026-12-04, and
   `contracts/c-006-question-answering.md`, version 0.1
@@ -424,3 +425,64 @@ paragraph and the "Interfaces" rows for C-005 and C-010 say the two
 contracts are drafts not yet on `main`. They are on `main` since
 2026-12-04, written with the approved `evals` spec, and still Proposed in
 the register.
+
+## S-18 to S-20: from the review of the design (proposed, not approved)
+
+An independent review of the design draft, sent by the coordinating
+session on 2026-12-05 at the owner's request, found three points where the
+design cannot meet the approved text as written. SPEC.md and C-006 are not
+changed until the owner approves these in chat.
+
+### S-18: R-024 is about the serving process
+
+R-024 says "the service shall send nothing and connect to nothing except
+while handling a request". The production index has to be written by
+something holding production's keys before a new version serves. The
+design moves that out of the serving process altogether, into a step of
+the deploy (ADR-0004), so a start connects to nothing. The step still runs
+this project's image, and R-024 as worded could be read to forbid it.
+
+R-024, requirement, new wording: "The serving process shall send nothing
+and connect to nothing except while handling a request."
+
+Added to its "Why": "The index update that runs once as a step of a
+deploy, before a new version serves, is a separate run and not the serving
+process (docs/design.md, ADR-0004)."
+
+Its two criteria read "the serving process" where they read "the service".
+
+### S-19: A model call still in progress when the 60 seconds end
+
+R-042 returns "unavailable" after 60 seconds. Platform's library has no
+time limit a consumer can set, and one call can take about 64 seconds
+(C-009, rule C009-26). A call that is in progress when the 60 seconds end
+cannot be stopped, so its connection outlives the response. R-024's second
+criterion says no connection stays open once a request has returned.
+
+R-024, second criterion, new wording: "Given a finished request, when it
+has returned, then no connection of the serving process stays open, except
+that of one model call that was already in progress when the 60 seconds of
+R-042 ended. That call is not retried, starts nothing further, and ends
+within the library's own limit."
+
+Added to R-042's acceptance: "Given a question with less than 25 seconds
+of its 60 left, when a further model call or a retry would start, then it
+is not started (starting value)."
+
+If `platform` adds a time limit to its library's calls (asked in P-010),
+the exception can be removed again.
+
+### S-20: The ready check when the index is not ready
+
+C-006's rule C006-4 says the ready check answers 200 once the service can
+take a question, and says nothing of the time before. With ADR-0004 a
+serving process can be up while the index does not yet hold its version.
+
+R-015 gains a criterion: "Given an index that does not hold this build's
+version, when a ready check is sent, then it answers that it is not ready,
+and no model call is made."
+
+C-006, rule C006-4, gains: "While the service cannot take a question, the
+ready check answers 503 with `{"ready": false}`. The page shows that as
+'cannot be reached'." C-006 becomes version 0.3, a minor version.
+

@@ -22,6 +22,12 @@ and the two lists are merged by rank. Vector search is exact, with no
 approximate index. All access goes through one store interface, with an
 in-memory implementation for tests and dry runs.
 
+Rows are keyed by content: an embedding per text and model, a passage per
+passage hash, and a version as a list of passage hashes. A search reads
+only the passages of one complete version. The serving process uses a
+role that can only read the index; writing uses a separate role
+(ADR-0004).
+
 ## Alternatives considered
 
 - **Vector search only.** Simpler, but identifiers and names are found
@@ -43,7 +49,10 @@ in-memory implementation for tests and dry runs.
 
 - Tasks that need the real store wait for C-011; everything else can be
   built against the in-memory store.
-- Each request opens and closes its own connection (R-024). The time that
-  adds is not measured.
+- Each question opens a connection for its retrieval step and closes it
+  (R-024). The time that adds from Railway is not measured, and whether a
+  pooled address exists is part of C-011.
+- Two versions live side by side, so a new version can be written while
+  the old one serves, and two eval runs cannot disturb each other.
 - When the corpus grows past a few thousand passages, exact search should
   be measured again.
