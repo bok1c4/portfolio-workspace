@@ -64,5 +64,7 @@ deadline), T-11 (the result) and T-12 (the dry run).
 ## Blocked on
 
 - The coordinating session: proposal P-016.
+- `ask-boris` and the owner: whether an entry point's callable is held to
+  the project's own package (OQ-054). Hardening; it blocks nothing.
 - `platform`: P-006 (a), P-010, P-011, and its side of SQ-019 (all in its
   OQ-064, none built).

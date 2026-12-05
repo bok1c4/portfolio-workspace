@@ -4,6 +4,15 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-05
 
+- Fixed: three crashes in the eval set checker, found by the coordinating
+  session's review of pull request 92. A list or a mapping where a word
+  belongs (a case's `material`, an entry point's `kind`, an earlier turn's
+  `role`) raised an error instead of a refusal. A key of the file is now
+  printed in a refusal only when it is a plain name. 4 tests, written
+  first, one of which states why a threshold of "at least 0" is accepted
+  by the checker: it can only stand if the approved spec says so (R-048).
+- Added: OQ-054, whether an entry point's callable is held to the
+  project's own package. Not built.
 - Added: design task T-05. `harness/portfolio_evals/specreader.py` reads
   three things from a project's `SPEC.md`: whether its status line says
   approved, its requirement headings, and the one table directly under
