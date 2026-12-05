@@ -4,6 +4,17 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-05
 
+- Decided: amendments S-18 to S-24 to SPEC.md approved by the owner in
+  chat on 2026-12-05 (D-008), from the review of the design.
+- Changed: SPEC.md amended. R-046 added, a fake of the service for the
+  site (S-24). R-024 allows the index update of a deploy and a bounded 45
+  seconds after a response (S-18, S-19); R-042 starts no call with under
+  25 seconds left; R-015 and R-040 say what "not ready" is (S-20); R-019
+  holds the rule for an update's maximum, 500 units today and never above
+  750 without a spec change, and the figures for the source material are
+  corrected (S-21); R-001's third criterion is a fixed sentence, proven by
+  a test (S-22); R-034 counts invalid requests in telemetry only (S-23).
+- Changed: contract C-006 to version 0.3 (S-20).
 - Changed: `docs/design.md`, final edits before the owner's decision. A
   control line is matched in capitals exactly as written, so "Unknown
   fields are refused [2]." is an ordinary line. A markless line is dropped

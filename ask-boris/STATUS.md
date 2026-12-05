@@ -6,7 +6,7 @@
 | Gate | State |
 | --- | --- |
 | Brief | Approved 2026-12-04 |
-| Spec | Approved 2026-12-04; amended the same day, S-1 to S-17 |
+| Spec | Approved 2026-12-04; amended the same day, S-1 to S-17, and on 2026-12-05, S-18 to S-24 |
 | Design document | Draft, not approved |
 | Code | None (blocked on approved design document) |
 | Eval set and published result | None |
@@ -14,17 +14,15 @@
 
 ## Now
 
-`docs/design.md` is written as a draft and waits for the owner's approval,
-with four decision records in `docs/adr/`, all Proposed. It was revised
-four times on 2026-12-05 after rounds of independent review. Seven changes
-to approved text that the design needs are proposed as S-18 to S-24 in
-`docs/spec-amendments.md`. The owner decides on those first; the design
-has no fallback for a refused one. The owner started
-the design on 2026-12-05, relayed by the coordinating session. No code and
-no test exists.
+`docs/design.md` is a draft and waits for the owner's approval, with four
+decision records in `docs/adr/`, all Proposed. It was revised four times
+on 2026-12-05 after rounds of independent review. No code and no test
+exists.
 
-SPEC.md is approved, with amendments S-1 to S-17: 45 requirements. Contract
-C-006 is at version 0.2 and registered, still Proposed (D-067).
+SPEC.md is approved, with amendments S-1 to S-24: 46 requirements. S-18 to
+S-24 came from the review of the design and were approved by the owner in
+chat on 2026-12-05. Contract C-006 is at version 0.3 and registered, still
+Proposed until the site's spec is approved (D-067, D-069).
 
 The eval set is planned in two stages. No eval set exists yet. Production
 is not deployed before stage B, when judged checks run (R-039); moving to
@@ -32,9 +30,9 @@ stage B is a spec change the owner approves (S-17).
 
 ## Next
 
-- The owner decides on amendments S-18 to S-24, then on the design and
-  its four decision records, and answers OQ-038 (who moves the pin of this
-  repository's documents).
+- The owner approves the design and its four decision records, or asks
+  for changes, and answers OQ-038 (who moves the pin of this repository's
+  documents).
 - `platform` answers proposals P-008 and P-010.
 - After approval: tests and eval cases, then code, starting with the tasks
   that need nothing from another project (T-01, T-02, T-04, T-09, T-16

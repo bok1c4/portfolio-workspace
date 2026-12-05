@@ -1,7 +1,6 @@
 # Amendments to SPEC.md: ask-boris
 
-- Status: S-1 to S-17 approved 2026-12-04; S-18 to S-24 proposed 2026-12-05,
-  not approved
+- Status: Approved (S-1 to S-17 on 2026-12-04, S-18 to S-24 on 2026-12-05)
 - Date: 2026-12-04
 - Applies to: SPEC.md as approved on 2026-12-04, and
   `contracts/c-006-question-answering.md` (version 0.1 for S-1 to S-16,
@@ -427,16 +426,16 @@ contracts are drafts not yet on `main`. They are on `main` since
 2026-12-04, written with the approved `evals` spec, and still Proposed in
 the register.
 
-## S-18 to S-24: from the review of the design (proposed, not approved)
+## S-18 to S-24: from the review of the design
 
 Two rounds of independent review of the design draft, sent by the
 coordinating session on 2026-12-05 at the owner's request, found points
 where the design cannot meet the approved text as written, and two figures
-in the spec that are out of date. SPEC.md and C-006 are not changed until
-the owner approves these in chat. The design has no fallback for a refused
-amendment: the part it carries would have to be redone.
+in the spec that are out of date. The owner approved S-18 to S-24 in chat
+on 2026-12-05; they are written into SPEC.md and into C-006, version 0.3.
+Where this record and SPEC.md differ, SPEC.md holds.
 
-The wording below is the final wording put to the owner. It names no
+The wording below is the wording that was put to the owner. It names no
 design document, so the spec stays readable on its own.
 
 ### S-18: The one index update of a deploy

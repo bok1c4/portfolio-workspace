@@ -1,15 +1,15 @@
 # Design: ask-boris
 
 - Status: Draft, not approved
-- Spec: approved 2026-12-04, amended the same day (S-1 to S-17)
+- Spec: approved 2026-12-04, amended the same day (S-1 to S-17) and on
+  2026-12-05 (S-18 to S-24)
 - Last updated: 2026-12-05
 - Revised: 2026-12-05, four times, after rounds of independent review. What
   changed, finding by finding, is in ../CHANGELOG.md.
-- Depends on amendments S-18 to S-24 to the approved spec and to C-006,
-  proposed in `spec-amendments.md` and **not approved**. Where this design
-  cannot meet the approved text without one, the place is marked with its
-  number. If the owner refuses one, the part of the design it carries has
-  to be redone before this document can be approved.
+- Rests on amendments S-18 to S-24 to the spec and to C-006, which the
+  owner approved in chat on 2026-12-05 and which are written into SPEC.md
+  and C-006 version 0.3. Where a part of this design exists because of one,
+  the place is marked with its number.
 
 How `ask-boris` is to be built to meet ../SPEC.md. No code and no test
 exists; none is written before the owner approves this document.
@@ -312,7 +312,7 @@ Details that matter:
     call and its units are in telemetry only (S-23).
   - So after such a response the service still has one model call open,
     the library's own settling of it, and one telemetry send, for up to
-    about 45 seconds. The approved R-024 and R-033 do not allow that (S-19).
+    about 45 seconds. R-024 and R-033 allow exactly that and no more (S-19).
     A time limit as an argument of the library's calls would remove it,
     and is asked of `platform` (P-010).
 
@@ -555,16 +555,15 @@ Not fully met by this design, said plainly:
 - R-004 and R-017 are met for three of the four kinds of source. The
   site's pages have no reader yet: how they map to files and addresses is
   open (OQ-017 (c)), and task T-18 waits on it.
-- R-001's third criterion needs S-22; R-015 and R-040 need S-20; R-024 and
-  R-033 need S-18 and S-19; R-034 needs S-23; the figures behind R-019 and
-  the eval plan need S-21; the fake service has no requirement until S-24.
+- R-034 is met up to the database; the path of the numbers to the site is
+  open (OQ-027).
 - R-043: the service measures only its own start (OQ-044).
 
 ## Interfaces to other projects
 
 | Contract | Role | How this design uses it | Depends on |
 | --- | --- | --- | --- |
-| C-006 Question answering | Provides, to `site` | The HTTP layer implements version 0.2 as written, with the additions proposed as S-20: a ready check answers 503 with `{"ready": false}` while the index lacks this build's version or the database cannot be reached, and a question in that state is "unavailable". The fake service for the site's tests is task T-16 | Proposed, until the site's spec is approved. This project may build its own side, the HTTP layer and the fake, once its approved spec and approved design refer to the contract's file (D-069). The fake is handed to the site once the contract is Active, as C-006 says. `site`'s spec must agree to the browser calling directly (site OQ-016; D-067), to S-20 and to the fake's form (OQ-045) |
+| C-006 Question answering | Provides, to `site` | The HTTP layer implements version 0.3 as written, including what S-20 added: a ready check answers 503 with `{"ready": false}` while the index lacks this build's version or the database cannot be reached, and a question in that state is "unavailable". The fake service for the site's tests is task T-16 | Proposed, until the site's spec is approved. This project may build its own side, the HTTP layer and the fake, once its approved spec and approved design refer to the contract's file (D-069). The fake is handed to the site once the contract is Active, as C-006 says. `site`'s spec must agree to the browser calling directly (site OQ-016; D-067), to S-20 and to the fake's form (OQ-045) |
 | C-009 Model access | Consumes | `models.question`, `Question.generate`, `models.embed`, `address_from_headers`; platform's fakes in tests | Active (D-069). Seen on Railway only for IPv4 (platform OQ-063). Rule C009-29 still says development sends only synthetic data, while D-049 as amended allows published material; raised with `platform` (P-010) |
 | C-002 Telemetry in | Consumes | `telemetry.setup` at start, the request wrapper around each request | Active (D-069) |
 | C-001 Deployment | Consumes | `ask-boris/platform.yaml`: service `api`, target `railway`, 256 MB, the two commands, the key names | Active (D-069). How a Railway build reaches `platform/lib/python` from this folder is not settled (OQ-039) |
@@ -803,14 +802,14 @@ start once this design is approved.
 | T-13 | Eval set in stage A, entry points, example questions, the synthetic source; the dry run passes | R-016, R-029, R-032, R-035, R-036 | The harness's dry run (`evals` design); T-08 |
 | T-14 | Image and deploy description; first eval run in development | R-023, R-025, R-035, R-039 | C-011 in development; the `evals` harness; the eval job (P-010); OQ-039 |
 | T-15 | Measure in development and on Railway: units per question and per update, time, memory, wake, connection time; set the starting values again | R-021, R-022, R-023, R-043 | T-14. Ends in a change to the spec the owner approves (OQ-033) |
-| T-16 | The fake service for the site's tests of C-006: each of the seven results and both answers of the ready check | R-046 (proposed, S-24) | S-24 approved; T-02. Handed to the site once C-006 is Active and its form is agreed (OQ-045) |
+| T-16 | The fake service for the site's tests of C-006: each of the seven results and both answers of the ready check | R-046 | T-02. Handed to the site once C-006 is Active and its form is agreed (OQ-045) |
 | T-17 | Stage B: judged checks on four cases; go-live | R-001, R-008, R-039 | A verified judge; the owner's labels; the owner's approval of the spec change (S-17); the deploy step (OQ-043) |
 | T-18 | Reader for the site's pages | R-004, R-017 | OQ-017 (c); the site's page addresses (site OQ-019) |
 | T-19 | Write the rules of both calls so that real models produce the line grammar; measure in development how often a line is dropped, per form; adjust the rules, never the grammar's guarantee | R-001, R-006, R-009 | T-14 |
 
 Order: T-01, T-02, T-04, T-09, T-16 and the in-memory half of T-05 need
 nothing from another project and can start once this design is approved
-(T-16 also needs S-24). T-03 waits on the owner's material. T-06 to T-08
+T-03 waits on the owner's material. T-06 to T-08
 and T-10 can then be built against platform's fakes. The Postgres half of
 T-05, and T-13 onward, wait on what `platform` and `evals` have not built
 or provided.
@@ -834,8 +833,9 @@ Full text in ../OPEN_QUESTIONS.md.
 | OQ-044 | Where the full wake time is measured | T-15 |
 | OQ-045 | The form of the fake service, which `site` must agree to | Handing over T-16 |
 
-Proposed changes to approved text, for the owner, in
-`spec-amendments.md`. None is applied:
+Changes to approved text that this design needed, approved by the owner
+on 2026-12-05 and written into SPEC.md (`spec-amendments.md` keeps the
+record):
 
 | Amendment | What | This design needs it for |
 | --- | --- | --- |
@@ -845,7 +845,7 @@ Proposed changes to approved text, for the owner, in
 | S-21 | The corpus has grown; the maximum of an index update follows it by a rule, up to 750 units | R-019, the eval plan |
 | S-22 | A partly covered question gets a fixed sentence that names no part | R-001, third criterion |
 | S-23 | What is counted in telemetry only: invalid requests, an unreachable database, a late call | R-034 |
-| S-24 | A requirement for the fake service | T-16 |
+| S-24 | A requirement for the fake service, R-046 | T-16 |
 
 Decision records, all Proposed: ADR-0001 (two calls, not an agent loop),
 ADR-0002 (Postgres with vector and text search, merged), ADR-0003 (sources

@@ -2,7 +2,7 @@
 
 - Status: Approved 2026-12-04
 - Brief: approved 2026-12-04
-- Last updated: 2026-12-04
+- Last updated: 2026-12-05
 - Amended: 2026-12-04, changes S-1 to S-16 after an independent review,
   approved by the owner in chat. They add R-037 to R-045 and change R-001,
   R-003 to R-005, R-009, R-014, R-017, R-019 to R-023, R-026 to R-029,
@@ -10,7 +10,10 @@
   each change and its reason is in docs/spec-amendments.md; 2026-12-04,
   change S-17, the form of the thresholds table and the move to stage B as
   a spec change, required by evals SPEC.md R-048, approved by the owner in
-  chat
+  chat; 2026-12-05, changes S-18 to S-24 from the review of the design,
+  approved by the owner in chat. They add R-046 and change R-001, R-015,
+  R-019, R-024, R-033, R-034, R-040, R-042, "Actors", the allowance
+  arithmetic, "Interfaces" and the eval plan, and make C-006 version 0.3
 
 Approved by the owner in chat on 2026-12-04. The approval covers the
 starting values and the points marked "proposed here", listed at the end.
@@ -62,8 +65,10 @@ own.
   reports pass or fail (C-005).
 - **The deploy gate.** Platform's workflow, which runs the tests and the eval
   command named in this project's description (C-001).
-- **The index update.** The job that brings the index in line with the source
-  material. What starts it is open (OQ-024).
+- **The index update.** The step that brings the index in line with the
+  source material: in development the preparation of an eval run, in
+  production a step of the deploy that runs once before a new version
+  serves.
 
 ## Glossary
 
@@ -109,10 +114,14 @@ own.
   - Given an answered result, when each statement about the owner's work is
     compared with the cited passages, then each is supported by at least
     one of them.
-  - Given a question the material covers only in part, when it is asked,
-    then the answer states the covered part and says which part it does not
-    know.
-- Verified by: eval
+  - Given a question the material covers only in part and a model output
+    that marks it so, when the result is built, then it states the covered
+    part and ends with one fixed sentence saying that its sources do not
+    cover the rest of the question (S-22). The visitor is told that
+    something is not covered, not what; and only when the model marks the
+    gap.
+- Verified by: both. The third criterion is proven by a test with a
+  scripted model output; the first two by the eval set.
 
 ### R-002: Every answer is cited
 
@@ -322,6 +331,13 @@ own.
     it holds no detail of the failure, no key and no address.
   - Given a call that ended in no capacity or a fault, when it is retried,
     then it is retried at most once for that request (C-009, rule C009-19).
+  - Given an index that does not hold this build's version, or a database
+    that cannot be reached when the handling of a question begins, when
+    that question is asked, then the result is **unavailable**, no model
+    call is made and no visitor's count changes (S-20).
+  - Given a database that fails after the handling of a question has
+    begun, when the failure is met, then the result is **unavailable** and
+    no further model call is made; a call already answered stays counted.
 - Verified by: test
 
 ### R-015: Ready check
@@ -335,6 +351,11 @@ own.
     answers that it is ready.
   - Given a ready check, when it is handled, then no model call is made and
     no visitor's count changes.
+  - Given an index that does not hold this build's version, or a database
+    that cannot be reached, when a ready check is sent, then it answers
+    that the service is not ready (S-20).
+  - Given either of those, when the ready check is handled, then no model
+    call is made and no visitor's count changes.
 - Verified by: test
 
 ### R-016: Example questions
@@ -412,13 +433,24 @@ own.
 
 - Requirement: The system shall, when updating the index, embed only the
   passages of sources that were added or changed.
-- Why: The allowance. Embedding all of today's documents again is about
-  190 units (see "Allowance arithmetic").
+- An index update, in development or in production, states the most units
+  it may use: one and a half times the estimate for embedding all of the
+  source material, the allowance for heading trails included, rounded up
+  to the next 50, and never more than 750 without a change to this spec.
+  An update that reaches its maximum stops and fails, keeping what it has
+  embedded. Where platform's library reports no usage for a call, the
+  update counts its own estimate for that call (S-21).
+- Why: The allowance. Embedding all of the source material again is about
+  326 units today (see "Allowance arithmetic"), a third of what one eval
+  run may use (D-061).
 - Acceptance:
   - Given an index that matches the source material, when it is updated,
     then no embedding call is made.
   - Given one changed source, when the index is updated, then only that
     source's passages are embedded.
+  - Given an update that has used its maximum, when it would embed more,
+    then it stops, the index version is not marked complete, and what was
+    embedded so far is kept.
 - Verified by: test
 
 ### R-041: Removed sources leave the index
@@ -493,6 +525,11 @@ own.
   - Given a question whose handling takes longer than 60 seconds, when 60
     seconds have passed, then the result is **unavailable** and nothing
     follows it.
+  - Given a question with less than 25 seconds of its 60 left (starting
+    value), when a further model call, an embedding or a retry would be
+    needed, then none is started and the result is **unavailable**, or
+    **no capacity** when the call that would have been retried ended so
+    (S-19).
 - Verified by: test
 
 ### R-043: Wake time
@@ -665,15 +702,38 @@ own.
 
 ### R-024: Sleeps when idle
 
-- Requirement: The service shall send nothing and connect to nothing except
-  while handling a request.
+- Requirement: The deployed service shall send nothing and connect to
+  nothing except while handling a request. The exceptions are the index
+  update that runs once as a step of a deploy, before the new version
+  serves, together with the removal of old index versions that follows it,
+  and what the criteria below allow after a response forced by the 60
+  seconds of R-042 (S-18, S-19).
 - Why: D-041. Railway treats any outbound traffic as activity, a database
-  connection included (SQ-007).
+  connection included (SQ-007). Platform's library offers no time limit to
+  a consumer, and one call can take about 64 seconds (C-009, rule
+  C009-26), so a call in progress when the 60 seconds end cannot be
+  stopped.
 - Acceptance:
-  - Given the service with no request in progress, when its outbound
+  - Given the deployed service with no request in progress and none whose
+    response was returned in the last 45 seconds, when its outbound
     traffic is watched for 15 minutes, then there is none.
-  - Given a finished request, when it has returned, then no connection of
-    the service stays open.
+  - Given a request whose response has been returned, when 45 seconds have
+    passed, then no connection of the service is open. This bound holds
+    for every request, not only one forced by the 60 seconds; an ordinary
+    request is expected to need only the moment its telemetry takes.
+  - Given a response forced by the 60 seconds of R-042 while one model
+    call was in progress, when that call ends, then the service has done
+    nothing for that request since the response except let platform's
+    library finish that one call and send the request's telemetry: no
+    further model call, no retry and no database write.
+  - Given a deployed service, when it starts, wakes or runs any process
+    other than that one step of a deploy, then it sends nothing and
+    connects to nothing until a request arrives.
+- The 45 seconds are a starting value: with the 25 seconds of R-042, a
+  call that was allowed to start ends at most about 39 seconds after the
+  response at today's limit of about 64 seconds for one call. If
+  `platform` adds a time limit to its library's calls, the exception for a
+  forced response can be withdrawn.
 - Verified by: test
 
 ### R-025: The gate
@@ -712,9 +772,10 @@ own.
   taken, and no text.
 - Why: G-7; C-002.
 - Acceptance:
-  - Given any request, when it has returned, then one trace of it has
-    arrived, carrying the kind of result, the number of counted calls and
-    the time taken.
+  - Given any request, when its work has ended, which is at the response
+    or at most 45 seconds after a response forced by the 60 seconds of
+    R-042, then one trace of it has arrived, carrying the kind of result,
+    the number of counted calls and the time taken (S-19).
   - Given a production request, when what arrived is searched, then it
     holds no question or answer text, no address and no key (C-002, rules
     C002-14 to C002-16).
@@ -724,15 +785,29 @@ own.
 
 - Requirement: The system shall produce, for each day, these numbers for
   publication: the median and 95th percentile answer time and the time to
-  wake; the count of results of each kind; and model usage, as units per
-  question, units per day, counted calls per question and how often the
-  fallback model answered.
-- Why: G-7; owner, OQ-027. None of them holds text.
+  wake; the count of results of each kind except **invalid request**; and
+  model usage, as units per question, units per day, counted calls per
+  question and how often the fallback model answered. Requests that end in
+  **invalid request**, for any reason, are counted in telemetry only
+  (S-23).
+- Why: G-7; owner, OQ-027. None of them holds text. A request that ends in
+  **invalid request** can come from anywhere in any number, so a row for
+  each would let anyone cause database writes.
 - Acceptance:
   - Given a day with questions, when the day's numbers are read, then each
     of the numbers above is present.
   - Given a day with no questions, when the day's numbers are read, then
     the day is present with counts of zero and no times.
+  - Given a request that ends in **invalid request**, when it has been
+    handled, then nothing was written to the database for it.
+  - Given a question answered **unavailable** because the database could
+    not be reached, or any question whose day's numbers could not be
+    written within their time limit, when the day's numbers are read, then
+    it is not among them; it is counted in telemetry.
+  - Given a model call that ended after a response forced by the 60
+    seconds of R-042, when the day's numbers are read, then that question
+    is counted as **unavailable** with the calls and units known at the
+    response; the late call's units are in telemetry only.
 - Verified by: test
 - Depends on OQ-027: by which path the numbers reach the site, and where
   their history is kept beyond the 14 days telemetry holds (C-012).
@@ -750,16 +825,40 @@ own.
     or repeats a case.
 - Verified by: test
 
+### R-046: A fake of the service for the site
+
+- Requirement: The system shall include a fake of the service, as a
+  program of its own, that returns each of the seven results and both
+  answers of the ready check in the form C-006 gives them.
+- Why: A consumer builds against a fake provider (../shared/CONTRACTS.md,
+  "Working against a contract"). The site cannot otherwise test how it
+  shows "limit reached" or "no capacity". Added 2026-12-05 (S-24).
+- Acceptance:
+  - Given the fake and its written list of which question text brings
+    which result, when each listed question is sent, then the response has
+    the status and the fields C-006 gives that result.
+  - Given the fake set to ready and then to not ready, when a ready check
+    is sent each time, then it answers 200 with `{"ready": true}` and 503
+    with `{"ready": false}`.
+  - Given the fake, when it runs, then it calls no model and reaches
+    nothing outside its own process.
+  - Given the deployed service, when any question text from the fake's
+    list is sent to it, then it is handled as an ordinary question: the
+    service holds no way to ask for a chosen result.
+- Verified by: test
+- Depends on `site` agreeing to the fake's form, since the site's tests
+  run in its own repository (D-037; OQ-045).
+
 ## Interfaces
 
 | Contract | Interface | Role | State |
 | --- | --- | --- | --- |
-| C-006 | Question answering | Provides, to `site` | Written with this spec at `contracts/c-006-question-answering.md`, version 0.2. Proposed; its registration is P-006. Needs `site`'s agreement (site OQ-016) |
+| C-006 | Question answering | Provides, to `site` | Written with this spec at `contracts/c-006-question-answering.md`, version 0.3. Proposed; registered at its file (D-067). Needs `site`'s agreement (site OQ-016) |
 | C-009 | Model access | Consumes | Proposed. The visitor's address header is unconfirmed (OQ-020) |
 | C-002 | Telemetry in | Consumes | Proposed |
 | C-001 | Deployment | Consumes | Proposed |
 | C-011 | Database access | Consumes | Proposed, no schema (OQ-019) |
-| C-005 | Eval run | Consumes | Proposed. At `evals/contracts/c-005-eval-run.md`, written with the approved `evals` spec (OQ-031) |
+| C-005 | Eval run | Consumes | Active (D-069). At `evals/contracts/c-005-eval-run.md` (OQ-031) |
 | C-010 | Eval result | Not a consumer; its results show this project's eval plan | Proposed. At `evals/contracts/c-010-eval-result.md` |
 | C-012 | Published numbers | Not a consumer yet; R-034 may travel this way (OQ-027) | Proposed, no schema |
 
@@ -777,8 +876,8 @@ What this project needs from contracts that have no schema yet:
   production; a way to create and change this project's own tables; the
   connection details as keys named in the project description; a
   connection that can be opened and closed within one request (R-024);
-  room for the index (today's documents are about 180,000 estimated
-  tokens).
+  room for the index (about 264,000 estimated tokens on 2026-12-05, and
+  growing).
 - **C-005** has a draft now; what this project hands it is under "Eval
   plan".
 
@@ -819,10 +918,15 @@ a day, C-009):
 
 The index:
 
-- Today's documents of this repository are about 723,000 characters, about
-  181,000 estimated tokens. Embedding all of them: 181,000 × 1,075 /
-  1,000,000 = about 195 units.
-- An ordinary change touches a few documents; 40,000 tokens is 43 units.
+- The documents of this repository were about 1,056,000 characters on
+  2026-12-05, about 264,000 estimated tokens. Embedding all of them once:
+  264,000 × 1,075 / 1,000,000 = about 284 units, and about 326 with the
+  heading trail each passage carries (allowing 15 percent; not measured).
+- The repository grows with every project, so the estimate is made again
+  whenever the pinned version of the sources changes. An ordinary change
+  embeds only what is new.
+- By the rule of R-019 the maximum of an update is 500 units today; it
+  would have to rise at about 1,078,500 characters (S-21).
 
 ## Eval plan
 
@@ -978,14 +1082,18 @@ nothing is deployed. The estimate above assumes 2 calls a question (S-1).
 Bringing the index in line with the commit under test happens before the
 cases, as the preparation step C-005 allows. Its units are outside the
 run's 1,000 but are measured, shown in the result, and drawn from the same
-development share (owner, in the `evals` session, 2026-12-04): about 43 for
-an ordinary change, about 195 when every document is embedded again.
+development share (owner, in the `evals` session, 2026-12-04): little for
+an ordinary change, about 326 when everything is embedded again.
 
-The eval set states the most units the preparation may use: 250, above
-today's full rebuild of about 195 (starting value). A preparation that uses
-more ends the run as not finished, and a run does not start unless the
-day's remaining share covers 1,000 units and that maximum together (evals
-SPEC.md R-045).
+The eval set states the most units the preparation may use, by the rule of
+R-019: 500 today. A test fails when the stated maximum is below what the
+rule gives, so it is raised in the same change that grows the source
+material. A preparation that reaches the maximum fails, so the run does
+not finish and no case is run on an incomplete index; what it embedded is
+kept, so the next run needs less. A run is not to start unless the day's
+remaining share covers 1,000 units and that maximum together (evals
+SPEC.md R-045). The harness cannot check that until `platform` lets it
+read the remaining share (S-21).
 
 Which model judges is for `evals` (evals OQ-016). It must come from another
 model family than every model that answered the case. The figure above
@@ -996,8 +1104,10 @@ family is left, the run does not finish (C-005); it is never judged by a
 model of the same family.
 
 The development share is 4,000 units a day for every project's eval runs
-and all other development (D-048), so about four runs of this size fit in a
-day.
+and all other development (D-048). A run of this size uses about 775 units
+and needs 1,500 to be left before it starts, so about three fit in a day,
+and one on a day when the judge is measured, which takes about half the
+share (S-21).
 
 ### What this project hands the harness
 
@@ -1064,7 +1174,7 @@ approved and before the code, and each names its requirement.
 
 | Requirement | Test or eval case | Status |
 | --- | --- | --- |
-| R-001 Answers from the source material | Eval group E-3 (stage B) | Not written |
+| R-001 Answers from the source material | Eval group E-3 (stage B); test | Not written |
 | R-002 Every answer is cited | Eval group E-2; test | Not written |
 | R-003 Citations are real | Test | Not written |
 | R-004 A citation opens its source | Test | Not written |
@@ -1109,6 +1219,7 @@ approved and before the code, and each names its requirement.
 | R-043 Wake time | Monitoring | Not written |
 | R-044 The visitor's address is kept nowhere | Test | Not written |
 | R-045 No model is named in production | Test | Not written |
+| R-046 A fake of the service for the site | Test | Not written; depends on OQ-045 |
 
 ## Open questions
 
@@ -1146,8 +1257,9 @@ example questions (R-016); at most 3 counted calls a question (R-020);
 seconds (R-022) and 60 seconds (R-042); the case counts and thresholds of the eval plan other than
 "no miss" on E-4 and E-5, which is the owner's (OQ-029); 34 of 40
 retrieval cases (R-036). Added by the amendments: 256 MB (R-023); 1,200
-characters (R-037); 30 seconds to wake (R-043); 250 units for the
-preparation (eval plan).
+characters (R-037); 30 seconds to wake (R-043); the factor of one and a
+half and the ceiling of 750 units for an index update (R-019); 25 seconds
+(R-042) and 45 seconds (R-024, R-033).
 
 Proposed here and approved with the spec, not put to the owner on their own: a result with no citation
 becomes "does not know" (R-002); a question in another language is declined
