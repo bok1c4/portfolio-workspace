@@ -1184,15 +1184,15 @@ approved and before the code, and each names its requirement.
 | R-008 Undecided things are presented as undecided | Eval group E-3 (stage B); `test_r008_...` in `tests/test_chunker.py` | In part: passages carry their status mark. Telling the model, and the eval case, are T-08 and T-17 |
 | R-009 Follow-up questions | Eval group E-2; test | Not written |
 | R-010 English only | Eval group E-5; `test_r010_...` in `tests/test_results.py` | In part: the wording is English and a decline for another language exists. Deciding the language is the pipeline's (T-08); no eval case yet |
-| R-011 Bounded input | Test | Not written |
+| R-011 Bounded input | `test_r011_...` in `tests/test_request.py` | In part: a request over a limit, an empty question and a request not in the form of C006-5 are refused by a function that calls nothing, naming the limit. That the service calls it before any model call or count is T-10 |
 | R-012 Whole answers only | `test_r012_...` in `tests/test_answer.py` | In part: a result is one whole text, and an unavailable one holds nothing a model wrote. The one response body is T-10 |
 | R-013 A limit is told apart | `test_r013_...` in `tests/test_results.py` | In part: the three results and their wording. Turning a refusal of platform's library into them is T-08 |
 | R-014 No capacity is told apart | `test_r014_...` in `tests/test_results.py` | In part: the result and its wording. Turning a refusal of platform's library into it is T-08 |
 | R-015 Ready check | Test | Not written |
 | R-016 Example questions | Test | Not written |
-| R-017 What is indexed | Test | Not written; depends on OQ-017 |
-| R-018 The index states its version | `test_r018_...` in `tests/test_chunker.py` and `tests/test_store_memory.py` | In part: each passage names its source and version, the index version is computed, and a store searches only a complete version's own passages. Recording and checking the version need the source reader (T-03); the Postgres store waits on C-011 |
-| R-019 An update embeds only what changed | `test_r019_...` in `tests/test_chunker.py` and `tests/test_store_memory.py` | In part: an embedding is kept per text and model and reported missing only when absent; the estimate and the maximum's rule are computed. The update itself is T-06 |
+| R-017 What is indexed | `test_r017_...` in `tests/test_store_memory.py` and `tests/test_updater.py` | In part: an update refuses a synthetic passage unless it is a development update. Reading only the pinned sources is the source reader's (T-03), which waits on OQ-017 |
+| R-018 The index states its version | `test_r018_...` in `tests/test_chunker.py`, `tests/test_store_memory.py` and `tests/test_updater.py` | In part: each passage names its source and version; an update completes the version computed from its passages; a store searches only a complete version's own passages. Recording and checking the version need the source reader (T-03); the Postgres store waits on C-011 |
+| R-019 An update embeds only what changed | `test_r019_...` in `tests/test_chunker.py`, `tests/test_store_memory.py` and `tests/test_updater.py` | Met on the in-memory store: only texts without an embedding are embedded; an update stops at its maximum and keeps what it embedded; where no usage is reported it counts its own estimate. Reading the rate from platform's configuration, and the Postgres store, are still to come |
 | R-020 Counted calls per question | Test | Not written |
 | R-021 Size of a model call | `test_r021_...` in `tests/test_chunker.py` | In part: passages are cut to size, except a single paragraph, item, row or code block that is longer on its own (OQ-046). The budgets of the two calls are T-07 and T-08 |
 | R-022 Answer time | Monitoring | Not written |
@@ -1202,7 +1202,7 @@ approved and before the code, and each names its requirement.
 | R-026 No question or answer text is kept in production | Test | Not written |
 | R-027 The visitor's address | Test | Not written; depends on OQ-020, OQ-032 |
 | R-028 One question per request | Test | Not written |
-| R-029 Models only through platform's library | Test | Not written |
+| R-029 Models only through platform's library | `test_r029_...` in `tests/test_updater.py` | In part: the updater embeds through platform's library, proven against platform's fakes. The pipeline is T-08 |
 | R-030 Embedded instructions change nothing | Eval groups E-2, E-5 | Not written |
 | R-031 Requests from the site's pages only | Test | Not written; depends on OQ-032 |
 | R-032 Eval cases come only from published material | Test | Not written |
@@ -1211,7 +1211,7 @@ approved and before the code, and each names its requirement.
 | R-035 Every eval case is run | Test | Not written |
 | R-036 Retrieval finds the source | Eval group E-1; `test_r036_...` in `tests/test_store_memory.py` | In part: the in-memory store's vector and text search. Merging the two is the retriever's (T-07); no eval case yet |
 | R-037 Answers are short | Eval group E-2; `test_r037_...` in `tests/test_answer.py` | In part: lines beyond 1,200 characters are left out whole. No eval case yet |
-| R-038 A request from elsewhere is refused before any model call | Test | Not written; depends on OQ-032 |
+| R-038 A request from elsewhere is refused before any model call | `test_r038_...` in `tests/test_request.py` | In part: another origin, no origin and a body not declared as JSON are refused by a function that calls nothing. That the service calls it first, with the site's origins, is T-10; depends on OQ-032 |
 | R-039 No production deploy without the judged checks | Test | Not written |
 | R-040 Failures are told apart | `test_r040_...` in `tests/test_results.py` | In part: the result takes no detail of a failure. Its three other criteria are T-08 |
 | R-041 Removed sources leave the index | `test_r041_...` in `tests/test_store_memory.py` | In part: a source left out of a version cannot be found in it, and the older version is untouched. The updater is T-06 |
@@ -1219,7 +1219,7 @@ approved and before the code, and each names its requirement.
 | R-043 Wake time | Monitoring | Not written |
 | R-044 The visitor's address is kept nowhere | Test | Not written |
 | R-045 No model is named in production | Test | Not written |
-| R-046 A fake of the service for the site | `test_r046_...` in `tests/test_fake_service.py` | In part: the fake returns each of the seven results from its written list and both answers of the ready check, calls no model and listens on the loopback address only; nothing else in the package imports it. That the deployed service treats the fake's questions as ordinary ones is proven with the HTTP layer (T-10). Its form is to be agreed with `site` (OQ-045) |
+| R-046 A fake of the service for the site | `test_r046_...` in `tests/test_fake_service.py` | In part: the fake returns each of the seven results from its written list and both answers of the ready check, calls no model and listens on the loopback address only; nothing else in the package imports it; it refuses what the checks of R-011 and R-038 refuse, and a question that begins like one of its list and is not on it. That the deployed service treats the fake's questions as ordinary ones is proven with the HTTP layer (T-10). Its form is to be agreed with `site` (OQ-045) |
 
 ## Open questions
 

@@ -13,6 +13,8 @@ from __future__ import annotations
 
 import datetime
 import json
+import os
+import tempfile
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from pathlib import Path
@@ -295,15 +297,28 @@ def finished(
 def write(document: Mapping[str, Any], folder: Path) -> Path:
     """Write the result into `folder` as its one result file.
 
-    A document the schema of C-010 refuses is not written (R-036), and a
-    result already there is never written over.
+    A document the schema of C-010 refuses is not written (R-036), a
+    result already there is never written over, and the file is there
+    whole or not at all.
     """
     faults = schema.faults(document)
     if faults:
         raise ResultInvalid(faults)
     folder.mkdir(parents=True, exist_ok=True)
     path = folder / FILE_NAME
-    with path.open("x", encoding="utf-8") as file:
-        json.dump(document, file, ensure_ascii=False, indent=2)
-        file.write("\n")
+    # Written under another name first and given its name only when whole,
+    # so a process ended in the middle leaves no partial result. The link
+    # fails when a result is already there: it is never written over.
+    handle, name = tempfile.mkstemp(dir=folder, prefix=".result-", suffix=".tmp")
+    partial = Path(name)
+    try:
+        with os.fdopen(handle, "w", encoding="utf-8") as file:
+            # allow_nan=False: a number that is not finite is not JSON.
+            json.dump(document, file, ensure_ascii=False, indent=2, allow_nan=False)
+            file.write("\n")
+            file.flush()
+            os.fsync(file.fileno())
+        os.link(partial, path)
+    finally:
+        partial.unlink(missing_ok=True)
     return path

@@ -81,7 +81,12 @@ class Watchdog(threading.Thread):
     `write_result` writes the did-not-finish result with the reason
     `time_limit`. Exactly one of the watchdog and the run writes a result:
     the run calls `finish()` first and writes its own only when that
-    returns True.
+    returns True. When it returns False the watchdog has taken over: the
+    run then calls `wait_for_the_end()` and does nothing else, so the
+    watchdog's write is not cut short and the exit status is the
+    watchdog's.
+
+    `leave` is given the number of the status, as `os._exit` wants it.
     """
 
     def __init__(
@@ -110,9 +115,9 @@ class Watchdog(threading.Thread):
         try:
             self._write_result()
         except Exception:  # noqa: BLE001 - the process must end whatever happens
-            self._leave(ExitStatus.HARNESS_FAILED)
+            self._leave(ExitStatus.HARNESS_FAILED.value)
             return
-        self._leave(ExitStatus.DID_NOT_FINISH)
+        self._leave(ExitStatus.DID_NOT_FINISH.value)
 
     def finish(self) -> bool:
         """The run has ended. False when the watchdog already took over."""
@@ -121,3 +126,10 @@ class Watchdog(threading.Thread):
                 return False
             self._finished.set()
             return True
+
+    def wait_for_the_end(self) -> None:
+        """Wait while the watchdog writes its result and ends the process.
+
+        Returns only when `leave` does not end the process, as in a test.
+        """
+        self.join()

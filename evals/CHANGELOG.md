@@ -25,6 +25,12 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
   SPEC.md and C005-16 is proposed and not yet in those files.
 - Added: OQ-060, platform's fakes need files the installed library does
   not carry. Traceability of R-009 and R-039.
+- Fixed: two notes from the coordinating session's review of pull request
+  103. A result is now written under another name and given its name only
+  when whole, so a process ended in the middle leaves no partial
+  `result.json` that a later write could not replace. A number that is not
+  finite is refused instead of being written as invalid JSON. 3 tests,
+  written first.
 - Added: design task T-11. `harness/portfolio_evals/result.py` builds the
   result of a finished run and of a run that did not finish in the format
   of C-010, and writes it as one file only after it passes the schema; a
@@ -41,6 +47,16 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
   schema, written first. Traceability of R-027 to R-031, R-036, R-037 and
   R-042.
 - Added: OQ-058, a provider name outside the two C-010 allows.
+- Fixed: the watchdog did not end the process. It handed `os._exit` a
+  member of the status enumeration instead of its number, so at the
+  deadline the result was written, the watchdog's thread died on a type
+  error and the process carried on, ending with status 0. Found by the
+  coordinating session's review of pull request 102; the tests had used a
+  stand-in for the exit and could not see it. It now hands over the
+  number. A run that ends while the watchdog is writing waits for it
+  (`wait_for_the_end`), so the write is not cut short and the status is
+  the watchdog's. 3 tests, two of which start a real child process and
+  check its exit status, written first.
 - Added: design task T-10. `harness/portfolio_evals/ending.py` gives the
   did-not-finish reason for whatever ends a run early: "limit reached",
   "no capacity" or a fault from the client library, each with its own
