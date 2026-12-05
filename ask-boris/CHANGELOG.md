@@ -4,6 +4,15 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-05
 
+- Added: design task T-02, `ask_boris/results.py`: the seven results of
+  C-006 with their HTTP status and fields, and the English wording of the
+  six that are not answers. `unavailable` and `no capacity` take no
+  argument, so no detail of a failure can reach a visitor. Tests written
+  first: `tests/test_results.py`, for R-010, R-013, R-014, R-040 and
+  rules C006-8 and C006-9.
+- Changed: the test tools are pinned to exact versions (pytest 9.2.0, ruff
+  0.17.6, PyYAML 6.0.4), so a new release cannot fail the gate on an
+  unrelated change.
 - Added: design task T-01. The installable package `ask_boris` (empty),
   `pyproject.toml`, the test command `scripts/test.sh` (pytest and ruff in
   a throwaway environment), and `platform.yaml` naming the service `api`,
