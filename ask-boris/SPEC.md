@@ -1183,11 +1183,11 @@ approved and before the code, and each names its requirement.
 | R-007 Personal and hiring questions only from the profile | Eval groups E-2, E-4 | Not written; depends on OQ-017 |
 | R-008 Undecided things are presented as undecided | Eval group E-3 (stage B) | Not written |
 | R-009 Follow-up questions | Eval group E-2; test | Not written |
-| R-010 English only | Eval group E-5 | Not written |
+| R-010 English only | Eval group E-5; `test_r010_...` in `tests/test_results.py` | In part: the wording is English and a decline for another language exists. Deciding the language is the pipeline's (T-08); no eval case yet |
 | R-011 Bounded input | Test | Not written |
 | R-012 Whole answers only | Test | Not written |
-| R-013 A limit is told apart | Test | Not written |
-| R-014 No capacity is told apart | Test | Not written |
+| R-013 A limit is told apart | `test_r013_...` in `tests/test_results.py` | In part: the three results and their wording. Turning a refusal of platform's library into them is T-08 |
+| R-014 No capacity is told apart | `test_r014_...` in `tests/test_results.py` | In part: the result and its wording. Turning a refusal of platform's library into it is T-08 |
 | R-015 Ready check | Test | Not written |
 | R-016 Example questions | Test | Not written |
 | R-017 What is indexed | Test | Not written; depends on OQ-017 |
@@ -1213,7 +1213,7 @@ approved and before the code, and each names its requirement.
 | R-037 Answers are short | Eval group E-2; test | Not written |
 | R-038 A request from elsewhere is refused before any model call | Test | Not written; depends on OQ-032 |
 | R-039 No production deploy without the judged checks | Test | Not written |
-| R-040 Failures are told apart | Test | Not written |
+| R-040 Failures are told apart | `test_r040_...` in `tests/test_results.py` | In part: the result takes no detail of a failure. Its three other criteria are T-08 |
 | R-041 Removed sources leave the index | Test | Not written |
 | R-042 A question ends within 60 seconds | Test | Not written |
 | R-043 Wake time | Monitoring | Not written |

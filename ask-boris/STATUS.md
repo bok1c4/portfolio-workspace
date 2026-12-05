@@ -8,7 +8,7 @@
 | Brief | Approved 2026-12-04 |
 | Spec | Approved 2026-12-04; amended the same day, S-1 to S-17, and on 2026-12-05, S-18 to S-24 |
 | Design document | Approved 2026-12-05 |
-| Code | In progress: T-01, the package skeleton, test command and project description, on a branch |
+| Code | In progress: T-01 merged (the package skeleton, test command and project description); T-02, the seven results and their wording, on a branch |
 | Eval set and published result | None |
 | Live deployment | None |
 
@@ -21,9 +21,9 @@ call, no real database, nothing deployed.
 
 | Task | State | Why it waits |
 | --- | --- | --- |
-| T-01 Skeleton, test command, `platform.yaml` | In a pull request | The description does not yet name the eval command or the key names: see below |
-| T-02 The seven results and their wording | Next | |
-| T-04 Chunker, index version | Not started | The tests that read GitHub wait on `platform` (P-010 (l)); the rest does not |
+| T-01 Skeleton, test command, `platform.yaml` | Merged (pull request 74) | The description does not yet name the eval command or the key names: see below. The owner chose to merge it so |
+| T-02 The seven results and their wording | In a pull request | |
+| T-04 Chunker, index version | Next | The tests that read GitHub wait on `platform` (P-010 (l)); the rest does not |
 | T-09 Result builder | Not started | After T-02 and T-04 |
 | T-05 Index store, in-memory half | Not started | |
 | T-16 Fake service for the site | Not started | Can be built; its form is to be agreed with `site` (OQ-045) |
@@ -56,8 +56,8 @@ Proposed until the site's spec is approved (D-067, D-069).
 
 ## Next
 
-- T-02, then T-04, T-09 and the in-memory half of T-05, each in its own
-  small pull request.
+- T-04, then T-09 and the in-memory half of T-05, then T-16, each in its
+  own small pull request.
 - The owner answers OQ-038 and supplies the profile and the repository
   list (OQ-017).
 - `platform` answers proposals P-008 and P-010 (its OQ-064).
