@@ -14,6 +14,9 @@ dependencies = ["PyYAML>=6.0.4,<7"]
 [tool.setuptools]
 packages = ["portfolio_evals", "portfolio_evals.checks"]
 
+[tool.setuptools.package-data]
+portfolio_evals = ["*.json"]
+
 [tool.ruff]
 line-length = 100
 target-version = "py311"
