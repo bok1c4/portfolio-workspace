@@ -4,6 +4,20 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-05
 
+- Added: design task T-05, the in-memory half, `ask_boris/store.py`: the
+  interface every index store offers, and the store kept in memory for
+  tests and dry runs. An embedding is kept once per text and model and
+  never changed; a version is a list of passages and is searched only once
+  complete; a search reads only its own version, by exact vector distance
+  or by the words of the query. Tests written first:
+  `tests/test_store_memory.py`, for R-018, R-019, R-036 and R-041. The
+  Postgres store waits on the database (C-011).
+- Fixed: `ask_boris/answer.py`, after the review of pull request 86: a
+  citation mark is written in ASCII digits only, and a bracket that holds
+  a digit of another script still drops its line.
+- Added: OQ-048, four ordinary outputs that the line grammar turns into
+  "does not know", for task T-19; one of them, an empty bracket, is with
+  the owner as a change to the design's wording.
 - Added: design task T-09, `ask_boris/answer.py`, the result builder. It
   reads the answering call's output line by line by the grammar of the
   design: control lines first, statement lines kept only when every mark

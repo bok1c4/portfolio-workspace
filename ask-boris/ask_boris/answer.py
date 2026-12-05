@@ -32,22 +32,22 @@ MAX_CHARS = 1200
 # S-22). It names no part: naming it would mean showing uncited model text.
 NOT_COVERED_SENTENCE = "My sources do not cover the rest of this question."
 
-_LIST_PREFIX = r"(?:(?:[-*]|\d+[.)])[ \t]+)?"
+_LIST_PREFIX = r"(?:(?:[-*]|[0-9]+[.)])[ \t]+)?"
 # A control line: the word in capitals exactly as written, after an optional
 # list prefix, followed by the end of the line or a character that is not a
 # letter. Applied first; it wins over every other rule.
 _CONTROL = re.compile(rf"^{_LIST_PREFIX}(UNKNOWN|NOT COVERED)(?![A-Za-z])")
 # A mark group: square brackets holding only whole numbers, commas, spaces.
-_MARK_GROUP = r"\[[ \t]*\d+(?:[ \t]*,[ \t]*\d+)*[ \t]*\]"
-# A citation-like bracket: holding only digits, spaces, commas and hyphens.
-_CITATION_LIKE = re.compile(r"\[[0-9 \t,\-]*\]")
+# The digits are ASCII digits; a digit of another script is not a mark.
+_MARK_GROUP = r"\[[ \t]*[0-9]+(?:[ \t]*,[ \t]*[0-9]+)*[ \t]*\]"
+_BRACKET = re.compile(r"\[([^\[\]]*)\]")
 # A statement line: list prefix, text, one or more mark groups, optionally
 # one closing mark of punctuation. The text may be empty here; a line of
 # marks alone is a statement line that is never kept.
 _STATEMENT = re.compile(
     rf"^{_LIST_PREFIX}(?P<text>.*?)[ \t]*(?P<marks>(?:{_MARK_GROUP}[ \t]*)+)[.;,:!?]?$"
 )
-_STARTS_LIST_ITEM = re.compile(r"^(?:[-*]|\d+[.)])[ \t]+")
+_STARTS_LIST_ITEM = re.compile(r"^(?:[-*]|[0-9]+[.)])[ \t]+")
 _CLOSING = ".;,:!?"
 
 
@@ -146,14 +146,23 @@ def _kept_statements(lines: list[str], passage_count: int) -> list[tuple[str, li
     return kept
 
 
+def _citation_like(inside: str) -> bool:
+    """True for what stands in a bracket that holds only digits, spaces, commas, hyphens.
+
+    A digit of any script counts here, so that a bracket written with other
+    digits is not shown as if it were ordinary text.
+    """
+    return all(c.isdecimal() or c in " \t,-" for c in inside)
+
+
 def _checked(statement: re.Match, passage_count: int) -> tuple[str, list[int]] | None:
     """A statement line's text and marks, or None when it must be dropped."""
     text = statement.group("text").strip().rstrip(_CLOSING).rstrip()
     if not text:
         return None  # marks alone
-    if _CITATION_LIKE.search(text):
+    if any(_citation_like(inside) for inside in _BRACKET.findall(text)):
         return None  # a bracket that reads like a mark, outside the trailing marks
-    numbers = [int(n) for n in re.findall(r"\d+", statement.group("marks"))]
+    numbers = [int(n) for n in re.findall(r"[0-9]+", statement.group("marks"))]
     if any(n < 1 or n > passage_count for n in numbers):
         return None  # a mark for a passage that was not sent
     return text, numbers

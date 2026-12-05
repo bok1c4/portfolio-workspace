@@ -975,7 +975,7 @@ SPEC.md R-048). The requirements' names are in the sections above.
 
 | Requirement | Cases | Must pass at least |
 | --- | --- | --- |
-| R-036 | 40 | 34 |
+| R-036 | Eval group E-1; `test_r036_...` in `tests/test_store_memory.py` | In part: the in-memory store's vector and text search. Merging the two is the retriever's (T-07); no eval case yet |
 | R-002 | Eval group E-2; `test_r002_...` in `tests/test_answer.py` | In part: every line shown ends with a real mark, and nothing kept means "does not know". No eval case yet |
 | R-037 | Eval group E-2; `test_r037_...` in `tests/test_answer.py` | In part: lines beyond 1,200 characters are left out whole. No eval case yet |
 | R-009 | 2 | 2 |
@@ -1191,8 +1191,8 @@ approved and before the code, and each names its requirement.
 | R-015 Ready check | Test | Not written |
 | R-016 Example questions | Test | Not written |
 | R-017 What is indexed | Test | Not written; depends on OQ-017 |
-| R-018 The index states its version | `test_r018_...` in `tests/test_chunker.py` | In part: each passage names its source and version, and the index version is computed. Recording and checking it need the source reader (T-03) and the store (T-05, T-06) |
-| R-019 An update embeds only what changed | `test_r019_...` in `tests/test_chunker.py` | In part: an embedding is keyed by its text, and the estimate and the maximum's rule are computed. The update itself is T-06 |
+| R-018 The index states its version | `test_r018_...` in `tests/test_chunker.py` and `tests/test_store_memory.py` | In part: each passage names its source and version, the index version is computed, and a store searches only a complete version's own passages. Recording and checking the version need the source reader (T-03); the Postgres store waits on C-011 |
+| R-019 An update embeds only what changed | `test_r019_...` in `tests/test_chunker.py` and `tests/test_store_memory.py` | In part: an embedding is kept per text and model and reported missing only when absent; the estimate and the maximum's rule are computed. The update itself is T-06 |
 | R-020 Counted calls per question | Test | Not written |
 | R-021 Size of a model call | `test_r021_...` in `tests/test_chunker.py` | In part: passages are cut to size, except a single paragraph, item, row or code block that is longer on its own (OQ-046). The budgets of the two calls are T-07 and T-08 |
 | R-022 Answer time | Monitoring | Not written |
@@ -1214,7 +1214,7 @@ approved and before the code, and each names its requirement.
 | R-038 A request from elsewhere is refused before any model call | Test | Not written; depends on OQ-032 |
 | R-039 No production deploy without the judged checks | Test | Not written |
 | R-040 Failures are told apart | `test_r040_...` in `tests/test_results.py` | In part: the result takes no detail of a failure. Its three other criteria are T-08 |
-| R-041 Removed sources leave the index | Test | Not written |
+| R-041 Removed sources leave the index | `test_r041_...` in `tests/test_store_memory.py` | In part: a source left out of a version cannot be found in it, and the older version is untouched. The updater is T-06 |
 | R-042 A question ends within 60 seconds | Test | Not written |
 | R-043 Wake time | Monitoring | Not written |
 | R-044 The visitor's address is kept nowhere | Test | Not written |
