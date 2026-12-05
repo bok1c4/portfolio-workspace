@@ -4,6 +4,16 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-05
 
+- Added: two tests that run `bin/install.sh` for real with a project's own
+  `requirements.lock`, in the second stage of `bin/test.sh`: a package
+  pinned at two versions fails the install (C005-10), and a project
+  repeating a pin exactly installs. Asked for by the coordinating
+  session's review of pull request 85.
+- Added: OQ-052. For a package pinned in both files at the same version,
+  the installer checks only the first file's hashes and ignores the
+  second entry. Safe today because the harness's file is named first, but
+  it rests on argument order. A comparison of the two files before the
+  install is proposed; not built.
 - Decided: two additions to C-005, approved by the owner in chat and
   agreed by `ask-boris`; version kept. C005-7: `cites_only_allowed` and
   `citations_match` pass when no citation is given, and a case that needs

@@ -59,5 +59,7 @@ its thresholds table) and T-07 (the runner).
 ## Blocked on
 
 - The coordinating session: proposal P-015.
+- `ask-boris` and the owner: what a project's lock may say about a package
+  the harness already pins (OQ-052).
 - `platform`: P-006 (a), P-010, P-011, and its side of SQ-019 (all in its
   OQ-064, none built).
