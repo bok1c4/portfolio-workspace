@@ -4,6 +4,24 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-05
 
+- Added: design task T-08, in part, `ask_boris/pipeline.py`: the steps
+  of one question. It checks that the index holds this build's version
+  before anything is asked; makes a first call that declines or rewrites
+  the question, with the most recent earlier turns that fit; retrieves;
+  makes a second call that answers from the numbered passages; and hands
+  the output to the result builder. Every text call is made in one
+  question of platform's library and none names a model. A limit becomes
+  "limit reached"; no capacity or a fault is retried once for the whole
+  request; no call is started with less than 25 of the 60 seconds left.
+  It returns the result with the list of its calls. Retrieval is handed
+  in as a function, because the retriever (T-07) waits on OQ-046. Tests
+  written first: `tests/test_pipeline.py`, for R-001, R-005, R-006, R-008,
+  R-009, R-010, R-013, R-014, R-020, R-021, R-028, R-029, R-030, R-040,
+  R-042 and R-045, five of them through platform's library against
+  platform's fakes.
+- Added: OQ-053 (characters that JSON escapes count more than once in the
+  size of a call, and nothing bounds that) and OQ-054 (what the pipeline
+  asks of the retriever, set before the retriever exists).
 - Changed: the updater's module and two tests state its bound on the
   maximum: it is checked before each batch, so an update passes it by one
   batch at most, and a last batch that passes it still completes the
