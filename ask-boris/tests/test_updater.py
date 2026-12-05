@@ -183,6 +183,29 @@ def test_r019_an_update_whose_last_batch_reaches_the_maximum_still_completes():
     assert store.version_is_complete(report.version) is True
 
 
+def test_r019_an_update_passes_its_maximum_by_one_batch_at_most():
+    # The maximum is checked before each batch, because a batch's cost is
+    # known only after its call. A known bound, stated here so it is no
+    # surprise: the batch that crosses the maximum is made and counted, and
+    # no batch after it is started.
+    store, embed = InMemoryStore(), ScriptedEmbed(units=10.0)
+    passages = _passages(12)
+    with pytest.raises(updater.MaximumReached) as stopped:
+        _update(store, passages, embed, maximum_units=15, batch_size=4)
+    assert len(embed.calls) == 2
+    assert stopped.value.units_used == 20  # 15, passed by less than one batch of 10
+    assert store.version_is_complete(chunker.index_version(passages, MODEL)) is False
+
+
+def test_r019_a_last_batch_that_passes_the_maximum_still_completes():
+    # R-019: "when it would embed more, then it stops". Nothing is left to
+    # embed after the last batch, so the version is completed.
+    store, passages = InMemoryStore(), _passages(8)
+    report = _update(store, passages, ScriptedEmbed(units=10.0), maximum_units=15, batch_size=4)
+    assert report.units_used == 20
+    assert store.version_is_complete(report.version) is True
+
+
 def test_r019_where_no_usage_is_reported_the_update_counts_its_own_estimate():
     store, passages, embed = InMemoryStore(), _passages(4), ScriptedEmbed(units=None)
     report = _update(store, passages, embed, batch_size=4)

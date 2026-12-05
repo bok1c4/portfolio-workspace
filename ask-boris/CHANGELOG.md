@@ -4,6 +4,15 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-05
 
+- Changed: the updater's module and two tests state its bound on the
+  maximum: it is checked before each batch, so an update passes it by one
+  batch at most, and a last batch that passes it still completes the
+  version (R-019). No behaviour changed.
+- Added: OQ-050 (every install must take platform's library from this
+  repository, never from a package index; open for the Railway build),
+  OQ-051 (a hash-checked lock for the test tools) and OQ-052 (the gate
+  does not run these tests when the harness's lock or platform's library
+  changes), from the coordinating session's review of pull request 95.
 - Added: design task T-06, in part, `ask_boris/updater.py`: an update
   embeds only the texts with no embedding yet, batch by batch, writes the
   version computed from its passages and marks it complete. It stops and

@@ -10,7 +10,12 @@ version complete. It deletes nothing. It is safe to stop and to run again:
 - Embeddings are written batch by batch, so a run that fails or is killed
   has kept what it embedded, and the next run embeds only the rest.
 - It states the most units it may use. When it has used them and more is
-  left to embed, it stops and fails without completing the version.
+  left to embed, it stops and fails without completing the version. The
+  maximum is checked before each batch, since a call's cost is known only
+  once it is made. So an update can pass its maximum by the cost of one
+  batch, never by more; and a last batch that passes it still completes
+  the version, because nothing is left to embed (R-019: "when it would
+  embed more, then it stops").
 - A refusal or a fault of platform's library is passed on unchanged, and
   nothing is called again in that run (contract C-009, rule C009-18).
 - One update runs at a time on one store.
