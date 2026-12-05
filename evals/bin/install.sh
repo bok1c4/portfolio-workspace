@@ -6,8 +6,10 @@
 #   EVALS_VENV=<folder> sh evals/bin/install.sh [<project folder>]
 #
 # Two installs:
-#   1. The pinned packages of harness/requirements.lock, from the public
-#      package index, hash-checked, built packages only.
+#   1. The pinned packages of harness/requirements.lock and, when the
+#      project has one, of its own requirements.lock (C005-10), from the
+#      public package index, hash-checked, built packages only. Both files
+#      go into one install, so a package pinned at two versions fails it.
 #   2. Platform's library, the harness and, when given, the project's own
 #      package: folders of this repository, installed with no dependency
 #      lookup and no network. They are copied into the environment first,
@@ -43,9 +45,16 @@ fi
 "$python" -m venv "$EVALS_VENV"
 venv_python="$EVALS_VENV/bin/python"
 
-# 1. Pinned, hash-checked, built packages only.
-"$venv_python" -m pip install --quiet --disable-pip-version-check \
-	--require-hashes --only-binary :all: -r "$here/harness/requirements.lock"
+# 1. Pinned, hash-checked, built packages only: the harness's pins and the
+#    project's own, in one install.
+if [ -n "$project" ] && [ -f "$project/requirements.lock" ]; then
+	"$venv_python" -m pip install --quiet --disable-pip-version-check \
+		--require-hashes --only-binary :all: \
+		-r "$here/harness/requirements.lock" -r "$project/requirements.lock"
+else
+	"$venv_python" -m pip install --quiet --disable-pip-version-check \
+		--require-hashes --only-binary :all: -r "$here/harness/requirements.lock"
+fi
 
 # 2. The folders of this repository, from copies, with no network.
 src="$EVALS_VENV/src"

@@ -97,6 +97,35 @@ class InstallScript(unittest.TestCase):
         for folder in ("platform-library", "harness", "project"):
             self.assertIn(f"{self.venv}/src/{folder}", second)
 
+    def test_r001_a_projects_own_pins_are_installed_with_the_harnesss(self) -> None:
+        # C005-10: a project that needs more packages keeps `requirements.lock`
+        # at the root of its folder; it is installed together with the
+        # harness's pins, in the same hash-checked install, so that a package
+        # pinned at two versions fails the install.
+        project_lock = self.project / "requirements.lock"
+        project_lock.write_text("example==1.0 \\\n    --hash=sha256:" + "0" * 64 + "\n")
+        done = self.run_script(str(self.project))
+        self.assertEqual(done.returncode, 0, done.stderr)
+        self.assertEqual(len(self.pip_calls()), 2, self.calls())
+        first = self.pip_calls()[0]
+        self.assertIn(f"-r {LOCK}", first)
+        self.assertIn(f"-r {project_lock}", first)
+        self.assertIn("--require-hashes", first)
+        self.assertIn("--only-binary :all:", first)
+
+    def test_r001_a_project_without_pins_gets_only_the_harnesss(self) -> None:
+        self.run_script(str(self.project))
+        first = self.pip_calls()[0]
+        self.assertEqual(first.count("-r "), 1)
+
+    def test_r001_a_projects_pins_are_never_installed_without_hash_checking(self) -> None:
+        (self.project / "requirements.lock").write_text("example==1.0\n")
+        self.run_script(str(self.project))
+        for call in self.pip_calls():
+            if "requirements.lock" in call:
+                self.assertIn("--require-hashes", call)
+                self.assertNotIn("--no-deps", call)
+
     def test_r001_it_installs_from_copies_and_leaves_the_repository_alone(self) -> None:
         # A build writes into the folder it builds; the folders of this
         # repository, platform's among them, must not be written to.

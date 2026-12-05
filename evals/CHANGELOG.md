@@ -4,6 +4,16 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-05
 
+- Decided: two additions to C-005, approved by the owner in chat and
+  agreed by `ask-boris`; version kept. C005-7: `cites_only_allowed` and
+  `citations_match` pass when no citation is given, and a case that needs
+  a citation names `has_citation` as well (OQ-050). C005-10: a project's
+  own packages come from a hash-pinned `requirements.lock` at the root of
+  its folder, installed together with the harness's pins in the step that
+  holds no key (OQ-051).
+- Added: `bin/install.sh` installs a project's `requirements.lock` in the
+  same hash-checked install as the harness's. 3 tests on a stub, written
+  first.
 - Changed: `harness/requirements.lock` now states a rule for a pin: only a
   release that has been on the public index for at least 7 days, and where
   a required range allows none that old, the oldest it allows. Pins

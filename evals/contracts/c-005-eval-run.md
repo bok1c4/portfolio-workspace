@@ -148,6 +148,11 @@ Decided from the case and the output alone.
   whose entry in `calls` reports no input or no output tokens fails the
   check. Embedding calls are not looked at.
 
+- **When nothing is cited.** `cites_only_allowed` and `citations_match`
+  pass when no citation is given; a case that needs a citation names
+  `has_citation` as well. So `cites_only_allowed` with an empty list
+  passes only for an output that cites nothing.
+
 A project cannot supply a check of its own. A check is added to this list
 by a change to this contract, so that every project is scored by the same
 published checks.
@@ -212,6 +217,18 @@ The script starts `python -m portfolio_evals run <file>` in an environment
 that was built beforehand, in a step that holds no key, from platform's
 library, the harness and the project's own package. So a project MUST be
 installable as a Python package from its folder.
+
+A project whose entry points or `prepare` import packages beyond
+platform's library keeps a file `requirements.lock` at the root of its
+folder: every such package and what it depends on, each at an exact
+version with sha256 hashes, built packages (wheels) only, for Linux on
+x86-64. It is installed together with the harness's own pins
+(`evals/harness/requirements.lock`) in the step that holds no key; a
+package pinned in both at two different versions fails the install. A
+project with no such file gets nothing more. Tools a project uses only for
+its own tests do not belong in it. The harness's file covers CPython 3.11
+to 3.14; which one version the gate's eval job uses is platform's to fix
+and is not fixed yet (evals P-010).
 
 **C005-11. The exit status.** (R-024)
 
@@ -302,7 +319,10 @@ address.
 
 ## Versioning
 
-`schema_version` is `1`. C005-7 was made exact on 2026-12-05 (what a
+`schema_version` is `1`. On 2026-12-05 two additions were made with the
+agreement of `ask-boris` and the owner's approval, version kept: what
+C005-7's two "every citation" checks do when nothing is cited, and a
+project's own `requirements.lock` in C005-10. C005-7 was made exact on 2026-12-05 (what a
 pattern is, the source as returned, tokens that are not reported, which
 kind of output a check applies to), with the agreement of `ask-boris` and
 the owner's approval; the version is kept. The spellings of C005-5, C005-10, C005-11 and
