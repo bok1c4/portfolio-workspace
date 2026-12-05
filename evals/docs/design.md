@@ -434,8 +434,11 @@ platform's (D-055). What this design needs from it, all asked in P-010:
 1. **The `evals` job gives the command what it needs:** Python 3.11 or
    newer; the five variables of C009-2 and the telemetry variables from the
    `development` environment on the step that runs the command (today the
-   step sets none); a read-only checkout of the branch `eval-results` in a
-   folder whose path the harness is told.
+   step sets none); the development values of the keys the project's own
+   description lists, since a feature may need more than the model library
+   does (`ask-boris` needs its development database, C-011); a read-only
+   checkout of the branch `eval-results` in a folder whose path the harness
+   is told. The harness reads none of these keys itself.
 2. **The result leaves the job** as a workflow artifact.
 3. **A publish job** runs after it: no model key, permission to write
    repository contents, limited by a rule on the repository so that this
