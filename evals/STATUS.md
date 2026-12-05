@@ -8,7 +8,7 @@
 | Brief | Approved 2026-12-04, amended 2026-12-04 |
 | Spec | Approved 2026-12-04, amended 2026-12-04 and 2026-12-05 |
 | Design document | Approved 2026-12-05 |
-| Code | In progress: T-01 and T-03 to T-10 built |
+| Code | In progress: T-01 and T-03 to T-11 built |
 | Eval set and published result | None |
 | Live deployment | None |
 
@@ -57,6 +57,12 @@ written first:
   watchdog thread ends the process at the deadline when the run is stuck
   inside a call. Writing the result these lead to is T-11's, and the
   command does not use them yet.
+- T-11: the result. A finished run and a run that did not finish are each
+  built in the format of C-010 and checked against its schema before the
+  one file is written; a result is never written over. Built for runs
+  whose checks are all fixed: the judge's part waits for T-15, and a
+  model's family is shown only when the map knows it (T-14). The command
+  does not write a result yet (T-12).
 
 `sh evals/bin/test.sh` runs two stages: tests on the standard library
 only, with no install and no network; and tests through platform's library

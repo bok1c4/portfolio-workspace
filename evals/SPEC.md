@@ -1073,22 +1073,22 @@ test and the rest wait for a later task of the design.
 | R-024 The exit status is the verdict | `test_r024_*` in `test_cli.py` and `test_run_evals_sh.py` | Partly (T-01): the five values, zero only for passed, an unexpected error and a misused command end non-zero. The verdict of a finished run and its status are in `test_verdict.py` (T-08). Ending the command with it waits for T-07 to T-11 |
 | R-025 Nothing lets a run pass below its thresholds | `test_r025_*` | Partly (T-01): the declared options are exactly the known ones, and the package's source is read to show it touches no environment variable. Each option tried on a failing run waits for T-08 |
 | R-026 Only development, only through the library | `test_r026_*` in `tests_on_fakes/test_platform_library.py` | Partly (T-03): a text call and an embedding call go through platform's library to its fake gateway, as development. Refusing to start in production, and a whole run observed, wait for T-07 |
-| R-027 Every run on main leaves a result | None yet | Not started |
-| R-028 What a result of a finished run says | `test_r028_*` in `test_evalset.py`, `test_specreader.py` and `tests_on_fakes/test_evalset_file.py` | Partly (T-04, T-05): the eval set's digest, and the spec's requirements that no case names. The result itself waits for T-11 |
-| R-029 A result shows each case's text | None yet | Not started |
-| R-030 A run that did not finish shows a reason and no score | None yet | Not started |
-| R-031 A result says how far it can be repeated | None yet | Not started |
+| R-027 Every run on main leaves a result | `test_r027_*` in `test_result.py` | Partly (T-11): a passed, a failed and an unfinished run each write one valid file. The command does not call the writer yet (T-12), and the `no_result` result is `publish`'s (T-25) |
+| R-028 What a result of a finished run says | `test_r028_*` in `test_result.py`, `test_schema.py`, `test_evalset.py`, `test_specreader.py` and `tests_on_fakes/test_evalset_file.py` | Partly (T-04, T-05, T-11): built and valid against the schema for runs whose checks are all fixed. The judge's part waits for T-15; a model's family is shown when the map knows it (T-14) |
+| R-029 A result shows each case's text | `test_r028_r029_a_case_shows_its_text_and_its_scores`, `test_r029_a_retrieval_case_shows_its_sources` | Built (T-11) |
+| R-030 A run that did not finish shows a reason and no score | `test_r030_*` in `test_result.py` and `test_schema.py` | Partly (T-11): the harness's own did-not-finish result. The result for a job that left none is `publish`'s (T-25) |
+| R-031 A result says how far it can be repeated | `test_r031_how_far_it_can_be_repeated` | Built (T-11) |
 | R-032 A judge gates only above the bar | None yet | Not started |
 | R-033 Results are published as files, with their history | None yet | Not started; depends on SQ-019 |
 | R-034 A published result is never changed | None yet | Not started; depends on SQ-019 |
 | R-035 A result that cannot be published fails the run | None yet | Not started; depends on SQ-019 |
-| R-036 Results carry their format's version | None yet | Not started |
-| R-037 Only runs on main are published | None yet | Not started; depends on SQ-019 |
+| R-036 Results carry their format's version | `test_r036_*` in `test_schema.py` and `test_result.py` | Partly (T-11): every result names its version, is checked against the schema before it is written, and every example of C-010 is accepted. The list of results is `publish`'s (T-24) |
+| R-037 Only runs on main are published | `test_r037_*` in `test_result.py` | Partly (T-11): the rule that says whether a run writes a file. The command does not use it yet (T-12); depends on SQ-019 |
 | R-038 A run reports itself as development telemetry | None yet | Not started; depends on OQ-032 |
 | R-039 A guide with a working example | None yet | Not started |
 | R-040 The harness spends allowance only on judging | None yet | Not started; depends on platform's fake gateway |
 | R-041 Judge agreement | None yet | Not started; depends on OQ-030, SQ-019 |
-| R-042 No key, token or address in what the harness writes itself | `test_r042_an_unexpected_error_is_reported_by_its_kind_only` | Partly (T-01): the command's own error line. Results and telemetry wait for T-11 and T-13 |
+| R-042 No key, token or address in what the harness writes itself | `test_r042_*` in `test_cli.py`, `test_result.py` and `test_schema.py` | Partly (T-01, T-11): the command's error line; a result holds errors by kind and fixed sentences only; a schema fault never repeats a value. Telemetry waits for T-13 |
 | R-043 Every case declares where its material comes from | `test_r043_a_case_with_no_source_kind_or_another_value` | Built (T-04) |
 | R-044 The judge is sent only the case and its output | None yet | Not started; depends on platform's fake gateway |
 | R-045 Preparation is measured apart from the run | `test_r045_a_preparation_without_a_maximum` | Partly (T-04, T-09): a preparation without a maximum is refused; it runs once, is measured apart, and fails as R-045 says (`test_r045_*` in `test_runner.py`). Showing it in a result waits for T-11 |

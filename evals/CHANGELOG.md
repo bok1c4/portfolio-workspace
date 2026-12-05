@@ -4,6 +4,28 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-05
 
+- Fixed: two notes from the coordinating session's review of pull request
+  103. A result is now written under another name and given its name only
+  when whole, so a process ended in the middle leaves no partial
+  `result.json` that a later write could not replace. A number that is not
+  finite is refused instead of being written as invalid JSON. 3 tests,
+  written first.
+- Added: design task T-11. `harness/portfolio_evals/result.py` builds the
+  result of a finished run and of a run that did not finish in the format
+  of C-010, and writes it as one file only after it passes the schema; a
+  file already there is never written over. It refuses to give a finished
+  result to a run over its allowance, of unknown usage, or with a case
+  still waiting for a judge. Every word the harness authors in a result is
+  a fixed word or sentence; an error is shown by its kind.
+  `harness/portfolio_evals/schema.py` checks a document against the
+  contract's schema, carried in the package as a copy a test holds
+  identical. The checker is the harness's own, about 130 lines, instead of
+  a new pinned dependency: it knows exactly the keywords the schema uses
+  and raises on any other. Every example of C-010 is now checked by a
+  test, which nothing did before. 32 tests of the result and 20 of the
+  schema, written first. Traceability of R-027 to R-031, R-036, R-037 and
+  R-042.
+- Added: OQ-058, a provider name outside the two C-010 allows.
 - Fixed: the watchdog did not end the process. It handed `os._exit` a
   member of the status enumeration instead of its number, so at the
   deadline the result was written, the watchdog's thread died on a type
