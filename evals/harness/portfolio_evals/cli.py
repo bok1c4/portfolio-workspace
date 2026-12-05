@@ -9,6 +9,7 @@ case (R-008).
 from __future__ import annotations
 
 import argparse
+import os
 import sys
 from collections.abc import Sequence
 from dataclasses import dataclass
@@ -32,8 +33,15 @@ OPTIONS: tuple[Option, ...] = (
     ),
 )
 
-# Environment variables the harness itself reads. None yet.
-VARIABLES_READ: tuple[str, ...] = ()
+# Environment variables the harness itself reads: the two GitHub sets for a
+# workflow run, which say whether this is a run on `main` in CI. They can
+# only refuse a dry run there (R-025); `_workflow_variables` is the one
+# place that reads them.
+VARIABLES_READ: tuple[str, ...] = ("GITHUB_ACTIONS", "GITHUB_REF")
+
+
+def _workflow_variables() -> dict[str, str]:
+    return {name: os.environ[name] for name in VARIABLES_READ if name in os.environ}
 
 
 class _UsageError(Exception):
@@ -70,18 +78,31 @@ def subparsers_of(parser: argparse.ArgumentParser) -> dict[str, argparse.Argumen
     return {}
 
 
+class _DryOnMain(Exception):
+    """`--dry` was given to a run on `main` in CI."""
+
+
 def run_eval_set(*, eval_set: Path, dry: bool) -> ExitStatus:
     """Run one eval set and return its verdict.
 
     The eval set is read, held to C-005 and to the project's spec, and its
     entry points are found; a fault in any of these is a refusal (R-003).
-    Running the cases to a verdict and a result is not built yet (design
-    tasks T-09 to T-11). Until then this never returns a pass.
+    With `dry`, the cases are then given to their entry points on platform's
+    fakes (R-009). A real run to a verdict and a result is not built yet; it
+    never returns a pass.
     """
     # Imported here: reading an eval set needs the built environment, and the
     # command's own handling of a misused command line must not.
-    from portfolio_evals import evalset_file, runner
+    from portfolio_evals import ending, evalset_file, runner
     from portfolio_evals.evalset import EvalSetRefused
+    from portfolio_evals.result import on_main_in_ci
+
+    # R-023: the 25 minutes count from when the command started.
+    deadline = ending.Deadline()
+    if dry and on_main_in_ci(_workflow_variables(), dry=False):
+        # A dry run measures nothing, so on `main` it must never stand in
+        # for the run that gates a deploy (R-025).
+        raise _DryOnMain
 
     try:
         loaded = evalset_file.load(eval_set)
@@ -91,6 +112,10 @@ def run_eval_set(*, eval_set: Path, dry: bool) -> ExitStatus:
         for fault in refused.faults:
             print(f"  - {fault}", file=sys.stderr)
         return ExitStatus.REFUSED
+    if dry:
+        from portfolio_evals import dryrun
+
+        return dryrun.run(loaded, deadline)
     raise NotImplementedError("running an eval set is not built yet")
 
 
@@ -106,6 +131,12 @@ def main(argv: Sequence[str]) -> int:
     except _UsageError as error:
         # The message is the parser's own, about the command line.
         print(f"portfolio_evals: {_usage_text(error)}", file=sys.stderr)
+        return ExitStatus.HARNESS_FAILED.value
+    except _DryOnMain:
+        print(
+            "portfolio_evals: --dry is refused on main in CI; a dry run measures nothing",
+            file=sys.stderr,
+        )
         return ExitStatus.HARNESS_FAILED.value
     except NotImplementedError:
         print("portfolio_evals: running an eval set is not built yet", file=sys.stderr)

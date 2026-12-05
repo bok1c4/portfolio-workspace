@@ -4,6 +4,27 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-05
 
+- Added: design task T-12. `harness/portfolio_evals/dryrun.py`: `run --dry`
+  checks the eval set as a real run does, runs the preparation and gives
+  every case to its entry point once on platform's fakes, with the run's
+  allowance and deadline. It scores no check, writes no result and says
+  that no quality was measured. `docs/guide.md`, a guide for a project
+  session, and `examples/evalset/example/`, a complete synthetic example
+  (description, spec with thresholds, eval set, entry points calling
+  platform's library) that a test dry-runs. `bin/run-evals.sh` tells a dry
+  run where platform's store files are, which the fakes read and the
+  installed library does not carry. 12 tests of the dry run on the fakes,
+  3 of the script and 3 of the variables, written first.
+- Decided: OQ-059, how a dry run ends. With no fault, status 0; an entry
+  point that raises or returns an output that does not meet C-005, status
+  1 with the cases named, and no check is scored against the fakes'
+  answers; `--dry` on `main` in CI is refused with status 4 before
+  anything runs. Given by the owner in chat on 2026-12-05. The harness now
+  reads two variables GitHub sets, `GITHUB_ACTIONS` and `GITHUB_REF`, in
+  one function, and declares them; they can only refuse. The wording for
+  SPEC.md and C005-16 is proposed and not yet in those files.
+- Added: OQ-060, platform's fakes need files the installed library does
+  not carry. Traceability of R-009 and R-039.
 - Fixed: two notes from the coordinating session's review of pull request
   103. A result is now written under another name and given its name only
   when whole, so a process ended in the middle leaves no partial

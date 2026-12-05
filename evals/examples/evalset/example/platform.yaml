@@ -1,0 +1,6 @@
+# The project description of the guide's example (contract C-001). The
+# harness reads only `project` from it: the name must be the folder's name
+# and the eval set's `project`. This example is not a deployed project and
+# is not at the repository root, so the gate never sees it.
+schema_version: 1
+project: example
