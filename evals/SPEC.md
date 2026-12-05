@@ -1041,7 +1041,7 @@ test and the rest wait for a later task of the design.
 | R-001 One command runs an eval set | `test_r001_*` in `test_cli.py`, `test_run_evals_sh.py` and `test_install_sh.py` | Partly (T-01): the command, its one eval set file, the script a project calls and the script that builds its environment. Running the cases waits for T-04 to T-07 |
 | R-002 The eval set is read from the project's folder | `test_r002_*` in `tests_on_fakes/test_evalset_file.py` | Partly (T-04): the eval set is read from one file, and its project must be the folder it is in and the one its description names. That the harness's own folder holds no other project's case is not tested yet |
 | R-003 A faulty eval set is refused before any model is called | `test_r003_*` in `test_evalset.py` and `tests_on_fakes/test_evalset_file.py` | Partly (T-04): every rule of C-005 that the file alone can show, each fault named with its case. Ending a run on a refusal, with no model call, waits for T-07 |
-| R-004 Every case names the requirement it proves | `test_r004_*` in `test_evalset.py` | Partly (T-04): a case naming no requirement, or one not written as an ID, is refused. That the ID exists in the project's spec waits for T-05 |
+| R-004 Every case names the requirement it proves | `test_r004_*` in `test_evalset.py`, `test_specreader.py` and `tests_on_fakes/test_evalset_file.py` | Built (T-04, T-05): a case naming no requirement, one not written as an ID, or one the project's spec does not have is refused |
 | R-005 The feature is called through the project's entry point | None yet | Not started |
 | R-006 The feature never sees what is expected | None yet | Not started |
 | R-007 A feature that breaks on a case fails that case | None yet | Not started |
@@ -1065,7 +1065,7 @@ test and the rest wait for a later task of the design.
 | R-025 Nothing lets a run pass below its thresholds | `test_r025_*` | Partly (T-01): the declared options are exactly the known ones, and the package's source is read to show it touches no environment variable. Each option tried on a failing run waits for T-08 |
 | R-026 Only development, only through the library | `test_r026_*` in `tests_on_fakes/test_platform_library.py` | Partly (T-03): a text call and an embedding call go through platform's library to its fake gateway, as development. Refusing to start in production, and a whole run observed, wait for T-07 |
 | R-027 Every run on main leaves a result | None yet | Not started |
-| R-028 What a result of a finished run says | None yet | Not started |
+| R-028 What a result of a finished run says | `test_r028_*` in `test_evalset.py`, `test_specreader.py` and `tests_on_fakes/test_evalset_file.py` | Partly (T-04, T-05): the eval set's digest, and the spec's requirements that no case names. The result itself waits for T-11 |
 | R-029 A result shows each case's text | None yet | Not started |
 | R-030 A run that did not finish shows a reason and no score | None yet | Not started |
 | R-031 A result says how far it can be repeated | None yet | Not started |
@@ -1085,7 +1085,7 @@ test and the rest wait for a later task of the design.
 | R-045 Preparation is measured apart from the run | `test_r045_a_preparation_without_a_maximum` | Partly (T-04): a preparation without a maximum is refused. Running and measuring it waits for T-09 |
 | R-046 A judge measurement stays inside its own allowance | None yet | Not started |
 | R-047 The family of every model is listed | None yet | Not started |
-| R-048 Thresholds equal the project's approved spec | None yet | Not started |
+| R-048 Thresholds equal the project's approved spec | `test_r048_*` in `test_specreader.py` and `tests_on_fakes/test_evalset_file.py` | Built (T-05): the table under "Thresholds in force" is read, compared in both directions, and the spec must be marked approved |
 | R-049 A result is published only as what the workflow says it is | None yet | Not started; depends on SQ-019 |
 
 ## Open questions

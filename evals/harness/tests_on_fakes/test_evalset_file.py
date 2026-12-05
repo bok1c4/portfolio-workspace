@@ -31,6 +31,25 @@ cases:
 """
 
 
+SPEC = """\
+# Spec: example
+
+- Status: Approved 2026-12-04
+
+### R-001: Answers with a source
+
+### R-002: Proven by tests only
+
+## Eval plan
+
+### Thresholds in force
+
+| Requirement | Cases | Must pass at least |
+| --- | --- | --- |
+| R-001 | 1 | 1 |
+"""
+
+
 class FromAFile(unittest.TestCase):
     def setUp(self) -> None:
         self._tmp = tempfile.TemporaryDirectory()
@@ -40,6 +59,7 @@ class FromAFile(unittest.TestCase):
             "schema_version: 1\nproject: example\nservice: api\ntarget: railway\n"
             "tests: sh test.sh\n"
         )
+        (self.project / "SPEC.md").write_text(SPEC)
         self.file = self.project / "evals" / "eval-set.yaml"
 
     def tearDown(self) -> None:
@@ -56,9 +76,33 @@ class FromAFile(unittest.TestCase):
             self.assertIn(name, str(caught.exception))
 
     def test_r002_an_eval_set_is_read_from_the_projects_folder(self) -> None:
-        result = self.load()
-        self.assertEqual(result.project, "example")
-        self.assertEqual(len(result.cases), 1)
+        loaded = self.load()
+        self.assertEqual(loaded.eval_set.project, "example")
+        self.assertEqual(len(loaded.eval_set.cases), 1)
+
+    def test_r028_the_specs_requirements_no_case_names_come_with_it(self) -> None:
+        self.assertEqual(self.load().requirements_without_case, ("R-002",))
+
+    def test_r048_a_threshold_that_is_not_the_specs_is_refused(self) -> None:
+        self.refused(GOOD.replace("{min_passed: 1, of: 1}", "{min_passed: 0, of: 1}"), "R-001")
+
+    def test_r004_a_requirement_the_spec_does_not_have_is_refused(self) -> None:
+        text = GOOD.replace("R-001", "R-007")
+        self.refused(text, "R-007", "answers-with-source")
+
+    def test_r048_a_project_without_a_spec_is_refused(self) -> None:
+        (self.project / "SPEC.md").unlink()
+        self.refused(GOOD, "SPEC.md")
+
+    def test_r048_a_spec_whose_thresholds_cannot_be_read_is_refused(self) -> None:
+        (self.project / "SPEC.md").write_text(SPEC.replace("Thresholds in force", "Thresholds"))
+        self.refused(GOOD, "Thresholds in force")
+
+    def test_r048_a_spec_that_is_not_approved_is_refused(self) -> None:
+        (self.project / "SPEC.md").write_text(
+            SPEC.replace("- Status: Approved 2026-12-04", "- Status: Draft, not approved")
+        )
+        self.refused(GOOD, "approved")
 
     def test_r003_a_file_that_is_not_yaml_is_refused(self) -> None:
         self.refused("cases: [unclosed\n", "YAML")
