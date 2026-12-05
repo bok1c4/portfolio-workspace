@@ -30,4 +30,16 @@ if [ ! -x "$python" ]; then
 	exit 4
 fi
 
+# A dry run uses platform's fakes, which read their schema and example
+# limits from platform/store. That folder is not part of the installed
+# library, so a dry run is told where it is. A real run is told nothing.
+for argument in "$@"; do
+	if [ "$argument" = "--dry" ] && [ -z "${PLATFORM_STORE_DIR:-}" ]; then
+		here=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
+		PLATFORM_STORE_DIR="$here/../../platform/store"
+		PLATFORM_STORE_DIR=$(CDPATH= cd -- "$PLATFORM_STORE_DIR" && pwd)
+		export PLATFORM_STORE_DIR
+	fi
+done
+
 exec "$python" -m portfolio_evals run "$@"

@@ -8,7 +8,7 @@
 | Brief | Approved 2026-12-04, amended 2026-12-04 |
 | Spec | Approved 2026-12-04, amended 2026-12-04 and 2026-12-05 |
 | Design document | Approved 2026-12-05 |
-| Code | In progress: T-01 and T-03 to T-11 built |
+| Code | In progress: T-01 and T-03 to T-12 built |
 | Eval set and published result | None |
 | Live deployment | None |
 
@@ -62,7 +62,14 @@ written first:
   one file is written; a result is never written over. Built for runs
   whose checks are all fixed: the judge's part waits for T-15, and a
   model's family is shown only when the map knows it (T-14). The command
-  does not write a result yet (T-12).
+  does not write a result yet.
+- T-12: the dry run, the guide and its example. `run --dry` checks the
+  eval set, then gives every case to its entry point on platform's fakes,
+  with no key and no result. It ends with 0 when nothing is wrong, 1 when
+  an entry point raised or returned a wrong output, and is refused on
+  `main` in CI (owner, OQ-059). `docs/guide.md` shows a project how to add
+  an eval set; `examples/evalset/example/` is its complete example. A real
+  run is still not built.
 
 `sh evals/bin/test.sh` runs two stages: tests on the standard library
 only, with no install and no network; and tests through platform's library

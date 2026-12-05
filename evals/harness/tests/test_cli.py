@@ -139,12 +139,20 @@ class NothingRelaxesARun(unittest.TestCase):
 
     def test_r025_the_harness_reads_only_the_variables_it_declares(self) -> None:
         # R-025: no variable may relax a run. The harness declares the
-        # environment variables it reads in `VARIABLES_READ`; this test reads
-        # the package's source and fails when it touches the environment in
-        # any way the table does not name. Today it reads none.
+        # environment variables it reads in `VARIABLES_READ`. This test reads
+        # the package's source and fails when the environment is touched
+        # anywhere but in the one function that reads exactly those names.
         found = set()
         for source in sorted((HARNESS_DIR / "portfolio_evals").rglob("*.py")):
             tree = ast.parse(source.read_text(), filename=str(source))
+            inside = {
+                id(node)
+                for function in ast.walk(tree)
+                if isinstance(function, ast.FunctionDef)
+                and function.name == "_workflow_variables"
+                and source.name == "cli.py"
+                for node in ast.walk(function)
+            }
             for node in ast.walk(tree):
                 name = None
                 if isinstance(node, ast.Attribute) and node.attr in ENVIRONMENT_NAMES:
@@ -154,18 +162,33 @@ class NothingRelaxesARun(unittest.TestCase):
                 elif isinstance(node, ast.ImportFrom) and node.module == "os":
                     hits = [a.name for a in node.names if a.name in ENVIRONMENT_NAMES]
                     name = hits[0] if hits else None
-                if name is not None:
+                if name is not None and id(node) not in inside:
                     found.add(f"{source.relative_to(HARNESS_DIR)}:{node.lineno}: {name}")
-        if not cli.VARIABLES_READ:
-            self.assertEqual(found, set(), "the harness touches the environment")
-        else:
-            self.fail(
-                "VARIABLES_READ is no longer empty: extend this test so that each "
-                "environment read is matched to a declared name, and look at R-025 again"
-            )
+        self.assertEqual(found, set(), "the harness touches the environment")
 
-    def test_r025_the_harness_declares_no_variable_yet(self) -> None:
-        self.assertEqual(tuple(cli.VARIABLES_READ), ())
+    def test_r025_the_one_reader_returns_only_declared_variables(self) -> None:
+        everything = {"GITHUB_ACTIONS": "true", "GITHUB_REF": "refs/heads/main",
+                      "EVALS_RELAX": "1", "GITHUB_TOKEN": "MARKER"}
+        with mock.patch.dict("os.environ", everything, clear=True):
+            self.assertEqual(cli._workflow_variables(),
+                             {"GITHUB_ACTIONS": "true", "GITHUB_REF": "refs/heads/main"})
+
+    def test_r025_the_harness_declares_exactly_the_two_workflow_variables(self) -> None:
+        # Adding a variable means changing this test and looking at R-025 again.
+        self.assertEqual(tuple(cli.VARIABLES_READ), ("GITHUB_ACTIONS", "GITHUB_REF"))
+
+    def test_r025_the_declared_variables_can_only_refuse(self) -> None:
+        # Whatever the two variables hold, a run that is not built to pass
+        # does not pass: the only thing they decide is refusing `--dry` on main.
+        for value in ("true", "false", "", "1"):
+            for ref in ("refs/heads/main", "refs/pull/7/merge", ""):
+                with self.subTest(actions=value, ref=ref), mock.patch.dict(
+                    "os.environ", {"GITHUB_ACTIONS": value, "GITHUB_REF": ref}
+                ):
+                    for argv in (["run", "no-such-file.yaml"],
+                                 ["run", "--dry", "no-such-file.yaml"]):
+                        status, _, _ = run_main(*argv)
+                        self.assertNotEqual(status, 0)
 
     def test_r008_no_option_repeats_a_case(self) -> None:
         # R-008, second criterion, as far as it can be said before a runner

@@ -17,6 +17,7 @@ SCRIPT = Path(__file__).resolve().parents[2] / "bin" / "run-evals.sh"
 STUB = """#!/bin/sh
 # Stands in for the environment's python: prints what it was asked to do.
 echo "stub-python $*"
+echo "store-dir ${PLATFORM_STORE_DIR:-none}"
 exit ${STUB_STATUS:-0}
 """
 
@@ -88,6 +89,31 @@ class RunEvalsScript(unittest.TestCase):
             done = run_script(env={"EVALS_VENV": str(venv)})
         self.assertEqual(done.returncode, 4)
         self.assertNotIn("stub-python", done.stdout)
+
+
+class TheFakesFiles(unittest.TestCase):
+    """Platform's fakes read their schema from platform/store, which is not
+    part of the installed library. A dry run is told where it is."""
+
+    def test_r009_a_dry_run_is_told_where_platforms_store_files_are(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            venv = make_environment(Path(tmp))
+            done = run_script("--dry", "eval-set.yaml", env={"EVALS_VENV": str(venv)})
+        store = SCRIPT.resolve().parents[2] / "platform" / "store"
+        self.assertIn(f"store-dir {store}", done.stdout)
+
+    def test_r009_a_place_already_named_is_kept(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            venv = make_environment(Path(tmp))
+            done = run_script("--dry", "eval-set.yaml",
+                              env={"EVALS_VENV": str(venv), "PLATFORM_STORE_DIR": "/elsewhere"})
+        self.assertIn("store-dir /elsewhere", done.stdout)
+
+    def test_r026_a_real_run_is_told_nothing_about_the_fakes(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            venv = make_environment(Path(tmp))
+            done = run_script("eval-set.yaml", env={"EVALS_VENV": str(venv)})
+        self.assertIn("store-dir none", done.stdout)
 
 
 if __name__ == "__main__":

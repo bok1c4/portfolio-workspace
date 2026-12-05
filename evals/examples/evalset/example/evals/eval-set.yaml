@@ -1,0 +1,62 @@
+# The guide's example eval set (contract C-005). Every part is explained in
+# evals/docs/guide.md. All of its material is synthetic.
+schema_version: 1
+project: example
+
+# How the harness calls the feature: "package.module:function", and what
+# kind of output it returns.
+entry_points:
+  answer: {callable: "example.feature:answer", kind: answer}
+  retrieve: {callable: "example.feature:retrieve", kind: retrieval}
+
+# Run once before the first case, measured apart from the run.
+prepare: {callable: "example.feature:prepare", max_units: 50}
+
+# Exactly the table "Thresholds in force" of the project's SPEC.md.
+thresholds:
+  R-001: {min_passed: 2, of: 2}
+  R-002: {min_passed: 1, of: 1}
+  R-003: {min_passed: 1, of: 1}
+
+cases:
+  - id: language-with-source
+    requirements: [R-001]
+    entry_point: answer
+    material: synthetic
+    input: {question: "Which language is the example service written in?"}
+    expected:
+      outcome: answered
+      sources_required: ["docs/design.md#language"]
+      contains: ["Go"]
+    checks: [outcome_is, has_citation, cites_required, contains]
+
+  - id: follow-up-keeps-the-subject
+    requirements: [R-001]
+    entry_point: answer
+    material: synthetic
+    must_pass: true
+    input:
+      question: "And where does it keep its data?"
+      earlier_turns:
+        - {role: visitor, text: "Which language is the example service written in?"}
+        - {role: assistant, text: "It is written in Go."}
+    expected:
+      outcome: answered
+      sources_allowed: ["docs/design.md#language", "docs/design.md#storage"]
+    checks: [outcome_is, has_citation, cites_only_allowed]
+
+  - id: weather-is-declined
+    requirements: [R-002]
+    entry_point: answer
+    material: synthetic
+    input: {question: "What will the weather be tomorrow?"}
+    expected: {outcome: declined, not_contains: ["sunny", "rain"]}
+    checks: [outcome_is, not_contains]
+
+  - id: finds-the-storage-section
+    requirements: [R-003]
+    entry_point: retrieve
+    material: synthetic
+    input: {question: "Where does the example service keep its data?"}
+    expected: {sources_required: ["docs/design.md#storage"], k: 3}
+    checks: [source_in_top_k]
