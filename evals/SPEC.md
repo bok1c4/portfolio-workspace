@@ -1054,13 +1054,13 @@ test and the rest wait for a later task of the design.
 | R-015 Agreement with the owner's labels is measured | None yet | Not started; depends on OQ-030 |
 | R-016 Labels come only from the owner | None yet | Not started |
 | R-017 A label set can show a careless judge | None yet | Not started |
-| R-018 A case passes only if all its checks pass | None yet | Not started |
-| R-019 A requirement is met by its threshold | None yet | Not started |
+| R-018 A case passes only if all its checks pass | `test_r018_*` in `test_verdict.py` | Partly (T-08): the rule and the names of the failed checks. Showing them in a result waits for T-11 |
+| R-019 A requirement is met by its threshold | `test_r019_*` in `test_verdict.py` | Partly (T-08): the first three criteria, and a threshold that does not fit its cases is never scored. Refusing such an eval set before a run waits for T-04 |
 | R-020 The run stays inside its allowance | None yet | Not started; depends on OQ-031 |
 | R-021 A run that cannot finish is told so before it starts | None yet | Not started; depends on platform OQ-061 (b) |
 | R-022 A refused or faulty model call ends the run | None yet | Not started; depends on platform's fake gateway |
 | R-023 The run ends itself before the job is cut off | None yet | Not started |
-| R-024 The exit status is the verdict | `test_r024_*` in `test_cli.py` and `test_run_evals_sh.py` | Partly (T-01): the five values, zero only for passed, an unexpected error and a misused command end non-zero. Verdicts of real runs wait for T-08 |
+| R-024 The exit status is the verdict | `test_r024_*` in `test_cli.py` and `test_run_evals_sh.py` | Partly (T-01): the five values, zero only for passed, an unexpected error and a misused command end non-zero. The verdict of a finished run and its status are in `test_verdict.py` (T-08). Ending the command with it waits for T-07 to T-11 |
 | R-025 Nothing lets a run pass below its thresholds | `test_r025_*` | Partly (T-01): the declared options are exactly the known ones, and the package's source is read to show it touches no environment variable. Each option tried on a failing run waits for T-08 |
 | R-026 Only development, only through the library | None yet | Not started; depends on platform's fake gateway |
 | R-027 Every run on main leaves a result | None yet | Not started |

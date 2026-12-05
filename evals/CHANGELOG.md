@@ -4,6 +4,15 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-05
 
+- Added: design task T-08. `harness/portfolio_evals/verdict.py`: a case
+  passes only if all its checks pass (R-018); a requirement is met when at
+  least its threshold of cases passed and no "must pass" case failed, a
+  case naming two requirements counting for both (R-019); a finished run
+  passed only if every requirement was met, and the exit status follows
+  the verdict (R-024). A fault of the eval set raises an error instead of
+  being scored. 19 tests, written first.
+- Changed: P-014 marked Applied (coordinating session's pull request 79,
+  decision D-070). Traceability of R-018, R-019 and R-024 in SPEC.md.
 - Added: design task T-06, in part. `harness/portfolio_evals/checks/fixed.py`
   with ten of the eleven fixed checks of C005-7 as pure functions, in a
   list a project cannot add to. 19 tests, written first, named for R-010.

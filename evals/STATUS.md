@@ -8,7 +8,7 @@
 | Brief | Approved 2026-12-04, amended 2026-12-04 |
 | Spec | Approved 2026-12-04, amended 2026-12-04 and 2026-12-05 |
 | Design document | Approved 2026-12-05 |
-| Code | In progress: tasks T-01 and T-06 of the design, each in part |
+| Code | In progress: T-08 built; T-01 and T-06 each in part |
 | Eval set and published result | None |
 | Live deployment | None |
 
@@ -26,6 +26,10 @@ written first:
   functions of a case's expected values and the feature's output.
   `citations_match` is not built: the contract does not say what kind of
   pattern it takes (OQ-049).
+- T-08: the verdict. A case passes only if all its checks pass; a
+  requirement is met by its threshold and its "must pass" cases; a
+  finished run passed only if every requirement was met; the exit status
+  follows the verdict.
 
 Tests run on the standard library only, with no install and no network.
 They are not run by the gate yet (see T-02 below); they are run by hand
@@ -33,8 +37,8 @@ with `sh evals/bin/test.sh`.
 
 ## Next
 
-T-08 (the verdict) and T-05 (reading a project's spec and its thresholds
-table) need no install and come next, one pull request each. T-04 (the
+T-05 (reading a project's spec and its thresholds table) needs no install
+and comes next. T-04 (the
 eval set file) reads YAML, which is a third-party package, so it waits for
 the go-ahead below.
 
@@ -66,4 +70,3 @@ the go-ahead below.
   (OQ-049).
 - `platform`: P-006 (a), P-010, P-011, its OQ-062 (k), and its side of
   SQ-019 (all in its OQ-064, none built).
-- The coordinating session: proposal P-014.
