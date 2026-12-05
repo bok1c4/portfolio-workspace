@@ -393,5 +393,58 @@ class AmountsThatAreNotNumbers(unittest.TestCase):
             runner.prepare(prepared([entry.call_using(float("inf"))]))
 
 
+class UsageOfACaseThatFailed(unittest.TestCase):
+    """S-19 (OQ-061): calls such a case made may be missing from the total."""
+
+    POINTS = {
+        "answer": {"callable": f"{ENTRY}:answer", "kind": "answer"},
+        "raises": {"callable": f"{ENTRY}:spend_then_raise", "kind": "answer"},
+        "wrong": {"callable": f"{ENTRY}:spend_then_malformed", "kind": "answer"},
+        "wrong_calls": {"callable": f"{ENTRY}:malformed_calls", "kind": "answer"},
+    }
+
+    def run_one(self, entry_point, calls=None):
+        entry.RECEIVED.clear()
+        entry.SPENDING[:] = [list(calls)] if calls is not None else []
+        meter = allowance.Meter(allowance.RUN_UNITS, allowance.RUN_REQUESTS)
+        cases = eval_set(case("a", "q?", entry_point=entry_point),
+                         case("b", "Which language?"), entry_points=self.POINTS)
+        return runner.run_cases(cases, meter=meter), meter
+
+    def test_r020_a_run_whose_cases_all_reported_is_not_estimated(self) -> None:
+        _, meter = self.run_one("answer")
+        self.assertFalse(meter.estimated)
+
+    def test_r020_a_case_that_raised_marks_the_total_as_estimated(self) -> None:
+        results, meter = self.run_one("raises")
+        self.assertEqual(results[0].error, "RuntimeError")
+        self.assertTrue(meter.estimated)
+        self.assertEqual(meter.units, 3.0)  # only the second case's calls
+        self.assertFalse(meter.unknown)
+
+    def test_r020_a_wrong_output_with_well_formed_calls_has_them_counted(self) -> None:
+        results, meter = self.run_one("wrong", [entry.call_using(120), entry.call_using(30)])
+        self.assertEqual(results[0].error, runner.MALFORMED)
+        self.assertEqual(meter.units, 153.0)
+        self.assertTrue(meter.estimated)
+        self.assertEqual(len(results[0].calls), 2)  # shown with the case in a result
+
+    def test_r020_a_wrong_output_with_wrong_calls_has_none_counted(self) -> None:
+        results, meter = self.run_one("wrong_calls")
+        self.assertEqual(meter.units, 3.0)
+        self.assertTrue(meter.estimated)
+        self.assertEqual(results[0].calls, ())
+
+    def test_r020_counted_calls_of_a_failed_case_can_use_up_the_allowance(self) -> None:
+        entry.RECEIVED.clear()
+        entry.SPENDING[:] = [[entry.call_using(1000)]]
+        meter = allowance.Meter(allowance.RUN_UNITS, allowance.RUN_REQUESTS)
+        cases = eval_set(case("a", "q?", entry_point="wrong"), case("b", "Which language?"),
+                         entry_points=self.POINTS)
+        with self.assertRaises(runner.AllowanceUsed):
+            runner.run_cases(cases, meter=meter)
+        self.assertEqual(len(entry.RECEIVED), 1)
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -12,7 +12,9 @@
   owner in chat; they add R-049; 2026-12-05, change S-17, listed in
   CHANGELOG.md, on usage that is not reported (OQ-055), approved by the
   owner in chat; 2026-12-05, change S-18, listed in CHANGELOG.md, on how a
-  dry run ends (OQ-059), approved by the owner in chat
+  dry run ends (OQ-059), approved by the owner in chat; 2026-12-05, change
+  S-19, listed in CHANGELOG.md, on the usage of a case that failed
+  (OQ-061), approved by the owner in chat
 
 This spec covers all nine goals of BRIEF.md for the first user, `ask-boris`.
 It says what the harness does, never how. A technology is named only where a
@@ -521,6 +523,11 @@ reaches its spec. See "Out of scope".
     as one request, and the result marks the total as estimated.
   - Given embedding calls made by the feature during a case, when the total
     is kept, then their units are counted.
+  - Given a case whose feature raised an error or returned an output that
+    does not meet C-005, when the total is kept, then the calls of that
+    output are counted if its list of calls is itself well formed, and the
+    result marks the total as estimated, since calls the case made may be
+    missing from it.
   - Given a preparation (R-045), when the total is kept, then its usage is
     not in it.
   - Given a run on `main`, when it starts and each time the harness learns

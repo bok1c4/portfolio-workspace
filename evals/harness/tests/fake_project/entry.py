@@ -97,3 +97,20 @@ def prepare(*args, **kwargs):
 
 def prepare_that_exits():
     raise SystemExit(0)
+
+
+def spend_then_raise(input):  # noqa: A002
+    RECEIVED.append(input)
+    raise RuntimeError("after its model calls")
+
+
+def spend_then_malformed(input):  # noqa: A002
+    """A wrong output whose list of calls is itself well formed."""
+    RECEIVED.append(input)
+    return {"outcome": "answered", "text": 5, "citations": [], "calls": SPENDING.pop(0)}
+
+
+def malformed_calls(input):  # noqa: A002
+    RECEIVED.append(input)
+    return {"outcome": "answered", "text": "x", "citations": [],
+            "calls": [call_using(40), {"kind": "text"}]}

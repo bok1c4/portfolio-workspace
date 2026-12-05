@@ -435,6 +435,13 @@ Each has an ADR where a real alternative existed.
   `usage_unknown`; a fallback call that reported its request does not
   change that. A preparation whose calls reported no units at all ends as
   "preparation failed" (R-045).
+- **Usage of a case that failed** (R-020, as amended by S-19). A case
+  whose feature raised reports no calls, and one whose output does not
+  meet C005-6 may report some. The calls of a wrong output are counted
+  when its list of calls is itself well formed. Either way the total is
+  marked as estimated, because calls the case made may be missing from it.
+  The harness cannot tell a case that raised before any call from one that
+  raised after ten.
 - **The deadline** (R-023) is 25 minutes from when the command started, as
   the spec says. The install step runs before it and uses some of the
   job's 30 minutes, so an install that takes more than about four minutes
@@ -723,6 +730,7 @@ are made in SPEC.md, C-005, C-010 and its schema; CHANGELOG.md lists them.
 | S-16 | R-042 covers what the harness writes itself; what an entry point returns or prints is the project's duty | R-042; C005-19 |
 | S-17 | Approved after the design, 2026-12-05 (OQ-055). Usage that is not reported: a fallback call is one request; "none reported" is read for units only; a preparation that reported no units fails | R-020, R-045; C010-10 |
 | S-18 | Approved after the design, 2026-12-05 (OQ-059). How a dry run ends: 0 with no fault; 1 when an entry point raised or returned a wrong output, no check scored; refused with 4 on `main` in CI | R-009, R-025; C005-16 |
+| S-19 | Approved after the design, 2026-12-05 (OQ-061). A case that raised or returned a wrong output: its well-formed calls are counted and the total is marked estimated | R-020; C010-8 |
 
 Withdrawn before approval: ending a run when the calls a feature reported
 differ from the calls the library made (ADR-0003, OQ-045).
