@@ -177,15 +177,15 @@ def handle(
 def _steps(run, asking, question, earlier_turns, retrieve, suggestion) -> Result:
     scope_messages = _scope_messages(question, earlier_turns)
 
-    def scope() -> str:
+    def scope() -> tuple[str, str]:
         reply = asking.generate(scope_messages, max_output_tokens=SCOPE_MAX_OUTPUT_TOKENS)
         run.calls.append(_text_call(reply))
         return _read_scope(reply.text)
 
-    decided = run.attempt(scope)
-    if decided in _DECLINE_REASONS:
-        return results.declined(decided, suggestion=suggestion)
-    query = decided[:QUERY_MAX_CHARS].strip()
+    form, rest = run.attempt(scope)
+    if form == "DECLINE":
+        return results.declined(rest, suggestion=suggestion)
+    query = rest[:QUERY_MAX_CHARS].strip()
 
     def search() -> Retrieved:
         try:
@@ -252,8 +252,8 @@ class _Run:
             self._retried = True
 
 
-def _read_scope(text: str | None) -> str:
-    """A reason to decline, or the rewritten question; `_NoForm` for anything else.
+def _read_scope(text: str | None) -> tuple[str, str]:
+    """`("DECLINE", reason)` or `("QUERY", rewritten question)`; `_NoForm` for anything else.
 
     Only the first line that is not empty is read, and only in the two
     exact forms; whatever else the model wrote is discarded.
@@ -264,9 +264,9 @@ def _read_scope(text: str | None) -> str:
     word, _, rest = lines[0].partition(" ")
     rest = rest.strip()
     if word == "DECLINE" and rest in _DECLINE_REASONS:
-        return rest
+        return word, rest
     if word == "QUERY" and rest:
-        return rest
+        return word, rest
     raise _NoForm
 
 

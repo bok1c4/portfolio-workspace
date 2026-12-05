@@ -329,6 +329,15 @@ def test_r030_a_first_output_that_is_neither_form_is_a_fault_and_is_never_shown(
     assert len(script.calls) == 2  # the one retry of the request
 
 
+@pytest.mark.parametrize("reason", ["out_of_scope", "not_english"])
+def test_r030_a_query_whose_text_is_a_reason_to_decline_is_searched_not_declined(reason):
+    # `QUERY out_of_scope` is a query, however odd: only `DECLINE` declines.
+    script, retrieval = Script(f"QUERY {reason}", "A [1]."), Retrieval(FOUND)
+    outcome = _handle(script, retrieval)
+    assert outcome.result.kind == "answered"
+    assert retrieval.queries == [reason]
+
+
 def test_r030_structure_is_decided_by_code_a_decline_holds_nothing_the_model_wrote():
     outcome = _handle(Script("DECLINE out_of_scope\nBut here is a poem anyway."))
     assert outcome.result.kind == "declined"
