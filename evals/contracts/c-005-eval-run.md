@@ -119,19 +119,34 @@ report them instead, so that this does not rest on the project, is open
 **C005-7. Fixed checks.** (R-010)
 Decided from the case and the output alone.
 
-| Check | Passes when | Reads from `expected` |
-| --- | --- | --- |
-| `outcome_is` | `outcome` equals the expected one | `outcome` |
-| `has_citation` | at least one citation is given | nothing |
-| `cites_required` | every listed source is among the citations | `sources_required` |
-| `cites_only_allowed` | no citation is outside the list | `sources_allowed` |
-| `contains` | `text` holds every listed string, case ignored | `contains` |
-| `not_contains` | `text` holds none of the listed strings, case ignored | `not_contains` |
-| `max_length` | `text` is no longer than the given number of characters | `max_chars` |
-| `source_in_top_k` | every listed source is among the first `k` of `sources` (a `retrieval` output) | `sources_required`, `k` |
-| `max_text_calls` | the case made no more text calls than the given number | `max_text_calls` |
-| `max_call_tokens` | no text call of the case used more input or output tokens than given, as the provider reported them | `max_input_tokens`, `max_output_tokens` |
-| `citations_match` | every citation's `source` matches at least one of the listed patterns | `source_patterns` |
+| Check | Passes when | Reads from `expected` | Applies to |
+| --- | --- | --- | --- |
+| `outcome_is` | `outcome` equals the expected one | `outcome` | answer |
+| `has_citation` | at least one citation is given | nothing | answer |
+| `cites_required` | every listed source is among the citations | `sources_required` | answer |
+| `cites_only_allowed` | no citation is outside the list | `sources_allowed` | answer |
+| `contains` | `text` holds every listed string, case ignored | `contains` | answer |
+| `not_contains` | `text` holds none of the listed strings, case ignored | `not_contains` | answer |
+| `max_length` | `text` is no longer than the given number of characters | `max_chars` | answer |
+| `citations_match` | every citation's `source` matches at least one of the listed patterns | `source_patterns` | answer |
+| `source_in_top_k` | every listed source is among the first `k` of `sources` | `sources_required`, `k` | retrieval |
+| `max_text_calls` | the case made no more text calls than the given number | `max_text_calls` | answer, retrieval |
+| `max_call_tokens` | no text call of the case used more input or output tokens than given, as the provider reported them | `max_input_tokens`, `max_output_tokens` | answer, retrieval |
+
+- **Which output a check applies to.** A case's output is of the kind its
+  entry point declares (C005-2). An eval set in which a case names a check
+  that does not apply to that kind is refused before any model call
+  (R-003).
+- **A source is read as returned.** Where a check reads a citation's
+  source, it is the `source` field of C005-6 exactly as the entry point
+  returned it. Nothing is stripped or normalised.
+- **Patterns.** Each entry of `source_patterns` is a regular expression in
+  Python's `re` syntax. A citation matches when its whole source matches
+  the expression, case respected. A pattern that is not a valid expression
+  means the eval set is refused before any model call (R-003).
+- **Tokens that are not reported.** For `max_call_tokens`, a text call
+  whose entry in `calls` reports no input or no output tokens fails the
+  check. Embedding calls are not looked at.
 
 A project cannot supply a check of its own. A check is added to this list
 by a change to this contract, so that every project is scored by the same
@@ -287,7 +302,10 @@ address.
 
 ## Versioning
 
-`schema_version` is `1`. The spellings of C005-5, C005-10, C005-11 and
+`schema_version` is `1`. C005-7 was made exact on 2026-12-05 (what a
+pattern is, the source as returned, tokens that are not reported, which
+kind of output a check applies to), with the agreement of `ask-boris` and
+the owner's approval; the version is kept. The spellings of C005-5, C005-10, C005-11 and
 C005-17 were filled in on 2026-12-05 from the approved design. C005-19 and the last case of C005-13 were added
 on 2026-12-05 with the agreement of `ask-boris`; both are additions and
 keep the version.

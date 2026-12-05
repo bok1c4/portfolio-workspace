@@ -6,6 +6,7 @@ standard library only, so they run with no install and no network.
 
 from __future__ import annotations
 
+import ast
 import io
 import os
 import subprocess
@@ -19,6 +20,9 @@ from portfolio_evals import cli
 from portfolio_evals.status import ExitStatus
 
 HARNESS_DIR = Path(__file__).resolve().parents[1]
+
+# Every way the standard library reads an environment variable.
+ENVIRONMENT_NAMES = frozenset({"environ", "environb", "getenv", "getenvb"})
 
 
 def run_main(*argv: str) -> tuple[int, str, str]:
@@ -144,9 +148,34 @@ class NothingRelaxesARun(unittest.TestCase):
                         found.add((command, flag))
         self.assertEqual(found, {(o.command, o.flag) for o in cli.OPTIONS})
 
-    def test_r025_the_harness_reads_no_variable_that_could_relax_a_run(self) -> None:
-        # The variables the harness itself reads are declared in one table too.
-        # Today it reads none.
+    def test_r025_the_harness_reads_only_the_variables_it_declares(self) -> None:
+        # R-025: no variable may relax a run. The harness declares the
+        # environment variables it reads in `VARIABLES_READ`; this test reads
+        # the package's source and fails when it touches the environment in
+        # any way the table does not name. Today it reads none.
+        found = set()
+        for source in sorted((HARNESS_DIR / "portfolio_evals").rglob("*.py")):
+            tree = ast.parse(source.read_text(), filename=str(source))
+            for node in ast.walk(tree):
+                name = None
+                if isinstance(node, ast.Attribute) and node.attr in ENVIRONMENT_NAMES:
+                    name = node.attr
+                elif isinstance(node, ast.Name) and node.id in ENVIRONMENT_NAMES:
+                    name = node.id
+                elif isinstance(node, ast.ImportFrom) and node.module == "os":
+                    hits = [a.name for a in node.names if a.name in ENVIRONMENT_NAMES]
+                    name = hits[0] if hits else None
+                if name is not None:
+                    found.add(f"{source.relative_to(HARNESS_DIR)}:{node.lineno}: {name}")
+        if not cli.VARIABLES_READ:
+            self.assertEqual(found, set(), "the harness touches the environment")
+        else:
+            self.fail(
+                "VARIABLES_READ is no longer empty: extend this test so that each "
+                "environment read is matched to a declared name, and look at R-025 again"
+            )
+
+    def test_r025_the_harness_declares_no_variable_yet(self) -> None:
         self.assertEqual(tuple(cli.VARIABLES_READ), ())
 
     def test_r008_no_option_repeats_a_case(self) -> None:

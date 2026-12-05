@@ -14,7 +14,7 @@ license = { text = "MIT" }
 dependencies = []
 
 [tool.setuptools]
-packages = ["portfolio_evals"]
+packages = ["portfolio_evals", "portfolio_evals.checks"]
 
 [tool.ruff]
 line-length = 100
