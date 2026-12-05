@@ -4,6 +4,21 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-05
 
+- Added: a first part of design task T-10, `ask_boris/request.py`: the
+  checks on a request as functions that call nothing. `parse` refuses a
+  body that is not in the form of C-006 (rule C006-5), an empty question,
+  a question over 500 characters, more than 6 earlier turns or more than
+  4,000 characters of them, naming the limit and repeating nothing that
+  was sent (R-011). `check_where_from` refuses an origin that is not the
+  site's, no origin, and a body not declared as JSON (R-038). Tests
+  written first: `tests/test_request.py`.
+- Changed: the fake of the service applies the same checks, so a page
+  that passes its tests against the fake sends what the real service will
+  accept: the body's declared type always, the origin when the fake is
+  started with `--origin`. A question that begins with "fake:" and is not
+  on the written list is refused instead of answered, so a typing mistake
+  in a test cannot pass (R-046). From the coordinating session's review
+  of pull request 93.
 - Fixed: SPEC.md, the tables under "Thresholds in force" and "Thresholds
   from stage B". Six of their rows (R-036, R-002, R-037, R-007, R-005 and
   R-001) had been overwritten with traceability text by this session's own
