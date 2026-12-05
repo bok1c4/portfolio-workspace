@@ -18,6 +18,7 @@ import json
 import math
 import re
 import unicodedata
+import urllib.parse
 from collections.abc import Iterable
 from dataclasses import dataclass
 
@@ -36,6 +37,8 @@ _KINDS = ("repository", "site", "profile", "other_repository")
 
 _HEADING = re.compile(r"^(#{1,6})[ \t]+(.*?)[ \t]*#*[ \t]*$")
 _FENCE = re.compile(r"^[ ]{0,3}(`{3,}|~{3,})")
+# A code block closes only on a fence that stands alone on its line.
+_CLOSING_FENCE = re.compile(r"^[ ]{0,3}(`{3,}|~{3,})[ \t]*$")
 _TABLE_RULE = re.compile(r"^\|?[ \t]*:?-{3,}:?[ \t]*(\|[ \t]*:?-{3,}:?[ \t]*)*\|?[ \t]*$")
 _STATUS_LINE = re.compile(r"\bStatus\b[^:\n]*:(.*)$")
 _NOT_DECIDED = re.compile(r"\b(Draft|Not started|Proposed)\b")
@@ -124,7 +127,8 @@ def chunk(source: Source) -> list[Passage]:
     text = _normalise(source.text)
     lines = text.split("\n")
     document_status = _document_status(lines, source.path)
-    base = f"https://github.com/{source.repository}/blob/{source.commit}/{source.path}"
+    escaped_path = urllib.parse.quote(source.path, safe="/")
+    base = f"https://github.com/{source.repository}/blob/{source.commit}/{escaped_path}"
     name = source.path.rsplit("/", 1)[-1]
     per_item = name == "OPEN_QUESTIONS.md"
 
@@ -230,13 +234,14 @@ def _sections(lines: list[str]) -> list[_Section]:
             block = []
 
     for line in lines:
-        fence_match = _FENCE.match(line)
         if fence is not None:
             block.append(line)
-            if fence_match and fence_match.group(1).startswith(fence):
+            closing = _CLOSING_FENCE.match(line)
+            if closing and closing.group(1).startswith(fence):
                 fence = None
                 close_block()
             continue
+        fence_match = _FENCE.match(line)
         if fence_match:
             # A code block is one block, blank lines and all, on its own.
             close_block()
