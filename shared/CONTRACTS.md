@@ -94,6 +94,26 @@ Three things follow from that rule:
   `usage.lower_bound`, `attempted` and a reader rule, C010-17, before any
   result was published, so its format version is kept. The site meets
   C010-17 when it writes its spec.
+- **C-005** was made more exact four times on 2026-12-05, during the
+  build of the harness (evals P-015). Each was agreed by `ask-boris`, the
+  one consumer with an approved spec, and approved by the owner in the
+  `evals` session, as D-069 asks; each is an addition or a clarification,
+  so the version is kept.
+  - C005-7, the fixed checks: which kind of output each check applies to;
+    a pattern of `citations_match` is a regular expression the whole source
+    must match; a source is read as returned; a text call that reports no
+    tokens fails `max_call_tokens`.
+  - C005-7: `cites_only_allowed` and `citations_match` pass when nothing
+    is cited, so a case that needs a citation names `has_citation` as well.
+  - C005-10: a project that needs packages beyond platform's library keeps
+    a hash-pinned `requirements.lock` at the root of its folder, installed
+    with the harness's pins in the step that holds no key.
+  - C005-10: the two lock files are compared before anything is installed.
+    For a package in both, the version must be the same and every hash the
+    project lists must be one the harness lists.
+
+  Which Python version the gate's eval job uses is not fixed yet, and a
+  lock of built packages depends on it (evals P-010, for `platform`).
 - **C-011** exists because `platform` owns the Supabase projects (D-054) and
   `ask-boris` cannot build its first slice without a database. Providing
   the databases is not yet a goal in platform's approved brief. Any later
