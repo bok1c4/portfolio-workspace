@@ -4,6 +4,18 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-05
 
+- Added: design task T-10. `harness/portfolio_evals/ending.py` gives the
+  did-not-finish reason for whatever ends a run early: "limit reached",
+  "no capacity" or a fault from the client library, each with its own
+  reason, and the run's own endings (allowance, time limit, preparation).
+  A deadline of 25 minutes is looked at before every case and after the
+  last, so no case starts after it and a run that ends after it gets no
+  verdict. A watchdog thread writes the result and ends the process at
+  the deadline when the main thread is still inside a call; exactly one
+  of the run and the watchdog writes a result. 17 tests on the standard
+  library and 2 with platform's own error classes, written first. The
+  errors in those 2 are made by the test: no test yet makes the fake
+  gateway itself refuse. Traceability of R-022 and R-023.
 - Decided: amendment S-17 to SPEC.md (R-020, R-045), docs/design.md and
   C-010 (the meaning of `usage_unknown`; the contract is Proposed and the
   format version stays 1, since no result is published). It writes down
