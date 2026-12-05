@@ -1174,36 +1174,36 @@ approved and before the code, and each names its requirement.
 
 | Requirement | Test or eval case | Status |
 | --- | --- | --- |
-| R-001 Answers from the source material | Eval group E-3 (stage B); `test_r001_...` in `tests/test_answer.py` | In part: the third criterion, a marked gap, is proven by tests with scripted output. The first two wait for the eval set (T-13, T-17) |
+| R-001 Answers from the source material | Eval group E-3 (stage B); `test_r001_...` in `tests/test_answer.py` and `tests/test_pipeline.py` | In part: the third criterion, a marked gap, is proven by tests with scripted output. The answering call is sent only the retrieved passages, numbered. The first two criteria wait for the eval set (T-13, T-17) |
 | R-002 Every answer is cited | Eval group E-2; `test_r002_...` in `tests/test_answer.py` | In part: every line shown ends with a real mark, and nothing kept means "does not know". No eval case yet |
 | R-003 Citations are real | `test_r003_...` in `tests/test_answer.py` | Met by the result builder: a mark for a passage that was not sent drops its line, and citations are built from the passages sent |
 | R-004 A citation opens its source | `test_r004_...` in `tests/test_chunker.py` and `tests/test_answer.py` | In part: a repository passage's link, title and section, and the citation built from them. The site's pages have no reader (T-18) |
-| R-005 Says when it does not know | Eval group E-4; `test_r005_...` in `tests/test_answer.py` | In part: `UNKNOWN`, or nothing kept, gives "does not know". The retrieval cut-off is T-07; no eval case yet |
-| R-006 Declines what is not about the owner's work | Eval group E-5 | Not written |
+| R-005 Says when it does not know | Eval group E-4; `test_r005_...` in `tests/test_answer.py` and `tests/test_pipeline.py` | In part: `UNKNOWN`, or nothing kept, gives "does not know"; so does a retrieval that finds nothing, with no second call. The retrieval cut-off is T-07; no eval case yet |
+| R-006 Declines what is not about the owner's work | Eval group E-5; `test_r006_...` in `tests/test_pipeline.py` | In part: a first call that writes `DECLINE out_of_scope` gives "declined" with the example question, and nothing else is done. Whether a model sorts questions rightly is the eval's; no eval case yet |
 | R-007 Personal and hiring questions only from the profile | Eval groups E-2, E-4; `test_r007_...` in `tests/test_answer.py` | In part: "does not know" points to the contact page, and a profile passage is cited as the profile. The profile itself waits on the owner (OQ-017); no eval case yet |
-| R-008 Undecided things are presented as undecided | Eval group E-3 (stage B); `test_r008_...` in `tests/test_chunker.py` | In part: passages carry their status mark. Telling the model, and the eval case, are T-08 and T-17 |
-| R-009 Follow-up questions | Eval group E-2; test | Not written |
-| R-010 English only | Eval group E-5; `test_r010_...` in `tests/test_results.py` | In part: the wording is English and a decline for another language exists. Deciding the language is the pipeline's (T-08); no eval case yet |
+| R-008 Undecided things are presented as undecided | Eval group E-3 (stage B); `test_r008_...` in `tests/test_chunker.py`; `test_r008_...` in `tests/test_pipeline.py` | In part: passages carry their status mark, the mark is sent with the passage and the rules of the answering call say what to do with it. The eval case is T-17 |
+| R-009 Follow-up questions | Eval group E-2; `test_r009_...` in `tests/test_pipeline.py` | In part: earlier turns go to the first call, the most recent that fit 2,800 characters, and its rewrite is what is searched and answered; without turns nothing of another request is used. The count of a follow-up is T-10; no eval case yet |
+| R-010 English only | Eval group E-5; `test_r010_...` in `tests/test_results.py`; `test_r010_...` in `tests/test_pipeline.py` | In part: the wording is English, and a first call that writes `DECLINE not_english` gives the decline for another language. Whether a model tells the language is the eval's; no eval case yet |
 | R-011 Bounded input | `test_r011_...` in `tests/test_request.py` | In part: a request over a limit, an empty question and a request not in the form of C006-5 are refused by a function that calls nothing, naming the limit. That the service calls it before any model call or count is T-10 |
 | R-012 Whole answers only | `test_r012_...` in `tests/test_answer.py` | In part: a result is one whole text, and an unavailable one holds nothing a model wrote. The one response body is T-10 |
-| R-013 A limit is told apart | `test_r013_...` in `tests/test_results.py` | In part: the three results and their wording. Turning a refusal of platform's library into them is T-08 |
-| R-014 No capacity is told apart | `test_r014_...` in `tests/test_results.py` | In part: the result and its wording. Turning a refusal of platform's library into it is T-08 |
+| R-013 A limit is told apart | `test_r013_...` in `tests/test_results.py` and `tests/test_pipeline.py` | In part: the three results and their wording; a refusal of platform's library, at a text call or the embedding, becomes the result for its limit and no further call is made, also through platform's library against its fakes. The response is T-10 |
+| R-014 No capacity is told apart | `test_r014_...` in `tests/test_results.py` and `tests/test_pipeline.py` | In part: the result and its wording; no capacity, after the one retry, becomes it, also through platform's library against its fakes. The response is T-10 |
 | R-015 Ready check | Test | Not written |
 | R-016 Example questions | Test | Not written |
 | R-017 What is indexed | `test_r017_...` in `tests/test_store_memory.py` and `tests/test_updater.py` | In part: an update refuses a synthetic passage unless it is a development update. Reading only the pinned sources is the source reader's (T-03), which waits on OQ-017 |
 | R-018 The index states its version | `test_r018_...` in `tests/test_chunker.py`, `tests/test_store_memory.py` and `tests/test_updater.py` | In part: each passage names its source and version; an update completes the version computed from its passages; a store searches only a complete version's own passages. Recording and checking the version need the source reader (T-03); the Postgres store waits on C-011 |
 | R-019 An update embeds only what changed | `test_r019_...` in `tests/test_chunker.py`, `tests/test_store_memory.py` and `tests/test_updater.py` | Met on the in-memory store: only texts without an embedding are embedded; an update stops at its maximum and keeps what it embedded; where no usage is reported it counts its own estimate. Reading the rate from platform's configuration, and the Postgres store, are still to come |
-| R-020 Counted calls per question | Test | Not written |
-| R-021 Size of a model call | `test_r021_...` in `tests/test_chunker.py` | In part: passages are cut to size, except a single paragraph, item, row or code block that is longer on its own (OQ-046). The budgets of the two calls are T-07 and T-08 |
+| R-020 Counted calls per question | `test_r020_...` in `tests/test_pipeline.py` | In part: the worst paths make 3 text calls and never a fourth, and every call is listed. The check on each eval case is T-13 |
+| R-021 Size of a model call | `test_r021_...` in `tests/test_chunker.py` and `tests/test_pipeline.py` | In part: passages are cut to size, except a single paragraph, item, row or code block that is longer on its own (OQ-046); both calls set their output limit, and the largest requests the limits allow are within 3,000 estimated tokens for text that needs no escaping (OQ-053). The passage budget is T-07 |
 | R-022 Answer time | Monitoring | Not written |
 | R-023 Memory | `test_r023_description_states_the_memory_budget` in `tests/test_description.py`; monitoring | In part: the budget is stated. Nothing is measured; depends on OQ-025 |
 | R-024 Sleeps when idle | Test | Not written |
 | R-025 The gate | `test_r025_...` in `tests/test_description.py`, `tests/test_package.py` and `tests/test_test_tools.py` | In part: the description names the test command, and that command installs its tools only from locks with hashes. The eval command is not named yet; a strict expected-failure test marks it (design tasks T-13, T-14) |
 | R-026 No question or answer text is kept in production | Test | Not written |
 | R-027 The visitor's address | Test | Not written; depends on OQ-020, OQ-032 |
-| R-028 One question per request | Test | Not written |
-| R-029 Models only through platform's library | `test_r029_...` in `tests/test_updater.py` | In part: the updater embeds through platform's library, proven against platform's fakes. The pipeline is T-08 |
-| R-030 Embedded instructions change nothing | Eval groups E-2, E-5 | Not written |
+| R-028 One question per request | `test_r028_...` in `tests/test_pipeline.py` | In part: every text call of a request is made in one question, and through platform's library against its fakes one request counts one question and two count two. The HTTP layer is T-10 |
+| R-029 Models only through platform's library | `test_r029_...` in `tests/test_updater.py` and `tests/test_pipeline.py` | In part: the updater embeds, and the pipeline asks, through platform's library, proven against platform's fakes; the pipeline imports no other client. The eval run with only the fakes reachable is T-13 |
+| R-030 Embedded instructions change nothing | Eval groups E-2, E-5; `test_r030_...` in `tests/test_pipeline.py` | In part: the question, the turns and the passages are sent as the user message and never reach the rules; turns go to the first call only; a first output in neither form is a fault and is never shown. Whether a model follows a planted instruction is the eval's; no eval case yet |
 | R-031 Requests from the site's pages only | Test | Not written; depends on OQ-032 |
 | R-032 Eval cases come only from published material | Test | Not written |
 | R-033 Telemetry | Test | Not written |
@@ -1213,12 +1213,12 @@ approved and before the code, and each names its requirement.
 | R-037 Answers are short | Eval group E-2; `test_r037_...` in `tests/test_answer.py` | In part: lines beyond 1,200 characters are left out whole. No eval case yet |
 | R-038 A request from elsewhere is refused before any model call | `test_r038_...` in `tests/test_request.py` | In part: another origin, no origin and a body not declared as JSON are refused by a function that calls nothing. That the service calls it first, with the site's origins, is T-10; depends on OQ-032 |
 | R-039 No production deploy without the judged checks | Test | Not written |
-| R-040 Failures are told apart | `test_r040_...` in `tests/test_results.py` | In part: the result takes no detail of a failure. Its three other criteria are T-08 |
+| R-040 Failures are told apart | `test_r040_...` in `tests/test_results.py` and `tests/test_pipeline.py` | In part: the result takes no detail of a failure; a fault is retried once for the whole request; an index without this build's version or a database that cannot be reached is "unavailable" before a question is opened; a database failing during retrieval ends the question with no further call. Proven on the in-memory store; the Postgres store and the ready check are T-05 and T-11 |
 | R-041 Removed sources leave the index | `test_r041_...` in `tests/test_store_memory.py` | In part: a source left out of a version cannot be found in it, and the older version is untouched. The updater is T-06 |
-| R-042 A question ends within 60 seconds | Test | Not written |
+| R-042 A question ends within 60 seconds | `test_r042_...` in `tests/test_pipeline.py` | In part: with less than 25 seconds of the 60 left no call, embedding or retry is started, and the result is "unavailable", or "no capacity" when the call that would have been retried ended so. The response at 60 seconds is the HTTP layer's (T-10) |
 | R-043 Wake time | Monitoring | Not written |
 | R-044 The visitor's address is kept nowhere | Test | Not written |
-| R-045 No model is named in production | Test | Not written |
+| R-045 No model is named in production | `test_r045_...` in `tests/test_pipeline.py` | In part: through platform's library against its fakes, set to production, no call names a model. The service's production configuration is T-10 and T-14 |
 | R-046 A fake of the service for the site | `test_r046_...` in `tests/test_fake_service.py` | In part: the fake returns each of the seven results from its written list and both answers of the ready check, calls no model and listens on the loopback address only; nothing else in the package imports it; it refuses what the checks of R-011 and R-038 refuse, and a question that begins like one of its list and is not on it. That the deployed service treats the fake's questions as ordinary ones is proven with the HTTP layer (T-10). Its form is to be agreed with `site` (OQ-045) |
 
 ## Open questions
