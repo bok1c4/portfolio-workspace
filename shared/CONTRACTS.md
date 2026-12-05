@@ -8,22 +8,41 @@ entry or a change in its own `OPEN_QUESTIONS.md` under "Proposed changes to
 shared/".
 
 An entry with status **Proposed** names an interface the architecture expects.
-It is not yet something to build against: it becomes **Active** only when its
-schema exists at the stated location and both sides' specs refer to it.
+It is not yet something a consumer builds against. It becomes **Active** when
+both of these hold (D-069):
+
+- its schema or contract file exists at the stated location, and
+- the approved spec of the provider and the approved spec of at least one
+  consumer refer to it.
+
+Three things follow from that rule:
+
+- **The provider's own side.** A provider may build its own side of a
+  contract that is still Proposed once its approved spec and its approved
+  design refer to the contract's file. Without this, a contract with one
+  consumer could never be built before that consumer exists.
+- **A consumer that comes later.** A consumer whose spec is not yet approved
+  checks the contract when it writes its spec. What it needs changed is a
+  contract change.
+- **A contract change.** A change to an Active contract is proposed in the
+  proposing project's `OPEN_QUESTIONS.md`, agreed by the provider and every
+  consumer whose approved spec refers to it, and raises the contract's
+  version. Active does not mean finished: a rule the file itself marks as
+  open or unconfirmed is still open.
 
 ## Register
 
 | ID | Interface | Provider | Consumer(s) | Schema location | Status | Recorded |
 | --- | --- | --- | --- | --- | --- | --- |
-| C-001 | Deployment: how a project describes itself so it can be deployed | platform | evals, site, ask-boris, odoo-copilot, doc-intake, incident-agent | `platform/contracts/c-001-project-description.schema.json`, explained in `c-001-project-description.md`, examples in `examples/c-001/` | Proposed | 2026-12-03 |
-| C-002 | Telemetry in: how a service sends metrics, logs and traces | platform | evals, site, ask-boris, odoo-copilot, doc-intake, incident-agent | `platform/contracts/c-002-telemetry.md` | Proposed | 2026-12-03 |
+| C-001 | Deployment: how a project describes itself so it can be deployed | platform | evals, site, ask-boris, odoo-copilot, doc-intake, incident-agent | `platform/contracts/c-001-project-description.schema.json`, explained in `c-001-project-description.md`, examples in `examples/c-001/` | Active | 2026-12-03 |
+| C-002 | Telemetry in: how a service sends metrics, logs and traces | platform | evals, site, ask-boris, odoo-copilot, doc-intake, incident-agent | `platform/contracts/c-002-telemetry.md` | Active | 2026-12-03 |
 | C-003 | Telemetry out: read-only query access to metrics, logs and traces | platform | incident-agent | Not yet defined | Proposed | 2026-12-03 |
 | C-004 | Fault injection: how a fault from the catalogue is triggered and recorded | platform | incident-agent | Not yet defined | Proposed | 2026-12-03 |
-| C-005 | Eval run: what a project hands the harness (eval set, the way to call the feature, thresholds) and the command and exit status it gets back | evals | ask-boris, odoo-copilot, doc-intake, incident-agent | `evals/contracts/c-005-eval-run.md` | Proposed | 2026-12-03 |
+| C-005 | Eval run: what a project hands the harness (eval set, the way to call the feature, thresholds) and the command and exit status it gets back | evals | ask-boris, odoo-copilot, doc-intake, incident-agent | `evals/contracts/c-005-eval-run.md` | Active | 2026-12-03 |
 | C-006 | Question answering: a question in, an answer with citations out | ask-boris | site | `ask-boris/contracts/c-006-question-answering.md` | Proposed | 2026-12-03 |
 | C-007 | Draft record creation through the MCP server's write tools | odoo-copilot | doc-intake | Not yet defined | Proposed | 2026-12-03 |
 | C-008 | Odoo demo definition: version, modules, seed data and reset job to run | odoo-copilot | platform | Not yet defined | Proposed | 2026-12-03 |
-| C-009 | Model access: how a service calls a model through platform's client library, including the request's label and the limits that apply | platform | ask-boris, odoo-copilot, doc-intake, incident-agent, evals | `platform/contracts/c-009-model-access.md` | Proposed | 2026-12-03 |
+| C-009 | Model access: how a service calls a model through platform's client library, including the request's label and the limits that apply | platform | ask-boris, odoo-copilot, doc-intake, incident-agent, evals | `platform/contracts/c-009-model-access.md` | Active | 2026-12-03 |
 | C-010 | Eval result: the format of a result and where published results are read | evals | site | `evals/contracts/c-010-eval-result.md`, with its schema `c-010-eval-result.schema.json` and examples in `examples/c-010/` | Proposed | 2026-12-04 |
 | C-011 | Database access: how a project gets Postgres with vector search in development and in production, who creates its tables, and how it receives its connection details | platform | ask-boris | Not yet defined | Proposed | 2026-12-04 |
 | C-012 | Published numbers: the format of load-test, uptime and cost records and where the site reads them | platform | site | Not yet defined | Proposed | 2026-12-04 |
@@ -42,16 +61,18 @@ schema exists at the stated location and both sides' specs refer to it.
 - **C-005 and C-010** were one entry until 2026-12-04. They are split because
   the site never runs an eval set and the projects never read the published
   results, so the two become Active at different times. Both were written
-  with the `evals` spec, approved on 2026-12-04. C-005 stays Proposed until
-  the `ask-boris` spec on `main` refers to it; its shape was settled between
-  the two project sessions. C-010 stays Proposed until the place results
-  are published to is settled (SQ-019) and the site's spec refers to it.
+  with the `evals` spec, approved on 2026-12-04. The shape of C-005 was
+  settled between the `evals` and `ask-boris` sessions. C-010 stays
+  Proposed until the site's approved spec refers to it; `evals` may build
+  its own side before then (D-069). Where results are published is still
+  open (SQ-019).
 - **C-006** was written with the `ask-boris` spec, approved on 2026-12-04.
   It is written for the visitor's browser calling `ask-boris` directly, as
   the owner chose in the `ask-boris` session (D-067). The site has the same
   question open on its side (site OQ-016), so the rules that depend on it
   hold only if the site's spec agrees, and the contract stays Proposed
-  until the site's spec refers to it. It carries a question together with
+  until the site's approved spec refers to it; `ask-boris` may build its
+  own side before then (D-069). It carries a question together with
   the earlier turns of the same visit, which the browser supplies (D-059);
   an answer with citations, each a source the visitor can open; the
   distinct results "does not know", "declined", "limit reached" (per
@@ -59,9 +80,12 @@ schema exists at the stated location and both sides' specs refer to it.
   it requires neither side to store question or answer text (D-049). The
   visitor's address is the one the host reports for the connection
   (C-009), which waits on platform confirming the header.
-- **C-005** is referred to by the `ask-boris` spec on `main`, its first
-  consumer. It stays Proposed until the harness exists and the eval set
-  has run against it.
+- **C-001, C-002, C-005 and C-009** are Active since 2026-12-05 (D-069).
+  Each has its file, an approved provider spec that refers to it
+  (`platform` for C-001, C-002 and C-009; `evals` for C-005), and at least
+  one approved consumer spec that refers to it (`evals` and `ask-boris`).
+  The other consumers listed have no approved spec yet and check the
+  contract when they write one.
 - **C-011** exists because `platform` owns the Supabase projects (D-054) and
   `ask-boris` cannot build its first slice without a database. Providing
   the databases is not yet a goal in platform's approved brief. Any later
