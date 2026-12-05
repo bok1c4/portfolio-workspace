@@ -1,10 +1,21 @@
 # Pinned, hash-checked packages for the environment bin/install.sh builds.
 #
 # What is here: the packages platform's library needs (platform/lib/python,
-# contract C-009), as resolved on 2026-12-05, and setuptools, which builds
-# the three local folders with no network. Built packages only: for a
-# package that is compiled, the wheels for Linux on x86-64 and CPython 3.11
-# to 3.14. Versions and hashes were read from the public package index.
+# contract C-009) and setuptools, which builds the three local folders with
+# no network. Built packages only: for a package that is compiled, the
+# wheels for Linux on x86-64 and CPython 3.11 to 3.14. Versions and hashes
+# were read from the public package index on 2026-12-05.
+#
+# The rule for a pin: only a release that has been on the index for at least
+# 7 days, because a hash protects against a package changing after it was
+# pinned, not against pinning a bad release. Where a required range allows
+# no release that old, the oldest release the range allows is pinned, and
+# said here.
+#
+# One exception today: platform's library asks for OpenTelemetry 1.45.3 or
+# newer, and 1.45.3 was published on 2026-12-01, so nothing it allows is 7
+# days old. 1.45.3 and its companions (0.66b3) are pinned as the oldest it
+# allows. They are to be looked at again when a pin is next changed.
 #
 # To change a pin, change the version and take its hashes from the index's
 # own listing of that version; never copy a hash from anywhere else.
@@ -20,24 +31,24 @@ charset-normalizer==3.5.3 \
     --hash=sha256:ee9de080e8d6221bbe4ba2667367b1cee0f47a53f60ffc5e431b698cd2f2b214
 googleapis-common-protos==1.76.0 \
     --hash=sha256:59e13344a9f3651aa201a03e2bee815a3bf43a4baf1f9ff8a9b62a840ce25fac
-idna==3.21 \
-    --hash=sha256:387ab0bbea1ee7a196ea5b24eb007bad0242cc3127fe96713939942bc9e720d7
-opentelemetry-api==1.46.1 \
-    --hash=sha256:d1250d198381c8e55dc42239e073a9c413cd4149281419971ab766f9e8e2e4b5
-opentelemetry-exporter-http-transport==0.67b1 \
-    --hash=sha256:6033e0c5e4bbd071027c35d0672e007212442d4000581161bb68ebc1c92c58a6
-opentelemetry-exporter-otlp-common==0.67b1 \
-    --hash=sha256:44c546c30665de895347b37aab81dc7ae73d477bf740aae9ef28431b522d4015
-opentelemetry-exporter-otlp-proto-common==1.46.1 \
-    --hash=sha256:5af8affe98740d4c20e413bff798f91331ded047a8d1e6ddafc75251a450e0bc
-opentelemetry-exporter-otlp-proto-http==1.46.1 \
-    --hash=sha256:590dd406c4f17d83f6e54108ce8ba5cddd4d9294c4dfb0cfb919e8566919d35e
-opentelemetry-proto==1.46.1 \
-    --hash=sha256:434cad6e36f5a009a35805abb0feb3fd7a061a9ab43fcf8b33312d2a550b9793
-opentelemetry-sdk==1.46.1 \
-    --hash=sha256:39a60b871ead2d8679c355e1e03c03ad95a4815c36b7f6d62c9d7bcc2a72a80b
-opentelemetry-semantic-conventions==0.67b1 \
-    --hash=sha256:d791e8a68949c606b1e47c0eaadca2ea7e100923852e7cd0d2957f5c6b46b19c
+idna==3.20 \
+    --hash=sha256:ab7ae7122974553370f0bdb919e1a960b2cd1bc1ef0276416d896db81c14582c
+opentelemetry-api==1.45.3 \
+    --hash=sha256:7b9fcabfdfda5167446caa86641f085915fc1eb7ea9cbd23038c861f6a3c02bf
+opentelemetry-exporter-http-transport==0.66b3 \
+    --hash=sha256:6816f65f30d5ea6e3d89ead9d17a5e3f7553cb45af2e820c42d16a19f6ec59ed
+opentelemetry-exporter-otlp-common==0.66b3 \
+    --hash=sha256:3e0e1880e48b709352b0f902034d8c557ffb3258540f2337fb00e37281fbcac0
+opentelemetry-exporter-otlp-proto-common==1.45.3 \
+    --hash=sha256:6e063da136fe9a1df233eebcb528146c09c887d7e3a17df3c60c68d7d3dca3d3
+opentelemetry-exporter-otlp-proto-http==1.45.3 \
+    --hash=sha256:47ab5cfa0957f9fb606c02700d32fb7d76c93a95ed2a4ed3acacb477ff5743d6
+opentelemetry-proto==1.45.3 \
+    --hash=sha256:2d73eba02afff4d353d07b6c185762cdbf7af8376dd9a6674296e32a9992e6d2
+opentelemetry-sdk==1.45.3 \
+    --hash=sha256:0d6b4bbcdbc9ef2c1bda5dfcbdd7a57e9a7d2ed36318e31ac7df48bfb46f235d
+opentelemetry-semantic-conventions==0.66b3 \
+    --hash=sha256:49efda5c92de23ea4e4b52307ec920eebbcab5b77a1b036321371f5a6f75f005
 protobuf==7.36.2 \
     --hash=sha256:89f23aa53c24553a2416fd4fd1ec06f74fa42b14b546d8883128813f775bbfd2 \
     --hash=sha256:bdb3a345d48db958e6ce1f18e508beb0cc981d64f24088427549c866cd039f1e
