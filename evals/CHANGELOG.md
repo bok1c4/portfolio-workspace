@@ -4,6 +4,9 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-05
 
+- Decided: OQ-055. The three readings of unreported usage stand as built.
+  Given by the owner in chat on 2026-12-05. The spec and design wording
+  follows as a separate amendment.
 - Added: design task T-09, the allowance. `harness/portfolio_evals/allowance.py`
   holds the run's two limits and a meter that adds up Workers AI units and
   OpenRouter requests from the calls a feature reports, counts an
