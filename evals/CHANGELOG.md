@@ -4,6 +4,18 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-05
 
+- Decided: amendment S-19 to SPEC.md (R-020), docs/design.md and C-010
+  (the meaning of `estimated`; format version kept). A case whose feature
+  raised or returned an output that does not meet C-005 has the calls of
+  that output counted when its list of calls is itself well formed, and
+  the run's total is marked as estimated. Wording approved by the owner in
+  chat on 2026-12-05. Built in `allowance.py` and `runner.py`; 7 tests,
+  written first. A run with any case that raises now shows an estimated
+  total, even when that case made no call.
+- Decided: OQ-062 (a largest reported amount of 0 stays as built), OQ-063
+  (`os._exit` in a project's code stays a recorded limit; R-027 unchanged)
+  and OQ-065 (`ask-boris` drops the `label` field; C005-6 unchanged).
+  Confirmed by the owner in chat on 2026-12-05.
 - Decided: amendment S-18 to SPEC.md (R-009, R-025), C005-16 and
   docs/design.md: how a dry run ends, as ruled in OQ-059 and already
   built. `ask-boris` agreed to the addition to C005-16 by message; wording

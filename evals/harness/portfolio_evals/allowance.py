@@ -36,6 +36,7 @@ class Meter:
         self._unreported_unit_calls = 0
         self._requests = 0.0
         self._unreported_requests = 0
+        self._may_be_incomplete = False
 
     def add(self, calls: Iterable[Mapping[str, Any]]) -> None:
         """Count a list of calls: all of it, or none of it with `ValueError`.
@@ -71,6 +72,11 @@ class Meter:
             else:
                 self._requests += max(amount, 1)
 
+    def calls_may_be_missing(self) -> None:
+        """A case failed without a full report of its calls (S-19; OQ-061):
+        whatever it used beyond what was counted is not in the total."""
+        self._may_be_incomplete = True
+
     @property
     def units(self) -> float:
         if not self._unreported_unit_calls or self._largest_units is None:
@@ -83,8 +89,11 @@ class Meter:
 
     @property
     def estimated(self) -> bool:
-        """At least one call did not report its usage and was counted high."""
-        return bool(self._unreported_unit_calls or self._unreported_requests)
+        """The total is not exact: a call did not report its usage and was
+        counted high, or calls may be missing from it (S-19)."""
+        return bool(
+            self._unreported_unit_calls or self._unreported_requests or self._may_be_incomplete
+        )
 
     @property
     def unknown(self) -> bool:

@@ -139,5 +139,16 @@ class AmountsTheMeterRefuses(unittest.TestCase):
         self.assertTrue(meter.used_up)
 
 
+class ATotalThatMayBeIncomplete(unittest.TestCase):
+    def test_r020_a_meter_told_calls_may_be_missing_is_estimated(self) -> None:
+        meter = run_meter()
+        meter.add([call_using(10)])
+        self.assertFalse(meter.estimated)
+        meter.calls_may_be_missing()
+        self.assertTrue(meter.estimated)
+        self.assertEqual(meter.units, 10)
+        self.assertFalse(meter.unknown)
+
+
 if __name__ == "__main__":
     unittest.main()

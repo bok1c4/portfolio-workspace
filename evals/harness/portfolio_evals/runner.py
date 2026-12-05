@@ -97,6 +97,17 @@ def _call_meets_contract(call: Any) -> bool:
     )
 
 
+def _well_formed_calls(output: Any) -> tuple[Mapping[str, Any], ...]:
+    """The calls of an output that does not meet C005-6, when its list of
+    calls does; otherwise none."""
+    if not isinstance(output, Mapping):
+        return ()
+    calls = output.get("calls")
+    if not isinstance(calls, list) or not all(_call_meets_contract(c) for c in calls):
+        return ()
+    return tuple(calls)
+
+
 def output_meets_contract(output: Any, kind: str) -> bool:
     """Whether an entry point's output has the shape C005-6 gives its kind."""
     if not isinstance(output, Mapping):
@@ -225,10 +236,15 @@ def prepare(eval_set: EvalSet) -> Meter | None:
     return meter
 
 
-def _score(case: Case, output: Mapping[str, Any] | None, error: str | None) -> CaseResult:
+def _score(
+    case: Case,
+    output: Mapping[str, Any] | None,
+    error: str | None,
+    counted: tuple[Mapping[str, Any], ...] = (),
+) -> CaseResult:
     judged = tuple(c for c in case.checks if c in JUDGED_CHECKS)
     if output is None:
-        return CaseResult(case, None, error, {}, (), judged, (), False)
+        return CaseResult(case, None, error, {}, (), judged, counted, False)
     scores = {
         name: fixed.FIXED_CHECKS[name](case.expected, output)
         for name in case.checks
@@ -275,10 +291,19 @@ def run_cases(
         except stop_on:
             raise
         except (Exception, SystemExit) as error:  # noqa: BLE001 - R-007: any error fails the case
+            if meter is not None:
+                # S-19: the calls it made before failing are not known.
+                meter.calls_may_be_missing()
             results.append(_score(case, None, type(error).__name__))
             continue
         if not output_meets_contract(output, kind):
-            results.append(_score(case, None, MALFORMED))
+            # S-19: a wrong output's calls are counted when the list of
+            # calls is itself well formed; either way some may be missing.
+            counted = _well_formed_calls(output)
+            if meter is not None:
+                meter.add(counted)
+                meter.calls_may_be_missing()
+            results.append(_score(case, None, MALFORMED, counted))
             continue
         if meter is not None:
             meter.add(output["calls"])

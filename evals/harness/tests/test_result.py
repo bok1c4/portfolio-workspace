@@ -155,6 +155,11 @@ class AFinishedRun(unittest.TestCase):
         self.assertNotIn("MARKER", json.dumps(document))
         self.assertEqual(schema.faults(document), [])
 
+    def test_r020_a_case_that_raised_makes_the_runs_total_estimated(self) -> None:
+        document = finished(case("crashes", "crash?"), GOOD)
+        self.assertIs(document["usage"]["estimated"], True)
+        self.assertEqual(schema.faults(document), [])
+
     def test_r028_no_judge_was_used_when_no_check_is_judged(self) -> None:
         self.assertEqual(finished(GOOD)["judges"], [])
 
