@@ -3,7 +3,7 @@
 - Status: Draft, not approved
 - Spec: approved 2026-12-04, amended the same day (S-1 to S-17)
 - Last updated: 2026-12-05
-- Revised: 2026-12-05, three times, after three rounds of independent review. What
+- Revised: 2026-12-05, four times, after rounds of independent review. What
   changed, finding by finding, is in ../CHANGELOG.md.
 - Depends on amendments S-18 to S-24 to the approved spec and to C-006,
   proposed in `spec-amendments.md` and **not approved**. Where this design
@@ -106,7 +106,7 @@ flowchart TB
 | Pipeline | The steps of one question, in a question of platform's library, against a deadline. Keeps the list of its calls | Know about HTTP or the harness |
 | Retriever | Embeds the query, searches the index two ways, merges, picks passages within the token budget | Call a text model |
 | Result builder | Turns what the pipeline found into one of the seven results with its wording; checks every line's citations, the length | Call anything |
-| Index store | An interface with two implementations: Postgres, and one in memory for tests and dry runs. In the serving process it can only read | Hold a connection after the step that opened it |
+| Index store | An interface with two implementations: Postgres, and one in memory for tests and dry runs. In the serving process it can only read, and stamp the day its version was last used | Hold a connection after the step that opened it |
 | Source reader | Reads the pinned sources: repositories at a commit, the profile, synthetic sources | Reach anything not in the pin file |
 | Chunker | Cuts a source into passages, marks each with its status, computes the index version | Embed |
 | Index updater | Writes the passages of one version, embedding only texts with no stored embedding. Can be stopped and run again | Run in the serving process; delete another version's rows |
@@ -136,7 +136,7 @@ sequenceDiagram
     H->>H: origin, content type, sizes (R-038, R-011)
     H->>H: address from the host's header (R-027)
     H->>P: handle, inside one question (R-028), deadline set
-    P->>D: is this build's index version complete? (once per process)
+    P->>D: is this build's index version complete? (every question)
     P->>L: text call 1: in scope? standalone question
     alt not in scope, or not English
         P-->>H: declined
@@ -160,8 +160,8 @@ sequenceDiagram
 
 Details that matter:
 
-- **Is the index there?** Every question begins by opening its one
-  database connection and asking whether the index holds this build's
+- **Is the index there?** Every question begins by opening the pipeline's
+  one database connection and asking whether the index holds this build's
   version, complete. If it does not, or the database cannot be reached
   within 5 seconds, the result is "unavailable", no model is called and no
   visitor's count changes (S-20). Without this, an empty search would be
@@ -171,9 +171,11 @@ Details that matter:
   been made and counted; S-20's criterion is worded for what is known when
   handling begins.
 - **Limits on the database.** Connecting and every query have a limit of 5
-  seconds, and no query is started with less than 10 seconds of the 60
-  left, so a database read cannot still be running when the response is
-  due.
+  seconds, and the pipeline starts no query with less than 10 seconds of
+  the 60 left, so none of its reads can still be running when the response
+  is due. A question uses at most two connections: the pipeline's, and a
+  second, short one for the single write of the day's counts, which the
+  HTTP layer makes just before responding with a limit of 2 seconds.
 - **Call 1, scope and rewrite.** Input: the rules (at most 200 estimated
   tokens), the question, and the most recent earlier turns that fit 2,800
   characters; older turns are left out. That is at most about 1,050
@@ -204,10 +206,14 @@ Details that matter:
   that reads only `NOT COVERED`.
 - **Verification, in code, line by line.** The unit is the line, so no
   rule for where a sentence ends is needed. The grammar:
-  - *A control line.* A line that, trimmed and in capitals, begins with
-    `UNKNOWN` or with `NOT COVERED`. This rule is applied first and wins
-    over every other: whatever else stands on that line, marks included,
-    is discarded. Later lines are read as usual.
+  - *A control line.* A line whose first word or words, after an optional
+    list prefix, are `UNKNOWN` or `NOT COVERED` in capitals exactly as
+    written here, followed by the end of the line or by a character that
+    is not a letter. `Unknown fields are refused [2].` and `Not covered by
+    the spec is ... [1].` are ordinary lines; `UNKNOWN.` and
+    `NOT COVERED: the rest [1]` are control lines. This rule is applied
+    first and wins over every other: whatever else stands on a control
+    line, marks included, is discarded. Later lines are read as usual.
   - *A mark group* is a pair of square brackets holding only whole numbers
     separated by commas and spaces: `[1]`, `[1, 2]`. `[1][2]` and
     `[1] [2]` are two groups. A range such as `[1-3]` is not accepted.
@@ -216,20 +222,29 @@ Details that matter:
     citation-like; `[0.2]` and `[draft]` are ordinary text.
   - *A statement line* is: an optional list prefix (`-`, `*`, or a number
     with `.` or `)`), then text, then one or more mark groups, then
-    optional closing punctuation (`.`, `;`, `,`, `:`, `!`, `?`). So
-    `An answer [1].` is a statement line, as in C-006's own example.
+    optionally one closing mark of punctuation (`.`, `;`, `,`, `:`, `!`,
+    `?`). So `An answer [1].` is a statement line, as in C-006's own
+    example, and so is `It does X.[1]`, where the full stop stands before
+    the mark. A line whose marks are not at its end, such as `It does X
+    [1], and also Y.`, is not a statement line.
   - A statement line is **kept** only if every number in its mark groups
     is the number of a passage that was sent, and it holds no
     citation-like bracket outside those trailing groups. Otherwise the
     whole line is dropped. So a mark in the middle of a line, a mark for a
     passage that was not sent, a range, and a "[1]" copied from a passage
     each drop the line.
-  - A line that is none of these has no mark. It is dropped. If it does
-    not end in closing punctuation it is taken to be the first half of a
-    statement broken over two lines, and the next line is dropped with it,
-    so that the second half is never shown alone with a changed meaning.
-    A lead-in such as "The limits are:" is dropped by this rule and the
-    statements after it stand.
+  - Any other line is dropped, and what it takes with it depends on how it
+    ends:
+    - It ends a sentence (`.`, `!` or `?`): it is dropped alone.
+    - It ends with `:`: it is a lead-in to a list. It is dropped together
+      with every line directly after it that has a list prefix, kept or
+      not. Otherwise `It does not:` followed by `- store text [1]` would
+      show "store text" with its meaning turned round.
+    - It ends any other way, a comma or semicolon included: it is the
+      first part of a statement broken over lines. It is dropped together
+      with every following line up to and including the first one that is
+      a statement line or ends a sentence, however many lines that is. So
+      the tail of a broken statement is never shown alone.
 
   What follows from the lines:
   - Any `UNKNOWN` line: the result is "does not know", whatever else was
@@ -247,8 +262,11 @@ Details that matter:
     first line fits, the result is "unavailable".
   - The text shown is the kept lines, each without its list prefix, joined
     by a space. Marks are renumbered from 1 in the order they first
-    appear, written as single groups (`[1][2]`) before the line's closing
-    punctuation, and the citation list follows that numbering. The list is
+    appear and written as single groups (`[1][2]`). Each line is written
+    as its text, its marks, then a full stop: punctuation that stood
+    before or after the marks is replaced by that one full stop, so
+    `It does X.[1]` is shown as "It does X [1]." The citation list follows
+    the new numbering. The list is
     built from the index's own record of each passage, never from model
     output, so a link cannot be invented (R-004).
   - What this guarantees, and what it does not: every line shown ends
@@ -256,9 +274,10 @@ Details that matter:
     whether that passage supports the line; that is what the judged cases
     measure.
   - It errs toward dropping. R-007 and R-009 allow no miss, so a dropped
-    line in the profile case or a follow-up can block a deploy; the rules
-    of call 2 are written and tuned in development against exactly this
-    grammar, and the fakes script each form in tests.
+    line in the profile case or a follow-up can block a deploy. Writing
+    the rules of call 2 so that real models produce this grammar, and
+    measuring how often a line is dropped, is task T-19; the fakes script
+    each form in tests.
 - **Status marks.** A passage that is undecided carries a mark, and the
   rules tell the model to say so (R-008). The chunker sets the mark by the
   rules under "Data".
@@ -386,8 +405,8 @@ How it is made safe:
   include the one serving until now; any version completed in the last 24
   hours, so a run in progress elsewhere is not disturbed; and any version
   a ready check has used in the last 7 days. The ready check stamps its
-  version's row with the day for this; that one column is all the serving
-  process's role may change in the index. Removing a version deletes its
+  version's row with the day for this, at most once a day; that one column
+  is all the serving process's role may change in the index. Removing a version deletes its
   list and its state row, then every passage and every embedding that no
   remaining version uses. An embedding is never changed, only removed
   with the last version that uses it.
@@ -415,7 +434,7 @@ Where it runs:
 - **Never in the serving process.** A start reads settings, makes two
   checks on what is in the image, and serves. It connects to nothing
   (R-024). Whether the index holds this build's version is checked inside
-  a request: the ready check, or the first question.
+  a request: the ready check, or the start of a question.
 
 ### An eval run
 
@@ -449,7 +468,11 @@ draft). In a dry run the entry points use the in-memory store over a small
 fixture and platform's fakes, and reach nothing else.
 
 What an entry point returns is published and what it prints is in a
-public log. So the entry points print nothing, and an error from the
+public log. The `evals` session has drafted two changes to C-005 on this
+(its S-13 and S-16), which this project agreed to and the owner has not
+decided. What follows is taken in ahead of that decision; it is stricter
+than C-005 asks today, so nothing breaks if they are refused. The entry
+points print nothing, and an error from the
 database is raised again as an error of this project's own with a fixed
 message: a database library's own message can carry the connection
 address or key. The same wrapping is used in the service, whose logs hold
@@ -481,15 +504,15 @@ limit before each call (C-009, rule C009-25), which is why both calls set
 
 | Requirement | Met by | Task |
 | --- | --- | --- |
-| R-001 Answers from the source material | Pipeline: call 2 sees only retrieved passages; line verification; judged in stage B. Third criterion needs S-22 | T-08, T-09, T-17 |
+| R-001 Answers from the source material | Pipeline: call 2 sees only retrieved passages; line verification; judged in stage B. Third criterion needs S-22 | T-08, T-09, T-17, T-19 |
 | R-002 Every answer is cited | Result builder: every kept line ends with valid marks; none kept means "does not know" | T-09 |
 | R-003 Citations are real | Result builder: marks checked against the passages sent | T-09 |
 | R-004 A citation opens its source | Links built by the chunker from repository, pinned commit, path and anchor. Partly met: no reader for the site's pages yet | T-04, T-09, T-18 |
 | R-005 Says when it does not know | Retrieval cut-off; `UNKNOWN`; verification | T-07, T-08, T-09 |
-| R-006 Declines what is not about the owner's work | Call 1, `DECLINE` | T-08 |
+| R-006 Declines what is not about the owner's work | Call 1, `DECLINE` | T-08, T-19 |
 | R-007 Personal and hiring questions only from the profile | The profile as its own kind of source, read once; `point_to_contact` | T-03, T-09 |
 | R-008 Undecided things are presented as undecided | Chunker's status marks; rules of call 2 | T-04, T-08, T-17 |
-| R-009 Follow-up questions | Call 1 rewrites with the earlier turns; nothing kept between requests | T-08 |
+| R-009 Follow-up questions | Call 1 rewrites with the earlier turns; nothing kept between requests | T-08, T-19 |
 | R-010 English only | Call 1, `DECLINE` not English; every wording in English | T-02, T-08 |
 | R-011 Bounded input | HTTP layer, before any call | T-10 |
 | R-012 Whole answers only | One response body, built after verification | T-09, T-10 |
@@ -541,20 +564,23 @@ Not fully met by this design, said plainly:
 
 | Contract | Role | How this design uses it | Depends on |
 | --- | --- | --- | --- |
-| C-006 Question answering | Provides, to `site` | The HTTP layer implements version 0.2 as written, with the additions proposed as S-20: a ready check answers 503 with `{"ready": false}` while the index lacks this build's version or the database cannot be reached, and a question in that state is "unavailable". The fake service for the site's tests is task T-16 | Proposed. `site`'s spec must agree to the browser calling directly (site OQ-016; D-067) and to S-20. The fake is supplied once the contract is Active |
-| C-009 Model access | Consumes | `models.question`, `Question.generate`, `models.embed`, `address_from_headers`; platform's fakes in tests | Proposed. Seen on Railway only for IPv4 (platform OQ-063). Rule C009-29 still says development sends only synthetic data, while D-049 as amended allows published material; raised with `platform` (P-010) |
-| C-002 Telemetry in | Consumes | `telemetry.setup` at start, the request wrapper around each request | Proposed |
-| C-001 Deployment | Consumes | `ask-boris/platform.yaml`: service `api`, target `railway`, 256 MB, the two commands, the key names | Proposed. How a Railway build reaches `platform/lib/python` from this folder is not settled (OQ-039) |
+| C-006 Question answering | Provides, to `site` | The HTTP layer implements version 0.2 as written, with the additions proposed as S-20: a ready check answers 503 with `{"ready": false}` while the index lacks this build's version or the database cannot be reached, and a question in that state is "unavailable". The fake service for the site's tests is task T-16 | Proposed, until the site's spec is approved. This project may build its own side, the HTTP layer and the fake, once its approved spec and approved design refer to the contract's file (D-069). The fake is handed to the site once the contract is Active, as C-006 says. `site`'s spec must agree to the browser calling directly (site OQ-016; D-067), to S-20 and to the fake's form (OQ-045) |
+| C-009 Model access | Consumes | `models.question`, `Question.generate`, `models.embed`, `address_from_headers`; platform's fakes in tests | Active (D-069). Seen on Railway only for IPv4 (platform OQ-063). Rule C009-29 still says development sends only synthetic data, while D-049 as amended allows published material; raised with `platform` (P-010) |
+| C-002 Telemetry in | Consumes | `telemetry.setup` at start, the request wrapper around each request | Active (D-069) |
+| C-001 Deployment | Consumes | `ask-boris/platform.yaml`: service `api`, target `railway`, 256 MB, the two commands, the key names | Active (D-069). How a Railway build reaches `platform/lib/python` from this folder is not settled (OQ-039) |
 | C-011 Database access | Consumes | The Postgres store; four tables for the index and one for the day's numbers; a read role for the serving process and a separate writer role for the updater and the migration | **No schema, and not a goal of platform's approved brief** (platform OQ-061 (f), OQ-062 (a)). Blocks the Postgres half of T-05 and everything that needs a real database (OQ-019) |
-| C-005 Eval run | Consumes | `evals/eval-set.yaml`; three entry points written `ask_boris.evals:answer`, `ask_boris.evals:retrieve` and `ask_boris.evals:prepare`; the thresholds of SPEC.md. The eval command is `sh ../evals/bin/run-evals.sh evals/eval-set.yaml`, and the same with `--dry` for a dry run | Proposed. These spellings are from the `evals` design draft, not approved (OQ-042). The eval job gets no Python and none of the needed variables today, so stage A cannot run in CI until `platform` changes it (evals P-010; P-010 here) |
+| C-005 Eval run | Consumes | `evals/eval-set.yaml`; three entry points written `ask_boris.evals:answer`, `ask_boris.evals:retrieve` and `ask_boris.evals:prepare`; the thresholds of SPEC.md. The eval command is `sh ../evals/bin/run-evals.sh evals/eval-set.yaml`, and the same with `--dry` for a dry run | Active (D-069). These spellings are from the `evals` design draft, not approved (OQ-042). The eval job gets no Python and none of the needed variables today, so stage A cannot run in CI until `platform` changes it (evals P-010; P-010 here) |
 | C-010 Eval result | Not a consumer | The harness publishes; this project supplies cases and outputs | |
 | C-012 Published numbers | Not a consumer yet | The day's numbers are kept in the database; how they reach the site is open | No schema (OQ-027) |
 
-Nothing is built against a contract until it is Active (root rule 2). The
-task breakdown names, for each task, the contract that must be Active
-first. C-001, C-002, C-005 and C-009 have their files, and both sides'
-specs refer to them; whether they can now be made Active is asked of the
-coordinating session (P-011).
+A consumer builds against a contract only once it is Active, and a
+provider may build its own side of a Proposed one once its approved spec
+and approved design refer to the file (root rule 2; D-069). C-001, C-002,
+C-005 and C-009 are Active since 2026-12-05. C-006 is this project's own
+to provide, so its side may be built once this design is approved. C-011
+has no schema. So no task waits for a contract to become Active; what
+tasks wait for is what has not been built or provided, named in the
+"Needs" column of the task breakdown.
 
 ## Data
 
@@ -693,8 +719,8 @@ including a hostile one; only the eval set shows what real models do
   store addresses, the telemetry address, and the list of the site's
   origins (OQ-032).
 - **Two database roles.** The serving process, which faces the internet,
-  holds a role that can read the index and add to the day's numbers and
-  nothing else. The updater and the migration use a writer role that the
+  holds a role that can read the index, add to the day's numbers, and
+  stamp the day its own index version was last used, and nothing else. The updater and the migration use a writer role that the
   serving process does not hold. Asked of `platform` with C-011 (P-008,
   P-010). If the update runs as Railway's pre-deploy command, the writer
   key is a variable of the same service and the serving process could read
@@ -710,7 +736,8 @@ including a hostile one; only the eval set shows what real models do
   set in the image holds no judged check (R-039) or when any passage in
   the image is synthetic (R-017). Then serve. Nothing is contacted.
 - **Ready.** `GET /v1/ready` asks the database, in one query, whether this
-  build's index version is complete. Yes: 200. No, or the database cannot
+  build's index version is complete, and on the first yes of a day stamps
+  that version's row. Yes: 200. No, or the database cannot
   be reached within 5 seconds: 503 with `{"ready": false}` (S-20). It
   calls no model.
 - **Sleep.** Nothing runs between requests, so Railway's serverless
@@ -756,38 +783,37 @@ including a hostile one; only the eval set shows what real models do
 ## Task breakdown
 
 Each task is small, names its requirements, and is done when its tests
-pass. "Fakes" means it needs nothing another project has not delivered.
+pass. "Needs" names what must exist first. "Nothing" means the task can
+start once this design is approved.
 
 | Task | What | Requirements | Needs |
 | --- | --- | --- | --- |
-| T-01 | Project skeleton: the installable package, test command, `platform.yaml`, lint | R-025 | C-001 Active |
+| T-01 | Project skeleton: the installable package, test command, `platform.yaml`, lint | R-025 | Nothing |
 | T-02 | The seven results and their wording, in English; C-006's response shape | R-010, R-013, R-014, R-040 | Nothing |
 | T-03 | Pin file and source reader with its three checks, the owner's profile and repository list | R-007, R-017 | The owner's profile and list (OQ-017); the pin decision (OQ-038) |
 | T-04 | Chunker: passages, heading trails, table rows, status marks, links; the index version and the recorded version file; the estimate of units and the cap's test | R-004, R-008, R-018, R-019 | Nothing for the code; GitHub from the `tests` job for the Sources tests (P-010) |
 | T-05 | Index store: interface, in-memory store, Postgres store and migration, read and writer roles | R-018, R-024 | Nothing for the in-memory half; C-011 for the Postgres half (OQ-019) |
-| T-06 | Index updater: content-keyed rows, lock, batches, resume, the cap, version list; removal of old versions | R-018, R-019, R-041 | T-04, T-05; C-009 Active |
-| T-07 | Retriever: embedding, two searches within one version, merge, passage budget, cut-off | R-005, R-021, R-036 | T-05; C-009 Active |
-| T-08 | Pipeline: the index check, call 1, call 2, the question, the deadline, one retry, the call list | R-001, R-005, R-006, R-008, R-009, R-010, R-020, R-021, R-028, R-029, R-030, R-040, R-042, R-045 | T-02, T-07; C-009 Active |
+| T-06 | Index updater: content-keyed rows, lock, batches, resume, the cap, version list; removal of old versions | R-018, R-019, R-041 | T-04, T-05 |
+| T-07 | Retriever: embedding, two searches within one version, merge, passage budget, cut-off | R-005, R-021, R-036 | T-05 |
+| T-08 | Pipeline: the index check, call 1, call 2, the question, the deadline, one retry, the call list | R-001, R-005, R-006, R-008, R-009, R-010, R-020, R-021, R-028, R-029, R-030, R-040, R-042, R-045 | T-02, T-07 |
 | T-09 | Result builder: the line grammar, renumbered citations, the fixed "not covered" sentence, length, contact pointer | R-001, R-002, R-003, R-004, R-005, R-007, R-012, R-037 | T-02, T-04 |
-| T-10 | HTTP layer: both requests, origin and content type, input limits, address, the 60 seconds, server settings | R-011, R-012, R-015, R-024, R-026, R-027, R-028, R-031, R-038, R-042, R-044 | T-08, T-09; C-009 Active; the origins (OQ-032) |
-| T-11 | Telemetry and the day's numbers, with the view | R-022, R-024, R-026, R-033, R-034, R-043, R-044 | T-10; C-002 Active; C-011 for the table |
+| T-10 | HTTP layer: both requests, origin and content type, input limits, address, the 60 seconds, server settings | R-011, R-012, R-015, R-024, R-026, R-027, R-028, R-031, R-038, R-042, R-044 | T-08, T-09; the origins (OQ-032) |
+| T-11 | Telemetry and the day's numbers, with the view | R-022, R-024, R-026, R-033, R-034, R-043, R-044 | T-10; C-011 for the table |
 | T-12 | Start-up checks and the ready check, with its stamp | R-015, R-017, R-039 | T-05 |
-| T-13 | Eval set in stage A, entry points, example questions, the synthetic source; the dry run passes | R-016, R-029, R-032, R-035, R-036 | C-005 Active; the harness's dry run (`evals` design); T-08 |
-| T-14 | Image and deploy description; first eval run in development | R-023, R-025, R-035, R-039 | C-001 and C-005 Active; C-011 in development; the `evals` harness; the eval job (P-010); OQ-039 |
+| T-13 | Eval set in stage A, entry points, example questions, the synthetic source; the dry run passes | R-016, R-029, R-032, R-035, R-036 | The harness's dry run (`evals` design); T-08 |
+| T-14 | Image and deploy description; first eval run in development | R-023, R-025, R-035, R-039 | C-011 in development; the `evals` harness; the eval job (P-010); OQ-039 |
 | T-15 | Measure in development and on Railway: units per question and per update, time, memory, wake, connection time; set the starting values again | R-021, R-022, R-023, R-043 | T-14. Ends in a change to the spec the owner approves (OQ-033) |
-| T-16 | The fake service for the site's tests of C-006: each of the seven results and both answers of the ready check | R-046 (proposed, S-24) | S-24 approved; the site's agreement on the fake's form; T-02 |
+| T-16 | The fake service for the site's tests of C-006: each of the seven results and both answers of the ready check | R-046 (proposed, S-24) | S-24 approved; T-02. Handed to the site once C-006 is Active and its form is agreed (OQ-045) |
 | T-17 | Stage B: judged checks on four cases; go-live | R-001, R-008, R-039 | A verified judge; the owner's labels; the owner's approval of the spec change (S-17); the deploy step (OQ-043) |
 | T-18 | Reader for the site's pages | R-004, R-017 | OQ-017 (c); the site's page addresses (site OQ-019) |
+| T-19 | Write the rules of both calls so that real models produce the line grammar; measure in development how often a line is dropped, per form; adjust the rules, never the grammar's guarantee | R-001, R-006, R-009 | T-14 |
 
-Order: T-02, T-04, T-09 and the in-memory half of T-05 use no contract and
-can start once this design is approved. T-01 writes a project description
-and waits for C-001 to be Active. T-03 waits on the owner's material.
-Everything that calls platform's library waits for C-009 and C-002 to be
-Active, and the eval set for C-005. The Postgres half of T-05, and T-14
-onward, also wait on what `platform` and `evals` have not built. The rule
-for when a contract is Active, and for a provider building its own side
-of one, is being decided in `shared/` now (P-011); the "Needs" column
-follows it once it is on `main`.
+Order: T-01, T-02, T-04, T-09, T-16 and the in-memory half of T-05 need
+nothing from another project and can start once this design is approved
+(T-16 also needs S-24). T-03 waits on the owner's material. T-06 to T-08
+and T-10 can then be built against platform's fakes. The Postgres half of
+T-05, and T-13 onward, wait on what `platform` and `evals` have not built
+or provided.
 
 ## Open questions
 
@@ -806,13 +832,14 @@ Full text in ../OPEN_QUESTIONS.md.
 | OQ-042 | The spellings of the eval command and of an entry point come from the `evals` design draft, which is not approved | T-13 |
 | OQ-043 | Which deploy step updates the production index, that it cannot be skipped, and whether production's share may be used for it | Go-live |
 | OQ-044 | Where the full wake time is measured | T-15 |
+| OQ-045 | The form of the fake service, which `site` must agree to | Handing over T-16 |
 
 Proposed changes to approved text, for the owner, in
 `spec-amendments.md`. None is applied:
 
 | Amendment | What | This design needs it for |
 | --- | --- | --- |
-| S-18 | R-024 allows the one index update of a deploy | ADR-0004 |
+| S-18 | R-024 allows the index update of a deploy, and what S-19 allows | ADR-0004 |
 | S-19 | What may still happen after a response forced by the 60 seconds; no call starts with under 25 seconds left | The deadline; R-024, R-033, R-042 |
 | S-20 | "Not ready": the ready check and a question while the index lacks the build's version | R-015, R-040, C-006 version 0.3 |
 | S-21 | The corpus has grown; the maximum of an index update follows it by a rule, up to 750 units | R-019, the eval plan |

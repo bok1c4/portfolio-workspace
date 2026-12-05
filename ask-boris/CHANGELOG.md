@@ -4,6 +4,30 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-05
 
+- Changed: `docs/design.md`, final edits before the owner's decision. A
+  control line is matched in capitals exactly as written, so "Unknown
+  fields are refused [2]." is an ordinary line. A markless line is dropped
+  alone when it ends a sentence, with the list items after it when it ends
+  in a colon, and with every line up to the end of the statement
+  otherwise. Each shown line is written as text, marks, full stop. The
+  serving role may also stamp the day its index version was last used. A
+  question uses at most two database connections. C-001, C-002, C-005 and
+  C-009 are Active (D-069), so no task waits for a contract; the fake is
+  built as this project's own side of C-006 and handed over once C-006 is
+  Active. Task T-19 added: writing and tuning the rules of both calls
+  against the line grammar.
+- Changed: amendments in `docs/spec-amendments.md`: S-18 names S-19's
+  allowance as an exception; S-19 keeps "no capacity" when the call that
+  would be retried ended so, and notes that 45 seconds now applies to
+  every request; S-21 says which estimate and gives today's figures; S-22
+  says a partial answer looks complete when the model does not flag it;
+  S-23 covers a failed write of the day's numbers. Not approved.
+- Changed: OPEN_QUESTIONS.md: OQ-045 raised (the fake's form, for `site`);
+  P-011 marked Applied (pull request 70, D-069).
+- Changed: `docs/design.md` (commit 28e16f6): the eval entry points print
+  nothing and raise database errors again with a fixed message, taken in
+  ahead of the owner's decision on two drafted changes of C-005 by
+  `evals`, to which this project agreed.
 - Changed: `docs/design.md` revised a third time. (1) The line rule has a
   full grammar: control lines first, mark groups, what counts as a
   citation-like bracket, list prefixes, closing punctuation after marks, a

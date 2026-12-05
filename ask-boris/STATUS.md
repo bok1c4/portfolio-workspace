@@ -16,7 +16,7 @@
 
 `docs/design.md` is written as a draft and waits for the owner's approval,
 with four decision records in `docs/adr/`, all Proposed. It was revised
-three times on 2026-12-05 after three rounds of independent review. Seven changes
+four times on 2026-12-05 after rounds of independent review. Seven changes
 to approved text that the design needs are proposed as S-18 to S-24 in
 `docs/spec-amendments.md`. The owner decides on those first; the design
 has no fallback for a refused one. The owner started
@@ -35,11 +35,10 @@ stage B is a spec change the owner approves (S-17).
 - The owner decides on amendments S-18 to S-24, then on the design and
   its four decision records, and answers OQ-038 (who moves the pin of this
   repository's documents).
-- The coordinating session looks at proposal P-011 (which contracts can be
-  made Active).
 - `platform` answers proposals P-008 and P-010.
 - After approval: tests and eval cases, then code, starting with the tasks
-  that use no contract (T-02, T-04, T-09 and the in-memory half of T-05).
+  that need nothing from another project (T-01, T-02, T-04, T-09, T-16
+  and the in-memory half of T-05).
 
 ## Blocked on
 
@@ -51,8 +50,9 @@ Nothing blocks the design's approval. For the build:
   IPv6 (OQ-020).
 - C-006 is registered at its file and still Proposed (D-067); it needs
   `site`'s spec to agree (site OQ-016) and the addresses (OQ-032).
-  C-005 (the eval run) and C-010 (the published result) need `evals`
-  (OQ-031). C-001, C-002 and C-009 are still Proposed as well.
+  C-001, C-002, C-005 and C-009 are Active since 2026-12-05 (D-069). The
+  harness behind C-005 is not built, and the eval job cannot run an eval
+  set yet (OQ-031, P-010).
 - C-009's rule C009-29 still says "synthetic only"; D-049 is amended to
   allow published material in development and eval runs (OQ-028), and the
   rule is `platform`'s to change.

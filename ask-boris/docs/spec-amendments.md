@@ -446,10 +446,11 @@ request. Something holding production's keys has to write the index before
 a new version serves.
 
 R-024, requirement, new wording: "The deployed service shall send nothing
-and connect to nothing except while handling a request. The one exception
-is the index update that runs once as a step of a deploy, before the new
+and connect to nothing except while handling a request. The exceptions
+are the index update that runs once as a step of a deploy, before the new
 version serves, together with the removal of old index versions that
-follows it."
+follows it, and what the criteria below allow after a response forced by
+the 60 seconds of R-042."
 
 R-024 gains a criterion: "Given a deployed service, when it starts, wakes
 or runs any process other than that one step of a deploy, then it sends
@@ -472,7 +473,8 @@ has returned.
 R-042 gains a criterion: "Given a question with less than 25 seconds of
 its 60 left (starting value), when a further model call, an embedding or a
 retry would be needed, then none is started and the result is
-**unavailable**."
+**unavailable**, or **no capacity** when the call that would have been
+retried ended so."
 
 R-024, first criterion, new wording: "Given the deployed service with no
 request in progress and none whose response was returned in the last 45
@@ -488,6 +490,11 @@ R-042 while one model call was in progress, when that call ends, then the
 service has done nothing for that request since the response except let
 platform's library finish that one call and send the request's telemetry:
 no further model call, no retry and no database write."
+
+Note for the owner: the second criterion now allows 45 seconds for every
+request, not only for one forced by the 60 seconds. The approved text
+allowed none. It is written as one bound so that it can be tested; an
+ordinary request is expected to need only the moment its telemetry takes.
 
 The 45 seconds are a starting value. With the 25 seconds above, a call
 that was allowed to start ends at most about 39 seconds after the
@@ -537,15 +544,21 @@ rest of C-006.
 The spec's figures were counted on 2026-12-04: about 723,000 characters,
 about 195 units to embed everything, and a maximum of 250 units for the
 eval run's preparation. On 2026-12-05 the Markdown of this repository is
-about 1,041,000 characters and still growing. A maximum of 250 would stop
-the first eval run and the first production update.
+about 1,056,000 characters in this branch's checkout and still growing. A
+maximum of 250 would stop the first eval run and the first production
+update.
+
+For the owner's eyes: by the rule below the maximum is 500 units today and
+has to rise to 550 at about 1,078,500 characters, which is 2 percent away.
+The ceiling of 750 units is reached at about 1,618,000 characters; beyond
+that the owner decides.
 
 What binds from now on is a rule; the numbers are today's values of it.
 
 R-019 gains this text and a criterion: "An index update, in development or
 in production, states the most units it may use: one and a half times the
-estimate for embedding all of the source material, rounded up to the next
-50, and never more than 750 without a change to this spec. An update that
+estimate for embedding all of the source material, the allowance for
+heading trails included, rounded up to the next 50, and never more than 750 without a change to this spec. An update that
 reaches its maximum stops and fails, keeping what it has embedded. Where
 platform's library reports no usage for a call, the update counts its own
 estimate for that call." Criterion: "Given an update that has used its
@@ -553,21 +566,21 @@ maximum, when it would embed more, then it stops, the index version is not
 marked complete, and what was embedded so far is kept."
 
 R-019, "Why", new wording: "The allowance. Embedding all of the source
-material again is about 320 units today (see 'Allowance arithmetic'), a
+material again is about 326 units today (see 'Allowance arithmetic'), a
 third of what one eval run may use (D-061)."
 
 "Allowance arithmetic", "The index", new wording: "The documents of this
-repository were about 1,041,000 characters on 2026-12-05, about 260,000
-estimated tokens. Embedding all of them once: 260,000 × 1,075 / 1,000,000
-= about 280 units, and about 320 with the heading trail each passage
+repository were about 1,056,000 characters on 2026-12-05, about 264,000
+estimated tokens. Embedding all of them once: 264,000 × 1,075 / 1,000,000
+= about 284 units, and about 326 with the heading trail each passage
 carries (allowing 15 percent; not measured). The repository grows with
 every project, so the estimate is made again whenever the pinned version
 of the sources changes. An ordinary change embeds only what is new. By the
 rule of R-019 the maximum of an update is 500 units today; it would have
-to rise at about 1,078,000 characters."
+to rise at about 1,078,500 characters."
 
 "Interfaces", what is needed from C-011: "about 180,000 estimated tokens"
-becomes "about 260,000 estimated tokens on 2026-12-05, and growing".
+becomes "about 264,000 estimated tokens on 2026-12-05, and growing".
 
 Eval plan, the paragraph on the preparation's maximum (S-17), new wording:
 "The eval set states the most units the preparation may use, by the rule
@@ -582,7 +595,7 @@ read the remaining share."
 
 Eval plan, the paragraph on preparation, the figures "about 43 for an
 ordinary change, about 195 when every document is embedded again" become
-"little for an ordinary change, about 320 when everything is embedded
+"little for an ordinary change, about 326 when everything is embedded
 again".
 
 Eval plan, last paragraph of "What one run costs", new wording: "The
@@ -606,7 +619,9 @@ would need exactly such text.
 
 What the visitor loses: the answer says that something is not covered, not
 what. And it says so only when the model marks the gap; code cannot tell
-on its own that an answer is partial.
+on its own that an answer is partial. When the model does not write that
+line, a partial answer looks complete, and no eval case measures how often
+that happens.
 
 R-001, third criterion, new wording: "Given a question the material covers
 only in part and a model output that marks it so, when the result is
@@ -636,8 +651,9 @@ results of each kind except **invalid request**; requests that end in
 R-034 gains three criteria: "Given a request that ends in **invalid
 request**, when it has been handled, then nothing was written to the
 database for it."; "Given a question answered **unavailable** because the
-database could not be reached, when the day's numbers are read, then it is
-not among them; it is counted in telemetry."; and "Given a model call that
+database could not be reached, or any question whose day's numbers could
+not be written within their time limit, when the day's numbers are read,
+then it is not among them; it is counted in telemetry."; and "Given a model call that
 ended after a response forced by the 60 seconds of R-042, when the day's
 numbers are read, then that question is counted as **unavailable** with
 the calls and units known at the response; the late call's units are in
@@ -673,4 +689,4 @@ New requirement, under "Operations requirements":
     service holds no way to ask for a chosen result.
 - Verified by: test
 - Depends on `site` agreeing to the fake's form, since the site's tests
-  run in its own repository (D-037)."
+  run in its own repository (D-037; OQ-045)."
