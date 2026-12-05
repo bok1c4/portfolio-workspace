@@ -376,15 +376,15 @@ How it is made safe:
   embedded, so the next run embeds only the rest. One update runs at a
   time, under a database lock.
 - **It is capped, and the cap follows the corpus.** The Markdown the pin
-  file would take was about 1,041,000 characters when this was written
-  (1,023,000 one commit earlier): about 260,000 estimated tokens, about 280
-  units to embed once, and about 320 with heading trails and repeated
+  file would take was about 1,056,000 characters when this was written
+  (1,023,000 a few commits earlier): about 264,000 estimated tokens, about
+  284 units to embed once, and about 326 with heading trails and repeated
   table headers (allowing 15 percent; not measured). The spec's figures of
   723,000 characters and a maximum of 250 units are out of date (S-21).
   The rule, not the number, is what binds: the cap is one and a half times
-  the estimate for embedding everything, rounded up to the next 50. That
-  is 500 today, and it stops being enough at about 1,078,000 characters,
-  which is close. The keyless command prints the estimate, and a test
+  the estimate for embedding everything, heading trails included, rounded
+  up to the next 50. That is 500 today, and it stops being enough at about
+  1,078,500 characters, which is 2 percent away. The keyless command prints the estimate, and a test
   fails when the stated maximum is below one and a half times it, so the
   cap is raised in the same commit that moves the pin. It may not pass 750
   without a change to the spec, so it cannot grow without the owner
