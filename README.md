@@ -11,8 +11,9 @@ they describe, and are part of what the portfolio shows.
 
 > **State on 2026-12-05.** `platform` is being built; its model access works
 > in development and its deploy path to Railway works. `ask-boris` and `evals`
-> have approved designs and no code yet, and `site` an approved brief. Nothing
-> is live for visitors yet. The table under [Status](#status) is kept current.
+> are being built from their approved designs, and `site` has an approved
+> brief. Nothing is live for visitors yet. The table under
+> [Status](#status) is kept current.
 
 ## What is in here
 
@@ -137,8 +138,8 @@ Every project folder has the same skeleton:
 | Project | Brief | Spec | Design | Code | Live |
 | --- | --- | --- | --- | --- | --- |
 | `platform` | Approved | Approved | Approved | In progress | Development only |
-| `evals` | Approved | Approved | Approved | Not started | |
-| `ask-boris` | Approved | Approved | Approved | Not started | |
+| `evals` | Approved | Approved | Approved | In progress | |
+| `ask-boris` | Approved | Approved | Approved | In progress | |
 | `site` | Approved | Not started | | | |
 | `odoo-copilot` | Draft | | | | |
 | `doc-intake` | Draft | | | | |
@@ -154,11 +155,21 @@ Every pull request runs the `gate` workflow in
 [`.github/workflows/`](.github/workflows/): tests for each project that
 changed, a scan for keys, and document checks. `main` is protected by it.
 
-The code that exists today is in `platform/`. Its tests run locally with no
-key and no account, against fakes:
+The code that exists today is in `platform/`, `evals/` and `ask-boris/`.
+Each has a test command that runs locally with no key and no account,
+against fakes. The commands install pinned packages from the public
+package index first:
 
 ```bash
 platform/scripts/test.sh
+```
+
+```bash
+evals/bin/test.sh
+```
+
+```bash
+ask-boris/scripts/test.sh
 ```
 
 ## Licence
