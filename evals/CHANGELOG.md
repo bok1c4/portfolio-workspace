@@ -4,6 +4,18 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-05
 
+- Fixed: three gaps in the fixed checks, found by the coordinating
+  session's review of pull request 78. A call that does not say whether it
+  is a text or an embedding call (C005-6) no longer slips past
+  `max_text_calls` and `max_call_tokens`: such an output fails both. A
+  boolean or a negative number is not a token count. An expected value of
+  the wrong type (a string for a number, a boolean, a string for a list)
+  is a fault of the eval set and gets no score. 5 more tests, written
+  first.
+- Added: OQ-050, a sentence proposed for C005-7 saying that
+  `cites_only_allowed` and `citations_match` pass when nothing is cited.
+  Now stated in a test; the contract is unchanged until `ask-boris` and
+  the owner agree.
 - Decided: by the owner in chat ("Yes, go ahead"): package hashes may be
   read from the public package index and the pinned packages installed on
   this machine for the tests.

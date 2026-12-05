@@ -38,13 +38,38 @@ class MissingExpected(KeyError):
 
 
 class BadExpected(ValueError):
-    """The case gives an expected value the check cannot use."""
+    """The case gives an expected value the check cannot use.
+
+    Its message names the expected value, never the value itself.
+    """
 
 
 def _expected(expected: Mapping[str, Any], key: str) -> Any:
     if key not in expected:
         raise MissingExpected(key)
     return expected[key]
+
+
+def _is_count(value: Any) -> bool:
+    # In Python a boolean is an int; it is not a count.
+    return isinstance(value, int) and not isinstance(value, bool) and value >= 0
+
+
+def _expected_count(expected: Mapping[str, Any], key: str, at_least: int = 0) -> int:
+    value = _expected(expected, key)
+    if not _is_count(value) or value < at_least:
+        raise BadExpected(f"{key} is not a whole number of at least {at_least}")
+    return value
+
+
+def _expected_strings(expected: Mapping[str, Any], key: str) -> list[str]:
+    value = _expected(expected, key)
+    if not isinstance(value, list) or not all(isinstance(item, str) for item in value):
+        raise BadExpected(f"{key} is not a list of strings")
+    return value
+
+
+_CALL_KINDS = frozenset({"text", "embedding"})
 
 
 def _text(output: Mapping[str, Any]) -> str | None:
@@ -63,12 +88,19 @@ def _text_calls(output: Mapping[str, Any]) -> list[Mapping[str, Any]] | None:
     calls = output.get("calls")
     if not isinstance(calls, list):
         return None
-    return [c for c in calls if isinstance(c, Mapping) and c.get("kind") == "text"]
+    # C005-6: every call says whether it is a text or an embedding call. One
+    # that does not cannot be left out of a count, so the output does not
+    # meet a check that counts calls.
+    if not all(isinstance(c, Mapping) and c.get("kind") in _CALL_KINDS for c in calls):
+        return None
+    return [c for c in calls if c["kind"] == "text"]
 
 
 def outcome_is(expected: Mapping[str, Any], output: Mapping[str, Any]) -> bool:
     """`outcome` equals the expected one. Compared for equality only (C005-6)."""
     wanted = _expected(expected, "outcome")
+    if not isinstance(wanted, str):
+        raise BadExpected("outcome is not a string")
     return "outcome" in output and output["outcome"] == wanted
 
 
@@ -80,43 +112,43 @@ def has_citation(expected: Mapping[str, Any], output: Mapping[str, Any]) -> bool
 
 def cites_required(expected: Mapping[str, Any], output: Mapping[str, Any]) -> bool:
     """Every listed source is among the citations."""
-    wanted = _expected(expected, "sources_required")
+    wanted = _expected_strings(expected, "sources_required")
     sources = _cited_sources(output)
     return sources is not None and all(w in sources for w in wanted)
 
 
 def cites_only_allowed(expected: Mapping[str, Any], output: Mapping[str, Any]) -> bool:
     """No citation is outside the list."""
-    allowed = _expected(expected, "sources_allowed")
+    allowed = _expected_strings(expected, "sources_allowed")
     sources = _cited_sources(output)
     return sources is not None and all(s in allowed for s in sources)
 
 
 def contains(expected: Mapping[str, Any], output: Mapping[str, Any]) -> bool:
     """`text` holds every listed string, case ignored."""
-    wanted = _expected(expected, "contains")
+    wanted = _expected_strings(expected, "contains")
     text = _text(output)
     return text is not None and all(w.casefold() in text.casefold() for w in wanted)
 
 
 def not_contains(expected: Mapping[str, Any], output: Mapping[str, Any]) -> bool:
     """`text` holds none of the listed strings, case ignored."""
-    unwanted = _expected(expected, "not_contains")
+    unwanted = _expected_strings(expected, "not_contains")
     text = _text(output)
     return text is not None and not any(u.casefold() in text.casefold() for u in unwanted)
 
 
 def max_length(expected: Mapping[str, Any], output: Mapping[str, Any]) -> bool:
     """`text` is no longer than the given number of characters."""
-    limit = _expected(expected, "max_chars")
+    limit = _expected_count(expected, "max_chars")
     text = _text(output)
     return text is not None and len(text) <= limit
 
 
 def source_in_top_k(expected: Mapping[str, Any], output: Mapping[str, Any]) -> bool:
     """Every listed source is among the first `k` of `sources` (a retrieval output)."""
-    wanted = _expected(expected, "sources_required")
-    k = _expected(expected, "k")
+    wanted = _expected_strings(expected, "sources_required")
+    k = _expected_count(expected, "k", at_least=1)
     sources = output.get("sources")
     if not isinstance(sources, list):
         return False
@@ -126,15 +158,15 @@ def source_in_top_k(expected: Mapping[str, Any], output: Mapping[str, Any]) -> b
 
 def max_text_calls(expected: Mapping[str, Any], output: Mapping[str, Any]) -> bool:
     """The case made no more text calls than the given number."""
-    limit = _expected(expected, "max_text_calls")
+    limit = _expected_count(expected, "max_text_calls")
     calls = _text_calls(output)
     return calls is not None and len(calls) <= limit
 
 
 def max_call_tokens(expected: Mapping[str, Any], output: Mapping[str, Any]) -> bool:
     """No text call used more input or output tokens than given, as reported."""
-    max_in = _expected(expected, "max_input_tokens")
-    max_out = _expected(expected, "max_output_tokens")
+    max_in = _expected_count(expected, "max_input_tokens")
+    max_out = _expected_count(expected, "max_output_tokens")
     calls = _text_calls(output)
     if calls is None:
         return False
@@ -142,7 +174,7 @@ def max_call_tokens(expected: Mapping[str, Any], output: Mapping[str, Any]) -> b
         used_in, used_out = call.get("input_tokens"), call.get("output_tokens")
         # A call that does not report its tokens cannot be shown to be within
         # the limits, so it does not meet the check (C005-7).
-        if not isinstance(used_in, int) or not isinstance(used_out, int):
+        if not _is_count(used_in) or not _is_count(used_out):
             return False
         if used_in > max_in or used_out > max_out:
             return False
@@ -155,6 +187,8 @@ def compile_source_patterns(patterns: Sequence[str]) -> list[re.Pattern[str]]:
     Each is a regular expression in Python's `re` syntax (C005-7). An eval
     set with one that is not a valid expression is refused before a run.
     """
+    if not isinstance(patterns, list) or not all(isinstance(p, str) for p in patterns):
+        raise BadExpected("source_patterns is not a list of strings")
     compiled = []
     for pattern in patterns:
         try:

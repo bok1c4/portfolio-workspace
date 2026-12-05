@@ -41,7 +41,9 @@ not run them yet (see T-02 below).
 
 ## Next
 
-T-04 (the eval set file and its rules), then T-05 (a project's spec and
+T-04 (the eval set file and its rules; it also has to refuse expected
+values of the wrong type, booleans given as numbers among them, which the
+checks now refuse as a last line), then T-05 (a project's spec and
 its thresholds table) and T-07 (the runner).
 
 ## Not started, and why
@@ -57,5 +59,7 @@ its thresholds table) and T-07 (the runner).
 ## Blocked on
 
 - The coordinating session: proposal P-015.
+- `ask-boris` and the owner: one sentence for C005-7 on checks that pass
+  when nothing is cited (OQ-050).
 - `platform`: P-006 (a), P-010, P-011, and its side of SQ-019 (all in its
   OQ-064, none built).

@@ -295,6 +295,81 @@ class Details(unittest.TestCase):
         silent_embedding = dict(embedding_call(), input_tokens=None, output_tokens=None)
         self.assertIs(check(expected, answer(calls=[silent_embedding])), True)
 
+    def test_r010_a_call_with_no_kind_or_an_unknown_one_fails_the_call_checks(self) -> None:
+        # C005-6: each entry of `calls` holds its kind, `text` or `embedding`.
+        # A call that does not say which it is cannot be left out of a count,
+        # or it would slip past both limits; the output does not meet the
+        # check.
+        no_kind = {k: v for k, v in text_call().items() if k != "kind"}
+        unknown = dict(text_call(), kind="chat")
+        for calls in ([no_kind], [unknown], [text_call(), "not a mapping"]):
+            with self.subTest(calls=calls):
+                self.assertIs(
+                    FIXED_CHECKS["max_text_calls"]({"max_text_calls": 5}, answer(calls=calls)),
+                    False,
+                )
+                self.assertIs(
+                    FIXED_CHECKS["max_call_tokens"](
+                        {"max_input_tokens": 9000, "max_output_tokens": 900}, answer(calls=calls)
+                    ),
+                    False,
+                )
+
+    def test_r010_a_boolean_is_not_a_token_count(self) -> None:
+        # In Python True is an int; a call reporting True tokens reports none.
+        check = FIXED_CHECKS["max_call_tokens"]
+        expected = {"max_input_tokens": 3000, "max_output_tokens": 400}
+        self.assertIs(check(expected, answer(calls=[text_call(True, 100)])), False)
+        self.assertIs(check(expected, answer(calls=[text_call(100, False)])), False)
+
+    def test_r010_a_negative_token_count_fails_the_check(self) -> None:
+        check = FIXED_CHECKS["max_call_tokens"]
+        expected = {"max_input_tokens": 3000, "max_output_tokens": 400}
+        self.assertIs(check(expected, answer(calls=[text_call(-1, 100)])), False)
+
+    def test_r010_an_expected_value_of_the_wrong_type_is_a_fault_of_the_eval_set(self) -> None:
+        # The eval set is refused for these before a run (T-04). The checks
+        # are the last line: they give no score for such a case.
+        wrong = (
+            ("max_length", {"max_chars": "10"}),
+            ("max_length", {"max_chars": True}),
+            ("max_length", {"max_chars": -1}),
+            ("max_text_calls", {"max_text_calls": 2.5}),
+            ("max_text_calls", {"max_text_calls": True}),
+            ("max_call_tokens", {"max_input_tokens": "3000", "max_output_tokens": 400}),
+            ("max_call_tokens", {"max_input_tokens": 3000, "max_output_tokens": False}),
+            ("source_in_top_k", {"sources_required": ["a.md"], "k": 0}),
+            ("source_in_top_k", {"sources_required": ["a.md"], "k": True}),
+            ("source_in_top_k", {"sources_required": "a.md", "k": 1}),
+            ("cites_required", {"sources_required": "docs/design.md"}),
+            ("cites_required", {"sources_required": [1]}),
+            ("cites_only_allowed", {"sources_allowed": "docs/design.md"}),
+            ("contains", {"contains": "go"}),
+            ("contains", {"contains": [None]}),
+            ("not_contains", {"not_contains": "go"}),
+            ("citations_match", {"source_patterns": "docs/.*"}),
+            ("outcome_is", {"outcome": 1}),
+        )
+        for name, expected in wrong:
+            with self.subTest(check=name, expected=expected):
+                output = retrieval() if name == "source_in_top_k" else answer()
+                with self.assertRaises(BadExpected):
+                    FIXED_CHECKS[name](expected, output)
+
+    def test_r010_checks_about_every_citation_pass_when_there_is_none(self) -> None:
+        # "No citation is outside the list" and "every citation matches" hold
+        # for an answer with no citation. A case that needs a citation names
+        # `has_citation` as well. This reading is put to `ask-boris` and the
+        # owner as a sentence for C005-7 (evals OQ-050).
+        nothing_cited = answer(sources=())
+        self.assertIs(
+            FIXED_CHECKS["cites_only_allowed"]({"sources_allowed": ["a.md"]}, nothing_cited), True
+        )
+        self.assertIs(
+            FIXED_CHECKS["citations_match"]({"source_patterns": [r"a/.*"]}, nothing_cited), True
+        )
+        self.assertIs(FIXED_CHECKS["has_citation"]({}, nothing_cited), False)
+
     def test_r010_an_output_that_lacks_what_a_check_reads_fails_it(self) -> None:
         # An output that does not carry the field a check reads does not meet
         # the check; it is failed, not an error of the harness.
