@@ -4,6 +4,35 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-05
 
+- Changed: the updater's module and two tests state its bound on the
+  maximum: it is checked before each batch, so an update passes it by one
+  batch at most, and a last batch that passes it still completes the
+  version (R-019). No behaviour changed.
+- Added: OQ-050 (every install must take platform's library from this
+  repository, never from a package index; open for the Railway build),
+  OQ-051 (a hash-checked lock for the test tools) and OQ-052 (the gate
+  does not run these tests when the harness's lock or platform's library
+  changes), from the coordinating session's review of pull request 95.
+- Added: design task T-06, in part, `ask_boris/updater.py`: an update
+  embeds only the texts with no embedding yet, batch by batch, writes the
+  version computed from its passages and marks it complete. It stops and
+  fails when it has used its maximum with texts left, keeping what it
+  embedded; it passes a refusal or fault of platform's library on
+  unchanged and calls nothing again; it counts its own estimate where no
+  usage is reported; it refuses a synthetic passage unless it is a
+  development update; one update runs at a time on a store. It reports
+  every call in the form the eval harness asks of a preparation step.
+  Tests written first: `tests/test_updater.py`, for R-017, R-018, R-019
+  and R-029, the last three of them through platform's library against
+  platform's fakes.
+- Changed: platform's library is this package's first dependency. The test
+  command installs it from `platform/lib/python`, with the packages it
+  needs at the exact versions and hashes of
+  `evals/harness/requirements.lock`, the pins an eval run is installed
+  with. This project needs no `requirements.lock` of its own yet: it
+  imports nothing beyond platform's library (C-005, rule C005-10).
+- Added: OQ-049: no requirement asks for old index versions to be removed,
+  so the updater removes none. A requirement is proposed for the owner.
 - Fixed: SPEC.md, the tables under "Thresholds in force" and "Thresholds
   from stage B". Six of their rows (R-036, R-002, R-037, R-007, R-005 and
   R-001) had been overwritten with traceability text by this session's own

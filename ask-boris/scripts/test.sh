@@ -3,18 +3,23 @@
 # anywhere; it works in the ask-boris/ folder. It stops at the first failing
 # check.
 #
-#   1. installs this folder as a package, with its dev dependencies, into a
-#      throwaway virtual environment
+#   1. builds a throwaway virtual environment holding: the packages
+#      platform's library needs, at the exact versions and hashes of
+#      ../evals/harness/requirements.lock, the same pins an eval run of this
+#      project is installed with (contract C-005, rule C005-10); platform's
+#      library from ../platform/lib/python (contract C-009, rule C009-1);
+#      this folder as a package, with its pinned test tools
 #   2. pytest
 #   3. ruff check, and ruff format --check
 #
-# The folder is copied to a temporary one before anything is installed, so
-# the install leaves nothing behind in the repository. platform.yaml is
-# copied with it, because a test reads it.
+# This folder and platform's library are copied to a temporary folder before
+# anything is installed, so the installs leave nothing behind in the
+# repository. platform.yaml is copied with this folder, because a test reads
+# it.
 #
-# The tests use no key, no model and no network. Installing the dev
-# dependencies does reach the package index, as platform's own test command
-# does.
+# The tests use no key and no model. Platform's fakes listen on the loopback
+# address; nothing else is reached. Installing does reach the package index,
+# as platform's own test command does.
 set -eu
 
 here=$(cd "$(dirname "$0")/.." && pwd)
@@ -42,8 +47,23 @@ mkdir "$tmp/ask-boris"
 tar --exclude=./.venv --exclude='*/__pycache__' --exclude=./.pytest_cache --exclude=./.ruff_cache -cf - . |
 	(cd "$tmp/ask-boris" && tar -xf -)
 
+repository=$(cd "$here/.." && pwd)
+cp -R "$repository/platform/lib/python" "$tmp/platform-python"
+find "$tmp/platform-python" -name __pycache__ -type d -prune -exec rm -rf {} +
+
+pip_install() {
+	"$tmp/venv/bin/python" -m pip install --quiet --disable-pip-version-check "$@"
+}
+
 "$py" -m venv "$tmp/venv"
-"$tmp/venv/bin/python" -m pip install --quiet --disable-pip-version-check -e "$tmp/ask-boris[dev]"
+pip_install --require-hashes --only-binary :all: -r "$repository/evals/harness/requirements.lock"
+pip_install --no-deps "$tmp/platform-python"
+pip_install -e "$tmp/ask-boris[dev]"
+
+# Platform's fake count store reads its schema and example limits from
+# platform's store folder.
+export PLATFORM_STORE_DIR="$repository/platform/store"
+export PLATFORM_CONFIG_DIR="$repository/platform/config"
 
 cd "$tmp/ask-boris"
 echo "== pytest"
