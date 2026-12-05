@@ -716,8 +716,8 @@ P-010 and the activation rule (P-013).
 Each changes approved text, so none is made here. The owner decides on
 them before the design; what depends on one is marked above and is not
 built before the owner's yes. S-12 depends on S-14. S-13, S-14 and S-16
-change C-005, which `ask-boris` consumes; its agreement is asked and
-recorded in OPEN_QUESTIONS.md (OQ-048). The cross-check of reported calls,
+change C-005, which `ask-boris` consumes; it agreed to S-13 and S-16 by
+message on 2026-12-05 (OQ-048), and S-14 changes nothing it supplies. The cross-check of reported calls,
 asked for in an earlier draft, is withdrawn (ADR-0003).
 
 **S-12. A result for a job that left none** (R-020, R-027, R-030; C-010).
@@ -853,7 +853,9 @@ R-049; C-010).
   amendment."
 - C-005, new rule C005-19: "An entry point MUST NOT return or print a
   key, a token or a network address of a person. What it returns is
-  published (C-010) and what it prints is in the job's public log."
+  published (C-010) and what it prints is in the job's public log. The
+  public address of a service, as quoted in published material, is not a
+  person's address."
 - Why an amendment and not a stated limit: as approved, R-042 says
   "anything the harness writes", which includes text the harness cannot
   inspect without reading keys it is forbidden to read.
