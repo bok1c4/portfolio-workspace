@@ -4,6 +4,17 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-05
 
+- Added: `scripts/confirm-railway.sh` and the job `railway` of the
+  `confirm` workflow (T-03), off unless asked for and started by hand from
+  `main`. It reads, with read-only queries, what Railway's API shows the
+  repository's key: sleeping, watch paths, the memory limit, "Wait for
+  CI", volumes, the usage alert and hard limit, usage. It is the one job
+  of that workflow that enters `production`, because the Railway key
+  exists only there, and it is given that key alone. Not run yet.
+- Measured: the probe wakes from sleep in about 1.2 seconds (four wakes),
+  against 0.11 to 0.18 seconds when awake, and is asleep after 8 minutes
+  20 seconds without a request. Railway's schema, read without a key,
+  lists a field for every setting T-03 asks about (OQ-063 (h), (j)).
 - Removed: the throwaway `whoami` service used for the header check of
   T-03, deleted from the Railway project at the owner's word. Railway
   showed `probe` as sleeping when idle (OQ-063 (j), (m)).
