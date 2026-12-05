@@ -1040,16 +1040,16 @@ test and the rest wait for a later task of the design.
 | --- | --- | --- |
 | R-001 One command runs an eval set | `test_r001_*` in `test_cli.py`, `test_run_evals_sh.py` and `test_install_sh.py` | Partly (T-01): the command, its one eval set file, the script a project calls and the script that builds its environment. Running the cases waits for T-04 to T-07 |
 | R-002 The eval set is read from the project's folder | `test_r002_*` in `tests_on_fakes/test_evalset_file.py` | Partly (T-04): the eval set is read from one file, and its project must be the folder it is in and the one its description names. That the harness's own folder holds no other project's case is not tested yet |
-| R-003 A faulty eval set is refused before any model is called | `test_r003_*` in `test_evalset.py` and `tests_on_fakes/test_evalset_file.py` | Partly (T-04): every rule of C-005 that the file alone can show, each fault named with its case. Ending a run on a refusal, with no model call, waits for T-07 |
+| R-003 A faulty eval set is refused before any model is called | `test_r003_*` in `test_evalset.py`, `test_runner.py`, `tests_on_fakes/test_evalset_file.py` and `tests_on_fakes/test_cli_run.py` | Partly (T-04, T-07): every rule the files can show, entry points found before any case, and the command ending with status 3 and the fault named. A result for the refusal waits for T-11 |
 | R-004 Every case names the requirement it proves | `test_r004_*` in `test_evalset.py`, `test_specreader.py` and `tests_on_fakes/test_evalset_file.py` | Built (T-04, T-05): a case naming no requirement, one not written as an ID, or one the project's spec does not have is refused |
-| R-005 The feature is called through the project's entry point | None yet | Not started |
-| R-006 The feature never sees what is expected | None yet | Not started |
-| R-007 A feature that breaks on a case fails that case | None yet | Not started |
-| R-008 Each case is run once | `test_r008_no_option_repeats_a_case` | Partly (T-01): no declared option repeats. One call per case waits for T-07 |
+| R-005 The feature is called through the project's entry point | `test_r005_each_cases_input_reaches_its_entry_point` in `test_runner.py` | Built (T-07) |
+| R-006 The feature never sees what is expected | `test_r006_*` in `test_runner.py` | Built (T-07) |
+| R-007 A feature that breaks on a case fails that case | `test_r007_*` in `test_runner.py` | Built (T-07) |
+| R-008 Each case is run once | `test_r008_*` in `test_runner.py` and `test_cli.py` | Built (T-01, T-07) |
 | R-009 A dry run needs no key and spends nothing | `test_r009_*` in `test_cli.py`, `test_run_evals_sh.py` and `tests_on_fakes/test_platform_library.py` | Partly (T-01, T-03): `--dry` exists and is passed on; a call on platform's fakes needs no real key. The dry run itself waits for T-12 |
 | R-010 Fixed checks | `test_r010_*` in `test_checks_fixed.py` | Partly (T-06): all eleven checks of C005-7, each on an output that meets it and one that does not, scored twice; the list is closed, and each check says which kind of output it applies to. An eval set that names an unknown or unfitting check, a wrong expected value or an invalid pattern is refused (T-04) |
 | R-011 Judged checks | None yet | Not started |
-| R-012 No judge call for a case that already failed a fixed check | None yet | Not started |
+| R-012 No judge call for a case that already failed a fixed check | `test_r012_a_failed_fixed_check_leaves_nothing_for_the_judge` in `test_runner.py` | Partly (T-07): such a case is failed and its judged checks marked not judged. The judge itself waits for T-15 |
 | R-013 The judge is of another family than the model judged | None yet | Not started; depends on platform OQ-061 (a) |
 | R-014 An unverified judge stops the run | None yet | Not started; depends on SQ-019, OQ-030 |
 | R-015 Agreement with the owner's labels is measured | None yet | Not started; depends on OQ-030 |
