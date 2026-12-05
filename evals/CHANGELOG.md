@@ -4,6 +4,17 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-05
 
+- Added: design task T-07, the runner. `harness/portfolio_evals/runner.py`
+  finds every entry point before any case runs, runs each case exactly
+  once in the order of the file with a copy of its input and nothing else
+  of the case, scores its fixed checks, fails a case whose feature raises
+  an ordinary error or returns an output that does not meet C005-6, and
+  lets the client library's refusals pass through. The command now reads
+  the eval set and ends with status 3, the faults named, when it is
+  refused. 20 tests on the standard library with a small fake project, and
+  5 on the built environment, written first.
+- Changed: P-016 marked Applied (coordinating session's pull request 97).
+  Traceability of R-003, R-005 to R-008 and R-012.
 - Fixed: three crashes in the eval set checker, found by the coordinating
   session's review of pull request 92. A list or a mapping where a word
   belongs (a case's `material`, an entry point's `kind`, an earlier turn's
