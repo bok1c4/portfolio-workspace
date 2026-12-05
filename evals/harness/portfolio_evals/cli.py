@@ -73,9 +73,24 @@ def subparsers_of(parser: argparse.ArgumentParser) -> dict[str, argparse.Argumen
 def run_eval_set(*, eval_set: Path, dry: bool) -> ExitStatus:
     """Run one eval set and return its verdict.
 
-    Not built yet: reading an eval set, running its cases and scoring them
-    are design tasks T-04 onward. Until then this never returns a pass.
+    The eval set is read, held to C-005 and to the project's spec, and its
+    entry points are found; a fault in any of these is a refusal (R-003).
+    Running the cases to a verdict and a result is not built yet (design
+    tasks T-09 to T-11). Until then this never returns a pass.
     """
+    # Imported here: reading an eval set needs the built environment, and the
+    # command's own handling of a misused command line must not.
+    from portfolio_evals import evalset_file, runner
+    from portfolio_evals.evalset import EvalSetRefused
+
+    try:
+        loaded = evalset_file.load(eval_set)
+        runner.load_entry_points(loaded.eval_set)
+    except EvalSetRefused as refused:
+        print("portfolio_evals: the eval set is refused; nothing was run", file=sys.stderr)
+        for fault in refused.faults:
+            print(f"  - {fault}", file=sys.stderr)
+        return ExitStatus.REFUSED
     raise NotImplementedError("running an eval set is not built yet")
 
 
