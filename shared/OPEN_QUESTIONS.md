@@ -115,6 +115,7 @@ Undecided, not here.
   Answer: A minimal `platform`, then `ask-boris` together with `evals`, then `odoo-copilot`, `doc-intake`, `incident-agent` (D-022). Given by the owner.
 - **SQ-002** (raised 2026-12-03, resolved 2026-12-03) How many projects may be in the build phase at once?
   Answer: Two (D-022). Given by the owner.
+  Note (2026-12-05): `platform` is not counted in the two (D-022 as amended).
 - **SQ-003** (raised 2026-12-03, resolved 2026-12-03) Does a portfolio site already exist that `site/` should start from, or is it built new?
   Answer: A site exists at bok1c4.com and `site/` starts from it. Given by the owner. The coordinating session identified its repository as `bok1c4/prtf` (public, Next.js 15, React 19, Tailwind 4, served by Vercel); the owner has not yet confirmed that this is the repository meant. How its code comes into this workspace is open (SQ-015).
   Note (2026-12-04): the owner confirmed `bok1c4/prtf` in the `site` session (site OQ-009; D-037).
