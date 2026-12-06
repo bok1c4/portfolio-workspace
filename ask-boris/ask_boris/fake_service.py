@@ -40,6 +40,7 @@ Started without `--origin` it does not look at where a question is from.
 
 import argparse
 import json
+import math
 import sys
 import time
 from datetime import UTC, datetime
@@ -207,8 +208,8 @@ def _seconds(text: str) -> float:
         seconds = float(text)
     except ValueError:
         raise argparse.ArgumentTypeError(f"not a number of seconds: {text!r}") from None
-    if not seconds >= 0:
-        raise argparse.ArgumentTypeError(f"a delay cannot be below zero: {text!r}")
+    if not math.isfinite(seconds) or seconds < 0:
+        raise argparse.ArgumentTypeError(f"a delay is a finite number not below zero: {text!r}")
     return seconds
 
 

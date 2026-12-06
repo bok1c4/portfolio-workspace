@@ -294,6 +294,7 @@ def test_r046_the_fake_imports_nothing_that_could_call_a_model_or_reach_out():
     allowed = {
         "argparse",
         "json",
+        "math",
         "sys",
         "time",
         "datetime",
@@ -451,8 +452,8 @@ def test_r046_s34_the_delays_are_given_when_the_fake_is_started(monkeypatch, cap
 
 
 @pytest.mark.parametrize("option", ["--ready-delay", "--question-delay"])
-@pytest.mark.parametrize("value", ["-1", "soon"])
-def test_r046_s34_a_delay_is_a_number_of_seconds_not_below_zero(option, value, capsys):
+@pytest.mark.parametrize("value", ["-1", "soon", "inf", "nan"])
+def test_r046_s34_a_delay_is_a_finite_number_of_seconds_not_below_zero(option, value, capsys):
     with pytest.raises(SystemExit):
         fake_service.main([option, value, "--list"])
     capsys.readouterr()

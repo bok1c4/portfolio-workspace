@@ -4,6 +4,10 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-06
 
+- Fixed: the fake refused a negative delay but took `inf`, which then
+  failed every delayed request with no answer. A delay that is not a
+  finite number is now refused when the fake starts. Found by the
+  coordinating session; test first (`test_r046_s34_...`).
 - Added: the fake can be started with `--ready-delay` and
   `--question-delay`, the seconds the ready check or every question waits
   from its arrival before it is answered (S-34). Tests written first and
