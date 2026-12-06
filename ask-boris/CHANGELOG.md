@@ -4,6 +4,16 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-06
 
+- Added: the pin file's form and the source reader, the code half of
+  design task T-03, in `ask_boris/sources.py`. It reads only what the pin
+  file lists, each repository at its pinned commit, only Markdown, the
+  profile as its own kind at the pin (S-36), synthetic files only in
+  development, and makes the design's three checks. GitHub is read without
+  a key and not through its API. Tests written first, on made-up
+  repositories served from this machine (`tests/test_sources.py`; R-007,
+  R-017). PyYAML is added to `requirements.lock`. The pin file itself
+  waits on the owner (OQ-017, OQ-038). Five readings are recorded as
+  OQ-064.
 - Changed: an editorial correction to C-006, approved by the owner in
   chat on 2026-12-06; the version stays 0.6. The header no longer says
   the contract waits on the site's agreement; "Open points" loses three
