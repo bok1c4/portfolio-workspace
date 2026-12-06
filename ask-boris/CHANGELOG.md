@@ -4,6 +4,14 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-06
 
+- Decided: the retrieval cut-off starts at 0.5, a cosine distance, until
+  the first eval runs measure it; given by the owner in chat on
+  2026-12-06 (OQ-058 (c)).
+- Added: OQ-066, how an eval entry point knows it is called by a dry run,
+  found while starting the entry points (T-13); the owner chose to ask
+  `evals`, and the question is with the `evals` session.
+- Changed: STATUS.md records PR 177 as merged and the site's agreement to
+  C-006 version 0.6 as done.
 - Added: the keyless command that writes and checks the recorded index
   version, the rest of design task T-04, in `ask_boris/version_file.py`
   (`python -m ask_boris.version_file write` or `check`). It computes the
