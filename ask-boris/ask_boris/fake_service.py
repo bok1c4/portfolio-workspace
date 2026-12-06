@@ -8,10 +8,12 @@ answer of the ready check without the real service.
 It is a program of its own:
 
     python -m ask_boris.fake_service --port 8787
+    python -m ask_boris.fake_service --port 8787 --ready-delay 5 --question-delay 20
     python -m ask_boris.fake_service --list
 
-It calls no model and reaches nothing outside its own process: it listens
-on the loopback address and builds its answers from `ask_boris.results`,
+It needs nothing beyond Python's standard library (S-34). It calls no
+model and reaches nothing outside its own process: it listens on the
+loopback address and builds its answers from `ask_boris.results`,
 the same code the real service uses for the shape of a result. Nothing
 else in this package imports it, so the deployed service holds no way to
 ask for a chosen result.
@@ -22,7 +24,12 @@ Which question brings which result is the table `QUESTIONS` below. Any
 other question is answered, except one that begins with "fake:" and is not
 on the list: that is refused, so a typing mistake in a test cannot pass as
 an answer. The ready check always answers 200 with `{"ready": true}`, as
-the real service's does (C-006, version 0.5, rule C006-4; S-29).
+the real service's does (C-006, rule C006-4; S-29).
+
+Started with `--ready-delay N` or `--question-delay N`, it answers the
+ready check, or every question, no sooner than N seconds after it arrived
+(S-34), so that a page can be tested while the service wakes or works.
+The browser's preliminary request is never delayed.
 
 It refuses what the real service will refuse, with the same checks
 (`ask_boris.request`; SPEC.md R-011 and R-038): a request that is not in
@@ -34,6 +41,7 @@ Started without `--origin` it does not look at where a question is from.
 import argparse
 import json
 import sys
+import time
 from datetime import UTC, datetime
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
@@ -114,9 +122,11 @@ class _Handler(BaseHTTPRequestHandler):
         if self.path != "/v1/ready":
             self._send(404, {"error": "not found"})
             return
+        self._wait(self.server.ready_delay)
         self._send(200, {"ready": True})
 
     def do_POST(self) -> None:  # noqa: N802
+        arrived = time.monotonic()
         raw = self._raw_body()
         if self.path != "/v1/questions":
             self._send(404, {"error": "not found"})
@@ -132,7 +142,14 @@ class _Handler(BaseHTTPRequestHandler):
             result = refused.result()
         else:
             result = result_for(asked.question)
+        self._wait(self.server.question_delay, since=arrived)
         self._send(result.http_status, result.to_json())
+
+    def _wait(self, delay: float, *, since: float | None = None) -> None:
+        """Wait until `delay` seconds have passed since the request arrived."""
+        if delay > 0:
+            start = time.monotonic() if since is None else since
+            time.sleep(max(0.0, start + delay - time.monotonic()))
 
     def _raw_body(self) -> bytes:
         try:
@@ -157,18 +174,42 @@ class _Handler(BaseHTTPRequestHandler):
 
 class _FakeServer(ThreadingHTTPServer):
     origin: str | None
+    ready_delay: float
+    question_delay: float
 
 
-def make_server(*, port: int, origin: str | None = None) -> _FakeServer:
+def make_server(
+    *,
+    port: int,
+    origin: str | None = None,
+    ready_delay: float = 0.0,
+    question_delay: float = 0.0,
+) -> _FakeServer:
     """A fake service on the loopback address. `port` 0 takes any free port.
 
     `origin` is the one origin whose pages a browser lets read the answers,
     and the only one a question is taken from. With none given, no page is
     let in and the fake does not look at where a question is from.
+
+    `ready_delay` and `question_delay` are the seconds the ready check and
+    every question wait, counted from their arrival, before they are
+    answered (S-34).
     """
     server = _FakeServer(("127.0.0.1", port), _Handler)
     server.origin = origin
+    server.ready_delay = ready_delay
+    server.question_delay = question_delay
     return server
+
+
+def _seconds(text: str) -> float:
+    try:
+        seconds = float(text)
+    except ValueError:
+        raise argparse.ArgumentTypeError(f"not a number of seconds: {text!r}") from None
+    if not seconds >= 0:
+        raise argparse.ArgumentTypeError(f"a delay cannot be below zero: {text!r}")
+    return seconds
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -180,6 +221,20 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument(
         "--origin", help="the one origin of the pages that may ask and read the answers"
     )
+    parser.add_argument(
+        "--ready-delay",
+        type=_seconds,
+        default=0.0,
+        metavar="SECONDS",
+        help="answer the ready check no sooner than this many seconds after it arrives",
+    )
+    parser.add_argument(
+        "--question-delay",
+        type=_seconds,
+        default=0.0,
+        metavar="SECONDS",
+        help="answer every question no sooner than this many seconds after it arrives",
+    )
     parser.add_argument("--list", action="store_true", help="print the written list and stop")
     args = parser.parse_args(argv)
 
@@ -190,7 +245,12 @@ def main(argv: list[str] | None = None) -> int:
         print("Any other question: answered.")
         return 0
 
-    server = make_server(port=args.port, origin=args.origin)
+    server = make_server(
+        port=args.port,
+        origin=args.origin,
+        ready_delay=args.ready_delay,
+        question_delay=args.question_delay,
+    )
     print(f"fake ask-boris service on http://127.0.0.1:{server.server_address[1]}")
     try:
         server.serve_forever()
