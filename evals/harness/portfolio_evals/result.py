@@ -324,8 +324,12 @@ def finished(
     meter: Meter,
     prepared: Meter | None,
     families: Mapping[str, str],
+    judges: Sequence[Mapping[str, Any]] = (),
 ) -> dict[str, Any]:
     """The result of a run whose every case has its score.
+
+    `judges` holds the agreement of each judged check and judge the run
+    used, with the measurement's run id (C010-12).
 
     Refuses, with `ValueError`, a run that may get no verdict: one over its
     allowance or whose usage is unknown (R-020), and one with a case still
@@ -364,7 +368,7 @@ def finished(
     document["requirements_without_case"] = list(requirements_without_case)
     document["checks"] = _check_totals(cases)
     document["cases"] = cases
-    document["judges"] = []
+    document["judges"] = [dict(agreement) for agreement in judges]
     document["sampling"] = {"settings": None, "note": NO_SAMPLING}
     document["not_measured"] = [NOT_MEASURED_VARIANCE, NOT_MEASURED_DAILY_SHARE]
     return document

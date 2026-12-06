@@ -18,7 +18,7 @@ import threading
 import time
 from collections.abc import Callable
 
-from portfolio_evals import runner
+from portfolio_evals import judges, runner
 from portfolio_evals.checks.judged import JudgeAnswerUnreadable
 from portfolio_evals.status import ExitStatus
 
@@ -54,6 +54,10 @@ def reason_for(error: BaseException, refusals: Refusals) -> str | None:
         return "preparation_failed"
     if isinstance(error, JudgeAnswerUnreadable):
         return "judge_answer_unreadable"
+    if isinstance(error, judges.NoJudgeOfOtherFamily):
+        return "no_judge_of_other_family"
+    if isinstance(error, judges.UnknownModelFamily):
+        return "unknown_model_family"
     for kind, reason in refusals:
         if isinstance(error, kind):
             return reason

@@ -2,19 +2,23 @@
 on `main` in CI, its one result file (design, "A run"; R-024, R-027).
 
 The order is the design's. First the checks that spend nothing: the
-environment (R-026), then verified judges (R-014). Then the preparation
-(R-045), the cases, each once (R-008), and the end: the totals once more
-(R-020), the requirements, the verdict, the result and the status.
+environment (R-026), then a verified judge for every judged check (R-014).
+Then the preparation (R-045), the cases, each once (R-008), each judged
+check of a case by one call to a verified judge of another family (R-011,
+R-013), and the end: the totals once more (R-020), the requirements, the
+verdict, the result and the status.
 
 Who the run is and where its file goes are handed in, never read here; the
 command reads them from the workflow (R-049). A run that is not on `main`
 in CI is given neither: it gets its verdict and writes no file (R-037). So
 is the environment (R-026), which the command reads as C009-2 allows.
 
-What is not built here yet: the choice of a verified judge (T-16), so an
-eval set that names a judged check ends as "judge not verified", which is
-also true, since no judge has been measured; the runner can already judge
-(T-15). And what is left of the day's allowance (R-021, T-20).
+Which judges are verified is read from the results root the run is
+handed. The command hands none yet, because how the gate tells it where
+its checkout of the results is waits on platform (P-010 (2)); so an eval
+set that names a judged check ends as "judge not verified", which is also
+true, since no judge has been measured. Not built here yet: what is left
+of the day's allowance (R-021, T-20).
 """
 
 from __future__ import annotations
@@ -22,12 +26,13 @@ from __future__ import annotations
 import os
 import sys
 from contextlib import nullcontext
-from collections.abc import Callable, Mapping
+from collections.abc import Callable, Mapping, Sequence
 from pathlib import Path
 from typing import Any, TextIO
 
-from portfolio_evals import allowance, ending, result, runner, usagefile, verdict
+from portfolio_evals import allowance, ending, judges, result, runner, usagefile, verdict
 from portfolio_evals import families as family_list
+from portfolio_evals.checks import judged
 from portfolio_evals import telemetry as run_telemetry
 from portfolio_evals.evalset import Loaded
 from portfolio_evals.status import ExitStatus
@@ -53,7 +58,9 @@ def _say_failed_cases(results: list[runner.CaseResult], out: TextIO) -> None:
             # R-042: the kind of the error, never its text.
             why = f"it raised {outcome.error}"
         else:
-            why = "failed " + ", ".join(verdict.failed_checks(outcome.check_scores))
+            scores = dict(outcome.check_scores)
+            scores.update((j.check, j.passed) for j in outcome.judgements)
+            why = "failed " + ", ".join(verdict.failed_checks(scores))
         print(f"  - {outcome.case.id}: {why}", file=out)
 
 
@@ -69,12 +76,19 @@ def run(  # noqa: PLR0913 - what a run is handed, each named
     telemetry: run_telemetry.Reporter | None = None,
     out: TextIO | None = None,
     leave: Callable[[int], None] = os._exit,
+    results_root: Path | None = None,
+    candidates: Sequence[str] | None = None,
+    generate: Callable[..., Any] | None = None,
 ) -> ExitStatus:
     """Run a loaded eval set to its end and say how it ended.
 
     `identity` and `folder` are given together, for a run on `main` in CI,
     and then exactly one result file is written into `folder`, whatever the
     end (R-027). `environment` is the environment the run was started in.
+    `results_root` is a checkout of the published results, where the
+    judges' measurements are read (R-014); `candidates` the judges to
+    consider, the harness's list by default. `generate` stands in for the
+    library's in tests.
     """
     if (identity is None) != (folder is None):
         raise ValueError("who the run is and where its result goes are given together")
@@ -125,8 +139,25 @@ def run(  # noqa: PLR0913 - what a run is handed, each named
     # Checks that spend nothing.
     if environment != DEVELOPMENT:
         return end("wrong_environment")
-    if eval_set.judged_checks():
-        return end("judge_not_verified")
+    listed = family_list.load() if families is None else families
+    judged_checks = eval_set.judged_checks()
+    found: dict[str, list[judges.Verified]] = {}
+    if judged_checks:
+        found = judges.verified(
+            results_root, judged_checks, judges.load() if candidates is None else candidates
+        )
+        lacking = judges.missing(found, judged_checks)
+        if lacking:
+            return end("judge_not_verified", "no verified judge for " + ", ".join(lacking))
+
+    # The agreement of each check and judge used, for the result (C010-12).
+    used: dict[tuple[str, str], Mapping[str, Any]] = {}
+
+    def judge(case: Any, output: Mapping[str, Any], check: str) -> judged.Judgement:
+        # R-013: chosen once the case's answer says which models answered.
+        chosen = judges.choose(check, found, output["calls"], listed)
+        used.setdefault((check, chosen.judge), chosen.agreement)
+        return judged.judge(check, case, output, chosen.judge, generate=generate)
 
     if refusals is None:
         refusals = ending.library_refusals()
@@ -143,6 +174,7 @@ def run(  # noqa: PLR0913 - what a run is handed, each named
             meter=meter,
             deadline=deadline,
             around=reporter.case,
+            judge=judge if judged_checks else None,
         )
     except Exception as error:  # noqa: BLE001 - told apart just below
         reason = ending.reason_for(error, refusals)
@@ -182,7 +214,8 @@ def run(  # noqa: PLR0913 - what a run is handed, each named
             requirements_without_case=loaded.requirements_without_case,
             meter=meter,
             prepared=prepared[0],
-            families=family_list.load() if families is None else families,
+            families=listed,
+            judges=list(used.values()),
         )
     )
     return verdict.exit_status(run_verdict)

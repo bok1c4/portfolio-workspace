@@ -1,0 +1,20 @@
+# The candidate judges, in order of preference (SPEC.md R-013, R-014;
+# docs/design.md, "judges"; ADR-0004). A candidate judges a project's case
+# only once it is verified: its newest finished measurement for the check,
+# published under the project `evals`, was made with the instructions now
+# in use and agreed with the owner's labels on at least 18 of 20 cases
+# (R-032). For a case, the first verified candidate whose family differs
+# from every model that answered is chosen.
+#
+# Each entry is written `<provider>/<model id>`, as platform's allowed list
+# writes it, and must have a family in families.yaml. A test fails when a
+# candidate is not on platform's allowed list, except the one P-011 asks
+# platform to add.
+#
+# Format, so that the harness's small reader can read it: one list
+# `judges`, two-space indentation, each entry in double quotes, comments
+# after `#` on lines of their own.
+
+judges:
+  # The model of the hard label (ADR-0004; owner, OQ-016).
+  - "workers-ai/@cf/openai/gpt-oss-120b"
