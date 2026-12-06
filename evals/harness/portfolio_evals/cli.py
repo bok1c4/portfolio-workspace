@@ -9,11 +9,12 @@ case (R-008).
 from __future__ import annotations
 
 import argparse
+import contextlib
 import datetime
 import os
 import re
 import sys
-from collections.abc import Callable, Mapping, Sequence
+from collections.abc import Callable, Iterator, Mapping, Sequence
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
@@ -87,6 +88,31 @@ _ENVIRONMENTS = ("development", "production")
 
 def _workflow_variables() -> dict[str, str]:
     return {name: os.environ[name] for name in VARIABLES_READ if name in os.environ}
+
+
+# The variable a dry run sets for the project's code, and a real run removes
+# (amendment S-22; C005-16). The harness never acts on its value.
+DRY_RUN_VARIABLE = "EVALS_DRY_RUN"
+
+
+@contextlib.contextmanager
+def _dry_run_variable() -> Iterator[None]:
+    """`EVALS_DRY_RUN` is `1` inside; afterwards it is as it was, however
+    the dry run ends."""
+    before = os.environ.get(DRY_RUN_VARIABLE)
+    os.environ[DRY_RUN_VARIABLE] = "1"
+    try:
+        yield
+    finally:
+        if before is None:
+            os.environ.pop(DRY_RUN_VARIABLE, None)
+        else:
+            os.environ[DRY_RUN_VARIABLE] = before
+
+
+def _no_dry_run_variable() -> None:
+    """A real run never shows the project's code `EVALS_DRY_RUN`."""
+    os.environ.pop(DRY_RUN_VARIABLE, None)
 
 
 class _UsageError(Exception):
@@ -213,6 +239,17 @@ def _is_ran_at(text: str) -> bool:
 
 
 def run_eval_set(*, eval_set: Path, dry: bool) -> ExitStatus:
+    """Run one eval set and return its verdict, with `EVALS_DRY_RUN` set
+    for a dry run and removed for a real run before any of the project's
+    code is imported or called (S-22; C005-16)."""
+    if not dry:
+        _no_dry_run_variable()
+        return _run_eval_set(eval_set=eval_set, dry=False)
+    with _dry_run_variable():
+        return _run_eval_set(eval_set=eval_set, dry=True)
+
+
+def _run_eval_set(*, eval_set: Path, dry: bool) -> ExitStatus:
     """Run one eval set and return its verdict.
 
     The eval set is read, held to C-005 and to the project's spec, and its

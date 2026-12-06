@@ -9,6 +9,15 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
   per label in the pull request that adds it. The eight answers given by
   picking dialog options are not recorded; the 40 drafted candidates wait
   for labels given that way.
+- Decided: amendment S-22 and an addition to C005-16, the variable
+  `EVALS_DRY_RUN` (OQ-071), agreed by `ask-boris` and approved by the
+  owner in chat on 2026-12-06. R-009 and R-025 each gain a criterion; the
+  design's "A dry run" says the same. C-005 keeps version 1.
+- Added: S-22 built. A dry run sets `EVALS_DRY_RUN` to `1` before the
+  project's code is imported or called and puts back what was there
+  however it ends; a real run removes it first. The guide tells a project
+  how it may read it. 7 tests, written first, and the environment test of
+  R-025 widened to the two new functions.
 - Added: OQ-071, `ask-boris`'s request that an entry point can tell a dry
   run from a real run, with drafts: an addition to C005-16 (the variable
   `EVALS_DRY_RUN`, `1` during a dry run, removed by a real run) and
