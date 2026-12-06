@@ -2,6 +2,18 @@
 
 Newest first. Format is described in ../shared/CONVENTIONS.md.
 
+## 2026-12-06
+
+- Changed: the chunker follows amendment S-25. A paragraph, list item,
+  table row or code block longer than a passage on its own is cut at its
+  line breaks, then at the ends of sentences, then at a space; each part
+  keeps the heading trail, link, section and status mark of the whole, a
+  part of a table row keeps the table's header, and a part of a code
+  block is fenced. No passage is longer than 1,400 characters; a test
+  checks it on every Markdown file of the repository. Tests written
+  first, in `tests/test_chunker.py` (R-021). Two cuts the design does not
+  name are recorded as OQ-057.
+
 ## 2026-12-05
 
 - Changed: the result builder follows amendment S-28: a bracket counts

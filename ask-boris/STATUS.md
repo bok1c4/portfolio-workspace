@@ -1,6 +1,6 @@
 # Status: ask-boris
 
-- Last updated: 2026-12-05
+- Last updated: 2026-12-06
 - Phase: Build
 
 | Gate | State |
@@ -8,7 +8,7 @@
 | Brief | Approved 2026-12-04 |
 | Spec | Approved 2026-12-04; amended the same day, S-1 to S-17, and on 2026-12-05, S-18 to S-24 and S-26, S-27 |
 | Design document | Approved 2026-12-05; amended the same day, S-25 and S-28 |
-| Code | In progress: T-01, T-02, T-04 (in part), T-09, the in-memory half of T-05, T-16, T-06 (in part) and the request checks of T-10 merged; T-08, the pipeline, on a branch |
+| Code | In progress: T-01, T-02, T-04 (in part), T-09, the in-memory half of T-05, T-16, T-06 (in part), T-08 (in part) and the request checks of T-10 merged |
 | Eval set and published result | None |
 | Live deployment | None |
 
@@ -23,13 +23,13 @@ call, no real database, nothing deployed.
 | --- | --- | --- |
 | T-01 Skeleton, test command, `platform.yaml` | Merged (pull request 74) | The description does not yet name the eval command or the key names: see below. The owner chose to merge it so |
 | T-02 The seven results and their wording | Merged (pull request 77) | |
-| T-04 Chunker, index version | Merged in part (pull request 83) | Done: passages, links, status marks, hashes, the index version, the estimate and the maximum's rule. Not done: the recorded version file and the command that checks it, which need the pin file (T-03, the owner) and GitHub from the `tests` job (P-010 (l)) |
+| T-04 Chunker, index version | Merged in part (pull request 83) | Done: passages, links, status marks, hashes, the index version, the estimate and the maximum's rule; a unit too long for a passage is cut (S-25), so no passage is longer than 1,400 characters. Open: OQ-057. Not done: the recorded version file and the command that checks it, which need the pin file (T-03, the owner) and GitHub from the `tests` job (P-010 (l)) |
 | T-09 Result builder | Merged (pull request 86) | Four ordinary outputs it turns into "does not know" are recorded for T-19 (OQ-048) |
 | T-10 HTTP layer, the request checks only | Merged (pull request 100) | `ask_boris/request.py`: the checks of R-011 and R-038 as functions that call nothing; the fake service applies them. The rest of T-10 comes after T-08 |
 | T-05 Index store, in-memory half | Merged (pull request 89) | |
 | T-16 Fake service for the site | Merged (pull request 93) | Built with Python's standard library only. Its form is to be agreed with `site` (OQ-045), and it is handed over once C-006 is Active |
 | T-06 Index updater | Merged in part (pull request 95) | Done on the in-memory store and platform's fakes. Not done: removing old versions, now required by R-047 (S-27) |
-| T-07 Retriever | Not started | After the chunker cuts a unit too long for a passage (S-25) |
+| T-07 Retriever | Not started | Next, built to the seam in OQ-054 |
 | T-08 Pipeline | Merged in part (pull requests 104, 112) | `ask_boris/pipeline.py`, on the in-memory store, platform's fakes and a retrieval handed in as a function, since the retriever (T-07) is not built. The wording of the two sets of rules is a first version (T-19). Open: OQ-053 |
 | T-10 HTTP layer, the rest | Not started | After T-08 |
 | T-03 Pin file and sources | Waits on the owner | The profile and the repository list (OQ-017); who moves the pin (OQ-038) |
@@ -62,13 +62,13 @@ Proposed until the site's spec is approved (D-067, D-069).
 ## Next
 
 - Build what the owner approved on 2026-12-05, each as a task of its own,
-  tests first: the chunker cuts a unit too long for a passage (S-25); a
-  bracket is citation-like only with a digit (S-28); the updater removes
-  old versions on the in-memory store (S-27, R-047); the limit on a
-  request body comes with the HTTP layer (S-26).
-- Then T-07, the retriever, and the rest of T-10, the HTTP layer.
-- The owner sees OQ-053 (escaped characters count in the size of a call)
-  and OQ-047 (three stale figures).
+  tests first. Done: S-25 (the chunker) and S-28 (the result builder).
+  To do: the updater removes old versions on the in-memory store (S-27,
+  R-047); the limit on a request body comes with the HTTP layer (S-26).
+- T-07, the retriever, then the rest of T-10, the HTTP layer.
+- The owner sees OQ-053 (escaped characters count in the size of a call),
+  OQ-047 (three stale figures) and OQ-057 (two cuts the design does not
+  name).
 - The owner answers OQ-038 and supplies the profile and the repository
   list (OQ-017).
 - `platform` answers proposals P-008 and P-010 (its OQ-064).

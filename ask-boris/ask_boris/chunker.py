@@ -22,10 +22,13 @@ import urllib.parse
 from collections.abc import Iterable
 from dataclasses import dataclass
 
-# A passage's text is at most this long, unless one paragraph, code block,
-# list item or table row is longer on its own: about 350 estimated tokens at
-# four characters a token (docs/design.md, "Passages").
+# A passage's text is at most this long: about 350 estimated tokens at four
+# characters a token. A paragraph, code block, list item or table row that
+# is longer on its own is cut again (docs/design.md, "Passages"; S-25).
 PASSAGE_CHARS = 1400
+# A table's header or a code block's fences are repeated on each part only
+# while they leave at least this much of a passage for the part itself.
+_PART_CHARS_AT_LEAST = PASSAGE_CHARS // 2
 
 # SPEC.md R-019: the factor, the step and the ceiling of an update's maximum.
 _MAXIMUM_FACTOR = 1.5
@@ -46,6 +49,8 @@ _ITEM_START = re.compile(r"^(?:[-*]|\d+[.)])[ \t]+")
 _ITEM_ID = re.compile(r"^[-*][ \t]+\*\*([^*]+)\*\*")
 _COMMIT = re.compile(r"^[0-9a-f]{40}$")
 _STATUS_LINES_READ = 25
+_SENTENCE_GAP = re.compile(r"(?<=[.!?])[ \t]+")
+_WORD_GAP = re.compile(r"[ \t]+")
 
 
 class MaximumAboveCeiling(ValueError):
@@ -325,26 +330,132 @@ def _pieces(blocks: list[list[str]], per_item: bool) -> list[tuple[str, str | No
             flush()
             header = "\n".join(line.rstrip() for line in block[:2])
             for row in block[2:]:
-                pieces.append((f"{header}\n{row.rstrip()}", _first_cell(row)))
+                label = _first_cell(row)
+                for part in _framed(row.strip(), before=header, after=None):
+                    pieces.append((part, label))
+        elif _FENCE.match(block[0]) and len(text) > PASSAGE_CHARS:
+            # A long code block is cut between its lines; every part is fenced.
+            flush()
+            opening, body, closing = _code(block)
+            for part in _framed(body, before=opening, after=closing):
+                pieces.append((part, None))
         elif _is_list(block) and (per_item or len(text) > PASSAGE_CHARS):
             flush()
             group: list[str] = []
-            for item in _items(block):
-                item_text = "\n".join(line.rstrip() for line in item)
-                if per_item:
-                    match = _ITEM_ID.match(item_text)
-                    pieces.append((item_text, match.group(1) if match else None))
-                    continue
-                if group and len("\n".join([*group, item_text])) > PASSAGE_CHARS:
+
+            def close_group() -> None:
+                nonlocal group
+                if group:
                     pieces.append(("\n".join(group).strip(), None))
                     group = []
+
+            for item in _items(block):
+                item_text = "\n".join(line.rstrip() for line in item).strip()
+                match = _ITEM_ID.match(item_text) if per_item else None
+                label = match.group(1) if match else None
+                if per_item or len(item_text) > PASSAGE_CHARS:
+                    close_group()
+                    for part in _cut(item_text, PASSAGE_CHARS):
+                        pieces.append((part, label))
+                    continue
+                if group and len("\n".join([*group, item_text])) > PASSAGE_CHARS:
+                    close_group()
                 group.append(item_text)
-            if group:
-                pieces.append(("\n".join(group).strip(), None))
+            close_group()
         else:
-            add(text)
+            for part in _cut(text, PASSAGE_CHARS):
+                add(part)
     flush()
     return pieces
+
+
+def _code(block: list[str]) -> tuple[str, str, str]:
+    """A code block as its opening fence, its lines and its closing fence.
+
+    A block that runs to the end of the document without a closing fence is
+    given one, so that each part of it is a code block.
+    """
+    opening = block[0].rstrip()
+    fence = _FENCE.match(block[0]).group(1)
+    closing = _CLOSING_FENCE.match(block[-1]) if len(block) > 1 else None
+    if closing and closing.group(1).startswith(fence):
+        return opening, "\n".join(line.rstrip() for line in block[1:-1]), block[-1].rstrip()
+    return opening, "\n".join(line.rstrip() for line in block[1:]), fence
+
+
+def _framed(text: str, *, before: str, after: str | None) -> list[str]:
+    """The text as parts that each fit a passage with a frame around them:
+    a table's header before a row, or the fences around code.
+
+    The design does not say what happens when the frame itself leaves no
+    room. Then the frame is not repeated and the whole is cut as plain text,
+    because the size of a passage is what the model calls rely on
+    (OPEN_QUESTIONS.md, OQ-057).
+    """
+    lines = [before, text] if after is None else [before, text, after]
+    whole = "\n".join(lines)
+    if len(whole) <= PASSAGE_CHARS:
+        return [whole]
+    room = PASSAGE_CHARS - len(whole) + len(text)
+    if room < _PART_CHARS_AT_LEAST:
+        return _cut(whole, PASSAGE_CHARS)
+    return [
+        "\n".join([before, part] if after is None else [before, part, after])
+        for part in _cut(text, room)
+    ]
+
+
+def _cut(text: str, limit: int) -> list[str]:
+    """The text as parts of at most `limit` characters (S-25).
+
+    Cut at line breaks; a line that is still too long, at the ends of its
+    sentences; a sentence that is still too long, at a space. Text with no
+    space to cut at is cut at the limit, which the design does not name
+    (OPEN_QUESTIONS.md, OQ-057). Each part holds as much as fits.
+    """
+    if len(text) <= limit:
+        return [text]
+    # Each atom is a run of text no longer than the limit, with what stood
+    # between it and the atom before.
+    atoms: list[tuple[str, str]] = []
+    for line in text.split("\n"):
+        first = len(atoms)
+        for sentence_gap, sentence in _split(line, _SENTENCE_GAP, limit):
+            start = len(atoms)
+            for word_gap, word in _split(sentence, _WORD_GAP, limit):
+                slices = [word[at : at + limit] for at in range(0, len(word), limit)] or [""]
+                atoms.append((word_gap, slices[0]))
+                atoms.extend(("", piece) for piece in slices[1:])
+            atoms[start] = (sentence_gap, atoms[start][1])
+        atoms[first] = ("\n", atoms[first][1])
+
+    parts: list[str] = []
+    current: str | None = None
+    for gap, atom in atoms:
+        if current is not None and len(current) + len(gap) + len(atom) <= limit:
+            current += gap + atom
+            continue
+        if current is not None:
+            parts.append(current)
+        current = atom
+    if current is not None:
+        parts.append(current)
+    parts = [part.strip("\n").rstrip() for part in parts]
+    return [part for part in parts if part.strip()]
+
+
+def _split(text: str, gap: re.Pattern[str], limit: int) -> list[tuple[str, str]]:
+    """The text whole if it fits the limit, or else its runs between the
+    gaps, each with the gap that stood before it."""
+    if len(text) <= limit:
+        return [("", text)]
+    runs = []
+    before, start = "", 0
+    for match in gap.finditer(text):
+        runs.append((before, text[start : match.start()]))
+        before, start = match.group(), match.end()
+    runs.append((before, text[start:]))
+    return runs
 
 
 # --- status marks (R-008) ----------------------------------------------------
