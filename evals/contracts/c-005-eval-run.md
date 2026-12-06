@@ -3,7 +3,7 @@
 - Status: Active since 2026-12-05 (D-069). Written with `evals/SPEC.md`,
   approved 2026-12-04.
 - Version: 1
-- Last updated: 2026-12-05
+- Last updated: 2026-12-06
 
 What a project hands the harness so its eval set can be run, and what it
 gets back. Rules are numbered `C005-N` and say MUST, MUST NOT, SHOULD and
@@ -308,6 +308,16 @@ fakes, with no key. It checks the eval set and calls the entry point for every c
 measures no quality and publishes nothing. This is the run a project
 session and a pull request can make.
 
+While a dry run calls `prepare` and the entry points, the environment
+variable `EVALS_DRY_RUN` is `1`. The harness sets it in its own process
+before the preparation and removes it, or puts back what was there, when
+the dry run ends, however it ends. A real run never has it: if it is set
+when a real run starts, the harness removes it before it calls `prepare`
+or any entry point. A project MAY read it, only to choose what stands in
+for its own data in a dry run, and only the exact value `1`; with any
+other value or none, its entry points behave as in a real run. It changes
+nothing the harness checks, and a dry run scores nothing.
+
 A dry run ends with status 0 when it found no fault. It ends with status 1,
 naming the cases, when an entry point raised an error or returned an output
 that does not meet C005-6; no check is scored against the fakes' answers,
@@ -371,7 +381,10 @@ C005-17 were filled in on 2026-12-05 from the approved design. C005-19 and the l
 on 2026-12-05 with the agreement of `ask-boris`; both are additions and
 keep the version. How a dry run ends was added to C005-16 on 2026-12-05
 (evals amendment S-18), with the agreement of `ask-boris` and the owner's
-approval; it is an addition and keeps the version.
+approval; it is an addition and keeps the version. The variable
+`EVALS_DRY_RUN` was added to C005-16 on 2026-12-06 (evals amendment S-22,
+`ask-boris` amendment S-37), asked by `ask-boris`, approved by the owner
+in chat; it is an addition and keeps the version.
 
  Adding an optional field, a check, an output kind or a
 reason keeps the version. Removing or renaming a field or a check, or

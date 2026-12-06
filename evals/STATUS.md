@@ -135,6 +135,14 @@ written first:
   hard label's model on platform's allowed list (P-011), and a gate job
   that sets `EVALS_KIND=judge_agreement` (P-010).
 
+- Amendment S-22, the dry run's variable (OQ-071; C005-16): a dry run
+  sets `EVALS_DRY_RUN` to `1` before it imports or calls the project's
+  code and puts back what was there however it ends; a real run removes
+  it first. Two functions of the command beside the reader of the
+  workflow's values touch the environment, for that variable alone.
+  Asked by `ask-boris`, which reads it to use a fixture in place of its
+  database in a dry run.
+
 - T-18 and T-24: publishing. `python -m portfolio_evals publish` adds a
   job's result file to a checkout of the results place as
   `<project>/runs/<id>.json`, rebuilds `<project>/index.json` from the

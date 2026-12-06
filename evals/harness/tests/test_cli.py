@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import ast
 import io
+import os
 import tempfile
 import unittest
 from contextlib import redirect_stderr, redirect_stdout
@@ -21,6 +22,11 @@ HARNESS_DIR = Path(__file__).resolve().parents[1]
 
 # Every way the standard library reads an environment variable.
 ENVIRONMENT_NAMES = frozenset({"environ", "environb", "getenv", "getenvb"})
+# The functions of `cli.py` that may touch the environment: the one reader
+# of the declared variables, and the two that set and remove EVALS_DRY_RUN
+# (S-22; C005-16).
+ENVIRONMENT_FUNCTIONS = frozenset({"_workflow_variables", "_dry_run_variable",
+                                   "_no_dry_run_variable"})
 
 
 def run_main(*argv: str) -> tuple[int, str, str]:
@@ -162,7 +168,8 @@ class NothingRelaxesARun(unittest.TestCase):
         # R-025: no variable may relax a run. The harness declares the
         # environment variables it reads in `VARIABLES_READ`. This test reads
         # the package's source and fails when the environment is touched
-        # anywhere but in the one function that reads exactly those names.
+        # anywhere but in the one function that reads exactly those names,
+        # and the two that set and remove `EVALS_DRY_RUN` alone (S-22).
         found = set()
         for source in sorted((HARNESS_DIR / "portfolio_evals").rglob("*.py")):
             tree = ast.parse(source.read_text(), filename=str(source))
@@ -170,7 +177,7 @@ class NothingRelaxesARun(unittest.TestCase):
                 id(node)
                 for function in ast.walk(tree)
                 if isinstance(function, ast.FunctionDef)
-                and function.name == "_workflow_variables"
+                and function.name in ENVIRONMENT_FUNCTIONS
                 and source.name == "cli.py"
                 for node in ast.walk(function)
             }
@@ -186,6 +193,31 @@ class NothingRelaxesARun(unittest.TestCase):
                 if name is not None and id(node) not in inside:
                     found.add(f"{source.relative_to(HARNESS_DIR)}:{node.lineno}: {name}")
         self.assertEqual(found, set(), "the harness touches the environment")
+
+    def test_r009_r025_the_dry_run_variable_is_set_and_put_back_and_nothing_else(
+        self,
+    ) -> None:
+        for before in ({}, {"EVALS_DRY_RUN": "0"}, {"EVALS_DRY_RUN": "1"}):
+            with self.subTest(before=before):
+                others = {"GITHUB_TOKEN": "MARKER", "EVALS_PROJECT": "example"}
+                with mock.patch.dict("os.environ", {**others, **before}, clear=True):
+                    with cli._dry_run_variable():
+                        self.assertEqual(dict(os.environ), {**others, "EVALS_DRY_RUN": "1"})
+                    self.assertEqual(dict(os.environ), {**others, **before})
+
+    def test_r009_the_dry_run_variable_is_put_back_however_the_dry_run_ends(self) -> None:
+        with mock.patch.dict("os.environ", {}, clear=True):
+            with self.assertRaises(RuntimeError), cli._dry_run_variable():
+                raise RuntimeError("the dry run failed")
+            self.assertNotIn("EVALS_DRY_RUN", os.environ)
+
+    def test_r025_a_real_run_removes_the_dry_run_variable_and_nothing_else(self) -> None:
+        others = {"GITHUB_TOKEN": "MARKER", "EVALS_PROJECT": "example"}
+        for before in ({}, {"EVALS_DRY_RUN": "1"}, {"EVALS_DRY_RUN": "yes"}):
+            with self.subTest(before=before):
+                with mock.patch.dict("os.environ", {**others, **before}, clear=True):
+                    cli._no_dry_run_variable()
+                    self.assertEqual(dict(os.environ), others)
 
     def test_r025_the_one_reader_returns_only_declared_variables(self) -> None:
         everything = {"GITHUB_ACTIONS": "true", "GITHUB_REF": "refs/heads/main",
