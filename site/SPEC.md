@@ -29,7 +29,9 @@ How to read it:
 - Changed on 2026-12-06 after the coordinating session's review of the
   first draft: C-006 is read at version 0.5, R-056 no longer tests a "not
   ready" answer the contract has dropped, and R-031 no longer calls a
-  passed run live.
+  passed run live. Changed again the same day after the `evals` session's
+  read as provider of C-010: R-029, R-031, R-032, R-040, R-041 and R-063
+  are made more exact and R-069 is added.
 
 ## Scope
 
@@ -91,8 +93,8 @@ The site has no AI feature of its own, so it has no eval set (D-065).
 
 ## Functional requirements
 
-Requirements R-001 to R-027 belong to slice 1, R-028 to R-041 to slice 2,
-R-042 to R-058 to slice 3.
+Requirements R-001 to R-027 belong to slice 1, R-028 to R-041 and R-069 to
+slice 2, R-042 to R-058 to slice 3.
 
 ### Slice 1: project pages
 
@@ -494,8 +496,11 @@ R-042 to R-058 to slice 3.
   - Given an `index.json` with a passed, a failed and a did-not-finish run,
     when the page is read, then all three are listed, in the order of the
     file.
-  - Given a finished run, when its entry is read, then it shows how many
-    of its cases passed out of how many.
+  - Given a finished run that has a page of its own (R-069), when its
+    entry is read, then it shows how many of its cases passed out of how
+    many, read from the result's file. The list carries no counts today
+    (evals OQ-069); the site does not rely on fields the contract does not
+    have.
 - Verified by: test
 
 ### R-030: A run that did not finish has a reason and no score
@@ -526,8 +531,13 @@ R-042 to R-058 to slice 3.
 - Acceptance:
   - Given `last_passed` naming the second run of the list, when the page
     is read, then that run and no other is marked "last run that passed".
-  - Given `last_passed` is `null`, when the page is read, then it says no
-    run has passed yet and no run is marked.
+  - Given `last_passed` is `null` on the page of a project other than
+    `evals`, when the page is read, then it says no run has passed yet and
+    no run is marked.
+  - Given the page of the project `evals`, when it is read, then it says
+    nothing about a last run that passed: `last_passed` counts eval runs
+    only and that project publishes only judge measurements, each shown
+    with its own verdict (R-036).
   - Given any eval page, when it is read, then no run is described as
     live or deployed.
 - Verified by: test
@@ -535,7 +545,8 @@ R-042 to R-058 to slice 3.
 ### R-032: A page for every result
 
 - Requirement: The site shall have a page at
-  `/projects/<project>/evals/<run id>` for every run of the list.
+  `/projects/<project>/evals/<run id>` for every run of the list that
+  R-069 does not leave to its file.
 - Why: G-8: the result behind a number can be opened.
 - Acceptance:
   - Given a run in the list, when its entry is followed, then its page
@@ -644,7 +655,9 @@ R-042 to R-058 to slice 3.
   the contract's list, the project's eval page shall say that the list of
   results could not be read and link to the file.
 - Why: As R-039. Showing an older list would present stale results as
-  current. Proposed here.
+  current. Proposed here. This also holds for a list in a format version
+  the site does not know; which version a list carries once a newer result
+  format exists is not settled in C-010 (evals OQ-069).
 - Acceptance:
   - Given an `index.json` that is not valid, when the site is built, then
     the build succeeds, the eval page exists and shows that sentence, and
@@ -658,10 +671,36 @@ R-042 to R-058 to slice 3.
   requirement's ID to that requirement in the project's spec page.
 - Why: G-8.
 - Acceptance:
-  - Given a result with `ci_run_url`, when the page is read, then the four
-    kinds of link are present.
+  - Given a result whose `ci_run_url` is an address of the workspace
+    repository's workflow runs on GitHub, when the page is read, then the
+    four kinds of link are present.
   - Given a result without `ci_run_url`, when the page is read, then no
     link to a CI run is shown.
+  - Given a `ci_run_url` that is any other address, when the page is read,
+    then it is shown as text and is not a link. The value is the result
+    file's own and nothing checks it when a result is published (evals
+    OQ-069), so it is text from outside (R-064).
+- Verified by: test
+
+### R-069: Older results are left to their files
+
+- Requirement: For a project with more than 200 runs, the site shall make
+  a page only for the newest 200, and shall list every older run in the
+  history with its date, commit and verdict and a link to its result file.
+- Why: A result is never removed (C-010, rule C010-4) and every merge that
+  touches a project, the harness or the model map adds one, so a history
+  outgrows any build (evals OQ-034, OQ-069). No run leaves the history
+  (C010-16); only its page gives way to the file. 200 is a starting value.
+  Added on 2026-12-06 after the `evals` session's read of the draft; it
+  has the next free number and stands here with the eval pages.
+- Acceptance:
+  - Given a list of 201 runs, when the site is built, then the history
+    lists 201, the newest 200 have a page, and the oldest links to its file
+    under the results root.
+  - Given the oldest run did not finish, when the history is read, then
+    its reason is shown as for any other run (R-030).
+  - Given the run named by `last_passed` is older than the newest 200,
+    when the site is built, then it still has a page.
 - Verified by: test
 
 ### Slice 3: the "Ask" page
@@ -953,10 +992,11 @@ R-042 to R-058 to slice 3.
 ### R-063: A build stays short
 
 - Requirement: A build of the site shall finish within 10 minutes with the
-  workspace's documents and 200 results for each of four projects.
+  workspace's documents and 1,000 results for each of four projects, of
+  which R-069 gives 200 a page.
 - Acceptance: A test builds the site against a generated results root of
-  that size and measures the time. 10 minutes and 200 results are starting
-  values.
+  that size, each result of about 70 cases, and measures the time. 10
+  minutes and 1,000 results are starting values.
 - Verified by: test
 - Why: Results are never removed (C-010, rule C010-4), so the history
   grows without end (evals OQ-034).
@@ -1112,16 +1152,20 @@ C010-10 (unknown reason, R-030), C010-15 (unknown version, R-038), C010-16
 3. **Learning of a new result (C010-5; evals OQ-047).** Settled on the
    site's side by the timer of R-020: no notification and no key are
    needed.
-4. **How large a history may grow (evals OQ-034).** R-063 sets what the
-   site's build must stand. If results outgrow it, the site shows the
-   newest in full and links to the files of older ones; that would be a
-   spec change.
+4. **How large a history may grow (evals OQ-034).** The site gives the
+   newest 200 runs of a project a page and leaves older ones to their
+   files (R-069); R-063 sets what the build must stand.
 5. **"Live" (C010-6).** The contract says the live version of a feature is
    the run `last_passed` names. The site does not show it as live, only as
    the last run that passed (R-031), because the list does not prove a
    deploy. The site asks that the contract's sentence say what the field
-   proves. D-060 carries the same sentence; whether it is reworded is the
+   proves; `evals` has drafted that change for the owner (evals OQ-069).
+   D-060 carries the same sentence; whether it is reworded is the
    owner's.
+6. **Counts in the list.** The history shows cases passed for a run by
+   opening its file (R-029). `evals` has drafted two optional fields on a
+   list entry, `cases` and `passed`; the site would use them once they are
+   in the contract and does not rely on them before.
 
 ## Eval plan
 
@@ -1226,13 +1270,15 @@ Nothing is written yet: there is no approved design.
 | R-066 The site holds no key | Test | Not written |
 | R-067 Requests only where the privacy note says | Test | Not written |
 | R-068 Pages only from the named sources | Test | Not written |
+| R-069 Older results are left to their files | Test | Not written |
 
 ## Proposed here
 
 What no earlier decision covers, approved with this spec:
 
-- Starting values: 6 hours (R-020), 75 seconds (R-056), 10 minutes and 200
-  results (R-063), 30 deployments a day (R-059), 360 pixels (R-061).
+- Starting values: 6 hours (R-020), 75 seconds (R-056), 10 minutes and
+  1,000 results (R-063), 200 runs with a page (R-069), 30 deployments a
+  day (R-059), 360 pixels (R-061).
 - A broken STATUS.md, result file or list of results is shown as "could
   not be read" and does not stop the build (R-007, R-039, R-040).
 - CLAUDE.md files get no page (R-009).
@@ -1260,4 +1306,4 @@ See OPEN_QUESTIONS.md. The ones this spec depends on:
 - OQ-032: how the uptime figure reaches the site (R-027).
 - OQ-033: what `ask-boris` needs from the site's pages as source material.
 - The points on C-006 and on C-010 under "Interfaces": six open on
-  C-006, five on C-010.
+  C-006, six on C-010.
