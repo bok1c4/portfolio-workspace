@@ -35,6 +35,12 @@ OPTIONS: tuple[Option, ...] = (
         "--dry",
         "run against platform's fakes, with no key; measures no quality, writes no result",
     ),
+    Option(
+        "publish",
+        "--command-failed",
+        "the eval command ended non-zero or was cut off; with no result file, "
+        "a no_result result is published (R-027)",
+    ),
     Option("publish", "--results", "the checkout of the results place", value=True),
     Option("publish", "--project", "the project, as the workflow gives it (R-049)", value=True),
     Option("publish", "--kind", "eval or judge_agreement, as the workflow gives it", value=True),
@@ -167,7 +173,17 @@ def publish_result(args: argparse.Namespace) -> ExitStatus:
     )
     try:
         publish.check_checkout(args.results)
-        done = publish.publish(args.result_file, root=args.results, identity=identity)
+        done = publish.publish(
+            args.result_file,
+            root=args.results,
+            identity=identity,
+            command_failed=args.command_failed,
+        )
+        if done is None:
+            # R-015, R-027: a command that ended with zero and left no
+            # result had nothing to measure.
+            print("The job left no result and did not fail: nothing to publish.")
+            return ExitStatus.PASSED
         publish.commit(args.results, identity)
     except publish.PublishFailed as failed:
         # The message is the harness's own and repeats nothing a file held.
@@ -183,6 +199,12 @@ def publish_result(args: argparse.Namespace) -> ExitStatus:
             file=sys.stderr,
         )
         return ExitStatus.DID_NOT_FINISH
+    if done.no_result:
+        print(
+            "The job left no result. A did-not-finish result with the reason no_result "
+            f"was committed as {name}. Nothing was pushed."
+        )
+        return ExitStatus.PASSED
     print(f"Committed {name} and the project's list of results. Nothing was pushed.")
     return ExitStatus.PASSED
 

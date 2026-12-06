@@ -139,7 +139,8 @@ class NothingRelaxesARun(unittest.TestCase):
         # The options of `publish` say where the results place is and who
         # the run is, as the workflow gives it (R-049); none reaches a run.
         self.assertEqual(declared, {
-            ("run", "--dry"), ("publish", "--results"), ("publish", "--project"),
+            ("run", "--dry"), ("publish", "--command-failed"),
+            ("publish", "--results"), ("publish", "--project"),
             ("publish", "--kind"), ("publish", "--commit"), ("publish", "--ran-at"),
         })
         self.assertEqual({o.flag for o in cli.OPTIONS if o.command == "run"}, {"--dry"})

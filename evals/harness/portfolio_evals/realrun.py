@@ -15,7 +15,7 @@ command does not start a real run.
 What is not built here yet: judged checks (T-15, T-16), so an eval set
 that names one ends as "judge not verified", which is also true, since no
 judge has been measured; what is left of the day's allowance (R-021, T-20);
-the usage file (T-25); telemetry (T-13); and a model's family (T-14).
+telemetry (T-13); and a model's family (T-14).
 """
 
 from __future__ import annotations
@@ -26,7 +26,7 @@ from collections.abc import Callable, Mapping
 from pathlib import Path
 from typing import Any, TextIO
 
-from portfolio_evals import allowance, ending, result, runner, verdict
+from portfolio_evals import allowance, ending, result, runner, usagefile, verdict
 from portfolio_evals.evalset import Loaded
 from portfolio_evals.status import ExitStatus
 
@@ -77,8 +77,16 @@ def run(  # noqa: PLR0913 - what a run is handed, each named
         raise ValueError("who the run is and where its result goes are given together")
     out = out or sys.stdout
     eval_set = loaded.eval_set
-    meter = allowance.Meter(allowance.RUN_UNITS, allowance.RUN_REQUESTS)
     prepared: list[allowance.Meter | None] = [None]
+
+    def leave_usage() -> None:
+        # R-020: on `main` the usage so far is kept in the output folder,
+        # for the result of a job that is cut off (R-027, R-030).
+        if folder is not None:
+            usagefile.write(folder, meter, prepared[0])
+
+    meter = allowance.Meter(allowance.RUN_UNITS, allowance.RUN_REQUESTS, changed=leave_usage)
+    leave_usage()
 
     def leave_result(document: Callable[[], dict[str, Any]]) -> None:
         if identity is None or folder is None:
@@ -121,6 +129,7 @@ def run(  # noqa: PLR0913 - what a run is handed, each named
         refusals = ending.library_refusals()
     try:
         prepared[0] = runner.prepare(eval_set)
+        leave_usage()
         results = runner.run_cases(
             eval_set, stop_on=ending.stop_on(refusals), meter=meter, deadline=deadline
         )

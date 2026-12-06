@@ -67,6 +67,10 @@ REASONS: Mapping[str, str] = {
     "preparation_failed": (
         "The project's preparation before the cases failed or used more than it stated."
     ),
+    "no_result": (
+        "The job ended without leaving a result: it was cut off, or failed before it "
+        "could write one."
+    ),
     "result_refused": (
         "The job's result file did not match the job that produced it and was not published."
     ),
@@ -166,14 +170,45 @@ def did_not_finish(
     return document
 
 
+def _limits(identity: Identity) -> tuple[int, int]:
+    if identity.kind == "judge_agreement":
+        return MEASUREMENT_UNITS, MEASUREMENT_REQUESTS
+    return RUN_UNITS, RUN_REQUESTS
+
+
+def no_result(
+    identity: Identity,
+    *,
+    units: float = 0.0,
+    requests: int = 0,
+    estimated: bool = False,
+    preparation_units: float | None = None,
+) -> dict[str, Any]:
+    """The result published for a job that left none (R-027, R-030): what
+    the harness last recorded of its usage, as a lower bound; zero when
+    nothing was recorded."""
+    limit_units, limit_requests = _limits(identity)
+    document = _header(identity, verdict.Verdict.DID_NOT_FINISH.value)
+    document["reason"] = "no_result"
+    document["reason_detail"] = REASONS["no_result"]
+    document["usage"] = {
+        "workers_ai_units": units,
+        "openrouter_requests": requests,
+        "estimated": estimated,
+        "limit_workers_ai_units": limit_units,
+        "limit_openrouter_requests": limit_requests,
+    }
+    if preparation_units is not None:
+        document["usage"]["preparation_workers_ai_units"] = preparation_units
+    document["usage"]["lower_bound"] = True
+    return document
+
+
 def refused(identity: Identity) -> dict[str, Any]:
     """The result published in place of a file that did not match its job
     (R-049): zero usage, marked as a lower bound, since the refused file's
     numbers are not trusted either."""
-    if identity.kind == "judge_agreement":
-        meter = Meter(MEASUREMENT_UNITS, MEASUREMENT_REQUESTS)
-    else:
-        meter = Meter(RUN_UNITS, RUN_REQUESTS)
+    meter = Meter(*_limits(identity))
     document = did_not_finish(identity, "result_refused", meter=meter)
     document["usage"]["lower_bound"] = True
     return document
