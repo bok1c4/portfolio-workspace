@@ -4,6 +4,10 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-06
 
+- Decided: OQ-040. The fallback model is listed as the family
+  `recursive`, after its listing on its provider's page, which states
+  neither its maker nor what it is built on. Accepted by the owner in chat
+  on 2026-12-06. No approved text is changed.
 - Added: `config/families.yaml`, `families.py` and the test of the list
   against platform's model configuration (design task T-14; R-047). A
   result now names the family of each model that answered, looked up by

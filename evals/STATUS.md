@@ -106,8 +106,9 @@ written first:
   model platform's configuration names for a label, for images, as the
   fallback or on its allowed list; a test fails when one is missing. A
   result names the family of each model that answered. Three makers were
-  read from Cloudflare's pages; the fallback model's is not verified and
-  waits for the owner (OQ-040).
+  read from Cloudflare's pages; the fallback model's is not stated on its
+  provider's page and is listed as `recursive`, accepted by the owner
+  (OQ-040).
 
 `sh evals/bin/test.sh` runs two stages: tests on the standard library
 only, with no install and no network; and tests through platform's library

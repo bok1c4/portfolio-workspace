@@ -28,5 +28,6 @@ families:
   # https://openrouter.ai/recursive/flint-v1.1:free
   # NOT VERIFIED as the others are. The page names the listing "Recursive:
   # Flint 1.1 (free)" and says neither who made the model nor what model it
-  # is built on. It is listed under the name of its listing (OQ-040).
+  # is built on. It is listed under the name of its listing; accepted by
+  # the owner on 2026-12-06 (OQ-040).
   "openrouter/recursive/flint-v1.1:free": "recursive"
