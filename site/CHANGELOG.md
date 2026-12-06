@@ -4,6 +4,10 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-06
 
+- Decided: SPEC.md approved by the owner, as it stood at commit bb732a6
+  of pull request 140 (R-001 to R-069), covering the starting values and
+  the points listed under "Proposed here" (D-008). Given by the owner in
+  the coordinating session's chat and confirmed in this session's chat.
 - Added: SPEC.md drafted, R-001 to R-068, covering slices 1 to 3 of the
   brief: project pages, eval pages and the "Ask" page. Status: Draft,
   awaiting the owner's approval. It states the site's agreement to C-006

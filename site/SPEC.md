@@ -1,6 +1,6 @@
 # Spec: site
 
-- Status: Draft, awaiting the owner's approval
+- Status: Approved 2026-12-06
 - Brief: approved 2026-12-04
 - Last updated: 2026-12-06
 

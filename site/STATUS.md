@@ -6,33 +6,29 @@
 | Gate | State |
 | --- | --- |
 | Brief | Approved 2026-12-04 |
-| Spec | Draft, awaiting the owner's approval |
-| Design document | Not started (blocked on approved spec) |
+| Spec | Approved 2026-12-06 |
+| Design document | Not started (the owner starts it as a separate step) |
 | Code | An existing site is live at bok1c4.com from its own repository (D-037). No code of this project yet (blocked on approved design document) |
 | Eval set and published result | None. The site has no AI feature; it publishes its own uptime and page scores instead (D-065) |
 | Live deployment | The existing site is live. Nothing of this project is deployed |
 
 ## Now
 
-SPEC.md is drafted (R-001 to R-069, slices 1 to 3 of the brief) and waits
-for the owner's approval. It was changed once after the coordinating
-session's review (C-006 version 0.5, R-031, R-056) and once after the
-`evals` session's read as provider of C-010 (R-069 added). The owner started the spec on 2026-12-06, relayed
-by the coordinating session. The owner's answers of that day are recorded
-in OPEN_QUESTIONS.md (OQ-019, OQ-021, OQ-023 to OQ-025, OQ-031).
+SPEC.md (R-001 to R-069, slices 1 to 3 of the brief) was approved by the
+owner on 2026-12-06: in the coordinating session's chat, relayed, and
+confirmed in this session's chat. With it C-006 and C-010 can become
+Active (D-069); the coordinating session records that in the register.
 
-Approving the spec makes C-006 and C-010 Active (D-069). The points of
-each that the site does not agree to as written are in SPEC.md,
-"Interfaces", and in proposals P-007 and P-008.
+The points of each contract that are still open are in SPEC.md,
+"Interfaces".
 
 ## Next
 
-After the spec is approved: the design, started by the owner as a separate
-step.
+The design, started by the owner as a separate step. No design before
+this approval is on `main`.
 
 ## Blocked on
 
-- The owner's approval of SPEC.md.
 - Proposals P-007 to P-012 in OPEN_QUESTIONS.md, for the coordinating
   session, `ask-boris` and `evals`.
 - For building slice 2: the results root (OQ-017, SQ-019).
