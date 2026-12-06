@@ -1,30 +1,38 @@
 # Status: site
 
-- Last updated: 2026-12-04
-- Phase: Brief
+- Last updated: 2026-12-06
+- Phase: Spec
 
 | Gate | State |
 | --- | --- |
 | Brief | Approved 2026-12-04 |
-| Spec | Not started (the owner starts it as a separate step) |
-| Design document | Not started (blocked on approved spec) |
+| Spec | Approved 2026-12-06 |
+| Design document | Not started (the owner starts it as a separate step) |
 | Code | An existing site is live at bok1c4.com from its own repository (D-037). No code of this project yet (blocked on approved design document) |
-| Eval set and published result | None. The site has no AI feature; it publishes its own uptime and page scores instead (BRIEF.md G-9) |
+| Eval set and published result | None. The site has no AI feature; it publishes its own uptime and page scores instead (D-065) |
 | Live deployment | The existing site is live. Nothing of this project is deployed |
 
 ## Now
 
-BRIEF.md was approved by the owner in chat on 2026-12-04. The owner's
-answers of 2026-12-04 are recorded in OPEN_QUESTIONS.md (OQ-009 to OQ-015).
+SPEC.md (R-001 to R-069, slices 1 to 3 of the brief) was approved by the
+owner on 2026-12-06: in the coordinating session's chat, relayed, and
+confirmed in this session's chat. With it C-006 and C-010 can become
+Active (D-069); the coordinating session records that in the register.
+
+The points of each contract that are still open are in SPEC.md,
+"Interfaces".
 
 ## Next
 
-The spec, started by the owner as a separate step. Its first slice (project pages) needs nothing from another project.
+The design, started by the owner as a separate step. No design before
+this approval is on `main`.
 
 ## Blocked on
 
-- For slice 2: C-010 Active and a first result file (OQ-017, SQ-019).
-- For slice 3: C-006 Active and `ask-boris` live (OQ-016).
-- For slice 4: C-012 and C-013, both Proposed (OQ-021, OQ-022).
+- Proposals P-007 to P-012 in OPEN_QUESTIONS.md, for the coordinating
+  session, `ask-boris` and `evals`.
+- For building slice 2: the results root (OQ-017, SQ-019).
+- For building slice 3: `ask-boris` live, and the contract points of P-007.
+- For R-027: how the uptime figure reaches the site (OQ-032).
 - The owner's word on when the site may enter build, given the limit of
-  two projects in build at once (D-022).
+  two projects in build at once (D-022; OQ-035).

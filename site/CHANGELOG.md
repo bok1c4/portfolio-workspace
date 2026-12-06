@@ -2,6 +2,43 @@
 
 Newest first. Format is described in ../shared/CONVENTIONS.md.
 
+## 2026-12-06
+
+- Decided: SPEC.md approved by the owner, as it stood at commit bb732a6
+  of pull request 140 (R-001 to R-069), covering the starting values and
+  the points listed under "Proposed here" (D-008). Given by the owner in
+  the coordinating session's chat and confirmed in this session's chat.
+- Added: SPEC.md drafted, R-001 to R-068, covering slices 1 to 3 of the
+  brief: project pages, eval pages and the "Ask" page. Status: Draft,
+  awaiting the owner's approval. It states the site's agreement to C-006
+  version 0.4 and C-010 format version 1, with the points that need a
+  change.
+- Changed: the draft of SPEC.md after the coordinating session's review:
+  C-006 is read at version 0.5 (the ready check says only that the service
+  is awake), R-056 no longer tests a "not ready" answer, and R-031 marks
+  the last run that passed and calls no run live.
+- Changed: the draft of SPEC.md after the `evals` session's read as
+  provider of C-010 (evals OQ-069): R-069 added, so that only the newest
+  200 runs of a project get a page and older ones link to their files;
+  R-031 says nothing about a last passed run for the project `evals`;
+  R-041 links a CI run only at this repository's own workflow address;
+  R-063 is measured with 1,000 results a project.
+- Changed: the draft of SPEC.md in a last pass against C-010 as merged
+  that day: R-029 uses the counts a list entry carries and says what is
+  shown without them, R-031 cites the reworded rule C010-6, and three
+  points of the site's agreement to C-010 are marked settled.
+- Added: OPEN_QUESTIONS.md OQ-031 to OQ-035, and proposals P-007 to P-012.
+- Changed: OQ-016, OQ-019, OQ-020 and OQ-024 to OQ-027 moved to Resolved;
+  STATUS.md set to phase Spec.
+- Decided: every project's documents, open questions included, are public
+  pages (OQ-019); the site follows the workspace within a few hours by its
+  own timer, with no key crossing between the repositories (OQ-031); when
+  `ask-boris` cannot be reached the "Ask" page shows a message and links
+  to its eval page (OQ-021); an accessibility fault blocks the deploy and
+  page speed is only published (OQ-023); page-view counts stay, with a
+  privacy note (OQ-024); the site's code is MIT, the owner's content is
+  not covered (OQ-025). Given by the owner in chat.
+
 ## 2026-12-04
 
 - Changed: proposals P-001 to P-006 marked Applied; the coordinating
