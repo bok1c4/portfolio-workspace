@@ -124,9 +124,16 @@ written first:
   score with the owner's, and writes a result of kind `judge_agreement`:
   the agreement, both kinds of disagreement and every labelled case, or,
   past 2,000 units or on any other early end, no agreement and what was
-  attempted (R-015, R-046). Proven on platform's fakes. Not yet: the
-  `measure` command (the second part), choosing a stale pair by itself
-  (T-26), and the owner's labels (T-21).
+  attempted (R-015, R-046). Proven on platform's fakes.
+- T-17, second part: the command. `python -m portfolio_evals measure
+  <label set file> --judge <provider/model>` takes one label set and one
+  judge on `config/judges.yaml`; a second judge or file is refused (R-046).
+  On `main` in CI the workflow must say this is a measurement of `evals`
+  (`EVALS_PROJECT=evals`, `EVALS_KIND=judge_agreement`), and every end
+  leaves one result, a refused label set too (status 3). Not yet:
+  choosing a stale pair by itself (T-26), the owner's labels (T-21), the
+  hard label's model on platform's allowed list (P-011), and a gate job
+  that sets `EVALS_KIND=judge_agreement` (P-010).
 
 - T-18 and T-24: publishing. `python -m portfolio_evals publish` adds a
   job's result file to a checkout of the results place as
@@ -176,8 +183,8 @@ since platform's pull request 119.
 ## Next
 
 The first real run of `ask-boris`'s eval set (T-23), when the owner
-says so; it also needs the publish job (P-010). Then the measurement of
-a judge: the `measure` command (T-17, second part). The first slice of the design (T-01 to T-14, T-18,
+says so; it also needs the publish job (P-010). Then the owner's labels
+for the two judged checks (T-21), which the owner gives in chat. The first slice of the design (T-01 to T-14, T-18,
 T-24) is built except T-02, which waits on platform.
 
 ## Not started, and why

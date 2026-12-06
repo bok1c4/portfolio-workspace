@@ -4,6 +4,13 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-06
 
+- Added: the `measure` command, second part of T-17 (R-015, R-046):
+  `python -m portfolio_evals measure <label set file> --judge
+  <provider/model>`. One judge from `config/judges.yaml`, one label set;
+  a second judge or file is refused with status 4, a refused label set
+  ends with status 3. On `main` in CI only a measurement of `evals` of
+  the kind `judge_agreement` is made, and every end leaves one result.
+  9 tests, written first.
 - Added: measuring a judge, first part of T-17 (R-015, R-016, R-017,
   R-046). Label sets, `labels/<check>/labels.yaml`, are held to their
   rules and read with the digest of their bytes; a measurement of one
