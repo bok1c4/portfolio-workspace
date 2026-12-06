@@ -7,8 +7,8 @@
 | --- | --- |
 | Brief | Approved 2026-12-04 |
 | Spec | Approved 2026-12-04; amended the same day, S-1 to S-17, on 2026-12-05, S-18 to S-24 and S-26, S-27, and on 2026-12-06, S-29 to S-34 |
-| Design document | Approved 2026-12-05; amended the same day, S-25 and S-28, and on 2026-12-06 with S-29 to S-34 |
-| Code | In progress: T-01, T-02, T-04 (in part), T-05 (in-memory half), T-06, T-07, T-08, T-09, T-10, T-11 (telemetry half) and T-16 merged, with S-29 to S-31; S-34 on a branch; the rest waits on the owner's material, on C-011 and on the eval set |
+| Design document | Approved 2026-12-05; amended the same day, S-25 and S-28, and on 2026-12-06 with S-29 to S-36 |
+| Code | In progress: T-01, T-02, T-04 (in part), T-05 (in-memory half), T-06, T-07, T-08, T-09, T-10, T-11 (telemetry half) and T-16 merged, with S-29 to S-31 and S-34; the rest waits on the owner's material, on C-011 and on the eval set |
 | Eval set and published result | None |
 | Live deployment | None |
 
@@ -27,7 +27,7 @@ call, no real database, nothing deployed.
 | T-09 Result builder | Merged (pull request 86) | Four ordinary outputs it turns into "does not know" are recorded for T-19 (OQ-048) |
 | T-10 HTTP layer, the request checks only | Merged (pull request 100) | `ask_boris/request.py`: the checks of R-011 and R-038 as functions that call nothing; the fake service applies them. The rest of T-10 comes after T-08 |
 | T-05 Index store, in-memory half | Merged (pull request 89) | |
-| T-16 Fake service for the site | Merged (pull requests 93, 139); the delays on a branch | Built with Python's standard library only. Started with `--ready-delay` or `--question-delay` it answers no sooner (S-34) |
+| T-16 Fake service for the site | Merged (pull requests 93, 139, 165, 168) | Built with Python's standard library only. Started with `--ready-delay` or `--question-delay` it answers no sooner (S-34) |
 | T-06 Index updater | Merged (pull requests 95, 121) | On the in-memory store and platform's fakes. Old versions are removed after a completed update (R-047, S-27); a question's retrieval records the day (S-31). Open: OQ-059 |
 | T-07 Retriever | Merged (pull requests 120, 139) | `ask_boris/retriever.py`, on the in-memory store and a scripted embedding call, and through platform's fakes; built to the seam in OQ-054. The cut-off has no value yet (OQ-033). Open: OQ-058. The `retrieve` entry point for the harness is T-13 |
 | T-08 Pipeline | Merged (pull requests 104, 112, 139) | `ask_boris/pipeline.py`, with the retriever handed in; it reaches the database only through retrieval (S-30). The wording of the two sets of rules is a first version (T-19). Open: OQ-053 |
@@ -36,7 +36,7 @@ call, no real database, nothing deployed.
 | T-05 Postgres half, the day's numbers of T-11 | Waits on C-011 | A development database exists since 2026-12-06, but C-011 is a draft, not an interface to build against (root rule 2); no real database until the owner says so |
 | T-11, telemetry half | Merged (pull request 160) | Every request traced through platform's helper (R-033). Open: OQ-063 |
 | T-12 Start-up checks | Waits on T-03 and T-13 | It reads the passages and the eval set in the image |
-| T-13 Eval set, entry points | Waits on the owner's material and a design point | The harness's dry run exists. The profile case and the pay case need the profile (OQ-017); how a source is named in a case, so that cases survive a move of the pin, is not designed |
+| T-13 Eval set, entry points | Waits on the owner's material and a design point | The harness's dry run exists. The profile case and the pay case need the profile (OQ-017). How a case names a source, so that cases survive a move of the pin, is designed (S-35) |
 | T-14 Image, first eval run | Waits on `platform` and `evals` | The database, the eval job, how a build gets platform's library (OQ-039) |
 | T-15, T-19 Measuring and tuning | Wait on T-14 | |
 | T-17 Stage B, go-live | Waits on a verified judge, the owner's labels and the deploy step (OQ-043) | |
