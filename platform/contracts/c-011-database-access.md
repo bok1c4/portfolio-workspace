@@ -6,18 +6,26 @@ development and in production, and what it may do with it.
 - Contract: C-011, "Database access: how a project gets Postgres with
   vector search in development and in production, who creates its tables,
   and how it receives its connection details" (../../shared/CONTRACTS.md)
-- Version: 0.1 (draft)
+- Version: 0.2 (draft)
 - Status: **Draft, not approved. Nothing may be built against it.** The
   register lists C-011 as Proposed with no schema location; this file is
   platform's proposal for it (../OPEN_QUESTIONS.md, P-021). It rests on
   R-057 to R-062 of ../SPEC.md (amendment S-10, approved by the owner on
-  2026-12-06) and on no design: no database exists yet, and `ask-boris`
-  has not agreed to it.
+  2026-12-06) and on ../docs/design-databases.md (approved 2026-12-06).
+  `ask-boris` has agreed to C011-8's names and to C011-22 by message on
+  2026-12-06 (its OQ-061); the whole contract has not yet been put to it
+  or to the owner.
 - Written: 2026-12-06, at the owner's word in chat ("Yes, draft both").
-- Every figure about the provider was read from its own pages on
-  2026-12-06 and has not been seen by platform on a real database. Such a
-  rule says "Unconfirmed". A rule that rests on a point nobody has decided
-  says "pending" with the letter of OQ-068 in ../OPEN_QUESTIONS.md.
+- Amended: 2026-12-06, version 0.2, with what the Neon development
+  database showed the same day (task T-26; OQ-070) and the owner's
+  decisions on the design. Settled: pending points (a) to (e) of version
+  0.1; C011-7 and C011-14 confirmed; C011-10 loosened for prepared
+  statements of the protocol; C011-15 given the plan's figures; C011-21
+  given its spelling. No rule was taken away and no name changed.
+- A figure about the provider that platform has not seen on its own
+  database says "Unconfirmed". A rule that rests on a point nobody has
+  decided says "pending" with the letter of OQ-068 in
+  ../OPEN_QUESTIONS.md.
 
 ## Purpose
 
@@ -59,17 +67,21 @@ SPEC.md "Interfaces" (the five points of C-011), R-018, R-024 and R-047.
 
 ### What exists
 
-- **C011-1** There is one database for development and one for production.
-  They share no role, no password and no data. Pending (a): two Neon
-  projects, as platform recommends, or two branches of one.
-- **C011-2** The engine is Postgres. Pending (b): the major version, read
-  when the databases are created and then written here; it changes only
-  with a new version of this contract.
-- **C011-3** Platform turns on the extension `vector` in both databases.
-  The type `vector` and its distance operators can be used by both roles
-  without naming a schema. A consumer MUST NOT rely on any other
-  extension; one is added by a change to this contract. Pending (b): the
-  extension's version.
+- **C011-1** There is one database for development and one for production,
+  each the database `portfolio` of a Neon project of its own:
+  `portfolio-dev` and `portfolio-prod`, both in Frankfurt. They share no
+  role, no password, no data and no monthly allowance (owner, 2026-12-06,
+  design decision (a)). `portfolio-prod` is created at go-live (decision
+  (b)); until then a consumer has development only.
+- **C011-2** The engine is Postgres 18 (18.7 on 2026-12-06). The minor
+  version moves with the provider; a new major version is a new version of
+  this contract.
+- **C011-3** The extension `vector` is present in both databases, version
+  0.8.7 on 2026-12-06, in the schema `public`. The type `vector` and its
+  distance operators can be used by both roles without naming a schema. A
+  consumer MUST NOT rely on any other extension; one is added by a change
+  to this contract. Seen on Neon: the extension was already present in a
+  new database, and platform's setup leaves it as it finds it.
 
 ### Schema and roles
 
@@ -77,42 +89,62 @@ SPEC.md "Interfaces" (the five points of C-011), R-018, R-024 and R-047.
   database: a schema named after the project with `-` written as `_`
   (`ask_boris`); a writer role `<schema>_writer` that owns the schema; a
   serving role `<schema>_serving` that may use the schema and has no
-  right on any table until the writer role grants one.
+  right on any table until the writer role grants one. Done by
+  `platform/scripts/database-setup.sh`, which the owner runs. Neon's
+  administrator is not a superuser, so the setup gives it the right to
+  act as the writer role (`SET ROLE`), which it needs to hand the schema
+  over; the writer and serving roles get no right from that.
 - **C011-5** A consumer MUST keep everything it creates inside its own
-  schema. Both roles have that schema first on their search path.
+  schema. Both roles have that schema first on their search path, set on
+  the role, so it holds on the pooled address too. Confirmed on Neon.
 - **C011-6** A consumer's migration, run as the writer role, grants the
   serving role what the serving process needs and nothing more. It MUST
   NOT grant the serving role the right to delete from, truncate, alter or
   drop a table, or to create anything. What it grants is listed in the
   consumer's design, table by table.
-- **C011-7** Neither role can create a role or a database, see another
-  project's schema, or act as the database's administrator. Platform keeps
-  the administrator role and uses it only to carry out C011-3 and C011-4.
-  Unconfirmed: that a role made with SQL on Neon has none of these rights
-  by default.
+- **C011-7** Neither role can create a role or a database, create
+  anything in `public`, see another project's schema, or act as the
+  database's administrator; neither is a member of Neon's
+  `neon_superuser`. Platform keeps the administrator role, outside every
+  GitHub environment and host, and uses it only to carry out C011-4.
+  Confirmed on the Neon development database on 2026-12-06, and tested on
+  every change by `platform/scripts/database-setup_test.sh`.
 
 ### Connecting
 
 - **C011-8** A consumer receives two keys per environment, each a complete
-  Postgres connection address with the role's password, as an environment
-  variable. Pending (c), the names proposed here:
+  Postgres connection address with the role's password, and reads them
+  under these names (agreed with `ask-boris`, 2026-12-06):
 
   | Variable | Role | Address | Who is given it |
   | --- | --- | --- | --- |
-  | `DATABASE_URL` | serving | pooled | The deployed service (production); the eval job and the owner's machine (development) |
-  | `DATABASE_WRITER_URL` | writer | direct | The job that runs the index update and the migration; never the deployed service |
+  | `DATABASE_URL` | serving | pooled | The deployed service (production); the eval run and the owner's machine (development) |
+  | `DATABASE_WRITER_URL` | writer | direct | The job that runs the migration and the index update; never the deployed service |
 
+  Where they are kept: in development, the GitHub environment
+  `development` as `<PROJECT>_DATABASE_URL_DEV` and
+  `<PROJECT>_DATABASE_WRITER_URL_DEV`; in production, the serving address
+  on the project's Railway service as `DATABASE_URL`, and the writer
+  address in the GitHub environment `production` as
+  `<PROJECT>_DATABASE_WRITER_URL_PROD` (owner, 2026-12-06, OQ-071). The
+  workflow step that runs a consumer's command hands each over under the
+  name the consumer reads; a consumer never reads a name with the ending.
   A consumer lists the names it reads under `keys` in its project
   description (C-001). It MUST NOT build an address from parts, and MUST
   NOT write an address, or an error text that may hold one, to a log, a
   span or a response.
-- **C011-9** Every connection uses TLS; an address that would connect
-  without it is refused by the provider.
+- **C011-9** Every connection uses TLS (`sslmode=require` in the address
+  platform hands over); the provider refuses one without it.
 - **C011-10** The pooled address shares server connections between
   transactions. Through it a consumer MUST NOT depend on anything that
-  outlives one transaction: session settings, session-level locks,
-  `LISTEN`, temporary tables kept across transactions, or statements
-  prepared on the server (with psycopg 3, `prepare_threshold=None`).
+  outlives one transaction: session settings (`SET`), session-level
+  advisory locks, `LISTEN`, temporary tables kept across transactions, or
+  statements prepared with SQL's `PREPARE`. Statements prepared by the
+  client library through the protocol (psycopg 3's default) are allowed:
+  Neon's pooler keeps up to 1,000 of them per connection. Unconfirmed:
+  platform has not run psycopg's protocol-level statements through the
+  pooled address; a consumer that sees "prepared statement does not
+  exist" sets `prepare_threshold=None` and reports it.
 - **C011-11** The direct address is a session of its own and allows all of
   that. It is for the writer role's work only.
 - **C011-12** A serving process MUST open its connection inside the
@@ -135,35 +167,41 @@ SPEC.md "Interfaces" (the five points of C-011), R-018, R-024 and R-047.
   those changes there. A consumer whose requests call no model needs a
   change to this rule before it may connect.
 - **C011-13** A database may be asleep: it sleeps after 5 minutes without
-  a connection and wakes on the next one. A consumer MUST allow a
-  connection attempt at least 5 seconds (starting value) and treat a
-  failure to connect as "the database cannot be reached", not as an error
-  of its own code. Unconfirmed: the wake takes "a few hundred
-  milliseconds" by the provider's account; platform has not measured it
-  from Railway.
+  a connection (fixed on the free plan) and wakes on the next one. A
+  consumer MUST allow a connection attempt at least 5 seconds (starting
+  value) and treat a failure to connect as "the database cannot be
+  reached", not as an error of its own code. A connection left open
+  across a sleep is closed by the provider; C011-12 means a consumer never
+  holds one. Unconfirmed: the wake takes "a few hundred milliseconds" by
+  the provider's account; platform has not measured it from GitHub or
+  from Railway. With the database awake, one statement took about 0.6
+  seconds from the owner's machine, the client's own start included.
 
 ### Limits
 
 - **C011-14** A consumer holds at most 5 connections at once with the
   serving role and 1 with the writer role, in each environment (starting
-  values). Unconfirmed, the provider's own ceilings: about 100 direct
-  connections to a database and 10,000 clients on the pooled address.
-- **C011-15** A database holds at most 1 GB for all projects together;
-  when it is full, a write that needs room fails. A consumer states in its
-  design how much it expects to keep, and MUST handle a failed write
-  without losing what was there. A database runs at most about 400 hours a
-  month; when they are used up it cannot be reached until the next month.
-  C011-12 and C011-22 exist to stay below that; they cannot rule it out,
-  because questions inside the daily limits, spread over a day by many
-  callers, can also keep a database awake. Platform sets each database's
-  size so that the month's allowance is not spent faster than one hour
-  for an hour awake, reads the hours used each day without connecting,
-  and warns when the month's pace would pass the limit (R-061). When the
-  hours are used up, the consumer answers "the database cannot be
-  reached" until the next month: nothing is bought. Both figures
-  unconfirmed.
-- **C011-16** Platform promises no backup. For each table a consumer's
-  design says either how it is rebuilt or that its loss is accepted.
+  values). The provider's ceilings at the size of C011-15, as its console
+  states them for `portfolio-dev`: 105 direct connections and 10,000 on
+  the pooled address.
+- **C011-15** Each database runs at a fixed size of 0.25 compute units
+  (set by platform, confirmed possible on the free plan on 2026-12-06), so
+  an hour awake costs a quarter of a compute-hour. The free plan gives
+  each Neon project 100 compute-hours a month, about 400 hours awake, and
+  1 GB of storage shared by every project in that database. When the
+  storage is full, a write that needs room fails; when the hours are used
+  up, the database cannot be reached until the next month and nothing is
+  bought. A consumer states in its design how much it expects to keep, and
+  MUST handle a failed write without losing what was there. C011-12 and
+  C011-22 exist to stay below the hours; they cannot rule it out, because
+  questions inside the daily limits, spread over a day by many callers,
+  can also keep a database awake. Platform reads the hours used each day
+  without connecting and warns when the month's pace would pass the
+  limit (R-061; task T-30, not built).
+- **C011-16** Platform promises no backup. Neon keeps 6 hours of history
+  on the free plan, which platform does not use as a backup (owner,
+  2026-12-06, design decision (f)). For each table a consumer's design
+  says either how it is rebuilt or that its loss is accepted.
 
 ### Changing the schema
 
@@ -174,8 +212,10 @@ SPEC.md "Interfaces" (the five points of C-011), R-018, R-024 and R-047.
   already been applied to, and MUST leave the version of the service that
   is still serving able to work until the new one serves.
 - **C011-19** The production writer key exists only in the `production`
-  environment of GitHub and is used only by a job on `main`. Pending (d):
-  which job that is (`ask-boris` OQ-043; platform OQ-064 (l)).
+  environment of GitHub and is used only by the job on `main` that runs a
+  consumer's migration and index update. That job is built at go-live
+  (owner, 2026-12-06, design decision (e); `ask-boris` OQ-043; platform
+  OQ-064 (l)). In development the writer key is given to the eval run.
 
 ### Data
 
@@ -187,23 +227,29 @@ SPEC.md "Interfaces" (the five points of C-011), R-018, R-024 and R-047.
 
 ### Tests
 
-- **C011-21** A consumer's tests that need a real Postgres get one that
-  lives for the length of the `tests` job: the same major version and
-  `vector` extension as C011-2 and C011-3, an administrator's address in
-  `TEST_DATABASE_URL`, no key of any environment. The tests create the
-  schema and the two roles themselves, as C011-4 describes them. Pending
-  (e): how a project asks for it, since a new field in the project
-  description is a change to C-001, an Active contract.
+- **C011-21** A consumer's tests that need a real Postgres start one with
+  `platform/scripts/test-database.sh <command>`: it runs the command with
+  `TEST_DATABASE_URL`, an administrator's address on the loopback address,
+  and removes the database when the command ends. It is the same major
+  version and `vector` version as C011-2 and C011-3, from an image named
+  by its digest, and holds no key of any environment. It needs Docker,
+  which the gate's `tests` job has; in the gate a missing Docker is a
+  failure, never a skip. A consumer's tests create the schema and the two
+  roles themselves, with `platform/scripts/database-setup.sql` or as
+  C011-4 describes them. No field in the project description is needed,
+  so C-001 does not change. Unlike Neon, the image's own loopback
+  connections are not asked for a password; a test that proves a
+  password is checked connects to the container's network address.
 
 ## Conformance
 
 | Check | Proves | Where |
 | --- | --- | --- |
-| The two roles' rights, read from the database's catalogue | C011-4 to C011-7 | Platform's test, on each database after it is set up; not written |
-| A serving role cannot alter or drop | C011-6, C011-7 | The same |
-| Development keys are refused by production | C011-1 | The same |
-| A service that connects per request sleeps | C011-12 | Platform's sample service on Railway; not written |
-| The consumer's grants match its design | C011-6 | The consumer's test against C011-21 |
+| The two roles' rights, read from the catalogue, and every refusal | C011-4 to C011-7 | `platform/scripts/database-setup_test.sh`, on every change, against the image of C011-21; tried by hand on the Neon development database on 2026-12-06 |
+| Setup safe to run again; `--rotate`; a run that stopped half way | C011-4 | The same |
+| Development keys are refused by production | C011-1 | Not testable until `portfolio-prod` exists |
+| A service that connects per request sleeps | C011-12, C011-22 | Platform's sample service on Railway (task T-31); not written |
+| The consumer's grants match its design | C011-6 | The consumer's tests under C011-21 |
 
 ## Versioning
 
@@ -215,16 +261,21 @@ number. Moving to another provider that keeps every rule is not a change.
 
 ## Pending questions
 
-All under OQ-068 in ../OPEN_QUESTIONS.md, by letter: (a) two projects or
-two branches; (b) Postgres and extension versions; (c) the variable names;
-(d) the job that holds the production writer key; (e) how a project asks
-for a test database; (k) a ready check that does not read the database.
+Under OQ-068 in ../OPEN_QUESTIONS.md: (k) the changes `ask-boris` makes
+to meet C011-22, which wait for the owner's approval there. Settled in
+version 0.2: (a) two projects; (b) Postgres 18, `vector` 0.8.7; (c) the
+names, agreed with `ask-boris`; (d) the job that holds the production
+writer key; (e) how a project gets a test database. Still to be seen,
+not decided: the wake time (C011-13) and protocol-level prepared
+statements on the pooled address (C011-10).
 
 ## Sources
 
 - The owner's decision for Neon and the options compared:
-  ../OPEN_QUESTIONS.md, OQ-067.
+  ../OPEN_QUESTIONS.md, OQ-067; the design and its decisions, OQ-070; the
+  secret names, OQ-071.
+- What Neon showed on 2026-12-06: ../OPEN_QUESTIONS.md, OQ-070.
 - `ask-boris/docs/design.md`, "Tables", "Deployment and operations";
-  `ask-boris/OPEN_QUESTIONS.md`, P-008, P-010, OQ-040, OQ-043.
+  `ask-boris/OPEN_QUESTIONS.md`, P-008, P-010, OQ-040, OQ-043, OQ-061.
 - Neon's documentation as read on 2026-12-06: plans, scale to zero,
   connection pooling, roles, the `vector` extension.
