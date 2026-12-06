@@ -1254,7 +1254,7 @@ approved and before the code, and each names its requirement.
 | R-044 The visitor's address is kept nowhere | Test | Not written |
 | R-045 No model is named in production | `test_r045_...` in `tests/test_pipeline.py` | In part: through platform's library against its fakes, set to production, no call names a model. The service's production configuration is T-10 and T-14 |
 | R-046 A fake of the service for the site | `test_r046_...` in `tests/test_fake_service.py` | In part: the fake returns each of the seven results from its written list and both answers of the ready check, calls no model and listens on the loopback address only; nothing else in the package imports it; it refuses what the checks of R-011 and R-038 refuse, and a question that begins like one of its list and is not on it. That the deployed service treats the fake's questions as ordinary ones is proven with the HTTP layer (T-10). Its form is to be agreed with `site` (OQ-045) |
-| R-047 Old index versions are removed | Test | Not written (tasks T-05, T-06; the ready check's record is T-10) |
+| R-047 Old index versions are removed | `test_r047_...` in `tests/test_updater.py` and `tests/test_store_memory.py` | In part: the first four criteria, on the in-memory store (OQ-059). The store records the day of a use; the ready check that calls it is T-10, and the Postgres store waits on the database |
 
 ## Open questions
 

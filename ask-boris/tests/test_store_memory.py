@@ -6,7 +6,7 @@ a store. The in-memory store is the one tests and dry runs use; the
 Postgres store has to pass the same tests when it exists.
 """
 
-from datetime import UTC, datetime
+from datetime import UTC, date, datetime, timedelta
 
 import pytest
 
@@ -262,3 +262,99 @@ def test_r017_a_synthetic_passage_is_searched_in_the_version_that_lists_it():
     assert planted not in [
         hit.passage for hit in store.search_by_vector("v1", (0.0, 0.0, 1.0), limit=10)
     ]
+
+
+# --- R-047: what removing old versions needs of a store ----------------------
+
+
+def test_r047_the_store_lists_its_versions_with_when_each_was_completed():
+    store = _complete_store()
+    store.write_version("v2", MODEL, [RAILWAY])
+    records = {record.version: record for record in store.versions()}
+    assert set(records) == {"v1", "v2"}
+    assert records["v1"].completed_at == NOW and records["v1"].last_used is None
+    assert records["v2"].completed_at is None
+
+
+def test_r047_a_use_is_recorded_against_a_complete_version_by_its_day():
+    store = _complete_store()
+    store.record_use("v1", date(2026, 12, 6))
+    (record,) = store.versions()
+    assert record.last_used == date(2026, 12, 6)
+    # The same day again changes nothing; an earlier day does not move it back.
+    store.record_use("v1", date(2026, 12, 6))
+    store.record_use("v1", date(2026, 12, 1))
+    assert store.versions() == [record]
+
+
+def test_r047_recording_a_use_changes_nothing_else_in_the_index():
+    store = _complete_store()
+    before = store.search_by_vector("v1", (0.9, 0.4, 0.0), limit=10)
+    store.record_use("v1", date(2026, 12, 6))
+    assert store.search_by_vector("v1", (0.9, 0.4, 0.0), limit=10) == before
+    assert store.versions()[0].completed_at == NOW
+
+
+def test_r047_a_use_of_a_version_that_is_not_complete_is_refused():
+    store = InMemoryStore()
+    store.write_version("v1", MODEL, [RAILWAY])
+    with pytest.raises(LookupError):
+        store.record_use("v1", date(2026, 12, 6))
+    with pytest.raises(LookupError):
+        store.record_use("v9", date(2026, 12, 6))
+
+
+def test_r047_a_removed_versions_list_and_record_are_gone():
+    store = _complete_store()
+    store.write_version("v2", MODEL, [RAILWAY, EVALS])
+    store.complete_version("v2", units=0.0, at=NOW + timedelta(hours=1))
+    store.remove_versions(["v1"])
+    assert [record.version for record in store.versions()] == ["v2"]
+    assert store.version_is_complete("v1") is False
+    with pytest.raises(LookupError):
+        store.search_by_text("v1", "Vercel", limit=5)
+
+
+def test_r047_what_no_remaining_version_uses_is_removed_with_the_version():
+    store = _complete_store()
+    store.write_version("v2", MODEL, [RAILWAY, EVALS])
+    store.complete_version("v2", units=0.0, at=NOW)
+    store.remove_versions(["v1"])
+    # SITE was in v1 only: its passage and its embedding are gone, so the
+    # embedding would have to be made again.
+    assert store.text_hashes_without_embedding(MODEL, [SITE.text_hash]) == {SITE.text_hash}
+    store.write_version("v3", MODEL, [SITE])
+    with pytest.raises(ValueError):
+        store.complete_version("v3", units=0.0, at=NOW)
+
+
+def test_r047_nothing_a_remaining_version_uses_is_changed():
+    store = _complete_store()
+    store.write_version("v2", MODEL, [RAILWAY, EVALS])
+    store.complete_version("v2", units=0.0, at=NOW)
+    before = store.search_by_vector("v2", (0.9, 0.4, 0.0), limit=10)
+    store.remove_versions(["v1"])
+    assert store.search_by_vector("v2", (0.9, 0.4, 0.0), limit=10) == before
+    assert store.text_hashes_without_embedding(MODEL, [RAILWAY.text_hash, EVALS.text_hash]) == set()
+    assert store.search_by_text("v2", "D-047", limit=5) == [EVALS]
+
+
+def test_r047_an_embedding_is_kept_for_the_same_text_at_another_commit():
+    # Two passages with one text: the embedding stays while either remains.
+    moved = _passages("The service runs on Railway and sleeps when idle.", commit="c" * 40)[0]
+    assert moved.text_hash == RAILWAY.text_hash and moved.passage_hash != RAILWAY.passage_hash
+    store = _complete_store()
+    store.write_version("v2", MODEL, [moved])
+    store.complete_version("v2", units=0.0, at=NOW)
+    store.remove_versions(["v1"])
+    assert store.text_hashes_without_embedding(MODEL, [RAILWAY.text_hash]) == set()
+    assert [hit.passage for hit in store.search_by_vector("v2", (1.0, 0.0, 0.0), limit=5)] == [
+        moved
+    ]
+
+
+def test_r047_removing_no_version_removes_nothing():
+    store = InMemoryStore()
+    store.add_embeddings(MODEL, VECTORS)  # kept by an update that stopped
+    store.remove_versions([])
+    assert store.text_hashes_without_embedding(MODEL, list(VECTORS)) == set()

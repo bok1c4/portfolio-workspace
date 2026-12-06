@@ -1,7 +1,7 @@
 """The index store: its interface, and the store kept in memory.
 
 Design task T-05, the in-memory half (docs/design.md, "Data" and "Updating
-the index"; ADR-0002). SPEC.md R-018, R-019, R-041.
+the index"; ADR-0002). SPEC.md R-018, R-019, R-041, R-047.
 
 Rows are keyed by content. An embedding is kept once per text and model
 and never changed. A version is a list of passages; writing a new version
@@ -14,9 +14,10 @@ written against. `InMemoryStore` is the one tests and dry runs use. The
 Postgres store (the other half of T-05) waits for the database `platform`
 is to provide (contract C-011) and must pass the same tests.
 
-Removing old versions, and the day a version was last used, are in the
-approved design but asked for by no requirement of the spec, so they are
-not built (OPEN_QUESTIONS.md, OQ-049).
+Old versions are removed by the updater (R-047), which decides which ones.
+The store lists its versions, keeps the day a version was last used by a
+ready check, and removes the versions it is told to, with every passage
+and embedding that no remaining version uses.
 """
 
 import math
@@ -25,7 +26,7 @@ import threading
 from collections.abc import Iterable, Iterator, Mapping, Sequence
 from contextlib import AbstractContextManager, contextmanager
 from dataclasses import dataclass
-from datetime import datetime
+from datetime import date, datetime
 from typing import Protocol
 
 from ask_boris.chunker import Passage
@@ -43,6 +44,15 @@ class Hit:
 
     passage: Passage
     distance: float
+
+
+@dataclass(frozen=True)
+class VersionRecord:
+    """What the store holds about one version, without its passages."""
+
+    version: str
+    completed_at: datetime | None
+    last_used: date | None
 
 
 class IndexStore(Protocol):
@@ -66,6 +76,22 @@ class IndexStore(Protocol):
 
     def complete_version(self, version: str, *, units: float, at: datetime) -> None: ...
 
+    def versions(self) -> list[VersionRecord]:
+        """Every version the store holds, complete or not."""
+        ...
+
+    def record_use(self, version: str, day: date) -> None:
+        """Note the day a ready check used a complete version (R-047). The
+        day never moves back, and nothing else in the index changes.
+        `LookupError` for a version that is not complete."""
+        ...
+
+    def remove_versions(self, versions: Iterable[str]) -> None:
+        """Remove these versions: each one's list and record, then every
+        passage and embedding that no remaining version uses (R-047).
+        Removing no version removes nothing."""
+        ...
+
     def exclusive(self) -> AbstractContextManager[None]:
         """Held by an update for as long as it writes. A second update that
         asks for it meanwhile gets `UpdateInProgress`; it does not wait."""
@@ -78,6 +104,7 @@ class _Version:
     passage_hashes: tuple[str, ...]
     completed_at: datetime | None = None
     units: float | None = None
+    last_used: date | None = None
 
 
 class InMemoryStore:
@@ -173,6 +200,30 @@ class InMemoryStore:
         if held.completed_at is None:
             held.completed_at = at
             held.units = units
+
+    def versions(self) -> list[VersionRecord]:
+        return [
+            VersionRecord(version=name, completed_at=held.completed_at, last_used=held.last_used)
+            for name, held in sorted(self._versions.items())
+        ]
+
+    def record_use(self, version: str, day: date) -> None:
+        held = self._complete(version)
+        if held.last_used is None or day > held.last_used:
+            held.last_used = day
+
+    def remove_versions(self, versions: Iterable[str]) -> None:
+        removed = [self._versions.pop(v) for v in set(versions) if v in self._versions]
+        if not removed:
+            return
+        used_passages = {h for held in self._versions.values() for h in held.passage_hashes}
+        used_embeddings = {
+            (held.model, self._passages[h].text_hash)
+            for held in self._versions.values()
+            for h in held.passage_hashes
+        }
+        self._passages = {h: p for h, p in self._passages.items() if h in used_passages}
+        self._embeddings = {k: v for k, v in self._embeddings.items() if k in used_embeddings}
 
     @contextmanager
     def exclusive(self) -> Iterator[None]:
