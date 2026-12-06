@@ -4,6 +4,14 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-06
 
+- Added: the Neon API key `portfolio-dev-usage`, scoped to the project
+  `portfolio-dev`, created by the platform session in the owner's browser
+  and stored by the owner in `development` as `NEON_API_KEY`; listed in
+  the key record. A job `neon-usage` of the `confirm` workflow reads the
+  project's month with it through `platformctl database usage` (T-26,
+  T-30).
+  Decided: the owner, in chat on 2026-12-06 ("do it for neon api key ...
+  Set that up for me").
 - Changed: `config/models.yaml` and the library's `ALLOWED_MODELS` name
   one model development may call by name: `workers-ai/@cf/openai/gpt-oss-120b`,
   the hard label's model, so that `evals` can measure it as its first judge

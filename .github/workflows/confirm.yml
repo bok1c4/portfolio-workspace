@@ -69,6 +69,11 @@ on:
         type: boolean
         required: false
         default: false
+      neon_usage:
+        description: Also read the Neon development project's hours and storage through Neon's API (T-26, T-30)
+        type: boolean
+        required: false
+        default: false
 
 permissions:
   contents: read
@@ -173,3 +178,23 @@ jobs:
         env:
           RAILWAY_API_TOKEN: ${{ secrets.RAILWAY_API_TOKEN }}
         run: bash platform/scripts/confirm-railway.sh
+
+  # T-26 and T-30: what Neon's API gives for the development project's
+  # compute-hours and storage on the free plan, read with
+  # `platformctl database usage`, which connects to no database. Off unless
+  # asked for. Development's NEON_API_KEY only, scoped to the one project.
+  neon-usage:
+    if: github.ref == 'refs/heads/main' && inputs.neon_usage
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    environment: development
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup-platformctl
+      - name: Read the project's month through Neon's API, with the development key
+        env:
+          NEON_API_KEY: ${{ secrets.NEON_API_KEY }}
+        # portfolio-dev (design-databases.md; the project id is not a secret).
+        run: platformctl database usage --project still-queen-56991891

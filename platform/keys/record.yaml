@@ -97,6 +97,13 @@ keys:
     created: 2026-12-06
     used_in_dev_or_test: true
     note: "Made the same way. Read by ask-boris's index update and migration as DATABASE_WRITER_URL; never given to a deployed service."
+  - name: NEON_API_KEY
+    identifier: "portfolio-dev-usage"
+    provider: neon
+    environment: development
+    created: 2026-12-06
+    used_in_dev_or_test: true
+    note: "Neon API key scoped to the project portfolio-dev, for `platformctl database usage` (R-061). Created by the platform session in the owner's browser at the owner's word; the value was copied and stored by the owner and never read by a session."
   # production
   - name: CLOUDFLARE_GATEWAY_TOKEN
     identifier: "portfolio-prod-gateway"

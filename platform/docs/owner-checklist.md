@@ -473,8 +473,9 @@ Design: design-databases.md. Development now; production at go-live.
       the names were read back from GitHub.
 - [x] `shred -u platform/keys/LOCAL-SECRETS.txt`. The file was gone on
       2026-12-06.
-- [ ] A Neon API key scoped to the project `portfolio-dev`, in the GitHub
-      environment `development` as `NEON_API_KEY` (for the daily reading).
+- [x] A Neon API key scoped to the project `portfolio-dev`, in the GitHub
+      environment `development` as `NEON_API_KEY`. Created 2026-12-06 as
+      `portfolio-dev-usage` in the owner's browser; the owner stored it.
 - [ ] At go-live: the same for a project `portfolio-prod`; its serving
       address goes to Railway and not to GitHub.
 

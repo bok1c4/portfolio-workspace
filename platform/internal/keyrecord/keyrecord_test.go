@@ -86,10 +86,11 @@ func TestR039CommittedRecordPasses(t *testing.T) {
 			prod++
 		}
 	}
-	// 8 development keys since 2026-12-06: the two database addresses of
-	// ask-boris on Neon, whose production keys are made at go-live (S-11).
-	if dev != 8 || prod != 7 {
-		t.Errorf("committed record lists %d development and %d production keys, want 8 and 7", dev, prod)
+	// 9 development keys since 2026-12-06: the two database addresses of
+	// ask-boris on Neon and Neon's API key, whose production keys are made
+	// at go-live (S-11).
+	if dev != 9 || prod != 7 {
+		t.Errorf("committed record lists %d development and %d production keys, want 9 and 7", dev, prod)
 	}
 	if strings.Join(r.ProductionPendingProviders, ",") != "neon" {
 		t.Errorf("production_pending_providers = %v, want neon", r.ProductionPendingProviders)
