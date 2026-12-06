@@ -1,5 +1,5 @@
-"""Running the cases of an eval set (R-005 to R-008, R-010, R-012, R-020,
-R-022, R-023, R-045;
+"""Running the cases of an eval set (R-005 to R-008, R-010 to R-012, R-020,
+R-022, R-023, R-040, R-045;
 contract C-005, rules C005-5, C005-6 and C005-14).
 
 Each case is run exactly once, in the order of the file. Its entry point is
@@ -10,14 +10,17 @@ case and the run goes on. An error of the
 kinds in `stop_on`, which are the client library's refusals and faults, is
 not caught here: it reaches the caller, which ends the run.
 
-The fixed checks of a case are scored here. Its judged checks are left for
-the judge, unless a fixed check already failed (R-012).
+The fixed checks of a case are scored here. Its judged checks are given to
+the judge the run hands in, one call for each, unless a fixed check already
+failed (R-012). With no judge they are left waiting, and the case has no
+score.
 """
 
 from __future__ import annotations
 
 import contextlib
 import copy
+import dataclasses
 import importlib
 import math
 from collections.abc import Callable, Mapping
@@ -26,6 +29,7 @@ from typing import Any
 
 from portfolio_evals.allowance import MEASURES, Meter
 from portfolio_evals.checks import fixed
+from portfolio_evals.checks.judged import JudgeAnswerUnreadable, Judgement
 from portfolio_evals.evalset import JUDGED_CHECKS, Case, EvalSet, EvalSetRefused
 
 MALFORMED = "output does not meet C-005"
@@ -62,6 +66,8 @@ class CaseResult:
     calls: tuple[Mapping[str, Any], ...]
     # True or False once known; None while a judged check is pending.
     passed: bool | None
+    # The judged checks the judge scored, in the order of the case's checks.
+    judgements: tuple[Judgement, ...] = ()
 
 
 def _is_count_or_none(value: Any) -> bool:
@@ -260,6 +266,45 @@ def _score(
     return CaseResult(case, output, None, scores, (), (), calls, True)
 
 
+# What the run hands the runner to judge a case: the case, its output and
+# the name of one judged check, to one judge call and its judgement.
+Judge = Callable[[Case, Mapping[str, Any], str], Judgement]
+
+
+def _judged(
+    scored: CaseResult,
+    judge: Judge,
+    *,
+    results: list[CaseResult],
+    meter: Meter | None,
+    deadline: Any,
+) -> CaseResult:
+    """The case with each of its waiting judged checks scored by one judge
+    call (R-011). Before each call the clock and the totals are looked at
+    (R-020, R-023). An unreadable answer is counted, then ends the run."""
+    judgements = []
+    for check in scored.judged_pending:
+        if deadline is not None and deadline.passed:
+            raise TimeLimit
+        if meter is not None and meter.used_up:
+            raise AllowanceUsed(results)
+        try:
+            judgement = judge(scored.case, scored.output, check)  # type: ignore[arg-type]
+        except JudgeAnswerUnreadable as unreadable:
+            if meter is not None:
+                meter.add([unreadable.call])
+            raise
+        if meter is not None:
+            meter.add([judgement.call])
+        judgements.append(judgement)
+    return dataclasses.replace(
+        scored,
+        judged_pending=(),
+        judgements=tuple(judgements),
+        passed=all(j.passed for j in judgements),
+    )
+
+
 def run_cases(
     eval_set: EvalSet,
     *,
@@ -267,6 +312,7 @@ def run_cases(
     meter: Meter | None = None,
     deadline: Any = None,
     around: Callable[[Case], Any] | None = None,
+    judge: Judge | None = None,
 ) -> list[CaseResult]:
     """Run every case once, in order, and score its fixed checks.
 
@@ -281,6 +327,10 @@ def run_cases(
     With `around`, each case is given to its entry point inside the
     context manager `around(case)` returns: the case's unit of work in
     telemetry (R-038).
+
+    With a `judge`, each judged check of a case whose fixed checks all
+    passed is scored by one call to it (R-011, R-012). Its refusals reach
+    the caller, as the feature's do (R-022).
     """
     entry_points = load_entry_points(eval_set)
     results: list[CaseResult] = []
@@ -317,7 +367,10 @@ def run_cases(
             continue
         if meter is not None:
             meter.add(output["calls"])
-        results.append(_score(case, output, None))
+        scored = _score(case, output, None)
+        if judge is not None and scored.judged_pending:
+            scored = _judged(scored, judge, results=results, meter=meter, deadline=deadline)
+        results.append(scored)
     if deadline is not None and deadline.passed:
         raise TimeLimit
     return results

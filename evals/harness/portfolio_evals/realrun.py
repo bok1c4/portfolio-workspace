@@ -11,10 +11,10 @@ command reads them from the workflow (R-049). A run that is not on `main`
 in CI is given neither: it gets its verdict and writes no file (R-037). So
 is the environment (R-026), which the command reads as C009-2 allows.
 
-What is not built here yet: judged checks (T-15, T-16), so an eval set
-that names one ends as "judge not verified", which is also true, since no
-judge has been measured; and what is left of the day's allowance (R-021,
-T-20).
+What is not built here yet: the choice of a verified judge (T-16), so an
+eval set that names a judged check ends as "judge not verified", which is
+also true, since no judge has been measured; the runner can already judge
+(T-15). And what is left of the day's allowance (R-021, T-20).
 """
 
 from __future__ import annotations

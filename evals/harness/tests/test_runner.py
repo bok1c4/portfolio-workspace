@@ -9,6 +9,7 @@ import copy
 import unittest
 
 from portfolio_evals import allowance, evalset, runner
+from portfolio_evals.checks import judged
 from portfolio_evals.evalset import EvalSetRefused
 from tests.fake_project import entry
 
@@ -444,6 +445,133 @@ class UsageOfACaseThatFailed(unittest.TestCase):
         with self.assertRaises(runner.AllowanceUsed):
             runner.run_cases(cases, meter=meter)
         self.assertEqual(len(entry.RECEIVED), 1)
+
+
+def judge_call(amount=1.0, measure="openrouter.request"):
+    return {"kind": "text", "provider": "openrouter", "model": "example/judge",
+            "fell_back": False, "input_tokens": 300, "output_tokens": 30,
+            "allowance_amount": amount, "allowance_measure": measure}
+
+
+class Judge:
+    """Stands in for the judge the run hands the runner (T-15)."""
+
+    def __init__(self, *verdicts, unreadable=False, refuse=False, call=None):
+        self.verdicts = list(verdicts)
+        self.unreadable = unreadable
+        self.refuse = refuse
+        self.call = call or judge_call()
+        self.asked: list[tuple[str, str]] = []
+
+    def __call__(self, case, output, check):
+        self.asked.append((case.id, check))
+        if self.refuse:
+            raise entry.FakeRefusal("the library refused the judge")
+        if self.unreadable:
+            raise judged.JudgeAnswerUnreadable(self.call)
+        passed = self.verdicts.pop(0) if self.verdicts else True
+        return judged.Judgement(check, passed, "One sentence.",
+                                {"provider": "openrouter", "model": "example/judge"},
+                                self.call, "1")
+
+
+POINTED = {"outcome": "answered", "reference_points": ["Go"]}
+BOTH = ("outcome_is", "supported_by_sources", "states_reference_points")
+
+
+class Judging(unittest.TestCase):
+    def judged_run(self, *cases, judge, meter=None, deadline=None):
+        entry.RECEIVED.clear()
+        return runner.run_cases(eval_set(*cases), stop_on=(entry.FakeRefusal,), judge=judge,
+                                meter=meter, deadline=deadline)
+
+    def test_r011_each_judged_check_of_a_case_is_one_judge_call(self) -> None:
+        judge = Judge()
+        [outcome] = self.judged_run(case("a", "Which language?", checks=BOTH, expected=POINTED),
+                                    judge=judge)
+        self.assertEqual(judge.asked, [("a", "supported_by_sources"),
+                                       ("a", "states_reference_points")])
+        self.assertIs(outcome.passed, True)
+        self.assertEqual(outcome.judged_pending, ())
+        self.assertEqual([j.check for j in outcome.judgements],
+                         ["supported_by_sources", "states_reference_points"])
+
+    def test_r011_r018_a_fail_from_the_judge_fails_the_case(self) -> None:
+        [outcome] = self.judged_run(case("a", "Which language?", checks=BOTH, expected=POINTED),
+                                    judge=Judge(True, False))
+        self.assertIs(outcome.passed, False)
+        self.assertEqual([j.passed for j in outcome.judgements], [True, False])
+
+    def test_r012_no_judge_call_for_a_case_that_failed_a_fixed_check(self) -> None:
+        judge = Judge()
+        results = self.judged_run(
+            case("a", "weather?", checks=BOTH, expected=POINTED),
+            case("b", "Which language?", checks=("outcome_is", "supported_by_sources")),
+            judge=judge)
+        self.assertEqual(judge.asked, [("b", "supported_by_sources")])
+        self.assertEqual(results[0].not_judged, ("supported_by_sources", "states_reference_points"))
+        self.assertEqual(results[0].judgements, ())
+
+    def test_r012_no_judge_call_for_a_case_whose_feature_raised(self) -> None:
+        judge = Judge()
+        self.judged_run(case("a", "please crash", checks=("outcome_is", "supported_by_sources")),
+                        judge=judge)
+        self.assertEqual(judge.asked, [])
+
+    def test_r020_the_judges_calls_are_counted_against_the_run(self) -> None:
+        meter = allowance.Meter(allowance.RUN_UNITS, allowance.RUN_REQUESTS)
+        self.judged_run(case("a", "Which language?", checks=BOTH, expected=POINTED),
+                        judge=Judge(), meter=meter)
+        self.assertEqual(meter.units, 3.0)  # the feature's two calls of 1.5
+        self.assertEqual(meter.requests, 2)  # the judge's two calls
+
+    def test_r020_no_judge_call_once_a_limit_is_reached(self) -> None:
+        meter = allowance.Meter(allowance.RUN_UNITS, 1)
+        judge = Judge()
+        with self.assertRaises(runner.AllowanceUsed):
+            self.judged_run(case("a", "Which language?", checks=BOTH, expected=POINTED),
+                            judge=judge, meter=meter)
+        # The first call reached the limit of one request; the second was not made.
+        self.assertEqual(judge.asked, [("a", "supported_by_sources")])
+
+    def test_r023_no_judge_call_once_the_deadline_has_passed(self) -> None:
+        class Passes:
+            def __init__(self):
+                self.asked = 0
+
+            @property
+            def passed(self):
+                # Not passed before the case, passed before its judge call.
+                self.asked += 1
+                return self.asked > 1
+
+        judge = Judge()
+        with self.assertRaises(runner.TimeLimit):
+            self.judged_run(case("a", "Which language?", checks=BOTH, expected=POINTED),
+                            judge=judge, deadline=Passes())
+        self.assertEqual(judge.asked, [])
+
+    def test_r011_r020_an_unreadable_answer_reaches_the_caller_after_its_call_is_counted(
+        self,
+    ) -> None:
+        meter = allowance.Meter(allowance.RUN_UNITS, allowance.RUN_REQUESTS)
+        judge = Judge(unreadable=True)
+        with self.assertRaises(judged.JudgeAnswerUnreadable):
+            self.judged_run(case("a", "Which language?", checks=BOTH, expected=POINTED),
+                            judge=judge, meter=meter)
+        self.assertEqual(judge.asked, [("a", "supported_by_sources")])
+        self.assertEqual(meter.requests, 1)
+
+    def test_r022_a_refused_judge_call_reaches_the_caller(self) -> None:
+        with self.assertRaises(entry.FakeRefusal):
+            self.judged_run(case("a", "Which language?", checks=BOTH, expected=POINTED),
+                            judge=Judge(refuse=True))
+
+    def test_r011_without_a_judge_the_judged_checks_wait(self) -> None:
+        [outcome] = run(case("a", "Which language?", checks=BOTH, expected=POINTED))
+        self.assertEqual(outcome.judged_pending, ("supported_by_sources", "states_reference_points"))
+        self.assertEqual(outcome.judgements, ())
+        self.assertIsNone(outcome.passed)
 
 
 if __name__ == "__main__":
