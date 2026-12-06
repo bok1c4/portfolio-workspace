@@ -4,6 +4,12 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-06
 
+- Added: three tests that measure what telemetry costs a run in time, and
+  the finding in `telemetry.py`: at most 1 second for each unit of work
+  when the store accepts a connection and never answers, so 72 seconds
+  of the 25 minutes for the first eval set; almost nothing when the store
+  answers or refuses. OQ-068 proposes an allowance of 15 seconds after
+  which a run stops reporting; not built, for the owner.
 - Changed: P-010 now says that the publish job runs only for a project
   whose description names an `evals` command, since with S-20 a publish
   after "no eval set; nothing to run" would place a false `no_result`
