@@ -1207,36 +1207,37 @@ its test gate (R-024, R-025), its page scores (R-026) and its uptime
 ## Traceability
 
 Tests live in the site's repository and name the requirement they prove.
-The state below is from 2026-12-06: written means a test exists in an open
-pull request of `bok1c4/prtf`, not yet merged.
+The state below is from 2026-12-06: the named pull requests of
+`bok1c4/prtf` are merged, their tests run on every change there, and the
+site built from them is live.
 
 | Requirement | Test or eval case | Status |
 | --- | --- | --- |
-| R-001 Existing pages stay | Test | Written; Tests in bok1c4/prtf#25, bok1c4/prtf#35, open |
-| R-002 Home page leads with the AI work | Test; owner's review | Written; bok1c4/prtf#35, open |
-| R-003 Projects list | Test | Written; bok1c4/prtf#28, bok1c4/prtf#30, open |
-| R-004 A page for every project | Test | Written; bok1c4/prtf#30, open |
-| R-005 The phase shown is the phase recorded | Test | Written; bok1c4/prtf#28, bok1c4/prtf#30, open |
-| R-006 The gate table shown | Test | Written; bok1c4/prtf#28, bok1c4/prtf#30, open |
-| R-007 A status that cannot be read | Test | Written; bok1c4/prtf#28, bok1c4/prtf#30, open |
-| R-008 A part appears only when it exists | Test | Written, slice 1 part; bok1c4/prtf#30, open |
-| R-009 Documents as pages | Test | Written; bok1c4/prtf#28, bok1c4/prtf#30, open |
-| R-010 A document is shown as written | Test | Written; bok1c4/prtf#29, bok1c4/prtf#30, open |
-| R-011 Source and version of a document | Test | Written; bok1c4/prtf#30, open |
-| R-012 Diagrams are drawn | Test | Written; bok1c4/prtf#32, open |
-| R-013 Links between documents | Test | Written; bok1c4/prtf#29, open |
-| R-014 Decision and contract numbers are links | Test | Written; bok1c4/prtf#29, open |
-| R-015 The system page | Test | Written; bok1c4/prtf#30, open |
-| R-016 Navigation | Test | Written, slice 1 part; bok1c4/prtf#31, open |
-| R-017 Addresses are fixed | Test | Written; bok1c4/prtf#28, bok1c4/prtf#31, open |
-| R-018 The sitemap | Test | Written; bok1c4/prtf#31, open |
-| R-019 Readable without scripts | Test | Written, slice 1 part; bok1c4/prtf#30, bok1c4/prtf#32, open |
-| R-020 Follows the workspace within six hours | Test; monitoring | In part: the decision, not the timer (T-04); bok1c4/prtf#27, open |
-| R-021 No deploy when nothing changed | Test | In part: the decision, not the timer (T-04); bok1c4/prtf#27, open |
-| R-022 A privacy note | Test | Written; bok1c4/prtf#33, open |
-| R-023 The MIT licence | Test | Written; bok1c4/prtf#26, open |
+| R-001 Existing pages stay | Test | Written; Tests in bok1c4/prtf#25, bok1c4/prtf#35, merged |
+| R-002 Home page leads with the AI work | Test; owner's review | Written; bok1c4/prtf#35, merged |
+| R-003 Projects list | Test | Written; bok1c4/prtf#28, bok1c4/prtf#30, merged |
+| R-004 A page for every project | Test | Written; bok1c4/prtf#30, merged |
+| R-005 The phase shown is the phase recorded | Test | Written; bok1c4/prtf#28, bok1c4/prtf#30, merged |
+| R-006 The gate table shown | Test | Written; bok1c4/prtf#28, bok1c4/prtf#30, merged |
+| R-007 A status that cannot be read | Test | Written; bok1c4/prtf#28, bok1c4/prtf#30, merged |
+| R-008 A part appears only when it exists | Test | Written, slice 1 part; bok1c4/prtf#30, merged |
+| R-009 Documents as pages | Test | Written; bok1c4/prtf#28, bok1c4/prtf#30, merged |
+| R-010 A document is shown as written | Test | Written; bok1c4/prtf#29, bok1c4/prtf#30, merged |
+| R-011 Source and version of a document | Test | Written; bok1c4/prtf#30, merged |
+| R-012 Diagrams are drawn | Test | Written; bok1c4/prtf#32, merged |
+| R-013 Links between documents | Test | Written; bok1c4/prtf#29, merged |
+| R-014 Decision and contract numbers are links | Test | Written; bok1c4/prtf#29, merged |
+| R-015 The system page | Test | Written; bok1c4/prtf#30, merged |
+| R-016 Navigation | Test | Written, slice 1 part; bok1c4/prtf#31, merged |
+| R-017 Addresses are fixed | Test | Written; bok1c4/prtf#28, bok1c4/prtf#31, merged |
+| R-018 The sitemap | Test | Written; bok1c4/prtf#31, merged |
+| R-019 Readable without scripts | Test | Written, slice 1 part; bok1c4/prtf#30, bok1c4/prtf#32, merged |
+| R-020 Follows the workspace within six hours | Test; monitoring | In part: the decision, not the timer (T-04); bok1c4/prtf#27, merged |
+| R-021 No deploy when nothing changed | Test | In part: the decision, not the timer (T-04); bok1c4/prtf#27, merged |
+| R-022 A privacy note | Test | Written; bok1c4/prtf#33, merged |
+| R-023 The MIT licence | Test | Written; bok1c4/prtf#26, merged |
 | R-024 Test gate | Test; owner's checklist | Not written |
-| R-025 Accessibility gate | Test | Written; bok1c4/prtf#34, open |
+| R-025 Accessibility gate | Test | Written; bok1c4/prtf#34, merged |
 | R-026 Page scores published | Test | Not written |
 | R-027 Uptime published | Test | Not written; waits on OQ-032 |
 | R-028 An eval page for every project with results | Test | Not written |
@@ -1271,15 +1272,15 @@ pull request of `bok1c4/prtf`, not yet merged.
 | R-057 An unknown kind of result | Test | Not written |
 | R-058 Asking only on the production site | Test | Not written |
 | R-059 The site costs nothing | Monitoring | Not started |
-| R-060 No server code | Test | Written; bok1c4/prtf#25, open |
-| R-061 Narrow screens | Test | Written; bok1c4/prtf#34, open |
-| R-062 Keyboard | Test | Written, slice 1 part; bok1c4/prtf#34, open |
+| R-060 No server code | Test | Written; bok1c4/prtf#25, merged |
+| R-061 Narrow screens | Test | Written; bok1c4/prtf#34, merged |
+| R-062 Keyboard | Test | Written, slice 1 part; bok1c4/prtf#34, merged |
 | R-063 A build stays short | Test | Not written |
-| R-064 Text from outside is never run | Test | Written, documents part; bok1c4/prtf#29, open |
+| R-064 Text from outside is never run | Test | Written, documents part; bok1c4/prtf#29, merged |
 | R-065 No question or answer text leaves the page | Test against the fake | Not written |
 | R-066 The site holds no key | Test | Not written |
-| R-067 Requests only where the privacy note says | Test | In part: scripts come from the site; bok1c4/prtf#32, open |
-| R-068 Pages only from the named sources | Test | Written; bok1c4/prtf#28, open |
+| R-067 Requests only where the privacy note says | Test | In part: scripts come from the site; bok1c4/prtf#32, merged |
+| R-068 Pages only from the named sources | Test | Written; bok1c4/prtf#28, merged |
 | R-069 Older results are left to their files | Test | Not written |
 
 ## Proposed here
