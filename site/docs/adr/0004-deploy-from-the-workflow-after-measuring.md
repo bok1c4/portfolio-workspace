@@ -1,6 +1,6 @@
 # ADR-0004: The workflow builds, measures and uploads; the hosting builds nothing
 
-- Status: Accepted
+- Status: Superseded by ADR-0006
 - Date: 2026-12-06
 - Related: R-024, R-025, R-026, R-066, D-033, D-065, OQ-018, OQ-023, OQ-038
 

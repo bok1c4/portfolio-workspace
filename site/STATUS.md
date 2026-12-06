@@ -15,7 +15,7 @@
 ## Now
 
 docs/design.md and ADR-0001 to ADR-0005 were approved by the owner in chat
-on 2026-12-06. Brief, spec and design are all approved. C-006 and C-010
+on 2026-12-06. ADR-0006, accepted the same day, supersedes ADR-0004. Brief, spec and design are all approved. C-006 and C-010
 are Active.
 
 No code is written. The build happens in the site's own repository and
@@ -25,13 +25,11 @@ starts only on the owner's word (D-022; OQ-035).
 
 The build, slice 1 first (tasks T-01 to T-16 of docs/design.md), which
 needs nothing from another project. Before T-04 the owner's one-time steps
-for the deploy key and the settings (OQ-018), and the owner's choice on
-how previews get a key (OQ-041).
+for the deploy key and the settings (OQ-018), the required approval on
+the `preview` environment first (ADR-0006).
 
 ## Blocked on
 
-- For the `preview` job of T-04: OQ-041. No key is stored in a `preview`
-  environment before it is answered.
 - Proposal P-013 in OPEN_QUESTIONS.md, for the coordinating session.
 - The six open points on C-006, with `ask-boris` (SPEC.md, "Interfaces").
 - C-014 has no file yet; it waits on what `ask-boris` needs (OQ-033).

@@ -4,6 +4,9 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-06
 
+- Decided: a preview reads the deploy key only after the owner approves
+  the run (OQ-041). Given by the owner in chat. Recorded as ADR-0006,
+  which supersedes ADR-0004; docs/design.md carries an amendment note.
 - Added: OPEN_QUESTIONS.md OQ-041, from the coordinating session's review
   of the design: a key in a `preview` environment can be read by any
   branch that changes the workflow, and it is the key that deploys

@@ -3,6 +3,11 @@
 - Status: Approved 2026-12-06
 - Spec: approved 2026-12-06
 - Last updated: 2026-12-06
+- Amended: 2026-12-06, after the approval, with ADR-0006, which supersedes
+  ADR-0004: the `preview` environment requires the owner's approval for
+  every run (owner, OQ-041). Changed: the `preview` row under "Workflows"
+  and the points "Keys" and "What the owner does once" under "Deployment
+  and operations". Nothing else
 
 Drafted by the `site` project session on 2026-12-06 from SPEC.md (R-001 to
 R-069), from a read of the site's repository `bok1c4/prtf` at its commit
@@ -243,7 +248,7 @@ holds a key, as in the workspace's gate.
 | `test` | pull request, push to `main`, timer, by hand | no | Lint, type check, unit tests, build against the fixture workspace, browser tests with the accessibility check and the fake service, secret scan |
 | `verify` | push to `main`, timer, by hand; after `test` | no | Fetches the real workspace, builds, checks one page of each kind for accessibility, measures page scores, builds again with the new measurement, hands the built files on |
 | `deploy` | after `verify`, on `main` only | the deploy key, from a protected environment | Records the measurement on `site-metrics`, uploads the built files to production. Runs none of the repository's code |
-| `preview` | pull request from a branch of the repository, after `test` | the deploy key, from a second environment | Uploads the built files as a preview and writes its address in the run's summary (owner, OQ-038) |
+| `preview` | pull request from a branch of the repository, after `test` | the deploy key, from a second environment, only after the owner approves the run (ADR-0006) | Uploads the built files as a preview and writes its address in the run's summary (owner, OQ-038) |
 | `changed` | timer | no | Decides whether the timer's run goes on (see "Following the workspace") |
 
 Automatic deploys from Git are turned off in the hosting's settings file
@@ -491,11 +496,13 @@ site's repository at the next run, not as a broken page.
   files (owner, OQ-037).
 - **Keys.** One deploy key for the hosting, created by the owner, stored
   by the owner in two protected environments of the site's repository
-  (production, limited to `main`; preview). No session ever sees it. The
+  (production, limited to `main`; preview, which requires the owner's
+  approval for every run, ADR-0006). No session ever sees it. The
   workflow's own token may write only to the branch's contents in the
   `deploy` job, for `site-metrics`.
 - **What the owner does once, at build time** (D-058 checklist, OQ-018):
-  create the deploy key and store it; confirm that automatic deploys from
+  set the required approval on the `preview` environment, then create the
+  deploy key and store it; confirm that automatic deploys from
   Git are off after the settings file merges; protect `main` of the site's
   repository so that the `test` check is required; allow the workflow to
   write `site-metrics`.
