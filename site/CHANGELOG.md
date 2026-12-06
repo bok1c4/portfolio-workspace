@@ -13,6 +13,12 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
   C-006 is read at version 0.5 (the ready check says only that the service
   is awake), R-056 no longer tests a "not ready" answer, and R-031 marks
   the last run that passed and calls no run live.
+- Changed: the draft of SPEC.md after the `evals` session's read as
+  provider of C-010 (evals OQ-069): R-069 added, so that only the newest
+  200 runs of a project get a page and older ones link to their files;
+  R-031 says nothing about a last passed run for the project `evals`;
+  R-041 links a CI run only at this repository's own workflow address;
+  R-063 is measured with 1,000 results a project.
 - Added: OPEN_QUESTIONS.md OQ-031 to OQ-035, and proposals P-007 to P-012.
 - Changed: OQ-016, OQ-019, OQ-020 and OQ-024 to OQ-027 moved to Resolved;
   STATUS.md set to phase Spec.
