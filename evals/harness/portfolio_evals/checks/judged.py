@@ -30,6 +30,12 @@ from typing import Any
 from portfolio_evals.evalset import JUDGED_CHECKS, Case
 
 VERDICTS = ("pass", "fail")
+# What each judged check shows the judge, by name (C005-8; R-044). A label
+# set shows its judge the same (T-17).
+SHOWN: Mapping[str, tuple[str, ...]] = {
+    "supported_by_sources": ("input", "answer", "passages"),
+    "states_reference_points": ("input", "answer", "reference_points"),
+}
 _VERSION = re.compile(r"^version: (\S+)$")
 _FOLDER = Path(__file__).resolve().parents[1] / "judge_instructions"
 
@@ -129,13 +135,12 @@ def shown(check: str, case: Case, output: Mapping[str, Any]) -> dict[str, Any]:
     return material
 
 
-def request(check: str, case: Case, output: Mapping[str, Any]) -> list[dict[str, str]]:
+def request(check: str, material: Mapping[str, Any]) -> list[dict[str, str]]:
     """The messages of the judge's request: the instructions, then what the
     judge is shown, and nothing else (R-044)."""
     return [
         {"role": "system", "content": instructions(check).text},
-        {"role": "user", "content": json.dumps(shown(check, case, output), ensure_ascii=False,
-                                                indent=2)},
+        {"role": "user", "content": json.dumps(material, ensure_ascii=False, indent=2)},
     ]
 
 
@@ -196,8 +201,23 @@ def judge(
     The library's refusals and faults are not caught here: they end the run
     (R-022). An answer that cannot be read raises `JudgeAnswerUnreadable`.
     """
+    return judge_shown(check, shown(check, case, output), model, generate=generate)
+
+
+def judge_shown(
+    check: str,
+    material: Mapping[str, Any],
+    model: str,
+    *,
+    generate: Callable[..., Any] | None = None,
+) -> Judgement:
+    """As `judge`, for what the judge is shown given whole: a labelled case
+    of a measurement (T-17), or a project's case once it is built."""
+    if set(material) != set(SHOWN[check]):
+        raise ValueError("what the judge is shown has other parts than the check names")
+    material = {part: material[part] for part in SHOWN[check]}
     generate = generate or _library_generate()
-    answer = generate(request(check, case, output), response_format=RESPONSE_FORMAT,
+    answer = generate(request(check, material), response_format=RESPONSE_FORMAT,
                       model=model)
     call = _as_call(answer)
     read = read_answer(answer.text)

@@ -115,6 +115,18 @@ written first:
   which waits on the owner's decision on write permission (SQ-019), so a
   real run with a judged check still ends as "judge not verified". A dry
   run makes no judge call (OQ-070).
+- T-17, first part: measuring a judge. `labels` holds a label set to its
+  rules: at least 20 cases, a quarter of passes and a quarter of fails at
+  least, every label recorded as the owner's with how and when it was
+  given (R-016, R-017); `labels_file` reads one from YAML with the digest
+  of its bytes and never writes. `measure.run` shows each labelled case
+  to one named judge as a project's case would be shown, compares its
+  score with the owner's, and writes a result of kind `judge_agreement`:
+  the agreement, both kinds of disagreement and every labelled case, or,
+  past 2,000 units or on any other early end, no agreement and what was
+  attempted (R-015, R-046). Proven on platform's fakes. Not yet: the
+  `measure` command (the second part), choosing a stale pair by itself
+  (T-26), and the owner's labels (T-21).
 
 - T-18 and T-24: publishing. `python -m portfolio_evals publish` adds a
   job's result file to a checkout of the results place as
@@ -165,7 +177,7 @@ since platform's pull request 119.
 
 The first real run of `ask-boris`'s eval set (T-23), when the owner
 says so; it also needs the publish job (P-010). Then the measurement of
-a judge (T-17). The first slice of the design (T-01 to T-14, T-18,
+a judge: the `measure` command (T-17, second part). The first slice of the design (T-01 to T-14, T-18,
 T-24) is built except T-02, which waits on platform.
 
 ## Not started, and why
