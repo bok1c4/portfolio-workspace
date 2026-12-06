@@ -119,3 +119,20 @@ func TestR005RunEvalsInvalidDescriptionBlocks(t *testing.T) {
 		t.Fatalf("status %d", status)
 	}
 }
+
+// TestR005HasCommandSaysWhetherAnEvalSetIsNamed proves R-005 for the gate's
+// eval job: it can ask whether a project names an eval command without
+// running anything, so no key is handed to a project that has none.
+func TestR005HasCommandSaysWhetherAnEvalSetIsNamed(t *testing.T) {
+	root := t.TempDir()
+	runDesc(t, root, "alpha", "true", "exit 7")
+	runDesc(t, root, "beta", "exit 7", "")
+	for _, c := range []struct{ what, project, want string }{
+		{"evals", "alpha", "true"}, {"evals", "beta", "false"}, {"tests", "beta", "true"},
+	} {
+		status, out, _ := exec(t, "run", c.what, c.project, "--has-command", "--root", root, "--schema", schemaFile)
+		if status != 0 || strings.TrimSpace(out) != c.want {
+			t.Errorf("%s %s --has-command: status %d, output %q, want 0 and %q", c.what, c.project, status, out, c.want)
+		}
+	}
+}

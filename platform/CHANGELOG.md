@@ -4,6 +4,14 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-06
 
+- Changed: the `evals` job of `gate.yml`. It asks whether the project
+  names an eval command (`platformctl run evals PROJECT --has-command`,
+  new), installs with no key on Python 3.12, and only then runs the
+  command in the one step that reads secrets: the library's variables and,
+  for `ask-boris`, its two development database addresses under the names
+  it reads. The result folder is kept as an artifact. No project names an
+  eval command yet, so the keyed step has not run (OQ-072; R-005, R-006).
+  Decided: the owner, in chat on 2026-12-06 ("Yes, build it").
 - Changed: R-039 by spec amendment S-11. A provider nothing of which
   runs in production yet has development keys only until its production
   keys are made; the key record names it under

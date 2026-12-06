@@ -248,12 +248,28 @@ jobs:
 
   # The project's eval set, run once on the merged commit, with development
   # keys (R-005). The harness's exit status is the whole result (OQ-023).
+  #
+  # Asked for by the designs of `evals` and `ask-boris` (platform OQ-064 (a),
+  # OQ-072). The steps, in order:
+  #   1. Ask whether the project names an eval command. If not, the job
+  #      says so and ends; nothing is installed and no key is read.
+  #   2. Install, with no key: `evals/bin/install.sh` builds the environment
+  #      from pinned, hash-checked packages. Python 3.12, the one version
+  #      eval runs and every project's lock are held to.
+  #   3. Note who the run is and when this attempt started, with no key.
+  #   4. Run the command. This is the only step that reads a secret. It
+  #      gets the library's five variables (C-009, rule C009-2) and, for the
+  #      project named, its database addresses under the names it reads
+  #      (C-011, rule C011-8). Each secret is written out here by name: a
+  #      project's key reaches its own run and no other project's.
+  #   5. Keep the command's output folder as an artifact.
+  # The job's time limit leaves the command its 25 minutes after the install.
   evals:
     needs: [changed, secrets, checks, tests, harness-tests]
     if: github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.PLATFORM_DEPLOY_ENABLED == 'true' && needs.changed.outputs.projects != '[]'
     name: evals (${{ matrix.project }})
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 40
     environment: development
     strategy:
       fail-fast: false
@@ -264,11 +280,64 @@ jobs:
         with:
           persist-credentials: false
       - uses: ./.github/actions/setup-platformctl
-      - name: Run the project's eval set
+      - name: Does the project name an eval command?
+        id: has
         env:
           PROJECT: ${{ matrix.project }}
-        # A project with no eval set prints that and passes (R-005, D-018).
+        run: |
+          has=$(platformctl run evals "$PROJECT" --has-command)
+          echo "eval command named: $has"
+          echo "command=$has" >> "$GITHUB_OUTPUT"
+          if [ "$has" != true ]; then
+            # Prints that there is nothing to run (R-005, D-018).
+            platformctl run evals "$PROJECT"
+          fi
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        if: steps.has.outputs.command == 'true'
+        with:
+          python-version: "3.12"
+      - name: Install the harness and the project (no secret here)
+        if: steps.has.outputs.command == 'true'
+        env:
+          PROJECT: ${{ matrix.project }}
+        run: |
+          EVALS_VENV="$RUNNER_TEMP/evals-venv"
+          export EVALS_VENV
+          sh evals/bin/install.sh "$PROJECT"
+          echo "EVALS_VENV=$EVALS_VENV" >> "$GITHUB_ENV"
+      - name: Note who the run is and when this attempt started (no secret here)
+        if: steps.has.outputs.command == 'true'
+        env:
+          PROJECT: ${{ matrix.project }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/evals-result"
+          {
+            echo "EVALS_PROJECT=$PROJECT"
+            echo "EVALS_KIND=eval"
+            echo "EVALS_RAN_AT=$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+            echo "EVALS_RESULT_DIR=$RUNNER_TEMP/evals-result"
+          } >> "$GITHUB_ENV"
+      - name: Run the project's eval set, with the development keys
+        if: steps.has.outputs.command == 'true'
+        timeout-minutes: 28
+        env:
+          PROJECT: ${{ matrix.project }}
+          PLATFORM_ENVIRONMENT: development
+          PLATFORM_GATEWAY_URL: https://gateway.ai.cloudflare.com/v1/45269997070c24d696e17209fea4b432/portfolio-dev
+          PLATFORM_COUNT_STORE_URL: https://counts-dev.bok1c4.workers.dev
+          CLOUDFLARE_GATEWAY_TOKEN: ${{ secrets.CLOUDFLARE_GATEWAY_TOKEN }}
+          COUNT_STORE_SECRET: ${{ secrets.COUNT_STORE_SECRET }}
+          DATABASE_URL: ${{ matrix.project == 'ask-boris' && secrets.ASK_BORIS_DATABASE_URL_DEV || '' }}
+          DATABASE_WRITER_URL: ${{ matrix.project == 'ask-boris' && secrets.ASK_BORIS_DATABASE_WRITER_URL_DEV || '' }}
         run: platformctl run evals "$PROJECT"
+      - name: Keep the command's output folder
+        if: always() && steps.has.outputs.command == 'true'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: evals-result-${{ matrix.project }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/evals-result
+          if-no-files-found: ignore
+          retention-days: 14
 
   # Vercel projects only (R-002, R-003). It needs every other job, so a failed
   # or unfinished job blocks it. Railway deploys are not made here: Railway
