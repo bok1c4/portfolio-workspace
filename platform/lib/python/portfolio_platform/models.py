@@ -147,7 +147,7 @@ MAX_OUTPUT_TOKENS_CEILING = 4_096
 # and is on no blocked list. Empty until then, so that in development nothing
 # can be named (fail closed); the fakes' helper sets synthetic names for its
 # tests. An entry is written `workers-ai/<model>` or `openrouter/<model>`.
-ALLOWED_MODELS: frozenset[str] = frozenset()
+ALLOWED_MODELS: frozenset[str] = frozenset({"workers-ai/@cf/openai/gpt-oss-120b"})
 
 # OQ-052 (a), UNDECIDED by the owner: a named model together with an image.
 # C009-7 proposes accepting it in development and sending it to the named

@@ -120,10 +120,12 @@ map:
   embedding: "workers-ai/@cf/baai/bge-m3"
 
 # Named models development may call (R-054, D-050; models.py ALLOWED_MODELS).
-# Empty: no decision names one yet, so nothing can be named (fail closed).
 # Each entry is `workers-ai/<id>` or `openrouter/<id>`; a Workers AI entry
-# needs a rate below.
-allowed_models: []
+# needs a rate below. Production can never name a model (R-054).
+# - gpt-oss-120b, the hard label's model: the first judge `evals` measures
+#   (evals P-011 (a), its ADR-0004). Added by the owner in chat on
+#   2026-12-06 ("Yes, add it").
+allowed_models: ["workers-ai/@cf/openai/gpt-oss-120b"]
 
 # Providers in use, in order (D-042): Workers AI first, then OpenRouter.
 providers_in_use: ["workers-ai", "openrouter"]

@@ -459,7 +459,9 @@ expect_clean
 # R-018: a configuration with a problem stops the deploy before anything
 # changes.
 cp "$repo/platform/config/models.yaml" "$work/models.yaml.good"
-sed -i 's#allowed_models: \[\]#allowed_models: ["openrouter/google/gemini-x"]#' "$repo/platform/config/models.yaml"
+sed -i 's#^allowed_models: \[.*\]$#allowed_models: ["openrouter/google/gemini-x"]#' "$repo/platform/config/models.yaml"
+grep -q '^allowed_models: \["openrouter/google/gemini-x"\]$' "$repo/platform/config/models.yaml" ||
+	{ echo "FAIL: the test could not put a blocked model on the allowed list"; exit 1; }
 run r044_blocked_model_stops_the_deploy dev "${keys[@]}"
 cp "$work/models.yaml.good" "$repo/platform/config/models.yaml"
 expect_status 2
