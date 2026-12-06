@@ -4,6 +4,11 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-06
 
+- Added: OPEN_QUESTIONS.md OQ-041, from the coordinating session's review
+  of the design: a key in a `preview` environment can be read by any
+  branch that changes the workflow, and it is the key that deploys
+  production. To be settled with the owner in T-04, before a key is
+  stored.
 - Decided: docs/design.md approved by the owner in chat, with ADR-0001 to
   ADR-0005, now Accepted, and the answer to OQ-030 (D-008).
 - Added: docs/design.md drafted, with ADR-0001 to ADR-0005 (static files

@@ -25,10 +25,13 @@ starts only on the owner's word (D-022; OQ-035).
 
 The build, slice 1 first (tasks T-01 to T-16 of docs/design.md), which
 needs nothing from another project. Before T-04 the owner's one-time steps
-for the deploy key and the settings (OQ-018).
+for the deploy key and the settings (OQ-018), and the owner's choice on
+how previews get a key (OQ-041).
 
 ## Blocked on
 
+- For the `preview` job of T-04: OQ-041. No key is stored in a `preview`
+  environment before it is answered.
 - Proposal P-013 in OPEN_QUESTIONS.md, for the coordinating session.
 - The six open points on C-006, with `ask-boris` (SPEC.md, "Interfaces").
 - C-014 has no file yet; it waits on what `ask-boris` needs (OQ-033).
