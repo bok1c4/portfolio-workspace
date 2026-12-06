@@ -3,6 +3,10 @@
 - Status: Approved 2026-12-06
 - Brief: approved 2026-12-04
 - Last updated: 2026-12-06
+- Amended: 2026-12-06, amendment S-1, approved by the owner in chat: the
+  site agrees to C-006 version 0.6 and reads it at that version. Changed:
+  the row of C-006 under "Interfaces", "The site's agreement to C-006"
+  and the list under "Open questions". No requirement changed
 
 Drafted by the `site` project session on 2026-12-06 from BRIEF.md, from
 ../shared/DECISIONS.md and ../shared/CONTRACTS.md as they stand on that day,
@@ -1078,7 +1082,7 @@ Each with its entry in ../shared/CONTRACTS.md. No schema is repeated here.
 
 | Contract | Role | What the site uses it for | State |
 | --- | --- | --- | --- |
-| C-006 Question answering | Consumer | The "Ask" page (R-042 to R-058) | Proposed, version 0.5; Active when this spec is approved (D-069) |
+| C-006 Question answering | Consumer | The "Ask" page (R-042 to R-058) | Active since 2026-12-06; read at version 0.6 (S-1) |
 | C-010 Eval result | Consumer | The eval pages (R-028 to R-041) | Proposed, format version 1; Active when this spec is approved |
 | C-001 Deployment | Consumer in part | Only the gate duty: R-024 | Active. The site writes no project description (P-009) |
 | C-002 Telemetry in | None | Nothing: the site runs no server code (R-060) | Active for others. The site asks to be removed as a consumer (P-009) |
@@ -1098,49 +1102,46 @@ own today:
   sitemap, and text readable without scripts. No contract records this
   (P-010, OQ-033).
 
-### The site's agreement to C-006, version 0.5
+### The site's agreement to C-006, version 0.6
 
 The site agrees that the visitor's browser calls the service directly
 (D-067; C-006, rule C006-1). That settles OQ-016 on the site's side: the
 rules marked "browser-direct" hold.
 
-The site agrees to every rule as written, except that these points need a
-change or a clarification of the contract (P-007):
+The site agrees to every rule of version 0.6 as written. It agreed to
+version 0.5 with seven points (P-007); version 0.6 settles all but one
+(S-1, owner in chat, 2026-12-06):
 
-1. **Every response must be readable by the page (C006-2).** A browser
-   hides the body and the status of a response that does not carry the
-   permission for the page's origin. The contract says the service lets a
-   browser read "its answers"; it must say that this covers every response
-   of both requests, the statuses 400, 429 and 503 included, and that the
-   browser's preliminary request, which a JSON body causes, is answered.
-   Without it the page cannot tell `limit_reached` from "cannot be
-   reached", and R-051 and R-054 cannot be met.
-2. **The site's origins (C006-2; ask-boris OQ-032).** The site has one
-   origin, `https://bok1c4.com`. `www.bok1c4.com` redirects to it and is
-   not an origin a page is served from. Preview deployments are not the
-   site (R-058).
-3. **The example questions file (C006-14).** The site's build reads it, so
-   its path and form are part of the interface and belong in the contract,
-   not only in the design of `ask-boris`, which names
-   `sources/example-questions.yaml`.
-4. **The form of `resets_at` (C006-9).** "A UTC time" is not exact enough
-   to read. The site asks for a date and time with a "Z", as C-010 writes
-   `ran_at`.
+1. **Every response readable by the page (C006-2).** Settled: every
+   response of both requests, whatever its status, is readable by the
+   site's origin, and the browser's preliminary request is answered.
+2. **The site's origin (C006-2).** Settled: one origin,
+   `https://bok1c4.com`; `www.bok1c4.com` and preview deployments are not
+   the site.
+3. **The example questions file (C006-14).** Settled:
+   `ask-boris/sources/example-questions.yaml`, one key `questions`, a list
+   of 3 to 6 questions of at most 500 characters each, in the order the
+   page may show them. R-044 reads it.
+4. **The form of `resets_at` (C006-9).** Settled: `YYYY-MM-DDTHH:MM:SSZ`.
 5. **The ready check (C006-4).** Settled by version 0.5: ready says only
-   that the service is awake, always as `200` with `{"ready": true}`, and
-   a question may still end `unavailable`. The site agrees; R-049, R-050
-   and R-056 are written for it. Nothing is open here.
-6. **Waiting times (C006-4, C006-8; ask-boris OQ-023).** The 75 seconds of
-   R-056 assume a sleeping service answers within the 60 seconds the
-   contract gives a question. How long waking takes is not measured.
-7. **The fake service (ask-boris R-046, OQ-045).** The site accepts it as
-   it is: a program of its own with a written list of questions. It asks
-   for three things: that it keeps needing nothing beyond the Python
-   standard library, since the site's tests start it in another
-   repository; a way to delay a response, so that "waking up", "working"
-   and the 75 seconds can be tested; and that it answers the browser's
-   preliminary request as the real service does, which its `--origin`
-   setting may already do.
+   that the service is awake.
+6. **Waiting times (C006-4, C006-8; ask-boris OQ-023).** Open. The 75
+   seconds of R-056 assume a sleeping service answers within the 60
+   seconds the contract gives a question. Waking time is to be measured by
+   `ask-boris`.
+7. **The fake service (ask-boris R-046).** Settled: it needs only Python's
+   standard library, answers the preliminary request when started with
+   `--origin`, and can wait before answering (`--ready-delay`,
+   `--question-delay`). Checked by the site session on 2026-12-06 by
+   running it from ask-boris pull request 165: the preliminary request
+   answered 204, and responses with 200, 400, 429 and 503 each carried
+   the permission for the given origin.
+
+Version 0.6 also says that the contract stays `0.x` until the service's
+first production deploy, that below `1.0` every change raises only the
+minor number, and that every change needs the agreement of both sides and
+the owner's approval. The site agrees: no change reaches the "Ask" page
+without the site's agreement.
 
 ### The site's agreement to C-010, format version 1
 
@@ -1313,5 +1314,5 @@ See OPEN_QUESTIONS.md. The ones this spec depends on:
 - OQ-028: the home page's wording (R-002). Needs the owner.
 - OQ-032: how the uptime figure reaches the site (R-027).
 - OQ-033: what `ask-boris` needs from the site's pages as source material.
-- The points on C-006 and on C-010 under "Interfaces": six open on
-  C-006, three on C-010.
+- The points on C-006 and on C-010 under "Interfaces": one open on
+  C-006 (waiting times), three on C-010.
