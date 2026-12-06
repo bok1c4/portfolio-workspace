@@ -116,7 +116,9 @@ written first:
   project `evals` and the service `harness` with the evaluated project
   as an attribute. Nothing of an error's text is sent. A helper that is
   missing, or a store that is not configured, unreachable or refusing,
-  leaves the verdict as it was. The names are the design's proposal and
+  leaves the verdict as it was. Once ending units has cost a run more
+  than 15 seconds it reports nothing more (owner, OQ-068), so a store
+  that hangs cannot use up the run's time. The names are the design's proposal and
   wait for platform's confirmation (OQ-032). A dry run sends none.
 
 `sh evals/bin/test.sh` runs two stages: tests on the standard library

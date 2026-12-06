@@ -457,7 +457,11 @@ Each has an ADR where a real alternative existed.
   project `evals`, service `harness`, with the evaluated project as an
   attribute of each case's span. The feature's own model spans are made in
   the same process and so carry the same project name; that is a limit of
-  running in process and is said in the guide.
+  running in process and is said in the guide. Telemetry has an allowance
+  of time (owner, OQ-068): once ending units of work has cost a run more
+  than 15 seconds, the run reports nothing more, so a store that does not
+  answer cannot cost a run of any size more than about 16 seconds of the
+  25 minutes of R-023; the cases after that have no trace.
 
 ## How each requirement is met
 
@@ -733,6 +737,7 @@ are made in SPEC.md, C-005, C-010 and its schema; CHANGELOG.md lists them.
 | S-18 | Approved after the design, 2026-12-05 (OQ-059). How a dry run ends: 0 with no fault; 1 when an entry point raised or returned a wrong output, no check scored; refused with 4 on `main` in CI | R-009, R-025; C005-16 |
 | S-19 | Approved after the design, 2026-12-05 (OQ-061). A case that raised or returned a wrong output: its well-formed calls are counted and the total is marked estimated | R-020; C010-8 |
 | S-20 | Approved after the design, 2026-12-06 (OQ-063). A project's eval job that ended with status zero and left no result gets a `no_result` result and its publish fails; a measurement keeps the exemption of R-015 | R-027; C010-10; design, "What a failed job leaves" |
+| S-21 | Approved after the design, 2026-12-06 (OQ-068). Design only, no change to the spec: a run stops reporting telemetry once ending units of work has cost it more than 15 seconds | R-038, R-023; design, "Telemetry" |
 
 Withdrawn before approval: ending a run when the calls a feature reported
 differ from the calls the library made (ADR-0003, OQ-045).
