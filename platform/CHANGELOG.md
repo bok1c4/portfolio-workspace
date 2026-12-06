@@ -7,7 +7,7 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 - Changed: C-009 to version 0.5. A consumer may read `PLATFORM_ENVIRONMENT`
   to refuse work in the wrong environment, and still none of the library's
   other four variables (C009-2; OQ-073). Asked for by `evals`; `ask-boris`
-  asked to agree.
+  agreed by message the same day.
   Decided: the owner, in chat on 2026-12-06 ("Yes, allow reading it").
 - Changed: the draft of C-011 to version 0.2, with what the Neon
   development database showed and the design's decisions: two Neon

@@ -40,6 +40,7 @@ and what it gets back.
   for by `evals` (its P-011 (b), R-026) and approved by the owner in chat
   on 2026-12-06 ("Yes, allow reading it"; ../OPEN_QUESTIONS.md, OQ-073).
   Every conforming consumer still meets it, so the minor number rises.
+  `ask-boris` agreed by message on 2026-12-06.
 - Written before task T-01 has finished. Every rule that rests on a
   gateway fact not yet tried with a live request says so, as
   "Unconfirmed", with the task that settles it. Every rule that rests on a
