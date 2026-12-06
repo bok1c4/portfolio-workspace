@@ -76,7 +76,7 @@ new result is open (SQ-019; site OQ-017).
 | `format_version` | `1` | Version of this contract |
 | `document` | `"index"` | Tells the two kinds of file apart |
 | `project` | string | The project |
-| `last_passed` | run id or `null` | The newest run of kind `eval` whose verdict is `passed`. The live version of the feature is this one (D-060). `null` until a run has passed |
+| `last_passed` | run id or `null` | The newest run of kind `eval` whose verdict is `passed`. It says which version last passed its eval set, not that this version is deployed or can be reached. `null` until a run has passed |
 | `runs` | list | Every result of the project, newest first |
 
 Each entry of `runs`:
@@ -90,8 +90,13 @@ Each entry of `runs`:
 | `commit` | 40 hexadecimal characters | The commit on `main` that was run |
 | `verdict` | `passed`, `failed`, `did_not_finish` | The run's verdict |
 | `reason` | one of C010-10 | Only when the verdict is `did_not_finish` |
+| `cases`, `passed` | whole numbers, optional | For a finished run of kind `eval`: how many cases it had and how many passed. Never on a run that did not finish (C010-16) |
 
 A history page can be built from this file alone.
+
+A project with no published result has no folder under the results root.
+A reader takes the absence of `<project>/index.json` as "no result yet".
+Where a project's folder exists it holds an `index.json`.
 
 **C010-7. Run id.** (R-049)
 `<UTC date and time>-<start of the commit>`, for example

@@ -92,6 +92,17 @@ class TheListOfResults(Publishing):
             self.assertEqual(entry["kind"], "eval")
             self.assertTrue((self.root / "example" / entry["file"]).is_file())
 
+    def test_r033_a_finished_run_of_the_list_carries_its_counts_of_cases(self) -> None:
+        self.publish(at(10), kind="failed")       # two cases, one passed
+        self.publish(at(11))                      # one case, passed
+        self.publish(at(12), kind="did_not_finish")
+        newest, passed, failed = self.index()["runs"]
+        self.assertEqual((passed["cases"], passed["passed"]), (1, 1))
+        self.assertEqual((failed["cases"], failed["passed"]), (2, 1))
+        # C010-16: no count for a run that did not finish.
+        self.assertNotIn("cases", newest)
+        self.assertNotIn("passed", newest)
+
     def test_r033_r036_the_list_names_its_project_and_its_format(self) -> None:
         self.publish(at(10), kind="failed")
         index = self.index()
@@ -211,6 +222,8 @@ class OnlyWhatTheWorkflowSays(Publishing):
         done = self.publish(workflow, measurement)
         self.assertEqual(done.refused, ())
         self.assertIsNone(self.index("evals")["last_passed"])  # C010-6: of kind `eval` only
+        # A measurement has labelled cases, not cases of an eval set: no counts.
+        self.assertNotIn("cases", self.index("evals")["runs"][0])
 
         eval_result = document(dataclasses.replace(at(10), project="evals"))
         later = dataclasses.replace(workflow, ran_at=at(10).ran_at, commit=IDENTITY.commit)

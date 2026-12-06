@@ -52,6 +52,26 @@ class WhatIsRefused(unittest.TestCase):
             with self.subTest(field=field):
                 self.refused("result-did-not-finish.json", lambda d, f=field, v=value: d.update({f: v}))
 
+    def test_r030_r033_a_run_of_the_list_that_did_not_finish_with_a_count(self) -> None:
+        # C010-16: no total for a run that did not finish, in the list either.
+        for field in ("cases", "passed"):
+            with self.subTest(field=field):
+                self.refused("index.json", lambda d, f=field: d["runs"][0].update({f: 3}))
+
+    def test_r033_a_count_in_the_list_that_is_not_a_whole_number_of_at_least_0(self) -> None:
+        for value in (-1, 1.5, "3", True, None):
+            with self.subTest(value=value):
+                self.refused("index.json", lambda d, v=value: d["runs"][1].update(cases=v))
+
+    def test_r033_a_finished_run_of_the_list_may_carry_its_counts_or_not(self) -> None:
+        with_counts = copy.deepcopy(example("index.json"))
+        with_counts["runs"][1].update(cases=3, passed=3)
+        self.assertEqual(schema.faults(with_counts), [])
+        without = copy.deepcopy(example("index.json"))
+        for field in ("cases", "passed"):
+            without["runs"][1].pop(field, None)
+        self.assertEqual(schema.faults(without), [])
+
     def test_r030_a_run_that_did_not_finish_without_a_reason(self) -> None:
         self.refused("result-did-not-finish.json", lambda d: d.pop("reason"))
         self.refused("result-did-not-finish.json", lambda d: d.update(reason="Limit reached"))

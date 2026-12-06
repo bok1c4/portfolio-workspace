@@ -4,6 +4,16 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-06
 
+- Decided: three changes to C-010, rule C010-6, drafted in OQ-069 and
+  approved as worded by the owner in chat on 2026-12-06, before the
+  contract is Active. (1) `last_passed` says which version last passed
+  its eval set, not that it is deployed; the words "the live version" are
+  gone. (2) A project with no published result has no folder; the absence
+  of `index.json` means "no result yet". (3) An entry of the list may
+  carry `cases` and `passed` for a finished run of kind `eval`, never for
+  a run that did not finish. Format version kept at 1. (3) is built in
+  the schema, the example list and `publish`; 4 tests, written first.
+- Added: P-022, the register's note on C-010 to name the three changes.
 - Added: OQ-069, the points on C-010 from the site's draft spec (its pull
   request 140) read as the provider, with drafts of three changes to
   C-010 for the owner: `last_passed` no longer called the live version, a

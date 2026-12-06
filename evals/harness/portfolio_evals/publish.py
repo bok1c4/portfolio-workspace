@@ -149,6 +149,12 @@ def build_index(root: Path, project: str) -> dict[str, Any]:
         }
         if document["verdict"] == "did_not_finish":
             entry["reason"] = document["reason"]
+        elif document["kind"] == "eval":
+            # C010-6: a finished run of an eval set carries its counts, so a
+            # history can be shown from the list alone. Never a run that
+            # did not finish (C010-16).
+            entry["cases"] = len(document["cases"])
+            entry["passed"] = sum(1 for case in document["cases"] if case["passed"])
         entries.append(entry)
     # Ids of one project sort by time (C010-7): newest first.
     entries.sort(key=lambda entry: entry["id"], reverse=True)

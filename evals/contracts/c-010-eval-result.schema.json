@@ -378,6 +378,14 @@
               },
               "reason": {
                 "$ref": "#/$defs/reason"
+              },
+              "cases": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "passed": {
+                "type": "integer",
+                "minimum": 0
               }
             },
             "allOf": [
@@ -392,7 +400,11 @@
                 "then": {
                   "required": [
                     "reason"
-                  ]
+                  ],
+                  "properties": {
+                    "cases": false,
+                    "passed": false
+                  }
                 },
                 "else": {
                   "properties": {
