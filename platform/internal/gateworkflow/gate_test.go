@@ -15,6 +15,9 @@ const gatePath = "../../../.github/workflows/gate.yml"
 const pushToMain = "github.event_name == 'push' && github.ref == 'refs/heads/main'"
 
 type step struct {
+	Name             string            `yaml:"name"`
+	ID               string            `yaml:"id"`
+	If               string            `yaml:"if"`
 	Uses             string            `yaml:"uses"`
 	Run              string            `yaml:"run"`
 	With             map[string]any    `yaml:"with"`
@@ -347,5 +350,105 @@ func TestR004HarnessTestsRunOnEveryChange(t *testing.T) {
 		if !slices.Contains(needs(w.Jobs[name]), "harness-tests") {
 			t.Errorf("%s does not need harness-tests", name)
 		}
+	}
+}
+
+// TestR005EvalJobKeepsKeysToOneStep proves R-005, R-006 and R-040 for the
+// `evals` job (OQ-064 (a), OQ-072): only a push to main in `development`;
+// it asks first whether the project names an eval command, and every later
+// step depends on the answer; installing holds no secret; exactly one step
+// reads secrets, and each of them is written out by name, a project's
+// database addresses only for that project; Python is 3.12.
+func TestR005EvalJobKeepsKeysToOneStep(t *testing.T) {
+	w := load(t)
+	j := w.Jobs["evals"]
+	if j == nil {
+		t.Fatal("job evals is missing")
+	}
+	if !strings.Contains(j.If, pushToMain) || j.Environment != "development" {
+		t.Errorf("if %q, environment %v: want a push to main in development", j.If, j.Environment)
+	}
+	if len(j.Env) > 0 {
+		t.Errorf("job-level env %v: keys go on the one step only", j.Env)
+	}
+	if j.TimeoutMinutes < 35 || j.TimeoutMinutes > 60 {
+		t.Errorf("timeout-minutes = %d: the command needs its 25 minutes after the install", j.TimeoutMinutes)
+	}
+	const whenNamed = "steps.has.outputs.command == 'true'"
+	asked, keyed, installed := -1, -1, -1
+	for i, s := range j.Steps {
+		if strings.Contains(s.Run, "${{") {
+			t.Errorf("step %q: a run text holds an expression", s.Name)
+		}
+		if s.ID == "has" {
+			asked = i
+			if !strings.Contains(s.Run, "--has-command") {
+				t.Errorf("the step `has` does not ask platformctl: %q", s.Run)
+			}
+		}
+		if asked >= 0 && i > asked && !strings.Contains(s.If, whenNamed) {
+			t.Errorf("step %q runs without an eval command being named (if %q)", s.Name+s.Uses, s.If)
+		}
+		if strings.HasPrefix(s.Uses, "actions/setup-python@") && s.With["python-version"] != "3.12" {
+			t.Errorf("python-version = %v, want 3.12", s.With["python-version"])
+		}
+		if strings.Contains(s.Run, "install.sh") {
+			installed = i
+		}
+		holds := false
+		for _, v := range s.Env {
+			if strings.Contains(v, "secrets.") {
+				holds = true
+			}
+		}
+		for _, v := range s.With {
+			if text, ok := v.(string); ok && strings.Contains(text, "secrets.") {
+				t.Errorf("step %q passes a secret to an action", s.Name+s.Uses)
+			}
+		}
+		if !holds {
+			continue
+		}
+		if keyed >= 0 {
+			t.Errorf("a second step reads secrets: %q", s.Name)
+		}
+		keyed = i
+		want := map[string]string{
+			"PROJECT":                  "${{ matrix.project }}",
+			"PLATFORM_ENVIRONMENT":     "development",
+			"CLOUDFLARE_GATEWAY_TOKEN": "${{ secrets.CLOUDFLARE_GATEWAY_TOKEN }}",
+			"COUNT_STORE_SECRET":       "${{ secrets.COUNT_STORE_SECRET }}",
+			"DATABASE_URL":             "${{ matrix.project == 'ask-boris' && secrets.ASK_BORIS_DATABASE_URL_DEV || '' }}",
+			"DATABASE_WRITER_URL":      "${{ matrix.project == 'ask-boris' && secrets.ASK_BORIS_DATABASE_WRITER_URL_DEV || '' }}",
+		}
+		for k, v := range want {
+			if s.Env[k] != v {
+				t.Errorf("keyed step env %s = %q, want %q", k, s.Env[k], v)
+			}
+		}
+		for k, v := range s.Env {
+			if _, known := want[k]; !known && k != "PLATFORM_GATEWAY_URL" && k != "PLATFORM_COUNT_STORE_URL" {
+				t.Errorf("keyed step has an env %s the test does not know", k)
+			}
+			if strings.Contains(v, "toJSON(secrets)") || strings.Contains(v, "secrets[") {
+				t.Errorf("env %s takes secrets wholesale or by a computed name: %q", k, v)
+			}
+			if strings.Contains(v, "PROD") {
+				t.Errorf("env %s names a production secret in the development job: %q", k, v)
+			}
+		}
+		if !strings.Contains(s.Env["PLATFORM_GATEWAY_URL"], "/portfolio-dev") ||
+			!strings.Contains(s.Env["PLATFORM_COUNT_STORE_URL"], "counts-dev") {
+			t.Errorf("the keyed step does not point at the development gateway and count store")
+		}
+		if s.Run != `platformctl run evals "$PROJECT"` {
+			t.Errorf("the keyed step runs %q", s.Run)
+		}
+	}
+	if asked < 0 || installed < 0 || keyed < 0 || !(asked < installed && installed < keyed) {
+		t.Errorf("want ask (%d), then install (%d), then the keyed step (%d)", asked, installed, keyed)
+	}
+	if strings.Count(j.raw, "secrets.") != 4 {
+		t.Errorf("the job names %d secrets, want 4", strings.Count(j.raw, "secrets."))
 	}
 }

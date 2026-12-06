@@ -236,7 +236,7 @@ How it works:
   | `tests` (the project's tests) | yes | yes | none |
   | `harness-tests` (the tests of `evals`, which has no description; every change, no condition) | yes | yes | none |
   | `keys` (`platformctl keys check`) | no | yes | `production` environment |
-  | `evals` (the project's eval set) | no | yes | `development` environment |
+  | `evals` (the project's eval set; installs with no key, then one keyed step, OQ-072) | no | yes | `development` environment |
   | `deploy` (Vercel projects only) | no | yes, needs all of the above | `production` environment |
   | `cloudflare-dev` (count store tables, Worker, limits, gateway route; platform only) | no | yes, when `platform/store/`, `platform/config/` or `platform/gateway/` changed; needs `secrets`, `checks`, `tests` | `development` environment |
   | `cloudflare-prod` (the same for production) | no | yes, needs `cloudflare-dev` and `keys` | `production` environment |
