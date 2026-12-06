@@ -4,6 +4,11 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-05
 
+- Changed: the result builder follows amendment S-28: a bracket counts
+  as citation-like only when it holds at least one digit, so a line with
+  `[]` or `[ ]` in it is kept. A bracket holding a digit, of any script,
+  still drops its line. Tests written first, in `tests/test_answer.py`
+  (R-002, R-003).
 - Decided: amendments S-25 to S-28 approved by the owner in chat on
   2026-12-05 (D-008). The owner chose the direction on 2026-12-05, relayed
   by the coordinating session; this session drafted the wording and put it

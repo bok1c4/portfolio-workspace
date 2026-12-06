@@ -353,3 +353,37 @@ def test_r012_an_unavailable_result_holds_nothing_the_model_wrote():
 def test_r012_the_result_is_one_line_of_plain_text():
     result = _build("It runs on Railway [1].\nIt is free [2].\nNOT COVERED")
     assert "\n" not in result.text
+
+
+# --- amendment S-28: a bracket is citation-like only when it holds a digit --
+
+
+@pytest.mark.parametrize(
+    "line, shown",
+    [
+        (
+            "The list may be empty [] in a request [1].",
+            "The list may be empty [] in a request [1].",
+        ),
+        ("A box [ ] is left unticked [2].", "A box [ ] is left unticked [1]."),
+        ("A range is written [-] here [1].", "A range is written [-] here [1]."),
+        ("Separators [, ] are allowed [1].", "Separators [, ] are allowed [1]."),
+    ],
+)
+def test_r002_a_bracket_with_no_digit_is_ordinary_text_and_the_line_is_kept(line, shown):
+    result = _build(line)
+    assert result.kind == "answered"
+    assert result.text == shown
+
+
+@pytest.mark.parametrize(
+    "line",
+    [
+        "It costs [1,000] units a day [2].",
+        "It runs on Railway [1-3] today [1].",
+        "It is in passage [ 2 ] and elsewhere [1].",
+        "It costs [\u0661] units a day [1].",  # a digit of another script still counts
+    ],
+)
+def test_r003_a_bracket_that_holds_a_digit_still_drops_its_line(line):
+    assert _build(line).kind == "does_not_know"
