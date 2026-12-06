@@ -2,6 +2,19 @@
 
 Newest first. Format is described in ../shared/CONVENTIONS.md.
 
+## 2026-12-06
+
+- Added: the job `harness-tests` in `gate.yml`, shown as "tests (evals)".
+  It runs `sh evals/bin/test.sh` on every pull request and every push to
+  `main`, with no key and Python 3.12; the eval, deploy and count store
+  jobs and `gate` need it. Until now nothing ran the tests of `evals`,
+  which has no project description (OQ-066; R-004, R-005).
+  Decided: the owner, in the coordinating session on 2026-12-06 ("Yes,
+  tell it"), as relayed by that session.
+- Changed: a change to `evals/harness/requirements.lock` counts as
+  touching every project with a description, since a project's test
+  command may install from it (ask-boris OQ-052; R-004).
+
 ## 2026-12-05
 
 - Added: OQ-065, what `ask-boris`'s first project description means for

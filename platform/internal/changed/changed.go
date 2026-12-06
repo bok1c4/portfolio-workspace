@@ -18,8 +18,10 @@ var sharedPrefixes = []string{
 	".github/",
 }
 
-// sharedFiles are single files whose change touches every project.
-var sharedFiles = []string{"platform/go.mod", "platform/go.sum"}
+// sharedFiles are single files whose change touches every project. The
+// harness's lock is one: a project's test command may install from it
+// (C005-10), so a change to it can break tests outside `evals/`.
+var sharedFiles = []string{"platform/go.mod", "platform/go.sum", "evals/harness/requirements.lock"}
 
 func isShared(path string) bool {
 	for _, f := range sharedFiles {

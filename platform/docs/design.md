@@ -234,6 +234,7 @@ How it works:
   | `secrets` (key scan) | yes | yes | none |
   | `checks` (`platformctl validate`) | yes | yes | none |
   | `tests` (the project's tests) | yes | yes | none |
+  | `harness-tests` (the tests of `evals`, which has no description; every change, no condition) | yes | yes | none |
   | `keys` (`platformctl keys check`) | no | yes | `production` environment |
   | `evals` (the project's eval set) | no | yes | `development` environment |
   | `deploy` (Vercel projects only) | no | yes, needs all of the above | `production` environment |

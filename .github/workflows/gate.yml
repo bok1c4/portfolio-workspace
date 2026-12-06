@@ -193,6 +193,29 @@ jobs:
           PROJECT: ${{ matrix.project }}
         run: platformctl run tests "$PROJECT"
 
+  # The tests of `evals` (its own command, evals/bin/test.sh): the harness
+  # every project's eval run goes through. `evals` deploys nothing and has
+  # no project description (C-001 requires a target; D-063), so the `tests`
+  # job above, which reads descriptions, never runs them. This job does, on
+  # every pull request and every push to main, with no condition: the jobs
+  # that need it would be skipped with it, and the command takes well under
+  # a minute. No key: it installs the harness's pinned packages from the
+  # public index, hash-checked, and runs on platform's fakes.
+  harness-tests:
+    name: tests (evals)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # The same Python as the `tests` job; the command needs 3.11 or newer.
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Run the tests of evals
+        run: sh evals/bin/test.sh
+
   # ---------------------------------------------------------------------
   # The three jobs below run only on a push to main AND only when the
   # repository variable PLATFORM_DEPLOY_ENABLED is the text `true`. The owner
@@ -226,7 +249,7 @@ jobs:
   # The project's eval set, run once on the merged commit, with development
   # keys (R-005). The harness's exit status is the whole result (OQ-023).
   evals:
-    needs: [changed, secrets, checks, tests]
+    needs: [changed, secrets, checks, tests, harness-tests]
     if: github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.PLATFORM_DEPLOY_ENABLED == 'true' && needs.changed.outputs.projects != '[]'
     name: evals (${{ matrix.project }})
     runs-on: ubuntu-latest
@@ -251,7 +274,7 @@ jobs:
   # or unfinished job blocks it. Railway deploys are not made here: Railway
   # deploys from main itself and waits for this workflow's checks.
   deploy:
-    needs: [changed, secrets, checks, tests, keys, evals]
+    needs: [changed, secrets, checks, tests, harness-tests, keys, evals]
     if: >-
       ${{ !cancelled()
       && github.event_name == 'push' && github.ref == 'refs/heads/main'
@@ -296,7 +319,7 @@ jobs:
   # ---------------------------------------------------------------------
 
   cloudflare-dev:
-    needs: [changed, secrets, checks, tests]
+    needs: [changed, secrets, checks, tests, harness-tests]
     if: success() && github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.PLATFORM_STORE_DEV_ENABLED == 'true' && needs.changed.outputs.store == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 15
@@ -332,7 +355,7 @@ jobs:
   # may deploy Workers, which is changed only at go-live (design, "Key
   # changes this design needs", item 3).
   cloudflare-prod:
-    needs: [changed, secrets, checks, tests, keys, evals, cloudflare-dev]
+    needs: [changed, secrets, checks, tests, harness-tests, keys, evals, cloudflare-dev]
     if: success() && github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.PLATFORM_STORE_PROD_ENABLED == 'true' && needs.changed.outputs.store == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 15
@@ -366,7 +389,7 @@ jobs:
   # succeeded or was skipped.
   gate:
     if: always()
-    needs: [changed, secrets, checks, tests, keys, evals, deploy, cloudflare-dev, cloudflare-prod]
+    needs: [changed, secrets, checks, tests, harness-tests, keys, evals, deploy, cloudflare-dev, cloudflare-prod]
     runs-on: ubuntu-latest
     timeout-minutes: 2
     steps:
