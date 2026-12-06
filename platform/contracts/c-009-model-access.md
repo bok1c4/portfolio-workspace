@@ -6,7 +6,7 @@ and what it gets back.
 - Contract: C-009, "Model access: how a service calls a model through the
   gateway, including the request's label and the limits that apply"
   (../../shared/CONTRACTS.md)
-- Version: 0.4 (draft)
+- Version: 0.5 (draft)
 - Status in the register: **Active** since 2026-12-05 (D-069 in
   ../../shared/DECISIONS.md: the file exists at the registered location
   and the approved specs of platform, `evals` and `ask-boris` refer to
@@ -34,6 +34,12 @@ and what it gets back.
   header on Railway, `X-Real-Ip` (../OPEN_QUESTIONS.md, OQ-063), and
   C009-22 names it. Nothing a consumer built is broken by it: the helper
   returned `None` for `railway` before.
+- Amended: 2026-12-06, version 0.5. C009-2 lets a consumer read
+  `PLATFORM_ENVIRONMENT`, a setting and not a key, to refuse work in the
+  wrong environment, and still none of the other four variables. Asked
+  for by `evals` (its P-011 (b), R-026) and approved by the owner in chat
+  on 2026-12-06 ("Yes, allow reading it"; ../OPEN_QUESTIONS.md, OQ-073).
+  Every conforming consumer still meets it, so the minor number rises.
 - Written before task T-01 has finished. Every rule that rests on a
   gateway fact not yet tried with a live request says so, as
   "Unconfirmed", with the task that settles it. Every rule that rests on a
@@ -263,7 +269,13 @@ and from nothing else:
 - The two keys are listed by name under `keys` in the service's project
   description (C-001) and nowhere hold a value in the repository (R-040).
 - A consumer's code MUST NOT read these variables, call either address,
-  or use either key for anything. They are the library's.
+  or use either key for anything. They are the library's. The one
+  exception: a consumer MAY read `PLATFORM_ENVIRONMENT`, which is a setting
+  and not a key, to refuse work in the wrong environment (for example
+  `evals` R-026: an eval run starts only in development). It MUST NOT
+  read the other four. A consumer that reads it MUST take only the exact
+  value `development` or `production` and treat a missing, empty or other
+  value as neither, as the library does (amended 2026-12-06, version 0.5).
 - When `PLATFORM_ENVIRONMENT` is missing or holds anything other than the
   two values, every call raises `InvalidCall` and makes no network call
   (owner, OQ-048). It is never taken to be development, which would
