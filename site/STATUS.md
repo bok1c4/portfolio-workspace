@@ -26,14 +26,26 @@ chose this (OQ-035, P-014).
 
 ## Next
 
-- `bok1c4/prtf` pull request 36: the icon and the sharing image are
-  served as PNG again (a regression of the static export). Checks pass;
-  waits for the owner's word to merge.
 - T-04: the workflow that tests, measures and deploys, with the timer of
   T-05. Needs the owner's one-time steps first (OQ-018, ADR-0006). Until
   then Vercel deploys from Git and a change in the workspace shows on the
   site only at the site's next deploy.
 - T-16: page scores, measured by that workflow.
+
+## How work lands in `bok1c4/prtf`
+
+Each pull request is merged on its own, in order, only once its own
+required checks (`test` and `Vercel`) have passed. A stack is never
+merged from its top. Slice 1 broke this on 2026-12-06: pull requests 28
+and 29 were refused while their Vercel build was still queued, and 34
+because its one Vercel preview build had failed; all three reached
+`main` through the later pull requests stacked on them. So those three
+changes, 34 being the accessibility gate, never passed the required
+Vercel check on their own commits. Their `test` runs had passed, and the
+later commits that contain them passed both checks and are live. The
+cause of 34's failed build is not known: its log needs the owner's
+Vercel login, and the same code built in 35. The site repository's
+`CLAUDE.md` gets the rule (`bok1c4/prtf` pull request 37).
 
 ## Blocked on
 
