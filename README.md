@@ -9,10 +9,12 @@ This repository is the whole workspace. Each project is a folder. The
 documents that explain why and how each thing was built sit next to the code
 they describe, and are part of what the portfolio shows.
 
-> **State on 2026-12-05.** `platform` is being built; its model access works
-> in development and its deploy path to Railway works. `ask-boris` and `evals`
-> are being built from their approved designs, and `site` has an approved
-> brief. Nothing is live for visitors yet. The table under
+> **State on 2026-12-06.** `platform` is being built; its model access works
+> in development, its deploy path to Railway works, and its development
+> database is set up on Neon. `ask-boris` and `evals` are being built from
+> their approved designs, and the eval harness can make a real run in
+> development. `site` has an approved spec and design; its build has not
+> started. Nothing is live for visitors yet. The table under
 > [Status](#status) is kept current.
 
 ## What is in here
@@ -140,7 +142,7 @@ Every project folder has the same skeleton:
 | `platform` | Approved | Approved | Approved | In progress | Development only |
 | `evals` | Approved | Approved | Approved | In progress | |
 | `ask-boris` | Approved | Approved | Approved | In progress | |
-| `site` | Approved | Not started | | | |
+| `site` | Approved | Approved | Approved | Not started | |
 | `odoo-copilot` | Draft | | | | |
 | `doc-intake` | Draft | | | | |
 | `incident-agent` | Draft | | | | |
