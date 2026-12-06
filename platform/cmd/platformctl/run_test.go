@@ -180,3 +180,43 @@ func TestR061DatabaseUsageCommand(t *testing.T) {
 		t.Fatalf("no key: status %d, want 2", status)
 	}
 }
+
+// TestR053PurgeAsksTheStoreAndChecksItsEnvironment proves the daily purge
+// (R-053, T-19): it sends the secret only as a bearer token, prints what
+// was deleted, fails on a refusal without quoting the store, and refuses an
+// answer for another environment.
+func TestR053PurgeAsksTheStoreAndChecksItsEnvironment(t *testing.T) {
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.Method != http.MethodPost || r.URL.Path != "/v1/purge" {
+			w.WriteHeader(http.StatusNotFound)
+			return
+		}
+		if r.Header.Get("Authorization") != "Bearer store-secret" {
+			w.WriteHeader(http.StatusUnauthorized)
+			_, _ = w.Write([]byte(`{"env":"prod","error":"unauthorized"}`))
+			return
+		}
+		_, _ = w.Write([]byte(`{"env":"prod","day":"2026-12-07","deleted":{"salts":1,"visitors":3,"reservations":12}}`))
+	}))
+	defer srv.Close()
+
+	t.Setenv("COUNT_STORE_SECRET", "store-secret")
+	status, out, errOut := exec(t, "purge", "--store", srv.URL, "--env", "prod")
+	if status != 0 || !strings.Contains(out, "purged the prod store for 2026-12-07: reservations 12, salts 1, visitors 3") {
+		t.Fatalf("status %d, %q %q", status, out, errOut)
+	}
+	if strings.Contains(out+errOut, "store-secret") {
+		t.Fatal("the secret was printed")
+	}
+	if status, out, _ := exec(t, "purge", "--store", srv.URL, "--env", "dev"); status != 1 || !strings.Contains(out, "wrong address") {
+		t.Fatalf("an answer for another environment must fail; status %d, %q", status, out)
+	}
+	t.Setenv("COUNT_STORE_SECRET", "wrong")
+	if status, out, _ := exec(t, "purge", "--store", srv.URL, "--env", "prod"); status != 1 || !strings.Contains(out, "HTTP 401, unauthorized") {
+		t.Fatalf("a refused secret must fail; status %d, %q", status, out)
+	}
+	t.Setenv("COUNT_STORE_SECRET", "")
+	if status, _, _ := exec(t, "purge", "--store", srv.URL, "--env", "prod"); status != 2 {
+		t.Fatalf("no secret: status %d, want 2", status)
+	}
+}
