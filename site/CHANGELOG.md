@@ -4,6 +4,10 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-06
 
+- Decided: the build of slice 1 starts, in `bok1c4/prtf`. Given by the
+  owner in chat (OQ-035). Proposal P-014 records that this makes three
+  projects in build besides `platform` (D-022).
+- Changed: STATUS.md set to phase Build.
 - Decided: SPEC.md amendment S-1: the site agrees to C-006 version 0.6
   (ask-boris pull request 165) and reads it at that version; five of the
   six open points on C-006 are settled. No requirement changed. Approved by
