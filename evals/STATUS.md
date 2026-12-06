@@ -184,7 +184,11 @@ since platform's pull request 119.
 
 The first real run of `ask-boris`'s eval set (T-23), when the owner
 says so; it also needs the publish job (P-010). Then the owner's labels
-for the two judged checks (T-21), which the owner gives in chat. The first slice of the design (T-01 to T-14, T-18,
+for the two judged checks (T-21), which the owner gives in their own
+words: under D-072 a pull request that adds a label quotes, for each
+label, where and in what words the owner gave it, and an answer given
+only by picking an offered option does not count. 40 synthetic candidates
+are drafted and none is labelled yet. The first slice of the design (T-01 to T-14, T-18,
 T-24) is built except T-02, which waits on platform.
 
 ## Not started, and why

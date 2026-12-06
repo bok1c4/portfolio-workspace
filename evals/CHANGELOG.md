@@ -4,6 +4,11 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-06
 
+- Changed: T-21 follows D-072 (decided by the owner on 2026-12-06): a
+  label is recorded only as the owner gave it in their own words, quoted
+  per label in the pull request that adds it. The eight answers given by
+  picking dialog options are not recorded; the 40 drafted candidates wait
+  for labels given that way.
 - Added: OQ-071, `ask-boris`'s request that an entry point can tell a dry
   run from a real run, with drafts: an addition to C005-16 (the variable
   `EVALS_DRY_RUN`, `1` during a dry run, removed by a real run) and
