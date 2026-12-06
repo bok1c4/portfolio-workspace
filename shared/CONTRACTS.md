@@ -78,20 +78,24 @@ Three things follow from that rule:
 - **C-006** was written with the `ask-boris` spec, approved on 2026-12-04.
   It is written for the visitor's browser calling `ask-boris` directly, as
   the owner chose in the `ask-boris` session (D-067). The site's spec,
-  approved on 2026-12-06, agrees to it at version 0.5 (site OQ-016
+  approved on 2026-12-06, agreed to it at version 0.5 (site OQ-016
   resolved), so the contract is Active since that day (D-069) and a change
-  needs the agreement of both. Six points of the site's are open for
-  `ask-boris` to answer (site SPEC.md, "The site's agreement to C-006";
-  site P-007): that every response of both requests, error statuses
-  included, can be read by a page of the site and the browser's
-  preliminary request is answered; that the site's one origin is
-  `https://bok1c4.com` and preview deployments are not the site; the path
-  and form of the example questions file; the exact form of `resets_at`;
-  how long a sleeping service takes to answer; and two requests about
-  the fake service (that it keeps needing only the Python standard
-  library, and answers the browser's preliminary request). A third, a way
-  to delay a response, the site withdrew with its design: its browser
-  tests delay and drop responses themselves (site P-013). It carries a question together with
+  needs the agreement of both. The same day, version 0.6 answered the
+  site's points (ask-boris amendments S-33 and S-34, ask-boris OQ-062;
+  site P-007): every response of both requests, error statuses included,
+  can be read by a page of the site and the browser's preliminary request
+  is answered; the site's one origin is `https://bok1c4.com`, and `www`
+  and preview deployments are not the site; the example questions file
+  is `ask-boris/sources/example-questions.yaml`; `resets_at` has the form
+  `YYYY-MM-DDTHH:MM:SSZ`; and the fake service needs only the Python
+  standard library and can be started with a delay for the ready check
+  or for questions. Version 0.6 also says the contract stays `0.x` until
+  `ask-boris` is first deployed to production and becomes `1.0` with that
+  deploy, and that every change needs both sides and the owner. The site
+  agreed to 0.6 and its spec reads it at that version (site amendment
+  S-1); both were approved by the owner on 2026-12-06. Open on the site's
+  side: how long a sleeping service takes to answer (ask-boris OQ-023),
+  measured once the service runs. It carries a question together with
   the earlier turns of the same visit, which the browser supplies (D-059);
   an answer with citations, each a source the visitor can open; the
   distinct results "does not know", "declined", "limit reached" (per
