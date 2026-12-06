@@ -2,7 +2,7 @@
 
 - Status: Approved 2026-12-04
 - Brief: approved 2026-12-04
-- Last updated: 2026-12-05
+- Last updated: 2026-12-06
 - Amended: 2026-12-04, changes S-1 to S-16 after an independent review,
   approved by the owner in chat. They add R-037 to R-045 and change R-001,
   R-003 to R-005, R-009, R-014, R-017, R-019 to R-023, R-026 to R-029,
@@ -16,7 +16,12 @@
   arithmetic, "Interfaces" and the eval plan, and make C-006 version 0.3;
   2026-12-05, changes S-25 to S-28, approved by the owner in chat. S-26
   and S-27 change this spec: they add R-047, change R-011 and make C-006
-  version 0.4. S-25 and S-28 change docs/design.md only
+  version 0.4. S-25 and S-28 change docs/design.md only; 2026-12-06,
+  changes S-29 to S-32, approved by the owner in chat, after platform's
+  draft rule for the database (C-011, rule C011-22): no database
+  connection is opened before a model call of the request was answered.
+  They change R-015, R-034, R-040, R-046 and R-047 and make C-006
+  version 0.5
 
 Approved by the owner in chat on 2026-12-04. The approval covers the
 starting values and the points marked "proposed here", listed at the end.
@@ -339,9 +344,13 @@ own.
   - Given a call that ended in no capacity or a fault, when it is retried,
     then it is retried at most once for that request (C-009, rule C009-19).
   - Given an index that does not hold this build's version, or a database
-    that cannot be reached when the handling of a question begins, when
-    that question is asked, then the result is **unavailable**, no model
-    call is made and no visitor's count changes (S-20).
+    that cannot be reached, when a question reaches retrieval, then the
+    result is **unavailable** and no further model call is made; the first
+    call was made and stays counted (S-30).
+  - Given a question, when it is handled, then no database connection is
+    opened before a model call of that request has been answered. A
+    question that is declined, refused by a limit, or finds no capacity
+    opens none (S-30).
   - Given a database that fails after the handling of a question has
     begun, when the failure is met, then the result is **unavailable** and
     no further model call is made; a call already answered stays counted.
@@ -350,7 +359,8 @@ own.
 ### R-015: Ready check
 
 - Requirement: The system shall answer a ready check without calling a
-  model and without counting a question.
+  model, without counting a question and without connecting to the
+  database (S-29).
 - Why: The service sleeps when idle (D-041). The page must be able to tell
   "waking up" from "working on your question" (owner, OQ-022).
 - Acceptance:
@@ -358,11 +368,8 @@ own.
     answers that it is ready.
   - Given a ready check, when it is handled, then no model call is made and
     no visitor's count changes.
-  - Given an index that does not hold this build's version, or a database
-    that cannot be reached, when a ready check is sent, then it answers
-    that the service is not ready (S-20).
-  - Given either of those, when the ready check is handled, then no model
-    call is made and no visitor's count changes.
+  - Given a ready check, when it is handled, then no database connection
+    is opened (S-29).
 - Verified by: test
 
 ### R-016: Example questions
@@ -476,16 +483,17 @@ own.
 - Requirement: The index update shall, after it has completed a version,
   remove every index version that is none of these: one of the five most
   recently completed, the one just completed among them; completed in the
-  last 24 hours; used by a ready check in the last 7 days.
+  last 24 hours; used to answer a question in the last 7 days.
 - Why: Without it the index only grows. The version that served until the
   deploy, and a run in progress elsewhere, must keep working (R-018,
-  D-060). Added 2026-12-05 (S-27).
+  D-060). Added 2026-12-05 (S-27); the use is a question's, not a ready
+  check's, since 2026-12-06 (S-31).
 - Acceptance:
   - Given more than five completed versions, all completed more than 24
-    hours ago and none used by a ready check in the last 7 days, when an
+    hours ago and none used to answer a question in the last 7 days, when an
     update completes, then only the five most recently completed remain.
-  - Given a version completed in the last 24 hours, or used by a ready
-    check in the last 7 days, when an update completes, then it remains,
+  - Given a version completed in the last 24 hours, or used to answer a
+    question in the last 7 days, when an update completes, then it remains,
     whatever its place.
   - Given a version that is removed, when the index is read, then its list
     of passages and its record are gone, and so is every passage and
@@ -493,9 +501,10 @@ own.
     uses is changed.
   - Given an update that fails or stops at its maximum, when it ends, then
     no version is removed.
-  - Given a ready check that finds its version complete, when it is
-    handled, then it records the day against that version, at most once a
-    day, and changes nothing else in the index.
+  - Given a question whose retrieval finds its version complete, when it
+    is handled, then it records the day against that version, at most once
+    a day, in the connection retrieval already has, and changes nothing
+    else in the index (S-31).
 - Verified by: test
 
 ## Quality requirements
@@ -823,7 +832,9 @@ own.
   model usage, as units per question, units per day, counted calls per
   question and how often the fallback model answered. Requests that end in
   **invalid request**, for any reason, are counted in telemetry only
-  (S-23).
+  (S-23). A row is written only for a question for which at least one
+  model call was answered. Any other request is counted in telemetry only
+  (S-32).
 - Why: G-7; owner, OQ-027. None of them holds text. A request that ends in
   **invalid request** can come from anywhere in any number, so a row for
   each would let anyone cause database writes.
@@ -832,8 +843,10 @@ own.
     of the numbers above is present.
   - Given a day with no questions, when the day's numbers are read, then
     the day is present with counts of zero and no times.
-  - Given a request that ends in **invalid request**, when it has been
-    handled, then nothing was written to the database for it.
+  - Given a request that ended before any model call was answered
+    (**invalid request**, a per-visitor or daily **limit reached**, or
+    **no capacity** or **unavailable** with no answered call), when it has
+    been handled, then nothing was written to the database for it (S-32).
   - Given a question answered **unavailable** because the database could
     not be reached, or any question whose day's numbers could not be
     written within their time limit, when the day's numbers are read, then
@@ -862,8 +875,8 @@ own.
 ### R-046: A fake of the service for the site
 
 - Requirement: The system shall include a fake of the service, as a
-  program of its own, that returns each of the seven results and both
-  answers of the ready check in the form C-006 gives them.
+  program of its own, that returns each of the seven results and the
+  answer of the ready check in the form C-006 gives them (S-29).
 - Why: A consumer builds against a fake provider (../shared/CONTRACTS.md,
   "Working against a contract"). The site cannot otherwise test how it
   shows "limit reached" or "no capacity". Added 2026-12-05 (S-24).
@@ -871,9 +884,8 @@ own.
   - Given the fake and its written list of which question text brings
     which result, when each listed question is sent, then the response has
     the status and the fields C-006 gives that result.
-  - Given the fake set to ready and then to not ready, when a ready check
-    is sent each time, then it answers 200 with `{"ready": true}` and 503
-    with `{"ready": false}`.
+  - Given the fake, when a ready check is sent, then it answers 200 with
+    `{"ready": true}` (S-29).
   - Given the fake, when it runs, then it calls no model and reaches
     nothing outside its own process.
   - Given the deployed service, when any question text from the fake's

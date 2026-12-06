@@ -8,7 +8,13 @@
   ("Passages"), and a bracket is citation-like only when it holds a digit
   (the line grammar). S-26 and S-27 change the spec; the places they touch
   here are marked. The text of each is in spec-amendments.md
-- Last updated: 2026-12-05
+- Amended: 2026-12-06, with spec amendments S-29 to S-32, approved by the
+  owner in chat: no database connection is opened before a model call of
+  the request was answered (platform's draft C-011, rule C011-22). The
+  ready check reads no database; the index is asked for at retrieval; a
+  question records the day its version was used; the day's numbers get a
+  row only for a question a model answered. The places are marked
+- Last updated: 2026-12-06
 - Revised: 2026-12-05, four times, after rounds of independent review. What
   changed, finding by finding, is in ../CHANGELOG.md.
 - Rests on amendments S-18 to S-24 to the spec and to C-006, which the
@@ -142,13 +148,13 @@ sequenceDiagram
     H->>H: origin, content type, sizes (R-038, R-011)
     H->>H: address from the host's header (R-027)
     H->>P: handle, inside one question (R-028), deadline set
-    P->>D: is this build's index version complete? (every question)
     P->>L: text call 1: in scope? standalone question
     alt not in scope, or not English
         P-->>H: declined
     else in scope
         P->>R: retrieve
         R->>L: embed the standalone question
+        R->>D: is this build's index version complete? (S-30)
         R->>D: vector search and text search, this version only
         D-->>R: passages
         R-->>P: up to 6 passages, with status marks
@@ -160,22 +166,24 @@ sequenceDiagram
             P-->>H: answered, or does not know
         end
     end
-    H->>D: add to the day's counts (R-034)
+    H->>D: add to the day's counts, if a model call was answered (R-034, S-32)
     H-->>V: one whole result (R-012)
 ```
 
 Details that matter:
 
-- **Is the index there?** Every question begins by opening the pipeline's
-  one database connection and asking whether the index holds this build's
-  version, complete. If it does not, or the database cannot be reached
-  within 5 seconds, the result is "unavailable", no model is called and no
-  visitor's count changes (S-20). Without this, an empty search would be
-  mistaken for "does not know". The connection stays open through
-  retrieval and is closed there. If the database fails between this check
-  and retrieval, the result is also "unavailable", but call 1 has by then
-  been made and counted; S-20's criterion is worded for what is known when
-  handling begins.
+- **Is the index there?** No database connection is opened before a
+  model call of the request has been answered (S-30; platform's draft
+  C-011, rule C011-22): a connection keeps the database awake, and a
+  request that a limit refuses, or that is declined, must not cause one.
+  So the pipeline's one database connection is opened at retrieval, after
+  call 1 and after the embedding. Retrieval asks, before it searches,
+  whether the index holds this build's version, complete. If it does not, or the database cannot be reached
+  within 5 seconds, the result is "unavailable" and no further model is
+  called; call 1 was made and stays counted. Without this check, an empty
+  search would be mistaken for "does not know". The same connection
+  records the day the version was used, at most once a day (R-047, S-31),
+  and is closed at the end of retrieval.
 - **Limits on the database.** Connecting and every query have a limit of 5
   seconds, and the pipeline starts no query with less than 10 seconds of
   the 60 left, so none of its reads can still be running when the response
@@ -411,9 +419,10 @@ How it is made safe:
   keeps: the version just completed; the four completed before it, which
   include the one serving until now; any version completed in the last 24
   hours, so a run in progress elsewhere is not disturbed; and any version
-  a ready check has used in the last 7 days. The ready check stamps its
-  version's row with the day for this, at most once a day; that one column
-  is all the serving process's role may change in the index. Removing a version deletes its
+  that was used to answer a question in the last 7 days. A question's
+  retrieval stamps its version's row with the day for this, at most once
+  a day (S-31); that one column is all the serving process's role may
+  change in the index. Removing a version deletes its
   list and its state row, then every passage and every embedding that no
   remaining version uses. An embedding is never changed, only removed
   with the last version that uses it.
@@ -434,14 +443,14 @@ Where it runs:
   Railway's pre-deploy command. If the step **fails**, the new version
   does not go live. If the step is **skipped**, it would: platform has
   seen that Railway's "Wait for CI" does not hold a deploy back for a
-  skipped job (platform OQ-063). The new version would then serve "not
-  ready" and the old one would be gone. So the step must be one that
+  skipped job (platform OQ-063). The new version would then answer every
+  question "unavailable" and the old one would be gone. So the step must be one that
   cannot be skipped when this project changed; that is part of what is
   asked of `platform` (OQ-043, P-010).
 - **Never in the serving process.** A start reads settings, makes two
   checks on what is in the image, and serves. It connects to nothing
   (R-024). Whether the index holds this build's version is checked inside
-  a request: the ready check, or the start of a question.
+  a question, at retrieval (S-30).
 
 ### An eval run
 
@@ -525,7 +534,7 @@ limit before each call (C-009, rule C009-25), which is why both calls set
 | R-012 Whole answers only | One response body, built after verification | T-09, T-10 |
 | R-013 A limit is told apart | Result wording from `LimitReached` | T-02 |
 | R-014 No capacity is told apart | Result wording from `NoCapacity` | T-02 |
-| R-015 Ready check | HTTP layer; one database query, no model call. The "not ready" answer is S-20's | T-10, T-12 |
+| R-015 Ready check | HTTP layer; answered by the running process alone: no model call, no database (S-29) | T-10 |
 | R-016 Example questions | `sources/example-questions.yaml`; a test compares it with the eval set | T-13 |
 | R-017 What is indexed | Source reader reads only the pin file, with its three checks; synthetic sources only in development. Partly met: the site kind has no reader yet | T-03, T-12, T-18 |
 | R-018 The index states its version | The version computed from the non-synthetic passages and recorded in the commit; four checks against that file; the serving process reads only its own version | T-04, T-05, T-06 |
@@ -556,8 +565,8 @@ limit before each call (C-009, rule C009-25), which is why both calls set
 | R-043 Wake time | The service times its own start; the full wake is measured from outside (OQ-044) | T-11, T-15 |
 | R-044 The visitor's address is kept nowhere | Passed only to `models.question`; access log off; header name given to the telemetry helper to drop | T-10, T-11 |
 | R-045 No model is named in production | No call passes `model=` | T-08 |
-| R-046 A fake of the service for the site | A program of its own that returns each of the seven results from a written list of question texts, and both answers of the ready check; the deployed service holds no such way. Its form is to be agreed with `site` (OQ-045) | T-16 |
-| R-047 Old index versions are removed | The updater removes them after a successful update, under its lock; the ready check records the day it used its version | T-05, T-06, T-10 |
+| R-046 A fake of the service for the site | A program of its own that returns each of the seven results from a written list of question texts, and the answer of the ready check; the deployed service holds no such way. Its form is to be agreed with `site` (OQ-045) | T-16 |
+| R-047 Old index versions are removed | The updater removes them after a successful update, under its lock; a question's retrieval records the day it used its version (S-31) | T-05, T-06, T-07 |
 
 Not fully met by this design, said plainly:
 
@@ -572,7 +581,7 @@ Not fully met by this design, said plainly:
 
 | Contract | Role | How this design uses it | Depends on |
 | --- | --- | --- | --- |
-| C-006 Question answering | Provides, to `site` | The HTTP layer implements version 0.3 as written, including what S-20 added: a ready check answers 503 with `{"ready": false}` while the index lacks this build's version or the database cannot be reached, and a question in that state is "unavailable". The fake service for the site's tests is task T-16 | Proposed, until the site's spec is approved. This project may build its own side, the HTTP layer and the fake, once its approved spec and approved design refer to the contract's file (D-069). The fake is handed to the site once the contract is Active, as C-006 says. `site`'s spec must agree to the browser calling directly (site OQ-016; D-067), to S-20 and to the fake's form (OQ-045) |
+| C-006 Question answering | Provides, to `site` | The HTTP layer implements version 0.5 as written: the ready check says only that the service is awake and reads no database (S-29); a question sent while the index lacks this build's version or the database cannot be reached is "unavailable". The fake service for the site's tests is task T-16 | Proposed, until the site's spec is approved. This project may build its own side, the HTTP layer and the fake, once its approved spec and approved design refer to the contract's file (D-069). The fake is handed to the site once the contract is Active, as C-006 says. `site`'s spec must agree to the browser calling directly (site OQ-016; D-067), to version 0.5 and to the fake's form (OQ-045) |
 | C-009 Model access | Consumes | `models.question`, `Question.generate`, `models.embed`, `address_from_headers`; platform's fakes in tests | Active (D-069). Seen on Railway only for IPv4 (platform OQ-063). Rule C009-29 still says development sends only synthetic data, while D-049 as amended allows published material; raised with `platform` (P-010) |
 | C-002 Telemetry in | Consumes | `telemetry.setup` at start, the request wrapper around each request | Active (D-069) |
 | C-001 Deployment | Consumes | `ask-boris/platform.yaml`: service `api`, target `railway`, 256 MB, the two commands, the key names | Active (D-069). How a Railway build reaches `platform/lib/python` from this folder is not settled (OQ-039) |
@@ -658,7 +667,7 @@ updater runs with the writer role and the serving process never runs):
 | `embeddings` | hash of the text as embedded; model name; the vector (1,024 numbers for bge-m3) | One row per text and model. Never changed; removed with the last version that uses it |
 | `passages` | passage hash; text hash; source kind, repository, path, commit; title; heading trail; link; text; status mark; synthetic flag; text-search vector | The text is published material, not visitor text |
 | `index_versions` | index version; passage hash; synthetic flag | The list of passages of each version. Synthetic rows exist only in development and are not part of the version's hash |
-| `index_state` | index version; when completed; units used; the last day a ready check used it | A version is searched only once it is complete |
+| `index_state` | index version; when completed; units used; the last day a question was answered from it | A version is searched only once it is complete |
 | `daily_numbers` | day; result kind; count; counted calls; units; fallback answers; a count for each of 12 time ranges; start time ranges | One row per day and kind. Percentiles are read from the time ranges, so they are approximate. A view over it gives every day, with zeros for a day that has no row |
 
 About 600 to 900 passages today (estimate). Search uses exact vector
@@ -668,10 +677,14 @@ Supabase's free plan (SQ-007).
 
 **The day's numbers** (R-034).
 
-- A row is added only for a question that passed the origin, content-type
-  and size checks. A request refused by those checks causes no database
-  write; it is counted in telemetry only, so the day's count of "invalid
-  request" does not include it, as R-034 says (S-23).
+- A row is added only for a question for which at least one model call
+  was answered (S-32). Any other request causes no database write and is
+  counted in telemetry only: one refused by the origin, content-type, size
+  or form checks (S-23), one refused by the per-visitor or daily limit,
+  and one that found no capacity or was "unavailable" before any call was
+  answered. The day's counts of "limit reached", "no capacity" and
+  "unavailable" are therefore lower than what happened; the full counts
+  are in telemetry, which holds 14 days.
 - A question answered "unavailable" because the database cannot be
   reached cannot be written either; it too is counted in telemetry only.
   A model call that ends after a response forced by the 60 seconds is not
@@ -681,13 +694,13 @@ Supabase's free plan (SQ-007).
   reads the view. How the numbers travel from the view to the site is
   still open (OQ-027), so R-034 is met up to the database and not beyond.
 - The service times its own start, from process start to its first
-  answered ready check, and adds it to the day's row inside that ready
-  check, in the connection the check already has. The time Railway takes
+  answered ready check, and keeps it in the process. It is added to the
+  day's row with the first question that writes one; if the service
+  sleeps before such a question, that start time is in telemetry only
+  (S-29: the ready check opens no connection). The time Railway takes
   before the process starts is invisible to the service, so the full wake
   time of R-043 is measured from outside: in task T-15, and afterwards by
-  whatever probes Railway services (D-032; OQ-044). The ready check's
-  database query is part of what a visitor waits for on a wake; its time
-  from Railway is not measured.
+  whatever probes Railway services (D-032; OQ-044).
 
 **Prompts.** The rules for call 1 and call 2 are `.txt` files in the code.
 A change to either is a change to what the eval set measures, so it goes
@@ -751,11 +764,9 @@ including a hostile one; only the eval set shows what real models do
 - **Start.** Read settings. Refuse to start in production when the eval
   set in the image holds no judged check (R-039) or when any passage in
   the image is synthetic (R-017). Then serve. Nothing is contacted.
-- **Ready.** `GET /v1/ready` asks the database, in one query, whether this
-  build's index version is complete, and on the first yes of a day stamps
-  that version's row. Yes: 200. No, or the database cannot
-  be reached within 5 seconds: 503 with `{"ready": false}` (S-20). It
-  calls no model.
+- **Ready.** `GET /v1/ready` answers 200 with `{"ready": true}` from the
+  running process alone. It calls no model and opens no database
+  connection (S-29).
 - **Sleep.** Nothing runs between requests, so Railway's serverless
   setting can put the service to sleep (R-024). The page's ready check
   wakes it.
@@ -780,10 +791,10 @@ including a hostile one; only the eval set shows what real models do
 | Free models change without notice (C-009) | Quality moves with no commit | Found at the next eval run; no scheduled run exists (D-061) |
 | The label rules or the model map change | Cost per question changes | Token budgets are ours and stay; "What a question costs" gives the totals if call 1 becomes medium |
 | The index update fails or is cut short in a deploy | The new version does not go live | Nothing is lost: what was embedded is kept, the old version keeps serving. Started again by a new deploy, not by the service |
-| The index update is skipped, not failed | The new version goes live with no index and answers "not ready"; the old version is gone | Not solved here: the step must be one that cannot be skipped when this project changed (OQ-043) |
+| The index update is skipped, not failed | The new version goes live with no index and answers every question "unavailable"; the old version is gone | Not solved here: the step must be one that cannot be skipped when this project changed (OQ-043) |
 | The corpus grows past the cap | An eval run does not finish, or a deploy step fails | The cap is one and a half times the estimate, and a test fails in the pull request that moves the pin. Above 750 the owner decides |
 | A day on which the judge is measured (about 2,000 units, `evals`) | Only one eval run of this project fits | Nothing here; the harness cannot check the remaining share before a run until `platform` exposes it (evals R-021) |
-| A rollback past the kept versions | The service answers "not ready" | The way back is a commit that reverts; its version is written by the deploy step, at the cost of its embeddings |
+| A rollback past the kept versions | The service answers every question "unavailable" | The way back is a commit that reverts; its version is written by the deploy step, at the cost of its embeddings |
 | The fixed "not covered" sentence in a judged case | The judge may score the answer as not supported | No exclusion is built: judged cases are questions the material covers fully, so the sentence appearing there is itself a fault worth failing |
 | Production's share is used by index updates | Fewer questions answered that day | Small for an ordinary change, about 320 units of 6,000 the first time, capped at 500 a run (estimates). Whether this use is allowed is open (OQ-043) |
 | A model call is still running when the 60 seconds end | One connection stays open for up to about 45 seconds after the response, and a counted call is spent on a result nobody sees | No call starts with under 25 seconds left; no retry; nothing else is done after the response, as S-19 bounds it. A time limit in platform's library would remove the case |
@@ -815,11 +826,11 @@ start once this design is approved.
 | T-09 | Result builder: the line grammar, renumbered citations, the fixed "not covered" sentence, length, contact pointer | R-001, R-002, R-003, R-004, R-005, R-007, R-012, R-037 | T-02, T-04 |
 | T-10 | HTTP layer: both requests, origin and content type, input limits, address, the 60 seconds, server settings | R-011, R-012, R-015, R-024, R-026, R-027, R-028, R-031, R-038, R-042, R-044, R-047 | T-08, T-09; the origins (OQ-032) |
 | T-11 | Telemetry and the day's numbers, with the view | R-022, R-024, R-026, R-033, R-034, R-043, R-044 | T-10; C-011 for the table |
-| T-12 | Start-up checks and the ready check, with its stamp | R-015, R-017, R-039 | T-05 |
+| T-12 | Start-up checks | R-017, R-039 | T-05 |
 | T-13 | Eval set in stage A, entry points, example questions, the synthetic source; the dry run passes | R-016, R-029, R-032, R-035, R-036 | The harness's dry run (`evals` design); T-08 |
 | T-14 | Image and deploy description; first eval run in development | R-023, R-025, R-035, R-039 | C-011 in development; the `evals` harness; the eval job (P-010); OQ-039 |
 | T-15 | Measure in development and on Railway: units per question and per update, time, memory, wake, connection time; set the starting values again | R-021, R-022, R-023, R-043 | T-14. Ends in a change to the spec the owner approves (OQ-033) |
-| T-16 | The fake service for the site's tests of C-006: each of the seven results and both answers of the ready check | R-046 | T-02. Handed to the site once C-006 is Active and its form is agreed (OQ-045) |
+| T-16 | The fake service for the site's tests of C-006: each of the seven results and the answer of the ready check | R-046 | T-02. Handed to the site once C-006 is Active and its form is agreed (OQ-045) |
 | T-17 | Stage B: judged checks on four cases; go-live | R-001, R-008, R-039 | A verified judge; the owner's labels; the owner's approval of the spec change (S-17); the deploy step (OQ-043) |
 | T-18 | Reader for the site's pages | R-004, R-017 | OQ-017 (c); the site's page addresses (site OQ-019) |
 | T-19 | Write the rules of both calls so that real models produce the line grammar; measure in development how often a line is dropped, per form; adjust the rules, never the grammar's guarantee | R-001, R-006, R-009 | T-14 |
@@ -867,6 +878,10 @@ record):
 | S-26 | A request body larger than 64 KiB is refused before it is read; C-006 version 0.4 | R-011; T-10 |
 | S-27 | A requirement for removing old index versions, R-047 | "Old versions are removed"; T-05, T-06, T-10 |
 | S-28 | A bracket is citation-like only when it holds a digit (a change to this design) | The line grammar; T-09 |
+| S-29 | The ready check reads no database and says only that the service is awake; C-006 version 0.5; the fake has one answer | R-015, R-046; "Ready"; T-10, T-16 |
+| S-30 | The index is asked for at retrieval, after call 1; no connection before a model call was answered | R-040; "Is the index there?"; T-07, T-08 |
+| S-31 | A question's retrieval records the day its version was used | R-047; T-07 |
+| S-32 | The day's numbers get a row only for a question a model answered | R-034; "The day's numbers"; T-11 |
 
 Decision records, all Accepted 2026-12-05: ADR-0001 (two calls, not an agent loop),
 ADR-0002 (Postgres with vector and text search, merged), ADR-0003 (sources
