@@ -118,6 +118,17 @@ SPEC.md "Interfaces" (the five points of C-011), R-018, R-024 and R-047.
   handling of a request and close it before that handling ends, and MUST
   NOT keep a pool, a keep-alive or a timer that connects (platform R-062;
   `ask-boris` R-024). A consumer MUST NOT connect on a schedule.
+- **C011-22** A consumer MUST NOT connect while handling a request that
+  anyone can repeat without limit: a health check, a ready check, or a
+  request it refuses before doing its work (a wrong origin, a limit
+  reached). Only work that one of platform's limits bounds may open a
+  connection (C-009's daily cap and per-visitor limit), and a process may
+  connect once when it starts. Why: every connection keeps the database
+  awake for at least 5 minutes, and its hours are counted (C011-15); a
+  stranger asking for a ready check every few minutes would otherwise use
+  up the month. Proposed in answer to the coordinating session's review
+  of 2026-12-06; pending (k), because `ask-boris`'s ready check reads the
+  database today (its R-015, R-047; C-006).
 - **C011-13** A database may be asleep: it sleeps after 5 minutes without
   a connection and wakes on the next one. A consumer MUST allow a
   connection attempt at least 5 seconds (starting value) and treat a
@@ -137,7 +148,15 @@ SPEC.md "Interfaces" (the five points of C-011), R-018, R-024 and R-047.
   design how much it expects to keep, and MUST handle a failed write
   without losing what was there. A database runs at most about 400 hours a
   month; when they are used up it cannot be reached until the next month.
-  C011-12 exists to stay far below that. Both figures unconfirmed.
+  C011-12 and C011-22 exist to stay below that; they cannot rule it out,
+  because questions inside the daily limits, spread over a day by many
+  callers, can also keep a database awake. Platform sets each database's
+  size so that the month's allowance is not spent faster than one hour
+  for an hour awake, reads the hours used each day without connecting,
+  and warns when the month's pace would pass the limit (R-061). When the
+  hours are used up, the consumer answers "the database cannot be
+  reached" until the next month: nothing is bought. Both figures
+  unconfirmed.
 - **C011-16** Platform promises no backup. For each table a consumer's
   design says either how it is rebuilt or that its loss is accepted.
 
@@ -194,7 +213,7 @@ number. Moving to another provider that keeps every rule is not a change.
 All under OQ-068 in ../OPEN_QUESTIONS.md, by letter: (a) two projects or
 two branches; (b) Postgres and extension versions; (c) the variable names;
 (d) the job that holds the production writer key; (e) how a project asks
-for a test database.
+for a test database; (k) a ready check that does not read the database.
 
 ## Sources
 

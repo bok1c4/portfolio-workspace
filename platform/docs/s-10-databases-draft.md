@@ -126,6 +126,13 @@ Railway; R-039 to R-041 already cover the new provider's keys.
     beside the plan's limit, and a cost of 0.
   - Given a database that has used more than half of either limit
     (starting value), when the record is made, then it says so.
+  - Given a day on which a database's running time so far this month
+    would, at the same pace, pass the plan's limit before the month ends,
+    when that day's reading is made, then the owner is warned that day.
+    The reading itself does not wake the database.
+  - Given a database that has used all of its running time, when a
+    project connects, then it is refused until the next month, and nothing
+    is bought.
   - Given nothing a project asked for, when a week passes, then platform
     itself has made no connection to a database on a schedule.
 - Verified by: test, and by the owner's reading where the provider offers
@@ -151,6 +158,9 @@ Railway; R-039 to R-041 already cover the new provider's keys.
 
 - "More than half" in R-061 is a starting value.
 - 1,024 numbers in R-057 is the size of the embedding model of R-024.
+- Added 2026-12-06 after the coordinating session's review: the last two
+  criteria of R-061. A database that anyone can keep awake can use up its
+  month; see OQ-068 (k).
 - Proposed here, not decided anywhere: that a project's roles are two and
   not three; that backups are out of scope, so a project must be able to
   rebuild what it keeps or accept its loss (`ask-boris` can rebuild its
