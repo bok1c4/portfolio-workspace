@@ -737,7 +737,7 @@ are made in SPEC.md, C-005, C-010 and its schema; CHANGELOG.md lists them.
 | S-18 | Approved after the design, 2026-12-05 (OQ-059). How a dry run ends: 0 with no fault; 1 when an entry point raised or returned a wrong output, no check scored; refused with 4 on `main` in CI | R-009, R-025; C005-16 |
 | S-19 | Approved after the design, 2026-12-05 (OQ-061). A case that raised or returned a wrong output: its well-formed calls are counted and the total is marked estimated | R-020; C010-8 |
 | S-20 | Approved after the design, 2026-12-06 (OQ-063). A project's eval job that ended with status zero and left no result gets a `no_result` result and its publish fails; a measurement keeps the exemption of R-015 | R-027; C010-10; design, "What a failed job leaves" |
-| S-21 | Approved after the design, 2026-12-06 (OQ-068). Design only, no change to the spec: a run stops reporting telemetry once ending units of work has cost it more than 15 seconds | R-038, R-023; design, "Telemetry" |
+| S-21 | Approved after the design, 2026-12-06 (OQ-068), wording approved by the owner in chat. Design only, no change to the spec: a run stops reporting telemetry once ending units of work has cost it more than 15 seconds | R-038, R-023; design, "Telemetry" |
 
 Withdrawn before approval: ending a run when the calls a feature reported
 differ from the calls the library made (ADR-0003, OQ-045).
