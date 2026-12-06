@@ -134,10 +134,12 @@ Three things follow from that rule:
 
   Which Python version the gate's eval job uses is not fixed yet, and a
   lock of built packages depends on it (evals P-010, for `platform`).
-- **C-011** exists because `platform` owns the Supabase projects (D-054) and
-  `ask-boris` cannot build its first slice without a database. Providing
-  the databases is not yet a goal in platform's approved brief. Any later
-  project that stores data becomes a consumer.
+- **C-011** exists because `platform` owns the databases (D-054; on Neon
+  since 2026-12-06, where D-054 first named Supabase) and `ask-boris`
+  cannot build its first slice without a database. Providing the
+  databases is goal G-12 of platform's approved brief since 2026-12-06;
+  no requirement of its spec covers it yet. Any later project that stores
+  data becomes a consumer.
 - **C-012** covers the numbers that are not eval results, which platform
   publishes on the site with history (D-018; platform BRIEF.md G-6). It
   belongs to a later slice of both projects. Whether a project's own
