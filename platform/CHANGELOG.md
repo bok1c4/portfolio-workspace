@@ -4,6 +4,12 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-06
 
+- Decided: the database provider for `ask-boris` and later projects
+  (C-011) is Neon, not Supabase (OQ-067; P-020 asks the coordinating
+  session to amend D-002 and D-054). Nothing is created at Neon, no
+  contract is written and nothing is built: platform's brief has no goal
+  for databases yet.
+  Decided: the owner, in chat on 2026-12-06 ("Neon, go with it").
 - Added: the job `harness-tests` in `gate.yml`, shown as "tests (evals)".
   It runs `sh evals/bin/test.sh` on every pull request and every push to
   `main`, with no key and Python 3.12; the eval, deploy and count store
