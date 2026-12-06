@@ -4,6 +4,16 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-06
 
+- Added: old index versions are removed, R-047 (S-27). After it has
+  completed a version, and still holding the store, the updater removes
+  every version that is not the one just completed or one of the four
+  completed before it, was not completed in the last 24 hours, and was
+  not used by a ready check in the last 7 days. The store lists its
+  versions, records the day of a use, and removes versions with every
+  passage and embedding no remaining version uses. On the in-memory
+  store; the ready check that records the day is T-10. Tests written
+  first, in `tests/test_updater.py` and `tests/test_store_memory.py`.
+  Three readings of the requirement are recorded as OQ-059.
 - Added: the retriever, design task T-07, in `ask_boris/retriever.py`.
   One embedding of the query; the index is searched by vector and by
   text, 20 passages each, in one version; the two lists are merged by

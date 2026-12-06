@@ -1,11 +1,11 @@
 """Brings an index in line with a set of passages.
 
 Design task T-06 (docs/design.md, "Updating the index"; ADR-0004).
-SPEC.md R-017, R-018 and R-019.
+SPEC.md R-017, R-018, R-019 and R-047.
 
 An update writes one version of the index: it embeds the texts that have
 no embedding yet, writes the version's list of passages, and marks the
-version complete. It deletes nothing. It is safe to stop and to run again:
+version complete. It is safe to stop and to run again:
 
 - Embeddings are written batch by batch, so a run that fails or is killed
   has kept what it embedded, and the next run embeds only the rest.
@@ -23,22 +23,28 @@ version complete. It deletes nothing. It is safe to stop and to run again:
 This never runs in the serving process. In development it is the
 preparation of an eval run; in production a step of the deploy.
 
-Removing old versions is in the approved design but is asked for by no
-requirement of the spec, so it is not built here (OPEN_QUESTIONS.md,
-OQ-049).
+After it has completed a version, and still holding the store, it removes
+the old versions R-047 does not keep. An update that fails, stops at its
+maximum, or finds its version already complete removes nothing.
 """
 
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass, field
-from datetime import datetime
+from datetime import datetime, timedelta
 
 from portfolio_platform import models
 
 from ask_boris import chunker
 from ask_boris.chunker import Passage
-from ask_boris.store import IndexStore, UpdateInProgress
+from ask_boris.store import IndexStore, UpdateInProgress, VersionRecord
 
 __all__ = ["MaximumReached", "UpdateInProgress", "UpdateReport", "update_index"]
+
+
+# SPEC.md R-047: what is kept when old versions are removed.
+KEPT_VERSIONS = 5
+KEPT_AFTER_COMPLETION = timedelta(hours=24)
+KEPT_AFTER_USE = timedelta(days=7)
 
 
 class MaximumReached(Exception):
@@ -120,7 +126,34 @@ def update_index(
 
         store.write_version(version, model, passages)
         store.complete_version(version, units=report.units_used, at=now)
+        # Still under the lock, and only after a version was completed (R-047).
+        old = _versions_to_remove(store.versions(), just_completed=version, now=now)
+        if old:
+            store.remove_versions(old)
     return report
+
+
+def _versions_to_remove(
+    records: Sequence[VersionRecord], *, just_completed: str, now: datetime
+) -> list[str]:
+    """The versions R-047 does not keep.
+
+    Kept: the version just completed and the four completed most recently
+    before it; any version completed in the last 24 hours; any version a
+    ready check used in the last 7 days. A version that was never completed
+    is none of these, and no other update can be writing it while this one
+    holds the store.
+    """
+    completed = [r for r in records if r.completed_at is not None and r.version != just_completed]
+    completed.sort(key=lambda r: (r.completed_at, r.version), reverse=True)
+    kept = {just_completed, *(r.version for r in completed[: KEPT_VERSIONS - 1])}
+    first_day_kept = (now - KEPT_AFTER_USE).date()
+    for record in completed:
+        if record.completed_at >= now - KEPT_AFTER_COMPLETION:
+            kept.add(record.version)
+        if record.last_used is not None and record.last_used >= first_day_kept:
+            kept.add(record.version)
+    return sorted(r.version for r in records if r.version not in kept)
 
 
 def _call_record(answer) -> dict:

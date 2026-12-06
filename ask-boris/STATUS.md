@@ -28,7 +28,7 @@ call, no real database, nothing deployed.
 | T-10 HTTP layer, the request checks only | Merged (pull request 100) | `ask_boris/request.py`: the checks of R-011 and R-038 as functions that call nothing; the fake service applies them. The rest of T-10 comes after T-08 |
 | T-05 Index store, in-memory half | Merged (pull request 89) | |
 | T-16 Fake service for the site | Merged (pull request 93) | Built with Python's standard library only. Its form is to be agreed with `site` (OQ-045), and it is handed over once C-006 is Active |
-| T-06 Index updater | Merged in part (pull request 95) | Done on the in-memory store and platform's fakes. Not done: removing old versions, now required by R-047 (S-27) |
+| T-06 Index updater | Merged (pull request 95); removal of old versions on a branch | On the in-memory store and platform's fakes. Old versions are removed after a completed update (R-047, S-27); the ready check's record of the day comes with T-10. Open: OQ-059 |
 | T-07 Retriever | On a branch | `ask_boris/retriever.py`, on the in-memory store and a scripted embedding call, and through platform's fakes; built to the seam in OQ-054. The cut-off has no value yet (OQ-033). Open: OQ-058. The `retrieve` entry point for the harness is T-13 |
 | T-08 Pipeline | Merged in part (pull requests 104, 112) | `ask_boris/pipeline.py`, on the in-memory store, platform's fakes and a retrieval handed in as a function, since the retriever (T-07) is not built. The wording of the two sets of rules is a first version (T-19). Open: OQ-053 |
 | T-10 HTTP layer, the rest | Not started | After T-08 |
@@ -62,13 +62,14 @@ Proposed until the site's spec is approved (D-067, D-069).
 ## Next
 
 - Build what the owner approved on 2026-12-05, each as a task of its own,
-  tests first. Done: S-25 (the chunker) and S-28 (the result builder).
-  To do: the updater removes old versions on the in-memory store (S-27,
-  R-047); the limit on a request body comes with the HTTP layer (S-26).
+  tests first. Done: S-25 (the chunker), S-28 (the result builder) and
+  S-27 (the updater removes old versions on the in-memory store, R-047).
+  To do: the limit on a request body, with the HTTP layer (S-26).
 - The rest of T-10, the HTTP layer.
 - The owner sees OQ-053 (escaped characters count in the size of a call),
   OQ-047 (three stale figures), OQ-057 (two cuts the design does not
-  name) and OQ-058 (how the retriever merges and counts).
+  name), OQ-058 (how the retriever merges and counts) and OQ-059 (three
+  readings of R-047).
 - The owner answers OQ-038 and supplies the profile and the repository
   list (OQ-017).
 - `platform` answers proposals P-008 and P-010 (its OQ-064).
