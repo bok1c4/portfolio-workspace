@@ -24,6 +24,26 @@ here=$(cd "$(dirname "$0")" && pwd)
 : "${TEST_DATABASE_URL:?run this under test-database.sh}"
 : "${TEST_DATABASE_CONTAINER:?run this under test-database.sh}"
 
+# The administrator of a hosted database is not a superuser: it may create
+# roles and it owns its database, and no more. The tests run the setup as
+# such a role, in a database of its own, so that what a superuser may do
+# without asking is not mistaken for what the setup may do on Neon (the
+# first run on Neon, 2026-12-06, failed where a superuser had passed). The
+# extension is put there by the superuser first, as the host does.
+super_url=$TEST_DATABASE_URL
+admin_password=$(head -c 1024 /dev/urandom | LC_ALL=C tr -dc 'A-Za-z0-9' | head -c 32)
+port=$(echo "$super_url" | sed 's|.*:\([0-9]*\)/postgres$|\1|')
+admin_url="postgresql://hosted_admin:$admin_password@127.0.0.1:$port/portfolio"
+PGPASSWORD=$(echo "$super_url" | sed 's|^postgresql://[^:]*:\([^@]*\)@.*|\1|') ADMIN_PASSWORD="$admin_password" \
+	docker exec -i -e PGPASSWORD -e ADMIN_PASSWORD "$TEST_DATABASE_CONTAINER" \
+	psql -X -q -h 127.0.0.1 -U postgres -d postgres -v ON_ERROR_STOP=1 -f - <<'SQL'
+\getenv admin_password ADMIN_PASSWORD
+create role hosted_admin login createrole nosuperuser password :'admin_password';
+create database portfolio owner hosted_admin;
+\connect portfolio
+create extension vector;
+SQL
+
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
 secrets="$tmp/secrets.txt"
@@ -36,7 +56,7 @@ bad() {
 }
 
 setup() { # setup <project> [--rotate]; output in $tmp/out
-	DATABASE_ADMIN_URL="$TEST_DATABASE_URL" LOCAL_SECRETS_FILE="$secrets" \
+	DATABASE_ADMIN_URL="$admin_url" LOCAL_SECRETS_FILE="$secrets" \
 		sh "$here/database-setup.sh" test "$@" >"$tmp/out" 2>&1
 }
 
@@ -54,7 +74,7 @@ q() {
 	password=$(echo "$url" | sed 's|^postgresql://[^:]*:\([^@]*\)@.*|\1|')
 	PGUSER="$user" PGPASSWORD="$password" SQL="$sql" \
 		docker exec -i -e PGUSER -e PGPASSWORD -e SQL "$TEST_DATABASE_CONTAINER" \
-		sh -c 'psql -X -h "$(hostname -i)" -d postgres -At -v ON_ERROR_STOP=1 -c "$SQL"' 2>&1
+		sh -c 'psql -X -h "$(hostname -i)" -d portfolio -At -v ON_ERROR_STOP=1 -c "$SQL"' 2>&1
 }
 works() { # works <name> <address> <sql>
 	if q "$2" "$3" >"$tmp/q" 2>&1; then ok "$1"; else
@@ -130,14 +150,32 @@ refused "R-057 one project's serving role cannot read another's table" "$one_s" 
 refused "R-057 the other way round too" "$two_s" "select * from demo_one.passages"
 
 # --- the catalogue (C011-7) ----------------------------------------------
-flags=$(q "$TEST_DATABASE_URL" "select count(*) from pg_roles
+flags=$(q "$admin_url" "select count(*) from pg_roles
 	where rolname like 'demo\_%' and (rolsuper or rolcreatedb or rolcreaterole
 	or rolreplication or rolbypassrls)")
 [ "$flags" = 0 ] && ok "R-058 neither role administers anything" ||
 	bad "R-058 $flags roles hold an administrator's right"
-owner=$(q "$TEST_DATABASE_URL" "select pg_get_userbyid(nspowner) from pg_namespace where nspname = 'demo_one'")
+owner=$(q "$admin_url" "select pg_get_userbyid(nspowner) from pg_namespace where nspname = 'demo_one'")
 [ "$owner" = demo_one_writer ] && ok "C011-4 the writer role owns the schema" ||
 	bad "C011-4 the schema's owner is '$owner'"
+
+# --- a run that stopped half way (as the first run on Neon did) -----------
+# Both roles exist and their passwords were never handed out: a plain run
+# writes nothing, and --rotate brings them to a known state.
+q "$admin_url" "create role demo_half_writer login; create role demo_half_serving login" >/dev/null
+if setup demo-half && grep -q "no password was changed" "$tmp/out" &&
+	! grep -q "^DEMO_HALF" "$secrets"; then
+	ok "R-059 roles left by a broken run get no address without --rotate"
+else
+	bad "a half-made project: $(cat "$tmp/out")"
+fi
+if setup demo-half --rotate; then
+	works "R-058 --rotate finishes a half-made project" "$(address DEMO_HALF_DATABASE_WRITER_URL)" \
+		"create table t (id int); grant select on t to demo_half_serving"
+	works "R-058 its serving role reads what it was granted" "$(address DEMO_HALF_DATABASE_URL)" "select count(*) from t"
+else
+	bad "--rotate on a half-made project failed: $(cat "$tmp/out")"
+fi
 
 # --- rotation ------------------------------------------------------------
 if setup demo-one --rotate; then
@@ -173,7 +211,7 @@ PY
 if setup "Bad Name" 2>/dev/null; then bad "a wrong project name was accepted"; else
 	ok "a wrong project name is refused"
 fi
-if DATABASE_ADMIN_URL="postgresql://postgres:wrong-password@127.0.0.1:${TEST_DATABASE_URL##*:}" \
+if DATABASE_ADMIN_URL="postgresql://hosted_admin:wrong-password@127.0.0.1:$port/portfolio" \
 	LOCAL_SECRETS_FILE="$secrets" sh "$here/database-setup.sh" test demo-three >"$tmp/out" 2>&1; then
 	bad "a wrong administrator password was accepted"
 elif grep -q "wrong-password" "$tmp/out"; then

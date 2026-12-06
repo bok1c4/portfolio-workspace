@@ -4,6 +4,25 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-06
 
+- Confirmed on Neon: the fixed setup ran for `ask-boris` in development;
+  the serving role connects through the pooled address and the writer
+  role through the direct one, on Postgres 18.7 with `vector` 0.8.7, and
+  every refusal R-058 asks for holds there (OQ-070). The two addresses
+  are in the owner's git-ignored secrets file, in no GitHub environment
+  yet.
+- Fixed: `scripts/database-setup.sql` failed on Neon, where the
+  administrator is not a superuser ("must be able to SET ROLE"). It now
+  grants itself the right to act as the writer role and changes the
+  schema's rights as that role. The tests run as a non-superuser
+  administrator and cover a run that stopped half way (OQ-070).
+- Added: the Neon development project `portfolio-dev` (Frankfurt,
+  Postgres 18, database `portfolio`), with its compute fixed at 0.25 CU,
+  made by the platform session in the owner's browser; the owner already
+  had a Neon account. Confirmed: the free plan lets the size be fixed
+  (OQ-070). The owner's checklist gains Group 11. No role, schema or key
+  exists yet.
+  Decided: the owner, in chat on 2026-12-06 ("you can use chrome browser
+  and manage all of that").
 - Added: `scripts/test-database.sh` (T-28; R-060): a Postgres 18 with
   `vector` 0.8.7 from an image named by digest, alive for one command,
   with no key.
