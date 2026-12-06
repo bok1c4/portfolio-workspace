@@ -4,6 +4,11 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-06
 
+- Confirmed: `platformctl database usage` reads the Neon development
+  project's month through Neon's API on the free plan: 0.06 of 100
+  compute-hours, 0.0 MB, within every limit (`confirm` run 47713194709;
+  OQ-070).
+  Decided: the owner, in chat on 2026-12-06 ("Yes, both"), for the run.
 - Added: the Neon API key `portfolio-dev-usage`, scoped to the project
   `portfolio-dev`, created by the platform session in the owner's browser
   and stored by the owner in `development` as `NEON_API_KEY`; listed in
