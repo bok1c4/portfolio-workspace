@@ -86,6 +86,17 @@ class EvalSet:
         return {c for case in self.cases for c in case.checks if c in JUDGED_CHECKS}
 
 
+@dataclass(frozen=True)
+class Loaded:
+    """An eval set read from its file that met every rule, and what the
+    result needs with it. It is here, not with the reader of the file, so
+    that a run can be handed one without the YAML reader being installed."""
+
+    eval_set: EvalSet
+    # Requirements of the project's spec that no case names (R-028).
+    requirements_without_case: tuple[str, ...]
+
+
 def _or(value: Any, kind: Any, otherwise: Any) -> Any:
     return value if isinstance(value, kind) else otherwise
 

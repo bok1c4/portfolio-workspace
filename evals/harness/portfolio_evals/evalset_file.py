@@ -14,26 +14,16 @@ the spec's (R-004, R-048).
 
 from __future__ import annotations
 
-from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
 import yaml
 
 from portfolio_evals import evalset, specreader
-from portfolio_evals.evalset import EvalSet, EvalSetRefused
+from portfolio_evals.evalset import EvalSetRefused, Loaded
 
 DESCRIPTION = "platform.yaml"
 SPEC = "SPEC.md"
-
-
-@dataclass(frozen=True)
-class Loaded:
-    """An eval set that met every rule, and what the result needs with it."""
-
-    eval_set: EvalSet
-    # Requirements of the project's spec that no case names (R-028).
-    requirements_without_case: tuple[str, ...]
 
 
 class _TwiceError(yaml.YAMLError):

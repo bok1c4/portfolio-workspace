@@ -14,7 +14,7 @@ import sys
 from typing import TextIO
 
 from portfolio_evals import allowance, ending, result, runner
-from portfolio_evals.evalset_file import Loaded
+from portfolio_evals.evalset import Loaded
 from portfolio_evals.status import ExitStatus
 
 NO_QUALITY = (

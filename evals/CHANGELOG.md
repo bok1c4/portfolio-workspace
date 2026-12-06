@@ -4,6 +4,13 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-06
 
+- Fixed: the first stage of `bin/test.sh` failed in the gate after pull
+  request 118: `realrun.py` imported `Loaded` from the module that reads
+  YAML, so `tests/test_realrun.py` could not be imported where PyYAML is
+  not installed. `Loaded` is now in `evalset.py`, which uses the standard
+  library only. So that this cannot come back unseen, the first stage now
+  runs Python with `-S`, which hides every installed package on every
+  machine.
 - Added: `realrun.py`, a real run from a loaded eval set to its verdict,
   its exit status and, on `main`, its one result file (design, "A run";
   R-014, R-020, R-022 to R-024, R-026, R-027, R-030, R-037, R-045). The
