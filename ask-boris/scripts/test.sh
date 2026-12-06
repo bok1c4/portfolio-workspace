@@ -70,6 +70,8 @@ pip_install --no-index --no-deps --no-build-isolation -e "$tmp/ask-boris"
 # platform's store folder.
 export PLATFORM_STORE_DIR="$repository/platform/store"
 export PLATFORM_CONFIG_DIR="$repository/platform/config"
+# One test cuts every Markdown file of the repository into passages.
+export ASK_BORIS_REPOSITORY="$repository"
 
 cd "$tmp/ask-boris"
 echo "== pytest"

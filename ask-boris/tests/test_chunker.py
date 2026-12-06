@@ -5,6 +5,9 @@ SPEC.md R-004, R-008, R-018, R-019, and the passage sizes behind R-021.
 Every text in these tests is made up for the test.
 """
 
+import os
+import pathlib
+
 import pytest
 
 from ask_boris import chunker
@@ -187,10 +190,10 @@ def test_r021_a_long_section_is_cut_at_paragraphs():
     assert "\n\n".join(p.text for p in passages) == "\n\n".join(x.strip() for x in paragraphs)
 
 
-def test_r021_a_code_block_is_never_cut_in_two():
-    # A code block with blank lines inside it, longer than a passage may be.
-    block = "```\n" + "\n\n".join(" ".join(["line"] * 40) for _ in range(12)) + "\n```"
-    assert len(block) > chunker.PASSAGE_CHARS
+def test_r021_a_code_block_that_fits_a_passage_is_never_cut_in_two():
+    # A code block with blank lines inside it stays one passage of its own.
+    block = "```\n" + "\n\n".join(" ".join(["line"] * 20) for _ in range(8)) + "\n```"
+    assert len(block) <= chunker.PASSAGE_CHARS
     text = f"# Doc\n\n## Code\n\nBefore.\n\n{block}\n\nAfter.\n"
     passages = chunker.chunk(_source(text))
     assert sum(block in p.text for p in passages) == 1
@@ -223,6 +226,186 @@ def test_r021_a_long_list_that_begins_with_a_continued_line_is_still_cut():
     assert len(passages) > 1
     assert all(len(p.text) <= chunker.PASSAGE_CHARS for p in passages)
     assert passages[0].text.startswith("the end of an earlier item.")
+
+
+# --- R-021, design change S-25: a unit too long for a passage is cut --------
+#
+# docs/design.md, "Passages": a paragraph, list item, table row or code block
+# longer than a passage on its own is cut at its line breaks, then at the ends
+# of sentences, then at a space. No passage is longer than 1,400 characters.
+
+
+def _words(text: str) -> list[str]:
+    return text.split()
+
+
+def test_r021_s25_a_paragraph_too_long_for_a_passage_is_cut_at_its_line_breaks():
+    lines = [f"Line {n} " + "word " * 55 + "end." for n in range(12)]
+    text = "# Doc\n\n## Long\n\n" + "\n".join(lines) + "\n"
+    passages = chunker.chunk(_source(text))
+    assert len(passages) > 1
+    assert all(len(p.text) <= chunker.PASSAGE_CHARS for p in passages)
+    # Every cut falls between two lines: each passage is whole lines.
+    assert [line for p in passages for line in p.text.split("\n")] == lines
+
+
+def test_r021_s25_a_line_too_long_for_a_passage_is_cut_at_the_ends_of_sentences():
+    sentences = [f"Sentence {n} says " + "word " * 40 + "so." for n in range(12)]
+    text = "# Doc\n\n## Long\n\n" + " ".join(sentences) + "\n"
+    passages = chunker.chunk(_source(text))
+    assert len(passages) > 1
+    for passage in passages:
+        assert len(passage.text) <= chunker.PASSAGE_CHARS
+        assert passage.text.startswith("Sentence ") and passage.text.endswith("so.")
+    assert " ".join(p.text for p in passages) == " ".join(sentences)
+
+
+def test_r021_s25_a_sentence_too_long_for_a_passage_is_cut_at_a_space():
+    sentence = "word " * 700 + "end."
+    passages = chunker.chunk(_source(f"# Doc\n\n## Long\n\n{sentence}\n"))
+    assert len(passages) > 1
+    assert all(len(p.text) <= chunker.PASSAGE_CHARS for p in passages)
+    # No word is cut in two and none is lost.
+    assert _words(" ".join(p.text for p in passages)) == _words(sentence)
+
+
+def test_r021_s25_text_with_no_space_to_cut_at_still_fits_a_passage():
+    # The design names no cut for this; the size is what the model calls
+    # rely on, so it is kept (OPEN_QUESTIONS.md, OQ-057).
+    blob = "x" * 3000
+    passages = chunker.chunk(_source(f"# Doc\n\n## Long\n\n{blob}\n"))
+    assert all(len(p.text) <= chunker.PASSAGE_CHARS for p in passages)
+    assert "".join(p.text for p in passages) == blob
+
+
+def test_r021_s25_each_part_keeps_the_trail_link_section_and_mark_of_the_whole():
+    sentence = "word " * 700 + "end."
+    text = f"# Design: example\n\n- Status: Draft\n\n## Long\n\n{sentence}\n"
+    passages = [
+        p for p in chunker.chunk(_source(text, path="ask-boris/docs/design.md")) if "word" in p.text
+    ]
+    assert len(passages) > 1
+    for passage in passages:
+        assert passage.trail == ("Design: example", "Long")
+        assert passage.section == "Long"
+        assert passage.url.endswith("/ask-boris/docs/design.md#long")
+        assert passage.status == "draft"
+
+
+def test_r021_s25_a_part_of_a_table_row_keeps_the_tables_header():
+    header = "| ID | Decision | Outcome |\n| --- | --- | --- |"
+    long_row = "| D-002 | Long | " + "This outcome has words. " * 100 + "|"
+    text = (
+        "# Decisions\n\n## Decided\n\n"
+        f"{header}\n| D-001 | Short | Yes. |\n{long_row}\n| D-003 | Short | No. |\n"
+    )
+    passages = chunker.chunk(_source(text, path="shared/DECISIONS.md"))
+    parts = [p for p in passages if p.section == "Decided, D-002"]
+    assert len(parts) > 1
+    for part in parts:
+        assert len(part.text) <= chunker.PASSAGE_CHARS
+        assert part.text.startswith(header + "\n")
+        assert part.url.endswith("/shared/DECISIONS.md#decided")
+    rest = " ".join(p.text[len(header) + 1 :] for p in parts)
+    assert _words(rest) == _words(long_row)
+    assert [p.section for p in passages if p not in parts] == ["Decided, D-001", "Decided, D-003"]
+
+
+def test_r021_s25_a_table_row_that_fits_only_without_its_header_is_cut_too():
+    header = "| ID | " + "A long column name " * 20 + "|\n| --- | --- |"
+    rows = "".join(f"| D-{n:03d} | " + "word " * 220 + "|\n" for n in range(1, 4))
+    passages = chunker.chunk(_source(f"# Doc\n\n## Table\n\n{header}\n{rows}"))
+    assert all(len(p.text) <= chunker.PASSAGE_CHARS for p in passages)
+    assert all(p.text.startswith(header + "\n") for p in passages)
+
+
+def test_r021_s25_a_header_that_leaves_no_room_does_not_make_a_passage_too_long():
+    # A header as long as a passage cannot be kept on every part and the
+    # part still fit; the size wins (OPEN_QUESTIONS.md, OQ-057).
+    header = "| ID | " + "A long column name " * 70 + "|\n| --- | --- |"
+    rows = "".join(f"| D-{n:03d} | " + "word " * 100 + "|\n" for n in range(1, 3))
+    passages = chunker.chunk(_source(f"# Doc\n\n## Table\n\n{header}\n{rows}"))
+    assert all(len(p.text) <= chunker.PASSAGE_CHARS for p in passages)
+    assert _words(" ".join(p.text for p in passages if "D-001" in p.section)) == _words(
+        header + " " + rows.split("\n")[0]
+    )
+
+
+def test_r021_s25_a_part_of_a_code_block_stays_marked_as_code():
+    code_lines = [f"step_{n} = " + " + ".join(["value"] * 12) for n in range(40)]
+    block = "```python\n" + "\n".join(code_lines) + "\n```"
+    assert len(block) > chunker.PASSAGE_CHARS
+    text = f"# Doc\n\n## Code\n\nBefore.\n\n{block}\n\nAfter.\n"
+    parts = [p for p in chunker.chunk(_source(text)) if "step_" in p.text]
+    assert len(parts) > 1
+    found = []
+    for part in parts:
+        assert len(part.text) <= chunker.PASSAGE_CHARS
+        lines = part.text.split("\n")
+        assert lines[0] == "```python" and lines[-1] == "```"
+        found.extend(lines[1:-1])
+    # Cut between lines of code only, with nothing lost.
+    assert found == code_lines
+
+
+def test_r021_s25_a_code_block_that_is_never_closed_is_cut_and_closed():
+    code_lines = ["value = " + "x" * 60 for _ in range(40)]
+    text = "# Doc\n\n## Code\n\n~~~~\n" + "\n".join(code_lines) + "\n"
+    parts = chunker.chunk(_source(text))
+    assert len(parts) > 1
+    for part in parts:
+        assert len(part.text) <= chunker.PASSAGE_CHARS
+        assert part.text.startswith("~~~~\n") and part.text.endswith("\n~~~~")
+
+
+def test_r021_s25_a_list_item_too_long_for_a_passage_is_cut():
+    long_item = "- Item 2: " + "This item has words. " * 120
+    text = f"# Doc\n\n## List\n\n- Item 1: short.\n{long_item}\n- Item 3: short.\n"
+    passages = chunker.chunk(_source(text))
+    assert all(len(p.text) <= chunker.PASSAGE_CHARS for p in passages)
+    assert _words(" ".join(p.text for p in passages)) == _words(
+        f"- Item 1: short. {long_item} - Item 3: short."
+    )
+    # The items around it are not cut.
+    assert passages[0].text == "- Item 1: short."
+    assert passages[-1].text == "- Item 3: short."
+
+
+def test_r021_s25_every_part_of_a_long_open_question_is_marked_and_named():
+    long_question = "- **OQ-002** (2026-12-03) " + "Is this decided? " * 150
+    text = (
+        "# Open questions: example\n\n## Open\n\n"
+        f"- **OQ-001** (2026-12-03) Short?\n{long_question}\n"
+    )
+    passages = chunker.chunk(_source(text, path="ask-boris/OPEN_QUESTIONS.md"))
+    parts = [p for p in passages if p.section == "Open, OQ-002"]
+    assert len(parts) > 1
+    assert all(len(p.text) <= chunker.PASSAGE_CHARS for p in parts)
+    assert all(p.status == "open question" for p in passages)
+
+
+def test_r021_s25_no_passage_of_this_repository_is_longer_than_a_passage():
+    # Every Markdown file of the checkout the tests run in: published text.
+    # The test command names the repository, since it runs a copy of this
+    # folder; run by hand, the tests sit two folders below its root.
+    named = os.environ.get("ASK_BORIS_REPOSITORY")
+    root = pathlib.Path(named) if named else pathlib.Path(__file__).resolve().parents[2]
+    if not named and not (root / "shared" / "DECISIONS.md").is_file():
+        pytest.skip("the tests are not running inside the repository")
+    checked = 0
+    for folder, folders, files in os.walk(root):
+        folders[:] = [f for f in folders if not f.startswith(".") and f != "node_modules"]
+        for name in files:
+            if not name.endswith(".md"):
+                continue
+            file = pathlib.Path(folder) / name
+            source = _source(
+                file.read_text(encoding="utf-8"), path=file.relative_to(root).as_posix()
+            )
+            for passage in chunker.chunk(source):
+                assert len(passage.text) <= chunker.PASSAGE_CHARS, (source.path, passage.section)
+                checked += 1
+    assert checked > 100
 
 
 # --- R-008: undecided things are marked -------------------------------------
