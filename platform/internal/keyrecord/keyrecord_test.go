@@ -86,8 +86,13 @@ func TestR039CommittedRecordPasses(t *testing.T) {
 			prod++
 		}
 	}
-	if dev != 6 || prod != 7 {
-		t.Errorf("committed record lists %d development and %d production keys, want 6 and 7", dev, prod)
+	// 8 development keys since 2026-12-06: the two database addresses of
+	// ask-boris on Neon, whose production keys are made at go-live (S-11).
+	if dev != 8 || prod != 7 {
+		t.Errorf("committed record lists %d development and %d production keys, want 8 and 7", dev, prod)
+	}
+	if strings.Join(r.ProductionPendingProviders, ",") != "neon" {
+		t.Errorf("production_pending_providers = %v, want neon", r.ProductionPendingProviders)
 	}
 	if strings.Join(r.ProductionOnlyProviders, ",") != "railway,vercel" {
 		t.Errorf("production_only_providers = %v", r.ProductionOnlyProviders)
@@ -134,6 +139,66 @@ func TestR039ProductionOnlyProviderIsExempt(t *testing.T) {
 	ps := r.CheckProviders()
 	if len(ps) != 1 || !strings.Contains(ps[0].String(), "production-only") {
 		t.Fatalf("a development key for a production-only provider must fail, got %v", ps)
+	}
+}
+
+// TestR039ProductionPendingProvider proves R-039 as amended by S-11: a
+// provider whose production keys do not exist yet passes with development
+// keys only when the record names it as pending; it must then have no
+// production key, must have some key, and cannot also be production-only.
+func TestR039ProductionPendingProvider(t *testing.T) {
+	pendingRecord := func(pending string, keys ...string) string {
+		return strings.Replace(recordYAML("[railway]", keys...),
+			"keys:", "production_pending_providers: "+pending+"\nkeys:", 1)
+	}
+	dev := keyYAML("DB_URL_DEV", "id-1", "neon", "development", true, "")
+	prod := keyYAML("DB_URL_PROD", "id-2", "neon", "production", false, "")
+
+	r := mustParse(t, pendingRecord("[neon]", dev))
+	if ps := r.Check(); len(ps) > 0 {
+		t.Fatalf("a pending provider with development keys only must pass, got %s", joined(ps))
+	}
+	r = mustParse(t, pendingRecord("[]", dev))
+	if ps := r.CheckProviders(); len(ps) != 1 || !strings.Contains(ps[0].String(), "no production key") {
+		t.Fatalf("without the list the missing production key must fail, got %v", ps)
+	}
+	r = mustParse(t, pendingRecord("[neon]", dev, prod))
+	if ps := r.CheckProviders(); len(ps) != 1 || !strings.Contains(ps[0].String(), "take it off the list") {
+		t.Fatalf("a pending provider with a production key must fail, got %v", ps)
+	}
+	r = mustParse(t, pendingRecord("[neon]", prod))
+	if ps := joined(r.CheckProviders()); !strings.Contains(ps, "no development key") {
+		t.Fatalf("a pending provider still needs a development key, got %s", ps)
+	}
+	r = mustParse(t, pendingRecord("[neon]"))
+	if ps := r.CheckProviders(); len(ps) != 1 || !strings.Contains(ps[0].String(), "no key at all") {
+		t.Fatalf("a pending provider with no key must fail, got %v", ps)
+	}
+	r = mustParse(t, pendingRecord("[railway]", keyYAML("RAILWAY_API_TOKEN", "id-3", "railway", "production", false, "")))
+	if ps := joined(r.CheckProviders()); !strings.Contains(ps, "one of the two") {
+		t.Fatalf("a provider on both lists must fail, got %s", ps)
+	}
+}
+
+// TestR041PendingProvidersKeyBlocksAProductionDeploy proves the second half
+// of S-11: a service that needs a key of a pending provider cannot be
+// deployed to production. If the host lacks the name it is R-006; if the
+// host has it, the record lists no production key of that name, so R-041.
+func TestR041PendingProvidersKeyBlocksAProductionDeploy(t *testing.T) {
+	doc := strings.Replace(recordYAML("[]",
+		keyYAML("CF_TOKEN", "id-1", "cloudflare", "development", true, ""),
+		keyYAML("CF_TOKEN", "id-2", "cloudflare", "production", false, ""),
+		keyYAML("DB_URL_DEV", "id-3", "neon", "development", true, "")),
+		"keys:", "production_pending_providers: [neon]\nkeys:", 1)
+	r := mustParse(t, doc)
+	svc := []Service{{Name: "api", Required: []string{"CF_TOKEN", "DATABASE_URL"}}}
+	ps := joined(r.CheckHost(context.Background(), fakeHost{"api": {"CF_TOKEN"}}, svc))
+	if !strings.Contains(ps, "DATABASE_URL") || !strings.Contains(ps, "R-006") {
+		t.Fatalf("a missing database key must block (R-006), got %s", ps)
+	}
+	ps = joined(r.CheckHost(context.Background(), fakeHost{"api": {"CF_TOKEN", "DATABASE_URL"}}, svc))
+	if !strings.Contains(ps, "DATABASE_URL") || !strings.Contains(ps, "R-041") {
+		t.Fatalf("a database key the record does not list for production must block (R-041), got %s", ps)
 	}
 }
 

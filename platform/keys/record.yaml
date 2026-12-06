@@ -10,6 +10,11 @@
 #   nothing of theirs exists in development. The hosts Railway and Vercel
 #   are here: development is never deployed (OQ-016). Every other provider
 #   in `keys` needs at least one development key and one production key.
+# production_pending_providers: providers whose production keys do not
+#   exist yet, because nothing of theirs runs in production yet (R-039 as
+#   amended by S-11). They have development keys only for that time. A
+#   provider leaves this list when its first production key is listed; the
+#   check fails if it stays on it.
 # keys: one entry per key, edited by the owner when a key is created or
 #   replaced. Each entry has:
 #   name                 the variable or secret name, upper case with
@@ -37,6 +42,7 @@
 #   note                 optional free text. No values here either.
 schema_version: 1
 production_only_providers: [railway, vercel]
+production_pending_providers: [neon]
 keys:
   # development
   - name: CLOUDFLARE_GATEWAY_TOKEN
@@ -77,6 +83,20 @@ keys:
     created: 2026-12-04
     used_in_dev_or_test: true
     note: "Made by the platform session at the owner's word and piped straight into the GitHub secret; never displayed or stored elsewhere. Replaced at go-live with the rest (platform/docs/key-rotation.md)."
+  - name: ASK_BORIS_DATABASE_URL_DEV
+    identifier: "role ask_boris_serving, project portfolio-dev, pooled address"
+    provider: neon
+    environment: development
+    created: 2026-12-06
+    used_in_dev_or_test: true
+    note: "Made by platform/scripts/database-setup.sh, run by the owner; written to the git-ignored secrets file and pasted into the GitHub environment by the owner. Read by ask-boris as DATABASE_URL."
+  - name: ASK_BORIS_DATABASE_WRITER_URL_DEV
+    identifier: "role ask_boris_writer, project portfolio-dev, direct address"
+    provider: neon
+    environment: development
+    created: 2026-12-06
+    used_in_dev_or_test: true
+    note: "Made the same way. Read by ask-boris's index update and migration as DATABASE_WRITER_URL; never given to a deployed service."
   # production
   - name: CLOUDFLARE_GATEWAY_TOKEN
     identifier: "portfolio-prod-gateway"
