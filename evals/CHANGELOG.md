@@ -2,6 +2,20 @@
 
 Newest first. Format is described in ../shared/CONVENTIONS.md.
 
+## 2026-12-06
+
+- Added: `realrun.py`, a real run from a loaded eval set to its verdict,
+  its exit status and, on `main`, its one result file (design, "A run";
+  R-014, R-020, R-022 to R-024, R-026, R-027, R-030, R-037, R-045). The
+  checks that spend nothing come first, the watchdog runs from the start,
+  and every end leaves exactly one result. 20 tests on the standard
+  library and 2 through platform's library on its fakes, written first.
+  No approved text is changed.
+- Added: OQ-066, how the command learns the environment, who the run is
+  and where its result goes; a spelling is proposed to `platform` in
+  P-010. Until it is answered `run` without `--dry` still ends with
+  status 4.
+
 ## 2026-12-05
 
 - Decided: amendment S-19 to SPEC.md (R-020), docs/design.md and C-010

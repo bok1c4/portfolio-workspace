@@ -1,6 +1,6 @@
 # Status: evals
 
-- Last updated: 2026-12-05
+- Last updated: 2026-12-06
 - Phase: Build
 
 | Gate | State |
@@ -8,7 +8,7 @@
 | Brief | Approved 2026-12-04, amended 2026-12-04 |
 | Spec | Approved 2026-12-04, amended 2026-12-04 and 2026-12-05 |
 | Design document | Approved 2026-12-05 |
-| Code | In progress: T-01 and T-03 to T-12 built |
+| Code | In progress: T-01 and T-03 to T-12 built; the run itself built up to the command |
 | Eval set and published result | None |
 | Live deployment | None |
 
@@ -70,6 +70,18 @@ written first:
   `main` in CI (owner, OQ-059). `docs/guide.md` shows a project how to add
   an eval set; `examples/evalset/example/` is its complete example. A real
   run is still not built.
+- The run itself (design, "A run"; 2026-12-06): `realrun.run` takes a
+  loaded eval set through the checks that spend nothing (the environment,
+  R-026; a judged check with no verified judge, R-014), the preparation
+  and the cases to the verdict and the exit status, with the watchdog
+  running, and on `main` writes the one result file, whatever the end. A
+  run that is not on `main` gets its verdict and writes no file. It is
+  proven on the fake project and, through platform's library, on the
+  guide's example on the fakes. The command does not start it yet: how the
+  command learns the environment, who the run is and where the file goes
+  is open (OQ-066), so `run` without `--dry` still ends with status 4. An
+  eval set with a judged check ends as "judge not verified" until a judge
+  exists (T-15 to T-17).
 
 `sh evals/bin/test.sh` runs two stages: tests on the standard library
 only, with no install and no network; and tests through platform's library
@@ -79,8 +91,9 @@ not run them yet (see T-02 below).
 
 ## Next
 
-T-09 and T-10 (the allowance; refusals and the deadline), T-11 (the
-result), T-12 (the dry run), T-13 (telemetry).
+Wiring the run into the command once OQ-066 is answered; T-13
+(telemetry, OQ-032), T-14 (model families, OQ-040), T-18 and T-24
+(publishing), then the judge (T-15 to T-17).
 
 ## Not started, and why
 
@@ -89,12 +102,15 @@ result), T-12 (the dry run), T-13 (telemetry).
   platform OQ-064). Until then the gate does not run the harness's tests.
 - **T-14.** Waits for the maker of the fallback model to be read from its
   provider's page (OQ-040).
-- **T-18 and T-24, publishing.** Wait for T-11. The publish job and the
-  results branch are platform's (P-010; SQ-019).
+- **T-18 and T-24, publishing.** T-11 is built, so the harness's side can
+  be. The publish job and the results branch are platform's (P-010;
+  SQ-019).
 
 ## Blocked on
 
 - `ask-boris` and the owner: whether an entry point's callable is held to
   the project's own package (OQ-054). Hardening; it blocks nothing.
+- `platform`: what the command is told by the step that starts it
+  (OQ-066; P-010, P-011 (b)). It blocks the real run from the command.
 - `platform`: P-006 (a), P-010, P-011, and its side of SQ-019 (all in its
   OQ-064, none built).
