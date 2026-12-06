@@ -14,7 +14,7 @@ import threading
 import unittest
 from pathlib import Path
 
-from portfolio_evals import allowance, ending, runner
+from portfolio_evals import allowance, ending, judges, runner
 from portfolio_evals.checks import judged
 from portfolio_evals.status import ExitStatus
 from tests.fake_project import entry
@@ -66,6 +66,12 @@ class Reasons(unittest.TestCase):
         self.assertEqual(ending.reason_for(runner.TimeLimit(), REFUSALS), "time_limit")
         self.assertEqual(ending.reason_for(runner.PreparationFailed("x"), REFUSALS),
                          "preparation_failed")
+
+    def test_r013_no_judge_of_another_family_and_an_unknown_family_have_reasons(self) -> None:
+        self.assertEqual(ending.reason_for(judges.NoJudgeOfOtherFamily(), REFUSALS),
+                         "no_judge_of_other_family")
+        self.assertEqual(ending.reason_for(judges.UnknownModelFamily(), REFUSALS),
+                         "unknown_model_family")
 
     def test_r011_an_unreadable_judge_answer_ends_the_run_with_its_reason(self) -> None:
         unreadable = judged.JudgeAnswerUnreadable({"model": "example/judge"})

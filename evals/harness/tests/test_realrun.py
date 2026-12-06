@@ -17,6 +17,9 @@ from portfolio_evals.evalset import Loaded
 from portfolio_evals.status import ExitStatus
 from tests.fake_project import entry
 from tests.test_result import IDENTITY
+from tests.test_checks_judged import Generate
+from tests.test_judges import JUDGE_A, JUDGE_B, Results
+from tests.test_judges import FAMILIES as JUDGE_FAMILIES
 from tests.test_runner import ENTRY, case, eval_set
 
 REFUSALS = ((entry.FakeRefusal, "no_capacity"),)
@@ -149,6 +152,111 @@ class ChecksThatSpendNothing(ARun):
 
     def test_r014_fixed_checks_alone_need_no_judge(self) -> None:
         self.assertIs(self.run_it(GOOD), ExitStatus.PASSED)
+
+
+POINTED = {"outcome": "answered", "reference_points": ["Go"]}
+JUDGED = case("judged", "Which language?",
+              checks=("outcome_is", "supported_by_sources", "states_reference_points"),
+              expected=POINTED)
+
+
+class AJudgedRun(ARun):
+    """A run whose eval set has judged checks, with a results root holding
+    the judges' measurements (T-16; R-013, R-014). The library's `generate`
+    is replaced by a stand-in, so no model is called."""
+
+    def setUp(self) -> None:
+        super().setUp()
+        self.results = Results()
+        self.addCleanup(self.results.close)
+        self.generate = Generate(json.dumps({"verdict": "pass", "reason": "It says Go."}))
+
+    def run_judged(self, *cases, candidates=(JUDGE_B,), on_main=True):
+        loaded = Loaded(eval_set(*cases, entry_points=POINTS), ())
+        return realrun.run(
+            loaded, ending.Deadline(), environment="development",
+            identity=IDENTITY if on_main else None, folder=self.folder if on_main else None,
+            refusals=REFUSALS, out=self.out, leave=self.left.append,
+            families=JUDGE_FAMILIES, results_root=self.results.root, candidates=candidates,
+            generate=self.generate,
+        )
+
+    def measure_both(self, judge=JUDGE_B) -> list[str]:
+        return [self.results.measured(judge, check=check, agreed=19)
+                for check in ("supported_by_sources", "states_reference_points")]
+
+    def test_r013_r014_r028_a_verified_judge_judges_and_the_result_shows_its_agreement(
+        self,
+    ) -> None:
+        measured = self.measure_both()
+        self.assertIs(self.run_judged(JUDGED), ExitStatus.PASSED)
+        document = self.written()
+        self.assertEqual([a["run_id"] for a in document["judges"]], measured)
+        self.assertEqual([a["check"] for a in document["judges"]],
+                         ["supported_by_sources", "states_reference_points"])
+        judged_checks = [c for c in document["cases"][0]["checks"] if c["kind"] == "judged"]
+        self.assertEqual([c["judged_by"]["model"] for c in judged_checks],
+                         ["example/judge", "example/judge"])
+        self.assertEqual([a["model"] for a in self.generate.asked], [JUDGE_B, JUDGE_B])
+
+    def test_r011_a_fail_from_the_judge_fails_the_run(self) -> None:
+        self.measure_both()
+        self.generate.text = json.dumps({"verdict": "fail", "reason": "Not stated."})
+        self.assertIs(self.run_judged(JUDGED), ExitStatus.FAILED)
+        self.assertIn("supported_by_sources", self.out.getvalue())
+
+    def test_r014_one_judged_check_without_a_verified_judge_ends_before_any_call(self) -> None:
+        self.results.measured(JUDGE_B, check="supported_by_sources", agreed=20)
+        entry.PREPARE = lambda: {"calls": []}
+        loaded = Loaded(eval_set(JUDGED, entry_points=POINTS, prepare=PREPARE), ())
+        status = realrun.run(loaded, ending.Deadline(), environment="development",
+                             identity=IDENTITY, folder=self.folder, refusals=REFUSALS,
+                             out=self.out, leave=self.left.append, families=JUDGE_FAMILIES,
+                             results_root=self.results.root, candidates=(JUDGE_B,),
+                             generate=self.generate)
+        self.assertIs(status, ExitStatus.DID_NOT_FINISH)
+        self.did_not_finish("judge_not_verified")
+        self.assertIn("states_reference_points", self.out.getvalue())
+        self.assertEqual((entry.RECEIVED, entry.PREPARED, self.generate.asked), ([], [], []))
+
+    def test_r013_a_case_answered_by_every_verified_judges_family_ends_the_run(self) -> None:
+        # The fake project's answers come from `workers-ai/example-model`,
+        # family A, and the only verified judge is of family A too.
+        self.measure_both(JUDGE_A)
+        self.assertIs(self.run_judged(JUDGED, candidates=(JUDGE_A,)),
+                      ExitStatus.DID_NOT_FINISH)
+        self.did_not_finish("no_judge_of_other_family")
+        self.assertEqual(self.generate.asked, [])
+
+    def test_r013_the_judge_of_the_other_family_is_chosen(self) -> None:
+        self.measure_both(JUDGE_A)
+        self.measure_both(JUDGE_B)
+        self.assertIs(self.run_judged(JUDGED, candidates=(JUDGE_A, JUDGE_B)), ExitStatus.PASSED)
+        self.assertEqual({a["model"] for a in self.generate.asked}, {JUDGE_B})
+
+    def test_r013_a_model_of_unknown_family_ends_the_run_when_its_case_is_reached(
+        self,
+    ) -> None:
+        self.measure_both()
+        unknown = case("unknown", "q?", entry_point="spend",
+                       checks=("outcome_is", "supported_by_sources"))
+        entry.SPENDING[:] = [[dict(entry.call_using(1), model="not-listed")]]
+        self.assertIs(self.run_judged(JUDGED, unknown), ExitStatus.DID_NOT_FINISH)
+        self.did_not_finish("unknown_model_family")
+        # The first case was judged before the second was reached.
+        self.assertEqual(len(self.generate.asked), 2)
+
+    def test_r011_an_unreadable_answer_ends_the_run_with_the_call_counted(self) -> None:
+        self.measure_both()
+        self.generate.text = "It passes, I think."
+        self.assertIs(self.run_judged(JUDGED), ExitStatus.DID_NOT_FINISH)
+        document = self.did_not_finish("judge_answer_unreadable")
+        self.assertEqual(document["usage"]["openrouter_requests"], 1)
+
+    def test_r037_not_on_main_a_judged_run_gets_its_verdict_and_writes_no_file(self) -> None:
+        self.measure_both()
+        self.assertIs(self.run_judged(JUDGED, on_main=False), ExitStatus.PASSED)
+        self.assertFalse(self.folder.exists())
 
 
 class WhatEndsARunEarly(ARun):

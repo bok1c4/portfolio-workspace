@@ -60,8 +60,8 @@ written first:
 - T-11: the result. A finished run and a run that did not finish are each
   built in the format of C-010 and checked against its schema before the
   one file is written; a result is never written over. A judged check
-  shows its score, its judge and the judge's sentence (T-15); the judges'
-  agreements wait for T-16. A model's family is shown only when the map
+  shows its score, its judge and the judge's sentence (T-15), and the
+  result lists the agreement of each judge used (T-16). A model's family is shown only when the map
   knows it (T-14).
 - T-12: the dry run, the guide and its example. `run --dry` checks the
   eval set, then gives every case to its entry point on platform's fakes,
@@ -82,8 +82,8 @@ written first:
   gate's eval job, and a refused eval set leaves a result too. It reads
   `PLATFORM_ENVIRONMENT`, as C-009 allows since its version 0.5, and starts
   a real run only in `development`. An
-  eval set with a judged check ends as "judge not verified" until a judge
-  is verified (T-16, T-17).
+  eval set with a judged check ends as "judge not verified" until the
+  command is handed the results and a judge is measured (T-16, T-17).
 - T-15: the judged checks. Each has its instructions in
   `judge/instructions/`, a file whose first line is its version, carried
   in the package as a copy a test holds identical. The judge is sent the
@@ -95,10 +95,24 @@ written first:
   makes one call for each judged check of a case whose fixed checks all
   passed, looking at the clock and the totals before each (R-012, R-020,
   R-023); refusals end the run as the feature's do (R-022). Proven on
-  platform's fakes. A real run does not judge yet: choosing a verified
-  judge, and the dry run's scripted judge calls, are T-16. The
+  platform's fakes. The
   instructions' wording is a first version (2026-12-06), measured like
   any change once T-17 exists.
+- T-16: the judges. `config/judges.yaml` lists the candidates, today the
+  hard label's model alone (ADR-0004), carried in the package as a copy a
+  test holds identical; a test fails when a candidate is not on platform's
+  allowed list, except the one P-011 asks for. A judge is verified for a
+  check by its newest finished measurement under `evals/runs/` of the
+  results root, made with the instructions now in use, at 18 of 20 or
+  better (R-014, R-032); a file there that is no result of `evals`
+  verifies nothing. A judged check with no verified judge ends the run
+  before any call. For each case the first verified judge of another
+  family than every model that answered is chosen (R-013), and the result
+  lists the agreements used. Proven on platform's fakes. The command hands
+  the run no results root yet: the spelling `EVALS_RESULTS_ROOT` is
+  proposed to platform in P-010 (2), so a real run with a judged check
+  still ends as "judge not verified". A dry run makes no judge call
+  (OQ-070).
 
 - T-18 and T-24: publishing. `python -m portfolio_evals publish` adds a
   job's result file to a checkout of the results place as
@@ -148,8 +162,8 @@ since platform's pull request 119.
 ## Next
 
 The first real run of `ask-boris`'s eval set (T-23), when the owner
-says so; it also needs the publish job (P-010). Then the rest of the
-judge (T-16, T-17). The first slice of the design (T-01 to T-14, T-18,
+says so; it also needs the publish job (P-010). Then the measurement of
+a judge (T-17). The first slice of the design (T-01 to T-14, T-18,
 T-24) is built except T-02, which waits on platform.
 
 ## Not started, and why
