@@ -4,6 +4,12 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-06
 
+- Added: OQ-069, the points on C-010 from the site's draft spec (its pull
+  request 140) read as the provider, with drafts of three changes to
+  C-010 for the owner: `last_passed` no longer called the live version, a
+  project without results has no `index.json`, and optional counts of
+  cases in the list. Notes on OQ-034, OQ-041 and OQ-047. P-021 on the
+  word "live" in D-060. Nothing in C-010 is changed yet.
 - Decided: OQ-068, amendment S-21 to docs/design.md ("Telemetry"). A run
   stops reporting telemetry once ending units of work has cost it more
   than 15 seconds, so a store that does not answer costs a run of any
