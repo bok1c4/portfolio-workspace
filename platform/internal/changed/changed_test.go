@@ -42,6 +42,7 @@ func TestR004ChangeInSharedCodeTouchesEveryProject(t *testing.T) {
 		"platform/contracts/c-001-project-description.md",
 		"platform/go.mod",
 		"platform/go.sum",
+		"evals/harness/requirements.lock",
 		".github/workflows/gate.yml",
 	} {
 		t.Run(p, func(t *testing.T) { check(t, []string{p}, every) })
