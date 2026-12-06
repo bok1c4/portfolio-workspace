@@ -1,14 +1,15 @@
 """The retriever (design task T-07).
 
 docs/design.md, "A question" ("Retrieval", "Nothing relevant"); ADR-0002.
-SPEC.md R-005, R-021 and R-036. It runs on the in-memory store. Most tests
+SPEC.md R-005, R-021, R-036, and what S-30 and S-31 give the retriever
+of R-040 and R-047. It runs on the in-memory store. Most tests
 give it a scripted embedding call; the last ones run it through platform's
 real library against platform's fakes (contract C-009). Every text is made
 up for the test.
 """
 
 from dataclasses import dataclass
-from datetime import UTC, datetime
+from datetime import UTC, date, datetime
 
 import pytest
 from portfolio_platform import models
@@ -83,18 +84,29 @@ class Watched:
     def __init__(self, store):
         self.store = store
         self.searches: list[tuple[str, str, int]] = []
+        self.asked: list[str] = []
+
+    def version_is_complete(self, version):
+        self.asked.append("complete?")
+        return self.store.version_is_complete(version)
+
+    def record_use(self, version, day):
+        self.asked.append("record use")
+        self.store.record_use(version, day)
 
     def search_by_vector(self, version, vector, *, limit):
+        self.asked.append("search")
         self.searches.append(("vector", version, limit))
         return self.store.search_by_vector(version, vector, limit=limit)
 
     def search_by_text(self, version, query, *, limit):
+        self.asked.append("search")
         self.searches.append(("text", version, limit))
         return self.store.search_by_text(version, query, limit=limit)
 
 
 def _retrieve(store, query="How is the service hosted?", *, embed=None, **changes):
-    options = {"cutoff": CUTOFF, "embed": embed or ScriptedEmbed()}
+    options = {"cutoff": CUTOFF, "embed": embed or ScriptedEmbed(), "now": lambda: NOW}
     options.update(changes)
     return retriever.retriever(store, VERSION, **options)(query)
 
@@ -286,6 +298,72 @@ def test_r005_a_best_distance_exactly_at_the_cutoff_is_not_beyond_it():
     assert _retrieve(store, "kubernetes", cutoff=best.distance - 0.01).passages == ()
 
 
+# --- R-040 (S-30): the index is asked for at retrieval ------------------------
+
+
+def test_r040_s30_retrieval_asks_whether_the_version_is_complete_before_it_searches():
+    embed, store = ScriptedEmbed(), Watched(_store(THREE))
+    _retrieve(store, embed=embed)
+    assert store.asked[0] == "complete?"
+    assert store.asked.index("complete?") < store.asked.index("search")
+
+
+def test_r040_s30_an_index_without_this_version_is_an_error_and_nothing_is_searched():
+    incomplete = InMemoryStore()
+    incomplete.add_embeddings(MODEL, {NEAR.text_hash: (1.0, 0.0, 0.0)})
+    incomplete.write_version(VERSION, MODEL, [NEAR])
+    for held in (InMemoryStore(), incomplete):
+        store = Watched(held)
+        with pytest.raises(LookupError):
+            _retrieve(store)
+        assert store.asked == ["complete?"]
+
+
+def test_r040_s30_the_store_is_not_touched_before_the_embedding_was_answered():
+    # The embedding is a call of platform's library like any other: when
+    # it is refused, no connection has been opened.
+    store = Watched(_store(THREE))
+    with pytest.raises(models.LimitReached):
+        _retrieve(store, embed=ScriptedEmbed(error=models.LimitReached("daily", limit="daily")))
+    assert store.asked == []
+
+
+# --- R-047 (S-31): a question records the day its version was used ------------
+
+
+def test_r047_s31_retrieval_records_the_day_against_its_version():
+    store = _store(THREE)
+    _retrieve(store)
+    (record,) = store.versions()
+    assert record.last_used == date(2026, 12, 6)
+
+
+def test_r047_s31_the_day_is_recorded_though_nothing_relevant_was_found():
+    store = _store({NEAR: (1.0, 0.0, 0.0)})
+    found = _retrieve(store, "kubernetes", embed=ScriptedEmbed(vector=(0.0, 1.0, 0.0)))
+    assert found.passages == ()
+    assert store.versions()[0].last_used == date(2026, 12, 6)
+
+
+def test_r047_s31_a_second_question_the_same_day_changes_nothing_in_the_index():
+    store = _store(THREE)
+    _retrieve(store)
+    before = store.versions()
+    found = store.search_by_vector(VERSION, (1.0, 0.0, 0.0), limit=5)
+    _retrieve(store)
+    assert store.versions() == before
+    assert store.search_by_vector(VERSION, (1.0, 0.0, 0.0), limit=5) == found
+
+
+def test_r047_s31_a_version_that_is_not_complete_has_no_day_recorded():
+    store = InMemoryStore()
+    store.add_embeddings(MODEL, {NEAR.text_hash: (1.0, 0.0, 0.0)})
+    store.write_version(VERSION, MODEL, [NEAR])
+    with pytest.raises(LookupError):
+        _retrieve(store)
+    assert [record.last_used for record in store.versions()] == [None]
+
+
 # --- through platform's library, and with the pipeline -----------------------
 
 
@@ -293,7 +371,9 @@ def test_r036_through_platforms_library_a_query_is_embedded_and_passages_are_fou
     with ModelAccessFakes("development", limits=BIG_SHARE) as fakes:
         (vector,) = models.embed(["anything"]).vectors
         store = _store({NEAR: vector, FAR: tuple(-x for x in vector)})
-        found = retriever.retriever(store, VERSION, cutoff=3.0)("Where does the service run?")
+        found = retriever.retriever(store, VERSION, cutoff=3.0, now=lambda: NOW)(
+            "Where does the service run?"
+        )
         assert len(fakes.gateway.embed_requests()) == 2
     assert NEAR in found.passages
     assert found.calls[0]["kind"] == "embedding"
@@ -304,4 +384,6 @@ def test_r005_through_platforms_library_a_spent_share_is_the_librarys_refusal():
     store = _store(THREE)
     with ModelAccessFakes("development", limits={"share.workers-ai": 0}):
         with pytest.raises(models.LimitReached):
-            retriever.retriever(store, VERSION, cutoff=CUTOFF)("Where does the service run?")
+            retriever.retriever(store, VERSION, cutoff=CUTOFF, now=lambda: NOW)(
+                "Where does the service run?"
+            )

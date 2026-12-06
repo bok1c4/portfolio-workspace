@@ -2,8 +2,8 @@
 
 Design task T-16; SPEC.md R-046. It answers the two requests of contract
 C-006 with results chosen by the text of the question, so that the site's
-"Ask" page can be tested against each of the seven results and both
-answers of the ready check without the real service.
+"Ask" page can be tested against each of the seven results and the
+answer of the ready check without the real service.
 
 It is a program of its own:
 
@@ -21,18 +21,14 @@ Its form is still to be agreed with `site` (OPEN_QUESTIONS.md, OQ-045).
 Which question brings which result is the table `QUESTIONS` below. Any
 other question is answered, except one that begins with "fake:" and is not
 on the list: that is refused, so a typing mistake in a test cannot pass as
-an answer. While the fake is set to not ready, the ready check answers 503
-and every question is `unavailable` (C-006, rule C006-4).
+an answer. The ready check always answers 200 with `{"ready": true}`, as
+the real service's does (C-006, version 0.5, rule C006-4; S-29).
 
 It refuses what the real service will refuse, with the same checks
 (`ask_boris.request`; SPEC.md R-011 and R-038): a request that is not in
 the form of C006-5 or is over its limits, a body not declared as JSON and,
 when started with `--origin`, a question whose `Origin` is not that one.
 Started without `--origin` it does not look at where a question is from.
-
-`POST /fake/ready` with `{"ready": true}` or `{"ready": false}` sets
-whether the fake is ready; it is the fake's own request and no part of
-C-006.
 """
 
 import argparse
@@ -118,19 +114,10 @@ class _Handler(BaseHTTPRequestHandler):
         if self.path != "/v1/ready":
             self._send(404, {"error": "not found"})
             return
-        ready = self.server.ready
-        self._send(200 if ready else 503, {"ready": ready})
+        self._send(200, {"ready": True})
 
     def do_POST(self) -> None:  # noqa: N802
         raw = self._raw_body()
-        if self.path == "/fake/ready":
-            body = _json(raw)
-            if not isinstance(body, dict) or not isinstance(body.get("ready"), bool):
-                self._send(400, {"error": 'send {"ready": true} or {"ready": false}'})
-                return
-            self.server.ready = body["ready"]
-            self._send(200, {"ready": self.server.ready})
-            return
         if self.path != "/v1/questions":
             self._send(404, {"error": "not found"})
             return
@@ -144,7 +131,7 @@ class _Handler(BaseHTTPRequestHandler):
         except request.InvalidRequest as refused:
             result = refused.result()
         else:
-            result = result_for(asked.question) if self.server.ready else results.unavailable()
+            result = result_for(asked.question)
         self._send(result.http_status, result.to_json())
 
     def _raw_body(self) -> bytes:
@@ -168,19 +155,11 @@ class _Handler(BaseHTTPRequestHandler):
         self.wfile.write(data)
 
 
-def _json(raw: bytes):
-    try:
-        return json.loads(raw or b"null")
-    except (ValueError, UnicodeDecodeError):
-        return None
-
-
 class _FakeServer(ThreadingHTTPServer):
-    ready: bool
     origin: str | None
 
 
-def make_server(*, port: int, ready: bool = True, origin: str | None = None) -> _FakeServer:
+def make_server(*, port: int, origin: str | None = None) -> _FakeServer:
     """A fake service on the loopback address. `port` 0 takes any free port.
 
     `origin` is the one origin whose pages a browser lets read the answers,
@@ -188,7 +167,6 @@ def make_server(*, port: int, ready: bool = True, origin: str | None = None) -> 
     let in and the fake does not look at where a question is from.
     """
     server = _FakeServer(("127.0.0.1", port), _Handler)
-    server.ready = ready
     server.origin = origin
     return server
 
@@ -202,7 +180,6 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument(
         "--origin", help="the one origin of the pages that may ask and read the answers"
     )
-    parser.add_argument("--not-ready", action="store_true", help="start set to not ready")
     parser.add_argument("--list", action="store_true", help="print the written list and stop")
     args = parser.parse_args(argv)
 
@@ -213,7 +190,7 @@ def main(argv: list[str] | None = None) -> int:
         print("Any other question: answered.")
         return 0
 
-    server = make_server(port=args.port, ready=not args.not_ready, origin=args.origin)
+    server = make_server(port=args.port, origin=args.origin)
     print(f"fake ask-boris service on http://127.0.0.1:{server.server_address[1]}")
     try:
         server.serve_forever()

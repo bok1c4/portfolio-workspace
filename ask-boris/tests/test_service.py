@@ -2,7 +2,8 @@
 
 docs/design.md, "Components", "A question" ("The 60 seconds") and
 "Deployment and operations"; contract C-006. SPEC.md R-011, R-012, R-015,
-R-024, R-026, R-027, R-028, R-031, R-038, R-040, R-042, R-044, R-047.
+R-024, R-026, R-027, R-028, R-031, R-038, R-040, R-042, R-044, R-047, as
+amended by S-29 to S-31.
 
 The application is called as a server would call it, in this process: no
 port is opened. Most tests give it a scripted handling of a question; the
@@ -456,80 +457,38 @@ def test_r040_an_error_after_a_forced_response_is_not_logged_either(caplog):
 # --- R-015: the ready check ---------------------------------------------------
 
 
-def test_r015_the_ready_check_answers_ready_when_the_index_holds_this_builds_version():
+class Untouchable:
+    """A store that fails the test if anything is asked of it."""
+
+    def __getattr__(self, name):
+        raise AssertionError(f"the store was used: {name}")
+
+
+def test_r015_the_ready_check_answers_that_the_service_is_ready():
     handling = Handling()
     answer = _call(_app(handling), "GET", READY)
     assert answer.status == 200 and answer.json == {"ready": True}
     assert handling.asked == []
 
 
-def test_r015_the_ready_check_answers_not_ready_while_the_version_is_missing_or_incomplete():
-    for store in (InMemoryStore(), _store(complete=False)):
-        answer = _call(_app(store=store), "GET", READY)
-        assert answer.status == 503 and answer.json == {"ready": False}
-
-
-def test_r015_the_ready_check_answers_not_ready_when_the_database_cannot_be_reached(caplog):
-    class Unreachable(InMemoryStore):
-        def version_is_complete(self, version):
-            raise ConnectionError("marker-of-the-database")
-
-    with caplog.at_level(logging.DEBUG):
-        answer = _call(_app(store=Unreachable()), "GET", READY)
-    assert answer.status == 503 and answer.json == {"ready": False}
-    assert "marker-of-the-database" not in caplog.text
+def test_r015_s29_the_ready_check_opens_no_database_connection():
+    # Whatever the state of the index: the ready check does not look (S-29).
+    answer = _call(_app(store=Untouchable()), "GET", READY)
+    assert answer.status == 200 and answer.json == {"ready": True}
 
 
 def test_r015_the_ready_check_calls_no_model_and_counts_nothing():
     with ModelAccessFakes("production", limits=BIG_SHARE) as fakes:
-        app = service.create_app(_store(), SETTINGS, now=lambda: NOW)
+        app = service.create_app(Untouchable(), SETTINGS, now=lambda: NOW)
         assert _call(app, "GET", READY).status == 200
-        assert _call(service.create_app(InMemoryStore(), SETTINGS), "GET", READY).status == 503
         assert fakes.gateway.requests == []
         assert fakes.store.store.dump()["questions"] == []
-
-
-# --- R-047: the ready check records the day it used its version ---------------
-
-
-def test_r047_a_ready_check_that_finds_its_version_complete_records_the_day():
-    store = _store()
-    _call(_app(store=store), "GET", READY)
-    (record,) = store.versions()
-    assert record.last_used == date(2026, 12, 6)
-
-
-def test_r047_the_day_is_recorded_at_most_once_a_day_and_nothing_else_changes():
-    store = _store()
-    app = _app(store=store)
-    _call(app, "GET", READY)
-    before = store.versions()
-    found = store.search_by_vector(VERSION, (1.0, 0.0), limit=5)
-    _call(app, "GET", READY)
-    assert store.versions() == before
-    assert store.search_by_vector(VERSION, (1.0, 0.0), limit=5) == found
-
-
-def test_r047_a_ready_check_that_is_not_ready_records_nothing():
-    store = _store(complete=False)
-    _call(_app(store=store), "GET", READY)
-    assert [record.last_used for record in store.versions()] == [None]
-
-
-def test_r047_a_question_does_not_record_a_use():
-    store = _store()
-    _ask(_app(store=store))
-    assert [record.last_used for record in store.versions()] == [None]
 
 
 # --- R-024: nothing happens except while handling a request -------------------
 
 
 def test_r024_building_the_application_reads_no_store_and_calls_nothing():
-    class Untouchable:
-        def __getattr__(self, name):
-            raise AssertionError(f"the store was used before any request: {name}")
-
     with ModelAccessFakes("production", limits=BIG_SHARE) as fakes:
         service.create_app(Untouchable(), SETTINGS)
         assert fakes.gateway.requests == []
@@ -587,12 +546,41 @@ def test_r027_without_an_address_no_model_is_called_and_no_count_changes():
         assert fakes.store.store.dump()["questions"] == []
 
 
-def test_r015_a_question_while_the_index_lacks_the_version_is_unavailable_and_asks_nothing():
+def test_r040_s30_a_question_while_the_index_lacks_the_version_is_unavailable_after_one_call():
     with ModelAccessFakes("production", limits=BIG_SHARE) as fakes:
         app = service.create_app(_store(complete=False), SETTINGS, now=lambda: NOW)
+        _scripted_gateway(fakes, "QUERY Where does it run?", "never asked")
         answer = _ask(app)
         assert answer.status == 503 and answer.json["result"] == "unavailable"
-        assert fakes.gateway.requests == []
+        # The first call was made and is counted; the answering call is not made.
+        assert len(fakes.gateway.chat_requests()) == 1
+        assert len(fakes.store.store.dump()["questions"]) == 1
+
+
+def test_r040_s30_a_question_a_limit_refuses_opens_no_database_connection():
+    limits = {**BIG_SHARE, "visitor.limit": 0}
+    with ModelAccessFakes("production", limits=limits):
+        app = service.create_app(Untouchable(), SETTINGS, now=lambda: NOW)
+        answer = _ask(app)
+    assert answer.status == 429 and answer.json["result"] == "limit_reached"
+
+
+def test_r040_s30_a_declined_question_opens_no_database_connection():
+    with ModelAccessFakes("production", limits=BIG_SHARE) as fakes:
+        app = service.create_app(Untouchable(), SETTINGS, now=lambda: NOW)
+        _scripted_gateway(fakes, "DECLINE out_of_scope")
+        answer = _ask(app)
+    assert answer.status == 200 and answer.json["result"] == "declined"
+
+
+def test_r047_s31_an_answered_question_records_the_day_its_version_was_used():
+    with ModelAccessFakes("production", limits=BIG_SHARE) as fakes:
+        (vector,) = models.embed(["anything"]).vectors
+        store = _store(vector=vector)
+        app = service.create_app(store, SETTINGS, now=lambda: NOW)
+        _scripted_gateway(fakes, "QUERY Where does it run?", "It runs on Railway [1].")
+        assert _ask(app).json["result"] == "answered"
+    assert [record.last_used for record in store.versions()] == [date(2026, 12, 6)]
 
 
 def test_r026_a_follow_up_sent_with_no_earlier_turns_holds_nothing_of_the_first():

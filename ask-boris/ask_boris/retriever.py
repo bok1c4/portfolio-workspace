@@ -3,7 +3,12 @@
 Design task T-07 (docs/design.md, "A question": "Retrieval" and "Nothing
 relevant"; ADR-0002). SPEC.md R-005, R-021, R-036.
 
-One embedding of the query. The index is searched by vector distance and by
+One embedding of the query. Then, and not before, the store is used: a
+connection is opened only after a call of platform's library was answered
+(S-30). The retriever asks whether the index holds its version, complete;
+if not, that is a `LookupError`, which the pipeline shows as
+"unavailable". It records the day against the version, which the store
+does at most once a day (R-047, S-31). The index is searched by vector distance and by
 text search, 20 passages each, within one version, and the two lists are
 merged by rank. Passages are taken in merged order until 6 are chosen or
 2,000 estimated tokens are filled. If the best vector distance is beyond
@@ -27,6 +32,7 @@ passed on unchanged: the pipeline decides what each one means (OQ-054).
 """
 
 from collections.abc import Callable, Sequence
+from datetime import UTC, datetime
 
 from portfolio_platform import models
 
@@ -46,6 +52,7 @@ def retriever(
     *,
     cutoff: float,
     embed: Callable[[Sequence[str]], object] = models.embed,
+    now: Callable[[], datetime] = lambda: datetime.now(UTC),
 ) -> Callable[[str], Retrieved]:
     """The retrieval the pipeline is handed, bound to one version of the index.
 
@@ -56,6 +63,9 @@ def retriever(
     def retrieve(query: str) -> Retrieved:
         answer = embed([query])
         calls = (_call_record(answer),)
+        if not store.version_is_complete(version):
+            raise LookupError("the index does not hold this build's version, complete")
+        store.record_use(version, now().date())
         by_vector = store.search_by_vector(version, answer.vectors[0], limit=SEARCH_LIMIT)
         by_text = store.search_by_text(version, query, limit=SEARCH_LIMIT)
         nothing_near = not by_vector or by_vector[0].distance > cutoff

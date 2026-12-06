@@ -9,14 +9,14 @@ deletes nothing, so two versions live side by side, and a passage that is
 not in a version's list cannot be found in it. A version is searched only
 once it has been marked complete.
 
-`IndexStore` is what the retriever, the updater and the ready check are
+`IndexStore` is what the retriever and the updater are
 written against. `InMemoryStore` is the one tests and dry runs use. The
 Postgres store (the other half of T-05) waits for the database `platform`
 is to provide (contract C-011) and must pass the same tests.
 
 Old versions are removed by the updater (R-047), which decides which ones.
-The store lists its versions, keeps the day a version was last used by a
-ready check, and removes the versions it is told to, with every passage
+The store lists its versions, keeps the day a version was last used to
+answer a question, and removes the versions it is told to, with every passage
 and embedding that no remaining version uses.
 """
 
@@ -81,7 +81,7 @@ class IndexStore(Protocol):
         ...
 
     def record_use(self, version: str, day: date) -> None:
-        """Note the day a ready check used a complete version (R-047). The
+        """Note the day a question was answered from a complete version (R-047). The
         day never moves back, and nothing else in the index changes.
         `LookupError` for a version that is not complete."""
         ...
