@@ -19,6 +19,10 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
   R-031 says nothing about a last passed run for the project `evals`;
   R-041 links a CI run only at this repository's own workflow address;
   R-063 is measured with 1,000 results a project.
+- Changed: the draft of SPEC.md in a last pass against C-010 as merged
+  that day: R-029 uses the counts a list entry carries and says what is
+  shown without them, R-031 cites the reworded rule C010-6, and three
+  points of the site's agreement to C-010 are marked settled.
 - Added: OPEN_QUESTIONS.md OQ-031 to OQ-035, and proposals P-007 to P-012.
 - Changed: OQ-016, OQ-019, OQ-020 and OQ-024 to OQ-027 moved to Resolved;
   STATUS.md set to phase Spec.
