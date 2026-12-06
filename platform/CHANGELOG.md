@@ -4,6 +4,14 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-06
 
+- Added: `platformctl record`, `internal/monthlyrecord` and
+  `costs/manual.yaml` (T-19, second part; R-030, R-032 to R-034, R-049):
+  the monthly cost record from the figures the owner types, with
+  "not measured" for a missing one, checked against the cost limits, and
+  written once to the production count store. Added
+  `.github/workflows/monthly.yml`, on the 7th, behind a new switch
+  `PLATFORM_MONTHLY_ENABLED` and the production store's switch (OQ-074).
+  `platformctl collect` waits for T-04.
 - Added: `platformctl purge` (T-19, first part; R-053): the production
   count store's salts, visitor rows and reservations of earlier days are
   deleted through the Worker's `purge` call, and an answer for the wrong

@@ -37,6 +37,19 @@ func TestR026WeeklyWorkflowKeepsItsKeyToOneStep(t *testing.T) {
 	})
 }
 
+// TestR030MonthlyWorkflowKeepsItsKeyToOneStep proves the same for the
+// monthly cost record (R-030, T-19), which also waits for the production
+// store.
+func TestR030MonthlyWorkflowKeepsItsKeyToOneStep(t *testing.T) {
+	path := "../../../.github/workflows/monthly.yml"
+	checkScheduled(t, path, "vars.PLATFORM_MONTHLY_ENABLED == 'true'", map[string]string{
+		"platformctl record ": "COUNT_STORE_SECRET",
+	})
+	if !strings.Contains(loadWorkflow(t, path).Jobs["record"].If, "vars.PLATFORM_STORE_PROD_ENABLED == 'true'") {
+		t.Error("the record must wait for the production store's switch")
+	}
+}
+
 func loadWorkflow(t *testing.T, path string) workflow {
 	t.Helper()
 	raw, err := os.ReadFile(path)
