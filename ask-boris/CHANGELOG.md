@@ -4,6 +4,14 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-06
 
+- Changed: docs/design.md amended with S-35 and S-36, approved by the
+  owner in chat on 2026-12-06. S-35: an eval case names a source by its
+  link at the pinned commit; the command that writes the index version
+  rewrites that commit in the eval set when a pin moves, and a test keeps
+  the two in step. S-36: the profile is read at the pin of this
+  repository, not at the commit being built, whose commit a link cannot
+  hold. Recorded in docs/spec-amendments.md; nothing is built yet (T-03,
+  T-13).
 - Changed: an editorial correction to C-006, approved by the owner in
   chat on 2026-12-06; the version stays 0.6. The header no longer says
   the contract waits on the site's agreement; "Open points" loses three

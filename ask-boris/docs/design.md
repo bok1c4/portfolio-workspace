@@ -20,6 +20,11 @@
   fake needs only Python's standard library and can be started with a
   delay; the example questions file has the form C006-14 gives. The
   places are marked
+- Amended: 2026-12-06, changes S-35 and S-36 to this design, approved by
+  the owner in chat: how an eval case names a source, so that cases
+  survive a move of the pin ("An eval run"); and the profile is read at
+  the pin of this repository, not at the commit being built ("Data"). The
+  places are marked
 - Last updated: 2026-12-06
 - Revised: 2026-12-05, four times, after rounds of independent review. What
   changed, finding by finding, is in ../CHANGELOG.md.
@@ -368,7 +373,9 @@ How it is made safe:
   development and are left out of it, so development and production
   compute the same version from the same commit.
 - **The version is recorded in the commit.** A keyless command computes it
-  and writes it to `sources/index-version`. Four things check that file
+  and writes it to `sources/index-version`. The same command writes each
+  repository's pinned commit into the expected sources of the eval set
+  (S-35; "An eval run"). Four things check that file
   against their own computation and fail when it differs: a test in the
   `tests` job; the eval set's preparation; the image build; the production
   update. Each of the four must read the pinned repositories from GitHub,
@@ -488,6 +495,32 @@ Python package from its folder. Model spans made during an eval run are
 reported under the harness's project name, not this one (`evals` design
 draft). In a dry run the entry points use the in-memory store over a small
 fixture and platform's fakes, and reach nothing else.
+
+**How a case names a source** (S-35). The harness compares a source as
+the exact string the entry point returned (C-005, rule C005-7), and a
+link holds the pinned commit. So:
+
+- A source is a passage's link, exactly as the service's citation carries
+  it (C-006, `url`): the file at the pinned commit and its heading's
+  anchor. The eval set checks the link a visitor would open. `retrieve`
+  returns the links of the retrieved passages, best first, each once,
+  since passages under one heading share a link. `answer` returns each
+  citation's link as `source` and its passage as `text`.
+- An expected source (`sources_required`, `sources_allowed`) is written in
+  full, at the pinned commit. The keyless command that writes
+  `sources/index-version` also rewrites the commit in every expected
+  source of `evals/eval-set.yaml` to its repository's pin. A pattern of
+  `citations_match` writes the commit as `[0-9a-f]{40}` and is never
+  rewritten.
+- A test fails when an expected source's commit differs from its
+  repository's pin, or when it is not the link of any passage at the
+  pinned version (a heading renamed, a file moved); that case is then
+  mended by hand in the same pull request. The second check reads the
+  pinned sources from GitHub, as the index-version test does; if the
+  `tests` job may not (P-010), both checks move to the eval preparation.
+- Moving a pin is therefore one visible commit: the pin, the version file
+  and the eval set together. A case about a page of the site waits on how
+  those pages are read (T-18).
 
 What an entry point returns is published and what it prints is in a
 public log. The `evals` session has drafted two changes to C-005 on this
@@ -616,7 +649,7 @@ text is stored.
 | --- | --- | --- |
 | `repository` | This repository, a commit, the paths to include (`**/*.md`) and the paths to leave out: `ask-boris/evals/synthetic/**` and `ask-boris/sources/profile.md` | `repository` |
 | `other_repository` | A repository the owner listed, a commit, which paths (README and documentation) | `other_repository` |
-| `profile` | `sources/profile.md`, read from this folder at the commit being built | `profile` |
+| `profile` | `sources/profile.md`, read from this repository at the commit of the `repository` entry (S-36) | `profile` |
 | `site` | Not designed: how the site's pages are read is open (OQ-017 (c); T-18) | `site` |
 | `synthetic` | Files under `evals/synthetic/`, development only | marked synthetic |
 
@@ -631,6 +664,13 @@ kind but `synthetic`; and that each pinned commit is on the default branch
 of its repository. A unit test builds the passages of this repository and
 asserts that no synthetic file and only one copy of the profile are among
 them.
+
+The profile is read at the pin, not at the commit being built (S-36). Its
+link must hold a commit, and the commit being built does not exist yet
+when it is written; the index version, which hashes every link, would
+then change with every commit and the recorded version could never match
+its own commit. So a changed profile is indexed when the pin next moves:
+one commit writes it, a later one moves the pin (who moves it is OQ-038).
 
 **Passages.** A document is cut at its headings; a section longer than
 about 350 estimated tokens is cut again at paragraphs; a table is cut by
@@ -724,7 +764,7 @@ requirement (`test_r038_foreign_origin_is_refused_before_any_call`).
 | Level | What runs | Against | Proves |
 | --- | --- | --- | --- |
 | Unit | Chunker, status marks, hashing, link building, result builder, every form of the line grammar, input limits, origin check, the pin file's rules on a fixture, the start-up checks, the day's numbers arithmetic | Nothing outside the process | R-002 to R-004, R-008 (marks), R-011, R-013, R-014, R-017, R-034, R-037 to R-040 |
-| Sources | The recorded index version against a fresh computation; no synthetic file and one copy of the profile among this repository's passages; each pin on its default branch; the cap against the estimate | GitHub, without a key (P-010) | R-017, R-018, R-019 |
+| Sources | The recorded index version against a fresh computation; no synthetic file and one copy of the profile among this repository's passages, the profile read at the pin (S-36); each pin on its default branch; the cap against the estimate; every expected source of the eval set at its repository's pin and the link of a passage there (S-35) | GitHub, without a key (P-010) | R-017, R-018, R-019, R-036 |
 | Pipeline | The whole pipeline with platform's fake gateway and count store scripted for each path, including a partly covered question, and the in-memory store | platform's fakes | R-001 (third criterion), R-005, R-006, R-009, R-012, R-020, R-021, R-028 to R-030 (as far as code can), R-040, R-045 |
 | HTTP | The service started in the test process, requests made to it | platform's fakes, the fake OTLP receiver, the in-memory store | R-015, R-024 (nothing sent outside a request), R-026, R-027, R-031, R-033, R-038, R-042, R-044, the fake service (S-24) and C-006's conformance table |
 | Store | The Postgres store's queries, the migration, the updater's lock, batches, resume and removal of old versions; that the retrieval step leaves no connection open | A real Postgres with vector search. Where that runs in CI is open (OQ-040) | R-018, R-019, R-024 (no connection stays open), R-041 |
@@ -834,7 +874,7 @@ start once this design is approved.
 | T-10 | HTTP layer: both requests, origin and content type, input limits, address, the 60 seconds, server settings | R-011, R-012, R-015, R-024, R-026, R-027, R-028, R-031, R-038, R-042, R-044, R-047 | T-08, T-09; the origins (OQ-032) |
 | T-11 | Telemetry and the day's numbers, with the view | R-022, R-024, R-026, R-033, R-034, R-043, R-044 | T-10; C-011 for the table |
 | T-12 | Start-up checks | R-017, R-039 | T-05 |
-| T-13 | Eval set in stage A, entry points, example questions, the synthetic source; the dry run passes | R-016, R-029, R-032, R-035, R-036 | The harness's dry run (`evals` design); T-08 |
+| T-13 | Eval set in stage A, entry points, example questions, the synthetic source; expected sources at the pin (S-35); the dry run passes | R-016, R-029, R-032, R-035, R-036 | The harness's dry run (`evals` design); T-08 |
 | T-14 | Image and deploy description; first eval run in development | R-023, R-025, R-035, R-039 | C-011 in development; the `evals` harness; the eval job (P-010); OQ-039 |
 | T-15 | Measure in development and on Railway: units per question and per update, time, memory, wake, connection time; set the starting values again | R-021, R-022, R-023, R-043 | T-14. Ends in a change to the spec the owner approves (OQ-033) |
 | T-16 | The fake service for the site's tests of C-006: each of the seven results and the answer of the ready check, on the standard library, with a delay for either (S-34) | R-046 | T-02. Handed to the site once C-006 is Active and its form is agreed (OQ-045) |
@@ -891,6 +931,8 @@ record):
 | S-32 | The day's numbers get a row only for a question a model answered | R-034; "The day's numbers"; T-11 |
 | S-33 | Every response of both requests, whatever its status, is readable by the site's one origin; C-006 version 0.6 | R-031; T-10, T-16 |
 | S-34 | The fake needs only the standard library and can be started with a delay for the ready check or for questions | R-046; T-16 |
+| S-35 | An eval case names a source by its link at the pinned commit; the keyless command rewrites the commit when a pin moves, and a test keeps them in step (a change to this design) | "An eval run"; R-002, R-036; T-03, T-13 |
+| S-36 | The profile is read at the pin of this repository, not at the commit being built (a change to this design) | "Data"; R-007, R-018; T-03 |
 
 Decision records, all Accepted 2026-12-05: ADR-0001 (two calls, not an agent loop),
 ADR-0002 (Postgres with vector and text search, merged), ADR-0003 (sources

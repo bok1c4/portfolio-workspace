@@ -23,7 +23,8 @@
   They change R-015, R-034, R-040, R-046 and R-047 and make C-006
   version 0.5; 2026-12-06, changes S-33 and S-34, approved by the owner
   in chat, on the site's points on C-006 (OQ-062). They change R-031 and
-  R-046 and make C-006 version 0.6
+  R-046 and make C-006 version 0.6; 2026-12-06, changes S-35 and S-36,
+  approved by the owner in chat, change docs/design.md only
 
 Approved by the owner in chat on 2026-12-04. The approval covers the
 starting values and the points marked "proposed here", listed at the end.
