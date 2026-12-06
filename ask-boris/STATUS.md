@@ -8,7 +8,7 @@
 | Brief | Approved 2026-12-04 |
 | Spec | Approved 2026-12-04; amended the same day, S-1 to S-17, on 2026-12-05, S-18 to S-24 and S-26, S-27, and on 2026-12-06, S-29 to S-32 |
 | Design document | Approved 2026-12-05; amended the same day, S-25 and S-28, and on 2026-12-06 with S-29 to S-32 |
-| Code | In progress: T-01, T-02, T-04 (in part), T-09, the in-memory half of T-05, T-16, T-06 (in part), T-08 (in part) and the request checks of T-10 merged; T-07, the removal of old versions and the HTTP layer of T-10 on branches |
+| Code | In progress: T-01, T-02, T-04 (in part), T-05 (in-memory half), T-06, T-07, T-08, T-09, T-10 and T-16 merged, with S-29 to S-31; the rest waits on the owner's material, on C-011 and on the eval set |
 | Eval set and published result | None |
 | Live deployment | None |
 
@@ -27,14 +27,16 @@ call, no real database, nothing deployed.
 | T-09 Result builder | Merged (pull request 86) | Four ordinary outputs it turns into "does not know" are recorded for T-19 (OQ-048) |
 | T-10 HTTP layer, the request checks only | Merged (pull request 100) | `ask_boris/request.py`: the checks of R-011 and R-038 as functions that call nothing; the fake service applies them. The rest of T-10 comes after T-08 |
 | T-05 Index store, in-memory half | Merged (pull request 89) | |
-| T-16 Fake service for the site | Merged (pull request 93) | Built with Python's standard library only. Its form is to be agreed with `site` (OQ-045), and it is handed over once C-006 is Active |
-| T-06 Index updater | Merged (pull request 95); removal of old versions on a branch | On the in-memory store and platform's fakes. Old versions are removed after a completed update (R-047, S-27); the ready check's record of the day comes with T-10. Open: OQ-059 |
-| T-07 Retriever | On a branch | `ask_boris/retriever.py`, on the in-memory store and a scripted embedding call, and through platform's fakes; built to the seam in OQ-054. The cut-off has no value yet (OQ-033). Open: OQ-058. The `retrieve` entry point for the harness is T-13 |
-| T-08 Pipeline | Merged in part (pull requests 104, 112) | `ask_boris/pipeline.py`, on the in-memory store, platform's fakes and a retrieval handed in as a function, since the retriever (T-07) is not built. The wording of the two sets of rules is a first version (T-19). Open: OQ-053 |
-| T-10 HTTP layer, the rest | On a branch | `ask_boris/service.py`, on Starlette, with `requirements.lock` for it and Uvicorn: both requests of C-006, the checks in order, the 64 KiB limit (S-26), the address, the response at second 58, the ready check with its record of the day. Not in it, waiting on the database: the day's numbers and telemetry (T-11), the start-up checks (T-12), the program that reads the settings and starts the server (T-14). Open: OQ-060 |
+| T-16 Fake service for the site | Merged (pull requests 93, 139) | Built with Python's standard library only. The site accepts its form and asks for a way to delay a response (OQ-062), a spec change for the owner |
+| T-06 Index updater | Merged (pull requests 95, 121) | On the in-memory store and platform's fakes. Old versions are removed after a completed update (R-047, S-27); a question's retrieval records the day (S-31). Open: OQ-059 |
+| T-07 Retriever | Merged (pull requests 120, 139) | `ask_boris/retriever.py`, on the in-memory store and a scripted embedding call, and through platform's fakes; built to the seam in OQ-054. The cut-off has no value yet (OQ-033). Open: OQ-058. The `retrieve` entry point for the harness is T-13 |
+| T-08 Pipeline | Merged (pull requests 104, 112, 139) | `ask_boris/pipeline.py`, with the retriever handed in; it reaches the database only through retrieval (S-30). The wording of the two sets of rules is a first version (T-19). Open: OQ-053 |
+| T-10 HTTP layer, the rest | Merged (pull requests 126, 139) | `ask_boris/service.py`, on Starlette, with `requirements.lock` for it and Uvicorn: both requests of C-006, the checks in order, the 64 KiB limit (S-26), the address, the response at second 58, a ready check that uses no database (S-29). Not in it, waiting on the database: the day's numbers and telemetry (T-11), the start-up checks (T-12), the program that reads the settings and starts the server (T-14). Open: OQ-060 |
 | T-03 Pin file and sources | Waits on the owner | The profile and the repository list (OQ-017); who moves the pin (OQ-038) |
-| T-05 Postgres half, T-11, T-12 | Waits on `platform` | C-011 has no schema; no database is provided (OQ-019; platform OQ-064) |
-| T-13 Eval set, entry points | Waits on `evals` | The harness and its dry run are not built |
+| T-05 Postgres half, the day's numbers of T-11 | Waits on C-011 | A development database exists since 2026-12-06, but C-011 is a draft, not an interface to build against (root rule 2); no real database until the owner says so |
+| T-11, telemetry half | Can start | C-002 is Active |
+| T-12 Start-up checks | Waits on T-03 and T-13 | It reads the passages and the eval set in the image |
+| T-13 Eval set, entry points | Waits on the owner's material and a design point | The harness's dry run exists. The profile case and the pay case need the profile (OQ-017); how a source is named in a case, so that cases survive a move of the pin, is not designed |
 | T-14 Image, first eval run | Waits on `platform` and `evals` | The database, the eval job, how a build gets platform's library (OQ-039) |
 | T-15, T-19 Measuring and tuning | Wait on T-14 | |
 | T-17 Stage B, go-live | Waits on a verified judge, the owner's labels and the deploy step (OQ-043) | |
@@ -56,8 +58,9 @@ B (SPEC.md R-039).
 
 SPEC.md is approved, with amendments S-1 to S-32: 47 requirements. The
 design was approved on 2026-12-05 and amended the same day (S-25, S-28).
-Contract C-006 is at version 0.5, still
-Proposed until the site's spec is approved (D-067, D-069).
+Contract C-006 is at version 0.5 and Active since 2026-12-06, when the
+site's spec was approved and agreed to it (D-069). The site's seven
+points on it are OQ-062.
 
 ## Next
 
@@ -83,15 +86,14 @@ Proposed until the site's spec is approved (D-067, D-069).
 
 For the build:
 
-- The database `platform` is to provide (OQ-019); its contract, C-011, is
-  registered and has no schema yet.
+- The database: a development database exists since 2026-12-06, but its
+  contract, C-011, is still a draft (OQ-019).
 - The visitor's address is read on Railway since 2026-12-04; not seen for
   IPv6 (OQ-020).
-- C-006 is registered at its file and still Proposed (D-067); it needs
-  `site`'s spec to agree (site OQ-016) and the addresses (OQ-032).
+- C-006 is Active since 2026-12-06 at version 0.5 (D-069); the site's
+  seven points are OQ-062. The service's public address is open (OQ-032).
   C-001, C-002, C-005 and C-009 are Active since 2026-12-05 (D-069). The
-  harness behind C-005 is not built, and the eval job cannot run an eval
-  set yet (OQ-031, P-010).
+  harness behind C-005 has a dry run; a real run is not built yet.
 - C-009's rule C009-29 still says "synthetic only"; D-049 is amended to
   allow published material in development and eval runs (OQ-028), and the
   rule is `platform`'s to change.
