@@ -4,6 +4,9 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-06
 
+- Changed: proposals P-007 to P-012 marked Applied; the coordinating
+  session applied them in pull request 146: C-006 and C-010 Active, `site`
+  no longer a consumer of C-002, a new entry C-014, and D-071.
 - Decided: SPEC.md approved by the owner, as it stood at commit bb732a6
   of pull request 140 (R-001 to R-069), covering the starting values and
   the points listed under "Proposed here" (D-008). Given by the owner in

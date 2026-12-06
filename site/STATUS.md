@@ -16,8 +16,8 @@
 
 SPEC.md (R-001 to R-069, slices 1 to 3 of the brief) was approved by the
 owner on 2026-12-06: in the coordinating session's chat, relayed, and
-confirmed in this session's chat. With it C-006 and C-010 can become
-Active (D-069); the coordinating session records that in the register.
+confirmed in this session's chat. With it C-006 and C-010 are Active in
+the register (D-069), and the owner's six decisions of that day are D-071.
 
 The points of each contract that are still open are in SPEC.md,
 "Interfaces".
@@ -29,8 +29,8 @@ this approval is on `main`.
 
 ## Blocked on
 
-- Proposals P-007 to P-012 in OPEN_QUESTIONS.md, for the coordinating
-  session, `ask-boris` and `evals`.
+- The six open points on C-006, with `ask-boris` (SPEC.md, "Interfaces").
+- C-014 has no file yet; it waits on what `ask-boris` needs (OQ-033).
 - For building slice 2: the results root (OQ-017, SQ-019).
 - For building slice 3: `ask-boris` live, and the contract points of P-007.
 - For R-027: how the uptime figure reaches the site (OQ-032).
