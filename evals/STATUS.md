@@ -86,8 +86,9 @@ written first:
 `sh evals/bin/test.sh` runs two stages: tests on the standard library
 only, with no install and no network; and tests through platform's library
 on its fakes, in an environment `bin/install.sh` builds, which downloads
-the pinned packages. No test uses a key or reaches a model. The gate does
-not run them yet (see T-02 below).
+the pinned packages. No test uses a key or reaches a model. The gate
+runs them on every pull request and push, in its job "tests (evals)",
+since platform's pull request 119.
 
 ## Next
 
@@ -99,7 +100,8 @@ Wiring the run into the command once OQ-066 is answered; T-13
 
 - **T-02, the project description of `evals`.** Waits on `platform`: a
   description must name a deploy target and `evals` has none (P-006 (a);
-  platform OQ-064). Until then the gate does not run the harness's tests.
+  platform OQ-064). The gate runs the harness's tests all the same, since platform's
+  pull request 119.
 - **T-14.** Waits for the maker of the fallback model to be read from its
   provider's page (OQ-040).
 - **T-18 and T-24, publishing.** T-11 is built, so the harness's side can
