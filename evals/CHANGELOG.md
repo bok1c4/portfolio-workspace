@@ -4,12 +4,19 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-06
 
+- Decided: OQ-068, amendment S-21 to docs/design.md ("Telemetry"). A run
+  stops reporting telemetry once ending units of work has cost it more
+  than 15 seconds, so a store that does not answer costs a run of any
+  size about 16 seconds at most; the cases after that have no trace.
+  Decided by the owner in chat on 2026-12-06, and the design's sentence
+  approved as worded by the owner in chat the same day. The spec is
+  unchanged. Built in `telemetry.py`; 6 tests, written first.
 - Added: three tests that measure what telemetry costs a run in time, and
   the finding in `telemetry.py`: at most 1 second for each unit of work
   when the store accepts a connection and never answers, so 72 seconds
   of the 25 minutes for the first eval set; almost nothing when the store
   answers or refuses. OQ-068 proposes an allowance of 15 seconds after
-  which a run stops reporting; not built, for the owner.
+  which a run stops reporting.
 - Changed: P-010 now says that the publish job runs only for a project
   whose description names an `evals` command, since with S-20 a publish
   after "no eval set; nothing to run" would place a false `no_result`
