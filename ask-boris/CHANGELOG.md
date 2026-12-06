@@ -4,6 +4,16 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-06
 
+- Changed: an editorial correction to C-006, approved by the owner in
+  chat on 2026-12-06; the version stays 0.6. The header no longer says
+  the contract waits on the site's agreement; "Open points" loses three
+  settled rows (site OQ-016 and OQ-028, settled by D-067; site OQ-021,
+  settled by site SPEC.md R-056); C006-2 names the site's one origin in
+  the singular throughout. Found by the coordinating session and the site.
+- Fixed: the fake refused a negative delay but took `inf`, which then
+  failed every delayed request with no answer. A delay that is not a
+  finite number is now refused when the fake starts. Found by the
+  coordinating session; test first (`test_r046_s34_...`).
 - Added: the fake can be started with `--ready-delay` and
   `--question-delay`, the seconds the ready check or every question waits
   from its arrival before it is answered (S-34). Tests written first and

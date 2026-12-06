@@ -37,13 +37,13 @@ what it gets back.
   `1.0`, and "Conformance" says where each side's checks run and names
   the fake. A minor version: a page that met version 0.5 still meets it.
   `site` has to agree to it.
-- Needs `site`'s agreement before it can become Active. The owner chose, in
-  the `ask-boris` session on 2026-12-04, that the visitor's browser calls
-  `ask-boris` directly (ask-boris OQ-018); the same question is open on the
-  site's side (site OQ-016), and nothing is recorded in `shared/` yet.
-  Every rule that would change if the site's server passed the question on
-  instead is marked "browser-direct"; those rules hold only if the site's
-  spec agrees, and are amended before the design if it does not.
+- The visitor's browser calls `ask-boris` directly (D-067). The rules
+  marked "browser-direct" are the ones that rest on that.
+- Corrected: 2026-12-06, an editorial correction approved by the owner in
+  chat; the version stays 0.6 and no rule's meaning changes. The header's
+  note that the contract waited on the site's agreement is replaced, three
+  settled rows leave "Open points", and C006-2 says "the site's origin"
+  where it still said "one of the site's origins".
 
 ## Purpose
 
@@ -152,7 +152,7 @@ deployments are not the site. The origin is configuration of the service.
 The service sets no cookie and the page MUST NOT send credentials.
 - That alone only stops another website from reading an answer. So the
   service also refuses, with `invalid_request` and before any model call
-  or count, a question whose `Origin` is not one of the site's origins or
+  or count, a question whose `Origin` is not the site's origin or
   whose content type is not `application/json`. The page MUST send
   questions as `application/json`.
 - A program that is not a browser can state any origin. This rule protects
@@ -355,12 +355,9 @@ before answering.
 
 | Point | Question |
 | --- | --- |
-| Whether the browser calls the service, as written here, or the site's server passes the question on | site OQ-016; the owner's answer is ask-boris OQ-018 |
 | The service's public address | ask-boris OQ-032 |
 | The header from which the service reads the visitor's address on its host | ask-boris OQ-020; platform task T-03 |
 | How long a sleeping service takes to answer the ready check | ask-boris OQ-023 |
-| Whether `text` for the results that are not answers is shown as sent, or the site words those states itself | site OQ-028 |
-| What the page shows in place of the service when it cannot be reached at all | site OQ-021 |
 
 ## Sources
 
