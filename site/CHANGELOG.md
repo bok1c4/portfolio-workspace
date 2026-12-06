@@ -9,6 +9,10 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
   awaiting the owner's approval. It states the site's agreement to C-006
   version 0.4 and C-010 format version 1, with the points that need a
   change.
+- Changed: the draft of SPEC.md after the coordinating session's review:
+  C-006 is read at version 0.5 (the ready check says only that the service
+  is awake), R-056 no longer tests a "not ready" answer, and R-031 marks
+  the last run that passed and calls no run live.
 - Added: OPEN_QUESTIONS.md OQ-031 to OQ-035, and proposals P-007 to P-012.
 - Changed: OQ-016, OQ-019, OQ-020 and OQ-024 to OQ-027 moved to Resolved;
   STATUS.md set to phase Spec.

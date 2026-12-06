@@ -15,7 +15,8 @@
 ## Now
 
 SPEC.md is drafted (R-001 to R-068, slices 1 to 3 of the brief) and waits
-for the owner's approval. The owner started the spec on 2026-12-06, relayed
+for the owner's approval. It was changed once after the coordinating
+session's review (C-006 version 0.5, R-031, R-056). The owner started the spec on 2026-12-06, relayed
 by the coordinating session. The owner's answers of that day are recorded
 in OPEN_QUESTIONS.md (OQ-019, OQ-021, OQ-023 to OQ-025, OQ-031).
 
