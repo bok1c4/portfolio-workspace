@@ -1,0 +1,48 @@
+# The monthly cost record (R-030, checked against R-032 to R-034 and R-049;
+# platform design, "Monthly record and housekeeping"; task T-19).
+# `platformctl record` builds the month before from the figures the owner
+# typed into platform/costs/manual.yaml (D-058) and the figures the count
+# store holds, and writes it to the production count store, once: the store
+# refuses a month that already has a record. A provider with no figure is
+# written as "not measured", never zero, and fails the run, which reaches
+# the owner by GitHub's own email. It runs on the 7th, so the owner has the
+# first week of the month to type the figures from the billing pages.
+#
+# Rules, the same as the daily workflow's: a schedule and a start by hand
+# only; a read-only token; one secret, COUNT_STORE_SECRET, from
+# `production`, on the one step that runs the command; every third-party
+# action pinned to a full SHA.
+#
+# Switches: PLATFORM_MONTHLY_ENABLED, the owner's (OQ-074), and
+# PLATFORM_STORE_PROD_ENABLED, which deploys the production store at
+# go-live. The job runs only when both are the text `true`.
+
+name: monthly
+
+on:
+  schedule:
+    - cron: "30 1 7 * *" # the 7th, 01:30 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: monthly
+  cancel-in-progress: false
+
+jobs:
+  record:
+    if: github.ref == 'refs/heads/main' && vars.PLATFORM_MONTHLY_ENABLED == 'true' && vars.PLATFORM_STORE_PROD_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    environment: production
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup-platformctl
+      - name: Build, check and write last month's cost record
+        env:
+          COUNT_STORE_SECRET: ${{ secrets.COUNT_STORE_SECRET }}
+        run: platformctl record --store https://counts-prod.bok1c4.workers.dev --env prod --write

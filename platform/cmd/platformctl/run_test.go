@@ -1,8 +1,10 @@
 package main
 
 import (
+	"encoding/json"
 	"net/http"
 	"net/http/httptest"
+	"os"
 	"path/filepath"
 	"strings"
 	"testing"
@@ -218,5 +220,62 @@ func TestR053PurgeAsksTheStoreAndChecksItsEnvironment(t *testing.T) {
 	t.Setenv("COUNT_STORE_SECRET", "")
 	if status, _, _ := exec(t, "purge", "--store", srv.URL, "--env", "prod"); status != 2 {
 		t.Fatalf("no secret: status %d, want 2", status)
+	}
+}
+
+// TestR030RecordCommand proves the command on the repository's own key
+// record and descriptions: offline it names every provider not measured;
+// with the store it reads the month's peaks and writes the record, and the
+// secret is never printed.
+func TestR030RecordCommand(t *testing.T) {
+	dir := t.TempDir()
+	manualFile := filepath.Join(dir, "manual.yaml")
+	writeFile := func(body string) {
+		if err := os.WriteFile(manualFile, []byte(body), 0o600); err != nil {
+			t.Fatal(err)
+		}
+	}
+	writeFile("schema_version: 1\nmonths: {}\n")
+	status, out, errOut := exec(t, "record", "--root", "../../..", "--month", "2026-12", "--manual", manualFile)
+	if status != 1 || !strings.Contains(out, "railway: not measured for 2026-12") || !strings.Contains(out, "github") {
+		t.Fatalf("status %d, %q %q", status, out, errOut)
+	}
+
+	every := "schema_version: 1\nmonths:\n  \"2026-12\":\n"
+	for _, p := range []string{"cloudflare", "github", "grafana", "neon", "openrouter"} {
+		every += "    " + p + ": {usd: 0, entered_on: 2027-01-01}\n"
+	}
+	writeFile(every + "    railway: {usd: 5, usage_usd: 0.4, entered_on: 2027-01-01}\n")
+
+	var written map[string]any
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.Header.Get("Authorization") != "Bearer store-secret" {
+			w.WriteHeader(http.StatusUnauthorized)
+			return
+		}
+		switch {
+		case r.Method == http.MethodGet && r.URL.Path == "/v1/month":
+			_, _ = w.Write([]byte(`{"env":"prod","month":"2026-12","figures":[{"key":"memory_peak_mb.probe","value":9,"collected_on":"2026-12-28"}]}`))
+		case r.Method == http.MethodPost && r.URL.Path == "/v1/record":
+			_ = json.NewDecoder(r.Body).Decode(&written)
+			_, _ = w.Write([]byte(`{"env":"prod","written":7}`))
+		default:
+			w.WriteHeader(http.StatusNotFound)
+		}
+	}))
+	defer srv.Close()
+	t.Setenv("COUNT_STORE_SECRET", "store-secret")
+	status, out, errOut = exec(t, "record", "--root", "../../..", "--month", "2026-12", "--manual", manualFile, "--store", srv.URL, "--write")
+	if status != 0 || !strings.Contains(out, "service probe    budget 32 MB, highest 9 MB") || !strings.Contains(out, "written to the prod store") {
+		t.Fatalf("status %d, %q %q", status, out, errOut)
+	}
+	if strings.Contains(out+errOut, "store-secret") {
+		t.Fatal("the secret was printed")
+	}
+	if written["month"] != "2026-12" || len(written["monthly"].([]any)) != 6 {
+		t.Fatalf("written %v", written)
+	}
+	if status, _, _ := exec(t, "record", "--root", "../../..", "--write"); status != 2 {
+		t.Fatalf("--write without --store: status %d, want 2", status)
 	}
 }

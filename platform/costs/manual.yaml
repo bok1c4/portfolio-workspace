@@ -1,0 +1,21 @@
+# Monthly cost figures the owner types from each provider's billing page
+# (D-058; R-030; design, "Monthly record and housekeeping"). `platformctl
+# record` builds the month's record from this file and marks each figure as
+# entered by hand. A provider in use with no entry here is "not measured",
+# never zero. No key, account number or personal detail belongs here: only
+# amounts and dates.
+#
+# Shape, per month and provider:
+#   usd         what the provider charged for the month, in USD (required)
+#   usage       the usage in the provider's own measure, free text or a number
+#   usage_usd   Railway only: its usage apart from the plan's fee, in USD (R-034)
+#   entered_on  the date the figure was typed, YYYY-MM-DD (required)
+#   note        optional
+#
+# Example (not a real month):
+#   months:
+#     "2026-12":
+#       railway: {usd: 5.00, usage_usd: 0.40, entered_on: 2027-01-01}
+#       cloudflare: {usd: 0, usage: "Workers AI and D1 within the free plan", entered_on: 2027-01-01}
+schema_version: 1
+months: {}

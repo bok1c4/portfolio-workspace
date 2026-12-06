@@ -481,6 +481,15 @@ Design: design-databases.md. Development now; production at go-live.
 Not to be touched: the older project `shop` in the same Neon account. It
 is not part of this workspace.
 
+## Group 12: Each month (R-030)
+
+- [ ] In the first week of each month, type last month's figure for each
+      provider in use from its billing page into `platform/costs/manual.yaml`
+      (amount in USD, and Railway's usage apart from its fee as
+      `usage_usd`), in a pull request. The monthly job on the 7th writes
+      the record; a provider left out is recorded as "not measured" and the
+      run fails. Only amounts and dates go in that file.
+
 ## Never
 
 - Never paste a key into a chat, an issue, a commit, a pull request or any
