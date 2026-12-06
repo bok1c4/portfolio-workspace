@@ -9,7 +9,9 @@ case (R-008).
 from __future__ import annotations
 
 import argparse
+import datetime
 import os
+import re
 import sys
 from collections.abc import Sequence
 from dataclasses import dataclass
@@ -23,6 +25,8 @@ class Option:
     command: str
     flag: str
     help: str
+    # False for a switch; True for an option that takes a value and is required.
+    value: bool = False
 
 
 OPTIONS: tuple[Option, ...] = (
@@ -31,12 +35,19 @@ OPTIONS: tuple[Option, ...] = (
         "--dry",
         "run against platform's fakes, with no key; measures no quality, writes no result",
     ),
+    Option("publish", "--results", "the checkout of the results place", value=True),
+    Option("publish", "--project", "the project, as the workflow gives it (R-049)", value=True),
+    Option("publish", "--kind", "eval or judge_agreement, as the workflow gives it", value=True),
+    Option("publish", "--commit", "the commit that was run, 40 hexadecimal characters",
+           value=True),
+    Option("publish", "--ran-at", "the start of the job attempt, as 2026-12-10T10:15:00Z",
+           value=True),
 )
 
 # Environment variables the harness itself reads: the two GitHub sets for a
 # workflow run, which say whether this is a run on `main` in CI. They can
-# only refuse a dry run there (R-025); `_workflow_variables` is the one
-# place that reads them.
+# only refuse: a dry run there (R-025), and a publish anywhere else (R-037).
+# `_workflow_variables` is the one place that reads them.
 VARIABLES_READ: tuple[str, ...] = ("GITHUB_ACTIONS", "GITHUB_REF")
 
 
@@ -64,9 +75,16 @@ def build_parser() -> argparse.ArgumentParser:
     commands = parser.add_subparsers(dest="command", parser_class=_Parser)
     run = commands.add_parser("run", help="run one project's eval set (R-001)")
     run.add_argument("eval_set", type=Path, help="the project's eval set file (C-005)")
+    publish = commands.add_parser(
+        "publish", help="add a job's result to the results place and commit it (R-033)"
+    )
+    publish.add_argument("result_file", type=Path, help="the result file the eval job left")
     for option in OPTIONS:
-        sub = {"run": run}[option.command]
-        sub.add_argument(option.flag, action="store_true", help=option.help)
+        sub = {"run": run, "publish": publish}[option.command]
+        if option.value:
+            sub.add_argument(option.flag, required=True, help=option.help)
+        else:
+            sub.add_argument(option.flag, action="store_true", help=option.help)
     return parser
 
 
@@ -119,6 +137,56 @@ def run_eval_set(*, eval_set: Path, dry: bool) -> ExitStatus:
     raise NotImplementedError("running an eval set is not built yet")
 
 
+_COMMIT = re.compile(r"^[0-9a-f]{40}$")
+
+
+def publish_result(args: argparse.Namespace) -> ExitStatus:
+    """Publish one job's result (R-033 to R-037, R-049)."""
+    from portfolio_evals import publish, result
+
+    if args.kind not in publish.KINDS:
+        raise _UsageError("--kind is eval or judge_agreement")
+    if not _COMMIT.match(args.commit):
+        raise _UsageError("--commit is 40 hexadecimal characters")
+    try:
+        ran_at = datetime.datetime.strptime(args.ran_at, "%Y-%m-%dT%H:%M:%SZ").replace(
+            tzinfo=datetime.UTC
+        )
+    except ValueError:
+        raise _UsageError("--ran-at is a time in UTC, as 2026-12-10T10:15:00Z") from None
+    if not result.on_main_in_ci(_workflow_variables(), dry=False):
+        # R-037: only a run on `main` in CI is published.
+        print(
+            "portfolio_evals: publish does nothing outside a run on main in CI; "
+            "the result was not published",
+            file=sys.stderr,
+        )
+        return ExitStatus.HARNESS_FAILED
+    identity = result.Identity(
+        project=args.project, kind=args.kind, commit=args.commit, ran_at=ran_at
+    )
+    try:
+        publish.check_checkout(args.results)
+        done = publish.publish(args.result_file, root=args.results, identity=identity)
+        publish.commit(args.results, identity)
+    except publish.PublishFailed as failed:
+        # The message is the harness's own and repeats nothing a file held.
+        print(f"portfolio_evals: {failed}", file=sys.stderr)
+        return ExitStatus.HARNESS_FAILED
+    name = f"{identity.project}/{publish.RUNS}/{done.path.name}"
+    if done.refused:
+        print(
+            "portfolio_evals: the job's result file was refused: its "
+            f"{', '.join(done.refused)} is not what the workflow gave or C-010 asks. "
+            "A did-not-finish "
+            f"result was committed in its place as {name}",
+            file=sys.stderr,
+        )
+        return ExitStatus.DID_NOT_FINISH
+    print(f"Committed {name} and the project's list of results. Nothing was pushed.")
+    return ExitStatus.PASSED
+
+
 def main(argv: Sequence[str]) -> int:
     """Run the command; return its exit status (R-024)."""
     try:
@@ -137,6 +205,9 @@ def main(argv: Sequence[str]) -> int:
                     file=sys.stderr,
                 )
                 return ExitStatus.HARNESS_FAILED.value
+        if args.command == "publish":
+            args.results = Path(args.results)
+            return publish_result(args).value
         raise _UsageError(f"unknown command {args.command}")
     except _UsageError as error:
         # The message is the parser's own, about the command line.

@@ -8,7 +8,7 @@
 | Brief | Approved 2026-12-04, amended 2026-12-04 |
 | Spec | Approved 2026-12-04, amended 2026-12-04 and 2026-12-05 |
 | Design document | Approved 2026-12-05 |
-| Code | In progress: T-01 and T-03 to T-12 built; the run itself built up to the command |
+| Code | In progress: T-01, T-03 to T-12, T-18 and T-24 built; the run itself built up to the command |
 | Eval set and published result | None |
 | Live deployment | None |
 
@@ -83,6 +83,19 @@ written first:
   eval set with a judged check ends as "judge not verified" until a judge
   exists (T-15 to T-17).
 
+- T-18 and T-24: publishing. `python -m portfolio_evals publish` adds a
+  job's result file to a checkout of the results place as
+  `<project>/runs/<id>.json`, rebuilds `<project>/index.json` from the
+  files there, and makes one commit; it holds no token and pushes nothing.
+  It never writes over or removes a result. The file is held to what the
+  workflow says the run is: project, kind, commit and start time are
+  options of the command, the file's name comes from them, and a file
+  that says otherwise, or is no result of C-010, is replaced by a
+  did-not-finish result, `result_refused` (OQ-067). It does nothing
+  outside a run on `main` in CI. The publish job, the branch and its rule
+  are platform's and do not exist yet (P-010), so nothing is published.
+  The result for a job that left no file is T-25's.
+
 `sh evals/bin/test.sh` runs two stages: tests on the standard library
 only, with no install and no network; and tests through platform's library
 on its fakes, in an environment `bin/install.sh` builds, which downloads
@@ -93,8 +106,9 @@ since platform's pull request 119.
 ## Next
 
 Wiring the run into the command once OQ-066 is answered; T-13
-(telemetry, OQ-032), T-14 (model families, OQ-040), T-18 and T-24
-(publishing), then the judge (T-15 to T-17).
+(telemetry, OQ-032), T-14 (model families, OQ-040), T-25 (the usage
+file and the result for a job that left none), then the judge (T-15 to
+T-17).
 
 ## Not started, and why
 
@@ -104,9 +118,6 @@ Wiring the run into the command once OQ-066 is answered; T-13
   pull request 119.
 - **T-14.** Waits for the maker of the fallback model to be read from its
   provider's page (OQ-040).
-- **T-18 and T-24, publishing.** T-11 is built, so the harness's side can
-  be. The publish job and the results branch are platform's (P-010;
-  SQ-019).
 
 ## Blocked on
 

@@ -4,6 +4,17 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-06
 
+- Added: `publish.py` and the sub-command `publish` (design tasks T-18
+  and T-24; R-033 to R-037, R-049; C010-2 to C010-7). It places a job's
+  result under its project by the id the workflow's values give, rebuilds
+  the project's list from the files there, never writes over or removes a
+  result, and ends in one commit with no push. A file that does not match
+  the workflow's project, kind, commit and start time is replaced by a
+  `result_refused` result and the command ends with status 2. 23 tests,
+  written first. No approved text is changed.
+- Added: OQ-067, a file that is no result of C-010 at all is refused in
+  the same way, to be confirmed; and to P-010 the command the publish job
+  runs, with its statuses.
 - Fixed: the first stage of `bin/test.sh` failed in the gate after pull
   request 118: `realrun.py` imported `Loaded` from the module that reads
   YAML, so `tests/test_realrun.py` could not be imported where PyYAML is
