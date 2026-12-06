@@ -4,6 +4,13 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-06
 
+- Changed: the draft of C-011 to version 0.2, with what the Neon
+  development database showed and the design's decisions: two Neon
+  projects, Postgres 18 and `vector` 0.8.7, role rights confirmed, where
+  each key is kept, the plan's figures at the fixed size, the test
+  database's spelling, and protocol-level prepared statements allowed on
+  the pooled address (unconfirmed). Still a draft; no name changed
+  (OQ-068).
 - Changed: the `evals` job of `gate.yml`. It asks whether the project
   names an eval command (`platformctl run evals PROJECT --has-command`,
   new), installs with no key on Python 3.12, and only then runs the
