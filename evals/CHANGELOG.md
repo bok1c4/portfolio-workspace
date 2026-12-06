@@ -4,6 +4,10 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-06
 
+- Decided: OQ-067. A job's file that is no result of C-010 at all is
+  refused like one that does not match its job, with a `result_refused`
+  result published in its place, as built. Confirmed by the owner in chat
+  on 2026-12-06. No approved text is changed.
 - Added: `publish.py` and the sub-command `publish` (design tasks T-18
   and T-24; R-033 to R-037, R-049; C010-2 to C010-7). It places a job's
   result under its project by the id the workflow's values give, rebuilds

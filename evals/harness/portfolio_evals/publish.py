@@ -14,7 +14,7 @@ else is not published; a did-not-finish result with the reason
 `result_refused` is published in its place, under the workflow's values.
 
 A file that is not a result of C-010 at all is refused in the same way: it
-does not match its job either (read so here; OQ-067).
+does not match its job either (owner, OQ-067).
 
 Not built here: the result for a job that left no file (`no_result`,
 T-25); until then such a job publishes nothing and the publish fails.

@@ -91,7 +91,7 @@ written first:
   workflow says the run is: project, kind, commit and start time are
   options of the command, the file's name comes from them, and a file
   that says otherwise, or is no result of C-010, is replaced by a
-  did-not-finish result, `result_refused` (OQ-067). It does nothing
+  did-not-finish result, `result_refused` (owner, OQ-067). It does nothing
   outside a run on `main` in CI. The publish job, the branch and its rule
   are platform's and do not exist yet (P-010), so nothing is published.
   The result for a job that left no file is T-25's.
