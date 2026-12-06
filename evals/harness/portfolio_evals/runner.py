@@ -16,6 +16,7 @@ the judge, unless a fixed check already failed (R-012).
 
 from __future__ import annotations
 
+import contextlib
 import copy
 import importlib
 import math
@@ -265,6 +266,7 @@ def run_cases(
     stop_on: tuple[type[BaseException], ...] = (),
     meter: Meter | None = None,
     deadline: Any = None,
+    around: Callable[[Case], Any] | None = None,
 ) -> list[CaseResult]:
     """Run every case once, in order, and score its fixed checks.
 
@@ -275,6 +277,10 @@ def run_cases(
     With a `deadline`, which is anything with a `passed`, no case starts
     once it has passed, and a run whose last case ends after it gets no
     result here either: `TimeLimit` is raised (R-023).
+
+    With `around`, each case is given to its entry point inside the
+    context manager `around(case)` returns: the case's unit of work in
+    telemetry (R-038).
     """
     entry_points = load_entry_points(eval_set)
     results: list[CaseResult] = []
@@ -285,16 +291,20 @@ def run_cases(
             raise AllowanceUsed(results)
         entry_point = entry_points[case.entry_point]
         kind = eval_set.entry_points[case.entry_point].kind
-        try:
-            # R-006: only the input, and a copy, so the case cannot be changed.
-            output = entry_point(copy.deepcopy(dict(case.input)))
-        except stop_on:
-            raise
-        except (Exception, SystemExit) as error:  # noqa: BLE001 - R-007: any error fails the case
+        raised: BaseException | None = None
+        with around(case) if around is not None else contextlib.nullcontext():
+            try:
+                # R-006: only the input, and a copy, so the case cannot be changed.
+                output = entry_point(copy.deepcopy(dict(case.input)))
+            except stop_on:
+                raise
+            except (Exception, SystemExit) as error:  # noqa: BLE001 - R-007: any error fails the case
+                raised = error
+        if raised is not None:
             if meter is not None:
                 # S-19: the calls it made before failing are not known.
                 meter.calls_may_be_missing()
-            results.append(_score(case, None, type(error).__name__))
+            results.append(_score(case, None, type(raised).__name__))
             continue
         if not output_meets_contract(output, kind):
             # S-19: a wrong output's calls are counted when the list of

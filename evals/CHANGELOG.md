@@ -4,6 +4,18 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-06
 
+- Changed: P-010 now says that the publish job runs only for a project
+  whose description names an `evals` command, since with S-20 a publish
+  after "no eval set; nothing to run" would place a false `no_result`
+  result (noted by the coordinating session's review).
+- Added: `telemetry.py` (design task T-13; R-038; C-002). A run reports
+  each case and its preparation as one unit of work through platform's
+  helper, marked as development; the runner gives each case to its entry
+  point inside that unit. Telemetry never changes a run, and no error's
+  text is sent. Built on the design's proposed names (project `evals`,
+  service `harness`), which platform has not confirmed (OQ-032). 9 tests,
+  written first, against platform's fake receiver. No approved text is
+  changed.
 - Decided: amendment S-20 to SPEC.md (R-027), docs/design.md ("What a
   failed job leaves") and C-010 (the meaning of `no_result`; format
   version kept). A project's eval job on `main` whose command ended with
