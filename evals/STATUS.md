@@ -6,7 +6,7 @@
 | Gate | State |
 | --- | --- |
 | Brief | Approved 2026-12-04, amended 2026-12-04 |
-| Spec | Approved 2026-12-04, amended 2026-12-04 and 2026-12-05 |
+| Spec | Approved 2026-12-04, amended 2026-12-04, 2026-12-05 and 2026-12-06 |
 | Design document | Approved 2026-12-05 |
 | Code | In progress: T-01, T-03 to T-12, T-14, T-18, T-24 and T-25 built; the run itself built up to the command |
 | Eval set and published result | None |
@@ -100,8 +100,10 @@ written first:
   told with `--command-failed` that the job's command failed or was cut
   off, publishes for a job that left no result a did-not-finish result
   with the reason `no_result` and that usage as a lower bound; zero when
-  nothing usable was recorded. A command that ended with zero and left no
-  result publishes nothing.
+  nothing usable was recorded. A project's eval job that left no result
+  gets that result whatever its command's status, and its publish then
+  fails (amendment S-20); a measurement that ended with zero and left
+  none publishes nothing.
 - T-14: model families. `config/families.yaml` gives the maker of every
   model platform's configuration names for a label, for images, as the
   fallback or on its allowed list; a test fails when one is missing. A

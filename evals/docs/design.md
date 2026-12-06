@@ -1,8 +1,8 @@
 # Design: evals
 
 - Status: Approved 2026-12-05
-- Spec: approved 2026-12-04, amended 2026-12-04 and 2026-12-05
-- Last updated: 2026-12-05
+- Spec: approved 2026-12-04, amended 2026-12-04, 2026-12-05 and 2026-12-06
+- Last updated: 2026-12-06
 
 How the harness of SPEC.md is built. Approved by the owner in chat on
 2026-12-05. Nothing here is built yet; no code and no test exists. A point
@@ -324,9 +324,10 @@ like any other.
 usage so far to a file when it starts and each time it learns what a call
 used. When a job's command failed or was cut off and left no result, the
 publish job writes a did-not-finish result with the reason `no_result`,
-with the usage from that file marked as a lower bound. A command that
-ended with status zero and no result, which is a measurement with nothing
-to measure, publishes nothing.
+with the usage from that file marked as a lower bound. A measurement that ended with status zero and no result had nothing to
+measure, and publishes nothing. A project's eval job that ended with
+status zero and no result gets the same `no_result` result, and its
+publish fails (R-027, as amended by S-20).
 
 ### A dry run
 
@@ -731,6 +732,7 @@ are made in SPEC.md, C-005, C-010 and its schema; CHANGELOG.md lists them.
 | S-17 | Approved after the design, 2026-12-05 (OQ-055). Usage that is not reported: a fallback call is one request; "none reported" is read for units only; a preparation that reported no units fails | R-020, R-045; C010-10 |
 | S-18 | Approved after the design, 2026-12-05 (OQ-059). How a dry run ends: 0 with no fault; 1 when an entry point raised or returned a wrong output, no check scored; refused with 4 on `main` in CI | R-009, R-025; C005-16 |
 | S-19 | Approved after the design, 2026-12-05 (OQ-061). A case that raised or returned a wrong output: its well-formed calls are counted and the total is marked estimated | R-020; C010-8 |
+| S-20 | Approved after the design, 2026-12-06 (OQ-063). A project's eval job that ended with status zero and left no result gets a `no_result` result and its publish fails; a measurement keeps the exemption of R-015 | R-027; C010-10; design, "What a failed job leaves" |
 
 Withdrawn before approval: ending a run when the calls a feature reported
 differ from the calls the library made (ADR-0003, OQ-045).

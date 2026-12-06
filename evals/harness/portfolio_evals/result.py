@@ -68,8 +68,8 @@ REASONS: Mapping[str, str] = {
         "The project's preparation before the cases failed or used more than it stated."
     ),
     "no_result": (
-        "The job ended without leaving a result: it was cut off, or failed before it "
-        "could write one."
+        "The job ended without leaving a result: it was cut off, failed before it could "
+        "write one, or its command ended without writing one."
     ),
     "result_refused": (
         "The job's result file did not match the job that produced it and was not published."
