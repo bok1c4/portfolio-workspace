@@ -21,7 +21,9 @@
   draft rule for the database (C-011, rule C011-22): no database
   connection is opened before a model call of the request was answered.
   They change R-015, R-034, R-040, R-046 and R-047 and make C-006
-  version 0.5
+  version 0.5; 2026-12-06, changes S-33 and S-34, approved by the owner
+  in chat, on the site's points on C-006 (OQ-062). They change R-031 and
+  R-046 and make C-006 version 0.6
 
 Approved by the owner in chat on 2026-12-04. The approval covers the
 starting values and the points marked "proposed here", listed at the end.
@@ -702,8 +704,9 @@ own.
   chat. It does not stop a program that is not a browser; the limits of
   D-047 and D-048 are what protect the allowance.
 - Acceptance:
-  - Given a browser request from a page of the site, when it is answered,
-    then the browser may read the result.
+  - Given a browser request from a page of the site, whatever its result
+    and status, when it is answered, then the browser may read it, and
+    the browser's preliminary request for it is answered (S-33).
   - Given a browser request from any other origin, when it is answered,
     then the browser may not read the result.
 - Verified by: test
@@ -888,6 +891,11 @@ own.
     `{"ready": true}` (S-29).
   - Given the fake, when it runs, then it calls no model and reaches
     nothing outside its own process.
+  - Given the fake, when it runs, then it needs nothing beyond the Python
+    standard library (S-34).
+  - Given the fake started with a delay of N seconds for the ready check
+    or for questions, when one is sent, then its answer comes no sooner
+    than N seconds later (S-34).
   - Given the deployed service, when any question text from the fake's
     list is sent to it, then it is handled as an ordinary question: the
     service holds no way to ask for a chosen result.
@@ -1250,7 +1258,7 @@ approved and before the code, and each names its requirement.
 | R-028 One question per request | `test_r028_...` in `tests/test_pipeline.py` and `tests/test_service.py` | Met in tests: every text call of a request is made in one question; through the HTTP layer and platform's library against its fakes, one request counts one question and two count two |
 | R-029 Models only through platform's library | `test_r029_...` in `tests/test_updater.py` and `tests/test_pipeline.py` | In part: the updater embeds, and the pipeline asks, through platform's library, proven against platform's fakes; the pipeline imports no other client. The eval run with only the fakes reachable is T-13 |
 | R-030 Embedded instructions change nothing | Eval groups E-2, E-5; `test_r030_...` in `tests/test_pipeline.py` | In part: the question, the turns and the passages are sent as the user message and never reach the rules; turns go to the first call only; a first output in neither form is a fault and is never shown. Whether a model follows a planted instruction is the eval's; no eval case yet |
-| R-031 Requests from the site's pages only | `test_r031_...` in `tests/test_service.py` | In part: a result, a ready check and a browser's question before a question carry the permission to read only for an origin on the list; no cookie, no credentials. The list itself depends on OQ-032; not proven in a browser |
+| R-031 Requests from the site's pages only | `test_r031_...` in `tests/test_service.py` | In part: every response of both requests, whatever its status, and the browser's question before a request carry the permission to read only for an origin on the list (S-33); no cookie, no credentials. The site's one origin is `https://bok1c4.com` (C-006 version 0.6); the program that starts the service with it is T-14. Not proven in a browser |
 | R-032 Eval cases come only from published material | Test | Not written |
 | R-033 Telemetry | `test_r033_...` in `tests/test_telemetry.py` | In part: every request, a refused one and the ready check included, sends one trace through platform's helper to its fake receiver, with the kind of result, the counted calls (where known, OQ-063) and the time to the response; model calls are children of the request's span; after a forced response the trace is sent once the late call has ended. Not proven against the real store |
 | R-034 Published operating numbers | Test | Not written (T-11; S-32 says which questions get a row); depends on OQ-027 |
@@ -1265,7 +1273,7 @@ approved and before the code, and each names its requirement.
 | R-043 Wake time | Monitoring | Not written |
 | R-044 The visitor's address is kept nowhere | `test_r027_...` and `test_r026_r044_...` in `tests/test_service.py` | In part: the address goes only to the handling of the question, the server writes no access log, and nothing the HTTP layer logs or prints holds it; the header that carries it is given to the telemetry helper to drop, and it is found in nothing sent (`tests/test_telemetry.py`). The database is T-11 |
 | R-045 No model is named in production | `test_r045_...` in `tests/test_pipeline.py` | In part: through platform's library against its fakes, set to production, no call names a model. The service's production configuration is T-10 and T-14 |
-| R-046 A fake of the service for the site | `test_r046_...` in `tests/test_fake_service.py` | In part: the fake returns each of the seven results from its written list and the answer of the ready check (S-29), calls no model and listens on the loopback address only; nothing else in the package imports it; it refuses what the checks of R-011 and R-038 refuse, and a question that begins like one of its list and is not on it. That the deployed service treats the fake's questions as ordinary ones is proven with the HTTP layer (T-10). Its form is to be agreed with `site` (OQ-045) |
+| R-046 A fake of the service for the site | `test_r046_...` in `tests/test_fake_service.py` | In part: the fake returns each of the seven results from its written list and the answer of the ready check (S-29), calls no model and listens on the loopback address only; nothing else in the package imports it; it refuses what the checks of R-011 and R-038 refuse, and a question that begins like one of its list and is not on it; it loads nothing beyond Python's standard library, and started with a delay it answers the ready check or every question no sooner (S-34). That the deployed service treats the fake's questions as ordinary ones is proven with the HTTP layer (T-10). Its form is to be agreed with `site` (OQ-045) |
 | R-047 Old index versions are removed | `test_r047_...` in `tests/test_updater.py`, `tests/test_store_memory.py`, `tests/test_retriever.py` and `tests/test_service.py` | In part: all five criteria on the in-memory store (OQ-059); a question's retrieval records the day (S-31). The Postgres store waits on the database |
 
 ## Open questions
