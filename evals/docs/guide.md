@@ -220,6 +220,13 @@ How it ends:
 | 3 | The eval set is refused; every fault is named and nothing was run |
 | 4 | The harness failed, or `--dry` was given on `main` in CI |
 
+While a dry run calls your `prepare` and entry points, the environment
+variable `EVALS_DRY_RUN` is `1` (C005-16). You may read it, only to put a
+small fixture in place of your own data, such as a database the dry run
+cannot reach, and only the exact value `1`. With any other value or none,
+behave as in a real run. A real run never has it: the harness removes it
+before calling your code.
+
 What a dry run does not tell you: whether any answer is good. The fakes'
 answers are canned, so no check is scored. Status 0 means the files fit
 together, nothing more.

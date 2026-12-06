@@ -142,3 +142,22 @@ def spend_and_look(input):  # noqa: A002
     if calls == "raise":
         raise RuntimeError("after its model calls")
     return {"outcome": "answered", "text": "An answer.", "citations": [], "calls": calls}
+
+
+# What the project's code saw of EVALS_DRY_RUN, in its preparation and in
+# its entry point (S-22; C005-16).
+DRY_RUN_SEEN: list = []
+
+
+def prepare_and_look():
+    import os  # noqa: PLC0415 - a project's code may read the variable
+
+    DRY_RUN_SEEN.append(("prepare", os.environ.get("EVALS_DRY_RUN")))
+    return {"calls": []}
+
+
+def answer_and_look(input):  # noqa: A002
+    import os  # noqa: PLC0415
+
+    DRY_RUN_SEEN.append(("entry point", os.environ.get("EVALS_DRY_RUN")))
+    return answer(input)

@@ -16,7 +16,10 @@
   S-19, listed in CHANGELOG.md, on the usage of a case that failed
   (OQ-061), approved by the owner in chat; 2026-12-06, change S-20, listed
   in CHANGELOG.md, on a project's eval job that ended with status zero and
-  left no result (OQ-063), approved by the owner in chat
+  left no result (OQ-063), approved by the owner in chat; 2026-12-06,
+  change S-22, listed in CHANGELOG.md, on the variable that tells an entry
+  point it is in a dry run (OQ-071), agreed by `ask-boris` and approved by
+  the owner in chat
 
 This spec covers all nine goals of BRIEF.md for the first user, `ask-boris`.
 It says what the harness does, never how. A technology is named only where a
@@ -245,6 +248,9 @@ reaches its spec. See "Out of scope".
   - Given an entry point that raises an error or returns an output that
     does not meet C-005, then the dry run names the cases and ends with
     status 1; no check is scored against the fakes' answers.
+  - Given a dry run, when `prepare` and the entry points are called, then
+    the environment variable `EVALS_DRY_RUN` is `1`, and when the dry run
+    has ended it is as it was before (S-22).
 - Verified by: test
 - Depends on: platform's fake gateway, which C-009 says does not exist yet
   (its "Conformance", platform task T-12).
@@ -660,6 +666,8 @@ reaches its spec. See "Out of scope".
     made with it, then the exit status is not zero.
   - Given `--dry` on a run on `main` in CI, as the variables the workflow
     sets say, then the command ends with status 4 before anything is run.
+  - Given `EVALS_DRY_RUN` set when a real run starts, when `prepare` and
+    the entry points are called, then it is not set (S-22).
 - Verified by: test
 
 ### R-048: Thresholds equal the project's approved spec
@@ -1080,7 +1088,7 @@ test and the rest wait for a later task of the design.
 | R-006 The feature never sees what is expected | `test_r006_*` in `test_runner.py` | Built (T-07) |
 | R-007 A feature that breaks on a case fails that case | `test_r007_*` in `test_runner.py` | Built (T-07) |
 | R-008 Each case is run once | `test_r008_*` in `test_runner.py` and `test_cli.py` | Built (T-01, T-07) |
-| R-009 A dry run needs no key and spends nothing | `test_r009_*` in `tests_on_fakes/test_dry_run.py`, `test_cli.py`, `test_run_evals_sh.py` and `tests_on_fakes/test_platform_library.py` | Built (T-01, T-03, T-12) for fixed checks. Its exit statuses are those of S-18 (OQ-059). A dry run makes no judge call: the design's scripted judge calls are open as OQ-070, since a dry run can name no candidate on the fakes and has no verified judge |
+| R-009 A dry run needs no key and spends nothing | `test_r009_*` in `tests_on_fakes/test_dry_run.py`, `tests_on_fakes/test_dry_run_variable.py`, `test_cli.py`, `test_run_evals_sh.py` and `tests_on_fakes/test_platform_library.py` | Built (T-01, T-03, T-12) for fixed checks. Its exit statuses are those of S-18 (OQ-059). A dry run makes no judge call: the design's scripted judge calls are open as OQ-070, since a dry run can name no candidate on the fakes and has no verified judge. `EVALS_DRY_RUN` is `1` while a dry run calls the project's code and as it was afterwards, however it ends (S-22) |
 | R-010 Fixed checks | `test_r010_*` in `test_checks_fixed.py` | Partly (T-06): all eleven checks of C005-7, each on an output that meets it and one that does not, scored twice; the list is closed, and each check says which kind of output it applies to. An eval set that names an unknown or unfitting check, a wrong expected value or an invalid pattern is refused (T-04) |
 | R-011 Judged checks | `test_r011_*` in `test_checks_judged.py`, `test_runner.py`, `test_ending.py` and `tests_on_fakes/test_judged_real.py` | Partly (T-15): the instructions with their version, one named-model call for each judged check asking for a verdict and a sentence, and an unreadable answer ending the run as `judge_answer_unreadable` after its call is counted. A real run judges with a verified judge (`test_r011_*` in `test_realrun.py`, T-16). On `main` the command hands the run the checkout named in `EVALS_RESULTS_ROOT` (P-010 (2)); nothing sets it until platform builds that checkout, so a real run with a judged check still ends before any call |
 | R-012 No judge call for a case that already failed a fixed check | `test_r012_*` in `test_runner.py` and `tests_on_fakes/test_judged_real.py` | Built (T-07, T-15): such a case is failed, its judged checks are marked not judged, and no judge call is made for it, also through platform's fakes |
@@ -1096,7 +1104,7 @@ test and the rest wait for a later task of the design.
 | R-022 A refused or faulty model call ends the run | `test_r022_*` in `test_ending.py`, `test_runner.py` and `tests_on_fakes/test_ending_real.py` | Partly (T-10): each refusal ends the run with its own reason, for the feature's calls. A refusal ends the run with status 2 and a result with no score (`test_r022_r030_*` in `test_realrun.py`). A refused judge call ends the run with the refusal's reason, and a judge not on the allowed list is refused before any request (`test_r022_*` in `tests_on_fakes/test_judged_real.py`, T-15), where the fake gateway itself refuses |
 | R-023 The run ends itself before the job is cut off | `test_r023_*` in `test_ending.py` and `test_realrun.py` | Built for the run: the deadline between cases, and the watchdog, which writes the one result when the run is stuck inside a call. The command starts it |
 | R-024 The exit status is the verdict | `test_r024_*` in `test_cli.py` and `test_run_evals_sh.py` | Partly (T-01): the five values, zero only for passed, an unexpected error and a misused command end non-zero. The verdict of a finished run and its status are in `test_verdict.py` (T-08). A run ends with the status of its verdict and names the requirements not met (`test_r024_*` in `test_realrun.py`); from the command too (`test_r024_*` in `tests_on_fakes/test_command_run.py` and `test_cli_run.py`) |
-| R-025 Nothing lets a run pass below its thresholds | `test_r025_*` in `test_cli.py` and `tests_on_fakes/test_dry_run.py` | Partly (T-01, T-12): the declared options are exactly the known ones; the two declared variables are read in one function and can only refuse; `--dry` is refused on `main` in CI. The criterion on a run with a requirement not met waits for the real run |
+| R-025 Nothing lets a run pass below its thresholds | `test_r025_*` in `test_cli.py`, `tests_on_fakes/test_dry_run.py` and `tests_on_fakes/test_dry_run_variable.py` | Partly (T-01, T-12): the declared options are exactly the known ones; the two declared variables are read in one function and can only refuse; `--dry` is refused on `main` in CI. The criterion on a run with a requirement not met waits for the real run. A real run removes `EVALS_DRY_RUN` before any of the project's code is imported or called, and only two functions beside the reader touch the environment, for that variable alone (S-22) |
 | R-026 Only development, only through the library | `test_r026_*` in `tests_on_fakes/test_platform_library.py` | Partly (T-03): a text call and an embedding call go through platform's library to its fake gateway, as development. A run handed any environment but development ends before any call, and a whole run of the guide's example is observed on the fakes (`test_r026_*` in `test_realrun.py` and `tests_on_fakes/test_real_run.py`). The command reads `PLATFORM_ENVIRONMENT` as C009-2 allows since C-009 version 0.5, in its exact form only, and a real run outside development ends `wrong_environment` before any call (`test_r026_*` in `test_cli.py` and `tests_on_fakes/test_command_run.py`) |
 | R-027 Every run on main leaves a result | `test_r027_*` in `test_result.py` | Partly (T-11): a passed, a failed and an unfinished run each write one valid file. A run leaves exactly one file on every end (`test_realrun.py`). From the command, on `main` in CI, every end leaves one result, a refused eval set included (`test_r027_*` and `test_r003_r027_*` in `tests_on_fakes/test_command_run.py`). A job that left none gets a `no_result` result from `publish`: when its command failed, and for a project's eval job also when it ended with zero, where the publish then fails (S-20); a measurement that ended with zero publishes nothing (`test_r027_*` in `test_publish.py`, T-25) |
 | R-028 What a result of a finished run says | `test_r028_*` in `test_result.py`, `test_schema.py`, `test_evalset.py`, `test_specreader.py` and `tests_on_fakes/test_evalset_file.py` | Partly (T-04, T-05, T-11): built and valid against the schema. A judged check shows its score, the judge with its family and the judge's sentence, and a case what judging it used (T-15); the result lists the agreement of each judge used with its measurement's run id (T-16); a model's family is shown from the list of R-047 (`test_r028_r047_*` in `test_families.py`) |
