@@ -1,0 +1,33 @@
+# The family of every model that can answer for a feature or judge
+# (SPEC.md R-047, R-013). A family is the model's maker: a judge must be of
+# another family than every model that answered the case it judges.
+#
+# Keys are written `<provider>/<model id>`, as platform/config/models.yaml
+# writes them and as platform's library reports them (`Answer.provider` and
+# `Answer.model`). Every model that file names for a label, for images, as
+# the fallback or on its allowed list must be here: a test fails otherwise.
+# The embedding model answers no question and is not listed.
+#
+# Format, so that the harness's small reader can read it: one mapping
+# `families`, two-space indentation, both texts in double quotes, a family
+# in lower case, comments after `#` on lines of their own.
+#
+# Each maker was read on 2026-12-06 from the provider's own page for the
+# model, named above its entry.
+families:
+  # https://developers.cloudflare.com/workers-ai/models/granite-4.0-h-micro/
+  # The page labels the model "IBM".
+  "workers-ai/@cf/ibm-granite/granite-4.0-h-micro": "ibm"
+  # https://developers.cloudflare.com/workers-ai/models/gemma-4-26b-a4b-it/
+  # The page calls Gemma 4 Google's family of open models. Served by
+  # Cloudflare; the family is the maker, not who serves it.
+  "workers-ai/@cf/google/gemma-4-26b-a4b-it": "google"
+  # https://developers.cloudflare.com/workers-ai/models/gpt-oss-120b/
+  # The page calls these OpenAI's open-weight models.
+  "workers-ai/@cf/openai/gpt-oss-120b": "openai"
+  # https://openrouter.ai/recursive/flint-v1.1:free
+  # NOT VERIFIED as the others are. The page names the listing "Recursive:
+  # Flint 1.1 (free)" and says neither who made the model nor what model it
+  # is built on. It is listed under the name of its listing; accepted by
+  # the owner on 2026-12-06 (OQ-040).
+  "openrouter/recursive/flint-v1.1:free": "recursive"

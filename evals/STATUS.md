@@ -8,7 +8,7 @@
 | Brief | Approved 2026-12-04, amended 2026-12-04 |
 | Spec | Approved 2026-12-04, amended 2026-12-04 and 2026-12-05 |
 | Design document | Approved 2026-12-05 |
-| Code | In progress: T-01, T-03 to T-12, T-18, T-24 and T-25 built; the run itself built up to the command |
+| Code | In progress: T-01, T-03 to T-12, T-14, T-18, T-24 and T-25 built; the run itself built up to the command |
 | Eval set and published result | None |
 | Live deployment | None |
 
@@ -102,6 +102,13 @@ written first:
   with the reason `no_result` and that usage as a lower bound; zero when
   nothing usable was recorded. A command that ended with zero and left no
   result publishes nothing.
+- T-14: model families. `config/families.yaml` gives the maker of every
+  model platform's configuration names for a label, for images, as the
+  fallback or on its allowed list; a test fails when one is missing. A
+  result names the family of each model that answered. Three makers were
+  read from Cloudflare's pages; the fallback model's is not stated on its
+  provider's page and is listed as `recursive`, accepted by the owner
+  (OQ-040).
 
 `sh evals/bin/test.sh` runs two stages: tests on the standard library
 only, with no install and no network; and tests through platform's library
@@ -113,7 +120,7 @@ since platform's pull request 119.
 ## Next
 
 Wiring the run into the command once OQ-066 is answered; T-13
-(telemetry, OQ-032), T-14 (model families, OQ-040), then the judge (T-15
+(telemetry, OQ-032), then the judge (T-15
 to T-17).
 
 ## Not started, and why
@@ -122,8 +129,6 @@ to T-17).
   description must name a deploy target and `evals` has none (P-006 (a);
   platform OQ-064). The gate runs the harness's tests all the same, since platform's
   pull request 119.
-- **T-14.** Waits for the maker of the fallback model to be read from its
-  provider's page (OQ-040).
 
 ## Blocked on
 

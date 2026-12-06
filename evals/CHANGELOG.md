@@ -4,6 +4,18 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-06
 
+- Decided: OQ-040. The fallback model is listed as the family
+  `recursive`, after its listing on its provider's page, which states
+  neither its maker nor what it is built on. Accepted by the owner in chat
+  on 2026-12-06. No approved text is changed.
+- Added: `config/families.yaml`, `families.py` and the test of the list
+  against platform's model configuration (design task T-14; R-047). A
+  result now names the family of each model that answered, looked up by
+  provider and model. The makers of the three Workers AI models were read
+  from Cloudflare's own pages on 2026-12-06. The fallback model's maker
+  is not stated on OpenRouter's page; it is listed as `recursive`, after
+  its listing, marked not verified, and put to the owner (OQ-040). 12
+  tests, written first. No approved text is changed.
 - Added: `usagefile.py` and the `no_result` result (design task T-25;
   R-020, R-027, R-030). A run on `main` keeps `usage.json` in its output
   folder from its start; `publish --command-failed` publishes a

@@ -15,7 +15,7 @@ command does not start a real run.
 What is not built here yet: judged checks (T-15, T-16), so an eval set
 that names one ends as "judge not verified", which is also true, since no
 judge has been measured; what is left of the day's allowance (R-021, T-20);
-telemetry (T-13); and a model's family (T-14).
+and telemetry (T-13).
 """
 
 from __future__ import annotations
@@ -27,6 +27,7 @@ from pathlib import Path
 from typing import Any, TextIO
 
 from portfolio_evals import allowance, ending, result, runner, usagefile, verdict
+from portfolio_evals import families as family_list
 from portfolio_evals.evalset import Loaded
 from portfolio_evals.status import ExitStatus
 
@@ -169,7 +170,7 @@ def run(  # noqa: PLR0913 - what a run is handed, each named
             requirements_without_case=loaded.requirements_without_case,
             meter=meter,
             prepared=prepared[0],
-            families=families or {},
+            families=family_list.load() if families is None else families,
         )
     )
     return verdict.exit_status(run_verdict)

@@ -236,8 +236,10 @@ def _answered_by(
         if call["kind"] != "text":
             continue
         model: dict[str, Any] = {"provider": call["provider"], "model": call["model"]}
-        if call["model"] in families:
-            model["family"] = families[call["model"]]
+        # R-047: the list is keyed by provider and model.
+        family = families.get(f"{call['provider']}/{call['model']}")
+        if family is not None:
+            model["family"] = family
         model["fell_back"] = call["fell_back"]
         if model not in models:
             models.append(model)
