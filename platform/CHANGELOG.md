@@ -4,6 +4,11 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-06
 
+- Added: ADR-0007, Proposed: one job of the gate, `publish`, may write
+  the branch `eval-results`, with the safeguards the owner allowed (D-073,
+  pending in the coordinating session). For the owner's approval as a
+  design amendment, with the two repository changes it needs (OQ-075).
+  Nothing is built.
 - Added: `platformctl record`, `internal/monthlyrecord` and
   `costs/manual.yaml` (T-19, second part; R-030, R-032 to R-034, R-049):
   the monthly cost record from the figures the owner types, with
