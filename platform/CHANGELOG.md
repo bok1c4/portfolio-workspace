@@ -4,6 +4,9 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-06
 
+- Added: OQ-069, two notes for work not started: the publish job must run
+  only for a project that names an `evals` command, and a new model in
+  `config/models.yaml` fails the gate until `evals` lists its family.
 - Corrected: SPEC.md said the database provider was "open again". Neon
   stands, by the owner's word of 2026-12-06 in the coordinating session
   ("Neon stands, merge"), as that session relayed it. No requirement
