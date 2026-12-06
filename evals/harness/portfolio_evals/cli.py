@@ -13,9 +13,10 @@ import datetime
 import os
 import re
 import sys
-from collections.abc import Sequence
+from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass
 from pathlib import Path
+from typing import Any
 
 from portfolio_evals.status import ExitStatus
 
@@ -50,11 +51,34 @@ OPTIONS: tuple[Option, ...] = (
            value=True),
 )
 
-# Environment variables the harness itself reads: the two GitHub sets for a
-# workflow run, which say whether this is a run on `main` in CI. They can
-# only refuse: a dry run there (R-025), and a publish anywhere else (R-037).
-# `_workflow_variables` is the one place that reads them.
-VARIABLES_READ: tuple[str, ...] = ("GITHUB_ACTIONS", "GITHUB_REF")
+# Environment variables the harness itself reads; `_workflow_variables` is
+# the one place that reads them. None is a key.
+# - GITHUB_ACTIONS and GITHUB_REF, set by GitHub, say whether this is a run
+#   on `main` in CI. They can only refuse: a dry run there (R-025), and a
+#   publish anywhere else (R-037).
+# - On `main` in CI, the others say who the run is and where its one result
+#   file goes (R-027, R-049): the commit and the run's address from GitHub,
+#   and the four EVALS_ values the gate's eval job sets in a step with no
+#   secret (OQ-066). A value missing or malformed there ends the command with
+#   status 4 before anything runs; none of them can make a run pass.
+# - PLATFORM_ENVIRONMENT says whether a real run may start (R-026). It is
+#   the one variable of C009-2 a consumer may read (C-009 version 0.5,
+#   platform OQ-073), and only to refuse work in the wrong environment.
+VARIABLES_READ: tuple[str, ...] = (
+    "GITHUB_ACTIONS",
+    "GITHUB_REF",
+    "GITHUB_SHA",
+    "GITHUB_SERVER_URL",
+    "GITHUB_REPOSITORY",
+    "GITHUB_RUN_ID",
+    "EVALS_PROJECT",
+    "EVALS_KIND",
+    "EVALS_RAN_AT",
+    "EVALS_RESULT_DIR",
+    "PLATFORM_ENVIRONMENT",
+)
+# The two values C009-2 knows; anything else is neither.
+_ENVIRONMENTS = ("development", "production")
 
 
 def _workflow_variables() -> dict[str, str]:
@@ -106,14 +130,74 @@ class _DryOnMain(Exception):
     """`--dry` was given to a run on `main` in CI."""
 
 
+class _WorkflowValueWrong(Exception):
+    """On `main` in CI, a value the workflow must give is missing or malformed.
+    The message names the variable, never its value."""
+
+
+_COMMIT = re.compile(r"^[0-9a-f]{40}$")
+_PROJECT = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_.-]*$")
+_RAN_AT = "%Y-%m-%dT%H:%M:%SZ"
+
+
+def _environment() -> str | None:
+    """The environment this run was started in (R-026): `development`,
+    `production`, or None for a missing, empty or other value, taken only
+    in its exact form as C009-2 asks. A real run starts only in
+    `development`; anything else ends it as `wrong_environment` before any
+    call."""
+    value = _workflow_variables().get("PLATFORM_ENVIRONMENT")
+    return value if value in _ENVIRONMENTS else None
+
+
+def _run_on_main(workflow: Mapping[str, str]) -> tuple[Any, Path]:
+    """Who a run on `main` in CI is and where its result goes, as the
+    workflow gives them (R-049)."""
+    from portfolio_evals import result
+
+    def value(name: str, valid: Callable[[str], bool]) -> str:
+        given = workflow.get(name, "")
+        if not given or not valid(given):
+            raise _WorkflowValueWrong(name)
+        return given
+
+    commit = value("GITHUB_SHA", lambda v: bool(_COMMIT.match(v)))
+    project = value("EVALS_PROJECT", lambda v: bool(_PROJECT.match(v)))
+    # `run` runs an eval set; a measurement of a judge is `measure`'s.
+    kind = value("EVALS_KIND", lambda v: v == "eval")
+    ran_at_text = value("EVALS_RAN_AT", _is_ran_at)
+    folder = Path(value("EVALS_RESULT_DIR", lambda v: True))
+    ran_at = datetime.datetime.strptime(ran_at_text, _RAN_AT).replace(tzinfo=datetime.UTC)
+    server = workflow.get("GITHUB_SERVER_URL", "")
+    repository = workflow.get("GITHUB_REPOSITORY", "")
+    run_number = workflow.get("GITHUB_RUN_ID", "")
+    address = None
+    if server.startswith("https://") and repository and run_number.isdigit():
+        address = f"{server}/{repository}/actions/runs/{run_number}"
+    identity = result.Identity(
+        project=project, kind=kind, commit=commit, ran_at=ran_at, ci_run_url=address
+    )
+    return identity, folder
+
+
+def _is_ran_at(text: str) -> bool:
+    try:
+        datetime.datetime.strptime(text, _RAN_AT)
+    except ValueError:
+        return False
+    return True
+
+
 def run_eval_set(*, eval_set: Path, dry: bool) -> ExitStatus:
     """Run one eval set and return its verdict.
 
     The eval set is read, held to C-005 and to the project's spec, and its
     entry points are found; a fault in any of these is a refusal (R-003).
     With `dry`, the cases are then given to their entry points on platform's
-    fakes (R-009). A real run to a verdict and a result is not built yet; it
-    never returns a pass.
+    fakes (R-009). Otherwise the run is made to its verdict (`realrun`). On
+    `main` in CI, who the run is and where its one result goes come from the
+    workflow, and every end leaves that result, a refused eval set included
+    (R-027, R-049).
     """
     # Imported here: reading an eval set needs the built environment, and the
     # command's own handling of a misused command line must not.
@@ -123,10 +207,13 @@ def run_eval_set(*, eval_set: Path, dry: bool) -> ExitStatus:
 
     # R-023: the 25 minutes count from when the command started.
     deadline = ending.Deadline()
-    if dry and on_main_in_ci(_workflow_variables(), dry=False):
+    workflow = _workflow_variables()
+    on_main = on_main_in_ci(workflow, dry=False)
+    if dry and on_main:
         # A dry run measures nothing, so on `main` it must never stand in
         # for the run that gates a deploy (R-025).
         raise _DryOnMain
+    identity, folder = _run_on_main(workflow) if on_main else (None, None)
 
     try:
         loaded = evalset_file.load(eval_set)
@@ -135,12 +222,22 @@ def run_eval_set(*, eval_set: Path, dry: bool) -> ExitStatus:
         print("portfolio_evals: the eval set is refused; nothing was run", file=sys.stderr)
         for fault in refused.faults:
             print(f"  - {fault}", file=sys.stderr)
+        if identity is not None and folder is not None:
+            # R-027: a run on `main` leaves a result whatever its end.
+            from portfolio_evals import allowance, result
+
+            meter = allowance.Meter(allowance.RUN_UNITS, allowance.RUN_REQUESTS)
+            result.write(result.did_not_finish(identity, "invalid_eval_set", meter=meter), folder)
         return ExitStatus.REFUSED
     if dry:
         from portfolio_evals import dryrun
 
         return dryrun.run(loaded, deadline)
-    raise NotImplementedError("running an eval set is not built yet")
+    from portfolio_evals import realrun
+
+    return realrun.run(
+        loaded, deadline, environment=_environment(), identity=identity, folder=folder
+    )
 
 
 _COMMIT = re.compile(r"^[0-9a-f]{40}$")
@@ -250,8 +347,12 @@ def main(argv: Sequence[str]) -> int:
             file=sys.stderr,
         )
         return ExitStatus.HARNESS_FAILED.value
-    except NotImplementedError:
-        print("portfolio_evals: running an eval set is not built yet", file=sys.stderr)
+    except _WorkflowValueWrong as wrong:
+        print(
+            f"portfolio_evals: a run on main in CI needs {wrong} from the workflow, and it is "
+            "missing or not in its form; nothing was run",
+            file=sys.stderr,
+        )
         return ExitStatus.HARNESS_FAILED.value
     except Exception as error:  # noqa: BLE001 - the last line of defence (R-024)
         # R-042: an error is reported by its kind, never by its text.

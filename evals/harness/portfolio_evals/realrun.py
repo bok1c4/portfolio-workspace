@@ -6,11 +6,10 @@ environment (R-026), then verified judges (R-014). Then the preparation
 (R-045), the cases, each once (R-008), and the end: the totals once more
 (R-020), the requirements, the verdict, the result and the status.
 
-Who the run is and where its file goes are handed in, never read here. A
-run that is not on `main` in CI is given neither: it gets its verdict and
-writes no file (R-037). So is the environment: how the command learns
-these from the workflow is not settled (OQ-066), and until it is the
-command does not start a real run.
+Who the run is and where its file goes are handed in, never read here; the
+command reads them from the workflow (R-049). A run that is not on `main`
+in CI is given neither: it gets its verdict and writes no file (R-037). So
+is the environment (R-026), which the command reads as C009-2 allows.
 
 What is not built here yet: judged checks (T-15, T-16), so an eval set
 that names one ends as "judge not verified", which is also true, since no

@@ -4,6 +4,25 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-06
 
+- Changed: the command reads `PLATFORM_ENVIRONMENT`, as C-009 allows
+  since its version 0.5 (platform pull request 161), and starts a real run
+  only on exactly `development` (R-026). OQ-066 resolved. A real run is
+  no longer blocked by the harness; the guide now says that naming an
+  `evals` command starts real runs on `main`. 3 tests added and the
+  command's tests changed first.
+- Changed: P-011 (b) sent to platform at the owner's word: a change to
+  C009-2 letting a consumer read `PLATFORM_ENVIRONMENT`, or a public call
+  in the library that gives the environment.
+- Added: the command starts a real run (OQ-066, at the owner's word in
+  chat). On `main` in CI it reads who the run is and where its result goes
+  from the gate's eval job (`GITHUB_SHA`, the run's address, and the four
+  `EVALS_` values platform's pull request 155 sets), refuses with status 4
+  when one is missing or malformed, and every end leaves one result, a
+  refused eval set included. The harness's declared variables grow from
+  two to ten; none is a key. It does not read `PLATFORM_ENVIRONMENT`
+  (C009-2), so every real run ends as `wrong_environment` before any call
+  until OQ-066 (a) is settled. 11 tests, written first, and three older
+  ones changed. The guide says not to name an `evals` command yet.
 - Changed: OQ-066 notes platform's answer: the gate's eval job sets the
   four variables proposed in P-010 and uploads the result folder. Whether
   the harness may read `PLATFORM_ENVIRONMENT` is still open.

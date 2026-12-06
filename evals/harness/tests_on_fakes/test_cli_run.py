@@ -60,10 +60,13 @@ class TheCommandOnAFile(unittest.TestCase):
     def tearDown(self) -> None:
         self._tmp.cleanup()
 
-    def command(self, text: str | None) -> subprocess.CompletedProcess:
+    def command(self, text: str | None, extra: dict | None = None) -> subprocess.CompletedProcess:
         if text is not None:
             self.file.write_text(text)
-        env = dict(os.environ)
+        # Not a run on main in CI, whatever machine runs this test.
+        env = {k: v for k, v in os.environ.items()
+               if not k.startswith(("EVALS_", "GITHUB_")) and k != "PLATFORM_ENVIRONMENT"}
+        env.update(extra or {})
         env["PYTHONPATH"] = str(HARNESS_DIR)
         return subprocess.run(
             [sys.executable, "-m", "portfolio_evals", "run", str(self.file)],
@@ -91,12 +94,17 @@ class TheCommandOnAFile(unittest.TestCase):
         self.assertEqual(done.returncode, 3)
         self.assertIn("answer", done.stderr)
 
-    def test_r024_a_good_eval_set_is_never_a_pass_while_running_is_not_built(self) -> None:
-        # The eval set is accepted, but scoring a run to its verdict and
-        # writing its result are not built yet (T-09 to T-11): status 4.
+    def test_r026_without_the_environment_a_good_eval_set_is_not_run(self) -> None:
         done = self.command(EVAL_SET)
-        self.assertEqual(done.returncode, 4)
-        self.assertIn("not built yet", done.stderr)
+        self.assertEqual(done.returncode, 2, done.stderr)
+        self.assertIn("not started in development", done.stdout)
+        self.assertNotIn("Traceback", done.stderr)
+
+    def test_r024_r026_in_development_a_good_eval_set_runs_to_its_verdict(self) -> None:
+        # The fake project's entry point calls no model.
+        done = self.command(EVAL_SET, {"PLATFORM_ENVIRONMENT": "development"})
+        self.assertEqual(done.returncode, 0, done.stderr)
+        self.assertIn("passed", done.stdout)
 
 
 if __name__ == "__main__":
