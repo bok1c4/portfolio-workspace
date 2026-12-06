@@ -4,6 +4,14 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-06
 
+- Changed: the code follows amendments S-29 to S-31. The ready check
+  answers from the running process and uses no store (`service.py`). The
+  pipeline no longer asks for the index before a question is opened and
+  is handed no store; the retriever asks, after the embedding was
+  answered and before it searches, whether the index holds its version,
+  and records the day against it (`pipeline.py`, `retriever.py`). The
+  fake's ready check has one answer; `POST /fake/ready` and `--not-ready`
+  are gone (`fake_service.py`). Tests changed first and seen failing.
 - Decided: amendments S-29 to S-32 approved by the owner in chat on
   2026-12-06 (D-008). They follow platform's draft rule C011-22: no
   database connection before a model call of the request was answered.

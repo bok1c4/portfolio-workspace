@@ -2,7 +2,7 @@
 
 Design task T-10 (docs/design.md, "Components", "The 60 seconds" and
 "Deployment and operations"). SPEC.md R-011, R-012, R-015, R-027, R-031,
-R-038, R-040, R-042, R-044 and the ready check's part of R-047.
+R-038, R-040, R-042, R-044.
 
     GET  /v1/ready
     POST /v1/questions
@@ -20,6 +20,10 @@ or "unavailable". A call still in progress then cannot be stopped; it is
 left to end and its result is discarded (R-042, S-19). An error the
 pipeline does not turn into a result is "unavailable" too, and its text
 is shown and logged nowhere (R-040; OPEN_QUESTIONS.md, OQ-056).
+
+The ready check answers from the running process alone: no model, no
+count, no database (R-015, S-29). A question reaches the database only
+through the retriever, after its first model call was answered (S-30).
 
 Building the application reads no store and calls nothing (R-024).
 
@@ -95,15 +99,15 @@ def create_app(
     outcome. Left out, it is the pipeline with the retriever, on `store`.
     """
     if handle is None:
-        retrieve = retriever.retriever(store, settings.index_version, cutoff=settings.cutoff)
+        retrieve = retriever.retriever(
+            store, settings.index_version, cutoff=settings.cutoff, now=now
+        )
 
         def handle(asked: request.Question, address: str, started: float) -> Outcome:
             return pipeline.handle(
                 asked.question,
                 asked.earlier_turns,
                 visitor_address=address,
-                store=store,
-                index_version=settings.index_version,
                 retrieve=retrieve,
                 suggestion=settings.suggestion,
                 now=now(),
@@ -111,16 +115,10 @@ def create_app(
                 clock=clock,
             )
 
-    def ready(_: Request) -> JSONResponse:
-        # Runs in a worker thread: the store is synchronous.
-        try:
-            is_ready = store.version_is_complete(settings.index_version)
-            if is_ready:
-                # At most once a day; the store leaves a day already noted (R-047).
-                store.record_use(settings.index_version, now().date())
-        except Exception:  # noqa: BLE001 - the database cannot be reached: not ready (S-20)
-            is_ready = False
-        return JSONResponse({"ready": is_ready}, status_code=200 if is_ready else 503)
+    async def ready(_: Request) -> JSONResponse:
+        # Awake is all it says. Anyone can send it in any number, so it
+        # opens no database connection (S-29).
+        return JSONResponse({"ready": True})
 
     async def ask(incoming: Request) -> JSONResponse:
         started = clock()

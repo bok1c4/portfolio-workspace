@@ -12,6 +12,7 @@ last ones run it through platform's real library against platform's fakes
 """
 
 import ast
+import inspect
 from dataclasses import dataclass, replace
 from datetime import UTC, datetime
 from pathlib import Path
@@ -24,7 +25,6 @@ from portfolio_platform_fakes.model_access import ModelAccessFakes
 from ask_boris import chunker, pipeline
 from ask_boris.chunker import Source
 from ask_boris.pipeline import Retrieved
-from ask_boris.store import InMemoryStore
 
 NOW = datetime(2026, 12, 5, 12, 0, tzinfo=UTC)
 MODEL = "bge-m3"
@@ -46,15 +46,6 @@ def _passage(n: int, body: str | None = None, path: str | None = None):
 
 
 P1, P2, P3 = _passage(1, "The service runs on Railway."), _passage(2), _passage(3)
-
-
-def _store(complete: bool = True) -> InMemoryStore:
-    store = InMemoryStore()
-    store.add_embeddings(MODEL, {p.text_hash: (1.0, 0.0) for p in (P1, P2, P3)})
-    store.write_version(VERSION, MODEL, [P1, P2, P3])
-    if complete:
-        store.complete_version(VERSION, units=1.0, at=NOW)
-    return store
 
 
 @dataclass
@@ -147,8 +138,6 @@ NOTHING = Retrieved(passages=(), calls=(EMBED_CALL,))
 def _handle(script, retrieval=None, *, question="How is it hosted?", turns=(), **changes):
     options = {
         "visitor_address": ADDRESS,
-        "store": _store(),
-        "index_version": VERSION,
         "retrieve": retrieval or Retrieval(FOUND),
         "suggestion": SUGGESTION,
         "now": NOW,
@@ -402,25 +391,50 @@ def test_r040_a_question_that_cannot_be_opened_is_unavailable():
     assert outcome.result.kind == "unavailable" and outcome.calls == []
 
 
-def test_r040_an_index_without_this_builds_version_is_unavailable_before_anything_is_asked():
-    script, retrieval = Script("never asked"), Retrieval(FOUND)
-    outcome = _handle(script, retrieval, store=_store(complete=False))
+def test_r040_s30_an_index_without_this_builds_version_is_unavailable_at_retrieval():
+    # The retriever finds that the index lacks its version (S-30).
+    script = Script("QUERY q", "never asked")
+    outcome = _handle(script, Retrieval(LookupError("no complete version")))
     assert outcome.result.kind == "unavailable"
-    # No question is opened, so no model is called and no count can change (S-20).
-    assert script.addresses == [] and script.calls == [] and retrieval.queries == []
-    assert outcome.calls == []
+    # The first call was made and stays counted; no further call is made.
+    assert len(script.calls) == 1
+    assert [call["kind"] for call in outcome.calls] == ["text"]
 
 
-def test_r040_a_database_that_cannot_be_reached_is_unavailable_before_anything_is_asked():
-    class Unreachable(InMemoryStore):
-        def version_is_complete(self, version):
-            raise ConnectionError("could not connect to db.internal:5432")
-
-    script = Script("never asked")
-    outcome = _handle(script, store=Unreachable())
+def test_r040_s30_a_database_that_cannot_be_reached_shows_nothing_of_itself():
+    script = Script("QUERY q", "never asked")
+    error = ConnectionError("could not connect to db.internal:5432")
+    outcome = _handle(script, Retrieval(error))
     assert outcome.result.kind == "unavailable"
     assert "db.internal" not in outcome.result.text
-    assert script.addresses == [] and script.calls == []
+    assert len(script.calls) == 1
+
+
+@pytest.mark.parametrize(
+    "first",
+    [
+        "DECLINE out_of_scope",
+        models.LimitReached("visitor", limit="per_visitor"),
+        models.LimitReached("daily", limit="daily"),
+        models.NoCapacity("none"),
+        models.ModelFault("fault"),
+    ],
+    ids=["declined", "per-visitor limit", "daily limit", "no capacity", "fault"],
+)
+def test_r040_s30_retrieval_is_not_reached_before_a_model_call_was_answered(first):
+    # Retrieval is the pipeline's only way to the database, so a question
+    # that is refused by a limit, finds no capacity or fails opens no
+    # connection; a declined one, whose call was answered, opens none either.
+    script, retrieval = Script(first, first), Retrieval(FOUND)
+    outcome = _handle(script, retrieval)
+    assert outcome.result.kind in {"declined", "limit_reached", "no_capacity", "unavailable"}
+    assert retrieval.queries == []
+
+
+def test_r040_s30_the_pipeline_is_handed_no_store():
+    # It reaches the database through the retriever alone.
+    parameters = inspect.signature(pipeline.handle).parameters
+    assert "store" not in parameters and "index_version" not in parameters
 
 
 def test_r040_a_database_that_fails_during_retrieval_is_unavailable_with_no_further_call():
@@ -596,8 +610,6 @@ def _scripted_gateway(fakes, *texts):
 def _handle_for_real(**changes):
     options = {
         "visitor_address": ADDRESS,
-        "store": _store(),
-        "index_version": VERSION,
         "retrieve": Retrieval(Retrieved(passages=(P1, P2))),
         "suggestion": SUGGESTION,
         "now": NOW,

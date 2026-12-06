@@ -73,11 +73,10 @@ Proposed until the site's spec is approved (D-067, D-069).
   readings of R-047) and OQ-060 (three points of the HTTP layer).
 - The owner answers OQ-038 and supplies the profile and the repository
   list (OQ-017).
-- Build what the owner approved on 2026-12-06 (S-29 to S-32), tests
-  first: the ready check reads no database and the fake has one answer
-  (S-29); the index check and the record of the day move to retrieval
-  (S-30, S-31). S-32 comes with the day's numbers (T-11). Until then the
-  code on `main` still follows the earlier text.
+- S-29, S-30 and S-31 are built: the ready check uses no store and the
+  fake has one answer; the index is asked for and the day recorded at
+  retrieval, after the first call. S-32 comes with the day's numbers
+  (T-11).
 - `platform` answers proposals P-008 and P-010 (its OQ-064).
 
 ## Blocked on

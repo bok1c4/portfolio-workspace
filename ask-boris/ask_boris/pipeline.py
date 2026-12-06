@@ -5,9 +5,10 @@ which is task T-07 and is handed in as a function. SPEC.md R-001, R-005,
 R-006, R-008, R-009, R-010, R-013, R-014, R-020, R-021, R-028, R-029,
 R-030, R-040, R-042 and R-045.
 
-One question is: a check that the index holds this build's version; a
-first text call that decides whether the question is in scope and rewrites
-it to stand alone; retrieval; a second text call that answers from the
+One question is: a first text call that decides whether the question is
+in scope and rewrites it to stand alone; retrieval, which is the only step
+that reaches the database and so comes only after a call was answered
+(S-30); a second text call that answers from the
 retrieved passages; and the line-by-line check of that answer
 (`ask_boris.answer`). Every text call is made inside one question of
 platform's library, and no call names a model.
@@ -38,7 +39,6 @@ from portfolio_platform import models
 from ask_boris import answer, results
 from ask_boris.chunker import Passage
 from ask_boris.results import Result
-from ask_boris.store import IndexStore
 
 # SPEC.md R-042, starting values: a question ends within 60 seconds, and no
 # call of the library is started with less than 25 of them left.
@@ -134,8 +134,6 @@ def handle(
     earlier_turns: Sequence[Turn],
     *,
     visitor_address: str,
-    store: IndexStore,
-    index_version: str,
     retrieve: Callable[[str], Retrieved],
     suggestion: str,
     now: datetime,
@@ -145,21 +143,14 @@ def handle(
 ) -> Outcome:
     """Handle one question that has passed the checks on a request.
 
-    `index_version` is the version this build serves. `retrieve` is the
-    retriever, bound to that version. `suggestion` is the example question
+    `retrieve` is the retriever, bound to the index version this build
+    serves. It is the pipeline's only way to the database, and it is not
+    called before the first call was answered (S-30). `suggestion` is the example question
     a declined result shows. `now` is the time of the request, for the
     hour a limit starts again. `started` is the reading of `clock` when the
     request arrived; the 60 seconds run from there.
     """
     run = _Run(clock, clock() if started is None else started)
-
-    # Is the index there? Before anything is asked, so that no model is
-    # called and no count changes when it is not (S-20).
-    try:
-        if not store.version_is_complete(index_version):
-            return Outcome(results.unavailable())
-    except Exception:  # noqa: BLE001 - any failure of the database is "unavailable" (R-040)
-        return Outcome(results.unavailable())
 
     try:
         with open_question(visitor_address) as asking:
@@ -192,7 +183,7 @@ def _steps(run, asking, question, earlier_turns, retrieve, suggestion) -> Result
             return retrieve(query)
         except models.ModelAccessError:
             raise
-        except Exception:  # noqa: BLE001 - the database failed: no further call (R-040)
+        except Exception:  # noqa: BLE001 - no index of this version, or the database failed (R-040)
             raise _Stop(results.unavailable()) from None
 
     found = run.attempt(search)

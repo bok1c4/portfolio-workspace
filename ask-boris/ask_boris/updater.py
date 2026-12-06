@@ -140,7 +140,7 @@ def _versions_to_remove(
 
     Kept: the version just completed and the four completed most recently
     before it; any version completed in the last 24 hours; any version a
-    ready check used in the last 7 days. A version that was never completed
+    question was answered from in the last 7 days. A version that was never completed
     is none of these, and no other update can be writing it while this one
     holds the store.
     """

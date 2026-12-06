@@ -1,7 +1,7 @@
 """The fake of the service, for the site's tests (design task T-16).
 
 SPEC.md R-046: "a fake of the service, as a program of its own, that
-returns each of the seven results and both answers of the ready check in
+returns each of the seven results and the answer of the ready check in
 the form C-006 gives them." The form is still to be agreed with `site`
 (OQ-045).
 
@@ -10,6 +10,7 @@ this process and talk to it there; nothing leaves the machine.
 """
 
 import ast
+import inspect
 import json
 import threading
 import urllib.error
@@ -222,46 +223,23 @@ def test_r046_the_list_can_be_printed_for_whoever_writes_the_sites_tests(capsys)
         assert question in printed
 
 
-# --- R-046, second criterion: both answers of the ready check ---------------
+# --- R-046, second criterion: the answer of the ready check (S-29) -----------
 
 
-def test_r046_set_to_ready_the_ready_check_answers_200_ready_true(fake):
+def test_r046_the_ready_check_answers_200_ready_true(fake):
     status, body, _ = _call(f"{fake}/v1/ready")
     assert (status, body) == (200, {"ready": True})
 
 
-def test_r046_set_to_not_ready_the_ready_check_answers_503_ready_false(fake):
-    status, body, _ = _call(f"{fake}/fake/ready", {"ready": False})
-    assert status == 200 and body == {"ready": False}
-    status, body, _ = _call(f"{fake}/v1/ready")
-    assert (status, body) == (503, {"ready": False})
-    # And back again, so one running fake serves a whole test run.
-    _call(f"{fake}/fake/ready", {"ready": True})
-    status, body, _ = _call(f"{fake}/v1/ready")
-    assert (status, body) == (200, {"ready": True})
-
-
-def test_r046_while_not_ready_every_question_is_unavailable(fake):
-    # C-006, rule C006-4: "A question sent in that state is answered
-    # `unavailable`."
-    _call(f"{fake}/fake/ready", {"ready": False})
-    status, body, _ = _ask(fake, "fake: answered")
-    assert status == 503 and body["result"] == "unavailable"
-
-
-def test_r046_the_fake_can_start_not_ready():
-    server = fake_service.make_server(port=0, ready=False)
-    thread = threading.Thread(
-        target=server.serve_forever, kwargs={"poll_interval": 0.01}, daemon=True
-    )
-    thread.start()
-    try:
-        status, body, _ = _call(f"http://127.0.0.1:{server.server_address[1]}/v1/ready")
-        assert (status, body) == (503, {"ready": False})
-    finally:
-        server.shutdown()
-        server.server_close()
-        thread.join(timeout=5)
+def test_r046_s29_the_fake_cannot_be_set_to_not_ready(fake, capsys):
+    # C-006 version 0.5 has one answer of the ready check.
+    status, _, _ = _call(f"{fake}/fake/ready", {"ready": False})
+    assert status == 404
+    assert _call(f"{fake}/v1/ready")[:2] == (200, {"ready": True})
+    assert "ready" not in inspect.signature(fake_service.make_server).parameters
+    with pytest.raises(SystemExit):
+        fake_service.main(["--not-ready", "--list"])
+    capsys.readouterr()
 
 
 # --- what a page in a browser needs to reach the fake -----------------------
