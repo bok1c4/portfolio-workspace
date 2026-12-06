@@ -16,8 +16,9 @@ else is not published; a did-not-finish result with the reason
 A file that is not a result of C-010 at all is refused in the same way: it
 does not match its job either (owner, OQ-067).
 
-Not built here: the result for a job that left no file (`no_result`,
-T-25); until then such a job publishes nothing and the publish fails.
+A job whose command failed or was cut off and left no file gets a
+did-not-finish result with the reason `no_result`, with the usage the run
+last recorded (T-25; R-027, R-030).
 """
 
 from __future__ import annotations
@@ -31,7 +32,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
-from portfolio_evals import result, schema
+from portfolio_evals import result, schema, usagefile
 from portfolio_evals.result import Identity
 
 INDEX = "index.json"
@@ -58,6 +59,8 @@ class Published:
 
     path: Path
     refused: tuple[str, ...]
+    # True when the job left no file and a `no_result` result was placed.
+    no_result: bool = False
 
 
 def kind_for(project: str) -> str:
@@ -161,11 +164,20 @@ def build_index(root: Path, project: str) -> dict[str, Any]:
     return index
 
 
-def publish(file: Path, *, root: Path, identity: Identity) -> Published:
+def publish(
+    file: Path, *, root: Path, identity: Identity, command_failed: bool = False
+) -> Published | None:
     """Place the job's result under `root` and rebuild its project's list.
 
-    `identity` is what the workflow says the run is. Raises `PublishFailed`
-    when nothing could be published.
+    `identity` is what the workflow says the run is. `command_failed` says
+    that the job's command ended with a non-zero status or was cut off:
+    when it then left no file, a `no_result` result is placed, with the
+    usage the run last recorded beside where its file would be (R-027,
+    R-030). A command that ended with zero and left no file had nothing to
+    publish (R-015): nothing is placed and None is returned.
+
+    Raises `PublishFailed` when something should have been published and
+    was not.
     """
     if not _PROJECT.match(identity.project):
         raise PublishFailed("the project's name is not a folder name; not published")
@@ -174,12 +186,33 @@ def publish(file: Path, *, root: Path, identity: Identity) -> Published:
             f"the job of the project {identity.project} publishes only the kind "
             f"{kind_for(identity.project)}; not published"
         )
-    try:
-        content = file.read_bytes()
-    except OSError:
-        raise PublishFailed("the job left no result file that can be read; not published") from None
     says = _says(identity)
-    document = _result_in(content)
+    no_result = False
+    try:
+        content: bytes | None = file.read_bytes()
+    except FileNotFoundError:
+        content = None
+    except OSError:
+        raise PublishFailed("the job's result file cannot be read; not published") from None
+    if content is None:
+        if not command_failed:
+            return None
+        recorded = usagefile.read(file.parent / usagefile.FILE_NAME)
+        made = (
+            result.no_result(identity)
+            if recorded is None
+            else result.no_result(
+                identity,
+                units=recorded.workers_ai_units,
+                requests=recorded.openrouter_requests,
+                estimated=recorded.estimated,
+                preparation_units=recorded.preparation_workers_ai_units,
+            )
+        )
+        content, no_result = _text(made), True
+        document = made
+    else:
+        document = _result_in(content)
     if document is None:
         # Not a result of C-010 at all, which is also what a file is that
         # names a kind its project may not publish: the schema holds a
@@ -210,7 +243,7 @@ def publish(file: Path, *, root: Path, identity: Identity) -> Published:
         raise PublishFailed(
             f"the list of results could not be written ({type(error).__name__}); not published"
         ) from None
-    return Published(path, refused)
+    return Published(path, refused, no_result)
 
 
 def _git(root: Path, *args: str) -> str:

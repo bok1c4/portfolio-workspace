@@ -12,7 +12,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from portfolio_evals import ending, realrun, result, schema
+from portfolio_evals import ending, realrun, result, schema, usagefile
 from portfolio_evals.evalset import Loaded
 from portfolio_evals.status import ExitStatus
 from tests.fake_project import entry
@@ -62,7 +62,8 @@ class ARun(unittest.TestCase):
 
     def written(self) -> dict:
         files = sorted(p.name for p in self.folder.iterdir())
-        self.assertEqual(files, [result.FILE_NAME])
+        # One result, and beside it the usage the run kept while it ran (R-020).
+        self.assertEqual(files, [result.FILE_NAME, usagefile.FILE_NAME])
         document = json.loads((self.folder / result.FILE_NAME).read_text())
         self.assertEqual(schema.faults(document), [])
         return document

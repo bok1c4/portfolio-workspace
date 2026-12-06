@@ -127,3 +127,18 @@ def stuck(input):  # noqa: A002
     RECEIVED.append(input)
     time.sleep(STUCK[0])
     return {"outcome": "answered", "text": "An answer.", "citations": [], "calls": [_call()]}
+
+
+# The file `spend_and_look` reads before it answers, and what it found.
+LOOK_AT: list = [None]
+SEEN: list = []
+
+
+def spend_and_look(input):  # noqa: A002
+    """Like `spend`, but first reads a file the harness keeps while it runs."""
+    RECEIVED.append(input)
+    SEEN.append(LOOK_AT[0].read_text() if LOOK_AT[0].exists() else None)
+    calls = SPENDING.pop(0)
+    if calls == "raise":
+        raise RuntimeError("after its model calls")
+    return {"outcome": "answered", "text": "An answer.", "citations": [], "calls": calls}

@@ -16,7 +16,7 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
-from portfolio_evals import allowance, publish, result, schema
+from portfolio_evals import allowance, publish, result, schema, usagefile
 from portfolio_evals.status import ExitStatus
 from tests.test_cli import run_main
 from tests.test_result import BAD, GOOD, IDENTITY, finished
@@ -240,11 +240,66 @@ class OnlyWhatTheWorkflowSays(Publishing):
                 for content in self.tree().values():
                     self.assertNotIn(b"MARKER", content)
 
-    def test_r027_a_job_that_left_no_file_is_not_published_here(self) -> None:
-        # The `no_result` result for such a job is T-25's and not built.
-        with self.assertRaises(publish.PublishFailed):
-            publish.publish(self.job / "missing.json", root=self.root, identity=at(10))
+
+
+class AJobThatLeftNoResult(Publishing):
+    def left_none(self, identity: result.Identity, usage: str | None = None,
+                  command_failed: bool = True):
+        if usage is not None:
+            (self.job / usagefile.FILE_NAME).write_text(usage)
+        return publish.publish(self.job / result.FILE_NAME, root=self.root, identity=identity,
+                               command_failed=command_failed)
+
+    def no_result(self, done, identity: result.Identity) -> dict:
+        self.assertIs(done.no_result, True)
+        self.assertEqual(done.refused, ())
+        self.assertEqual(done.path.name, f"{result.run_id(identity)}.json")
+        published = json.loads(done.path.read_text())
+        self.assertEqual(schema.faults(published), [])
+        self.assertEqual((published["verdict"], published["reason"]),
+                         ("did_not_finish", "no_result"))
+        self.assertIs(published["usage"]["lower_bound"], True)
+        for field in ("cases", "requirements", "checks"):
+            self.assertNotIn(field, published)
+        self.assertEqual(self.index(identity.project)["runs"][0]["reason"], "no_result")
+        return published
+
+    def test_r027_r030_it_gets_a_result_with_the_usage_last_recorded(self) -> None:
+        usage = json.dumps({"usage_file_version": 1, "workers_ai_units": 214.0,
+                            "openrouter_requests": 1, "estimated": True,
+                            "preparation_workers_ai_units": 2.0})
+        published = self.no_result(self.left_none(at(10), usage), at(10))
+        self.assertEqual(published["usage"], {
+            "workers_ai_units": 214.0, "openrouter_requests": 1, "estimated": True,
+            "limit_workers_ai_units": 1000, "limit_openrouter_requests": 5,
+            "preparation_workers_ai_units": 2.0, "lower_bound": True})
+        self.assertEqual(published["commit"], IDENTITY.commit)
+
+    def test_r030_with_no_recorded_usage_its_numbers_are_zero(self) -> None:
+        for usage in (None, "MARKER not a usage file"):
+            with self.subTest(usage=usage):
+                self.setUp()
+                published = self.no_result(self.left_none(at(10), usage), at(10))
+                self.assertEqual((published["usage"]["workers_ai_units"],
+                                  published["usage"]["openrouter_requests"],
+                                  published["usage"]["estimated"]), (0, 0, False))
+                self.assertNotIn("MARKER", json.dumps(published))
+
+    def test_r027_a_measurement_that_left_none_has_the_measurements_limits(self) -> None:
+        workflow = dataclasses.replace(at(10), project="evals", kind="judge_agreement")
+        published = self.no_result(self.left_none(workflow), workflow)
+        self.assertEqual((published["usage"]["limit_workers_ai_units"],
+                          published["usage"]["limit_openrouter_requests"]), (2000, 0))
+
+    def test_r027_a_command_that_ended_with_zero_and_no_result_publishes_nothing(self) -> None:
+        self.assertIsNone(self.left_none(at(10), command_failed=False))
         self.assertEqual(self.tree(), {})
+
+    def test_r027_a_failed_command_that_left_its_result_publishes_that_result(self) -> None:
+        self.file(document(at(10), "failed"))
+        done = self.left_none(at(10))
+        self.assertIs(done.no_result, False)
+        self.assertEqual(json.loads(done.path.read_text())["verdict"], "failed")
 
 
 def git(root: Path, *args: str) -> str:
@@ -261,8 +316,10 @@ class TheCommand(Publishing):
         git(self.root, "config", "user.email", "publish-test@example.invalid")
         git(self.root, "config", "commit.gpgsign", "false")
 
-    def command(self, identity: result.Identity, made: dict, workflow=MAIN_IN_CI):
-        argv = ["publish", str(self.file(made)), "--results", str(self.root),
+    def command(self, identity: result.Identity, made: dict | None, workflow=MAIN_IN_CI,
+                extra=()):
+        path = self.job / result.FILE_NAME if made is None else self.file(made)
+        argv = ["publish", str(path), *extra, "--results", str(self.root),
                 "--project", identity.project, "--kind", identity.kind,
                 "--commit", identity.commit, "--ran-at", f"{identity.ran_at:%Y-%m-%dT%H:%M:%SZ}"]
         with mock.patch.dict("os.environ", workflow):
@@ -285,6 +342,23 @@ class TheCommand(Publishing):
         self.assertEqual(status, ExitStatus.DID_NOT_FINISH.value)
         self.assertIn("refused", err)
         self.assertEqual(self.index()["runs"][0]["reason"], "result_refused")
+        self.assertEqual(git(self.root, "status", "--porcelain"), "")
+
+    def test_r027_a_failed_job_with_no_file_ends_0_with_the_no_result_result_committed(
+        self,
+    ) -> None:
+        status, out, err = self.command(at(10), None, extra=("--command-failed",))
+        self.assertEqual(status, 0, err)
+        self.assertIn("no_result", out)
+        self.assertEqual(self.index()["runs"][0]["reason"], "no_result")
+        self.assertEqual(git(self.root, "rev-list", "--count", "HEAD").strip(), "1")
+        self.assertEqual(git(self.root, "status", "--porcelain"), "")
+
+    def test_r027_r015_with_no_file_and_no_failure_it_ends_0_and_commits_nothing(self) -> None:
+        status, out, err = self.command(at(10), None)
+        self.assertEqual(status, 0, err)
+        self.assertIn("nothing to publish", out.lower())
+        self.assertEqual(self.tree(), {})
         self.assertEqual(git(self.root, "status", "--porcelain"), "")
 
     def test_r037_outside_a_run_on_main_in_ci_it_does_nothing(self) -> None:

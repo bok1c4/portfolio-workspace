@@ -13,7 +13,7 @@ call is one request whether or not its usage was reported.
 from __future__ import annotations
 
 import math
-from collections.abc import Iterable, Mapping
+from collections.abc import Callable, Iterable, Mapping
 from typing import Any
 
 UNIT = "workers_ai.unit"
@@ -28,7 +28,16 @@ RUN_REQUESTS = 5
 class Meter:
     """Units and requests used so far, against two limits."""
 
-    def __init__(self, limit_units: float, limit_requests: int | None = None) -> None:
+    def __init__(
+        self,
+        limit_units: float,
+        limit_requests: int | None = None,
+        *,
+        changed: Callable[[], None] | None = None,
+    ) -> None:
+        # `changed` is called each time the meter learns what a call used
+        # (R-020: a run on `main` then writes its usage so far).
+        self._changed = changed
         self.limit_units = limit_units
         self.limit_requests = limit_requests
         self._reported_units = 0.0
@@ -71,11 +80,15 @@ class Meter:
                 self._requests += 1
             else:
                 self._requests += max(amount, 1)
+        if self._changed is not None:
+            self._changed()
 
     def calls_may_be_missing(self) -> None:
         """A case failed without a full report of its calls (S-19; OQ-061):
         whatever it used beyond what was counted is not in the total."""
         self._may_be_incomplete = True
+        if self._changed is not None:
+            self._changed()
 
     @property
     def units(self) -> float:

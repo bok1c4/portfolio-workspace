@@ -8,7 +8,7 @@
 | Brief | Approved 2026-12-04, amended 2026-12-04 |
 | Spec | Approved 2026-12-04, amended 2026-12-04 and 2026-12-05 |
 | Design document | Approved 2026-12-05 |
-| Code | In progress: T-01, T-03 to T-12, T-18 and T-24 built; the run itself built up to the command |
+| Code | In progress: T-01, T-03 to T-12, T-18, T-24 and T-25 built; the run itself built up to the command |
 | Eval set and published result | None |
 | Live deployment | None |
 
@@ -94,7 +94,14 @@ written first:
   did-not-finish result, `result_refused` (owner, OQ-067). It does nothing
   outside a run on `main` in CI. The publish job, the branch and its rule
   are platform's and do not exist yet (P-010), so nothing is published.
-  The result for a job that left no file is T-25's.
+- T-25: the usage file and the result for a job that left none. A run on
+  `main` writes `usage.json` into its output folder when it starts, after
+  the preparation and each time it learns what a call used. `publish`,
+  told with `--command-failed` that the job's command failed or was cut
+  off, publishes for a job that left no result a did-not-finish result
+  with the reason `no_result` and that usage as a lower bound; zero when
+  nothing usable was recorded. A command that ended with zero and left no
+  result publishes nothing.
 
 `sh evals/bin/test.sh` runs two stages: tests on the standard library
 only, with no install and no network; and tests through platform's library
@@ -106,9 +113,8 @@ since platform's pull request 119.
 ## Next
 
 Wiring the run into the command once OQ-066 is answered; T-13
-(telemetry, OQ-032), T-14 (model families, OQ-040), T-25 (the usage
-file and the result for a job that left none), then the judge (T-15 to
-T-17).
+(telemetry, OQ-032), T-14 (model families, OQ-040), then the judge (T-15
+to T-17).
 
 ## Not started, and why
 

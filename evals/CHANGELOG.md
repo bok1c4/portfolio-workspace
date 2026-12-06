@@ -4,6 +4,14 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-06
 
+- Added: `usagefile.py` and the `no_result` result (design task T-25;
+  R-020, R-027, R-030). A run on `main` keeps `usage.json` in its output
+  folder from its start; `publish --command-failed` publishes a
+  did-not-finish result with that usage as a lower bound for a job that
+  left no result, and nothing for a command that ended with zero and left
+  none. The usage file is not trusted: anything that is not exactly one
+  counts as nothing recorded. 15 tests, written first. No approved text
+  is changed. P-010 says what the publish job has to pass.
 - Decided: OQ-067. A job's file that is no result of C-010 at all is
   refused like one that does not match its job, with a `result_refused`
   result published in its place, as built. Confirmed by the owner in chat
