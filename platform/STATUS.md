@@ -81,8 +81,8 @@ The Docker image of the sample service was built and deployed to Railway on
 
 The brief gained goal G-12, databases, on 2026-12-06 (OQ-067, OQ-025),
 and the spec R-057 to R-062 for it (S-10, approved 2026-12-06). Their
-design, `docs/design-databases.md`, is a draft awaiting the owner
-(OQ-070); C-011 is a draft. One earlier answer of the owner
+design, `docs/design-databases.md`, was approved on 2026-12-06 (OQ-070);
+C-011 is a draft. One earlier answer of the owner
 still calls for a change to the approved brief, whose wording the owner
 must confirm: memory figures added to what G-6 publishes (OQ-029).
 

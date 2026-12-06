@@ -10,6 +10,10 @@
 #      with its step 4 (T-16) rendered by a platformctl it builds,
 #      against stub wrangler, curl and git; no network, no key, about two
 #      seconds. Skipped, with a message, when bash or jq is missing.
+#   3b. scripts/database-setup_test.sh under scripts/test-database.sh: the
+#      database setup against a throwaway Postgres with vector search, from
+#      a pinned image; no key. Skipped, with a message, when Docker cannot
+#      be reached, except in CI (the variable CI is set), where that fails.
 #   4. the Python suite in lib/python (pytest and ruff), in a throwaway
 #      virtual environment. Skipped, with a message, when no Python 3.11 or
 #      newer is on the PATH. When one is, installing its dev dependencies
@@ -48,6 +52,16 @@ if command -v bash >/dev/null 2>&1 && command -v jq >/dev/null 2>&1; then
 	bash scripts/deploy-count-store_test.sh
 else
 	echo "deploy script: bash or jq is not on the PATH; its tests are skipped"
+fi
+
+echo "== database setup (R-057 to R-060)"
+if command -v docker >/dev/null 2>&1 && docker info >/dev/null 2>&1 && command -v bash >/dev/null 2>&1; then
+	sh scripts/test-database.sh bash scripts/database-setup_test.sh
+elif [ -n "${CI:-}" ]; then
+	echo "database setup: docker cannot be reached in CI; its tests must run there" >&2
+	exit 1
+else
+	echo "database setup: docker cannot be reached; its tests are skipped"
 fi
 
 echo "== python"

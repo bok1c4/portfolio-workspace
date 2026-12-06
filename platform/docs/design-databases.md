@@ -1,8 +1,8 @@
 # Design: databases (platform, goal G-12)
 
-- Status: **Draft, not approved.** No code may be written from it until the
-  owner approves it. When approved it is an addition to design.md, kept in
-  this file.
+- Status: Approved 2026-12-06 by the owner in chat ("Approve as
+  proposed"), with the six proposals of "What the owner decides" as
+  written. It is an addition to design.md, kept in this file.
 - Spec: R-057 to R-062 of ../SPEC.md (amendment S-10, approved 2026-12-06)
 - Contract: ../contracts/c-011-database-access.md, version 0.1, a draft
 - Written: 2026-12-06, at the owner's word in chat ("Yes, start design")
@@ -27,9 +27,9 @@ Nothing runs on Railway for this, and platform keeps no service of its own.
 
 ## What the owner decides
 
-Each has platform's proposal. None is assumed until answered (OQ-070).
+Decided by the owner on 2026-12-06 as proposed, all six (OQ-070).
 
-| | Decision | Proposed |
+| | Decision | Decided, as proposed |
 | --- | --- | --- |
 | (a) | One Neon project per environment, or two branches of one project | Two projects. Each has its own 100 compute-hours, its own 1 GB and its own passwords, so development can never use up production's month |
 | (b) | When the production database is created | At go-live, with the key rotation. Development now. Until then nothing of production exists, as with every other production key |
@@ -44,6 +44,7 @@ Each has platform's proposal. None is assumed until answered (OQ-070).
 | --- | --- | --- | --- |
 | Two Neon projects | `portfolio-dev`, `portfolio-prod`; one database `portfolio` each; compute fixed at the smallest size | Neon, created by the owner | every consumer |
 | `scripts/database-setup.sh` | Creates the extension, and for one project its schema and two roles; safe to run again | `platform/scripts/` | the owner, by hand |
+| `scripts/database_setup.py` | What the script starts: it reads the administrator's address, makes the passwords, runs the statements and writes the addresses. Python, standard library only (built 2026-12-06; the address has to be taken apart, which a shell script does badly) | `platform/scripts/` | the script |
 | `scripts/database-setup.sql` | The statements the script runs, with the project's name as a parameter | `platform/scripts/` | the script, and the tests |
 | `scripts/test-database.sh` | Starts the pinned Postgres image and prints its address | `platform/scripts/` | a project's test command |
 | `platformctl database usage` | Reads hours and storage of one Neon project from Neon's API | `platform/cmd/platformctl` | the daily workflow |
