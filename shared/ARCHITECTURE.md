@@ -176,7 +176,7 @@ projects deploy onto, and the contracts do not change between stages.
 | --- | --- | --- |
 | site and chat UIs | Vercel | unchanged |
 | Backend services | Railway | may move onto the cluster |
-| Postgres and vector search | Supabase | unchanged |
+| Postgres and vector search | Neon | unchanged |
 | CI and eval runs | GitHub Actions | unchanged |
 | Odoo demo | Not running until `odoo-copilot` is built | Single-node k3s on the owner's old laptop, used as a home server |
 | Fault injection | Application level | Cluster level |
