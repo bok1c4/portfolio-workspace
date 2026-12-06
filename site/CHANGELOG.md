@@ -4,6 +4,12 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-06
 
+- Changed: STATUS.md: `bok1c4/prtf` pull request 36 is merged and live
+  (`9d4d2a7`, the icon and sharing image served as PNG), so it is no
+  longer listed as waiting. A section records how slice 1 reached `main`
+  past the required Vercel check, and the rule for later stacks: merge in
+  order, each with its own passing checks. Asked by the coordinating
+  session at the owner's word.
 - Decided: the owner had slice 1 merged before the deploy keys ("Merge
   first, keys later"). `bok1c4/prtf` pull requests 24 to 35 are merged
   and the site is live with the projects, documents, system and privacy
