@@ -468,10 +468,12 @@ def test_r054_in_production_any_named_model_is_invalid_and_neither_fake_sees_a_r
     nothing_sent(prod, store_calls)
 
 
-def test_r054_the_library_holds_no_allowed_name_until_the_configuration_gives_one(monkeypatch):
-    """Fail closed: without the fakes' helper the allowed list is empty, so
-    nothing can be named (T-16 writes the list from `config/models.yaml`)."""
-    assert models.ALLOWED_MODELS == frozenset()
+def test_r054_the_library_holds_only_the_names_the_configuration_gives(monkeypatch):
+    """Fail closed: without the fakes' helper only the names on the
+    configuration's allowed list can be named (D-050; owner, 2026-12-06),
+    none of the label models but the hard label's, and not the embedding."""
+    assert models.ALLOWED_MODELS == frozenset({"workers-ai/@cf/openai/gpt-oss-120b"})
+    assert "workers-ai/@cf/baai/bge-m3" not in models.ALLOWED_MODELS
 
 
 def test_r054_an_eval_run_names_a_judge_and_reads_who_answered(fakes):

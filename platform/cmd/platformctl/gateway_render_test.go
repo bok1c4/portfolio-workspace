@@ -78,7 +78,11 @@ func TestR018GatewayRenderPrintsLimitsAndGateway(t *testing.T) {
 // TestR018GatewayRenderRefusesABadConfig: a file with a problem renders
 // nothing and names the problem.
 func TestR018GatewayRenderRefusesABadConfig(t *testing.T) {
-	bad := strings.Replace(repoModels(t), `allowed_models: []`, `allowed_models: ["openrouter/google/gemini-2"]`, 1)
+	good := `allowed_models: ["workers-ai/@cf/openai/gpt-oss-120b"]`
+	if !strings.Contains(repoModels(t), good) {
+		t.Fatal("the allowed list in models.yaml is not as this test expects")
+	}
+	bad := strings.Replace(repoModels(t), good, `allowed_models: ["openrouter/google/gemini-2"]`, 1)
 	root := platformRoot(t, bad)
 	status, out, errs := exec(t, "gateway", "render", "--root", root, "limits", "dev")
 	if status != 1 || out != "" || !strings.Contains(errs, "(R-044)") {

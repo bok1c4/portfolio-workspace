@@ -4,6 +4,12 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-06
 
+- Changed: `config/models.yaml` and the library's `ALLOWED_MODELS` name
+  one model development may call by name: `workers-ai/@cf/openai/gpt-oss-120b`,
+  the hard label's model, so that `evals` can measure it as its first judge
+  (R-054, D-050; evals P-011 (a)). Production still names none. Four tests
+  that edited the empty list now edit the list as it is.
+  Decided: the owner, in chat on 2026-12-06 ("Yes, add it").
 - Added: the `publish` job of `gate.yml` and `scripts/push-eval-results.sh`
   (ADR-0007): one result per eval run on `main` is published to
   `eval-results` by the one job that may write repository contents, with

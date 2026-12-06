@@ -96,10 +96,10 @@ func TestR044R045BlockedEntriesAreRefused(t *testing.T) {
 	cases := []struct {
 		name, old, new, field, rule string
 	}{
-		{"gemini in the allowed list", `allowed_models: []`, `allowed_models: ["openrouter/x/Gemini-Pro"]`, "allowed_models[0]", "R-044"},
+		{"gemini in the allowed list", `allowed_models: ["workers-ai/@cf/openai/gpt-oss-120b"]`, `allowed_models: ["openrouter/x/Gemini-Pro"]`, "allowed_models[0]", "R-044"},
 		{"google on openrouter as fallback", `fallback: "openrouter/recursive/flint-v1.1:free"`, `fallback: "openrouter/google/gemma-4-31b-it:free"`, "map.fallback", "R-044"},
 		{"nvidia as fallback", `fallback: "openrouter/recursive/flint-v1.1:free"`, `fallback: "openrouter/nvidia/nemotron:free"`, "map.fallback", "R-045"},
-		{"liquid in the allowed list", `allowed_models: []`, `allowed_models: ["openrouter/liquid/lfm"]`, "allowed_models[0]", "R-045"},
+		{"liquid in the allowed list", `allowed_models: ["workers-ai/@cf/openai/gpt-oss-120b"]`, `allowed_models: ["openrouter/liquid/lfm"]`, "allowed_models[0]", "R-045"},
 	}
 	for _, c := range cases {
 		t.Run(c.name, func(t *testing.T) {
@@ -126,11 +126,11 @@ func TestR033OnlyFreeOpenRouterModels(t *testing.T) {
 	if !hasProblem(ps, "map.fallback", "R-033") {
 		t.Fatalf("a billed fallback passed: %v", ps)
 	}
-	ps = Check(edit(t, `allowed_models: []`, `allowed_models: ["openrouter/particle-ai/particle-1"]`))
+	ps = Check(edit(t, `allowed_models: ["workers-ai/@cf/openai/gpt-oss-120b"]`, `allowed_models: ["openrouter/particle-ai/particle-1"]`))
 	if !hasProblem(ps, "allowed_models[0]", "R-033") {
 		t.Fatalf("a billed model on the allowed list passed: %v", ps)
 	}
-	ps = Check(edit(t, `allowed_models: []`, `allowed_models: ["openrouter/particle-ai/particle-1:free"]`))
+	ps = Check(edit(t, `allowed_models: ["workers-ai/@cf/openai/gpt-oss-120b"]`, `allowed_models: ["openrouter/particle-ai/particle-1:free"]`))
 	if len(ps) != 0 {
 		t.Fatalf("a free model on the allowed list was refused: %v", ps)
 	}
@@ -140,19 +140,19 @@ func TestR033OnlyFreeOpenRouterModels(t *testing.T) {
 // every model on the allowed list is served by a provider in use and not on
 // a blocked list; a Workers AI entry also needs a rate.
 func TestR054AllowedListNeedsAProviderInUse(t *testing.T) {
-	ps := Check(edit(t, `allowed_models: []`, `allowed_models: ["groq/llama-3"]`))
+	ps := Check(edit(t, `allowed_models: ["workers-ai/@cf/openai/gpt-oss-120b"]`, `allowed_models: ["groq/llama-3"]`))
 	if !hasProblem(ps, "allowed_models[0]", "R-054") {
 		t.Fatalf("a provider not in use passed: %v", ps)
 	}
-	ps = Check(edit(t, `allowed_models: []`, `allowed_models: ["workers-ai/@cf/meta/unrated"]`))
+	ps = Check(edit(t, `allowed_models: ["workers-ai/@cf/openai/gpt-oss-120b"]`, `allowed_models: ["workers-ai/@cf/meta/unrated"]`))
 	if !hasProblem(ps, "rates", "R-018") {
 		t.Fatalf("a Workers AI entry with no rate passed: %v", ps)
 	}
-	ps = Check(edit(t, `allowed_models: []`, `allowed_models: ["openrouter/particle-ai/particle-1:free"]`))
+	ps = Check(edit(t, `allowed_models: ["workers-ai/@cf/openai/gpt-oss-120b"]`, `allowed_models: ["openrouter/particle-ai/particle-1:free"]`))
 	if len(ps) != 0 {
 		t.Fatalf("an OpenRouter entry in use needs no rate: %v", ps)
 	}
-	ps = Check(edit(t, `allowed_models: []`, `allowed_models: ["openrouter/a/b", "openrouter/a/b"]`))
+	ps = Check(edit(t, `allowed_models: ["workers-ai/@cf/openai/gpt-oss-120b"]`, `allowed_models: ["openrouter/a/b", "openrouter/a/b"]`))
 	if !hasProblem(ps, "allowed_models[1]", "R-054") {
 		t.Fatalf("a repeated entry passed: %v", ps)
 	}
@@ -568,7 +568,14 @@ func TestR018LimitsHoldWhatTheWorkerNeeds(t *testing.T) {
 // model node in the route and the label's entry in the limits, nothing else.
 func TestR018ChangingAModelChangesOnlyItsNode(t *testing.T) {
 	before := repoConfig(t)
-	after := edit(t, `hard: "workers-ai/@cf/openai/gpt-oss-120b"`, `hard: "workers-ai/@cf/ibm-granite/granite-4.0-h-micro"`)
+	// The hard label changes, and the model leaves the allowed list too, so
+	// that nothing uses its rate any more.
+	raw := strings.Replace(string(repoBytes(t)), `hard: "workers-ai/@cf/openai/gpt-oss-120b"`, `hard: "workers-ai/@cf/ibm-granite/granite-4.0-h-micro"`, 1)
+	raw = strings.Replace(raw, `allowed_models: ["workers-ai/@cf/openai/gpt-oss-120b"]`, `allowed_models: []`, 1)
+	after, err := Parse([]byte(raw))
+	if err != nil {
+		t.Fatal(err)
+	}
 	if ps := Check(after); len(ps) == 0 || !hasProblem(ps, "rates.workers-ai/@cf/openai/gpt-oss-120b", "R-018") {
 		// The old model's rate is now unused, which the check reports; the
 		// route itself still renders from the rest.
