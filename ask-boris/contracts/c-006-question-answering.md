@@ -33,7 +33,9 @@ what it gets back.
   C006-2 says that every response of both requests, whatever its status,
   is readable by the site's one origin, and names it; C006-9 gives the
   form of `resets_at`; C006-14 names the example questions file and its
-  form. A minor version: a page that met version 0.5 still meets it.
+  form. Approved with them: "Versioning" says when the contract becomes
+  `1.0`, and "Conformance" says where each side's checks run and names
+  the fake. A minor version: a page that met version 0.5 still meets it.
   `site` has to agree to it.
 - Needs `site`'s agreement before it can become Active. The owner chose, in
   the `ask-boris` session on 2026-12-04, that the visitor's browser calls
@@ -305,7 +307,12 @@ of at most 500 characters, in the order the page may show them.
 
 ## Conformance
 
-Nothing can be run yet: neither side has a design.
+`ask-boris`'s checks are tests in its `tests/` folder (`test_results.py`,
+`test_request.py`, `test_service.py`, `test_telemetry.py`), run by its
+test command on every change. Each names the requirement it proves.
+"Nothing stored" is checked only against the in-memory store until the
+database half is built (T-05). The site's checks are its own tests, run
+against the fake.
 
 | Check | Rules | Whose |
 | --- | --- | --- |
@@ -318,22 +325,30 @@ Nothing can be run yet: neither side has a design.
 | The page keeps no turn after a reload and sends no text to analytics | C006-6, C006-12 | site |
 | The page sends nothing on a timer and does not resend on its own | C006-4, C006-11 | site |
 
-`ask-boris` is to supply the fake service the site builds against, once
-this contract is Active (../../shared/CONTRACTS.md, "Working against a
-contract").
+The fake the site builds against is `python -m ask_boris.fake_service`
+(R-046). It needs only Python's standard library. `--list` prints which
+question brings which result, `--origin` names the page origin it lets
+read its answers, and `--ready-delay` and `--question-delay` make it wait
+before answering.
 
 ## Versioning
 
-- The contract version is `major.minor`, at the top of this file. It stays
-  `0.x` while the contract is Proposed and becomes `1.0` when it is
-  registered as Active. The path's `/v1` follows the major number from
-  `1.0` on.
-- A change a conforming page would fail after raises the major number: a
-  removed or renamed field or result, a new result, a new required field
-  in the request, a smaller limit, a changed status.
-- A change every conforming page still meets raises the minor number: a
-  new optional field, a clarification. The page MUST ignore fields of a
-  result that it does not know.
+- The contract version is `major.minor`, at the top of this file. The
+  contract became Active at version 0.5 on 2026-12-06 (D-069). It stays
+  `0.x` until the service is first deployed to production (R-039), and
+  becomes `1.0` with that deploy. The path's `/v1` follows the major
+  number from `1.0` on.
+- Below `1.0`, every change raises the minor number, even one a
+  conforming page would fail after.
+- From `1.0`, a change a conforming page would fail after raises the
+  major number: a removed or renamed field or result, a new result, a new
+  required field in the request, a smaller limit, a changed status. A
+  change every conforming page still meets raises the minor number: a new
+  optional field, a clarification.
+- Every change, below `1.0` or after, needs the agreement of `ask-boris`
+  and `site` and the owner's approval (../../shared/CONTRACTS.md, "A
+  contract change").
+- The page MUST ignore fields of a result that it does not know.
 - The sizes of C006-5 change only with ../SPEC.md.
 
 ## Open points

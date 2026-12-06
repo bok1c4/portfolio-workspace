@@ -23,6 +23,11 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
   R-046 gains two criteria, the standard library only and the delays
   (S-34). docs/design.md and docs/spec-amendments.md follow. The site has
   to agree to version 0.6.
+- Changed: C-006's "Versioning" and "Conformance", approved by the owner
+  in chat on 2026-12-06 as part of version 0.6. The contract becomes
+  `1.0` at the service's first production deploy, not when it became
+  Active; below `1.0` every change raises the minor number. Conformance
+  says where each side's checks run and names the fake and its options.
 - Added: telemetry of every request, the telemetry half of design task
   T-11, in `ask_boris/service.py`. Every request is wrapped in platform's
   telemetry helper (C-002): one span under a fixed name with the kind of

@@ -911,6 +911,18 @@ most 500 characters, in the order the page may show them."
 
 The header: status "Active since 2026-12-06 (D-069)".
 
+"Versioning" and "Conformance", approved by the owner in chat on
+2026-12-06 ("Approve the draft"), because both still described a
+contract that was not Active. Versioning: the contract stays `0.x` until
+the service is first deployed to production (R-039) and becomes `1.0`
+with that deploy; below `1.0` every change raises the minor number; from
+`1.0` the major and minor rules apply as before; every change needs both
+sides and the owner; the page ignores fields it does not know.
+Conformance: `ask-boris`'s checks are the tests in its `tests/` folder,
+"nothing stored" only against the in-memory store until T-05; the site's
+checks are its own tests against the fake, which is named with its
+options.
+
 ### S-33: Every response is readable by the site (R-031)
 
 R-031, first criterion: "Given a browser request from a page of the site,
