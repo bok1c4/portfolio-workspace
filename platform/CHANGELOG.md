@@ -2,6 +2,15 @@
 
 Newest first. Format is described in ../shared/CONVENTIONS.md.
 
+## 2026-12-07
+
+- Confirmed: with Railway's "Wait for CI" on, a failing check on `main`
+  stops the deploy and the previous version keeps serving; a later
+  successful re-run of the same commit does not deploy it (OQ-076,
+  T-03). Seen when `TestR014ShutdownSendsNothing` of the Go telemetry
+  library failed once on GitHub's runners; it is recorded as a test that
+  fails now and then, not yet fixed.
+
 ## 2026-12-06
 
 - Confirmed: `platformctl database usage` reads the Neon development
