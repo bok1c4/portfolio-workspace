@@ -75,6 +75,7 @@ VARIABLES_READ: tuple[str, ...] = (
     "EVALS_KIND",
     "EVALS_RAN_AT",
     "EVALS_RESULT_DIR",
+    "EVALS_RESULTS_ROOT",
     "PLATFORM_ENVIRONMENT",
 )
 # The two values C009-2 knows; anything else is neither.
@@ -180,6 +181,14 @@ def _run_on_main(workflow: Mapping[str, str]) -> tuple[Any, Path]:
     return identity, folder
 
 
+def _results_root(workflow: Mapping[str, str]) -> Path | None:
+    """The checkout of the published results the gate's eval job names, where
+    the judges' measurements are read (R-014; P-010 (2), agreed with
+    platform). Unset or empty, there is none, and no judge is verified."""
+    given = workflow.get("EVALS_RESULTS_ROOT", "")
+    return Path(given) if given else None
+
+
 def _is_ran_at(text: str) -> bool:
     try:
         datetime.datetime.strptime(text, _RAN_AT)
@@ -236,7 +245,13 @@ def run_eval_set(*, eval_set: Path, dry: bool) -> ExitStatus:
     from portfolio_evals import realrun
 
     return realrun.run(
-        loaded, deadline, environment=_environment(), identity=identity, folder=folder
+        loaded,
+        deadline,
+        environment=_environment(),
+        identity=identity,
+        folder=folder,
+        # Only the gate's eval job on `main` names it (R-037).
+        results_root=_results_root(workflow) if on_main else None,
     )
 
 
