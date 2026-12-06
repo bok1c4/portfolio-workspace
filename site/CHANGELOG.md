@@ -4,6 +4,10 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-06
 
+- Decided: SPEC.md amendment S-1: the site agrees to C-006 version 0.6
+  (ask-boris pull request 165) and reads it at that version; five of the
+  six open points on C-006 are settled. No requirement changed. Approved by
+  the owner in chat.
 - Decided: a preview reads the deploy key only after the owner approves
   the run (OQ-041). Given by the owner in chat. Recorded as ADR-0006,
   which supersedes ADR-0004; docs/design.md carries an amendment note.
