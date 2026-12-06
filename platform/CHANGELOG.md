@@ -4,6 +4,14 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-06
 
+- Changed: R-039 by spec amendment S-11. A provider nothing of which
+  runs in production yet has development keys only until its production
+  keys are made; the key record names it under
+  `production_pending_providers`, and no project that needs its key is
+  deployed to production until then. `platformctl keys check` and the
+  record's schema follow. The record lists the two Neon development keys
+  of `ask-boris` (OQ-071).
+  Decided: the owner, in chat on 2026-12-06 ("Approve it").
 - Changed: a database secret's name in GitHub ends in the environment:
   `ASK_BORIS_DATABASE_URL_DEV`, `ASK_BORIS_DATABASE_WRITER_URL_DEV`. The
   setup script writes those names; the design and the checklist follow.

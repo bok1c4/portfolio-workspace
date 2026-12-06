@@ -14,7 +14,9 @@
   owner in chat; 2026-12-06, change S-10: goal G-12 brought into scope
   with the new requirements R-057 to R-062, the glossary ("Serving role",
   "Writer role"), "Interfaces" (C-011) and "Out of scope" (OQ-067,
-  OQ-068), approved by the owner in chat ("Approve S-10")
+  OQ-068), approved by the owner in chat ("Approve S-10"); 2026-12-06,
+  change S-11 to R-039: a provider whose production keys do not exist yet
+  (OQ-071), approved by the owner in chat ("Approve it")
 
 This spec covers the minimal platform, goals G-1 to G-4 of BRIEF.md, and
 goal G-12, databases (added 2026-12-06, S-10). It
@@ -1059,7 +1061,12 @@ loss.
   A provider whose services exist only in production has production keys
   only, and the key record names it as such (amended 2026-12-03, S-6:
   development is never deployed, OQ-016, so the hosts Railway and Vercel
-  have no development keys).
+  have no development keys). A provider nothing of which runs in
+  production yet has development keys only until its production keys are
+  made, and the key record names it as such; until then no project that
+  needs a key of that provider is deployed to production (amended
+  2026-12-06, S-11: the databases' production keys are made at go-live,
+  OQ-070, OQ-071).
 - Why: G-1 to G-4; the owner's stated rule of 2026-12-03.
 - Acceptance:
   - Given any provider in use that the key record does not name as
@@ -1069,6 +1076,12 @@ loss.
   - Given a provider the key record names as production-only, when the key
     record is read, then it lists no development key for that provider
     (amended 2026-12-03, S-6).
+  - Given a provider the key record names as having no production keys
+    yet, when the key record is read, then it lists at least one
+    development key and no production key for that provider; and when a
+    project that needs a key of that provider would be deployed to
+    production, then the deploy is blocked and the run names the key
+    (added 2026-12-06, S-11).
   - Given a development key, when it is used from the production
     environment, then the deploy or the call is refused.
 - Verified by: test
@@ -1347,7 +1360,7 @@ No test exists yet: nothing may be written before the design is approved.
 Full text in OPEN_QUESTIONS.md. The owner answered OQ-011, OQ-013 to
 OQ-026 and OQ-028 to OQ-031 in chat on 2026-12-03; they are resolved there
 and written into the requirements above. OQ-032 to OQ-035, raised by the
-design, are also answered; OQ-035 produced the amendments S-1 to S-3, and OQ-053, answered on 2026-12-04, S-8, and OQ-060, answered on 2026-12-04, S-9. S-10, approved on 2026-12-06, added R-057 to R-062 (OQ-067, OQ-068). These remain open and affect requirements:
+design, are also answered; OQ-035 produced the amendments S-1 to S-3, and OQ-053, answered on 2026-12-04, S-8, and OQ-060, answered on 2026-12-04, S-9. S-10, approved on 2026-12-06, added R-057 to R-062 (OQ-067, OQ-068); S-11, approved the same day, changed R-039 (OQ-071). These remain open and affect requirements:
 
 | Question | About | Requirements that depend on it |
 | --- | --- | --- |

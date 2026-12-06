@@ -72,7 +72,11 @@ func (k Key) Active() bool { return k.Replaced == "" }
 type Record struct {
 	SchemaVersion           int      `json:"schema_version"`
 	ProductionOnlyProviders []string `json:"production_only_providers"`
-	Keys                    []Key    `json:"keys"`
+	// ProductionPendingProviders are providers whose production keys do not
+	// exist yet, because nothing of theirs runs in production yet (R-039 as
+	// amended by S-11). They have development keys only for that time.
+	ProductionPendingProviders []string `json:"production_pending_providers"`
+	Keys                       []Key    `json:"keys"`
 }
 
 // Schema is the compiled record schema.
@@ -287,6 +291,13 @@ func (r *Record) CheckProviders() []Problem {
 	for _, p := range r.ProductionOnlyProviders {
 		prodOnly[p] = true
 	}
+	pending := map[string]bool{}
+	for _, p := range r.ProductionPendingProviders {
+		pending[p] = true
+		if prodOnly[p] {
+			add(p, "provider is listed as production-only and as production-pending; it can be one of the two")
+		}
+	}
 	type env struct{ dev, prod bool }
 	providers := map[string]*env{}
 	type pair struct{ name, env string }
@@ -323,8 +334,22 @@ func (r *Record) CheckProviders() []Problem {
 		if !e.dev {
 			add(name, "provider has no development key")
 		}
+		if pending[name] {
+			// Its production keys are made later (S-11). Once one is
+			// listed the provider is no longer pending, and leaving it on
+			// the list would hide a later loss of that key.
+			if e.prod {
+				add(name, "provider is listed as production-pending but has a production key: take it off the list")
+			}
+			continue
+		}
 		if !e.prod {
 			add(name, "provider has no production key")
+		}
+	}
+	for name := range pending {
+		if providers[name] == nil {
+			add(name, "provider is listed as production-pending but has no key at all")
 		}
 	}
 	// One identifier under both environments means one key shared by both.
