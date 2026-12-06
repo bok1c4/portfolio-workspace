@@ -4,6 +4,14 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-06
 
+- Added: two drafts for the database, neither approved and nothing built
+  against them: `docs/s-10-databases-draft.md`, spec amendment S-10 with
+  requirements R-057 to R-062 for goal G-12, and
+  `contracts/c-011-database-access.md`, version 0.1 of C-011. SPEC.md is
+  unchanged. Open points in OQ-068; P-021 asks for the contract's
+  location to be registered and the draft put to `ask-boris`.
+  Decided: the owner, in chat on 2026-12-06 ("Yes, draft both"), for the
+  drafting only.
 - Changed: BRIEF.md gains goal G-12, databases: a project that needs
   Postgres with vector search gets one in development and one in
   production, at a cost of 0, with its connection details as keys named in
