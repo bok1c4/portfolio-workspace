@@ -128,8 +128,10 @@ SPEC.md "Interfaces" (the five points of C-011), R-018, R-024 and R-047.
   awake for at least 5 minutes, and its hours are counted (C011-15); a
   stranger asking for a ready check every few minutes would otherwise use
   up the month. Proposed in answer to the coordinating session's review
-  of 2026-12-06; pending (k), because `ask-boris`'s ready check reads the
-  database today (its R-015, R-047; C-006).
+  of 2026-12-06; pending (k), because `ask-boris` reads the database in
+  two such places today: its ready check (its R-015, R-047; C-006), and a
+  question's check that the index is complete, made before any limit is
+  applied (its S-20).
 - **C011-13** A database may be asleep: it sleeps after 5 minutes without
   a connection and wakes on the next one. A consumer MUST allow a
   connection attempt at least 5 seconds (starting value) and treat a
