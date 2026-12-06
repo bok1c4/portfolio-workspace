@@ -13,6 +13,17 @@ Telemetry never changes a run. A helper that is not installed, a store
 that is not configured, cannot be reached or refuses, and any error of the
 helper itself all leave the run as it was: nothing here raises.
 
+What it can cost a run is time, and that is not nothing. A unit ends with
+one flush, and platform's helper gives a flush one budget of 1 second
+(C002-10). A store that answers, or that refuses the connection, costs
+almost nothing. A store that accepts the connection and never answers
+costs the whole second for every unit: a run of 71 cases and a
+preparation, the size of the first eval set, then spends 72 seconds of
+its 25 minutes (R-023) waiting, about 5 percent. A run that would have
+ended inside its last minute then ends as `time_limit` instead. A test
+measures all three. Whether to stop reporting once telemetry has cost a
+run more than a fixed time is open (OQ-068).
+
 Nothing of an error's text is sent (R-042): a unit is always left as
 ended, never with the error that passed through it.
 
