@@ -19,7 +19,9 @@
       "kind": "eval",
       "ran_at": "2026-12-10T10:15:00Z",
       "commit": "0123456789abcdef0123456789abcdef01234567",
-      "verdict": "passed"
+      "verdict": "passed",
+      "cases": 3,
+      "passed": 3
     }
   ]
 }
