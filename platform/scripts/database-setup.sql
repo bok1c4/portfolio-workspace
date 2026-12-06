@@ -50,20 +50,30 @@ where :'rotate' = 'yes' \gexec
 select format('alter role %I password %L', :'serving', :'serving_password')
 where :'rotate' = 'yes' \gexec
 
--- An administrator that is not a superuser may make a schema for another
--- role only as a member of it.
-select format('grant %I to current_user', :'writer')
-where not pg_has_role(current_user, :'writer', 'member') \gexec
+-- An administrator that is not a superuser, as on Neon, may make a schema
+-- for another role, or hand one over to it, only if it may SET ROLE to
+-- that role. Creating a role gives its creator the right to administer it
+-- and nothing more, so the right to SET ROLE is granted here, said every
+-- time (seen on Neon on 2026-12-06: "must be able to SET ROLE"). A
+-- superuser needs no such grant and gets none.
+select format('grant %I to current_user with set true, inherit false', :'writer')
+where not (select rolsuper from pg_roles where rolname = current_user) \gexec
 
--- The schema, owned by the writer role (C011-4).
+-- The schema, owned by the writer role (C011-4). An existing schema is
+-- handed over only if another role owns it.
 select format('create schema if not exists %I authorization %I', :'schema', :'writer') \gexec
-select format('alter schema %I owner to %I', :'schema', :'writer') \gexec
+select format('alter schema %I owner to %I', :'schema', :'writer')
+where (select pg_get_userbyid(nspowner) from pg_namespace where nspname = :'schema') <> :'writer' \gexec
 
 -- Nobody else may enter it. The serving role may use it and has no right
--- on any table until the writer role grants one (C011-6).
+-- on any table until the writer role grants one (C011-6). Said as the
+-- writer role, the schema's owner: an administrator that is not a
+-- superuser has no right on a schema it does not own.
+select format('set role %I', :'writer') \gexec
 select format('revoke all on schema %I from public', :'schema') \gexec
 select format('revoke all on schema %I from %I', :'schema', :'serving') \gexec
 select format('grant usage on schema %I to %I', :'schema', :'serving') \gexec
+reset role;
 
 -- The project's schema first on both roles' search path (C011-5). Set on
 -- the role, because the pooled address accepts no session setting.
