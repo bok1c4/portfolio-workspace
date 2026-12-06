@@ -14,7 +14,8 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
   list, the hard label's model excepted until P-011 is done. 38 tests,
   written first: 35 on the standard library and 3 on platform's fakes.
 - Added: P-010 (2) gets a proposed spelling, `EVALS_RESULTS_ROOT`, for the
-  checkout of the results the eval job gives the command. Not sent.
+  checkout of the results the eval job gives the command. Sent to platform
+  at the owner's word in chat ("Yes, ask platform").
 - Added: OQ-070, whether a dry run makes judge calls on the fakes.
 - Added: the judged checks (T-15; R-011, R-012, R-040, R-044). The
   instructions of `supported_by_sources` and `states_reference_points`,
