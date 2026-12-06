@@ -4,6 +4,10 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-06
 
+- Changed: SPEC.md traceability table and STATUS.md: slice 1 written as
+  `bok1c4/prtf` pull requests 24 to 35, none merged. The owner approved
+  the home page block's wording in chat (OQ-028, Draft A); recorded in the
+  site's repository.
 - Decided: the build of slice 1 starts, in `bok1c4/prtf`. Given by the
   owner in chat (OQ-035). Proposal P-014 records that this makes three
   projects in build besides `platform` (D-022).
