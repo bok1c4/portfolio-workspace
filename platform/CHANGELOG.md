@@ -4,6 +4,12 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-06
 
+- Confirmed on Neon: the fixed setup ran for `ask-boris` in development;
+  the serving role connects through the pooled address and the writer
+  role through the direct one, on Postgres 18.7 with `vector` 0.8.7, and
+  every refusal R-058 asks for holds there (OQ-070). The two addresses
+  are in the owner's git-ignored secrets file, in no GitHub environment
+  yet.
 - Fixed: `scripts/database-setup.sql` failed on Neon, where the
   administrator is not a superuser ("must be able to SET ROLE"). It now
   grants itself the right to act as the writer role and changes the

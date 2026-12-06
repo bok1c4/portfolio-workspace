@@ -461,9 +461,8 @@ Design: design-databases.md. Development now; production at go-live.
       by the platform session in the owner's browser at the owner's word
       (2026-12-06). Project id `still-queen-56991891`.
 - [x] Its compute's largest size set to 0.25 CU (it was 0.25 to 2).
-- [ ] Run `sh platform/scripts/database-setup.sh development ask-boris --rotate`
-      (`--rotate` because a first run on 2026-12-06 left both roles
-      without a known password)
+- [x] Run `sh platform/scripts/database-setup.sh development ask-boris`.
+      Done by the owner on 2026-12-06 (a second run, with `--rotate`).
       and paste the administrator's address when it asks. The address is
       under "Connect" in Neon's console, with connection pooling turned
       off. Keep that address yourself; it goes in no GitHub environment.
