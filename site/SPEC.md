@@ -1,16 +1,1239 @@
 # Spec: site
 
-- Status: Not started (blocked on approved brief)
-- Brief: not approved
-- Last updated: 2026-12-03
+- Status: Draft, awaiting the owner's approval
+- Brief: approved 2026-12-04
+- Last updated: 2026-12-06
 
-The spec says what this project must do, as numbered requirements that can
-each be checked. It is written only after BRIEF.md is approved, using the
-template and rules in ../shared/CONVENTIONS.md.
+Drafted by the `site` project session on 2026-12-06 from BRIEF.md, from
+../shared/DECISIONS.md and ../shared/CONTRACTS.md as they stand on that day,
+from the contracts C-006 (version 0.4) and C-010 (format version 1), and
+from the owner's answers in chat that day (OPEN_QUESTIONS.md, OQ-019,
+OQ-021, OQ-023 to OQ-025, OQ-031).
 
-No requirements have been written yet.
+This spec says what the site must do, never how. A technology is named only
+where a decision or a contract fixes it, and that decision is cited.
+
+How to read it:
+
+- "The site" means the public site at bok1c4.com (D-039), whose code is in
+  `bok1c4/prtf` (D-037). "The workspace" means the repository
+  `bok1c4/portfolio-workspace`.
+- A value marked "starting value" is proposed here and is approved with
+  this spec. It changes only by a spec change.
+- A point marked "proposed here" is not covered by an earlier decision and
+  is approved with this spec. They are listed at the end.
+- **Approving this spec makes C-006 and C-010 Active** (D-069), because it
+  is the consumer's spec both wait for. The points of each that the site
+  does not agree to as written are listed under "Interfaces" and stay open
+  after that, as D-069 allows.
+
+## Scope
+
+This spec covers the first three slices of BRIEF.md, "Order of delivery":
+
+1. **Project pages**: a page for each of the seven projects with its true
+   status and its documents, the system page, the home page leading with
+   the AI work, and the site's own gate and numbers (G-1 to G-4, G-9,
+   G-10).
+2. **Eval pages**: every project's eval results as measured, with history
+   (G-5, G-8).
+3. **The "Ask" page**: a visitor asks `ask-boris` a question (G-6, G-7 for
+   `ask-boris`).
+
+It leaves out slice 4: demos of `odoo-copilot`, `doc-intake` and
+`incident-agent`, the offline state with recorded demos (D-036, C-013) and
+platform's published numbers (C-012). Those get requirements by a spec
+change when their contracts exist. See "Out of scope".
+
+The site has no AI feature of its own, so it has no eval set (D-065).
+
+## Actors
+
+- **Visitor.** Anyone who opens the site. Two kinds matter (BRIEF.md): a
+  person on the hiring side, and an engineer reading how things were built.
+- **The owner.** Approves wording, merges changes, holds every key.
+- **The build.** What turns the site's code, the workspace's documents and
+  the published eval results into pages. It runs with nobody present.
+- **The timer.** A scheduled job in the site's repository that starts a
+  build when something the site shows has changed (R-020).
+- **`ask-boris`.** Answers questions from the "Ask" page (C-006) and reads
+  the site's pages as source material.
+- **`evals`.** Writes the result files the site reads (C-010).
+- **Every project session.** Writes the documents and the STATUS.md that
+  the site shows (D-064).
+
+## Glossary
+
+- **Project.** One of the seven folders of the workspace: `platform`,
+  `evals`, `site`, `ask-boris`, `odoo-copilot`, `doc-intake`,
+  `incident-agent`.
+- **Document.** A Markdown file of the workspace that the site shows as a
+  page (R-009).
+- **Built commit.** The commit of the workspace's `main` whose documents a
+  build read.
+- **Phase.** The value of the `Phase:` line of a project's STATUS.md, one
+  of Initialized, Brief, Spec, Design, Build, Live
+  (../shared/CONVENTIONS.md).
+- **Results root.** The place in the workspace where published eval
+  results are read (C-010, rule C010-1). Not settled (SQ-019).
+- **Result, run, verdict, reason.** As in C-010.
+- **Finished run.** A run whose verdict is `passed` or `failed`.
+- **Service.** The deployed `ask-boris` backend (C-006).
+- **Turn, visit.** As in C-006.
+- **Production site.** The deployment served at `https://bok1c4.com`. Any
+  other deployment of the site's code, such as a preview, is not it.
+- **Existing pages.** The home page with its sections, the resume page and
+  the CV file, as they were on 2026-12-04 (BRIEF.md, "What exists today").
+
+## Functional requirements
+
+Requirements R-001 to R-027 belong to slice 1, R-028 to R-041 to slice 2,
+R-042 to R-058 to slice 3.
+
+### Slice 1: project pages
+
+### R-001: Existing pages stay
+
+- Requirement: The site shall keep serving every existing page at its
+  existing address with its existing content.
+- Why: BRIEF.md, "Extend, not replace" (D-064).
+- Acceptance:
+  - Given the addresses `/`, `/resume` and the CV file, when each is
+    requested, then each answers with its page or file.
+  - Given the home page, when it is read, then the sections introduction,
+    earlier projects, experience, skills, AI workflow, home lab and contact
+    are each present.
+- Verified by: test
+
+### R-002: Home page leads with the AI work
+
+- Requirement: The home page shall show, before any other section, an
+  introduction to the AI portfolio that links to the projects list.
+- Why: G-2 (owner, OQ-013).
+- Acceptance:
+  - Given the home page, when it is read from the top, then the first
+    section names the AI portfolio and holds a link to `/projects`.
+  - Given slice 3 is live, when the home page is read, then the same
+    section also holds a link to `/ask`.
+  - Given the wording of that section, when it is deployed, then it is the
+    wording the owner approved (OQ-028).
+- Verified by: test; the wording by the owner's review
+
+### R-003: Projects list
+
+- Requirement: The site shall have a page at `/projects` that lists all
+  seven projects, each with its purpose in one sentence and its phase.
+- Why: G-1, G-3.
+- Acceptance:
+  - Given the page, when it is read, then it lists exactly the seven
+    projects of the glossary, each linking to its project page.
+  - Given a project whose phase is Brief, when the list is read, then that
+    project's entry says Brief.
+- Verified by: test
+
+### R-004: A page for every project
+
+- Requirement: The site shall have a page for each project at
+  `/projects/<project>`, whatever the project's phase.
+- Why: G-3 (D-064).
+- Acceptance:
+  - Given each of the seven folder names, when its page is requested, then
+    it answers with a page naming that project and what it is for.
+  - Given a project with no spec, no code and no result, when its page is
+    requested, then the page exists.
+- Verified by: test
+
+### R-005: The phase shown is the phase recorded
+
+- Requirement: A project's page shall show the phase recorded in the
+  `Phase:` line of that project's STATUS.md at the built commit.
+- Why: G-3; the visitor must leave with a true impression (BRIEF.md).
+- Acceptance:
+  - Given a STATUS.md with `Phase: Spec`, when the site is built, then the
+    project's page says Spec.
+  - Given the same file changed to `Phase: Design` on `main`, when the next
+    build has run, then the page says Design.
+- Verified by: test
+
+### R-006: The gate table shown
+
+- Requirement: A project's page shall show the six rows of the gate table
+  of that project's STATUS.md, with each row's state as written.
+- Why: G-3, G-8: the phase alone does not say what is approved.
+- Acceptance:
+  - Given a gate table whose Brief row says "Approved 2026-12-04", when the
+    page is read, then it shows that row with that text.
+- Verified by: test
+
+### R-007: A status that cannot be read is shown as such
+
+- Requirement: When a project's STATUS.md does not have a `Phase:` value
+  that is one of the six words, the project's page shall say that the
+  status could not be read and link to the file.
+- Why: The site never guesses a status. A broken file in one project must
+  not take the whole site down. Proposed here.
+- Acceptance:
+  - Given a STATUS.md with `Phase: Almost done`, when the site is built,
+    then the build succeeds, the page says the status could not be read,
+    and no phase is shown.
+  - Given a gate table without its six rows in order, when the site is
+    built, then the page says the gate table could not be read and shows no
+    table.
+- Verified by: test
+
+### R-008: A part appears only when it exists
+
+- Requirement: A project's page shall show an eval part only when the
+  project has a list of results, and a demo part only when the project has
+  a demo on the site.
+- Why: G-3: nothing is faked (D-064).
+- Acceptance:
+  - Given a project with no list of results, when its page is read, then
+    it has no eval heading, no empty table and no "coming soon" text.
+  - Given a project other than `ask-boris`, when its page is read in the
+    slices this spec covers, then it has no demo part.
+  - Given `ask-boris` once slice 3 is live, when its page is read, then its
+    demo part links to `/ask`.
+- Verified by: test
+
+### R-009: Documents as pages
+
+- Requirement: The site shall show each of these files of the workspace as
+  a page of its own: for every project, BRIEF.md, SPEC.md, STATUS.md,
+  CHANGELOG.md, OPEN_QUESTIONS.md, every Markdown file under `docs/` and
+  every Markdown file under `contracts/`; from `shared/`, every Markdown
+  file; and the README.md at the root.
+- Why: G-4 (D-064). The owner chose that nothing the repository shows is
+  hidden, open questions included (OQ-019).
+- Acceptance:
+  - Given a project with a `docs/adr/0001-example.md`, when the site is
+    built, then a page for that file exists and the project's page links to
+    it.
+  - Given a project whose folder has no `docs/design.md`, when its page is
+    read, then no link to a design is shown.
+  - Given a project's CLAUDE.md, when the site is built, then no page is
+    made for it. It is a working instruction, not a document; proposed
+    here.
+- Verified by: test
+
+### R-010: A document is shown as written
+
+- Requirement: A document's page shall show the whole content of the file
+  at the built commit, with nothing left out or reworded.
+- Why: G-4: the site never says something the repository does not.
+- Acceptance:
+  - Given a document with headings, lists, tables and code blocks, when
+    its page is read, then every heading, list item, table cell and code
+    line of the file is present in the same order.
+- Verified by: test
+
+### R-011: The source and version of a document are shown
+
+- Requirement: A document's page shall name the built commit and link to
+  the same file on GitHub at that commit.
+- Why: G-8: from a claim to its evidence.
+- Acceptance:
+  - Given a document's page, when it is read, then it shows the first
+    seven characters of the built commit and a link whose address holds the
+    full commit and the file's path.
+- Verified by: test
+
+### R-012: Diagrams are drawn
+
+- Requirement: A Mermaid diagram in a document shall be shown as a drawn
+  diagram.
+- Why: Diagrams are kept as Mermaid text (../shared/CONVENTIONS.md); a
+  visitor should see the picture.
+- Acceptance:
+  - Given a document with a Mermaid block, when its page is opened in a
+    browser, then a drawing is shown in place of the block.
+  - Given a Mermaid block that cannot be drawn, when the site is built,
+    then the build succeeds and the page shows the block's text.
+- Verified by: test
+
+### R-013: Links between documents lead to pages of the site
+
+- Requirement: A link in a document to another file of the workspace shall
+  lead to that file's page on the site when the file is a document, and to
+  the file on GitHub at the built commit when it is not.
+- Why: G-8. A visitor following a reference must not land on a missing
+  page.
+- Acceptance:
+  - Given a document that links to `../shared/DECISIONS.md`, when the link
+    is followed on the site, then the decisions page opens.
+  - Given a document that links to a schema file, when the link is
+    followed, then the file opens on GitHub at the built commit.
+- Verified by: test
+
+### R-014: Decision and contract numbers are links
+
+- Requirement: An ID of the form `D-NNN` or `C-NNN` in a document's text
+  shall link to that entry on the page of ../shared/DECISIONS.md or
+  ../shared/CONTRACTS.md.
+- Why: G-8: every constraint cites a decision; a visitor should reach it in
+  one step. Proposed here.
+- Acceptance:
+  - Given the text "(D-047)" in a document, when it is followed, then the
+    decisions page opens at the row of D-047.
+  - Given an ID with no entry in the register, when the site is built, then
+    the ID is shown as plain text and the build succeeds.
+- Verified by: test
+
+### R-015: The system page
+
+- Requirement: The site shall have a page at `/system` that shows how the
+  seven projects fit together, made from ../shared/ARCHITECTURE.md, and
+  links to the pages of the other shared documents.
+- Why: BRIEF.md, "What the site shows for a project"; G-4.
+- Acceptance:
+  - Given `/system`, when it is read, then it shows the content of
+    ARCHITECTURE.md and links to the decisions, contracts, conventions and
+    shared open-questions pages.
+- Verified by: test
+
+### R-016: Navigation reaches every new page
+
+- Requirement: The site's navigation shall link to the projects list and
+  the system page from every page.
+- Why: G-1.
+- Acceptance:
+  - Given any page of the site, when its navigation is read, then it holds
+    links to `/projects` and `/system`.
+  - Given slice 3 is live, when the navigation is read, then it also holds
+    a link to `/ask` (D-059).
+- Verified by: test
+
+### R-017: Addresses are fixed
+
+- Requirement: The site shall serve its pages at these addresses:
+  `/projects`, `/projects/<project>`, `/projects/<project>/docs/<path of
+  the file below the project's folder, without ".md", in lower case>`,
+  `/system`, `/system/docs/<name of the shared file, without ".md", in
+  lower case>`, `/projects/<project>/evals`,
+  `/projects/<project>/evals/<run id>`, `/ask` and `/privacy`.
+- Why: `ask-boris` cites pages of the site by their address (C-006, rule
+  C006-10) and other people link to them, so an address must not move.
+- Acceptance:
+  - Given `ask-boris/docs/adr/0003-example.md`, when the site is built,
+    then its page is at `/projects/ask-boris/docs/docs/adr/0003-example`.
+  - Given an address that was live in an earlier deploy and whose file
+    still exists, when it is requested, then it answers with the page.
+  - Given a document that was renamed in the workspace, when its old
+    address is requested, then the site answers "not found" with a link to
+    the project's page. Redirects for renamed files are not required;
+    proposed here.
+- Verified by: test
+
+### R-018: The sitemap lists every page
+
+- Requirement: The site's sitemap shall list every page the build made.
+- Why: `ask-boris` and search engines find the pages through it.
+- Acceptance:
+  - Given a build, when the sitemap is read, then every address of R-017
+    that the build made is in it, and no address that answers "not found".
+- Verified by: test
+
+### R-019: Pages can be read without scripts
+
+- Requirement: Every project page, document page, eval page and the system
+  page shall show its full text in a browser with scripts turned off.
+- Why: These pages are built ahead of time (BRIEF.md); a reader program
+  such as the one `ask-boris` uses, and a visitor behind a strict browser,
+  must get the content.
+- Acceptance:
+  - Given a document page fetched without running scripts, when its text is
+    read, then the whole document is in it, a Mermaid block as its text.
+  - Given the "Ask" page with scripts off, when it is read, then it says
+    that asking needs scripts, and still shows the limit and the link to
+    the eval results.
+- Verified by: test
+
+### R-020: The site follows the workspace within six hours
+
+- Requirement: When a document, a STATUS.md, the example questions file or
+  a published result changes in the workspace, the production site shall
+  show the change within 6 hours, with nobody acting.
+- Why: G-4, G-5. The owner chose "within a few hours", by a timer in the
+  site's own repository, so that no key crosses between the two
+  repositories (OQ-031). 6 hours is a starting value.
+- Acceptance:
+  - Given a change merged to the workspace's `main` at a known time, when 6
+    hours have passed, then the production site shows it.
+  - Given a new result under the results root, when 6 hours have passed,
+    then the project's eval page lists it.
+  - Given the timer, when its definition is read, then it uses no key of
+    the workspace and the workspace holds no key of the site.
+- Verified by: test for the timer's rule; monitoring for the delay
+
+### R-021: No deploy when nothing changed
+
+- Requirement: The timer shall start no deploy when neither the
+  workspace's `main` nor the results root has changed since the last
+  deploy.
+- Why: The hosting plan allows 100 deployments a day (SQ-007), and a deploy
+  that changes nothing spends one.
+- Acceptance:
+  - Given the timer runs twice with no change in between, when the second
+    run ends, then no deploy was started by it.
+- Verified by: test
+
+### R-022: A privacy note
+
+- Requirement: The site shall have a page at `/privacy` that says what the
+  site counts about a visit, that questions and answers are not stored, and
+  that a conversation lives only in the visitor's browser.
+- Why: The owner chose to keep the hosting's page-view counts with a note
+  (OQ-024). D-049 and D-059 are promises a visitor should be able to read.
+- Acceptance:
+  - Given `/privacy`, when it is read, then it names the page-view counts
+    and who collects them, and states the two facts about questions and
+    conversations.
+  - Given any page, when its footer is read, then it links to `/privacy`.
+- Verified by: test
+
+### R-023: The code carries the MIT licence
+
+- Requirement: The site's repository shall hold an MIT licence file that
+  covers the code and says that the owner's texts, CV and images are not
+  covered by it.
+- Why: D-040; the owner's answer (OQ-025).
+- Acceptance:
+  - Given the repository's root, when the licence file is read, then it is
+    the MIT text followed by the sentence on what it does not cover.
+- Verified by: test
+
+### R-024: A failed or missing test run blocks the deploy
+
+- Requirement: The production site shall be deployed only from a commit of
+  the site's repository whose test run has passed.
+- Why: G-9 (D-033, D-065, SQ-017; platform SPEC.md, note to R-003).
+- Acceptance:
+  - Given a commit whose test run failed, when the deploy step is reached,
+    then nothing is deployed and the production site is unchanged.
+  - Given a commit for which no test run exists, when a deploy is
+    attempted, then nothing is deployed.
+  - Given the hosting's settings, when they are read, then automatic
+    deploys from Git are off (D-033).
+- Verified by: test for the gate's rule; the hosting setting by the owner's
+  checklist (D-058)
+
+### R-025: An accessibility fault blocks the deploy
+
+- Requirement: The test run shall fail when an automatic accessibility
+  check finds a fault on any kind of page the site has.
+- Why: The owner chose that accessibility blocks a deploy (OQ-023).
+  Visitors on the hiring side use phones and assistive tools (OQ-029).
+- Acceptance:
+  - Given one page of each kind (home, resume, projects list, project,
+    document, system, eval history, result, "Ask", privacy), when the
+    check runs, then it reports no fault against WCAG 2.2 level AA.
+  - Given a page with an image that has no text alternative, when the
+    check runs, then the test run fails.
+- Verified by: test
+
+### R-026: Page scores are published with their history
+
+- Requirement: The site shall measure a page-speed score and an
+  accessibility score at every production deploy and show them, with the
+  scores of earlier deploys, on the page of the project `site`.
+- Why: G-9 (D-065).
+- Acceptance:
+  - Given three production deploys, when `/projects/site` is read, then it
+    shows three measurements, each with its date, its commit and its two
+    scores, newest first.
+  - Given a low page-speed score, when the deploy is attempted, then it is
+    not blocked: the score is published as measured (OQ-023).
+  - Given a measurement that could not be taken, when the page is read,
+    then that deploy is listed as "not measured", never with a score.
+- Verified by: test
+- Depends on: OQ-023 (which tool, at a cost of 0, and where the history is
+  kept).
+
+### R-027: Uptime is published
+
+- Requirement: The page of the project `site` shall show the site's
+  measured uptime.
+- Why: G-9 (D-065, D-032).
+- Acceptance:
+  - Given the uptime figure of the watcher of D-032, when `/projects/site`
+    is read, then it shows the figure and the period it covers.
+  - Given the figure cannot be read, when the page is read, then it says
+    "not measured".
+- Verified by: test
+- Depends on: OQ-032. The watcher belongs to `platform`; how its figure
+  reaches the site without a key is not known. This requirement is not
+  built until it is.
+
+### Slice 2: eval pages
+
+### R-028: An eval page for every project with results
+
+- Requirement: The site shall have a page at `/projects/<project>/evals`
+  for every project that has a list of results under the results root, and
+  for no other project.
+- Why: G-5 (D-017, D-060; C-010, rules C010-2 and C010-6).
+- Acceptance:
+  - Given a project with an `index.json`, when the site is built, then its
+    eval page exists and its project page links to it.
+  - Given a project with no folder under the results root, when the site
+    is built, then it has no eval page and the build succeeds.
+- Verified by: test
+
+### R-029: The history is complete
+
+- Requirement: A project's eval page shall list every run of its
+  `index.json`, newest first, each with its date, its commit and its
+  verdict.
+- Why: G-5; a failed run is shown as plainly as a passed one (D-060;
+  C-010, rule C010-16).
+- Acceptance:
+  - Given an `index.json` with a passed, a failed and a did-not-finish run,
+    when the page is read, then all three are listed, in the order of the
+    file.
+  - Given a finished run, when its entry is read, then it shows how many
+    of its cases passed out of how many.
+- Verified by: test
+
+### R-030: A run that did not finish has a reason and no score
+
+- Requirement: A run whose verdict is `did_not_finish` shall be shown with
+  its reason in words and with no count of cases, anywhere on the site.
+- Why: D-060; C-010, rules C010-10 and C010-16.
+- Acceptance:
+  - Given a run with the reason `limit_reached`, when the history and the
+    run's page are read, then both say that the day's free allowance ran
+    out during the run, and neither shows a number of cases.
+  - Given a reason the site does not know, when the run is shown, then it
+    says "did not finish" followed by the reason's text (C010-10).
+- Verified by: test
+
+### R-031: The live version is marked
+
+- Requirement: A project's eval page shall mark the run named by
+  `last_passed` as the version that is live.
+- Why: The live version of a feature is the last one that passed (D-060;
+  C-010, rule C010-6).
+- Acceptance:
+  - Given `last_passed` naming the second run of the list, when the page
+    is read, then that run and no other is marked live.
+  - Given `last_passed` is `null`, when the page is read, then it says no
+    run has passed yet and no run is marked live.
+- Verified by: test
+
+### R-032: A page for every result
+
+- Requirement: The site shall have a page at
+  `/projects/<project>/evals/<run id>` for every run of the list.
+- Why: G-8: the result behind a number can be opened.
+- Acceptance:
+  - Given a run in the list, when its entry is followed, then its page
+    opens and shows the verdict, the date, the commit and the harness
+    version of the result.
+- Verified by: test
+
+### R-033: Scores are shown beside their thresholds
+
+- Requirement: A finished run's page shall show, for each requirement of
+  the result, the cases, the cases passed, the threshold and whether it was
+  met.
+- Why: G-5: a reader must be able to judge the number (C-010, rule
+  C010-9).
+- Acceptance:
+  - Given a requirement with `cases` 8, `passed` 7 and `min_passed` 7, when
+    the page is read, then it shows "7 of 8, at least 7 needed, met".
+  - Given a percentage on the page, when it is read, then the two counts it
+    was made from stand beside it.
+  - Given `requirements_without_case` and `not_measured` in the result,
+    when the page is read, then both are shown.
+- Verified by: test
+
+### R-034: Cases are shown in full
+
+- Requirement: A finished run's page shall show every case of the result
+  with its input, its expected values, the output, each check's outcome and
+  the models that answered.
+- Why: G-8; a published result holds the full text of each case (D-060).
+- Acceptance:
+  - Given a case that failed one check, when the page is read, then the
+    case is marked failed, the failed check is named, and the input and the
+    output are shown in full.
+  - Given a case whose feature raised an error, when the page is read, then
+    the kind of error is shown and no output.
+- Verified by: test
+
+### R-035: A judge's agreement stands beside every score it gave
+
+- Requirement: Wherever a finished run's page shows the outcome of a
+  judged check, it shall show the judge and its measured agreement with the
+  owner's labels.
+- Why: D-062; C-010, rule C010-12.
+- Acceptance:
+  - Given a judged check with a judge whose `agreed` is 19 of `cases` 20,
+    when the page is read, then "19 of 20" and the judge's name stand
+    beside the check's result, with a link to the measurement's own page.
+  - Given a case where a judged check was not judged, when the page is
+    read, then it says "not judged".
+- Verified by: test
+
+### R-036: Judge measurements are shown
+
+- Requirement: The eval page of the project `evals` shall list the
+  measurements of judges, and each measurement's page shall show the
+  labelled cases with the owner's label, the judge's score and whether they
+  agreed.
+- Why: D-062, D-063; C-010, rule C010-13.
+- Acceptance:
+  - Given a result of the kind `judge_agreement`, when its page is read,
+    then it shows the agreement, the two counts of disagreement and every
+    labelled case.
+- Verified by: test
+
+### R-037: Usage is shown, with its marks
+
+- Requirement: A run's page shall show what the run used of its allowance
+  and the limits it was held to, marking an estimated figure as estimated
+  and a lower bound as "at least".
+- Why: C-010, rules C010-8 and C010-17.
+- Acceptance:
+  - Given `usage.estimated` true, when the page is read, then the usage is
+    marked as estimated.
+  - Given `usage.lower_bound` true with 300 units, when the page is read,
+    then it says "at least 300 units".
+- Verified by: test
+
+### R-038: A result in a newer format
+
+- Requirement: A result whose `format_version` the site does not know
+  shall be listed as "published in a newer format" with a link to the file.
+- Why: C-010, rule C010-15.
+- Acceptance:
+  - Given a result with `format_version` 2, when the site is built, then
+    the build succeeds, the run is in the history, and its page holds only
+    that sentence and the link.
+- Verified by: test
+
+### R-039: A result file that cannot be read
+
+- Requirement: A run of the list whose file is missing or does not match
+  the contract's schema shall be listed as "result could not be read" with
+  a link to where the file should be.
+- Why: A run must not vanish from the history (C010-16), and one broken
+  file must not stop the site. Proposed here (C-010, rule C010-15 leaves it
+  to the site).
+- Acceptance:
+  - Given a list naming a file that does not exist, when the site is
+    built, then the build succeeds and the run is listed with that
+    sentence and its verdict from the list.
+- Verified by: test
+
+### R-040: A list that cannot be read
+
+- Requirement: When a project's `index.json` exists and cannot be read as
+  the contract's list, the project's eval page shall say that the list of
+  results could not be read and link to the file.
+- Why: As R-039. Showing an older list would present stale results as
+  current. Proposed here.
+- Acceptance:
+  - Given an `index.json` that is not valid, when the site is built, then
+    the build succeeds, the eval page exists and shows that sentence, and
+    no run is listed.
+- Verified by: test
+
+### R-041: From a result to its evidence
+
+- Requirement: A run's page shall link to the commit on GitHub, to the
+  result's file, to the CI run when the result names one, and from each
+  requirement's ID to that requirement in the project's spec page.
+- Why: G-8.
+- Acceptance:
+  - Given a result with `ci_run_url`, when the page is read, then the four
+    kinds of link are present.
+  - Given a result without `ci_run_url`, when the page is read, then no
+    link to a CI run is shown.
+- Verified by: test
+
+### Slice 3: the "Ask" page
+
+### R-042: The "Ask" page
+
+- Requirement: The site shall have a page at `/ask` on which a visitor can
+  type a question and send it to the service.
+- Why: G-6 (D-059, D-067).
+- Acceptance:
+  - Given `/ask`, when it is opened, then it shows a field for a question
+    and a control to send it.
+- Verified by: test
+
+### R-043: The page says what a visitor should know before asking
+
+- Requirement: The "Ask" page shall state the daily limit, that answers
+  are in English, that the conversation is not kept, and link to the eval
+  results of `ask-boris`.
+- Why: D-059; BRIEF.md G-6.
+- Acceptance:
+  - Given `/ask`, when it is read before any question, then it says: 10
+    questions a day, shared with every demo on the site; a follow-up counts
+    as a question; the count starts again at 00:00 UTC (D-047; C-006, rule
+    C006-9).
+  - Given the same page, when it is read, then it says the chat answers in
+    English and only about the owner's work.
+  - Given the same page, when it is read, then it links to
+    `/projects/ask-boris/evals` and to `/privacy`.
+- Verified by: test
+
+### R-044: Example questions
+
+- Requirement: The "Ask" page shall offer the example questions of the
+  file `ask-boris` keeps, read when the site is built.
+- Why: D-059, D-067; C-006, rule C006-14.
+- Acceptance:
+  - Given the file's questions at the built commit, when the page is read,
+    then exactly those questions are offered.
+  - Given a visitor picks one, when it is picked, then its text is placed
+    in the question field and nothing is sent until the visitor sends it. A
+    question costs one of the visitor's ten, so it is never spent by a
+    single touch; proposed here.
+  - Given the page is opened and nothing is typed or picked, when the
+    examples are shown, then no request has gone to the service.
+- Verified by: test
+
+### R-045: A question is sent in the contract's form
+
+- Requirement: The page shall send a question to the service as C-006,
+  rule C006-5 gives it, declared as `application/json`, without credentials
+  and without anything that identifies the visitor.
+- Why: C-006, rules C006-1, C006-2 and C006-5.
+- Acceptance:
+  - Given a question sent from the page, when the request is read, then
+    its body holds `question` and `earlier_turns` and no other field, its
+    content type is `application/json`, and it carries no cookie.
+- Verified by: test, against the fake service
+
+### R-046: A question the service would refuse for its length is not sent
+
+- Requirement: The page shall not send a question that is empty or longer
+  than 500 characters, and shall tell the visitor why.
+- Why: C-006, rule C006-5. The visitor learns it before waiting.
+- Acceptance:
+  - Given 501 characters in the field, when the visitor tries to send,
+    then nothing is sent and the page says the question is too long.
+- Verified by: test
+
+### R-047: A follow-up carries the earlier turns
+
+- Requirement: The page shall send with each question the most recent
+  turns of the same visit that fit the contract's limits, oldest first.
+- Why: D-059; C-006, rules C006-5 and C006-6.
+- Acceptance:
+  - Given two questions answered in a visit, when a third is sent, then
+    `earlier_turns` holds the four earlier turns in order, each result's
+    turn holding the `text` that was shown.
+  - Given more than 6 earlier turns, or more than 4,000 characters of
+    them, when a question is sent, then the oldest are left out until the
+    rest fit.
+- Verified by: test, against the fake service
+
+### R-048: A conversation lives only in the open page
+
+- Requirement: The page shall keep the turns of a visit only in the
+  memory of the open page.
+- Why: D-059; C-006, rule C006-6.
+- Acceptance:
+  - Given a visit with two answered questions, when the page is reloaded,
+    then no earlier turn is shown and the next question is sent with none.
+  - Given the same visit, when the browser's storage that outlives a
+    reload is read, then it holds no text of a question or an answer.
+- Verified by: test
+
+### R-049: The service is woken when the visitor begins
+
+- Requirement: The page shall send one ready check when the visitor first
+  types in the question field or picks an example, and at no other time.
+- Why: C-006, rule C006-4. Opening the page alone wakes nothing, so a
+  visitor who only reads costs the service nothing; proposed here, the
+  contract allows either moment.
+- Acceptance:
+  - Given the page is opened and left for 10 minutes, when its requests
+    are read, then none went to the service.
+  - Given the visitor types a first character, when the requests are read,
+    then exactly one ready check was sent.
+- Verified by: test, against the fake service
+
+### R-050: Waiting is shown as waiting
+
+- Requirement: The page shall show "waking up" from the ready check until
+  it is answered, and "working" from sending a question until its result
+  arrives, and shall not accept a second question while one is being
+  answered.
+- Why: The service sleeps when idle (D-041) and an answer arrives all at
+  once (D-067), so a visitor would otherwise look at an empty page.
+- Acceptance:
+  - Given a ready check that takes 5 seconds, when the page is watched,
+    then it says "waking up" for those 5 seconds.
+  - Given a question in flight, when the visitor tries to send another,
+    then nothing is sent.
+- Verified by: test, against the fake service
+
+### R-051: Each result is shown as what it is
+
+- Requirement: The page shall show each of the seven results of C-006,
+  rule C006-8 as its own kind, with the `text` the service sent, unchanged.
+- Why: G-7; C-006, rules C006-8 and C006-9. `ask-boris` words every
+  result's text (D-067).
+- Acceptance:
+  - Given each of the fake service's listed questions, when it is sent,
+    then the page shows the result's text, and the seven kinds can be told
+    apart by a visitor and by a test.
+  - Given `no_capacity`, `unavailable`, `limit_reached`, `declined`,
+    `does_not_know` or `invalid_request`, when it is shown, then it is not
+    presented as an answer.
+- Verified by: test, against the fake service
+
+### R-052: Citations can be opened
+
+- Requirement: The page shall show every citation of an answer with its
+  number, title and section, as a link that opens the citation's address,
+  and shall make each mark `[n]` in the answer lead to citation `n`.
+- Why: G-8; C-006, rules C006-9 and C006-10.
+- Acceptance:
+  - Given an answer with two citations, when it is shown, then both are
+    listed with their titles and each opens its `url`.
+  - Given a citation of the kind `site`, when it is followed, then a page
+    of the site opens.
+- Verified by: test, against the fake service
+
+### R-053: A suggestion and the contact pointer are offered
+
+- Requirement: The page shall offer the `suggestion` of a declined
+  question as a question the visitor can pick, and shall link to the
+  site's contact section when `point_to_contact` is true.
+- Why: C-006, rules C006-9 and C006-10.
+- Acceptance:
+  - Given a `declined` result with a suggestion, when it is picked, then
+    its text is placed in the question field and nothing is sent.
+  - Given a `does_not_know` result, when it is shown, then a link to the
+    contact section is shown with it.
+- Verified by: test, against the fake service
+
+### R-054: A reached limit says which, and until when
+
+- Requirement: The page shall show, for `limit_reached`, the time the
+  limit starts again when the result gives one.
+- Why: C-006, rule C006-11; D-047.
+- Acceptance:
+  - Given `limit_reached` for `per_visitor` with `resets_at`, when it is
+    shown, then the page gives that time in the visitor's own time zone
+    and in UTC.
+  - Given `limit_reached` for `per_question`, when it is shown, then no
+    time is given and the visitor can ask another question.
+- Verified by: test, against the fake service
+
+### R-055: Nothing is sent on the page's own initiative
+
+- Requirement: The page shall send a question only when the visitor sends
+  one, and shall send nothing to the service on a timer.
+- Why: C-006, rules C006-4 and C006-11; a timer would keep the service
+  awake (D-041).
+- Acceptance:
+  - Given `no_capacity`, `unavailable` or `limit_reached`, when the page is
+    left open for 10 minutes, then no further request goes to the service.
+  - Given any result, when the page's requests are read, then none asked
+    how many questions the visitor has left.
+- Verified by: test, against the fake service
+
+### R-056: A service that cannot be reached
+
+- Requirement: When a ready check or a question gets no response in the
+  contract's form, or none within 75 seconds, the page shall say that the
+  demo cannot be reached right now and link to the eval results of
+  `ask-boris`, where its answers to real questions can be read.
+- Why: G-7. The owner chose the message with the eval answers in place of
+  a recording (OQ-021). C-006, rules C006-4 and C006-8. 75 seconds is a
+  starting value: the service itself gives up at 60.
+- Acceptance:
+  - Given no service at the configured address, when the visitor types,
+    then the page shows that message and the link, and no error text of
+    the browser.
+  - Given a ready check answered `503` with `{"ready": false}`, when it
+    arrives, then the page shows the same message.
+  - Given the message is shown, when the visitor sends a question anyway,
+    then it is sent once.
+- Verified by: test, against the fake service
+
+### R-057: A kind of result the page does not know
+
+- Requirement: A response whose `result` is none of the seven values shall
+  be shown under the heading "No answer" with its `text`, and never as an
+  answer.
+- Why: A newer service must not make the page present a refusal as an
+  answer. Proposed here. Unknown fields of a known result are ignored
+  (C-006, "Versioning").
+- Acceptance:
+  - Given a response with `result` "something_new", when it arrives, then
+    the page shows "No answer" and the text.
+  - Given an `answered` result with an extra field, when it arrives, then
+    it is shown as an answer.
+- Verified by: test
+
+### R-058: Asking works only on the production site
+
+- Requirement: On a deployment that is not the production site, the "Ask"
+  page shall say that asking works only on bok1c4.com and shall send
+  nothing to the service.
+- Why: The service refuses every origin but the site's (C-006, rule
+  C006-2), and a preview must not spend a visitor's questions or wake the
+  service. Proposed here.
+- Acceptance:
+  - Given a preview deployment, when the visitor types and sends, then no
+    request goes to the service and the page shows that sentence.
+- Verified by: test
+
+## Quality requirements
+
+### R-059: The site costs nothing
+
+- Requirement: What the site uses of its hosting, its CI and every other
+  provider shall be billed at 0.
+- Acceptance: The hosting plan's usage page shows no charge and no limit
+  reached for the month; deployments stay under 30 a day, which the timer
+  of R-020 and R-021 cannot exceed on its own. Recorded monthly by the
+  owner's checklist (D-058) until `platform` publishes cost (C-012).
+- Verified by: monitoring
+- Why: D-044.
+
+### R-060: The site runs no server code
+
+- Requirement: Every page of the site shall be built ahead of time, and
+  the site shall run no code on a server when a page is requested.
+- Acceptance: A test reads the build's output and fails when it holds a
+  server-side function or route.
+- Verified by: test
+- Why: D-067: the site runs no server code and holds no secret for
+  `ask-boris`. It also keeps the hosting's function time at 0 (SQ-007).
+
+### R-061: Pages fit a narrow screen
+
+- Requirement: Every new page shall be usable at a width of 360 CSS pixels
+  without sideways scrolling of the page.
+- Acceptance: A test opens one page of each new kind at that width and
+  finds no content wider than the screen, except a table, a diagram or a
+  code block that scrolls inside its own box.
+- Verified by: test
+- Why: OQ-029; visitors on the hiring side read on phones.
+
+### R-062: Everything works from the keyboard
+
+- Requirement: Every function of the new pages shall be reachable and
+  usable with the keyboard alone.
+- Acceptance: A test asks a question, picks an example, opens a citation
+  and moves from a project to a document using only keys. The existing
+  keyboard shortcuts keep working and are not triggered while typing in the
+  question field.
+- Verified by: test
+- Why: The existing site is built for the keyboard; R-025 covers what an
+  automatic check can find, this covers use.
+
+### R-063: A build stays short
+
+- Requirement: A build of the site shall finish within 10 minutes with the
+  workspace's documents and 200 results for each of four projects.
+- Acceptance: A test builds the site against a generated results root of
+  that size and measures the time. 10 minutes and 200 results are starting
+  values.
+- Verified by: test
+- Why: Results are never removed (C-010, rule C010-4), so the history
+  grows without end (evals OQ-034).
+
+## Safety and data requirements
+
+### R-064: Text from outside is never run
+
+- Requirement: The site shall show the text of a document, of a result and
+  of the service's response as text, and shall never run it as script or
+  render markup it carries beyond Markdown's own.
+- Why: Case inputs, model outputs and answers are text the owner did not
+  write by hand. C-006, rule C006-9 requires it for an answer.
+- Acceptance:
+  - Given an answer whose `text` holds a script tag, when it is shown,
+    then the tag appears as characters and nothing runs.
+  - Given a result whose case output holds markup, when its page is read,
+    then the markup appears as characters.
+  - Given a document with raw HTML that holds a script, when its page is
+    read, then no script from it runs.
+- Verified by: test
+
+### R-065: No question or answer text leaves the page
+
+- Requirement: The site shall send the text of a question, a turn or an
+  answer nowhere but to the service in the request of R-045.
+- Why: D-049; C-006, rule C006-12.
+- Acceptance:
+  - Given a marker phrase asked as a question and present in the answer,
+    when every request the page made is read, then the phrase is in the
+    one request to the service and in no other, the analytics included.
+  - Given the same visit, when the page's address is read, then it does not
+    hold the phrase.
+- Verified by: test, against the fake service
+
+### R-066: The site holds no key
+
+- Requirement: The site's repository and its built pages shall hold no
+  key, token or password.
+- Why: D-067; both repositories are public (D-037, D-057). The key that
+  lets CI deploy lives only in the CI's secret store, set by the owner.
+- Acceptance:
+  - Given the repository's history and a build's output, when a secret
+    scan runs over them in the test run, then it finds nothing.
+- Verified by: test
+
+### R-067: Requests go only where the privacy note says
+
+- Requirement: A page of the site shall make requests only to the site
+  itself, to the hosting's page-view counter and, on the "Ask" page, to the
+  service.
+- Why: R-022 is a promise; this makes it checkable.
+- Acceptance:
+  - Given one page of each kind opened in a browser, when its requests are
+    read, then every one goes to one of those three.
+- Verified by: test
+
+### R-068: Pages are made only from the named sources
+
+- Requirement: The build shall make pages only from the site's own
+  repository, the files of R-009, the example questions file and the
+  results root.
+- Why: Root rule 6: no client or employer code, data or schemas. Nothing
+  reaches a public page by accident.
+- Acceptance:
+  - Given a file of the workspace outside R-009, such as a source file,
+    when the site is built, then no page shows its content.
+- Verified by: test
+
+## Interfaces
+
+Each with its entry in ../shared/CONTRACTS.md. No schema is repeated here.
+
+| Contract | Role | What the site uses it for | State |
+| --- | --- | --- | --- |
+| C-006 Question answering | Consumer | The "Ask" page (R-042 to R-058) | Proposed, version 0.4; Active when this spec is approved (D-069) |
+| C-010 Eval result | Consumer | The eval pages (R-028 to R-041) | Proposed, format version 1; Active when this spec is approved |
+| C-001 Deployment | Consumer in part | Only the gate duty: R-024 | Active. The site writes no project description (P-009) |
+| C-002 Telemetry in | None | Nothing: the site runs no server code (R-060) | Active for others. The site asks to be removed as a consumer (P-009) |
+| C-012 Published numbers | Consumer, later | Platform's numbers; perhaps R-027 | Proposed, not defined; slice 4 |
+| C-013 Reachability signal | Consumer, later | Offline demos | Proposed, not defined; slice 4 |
+
+Two more things cross a project boundary and are not contracts of their
+own today:
+
+- **Documents and STATUS.md.** Every project's documents are read by the
+  build (D-064); the form of STATUS.md the site relies on is fixed in
+  ../shared/CONVENTIONS.md. R-005 to R-007 and R-009 to R-014 rest on it.
+- **The site's pages as source material of `ask-boris`.** `ask-boris`
+  reads and cites pages of the site (ask-boris BRIEF.md; C-006, rule
+  C006-10) and has no reader for them yet (ask-boris OQ-017 (c)). What the
+  site offers for it is R-017 to R-019: fixed addresses, a complete
+  sitemap, and text readable without scripts. No contract records this
+  (P-010, OQ-033).
+
+### The site's agreement to C-006, version 0.4
+
+The site agrees that the visitor's browser calls the service directly
+(D-067; C-006, rule C006-1). That settles OQ-016 on the site's side: the
+rules marked "browser-direct" hold.
+
+The site agrees to every rule as written, except that these points need a
+change or a clarification of the contract (P-007):
+
+1. **Every response must be readable by the page (C006-2).** A browser
+   hides the body and the status of a response that does not carry the
+   permission for the page's origin. The contract says the service lets a
+   browser read "its answers"; it must say that this covers every response
+   of both requests, the statuses 400, 429 and 503 included, and that the
+   browser's preliminary request, which a JSON body causes, is answered.
+   Without it the page cannot tell `limit_reached` from "cannot be
+   reached", and R-051 and R-054 cannot be met.
+2. **The site's origins (C006-2; ask-boris OQ-032).** The site has one
+   origin, `https://bok1c4.com`. `www.bok1c4.com` redirects to it and is
+   not an origin a page is served from. Preview deployments are not the
+   site (R-058).
+3. **The example questions file (C006-14).** The site's build reads it, so
+   its path and form are part of the interface and belong in the contract,
+   not only in the design of `ask-boris`, which names
+   `sources/example-questions.yaml`.
+4. **The form of `resets_at` (C006-9).** "A UTC time" is not exact enough
+   to read. The site asks for a date and time with a "Z", as C-010 writes
+   `ran_at`.
+5. **The ready check is moving (C006-4; ask-boris OQ-061).** R-049, R-050
+   and R-056 are written to hold whether "ready" means "can take a
+   question" or only "is awake": in both, a question may still end
+   `unavailable`, and the page shows that. The site agrees to either and
+   needs to be told which before slice 3 is built.
+6. **Waiting times (C006-4, C006-8; ask-boris OQ-023).** The 75 seconds of
+   R-056 assume a sleeping service answers within the 60 seconds the
+   contract gives a question. How long waking takes is not measured.
+7. **The fake service (ask-boris R-046, OQ-045).** The site accepts it as
+   it is: a program of its own with a written list of questions. It asks
+   for three things: that it keeps needing nothing beyond the Python
+   standard library, since the site's tests start it in another
+   repository; a way to delay a response, so that "waking up", "working"
+   and the 75 seconds can be tested; and that it answers the browser's
+   preliminary request as the real service does.
+
+### The site's agreement to C-010, format version 1
+
+The site agrees to every rule as written, and meets the reader rules
+C010-10 (unknown reason, R-030), C010-15 (unknown version, R-038), C010-16
+(R-029, R-030) and C010-17 (R-037). These points are open (P-008):
+
+1. **A project without results.** The contract does not say how a reader
+   tells "no result yet" from "something is missing". The site reads the
+   absence of `<project>/index.json` as "no result yet" (R-028) and asks
+   that the contract say so.
+2. **The results root (C010-1; SQ-019).** The site agrees to what `evals`
+   proposes, the root of a branch `eval-results`. Slice 2 is not built
+   until it is settled.
+3. **Learning of a new result (C010-5; evals OQ-047).** Settled on the
+   site's side by the timer of R-020: no notification and no key are
+   needed.
+4. **How large a history may grow (evals OQ-034).** R-063 sets what the
+   site's build must stand. If results outgrow it, the site shows the
+   newest in full and links to the files of older ones; that would be a
+   spec change.
+
+## Eval plan
+
+None. The site has no AI feature (D-065). The answers on the "Ask" page
+are measured by the eval set of `ask-boris`, and the eval pages show the
+results `evals` produces. In place of an eval result the site publishes
+its test gate (R-024, R-025), its page scores (R-026) and its uptime
+(R-027).
+
+## Out of scope
+
+- Slice 4 of BRIEF.md: demos of the later projects, the offline state with
+  recorded demos (D-036, C-013), and platform's published numbers on its
+  page (C-012). Until then `platform`'s page has a status part and its
+  documents only.
+- A redesign of the existing pages (BRIEF.md, "Non-goals").
+- Any change to how an answer or a result is produced.
+- A search over the site.
+- Linking `R-NNN` IDs in running text. The same number exists in every
+  project's spec, so the text alone does not say which is meant. Only the
+  IDs inside a result are linked (R-041).
+- Redirects for documents renamed in the workspace (R-017).
+- Showing how many questions a visitor has left. The contract has no
+  request for it (C-006, rule C006-11).
+- Languages other than English.
+- A chart of results over time. The history table of R-029 is what this
+  spec requires; a chart may be added by a spec change once real results
+  exist.
 
 ## Traceability
 
+Tests live in the site's repository and name the requirement they prove.
+Nothing is written yet: there is no approved design.
+
 | Requirement | Test or eval case | Status |
 | --- | --- | --- |
+| R-001 Existing pages stay | Test | Not written |
+| R-002 Home page leads with the AI work | Test; owner's review | Not written |
+| R-003 Projects list | Test | Not written |
+| R-004 A page for every project | Test | Not written |
+| R-005 The phase shown is the phase recorded | Test | Not written |
+| R-006 The gate table shown | Test | Not written |
+| R-007 A status that cannot be read | Test | Not written |
+| R-008 A part appears only when it exists | Test | Not written |
+| R-009 Documents as pages | Test | Not written |
+| R-010 A document is shown as written | Test | Not written |
+| R-011 Source and version of a document | Test | Not written |
+| R-012 Diagrams are drawn | Test | Not written |
+| R-013 Links between documents | Test | Not written |
+| R-014 Decision and contract numbers are links | Test | Not written |
+| R-015 The system page | Test | Not written |
+| R-016 Navigation | Test | Not written |
+| R-017 Addresses are fixed | Test | Not written |
+| R-018 The sitemap | Test | Not written |
+| R-019 Readable without scripts | Test | Not written |
+| R-020 Follows the workspace within six hours | Test; monitoring | Not written |
+| R-021 No deploy when nothing changed | Test | Not written |
+| R-022 A privacy note | Test | Not written |
+| R-023 The MIT licence | Test | Not written |
+| R-024 Test gate | Test; owner's checklist | Not written |
+| R-025 Accessibility gate | Test | Not written |
+| R-026 Page scores published | Test | Not written |
+| R-027 Uptime published | Test | Not written; waits on OQ-032 |
+| R-028 An eval page for every project with results | Test | Not written |
+| R-029 The history is complete | Test | Not written |
+| R-030 Did not finish: a reason and no score | Test | Not written |
+| R-031 The live version is marked | Test | Not written |
+| R-032 A page for every result | Test | Not written |
+| R-033 Scores beside their thresholds | Test | Not written |
+| R-034 Cases in full | Test | Not written |
+| R-035 A judge's agreement beside its scores | Test | Not written |
+| R-036 Judge measurements | Test | Not written |
+| R-037 Usage with its marks | Test | Not written |
+| R-038 A result in a newer format | Test | Not written |
+| R-039 A result file that cannot be read | Test | Not written |
+| R-040 A list that cannot be read | Test | Not written |
+| R-041 From a result to its evidence | Test | Not written |
+| R-042 The "Ask" page | Test | Not written |
+| R-043 What a visitor should know before asking | Test | Not written |
+| R-044 Example questions | Test | Not written |
+| R-045 A question in the contract's form | Test against the fake | Not written |
+| R-046 Length of a question | Test | Not written |
+| R-047 A follow-up carries the earlier turns | Test against the fake | Not written |
+| R-048 A conversation lives only in the open page | Test | Not written |
+| R-049 The service is woken when the visitor begins | Test against the fake | Not written |
+| R-050 Waiting is shown as waiting | Test against the fake | Not written |
+| R-051 Each result is shown as what it is | Test against the fake | Not written |
+| R-052 Citations can be opened | Test against the fake | Not written |
+| R-053 Suggestion and contact pointer | Test against the fake | Not written |
+| R-054 A reached limit says which, and until when | Test against the fake | Not written |
+| R-055 Nothing sent on the page's own initiative | Test against the fake | Not written |
+| R-056 A service that cannot be reached | Test against the fake | Not written |
+| R-057 An unknown kind of result | Test | Not written |
+| R-058 Asking only on the production site | Test | Not written |
+| R-059 The site costs nothing | Monitoring | Not started |
+| R-060 No server code | Test | Not written |
+| R-061 Narrow screens | Test | Not written |
+| R-062 Keyboard | Test | Not written |
+| R-063 A build stays short | Test | Not written |
+| R-064 Text from outside is never run | Test | Not written |
+| R-065 No question or answer text leaves the page | Test against the fake | Not written |
+| R-066 The site holds no key | Test | Not written |
+| R-067 Requests only where the privacy note says | Test | Not written |
+| R-068 Pages only from the named sources | Test | Not written |
+
+## Proposed here
+
+What no earlier decision covers, approved with this spec:
+
+- Starting values: 6 hours (R-020), 75 seconds (R-056), 10 minutes and 200
+  results (R-063), 30 deployments a day (R-059), 360 pixels (R-061).
+- A broken STATUS.md, result file or list of results is shown as "could
+  not be read" and does not stop the build (R-007, R-039, R-040).
+- CLAUDE.md files get no page (R-009).
+- `D-NNN` and `C-NNN` become links; `R-NNN` in running text does not
+  (R-014, "Out of scope").
+- The fixed addresses of R-017, and no redirect for a renamed document.
+- The ready check is sent when the visitor begins, not when the page opens
+  (R-049).
+- Picking an example or a suggestion fills the field and sends nothing
+  (R-044, R-053).
+- An unknown kind of result is shown as "No answer" (R-057).
+- Asking is turned off outside the production site (R-058).
+- WCAG 2.2 level AA as the measure of R-025.
+
+## Open questions
+
+See OPEN_QUESTIONS.md. The ones this spec depends on:
+
+- OQ-017: the results root, with `evals` and `platform` (SQ-019). Blocks
+  building slice 2.
+- OQ-018: who turns off automatic deploys and stores the deploy key
+  (R-024). Needs the owner at build time.
+- OQ-023: the tool and the place for page scores (R-026). For the design.
+- OQ-028: the home page's wording (R-002). Needs the owner.
+- OQ-032: how the uptime figure reaches the site (R-027).
+- OQ-033: what `ask-boris` needs from the site's pages as source material.
+- The seven points on C-006 and the four on C-010 under "Interfaces".
