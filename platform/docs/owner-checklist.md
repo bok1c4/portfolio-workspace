@@ -471,7 +471,8 @@ Design: design-databases.md. Development now; production at go-live.
       `development`, as `ASK_BORIS_DATABASE_URL_DEV` and
       `ASK_BORIS_DATABASE_WRITER_URL_DEV`. Done by the owner on 2026-12-06;
       the names were read back from GitHub.
-- [ ] `shred -u platform/keys/LOCAL-SECRETS.txt`.
+- [x] `shred -u platform/keys/LOCAL-SECRETS.txt`. The file was gone on
+      2026-12-06.
 - [ ] A Neon API key scoped to the project `portfolio-dev`, in the GitHub
       environment `development` as `NEON_API_KEY` (for the daily reading).
 - [ ] At go-live: the same for a project `portfolio-prod`; its serving

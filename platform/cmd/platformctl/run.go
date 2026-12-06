@@ -26,11 +26,15 @@ func runProjectCommand(what string, args []string, stdout, stderr io.Writer) int
 	fs := flag.NewFlagSet(name, flag.ContinueOnError)
 	fs.SetOutput(stderr)
 	fs.Usage = func() {
-		fmt.Fprintf(stderr, "usage: platformctl %s PROJECT [--root DIR]\n", name)
+		fmt.Fprintf(stderr, "usage: platformctl %s PROJECT [--root DIR] [--has-command]\n", name)
 		fs.PrintDefaults()
 	}
 	var common commonFlags
 	common.register(fs)
+	// --has-command runs nothing: it prints `true` or `false`, whether the
+	// description names the command. The gate asks it before it installs
+	// anything or hands over a key for a project with no eval set.
+	hasOnly := fs.Bool("has-command", false, "print whether the description names the command, and run nothing")
 	projects, status, ok := parseInterleaved(fs, args)
 	if !ok {
 		return status
@@ -65,6 +69,12 @@ func runProjectCommand(what string, args []string, stdout, stderr io.Writer) int
 	command := d.Tests
 	if what == "evals" {
 		command = d.Evals
+	}
+	if *hasOnly {
+		fmt.Fprintln(stdout, command != "")
+		return exitOK
+	}
+	if what == "evals" {
 		if command == "" {
 			fmt.Fprintf(stdout, "%s has no eval set; nothing to run (R-005)\n", d.Project)
 			return exitOK
