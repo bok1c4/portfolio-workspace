@@ -2,7 +2,9 @@
 
 - Status: Accepted 2026-12-06 by the owner in chat ("Approve, create
   both"), as an amendment of the design, with the two repository changes
-  of point 9.
+  of point 9. Amended 2026-12-06 in point 6: the token reaches two steps,
+  not one, since reading GitHub's record of the eval job needs a token and
+  a job has only one; accepted by the owner in chat ("Yes, merge both").
 - Date: 2026-12-06
 - Supersedes in part: rule 2 of `gate.yml`'s header ("the workflow token is
   read-only, and no job asks for more"), its check in
@@ -59,9 +61,10 @@ with this shape:
    unless the eval step succeeded (evals S-12, S-20).
 6. **Where the token is.** The checkout of `eval-results` keeps no
    credential (`persist-credentials: false`). `publish` runs in a step
-   with no token and ends in one commit. A last step, also run after
-   `publish` ended non-zero for a refused file, is the only one given the
-   token, runs git alone, pushes `HEAD` to `refs/heads/eval-results` only,
+   with no token and ends in one commit. The token reaches two steps: the
+   one that reads the eval job's start time and outcome with `gh api`, and
+   a last step, also run after `publish` ended non-zero for a refused
+   file, which runs git alone, pushes `HEAD` to `refs/heads/eval-results` only,
    and on a rejected push fetches, rebases and tries again, three times at
    most.
 7. **Gate and deploy.** `gate` and `deploy` need `publish`: an unpublished
