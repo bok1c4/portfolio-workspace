@@ -450,6 +450,33 @@ Unblocks: T-17's first production deploy and T-23's review (R-041).
   After the first deploy, run the marker check by hand; the weekly job
   does it afterwards (design "No production text").
 
+## Group 11: Neon databases (G-12)
+
+Design: design-databases.md. Development now; production at go-live.
+
+- [x] A Neon account. The owner already had one, reached with GitHub; no
+      new account was made (2026-12-06).
+- [x] Development project `portfolio-dev`: Frankfurt, Postgres 18,
+      database `portfolio`, only the Postgres service turned on. Created
+      by the platform session in the owner's browser at the owner's word
+      (2026-12-06). Project id `still-queen-56991891`.
+- [x] Its compute's largest size set to 0.25 CU (it was 0.25 to 2).
+- [ ] Run `sh platform/scripts/database-setup.sh development ask-boris`
+      and paste the administrator's address when it asks. The address is
+      under "Connect" in Neon's console, with connection pooling turned
+      off. Keep that address yourself; it goes in no GitHub environment.
+- [ ] Paste the two values the script wrote to
+      `platform/keys/LOCAL-SECRETS.txt` into the GitHub environment
+      `development`, as `ASK_BORIS_DATABASE_URL` and
+      `ASK_BORIS_DATABASE_WRITER_URL`, then `shred -u` the file.
+- [ ] A Neon API key scoped to the project `portfolio-dev`, in the GitHub
+      environment `development` as `NEON_API_KEY` (for the daily reading).
+- [ ] At go-live: the same for a project `portfolio-prod`; its serving
+      address goes to Railway and not to GitHub.
+
+Not to be touched: the older project `shop` in the same Neon account. It
+is not part of this workspace.
+
 ## Never
 
 - Never paste a key into a chat, an issue, a commit, a pull request or any

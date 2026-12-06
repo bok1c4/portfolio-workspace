@@ -4,6 +4,14 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-06
 
+- Added: the Neon development project `portfolio-dev` (Frankfurt,
+  Postgres 18, database `portfolio`), with its compute fixed at 0.25 CU,
+  made by the platform session in the owner's browser; the owner already
+  had a Neon account. Confirmed: the free plan lets the size be fixed
+  (OQ-070). The owner's checklist gains Group 11. No role, schema or key
+  exists yet.
+  Decided: the owner, in chat on 2026-12-06 ("you can use chrome browser
+  and manage all of that").
 - Added: `scripts/test-database.sh` (T-28; R-060): a Postgres 18 with
   `vector` 0.8.7 from an image named by digest, alive for one command,
   with no key.
