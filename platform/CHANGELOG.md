@@ -4,6 +4,11 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-07
 
+- Fixed: a test of the Go telemetry library that failed now and then. A
+  background flush left by one test could reach the next test's fake
+  store; every test now waits for those flushes before it starts and
+  before it ends (OQ-076). Tests only; the library is unchanged.
+  Decided: the owner, in chat on 2026-12-07 ("Yes, both").
 - Confirmed: with Railway's "Wait for CI" on, a failing check on `main`
   stops the deploy and the previous version keeps serving; a later
   successful re-run of the same commit does not deploy it (OQ-076,

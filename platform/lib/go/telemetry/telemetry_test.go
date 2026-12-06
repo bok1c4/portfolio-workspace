@@ -49,11 +49,27 @@ var otelAndPlatformVars = []string{
 // clean removes every variable the helper might read, for the length of the test.
 func clean(t *testing.T) {
 	t.Helper()
+	settle()
 	for _, name := range otelAndPlatformVars {
 		t.Setenv(name, "") // registers the restore
 		os.Unsetenv(name)
 	}
-	t.Cleanup(func() { _ = Shutdown(context.Background()) })
+	t.Cleanup(func() {
+		settle()
+		_ = Shutdown(context.Background())
+	})
+}
+
+// settle waits for the flushes Middleware runs in the background after its
+// responses. Such a flush reads the helper's configuration when it runs, not
+// when its request ended, so one left running by a test could otherwise
+// flush the next test's helper and send that test's held data to that
+// test's store (seen once on GitHub's runners as "something was sent after
+// Shutdown"; OQ-076).
+func settle() {
+	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+	defer cancel()
+	Wait(ctx)
 }
 
 func unset(t *testing.T, name string) {
