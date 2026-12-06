@@ -74,7 +74,7 @@ in the [decision log](shared/DECISIONS.md), which gives the reasoning.
 | Free models only | Every model call goes through Cloudflare AI Gateway to a free model. A request is labelled simple, medium or hard and routed to a model for that label. No call may cost money, and no provider may train on what is sent. | D-025, D-042, D-043, D-052 |
 | Limits enforced by us | Each visitor gets 10 questions a day across all demos. Production may use 60 percent of each day's free allowance and development 40 percent. When a limit is reached the visitor is told so plainly. | D-047, D-048 |
 | No stored conversations | Production stores no prompt or answer text anywhere: not in a database, a log or telemetry. | D-049 |
-| Managed free tiers first | Vercel for the site, Railway for backends that sleep when idle and keep no state, Supabase for Postgres and vector search, GitHub Actions for CI. A single-node cluster comes later, for the Odoo demo. | D-002, D-041 |
+| Managed free tiers first | Vercel for the site, Railway for backends that sleep when idle and keep no state, Neon for Postgres and vector search, GitHub Actions for CI. A single-node cluster comes later, for the Odoo demo. | D-002, D-041 |
 | A budget of 0 to 5 USD a month | The whole workspace runs inside it. | D-020, D-044 |
 | Evals gate deploys | Every AI feature ships with an eval set. A failed or unfinished eval run blocks the deploy, and every result is published as measured, good or bad. | D-033, D-060 |
 | Clean room | No client or employer code, data or schemas. Demo data is synthetic. | Root rule 6 |
