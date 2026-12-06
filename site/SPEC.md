@@ -31,7 +31,9 @@ How to read it:
   ready" answer the contract has dropped, and R-031 no longer calls a
   passed run live. Changed again the same day after the `evals` session's
   read as provider of C-010: R-029, R-031, R-032, R-040, R-041 and R-063
-  are made more exact and R-069 is added.
+  are made more exact and R-069 is added. A last pass against C-010 as
+  merged that day: three points of the site's agreement are settled and
+  R-029 uses the list's counts where an entry has them.
 
 ## Scope
 
@@ -496,11 +498,15 @@ slice 2, R-042 to R-058 to slice 3.
   - Given an `index.json` with a passed, a failed and a did-not-finish run,
     when the page is read, then all three are listed, in the order of the
     file.
-  - Given a finished run that has a page of its own (R-069), when its
-    entry is read, then it shows how many of its cases passed out of how
-    many, read from the result's file. The list carries no counts today
-    (evals OQ-069); the site does not rely on fields the contract does not
-    have.
+  - Given a finished run whose entry carries `cases` and `passed`, when
+    its entry is read, then it shows that many cases passed out of that
+    many (C-010, rule C010-6).
+  - Given a finished run whose entry carries neither, which the contract
+    allows, and which has a page of its own (R-069), when its entry is
+    read, then the two counts are read from the result's file.
+  - Given a finished run whose entry carries neither and which R-069
+    leaves to its file, when its entry is read, then it shows the verdict
+    and no count.
 - Verified by: test
 
 ### R-030: A run that did not finish has a reason and no score
@@ -521,13 +527,13 @@ slice 2, R-042 to R-058 to slice 3.
 - Requirement: A project's eval page shall mark the run named by
   `last_passed` as the last run that passed, and shall not call any run
   live.
-- Why: D-060 and C-010, rule C010-6 say the live version of a feature is
-  the last one that passed. The list proves only that the run passed. A
-  passed run is not a deploy: a project may pass before it is ever
-  deployed (D-068), and a deploy can fail or be switched off afterwards.
-  The page claims only what the list proves; whether a project is live is
-  said by its phase (R-005). Changed on 2026-12-06 after the coordinating
-  session's review.
+- Why: `last_passed` says which version last passed its eval set, not
+  that this version is deployed or can be reached (C-010, rule C010-6, as
+  changed on 2026-12-06). A passed run is not a deploy: a project may pass
+  before it is ever deployed (D-068), and a deploy can fail or be switched
+  off afterwards. The page claims only what the list proves; whether a
+  project is live is said by its phase (R-005). Changed on 2026-12-06
+  after the coordinating session's review.
 - Acceptance:
   - Given `last_passed` naming the second run of the list, when the page
     is read, then that run and no other is marked "last run that passed".
@@ -1138,14 +1144,16 @@ change or a clarification of the contract (P-007):
 
 ### The site's agreement to C-010, format version 1
 
-The site agrees to every rule as written, and meets the reader rules
+The site agrees to every rule as written, read on 2026-12-06 with the
+changes to rule C010-6 merged that day, and meets the reader rules
 C010-10 (unknown reason, R-030), C010-15 (unknown version, R-038), C010-16
-(R-029, R-030) and C010-17 (R-037). These points are open (P-008):
+(R-029, R-030) and C010-17 (R-037). Six points were raised (P-008);
+points 2 to 4 are open:
 
-1. **A project without results.** The contract does not say how a reader
-   tells "no result yet" from "something is missing". The site reads the
-   absence of `<project>/index.json` as "no result yet" (R-028) and asks
-   that the contract say so.
+1. **A project without results.** Settled: rule C010-6 now says that a
+   project with no published result has no folder and that a reader takes
+   the absence of `<project>/index.json` as "no result yet". R-028 does
+   that.
 2. **The results root (C010-1; SQ-019).** The site agrees to what `evals`
    proposes, the root of a branch `eval-results`. Slice 2 is not built
    until it is settled.
@@ -1155,17 +1163,17 @@ C010-10 (unknown reason, R-030), C010-15 (unknown version, R-038), C010-16
 4. **How large a history may grow (evals OQ-034).** The site gives the
    newest 200 runs of a project a page and leaves older ones to their
    files (R-069); R-063 sets what the build must stand.
-5. **"Live" (C010-6).** The contract says the live version of a feature is
-   the run `last_passed` names. The site does not show it as live, only as
-   the last run that passed (R-031), because the list does not prove a
-   deploy. The site asks that the contract's sentence say what the field
-   proves; `evals` has drafted that change for the owner (evals OQ-069).
-   D-060 carries the same sentence; whether it is reworded is the
-   owner's.
-6. **Counts in the list.** The history shows cases passed for a run by
-   opening its file (R-029). `evals` has drafted two optional fields on a
-   list entry, `cases` and `passed`; the site would use them once they are
-   in the contract and does not rely on them before.
+5. **"Live" (C010-6).** Settled: the rule no longer calls the run
+   `last_passed` names the live version, and R-031 marks it only as the
+   last run that passed.
+6. **Counts in the list.** Settled: an entry of a finished eval run may
+   carry `cases` and `passed`. They are optional, and R-029 says what the
+   history shows with and without them.
+
+Open on the provider's side and not needed by any requirement here: which
+format version a list carries once a newer result format exists (R-040
+holds either way), and whether a result's `ci_run_url` is checked when it
+is published (R-041 holds either way) (evals OQ-069).
 
 ## Eval plan
 
@@ -1306,4 +1314,4 @@ See OPEN_QUESTIONS.md. The ones this spec depends on:
 - OQ-032: how the uptime figure reaches the site (R-027).
 - OQ-033: what `ask-boris` needs from the site's pages as source material.
 - The points on C-006 and on C-010 under "Interfaces": six open on
-  C-006, six on C-010.
+  C-006, three on C-010.
