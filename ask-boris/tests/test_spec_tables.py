@@ -84,7 +84,7 @@ def test_r025_the_spec_is_marked_approved_as_the_harness_requires():
 def test_every_requirement_has_exactly_one_row_in_the_traceability_table():
     # root CLAUDE.md, rule 4: every requirement is traced.
     headings = re.findall(r"^### (R-\d{3}): ", SPEC, flags=re.MULTILINE)
-    assert len(headings) == len(set(headings)) == 46
+    assert len(headings) == len(set(headings)) == 47
     rows = _table_under("Traceability")
     assert rows[0] == "| Requirement | Test or eval case | Status |"
     traced = [re.match(r"\| (R-\d{3}) \S", row).group(1) for row in rows[2:]]

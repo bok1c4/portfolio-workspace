@@ -1,6 +1,6 @@
 # Amendments to SPEC.md: ask-boris
 
-- Status: Approved (S-1 to S-17 on 2026-12-04, S-18 to S-24 on 2026-12-05)
+- Status: Approved (S-1 to S-17 on 2026-12-04, S-18 to S-28 on 2026-12-05)
 - Date: 2026-12-04
 - Applies to: SPEC.md as approved on 2026-12-04, and
   `contracts/c-006-question-answering.md` (version 0.1 for S-1 to S-16,
@@ -689,3 +689,96 @@ New requirement, under "Operations requirements":
 - Verified by: test
 - Depends on `site` agreeing to the fake's form, since the site's tests
   run in its own repository (D-037; OQ-045)."
+
+## S-25 to S-28: from the build
+
+Four points met while building, each recorded as an open question first.
+The owner chose a direction on them on 2026-12-05, relayed by the
+coordinating session; this session drafted the wording below and put it to
+the owner, who approved S-25 to S-28 in chat on 2026-12-05 (D-008). S-26
+and S-27 are written into SPEC.md, and S-26 into C-006, version 0.4. S-25
+and S-28 change docs/design.md and not the spec; they are kept in this
+record so that every change to approved text is in one place.
+
+### S-25: A unit too long for a passage (OQ-046; docs/design.md, "Passages")
+
+The design cut a document at headings, a long section at paragraphs and a
+long table by row, and said nothing of a paragraph, list item, table row
+or code block that is too long on its own. The chunker left such a unit
+whole. Measured on this repository's documents on 2026-12-05: 61 of 2,154
+passages were longer than 1,400 characters, the largest 9,662, more than
+the retriever may give the answering call. The owner's direction was to
+cut at line boundaries. 35 of the 61 can be cut that way alone; 26 hold a
+single line longer than a passage, so two further steps were drafted. The
+longest sentence in those lines is 544 characters.
+
+Added to "Passages":
+
+"A paragraph, list item, table row or code block that is longer than a
+passage on its own is cut again: at its line breaks; a line that is still
+too long, at the ends of its sentences; and a sentence that is still too
+long, at a space. Each part is a passage with the heading trail, link,
+section and status mark of the whole. A part of a table row keeps the
+table's header, and a part of a code block stays marked as code. No
+passage is longer than 1,400 characters, its heading trail not counted."
+
+### S-26: A limit on the request body (OQ-055; R-011, C-006 rule C006-5)
+
+R-011 and C006-5 limited the question and the earlier turns in characters
+and nothing limited the body, so a body of any length was read before it
+was refused. A body within the limits is under 64 KiB however it is
+written.
+
+R-011, added to "Why": "a request body of at most 64 KiB (65,536 bytes)".
+New criterion: "Given a request body larger than 64 KiB, when it arrives,
+then the result is **invalid request**, the body is not read as JSON, and
+no model call is made."
+
+C006-5, added: "A request body larger than 65,536 bytes is refused with
+`invalid_request` before it is read as JSON. A request within the limits
+above is far smaller." C-006 becomes version 0.4.
+
+A question holding only characters that show nothing (OQ-055, second
+point) stays as it is: the owner chose to leave it.
+
+### S-27: Old index versions are removed (OQ-049; new requirement R-047)
+
+The design described the removal and R-024 named it, but no requirement
+asked for it, so it was not built. New requirement, after R-041:
+
+"### R-047: Old index versions are removed
+
+- Requirement: The index update shall, after it has completed a version,
+  remove every index version that is none of these: one of the five most
+  recently completed, the one just completed among them; completed in the
+  last 24 hours; used by a ready check in the last 7 days.
+- Why: Without it the index only grows. The version that served until the
+  deploy, and a run in progress elsewhere, must keep working (R-018,
+  D-060).
+- Acceptance:
+  - Given more than five completed versions, all completed more than 24
+    hours ago and none used by a ready check in the last 7 days, when an
+    update completes, then only the five most recently completed remain.
+  - Given a version completed in the last 24 hours, or used by a ready
+    check in the last 7 days, when an update completes, then it remains,
+    whatever its place.
+  - Given a version that is removed, when the index is read, then its list
+    of passages and its record are gone, and so is every passage and
+    embedding that no remaining version uses; nothing a remaining version
+    uses is changed.
+  - Given an update that fails or stops at its maximum, when it ends, then
+    no version is removed.
+  - Given a ready check that finds its version complete, when it is
+    handled, then it records the day against that version, at most once a
+    day, and changes nothing else in the index.
+- Verified by: test"
+
+### S-28: An empty bracket is not a citation (OQ-048, point 3; docs/design.md, the line grammar)
+
+"[]" or "[ ]" anywhere in a line counted as citation-like and dropped the
+line. The sentence defining a citation-like bracket becomes:
+
+"*A citation-like bracket* is any pair of square brackets holding at least
+one digit and otherwise only digits, spaces, commas and hyphens. `[1,000]`
+and `[1-3]` are citation-like; `[0.2]`, `[draft]`, `[]` and `[ ]` are
+ordinary text."

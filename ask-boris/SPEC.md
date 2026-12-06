@@ -13,7 +13,10 @@
   chat; 2026-12-05, changes S-18 to S-24 from the review of the design,
   approved by the owner in chat. They add R-046 and change R-001, R-015,
   R-019, R-024, R-033, R-034, R-040, R-042, "Actors", the allowance
-  arithmetic, "Interfaces" and the eval plan, and make C-006 version 0.3
+  arithmetic, "Interfaces" and the eval plan, and make C-006 version 0.3;
+  2026-12-05, changes S-25 to S-28, approved by the owner in chat. S-26
+  and S-27 change this spec: they add R-047, change R-011 and make C-006
+  version 0.4. S-25 and S-28 change docs/design.md only
 
 Approved by the owner in chat on 2026-12-04. The approval covers the
 starting values and the points marked "proposed here", listed at the end.
@@ -264,13 +267,17 @@ own.
   limits, without calling a model.
 - Why: The limits keep one question inside the allowance (R-021). Starting
   values: a question of at most 500 characters; at most 6 earlier turns, of
-  at most 4,000 characters together.
+  at most 4,000 characters together; a request body of at most 64 KiB
+  (65,536 bytes) (S-26).
 - Acceptance:
   - Given a question longer than the limit, or more or longer earlier turns
     than the limit, when it is sent, then the result is **invalid request**,
     it names the limit that was passed, and no model call is made.
   - Given an empty question, when it is sent, then the result is **invalid
     request** and no model call is made.
+  - Given a request body larger than 64 KiB, when it arrives, then the
+    result is **invalid request**, the body is not read as JSON, and no
+    model call is made (S-26).
   - Given an invalid request, when the visitor's count of questions is read,
     then it has not changed.
 - Verified by: test
@@ -462,6 +469,33 @@ own.
 - Acceptance:
   - Given a removed source, when the index is updated, then none of its
     passages can be retrieved.
+- Verified by: test
+
+### R-047: Old index versions are removed
+
+- Requirement: The index update shall, after it has completed a version,
+  remove every index version that is none of these: one of the five most
+  recently completed, the one just completed among them; completed in the
+  last 24 hours; used by a ready check in the last 7 days.
+- Why: Without it the index only grows. The version that served until the
+  deploy, and a run in progress elsewhere, must keep working (R-018,
+  D-060). Added 2026-12-05 (S-27).
+- Acceptance:
+  - Given more than five completed versions, all completed more than 24
+    hours ago and none used by a ready check in the last 7 days, when an
+    update completes, then only the five most recently completed remain.
+  - Given a version completed in the last 24 hours, or used by a ready
+    check in the last 7 days, when an update completes, then it remains,
+    whatever its place.
+  - Given a version that is removed, when the index is read, then its list
+    of passages and its record are gone, and so is every passage and
+    embedding that no remaining version uses; nothing a remaining version
+    uses is changed.
+  - Given an update that fails or stops at its maximum, when it ends, then
+    no version is removed.
+  - Given a ready check that finds its version complete, when it is
+    handled, then it records the day against that version, at most once a
+    day, and changes nothing else in the index.
 - Verified by: test
 
 ## Quality requirements
@@ -1184,7 +1218,7 @@ approved and before the code, and each names its requirement.
 | R-008 Undecided things are presented as undecided | Eval group E-3 (stage B); `test_r008_...` in `tests/test_chunker.py`; `test_r008_...` in `tests/test_pipeline.py` | In part: passages carry their status mark, the mark is sent with the passage and the rules of the answering call say what to do with it. The eval case is T-17 |
 | R-009 Follow-up questions | Eval group E-2; `test_r009_...` in `tests/test_pipeline.py` | In part: earlier turns go to the first call, the most recent that fit 2,800 characters, and its rewrite is what is searched and answered; without turns nothing of another request is used. The count of a follow-up is T-10; no eval case yet |
 | R-010 English only | Eval group E-5; `test_r010_...` in `tests/test_results.py`; `test_r010_...` in `tests/test_pipeline.py` | In part: the wording is English, and a first call that writes `DECLINE not_english` gives the decline for another language. Whether a model tells the language is the eval's; no eval case yet |
-| R-011 Bounded input | `test_r011_...` in `tests/test_request.py` | In part: a request over a limit, an empty question and a request not in the form of C006-5 are refused by a function that calls nothing, naming the limit. That the service calls it before any model call or count is T-10 |
+| R-011 Bounded input | `test_r011_...` in `tests/test_request.py` | In part: a request over a limit, an empty question and a request not in the form of C006-5 are refused by a function that calls nothing, naming the limit. That the service calls it before any model call or count, and the limit on the body's size (S-26), are T-10 |
 | R-012 Whole answers only | `test_r012_...` in `tests/test_answer.py` | In part: a result is one whole text, and an unavailable one holds nothing a model wrote. The one response body is T-10 |
 | R-013 A limit is told apart | `test_r013_...` in `tests/test_results.py` and `tests/test_pipeline.py` | In part: the three results and their wording; a refusal of platform's library, at a text call or the embedding, becomes the result for its limit and no further call is made, also through platform's library against its fakes. The response is T-10 |
 | R-014 No capacity is told apart | `test_r014_...` in `tests/test_results.py` and `tests/test_pipeline.py` | In part: the result and its wording; no capacity, after the one retry, becomes it, also through platform's library against its fakes. The response is T-10 |
@@ -1220,6 +1254,7 @@ approved and before the code, and each names its requirement.
 | R-044 The visitor's address is kept nowhere | Test | Not written |
 | R-045 No model is named in production | `test_r045_...` in `tests/test_pipeline.py` | In part: through platform's library against its fakes, set to production, no call names a model. The service's production configuration is T-10 and T-14 |
 | R-046 A fake of the service for the site | `test_r046_...` in `tests/test_fake_service.py` | In part: the fake returns each of the seven results from its written list and both answers of the ready check, calls no model and listens on the loopback address only; nothing else in the package imports it; it refuses what the checks of R-011 and R-038 refuse, and a question that begins like one of its list and is not on it. That the deployed service treats the fake's questions as ordinary ones is proven with the HTTP layer (T-10). Its form is to be agreed with `site` (OQ-045) |
+| R-047 Old index versions are removed | Test | Not written (tasks T-05, T-06; the ready check's record is T-10) |
 
 ## Open questions
 

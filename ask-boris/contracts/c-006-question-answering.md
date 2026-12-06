@@ -5,7 +5,7 @@ what it gets back.
 
 - Contract: C-006, "Question answering: a question in, an answer with
   citations out" (../../shared/CONTRACTS.md)
-- Version: 0.3 (draft)
+- Version: 0.4 (draft)
 - Status in the register: **Proposed**. This file is the schema the
   register's "Schema location" column is to point to (P-006 in
   ../OPEN_QUESTIONS.md). It is not an interface to build against yet. Only
@@ -22,6 +22,9 @@ what it gets back.
   cannot take a question, and a question sent then is `unavailable`. It
   counts as a minor version only because the contract is still below 1.0;
   `site` has to agree to it when its spec is written, as for the rest.
+- Amended: 2026-12-05, version 0.4, with spec amendment S-26, approved by
+  the owner in chat: C006-5 refuses a request body larger than 65,536
+  bytes before it is read as JSON. A minor version for the same reason.
 - Needs `site`'s agreement before it can become Active. The owner chose, in
   the `ask-boris` session on 2026-12-04, that the visitor's browser calls
   `ask-boris` directly (ask-boris OQ-018); the same question is open on the
@@ -178,6 +181,10 @@ longer; how long is not measured (ask-boris OQ-023).
 
 Unknown fields are refused. The sizes are starting values of ../SPEC.md
 (R-011) and change only with it.
+
+A request body larger than 65,536 bytes is refused with `invalid_request`
+before it is read as JSON. A request within the limits above is far
+smaller (S-26).
 
 **C006-6. Earlier turns live in the page.** (R-009, R-026; D-059)
 - The service keeps nothing between requests. A follow-up is understood
