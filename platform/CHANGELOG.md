@@ -4,6 +4,13 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-06
 
+- Added: the `publish` job of `gate.yml` and `scripts/push-eval-results.sh`
+  (ADR-0007): one result per eval run on `main` is published to
+  `eval-results` by the one job that may write repository contents, with
+  no secret, nothing of the project run, and who the run was read from
+  GitHub. The `evals` job reads its start time the same way and checks the
+  results out read-only as `EVALS_RESULTS_ROOT`. `gate` and `deploy` need
+  `publish`. Not yet run on GitHub (OQ-075).
 - Decided: ADR-0007: one job of the gate, `publish`, may write the branch
   `eval-results`, with the safeguards the owner allowed in the coordinating
   session (D-073); it supersedes `gate.yml` rule 2 and ADR-0005 for that
