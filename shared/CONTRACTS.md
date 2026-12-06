@@ -98,6 +98,10 @@ Three things follow from that rule:
   the `evals` session, reworded what C-010's reason `usage_unknown` means:
   no Workers AI call reported the units it used. Format version kept at
   1; no result is published yet (evals P-017).
+  The amendment S-19, approved the same way, widened what
+  `usage.estimated` means in C-010: it is also true when a case failed
+  without a full report of its calls. Format version kept at 1 (evals
+  P-019).
 - **C-005** was made more exact six times on 2026-12-05, during the
   build of the harness (evals P-015, P-016, P-018). Each was agreed by `ask-boris`, the
   one consumer with an approved spec, and approved by the owner in the
