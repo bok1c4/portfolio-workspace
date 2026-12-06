@@ -4,6 +4,16 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-06
 
+- Added: the retriever, design task T-07, in `ask_boris/retriever.py`.
+  One embedding of the query; the index is searched by vector and by
+  text, 20 passages each, in one version; the two lists are merged by
+  rank; passages are taken in merged order until 6 are chosen or 2,000
+  estimated tokens are filled; nothing is returned when the best distance
+  is beyond the cut-off and no word is found. It is the function the
+  pipeline is handed (OQ-054). Tests written first, in
+  `tests/test_retriever.py` (R-005, R-021, R-036). How the lists are
+  merged and how a passage is counted are recorded as OQ-058. No real
+  model call and no database: the in-memory store and platform's fakes.
 - Changed: the chunker follows amendment S-25. A paragraph, list item,
   table row or code block longer than a passage on its own is cut at its
   line breaks, then at the ends of sentences, then at a space; each part
