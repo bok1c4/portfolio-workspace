@@ -221,6 +221,35 @@ def test_r031_a_browser_may_read_a_result_sent_to_a_page_of_the_site():
     assert ready.headers["access-control-allow-origin"] == SITE
 
 
+@pytest.mark.parametrize(
+    ("handling", "body", "status"),
+    [
+        (Handling(), _body("q" * 501), 400),
+        (Handling(results.limit_reached("daily", now=NOW)), None, 429),
+        (Handling(results.unavailable()), None, 503),
+        (Handling(results.no_capacity()), None, 503),
+        (Handling(error=RuntimeError("fault")), None, 503),
+    ],
+    ids=["invalid request", "limit reached", "unavailable", "no capacity", "an error"],
+)
+def test_r031_a_page_of_the_site_may_read_every_response_whatever_its_status(
+    handling, body, status
+):
+    # The site's point 1 on C-006 (site SPEC.md, "The site's agreement to
+    # C-006"): without the permission a browser hides an error's body too,
+    # and the page could not tell "limit reached" from "cannot be reached".
+    answer = _ask(_app(handling), body)
+    assert answer.status == status
+    assert answer.headers["access-control-allow-origin"] == SITE
+    assert answer.json["result"]
+
+
+def test_r031_a_refusal_for_another_origin_is_not_readable_by_that_origin():
+    answer = _ask(_app(), headers=_headers(Origin="https://other.example"))
+    assert answer.status == 400
+    assert "access-control-allow-origin" not in answer.headers
+
+
 def test_r031_a_browser_may_not_read_a_result_sent_to_any_other_origin():
     other = "https://other.example"
     answer = _ask(_app(), headers=_headers(Origin=other))
