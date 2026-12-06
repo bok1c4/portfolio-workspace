@@ -4,6 +4,10 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-06
 
+- Agreed: `EVALS_RESULTS_ROOT` names the gate eval job's read-only
+  checkout of the results branch, as `evals` proposed (its P-010 (2);
+  OQ-072). Only the name; the checkout waits for the results branch and
+  the publish job (SQ-019).
 - Added: `platformctl railway sleep-test` (T-18, second part; R-026): one
   request to the service, then Railway is read once a minute until the
   service's deployment is `SLEEPING`, at most 12 minutes; a second request
