@@ -22,7 +22,7 @@ IDENTITY = result.Identity(
     ran_at=datetime.datetime(2026, 12, 10, 10, 15, 0, tzinfo=datetime.UTC),
     ci_run_url="https://github.com/bok1c4/portfolio-workspace/actions/runs/1",
 )
-FAMILIES = {"example-model": "family-a"}
+FAMILIES = {"workers-ai/example-model": "family-a"}
 
 
 def meter() -> allowance.Meter:
