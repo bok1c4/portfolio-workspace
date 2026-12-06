@@ -4,6 +4,12 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-06
 
+- Added: `platformctl purge` (T-19, first part; R-053): the production
+  count store's salts, visitor rows and reservations of earlier days are
+  deleted through the Worker's `purge` call, and an answer for the wrong
+  environment fails. A second job of `daily.yml` runs it, behind the daily
+  switch and the production store's switch, so not before go-live
+  (OQ-074).
 - Agreed: `EVALS_RESULTS_ROOT` names the gate eval job's read-only
   checkout of the results branch, as `evals` proposed (its P-010 (2);
   OQ-072). Only the name; the checkout waits for the results branch and

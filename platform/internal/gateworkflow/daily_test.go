@@ -18,18 +18,26 @@ const dailyPath = "../../../.github/workflows/daily.yml"
 // pinned, and the one secret, RAILWAY_API_TOKEN, on the one step that runs
 // `platformctl railway verify`.
 func TestR026DailyWorkflowKeepsItsKeyToOneStep(t *testing.T) {
-	checkScheduled(t, dailyPath, "vars.PLATFORM_DAILY_ENABLED == 'true'", "platformctl railway verify ")
+	checkScheduled(t, dailyPath, "vars.PLATFORM_DAILY_ENABLED == 'true'", map[string]string{
+		"platformctl railway verify ": "RAILWAY_API_TOKEN",
+		"platformctl purge ":          "COUNT_STORE_SECRET",
+	})
+	// The purge has nothing to delete until the production store exists.
+	w := loadWorkflow(t, dailyPath)
+	if !strings.Contains(w.Jobs["purge"].If, "vars.PLATFORM_STORE_PROD_ENABLED == 'true'") {
+		t.Error("purge must wait for the production store's switch")
+	}
 }
 
 // TestR026WeeklyWorkflowKeepsItsKeyToOneStep proves the same for the
 // weekly workflow, whose one job is the sleep test (R-026).
 func TestR026WeeklyWorkflowKeepsItsKeyToOneStep(t *testing.T) {
-	checkScheduled(t, "../../../.github/workflows/weekly.yml", "vars.PLATFORM_WEEKLY_ENABLED == 'true'", "platformctl railway sleep-test ")
+	checkScheduled(t, "../../../.github/workflows/weekly.yml", "vars.PLATFORM_WEEKLY_ENABLED == 'true'", map[string]string{
+		"platformctl railway sleep-test ": "RAILWAY_API_TOKEN",
+	})
 }
 
-// checkScheduled holds a scheduled workflow to the rules of its header:
-// switch is the condition every job needs, command what the keyed step runs.
-func checkScheduled(t *testing.T, path, switchCond, command string) {
+func loadWorkflow(t *testing.T, path string) workflow {
 	t.Helper()
 	raw, err := os.ReadFile(path)
 	if err != nil {
@@ -39,6 +47,20 @@ func checkScheduled(t *testing.T, path, switchCond, command string) {
 	if err := yaml.Unmarshal(raw, &w); err != nil {
 		t.Fatal(err)
 	}
+	return w
+}
+
+// checkScheduled holds a scheduled workflow to the rules of its header:
+// switch is the condition every job needs; keyed maps the start of each
+// command a keyed step may run to the one secret that step may read. Every
+// command must appear once.
+func checkScheduled(t *testing.T, path, switchCond string, keyed map[string]string) {
+	t.Helper()
+	raw, err := os.ReadFile(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	w := loadWorkflow(t, path)
 	var triggers []string
 	for k := range w.On {
 		triggers = append(triggers, k)
@@ -51,10 +73,10 @@ func checkScheduled(t *testing.T, path, switchCond, command string) {
 		t.Fatalf("permissions = %v, want contents: read only", w.Permissions)
 	}
 	pinned := regexp.MustCompile(`^[a-z0-9-]+/[a-z0-9-]+@[0-9a-f]{40}$`)
-	if strings.Count(string(raw), "secrets.") != 1 {
-		t.Errorf("the workflow names %d secrets, want 1", strings.Count(string(raw), "secrets."))
+	if strings.Count(string(raw), "secrets.") != len(keyed) {
+		t.Errorf("the workflow names %d secrets, want %d", strings.Count(string(raw), "secrets."), len(keyed))
 	}
-	verified := false
+	ran := map[string]int{}
 	for name, j := range w.Jobs {
 		if !strings.Contains(j.If, "github.ref == 'refs/heads/main'") ||
 			!strings.Contains(j.If, switchCond) || strings.Contains(j.If, "||") {
@@ -76,19 +98,29 @@ func checkScheduled(t *testing.T, path, switchCond, command string) {
 			if len(s.Env) == 0 {
 				continue
 			}
-			if len(s.Env) != 1 || s.Env["RAILWAY_API_TOKEN"] != "${{ secrets.RAILWAY_API_TOKEN }}" {
-				t.Errorf("step env %v: only RAILWAY_API_TOKEN", s.Env)
+			matched := ""
+			for prefix := range keyed {
+				if strings.HasPrefix(s.Run, prefix) {
+					matched = prefix
+				}
 			}
-			if !strings.HasPrefix(s.Run, command) {
-				t.Errorf("the step with the key runs %q", s.Run)
+			if matched == "" {
+				t.Errorf("a step with a key runs %q", s.Run)
+				continue
+			}
+			secret := keyed[matched]
+			if len(s.Env) != 1 || s.Env[secret] != "${{ secrets."+secret+" }}" {
+				t.Errorf("step %q env %v: only %s", s.Run, s.Env, secret)
 			}
 			if j.Environment != "production" {
-				t.Errorf("the Railway key exists only in production; environment %v", j.Environment)
+				t.Errorf("job %s: these keys are read from production; environment %v", name, j.Environment)
 			}
-			verified = true
+			ran[matched]++
 		}
 	}
-	if !verified {
-		t.Errorf("no step runs %q", command)
+	for prefix := range keyed {
+		if ran[prefix] != 1 {
+			t.Errorf("%d steps run %q, want 1", ran[prefix], prefix)
+		}
 	}
 }
