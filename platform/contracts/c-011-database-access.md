@@ -119,17 +119,21 @@ SPEC.md "Interfaces" (the five points of C-011), R-018, R-024 and R-047.
   handling of a request and close it before that handling ends, and MUST
   NOT keep a pool, a keep-alive or a timer that connects (platform R-062;
   `ask-boris` R-024). A consumer MUST NOT connect on a schedule.
-- **C011-22** A consumer MUST NOT connect while handling a request that
-  anyone can repeat without limit: a health check, a ready check, or a
-  request it refuses before doing its work (a wrong origin, a limit
-  reached). Only work that one of platform's limits bounds may open a
-  connection (C-009's daily cap and per-visitor limit), and a process may
-  connect once when it starts. Why: every connection keeps the database
-  awake for at least 5 minutes, and its hours are counted (C011-15); a
-  stranger asking for a ready check every few minutes would otherwise use
-  up the month. Proposed in answer to the coordinating session's review
-  of 2026-12-06; pending (k), because `ask-boris`'s ready check reads the
-  database today (its R-015, R-047; C-006).
+- **C011-22** A deployed service may connect while handling a visitor's
+  request only after a model call of that request has been answered
+  through C-009. Before that point, and for any request that makes no such
+  call (a health check, a ready check, a request refused for its origin,
+  its form or a limit), it MUST NOT connect. A process MUST NOT connect
+  when it starts or wakes. A job (an index update, a migration, an eval
+  run, a test) may connect; it is started by the gate or by the owner,
+  never by a visitor. Why: every connection keeps the database awake for
+  at least 5 minutes, and its hours are counted (C011-15); C-009's
+  per-visitor limit and daily cap then bound how often a stranger can
+  cause one. Worded with `ask-boris` on 2026-12-06 (its OQ-061), which
+  changes its ready check, the order of a question's steps and where it
+  records a day's use to meet it; pending (k) until the owner has approved
+  those changes there. A consumer whose requests call no model needs a
+  change to this rule before it may connect.
 - **C011-13** A database may be asleep: it sleeps after 5 minutes without
   a connection and wakes on the next one. A consumer MUST allow a
   connection attempt at least 5 seconds (starting value) and treat a
