@@ -1,7 +1,7 @@
 # Amendments to SPEC.md: ask-boris
 
 - Status: Approved (S-1 to S-17 on 2026-12-04, S-18 to S-28 on 2026-12-05,
-  S-29 to S-36 on 2026-12-06)
+  S-29 to S-37 on 2026-12-06)
 - Date: 2026-12-04
 - Applies to: SPEC.md as approved on 2026-12-04, and
   `contracts/c-006-question-answering.md` (version 0.1 for S-1 to S-16,
@@ -994,3 +994,28 @@ with every commit.
 
 Cost: updating the profile takes two commits, one that writes it and one
 that moves the pin (OQ-038).
+
+## S-37: which index the eval entry points use
+
+Approved by the owner in chat on 2026-12-06 ("Approve both"), with the
+addition to C-005, rule C005-16, drafted by `evals` (evals OQ-071) and
+agreed by this project. A change to docs/design.md only.
+
+Why: the design had the entry points use the in-memory store over a
+fixture in a dry run and the development database in a real run, but they
+could not tell the two apart (OPEN_QUESTIONS.md, OQ-066). C005-16 now says
+that while a dry run calls the preparation and the entry points,
+`EVALS_DRY_RUN` is `1`, and that a real run never has it.
+
+The text: "Only when `EVALS_DRY_RUN` is exactly `1` (C-005, rule C005-16)
+does `prepare` build the in-memory store over a small fixture of made-up
+documents kept in the package, embedded through platform's fakes, and do
+`retrieve` and `answer` search it. With any other value or none, they use
+the development database. Until C-011 is an interface there is none, so
+`prepare` fails and a real run ends as did not finish: a real run is never
+measured on the fixture. The store lives in the process between `prepare`
+and the cases. The retriever's cut-off is the starting value, 0.5
+(OQ-058 (c)). The fixture's documents are synthetic and are never part of
+a real index."
+
+Cost: none beyond the fixture.

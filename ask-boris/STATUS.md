@@ -36,7 +36,7 @@ call, no real database, nothing deployed.
 | T-05 Postgres half, the day's numbers of T-11 | Waits on C-011 | A development database exists since 2026-12-06, but C-011 is a draft, not an interface to build against (root rule 2); no real database until the owner says so |
 | T-11, telemetry half | Merged (pull request 160) | Every request traced through platform's helper (R-033). Open: OQ-063 |
 | T-12 Start-up checks | Waits on T-03 and T-13 | It reads the passages and the eval set in the image |
-| T-13 Eval set, entry points | Waits on the owner's material and on `evals` | The harness's dry run exists. The entry points wait on how a dry run tells them it is one (OQ-066). The profile case and the pay case need the profile (OQ-017). How a case names a source, so that cases survive a move of the pin, is designed (S-35) |
+| T-13 Eval set, entry points | The entry points on a branch; the eval set waits on the owner's material | `ask_boris/evals.py`: `prepare`, `retrieve` and `answer`, on the in-memory store over a made-up fixture only in a dry run (S-37), checked against the harness's rules. The harness sets `EVALS_DRY_RUN` once `evals` builds its side (evals OQ-071). Readings: OQ-067. The profile case and the pay case need the profile (OQ-017). How a case names a source, so that cases survive a move of the pin, is designed (S-35) |
 | T-14 Image, first eval run | Waits on `platform` and `evals` | The database, the eval job, how a build gets platform's library (OQ-039) |
 | T-15, T-19 Measuring and tuning | Wait on T-14 | |
 | T-17 Stage B, go-live | Waits on a verified judge, the owner's labels and the deploy step (OQ-043) | |
@@ -65,13 +65,13 @@ owner on 2026-12-06 with S-33 and S-34, answers the site's seven points
 
 ## Next
 
-- `evals` answers how a dry run tells an entry point it is one (OQ-066);
-  then design amendment S-37 goes to the owner.
+- `evals` builds the dry-run variable it drafted (C005-16; evals OQ-071).
 - The owner sees OQ-053 (escaped characters count in the size of a call),
   OQ-047 (three stale figures), OQ-057 (two cuts the design does not
   name), OQ-058 (how the retriever merges and counts), OQ-059 (three readings of R-047), OQ-060 (three points of the
   HTTP layer), OQ-063 (three readings of the telemetry), OQ-064 (five readings
-  of the source reader) and OQ-065 (three readings of the version command).
+  of the source reader), OQ-065 (three readings of the version command)
+  and OQ-067 (four readings of the eval entry points).
 - The owner answers OQ-038 and supplies the profile and the repository
   list (OQ-017); with them T-03 and the eval set (T-13) can be written.
 - What else is left needs C-011 to become an interface (the Postgres half

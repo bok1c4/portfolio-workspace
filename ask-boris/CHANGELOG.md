@@ -4,6 +4,18 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-06
 
+- Added: the eval entry points, the code half of design task T-13, in
+  `ask_boris/evals.py`: `prepare`, `retrieve` and `answer`, as C-005
+  names them. Only when `EVALS_DRY_RUN` is `1` do they use the in-memory
+  store over a made-up fixture; otherwise `prepare` fails until C-011 is
+  an interface (S-37). They let the library's refusals reach the harness,
+  return exactly C-005's fields and print nothing. Tests written first
+  (`tests/test_evals.py`; R-029, R-035, R-036), and the outputs checked
+  against the harness's own rules, which found an extra field in the
+  pipeline's call records. Four readings are recorded as OQ-067.
+- Decided: design amendment S-37 and the addition to C-005, rule C005-16,
+  approved by the owner in chat on 2026-12-06 ("Approve both"). OQ-042
+  and OQ-066 are resolved.
 - Decided: the retrieval cut-off starts at 0.5, a cosine distance, until
   the first eval runs measure it; given by the owner in chat on
   2026-12-06 (OQ-058 (c)).

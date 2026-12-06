@@ -25,6 +25,10 @@
   survive a move of the pin ("An eval run"); and the profile is read at
   the pin of this repository, not at the commit being built ("Data"). The
   places are marked
+- Amended: 2026-12-06, change S-37 to this design, approved by the owner
+  in chat with the addition to C-005, rule C005-16, that tells an entry
+  point it is called by a dry run: which index the entry points use ("An
+  eval run")
 - Last updated: 2026-12-06
 - Revised: 2026-12-05, four times, after rounds of independent review. What
   changed, finding by finding, is in ../CHANGELOG.md.
@@ -496,6 +500,17 @@ reported under the harness's project name, not this one (`evals` design
 draft). In a dry run the entry points use the in-memory store over a small
 fixture and platform's fakes, and reach nothing else.
 
+**Which index the entry points use** (S-37). Only when `EVALS_DRY_RUN` is
+exactly `1` (C-005, rule C005-16) does `prepare` build the in-memory store
+over a small fixture of made-up documents kept in the package, embedded
+through platform's fakes, and do `retrieve` and `answer` search it. With
+any other value or none, they use the development database. Until C-011 is
+an interface there is none, so `prepare` fails and a real run ends as did
+not finish: a real run is never measured on the fixture. The store lives
+in the process between `prepare` and the cases. The retriever's cut-off is
+the starting value, 0.5 (OQ-058 (c)). The fixture's documents are
+synthetic and are never part of a real index.
+
 **How a case names a source** (S-35). The harness compares a source as
 the exact string the entry point returned (C-005, rule C005-7), and a
 link holds the pinned commit. So:
@@ -625,7 +640,7 @@ Not fully met by this design, said plainly:
 | C-002 Telemetry in | Consumes | `telemetry.setup` at start, the request wrapper around each request | Active (D-069) |
 | C-001 Deployment | Consumes | `ask-boris/platform.yaml`: service `api`, target `railway`, 256 MB, the two commands, the key names | Active (D-069). How a Railway build reaches `platform/lib/python` from this folder is not settled (OQ-039) |
 | C-011 Database access | Consumes | The Postgres store; four tables for the index and one for the day's numbers; a read role for the serving process and a separate writer role for the updater and the migration | **No schema, and not a goal of platform's approved brief** (platform OQ-061 (f), OQ-062 (a)). Blocks the Postgres half of T-05 and everything that needs a real database (OQ-019) |
-| C-005 Eval run | Consumes | `evals/eval-set.yaml`; three entry points written `ask_boris.evals:answer`, `ask_boris.evals:retrieve` and `ask_boris.evals:prepare`; the thresholds of SPEC.md. The eval command is `sh ../evals/bin/run-evals.sh evals/eval-set.yaml`, and the same with `--dry` for a dry run | Active (D-069). These spellings are from the `evals` design draft, not approved (OQ-042). The eval job gets no Python and none of the needed variables today, so stage A cannot run in CI until `platform` changes it (evals P-010; P-010 here) |
+| C-005 Eval run | Consumes | `evals/eval-set.yaml`; three entry points written `ask_boris.evals:answer`, `ask_boris.evals:retrieve` and `ask_boris.evals:prepare`; the thresholds of SPEC.md. The eval command is `sh ../evals/bin/run-evals.sh evals/eval-set.yaml`, and the same with `--dry` for a dry run | Active (D-069). These spellings are the approved `evals` design's (OQ-042, resolved). The eval job gets no Python and none of the needed variables today, so stage A cannot run in CI until `platform` changes it (evals P-010; P-010 here) |
 | C-010 Eval result | Not a consumer | The harness publishes; this project supplies cases and outputs | |
 | C-012 Published numbers | Not a consumer yet | The day's numbers are kept in the database; how they reach the site is open | No schema (OQ-027) |
 
@@ -933,6 +948,7 @@ record):
 | S-34 | The fake needs only the standard library and can be started with a delay for the ready check or for questions | R-046; T-16 |
 | S-35 | An eval case names a source by its link at the pinned commit; the keyless command rewrites the commit when a pin moves, and a test keeps them in step (a change to this design) | "An eval run"; R-002, R-036; T-03, T-13 |
 | S-36 | The profile is read at the pin of this repository, not at the commit being built (a change to this design) | "Data"; R-007, R-018; T-03 |
+| S-37 | The entry points use the in-memory store over a fixture only when a dry run says so (`EVALS_DRY_RUN`, C005-16), and the database otherwise (a change to this design) | "An eval run"; R-029, R-035, R-036; T-13 |
 
 Decision records, all Accepted 2026-12-05: ADR-0001 (two calls, not an agent loop),
 ADR-0002 (Postgres with vector and text search, merged), ADR-0003 (sources
