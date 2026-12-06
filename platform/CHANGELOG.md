@@ -4,6 +4,14 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-06
 
+- Corrected: SPEC.md said the database provider was "open again". Neon
+  stands, by the owner's word of 2026-12-06 in the coordinating session
+  ("Neon stands, merge"), as that session relayed it. No requirement
+  changed.
+- Changed: the draft of C-011, rule C011-22, worded with `ask-boris` (its
+  OQ-061): a deployed service connects for a visitor's request only after
+  a model call of that request was answered through C-009, and never when
+  a process starts. Still a draft (OQ-068 (k)).
 - Changed: SPEC.md gains spec amendment S-10: goal G-12 in scope and
   requirements R-057 to R-062 (a database in each environment, two roles,
   connection details as keys, a real database for tests without a key,

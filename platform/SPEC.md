@@ -838,8 +838,10 @@ requirements when their turn comes. See "Out of scope".
 
 **Databases (G-12)**
 
-Added 2026-12-06, S-10. The provider is Neon (owner, OQ-067); whether that
-stands is open again (OQ-068 (k)), and no requirement below depends on it.
+Added 2026-12-06, S-10. The provider is Neon (owner, OQ-067; D-002 and
+D-054 as amended). The owner confirmed on 2026-12-06 that Neon stands; the
+hours a database may run each month are a risk to be met, not a question
+about the provider (OQ-068 (k); corrected 2026-12-06).
 
 ### R-057: A database in each environment
 
