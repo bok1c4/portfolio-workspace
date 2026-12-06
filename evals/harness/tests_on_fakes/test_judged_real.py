@@ -8,8 +8,10 @@ gateway sees is one the harness made itself.
 
 from __future__ import annotations
 
+import io
 import json
 import os
+import tempfile
 import unittest
 from pathlib import Path
 from unittest import mock
@@ -17,8 +19,12 @@ from unittest import mock
 from portfolio_platform_fakes.gateway import Step
 from portfolio_platform_fakes.model_access import ModelAccessFakes
 
-from portfolio_evals import ending, runner
+from portfolio_evals import ending, realrun, result, runner, schema
 from portfolio_evals.checks import judged
+from portfolio_evals.evalset import Loaded
+from portfolio_evals.status import ExitStatus
+from tests.test_judges import FAMILIES, Results
+from tests.test_result import IDENTITY
 from tests.test_runner import POINTED, case, eval_set
 
 STORE = Path(__file__).resolve().parents[3] / "platform" / "store"
@@ -128,6 +134,39 @@ class TheJudgesCalls(unittest.TestCase):
         self.assertEqual(ending.reason_for(raised.exception, ending.library_refusals()),
                          "model_fault")
         self.assertEqual(seen, 0)
+
+
+class AJudgedRealRun(unittest.TestCase):
+    """A real run of an eval set with judged checks, through the library on
+    its fakes, with a results root holding the judge's measurements (T-16;
+    R-013, R-014)."""
+
+    def setUp(self) -> None:
+        self.results = Results()
+        self.addCleanup(self.results.close)
+        self._tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self._tmp.cleanup)
+        self.folder = Path(self._tmp.name) / "out"
+
+    def test_r013_r014_r028_the_verified_judge_judges_and_the_result_says_so(self) -> None:
+        measured = [self.results.measured(JUDGE, check=check, agreed=19)
+                    for check in ("supported_by_sources", "states_reference_points")]
+        loaded = Loaded(eval_set(case("two", "Which language?", checks=BOTH,
+                                      expected=POINTED)), ())
+        out = io.StringIO()
+        with _fakes() as fakes:
+            fakes.gateway.openrouter = answer("pass")
+            status = realrun.run(loaded, ending.Deadline(), environment="development",
+                                 identity=IDENTITY, folder=self.folder, out=out,
+                                 families=FAMILIES, results_root=self.results.root,
+                                 candidates=(JUDGE,))
+            asked = list(fakes.gateway.asked)
+        self.assertIs(status, ExitStatus.PASSED, out.getvalue())
+        self.assertEqual(asked, [(JUDGE, False)] * 2)
+        document = json.loads((self.folder / result.FILE_NAME).read_text())
+        self.assertEqual(schema.faults(document), [])
+        self.assertEqual([j["run_id"] for j in document["judges"]], measured)
+        self.assertEqual(document["usage"]["openrouter_requests"], 2)
 
 
 class WhatTheJudgeIsSent(unittest.TestCase):

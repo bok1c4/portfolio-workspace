@@ -17,7 +17,7 @@ Read this first, so you plan with what is built.
 | The eleven fixed checks | Built |
 | A real run to a verdict and a result file | Built; it starts only when `PLATFORM_ENVIRONMENT` is `development` |
 | Publishing a result | Built on the harness's side; the publish job is platform's and not built |
-| The two judged checks | Not built yet; an eval set may name them and is checked, but no judge scores them |
+| The two judged checks | Built in the harness, but not usable yet: no judge has been measured, so a real run whose eval set names one ends as "judge not verified" before any model call |
 
 So today you can write your eval set and entry points and have a dry run
 accept them. A real run works, but no result is published yet. Writing
@@ -170,8 +170,11 @@ reads.
 | `max_text_calls` | both | `max_text_calls` | the case made no more text calls |
 | `max_call_tokens` | both | `max_input_tokens`, `max_output_tokens` | no text call used more, as reported |
 
-Judged checks are scored by a model that the owner's labels have verified.
-They are not built yet.
+Judged checks are scored by a model that the owner's labels have verified,
+one call for each judged check of a case, by a judge of another family than
+every model that answered the case. No judge is verified yet, so an eval
+set that names a judged check does not run to a verdict; use fixed checks
+until one is.
 
 | Check | Reads from `expected` | Asks |
 | --- | --- | --- |

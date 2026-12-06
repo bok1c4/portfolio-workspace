@@ -4,6 +4,18 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-06
 
+- Added: the judges (T-16; R-013, R-014, R-032). `config/judges.yaml`
+  names the hard label's model as the one candidate (ADR-0004). A judge is
+  verified from the measurements published under `evals/runs/`; a judged
+  check without one ends the run before any call; each case gets the
+  first verified judge of another family, or ends as
+  `no_judge_of_other_family` or `unknown_model_family`; the result lists
+  the agreements used. A test holds `judges.yaml` to platform's allowed
+  list, the hard label's model excepted until P-011 is done. 38 tests,
+  written first: 35 on the standard library and 3 on platform's fakes.
+- Added: P-010 (2) gets a proposed spelling, `EVALS_RESULTS_ROOT`, for the
+  checkout of the results the eval job gives the command. Not sent.
+- Added: OQ-070, whether a dry run makes judge calls on the fakes.
 - Added: the judged checks (T-15; R-011, R-012, R-040, R-044). The
   instructions of `supported_by_sources` and `states_reference_points`,
   version 1 each, in `judge/instructions/` and in the package. The judge's
