@@ -177,8 +177,8 @@ Details that matter:
   C-011, rule C011-22): a connection keeps the database awake, and a
   request that a limit refuses, or that is declined, must not cause one.
   So the pipeline's one database connection is opened at retrieval, after
-  call 1. Retrieval first asks whether the index holds this build's
-  version, complete. If it does not, or the database cannot be reached
+  call 1 and after the embedding. Retrieval asks, before it searches,
+  whether the index holds this build's version, complete. If it does not, or the database cannot be reached
   within 5 seconds, the result is "unavailable" and no further model is
   called; call 1 was made and stays counted. Without this check, an empty
   search would be mistaken for "does not know". The same connection
