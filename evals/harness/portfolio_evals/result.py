@@ -36,6 +36,8 @@ NO_SAMPLING = (
     "commit may score differently."
 )
 NOT_MEASURED_VARIANCE = "How much scores vary between two runs on the same commit."
+# What a measurement of a judge does not show (C010-13; evals OQ-033).
+NOT_MEASURED_OWN_MATERIAL = "Agreement on any project's own material beyond this label set."
 NOT_MEASURED_DAILY_SHARE = (
     "Whether enough of the day's free allowance was left before the run started: "
     "the model library does not yet say how much is left."
@@ -155,10 +157,17 @@ def _usage(meter: Meter, prepared: Meter | None) -> dict[str, Any]:
 
 
 def did_not_finish(
-    identity: Identity, reason: str, *, meter: Meter, prepared: Meter | None = None
+    identity: Identity,
+    reason: str,
+    *,
+    meter: Meter,
+    prepared: Meter | None = None,
+    attempted: Mapping[str, Any] | None = None,
 ) -> dict[str, Any]:
     """The result of a run that did not finish: a reason, what it used, and
-    no score of any kind (R-030)."""
+    no score of any kind (R-030). A measurement of a judge also says what it
+    attempted: the check, the judge, the instructions version and the label
+    set digest (C010-10)."""
     if reason not in REASONS:
         raise ValueError("not a reason the harness gives")
     document = _header(identity, verdict.Verdict.DID_NOT_FINISH.value)
@@ -168,6 +177,35 @@ def did_not_finish(
     if reason == "usage_unknown":
         # The units given are the least the run used (C010-8).
         document["usage"]["lower_bound"] = True
+    if attempted is not None:
+        document["attempted"] = dict(attempted)
+    return document
+
+
+def measured(
+    identity: Identity,
+    *,
+    eval_set: Mapping[str, Any],
+    agreement: Mapping[str, Any],
+    labelled_cases: Sequence[Mapping[str, Any]],
+    passed: bool,
+    meter: Meter,
+) -> dict[str, Any]:
+    """The result of a finished measurement of one judge on one judged
+    check (C010-13): its label set, its one agreement and every labelled
+    case. It passed exactly when the agreement meets R-032."""
+    if identity.kind != "judge_agreement":
+        raise ValueError("a measurement is a result of the kind judge_agreement")
+    if meter.over or meter.unknown:
+        raise ValueError("a measurement over its allowance or of unknown usage has no agreement")
+    word = verdict.Verdict.PASSED if passed else verdict.Verdict.FAILED
+    document = _header(identity, word.value)
+    document["eval_set"] = dict(eval_set)
+    document["usage"] = _usage(meter, None)
+    document["agreements"] = [dict(agreement)]
+    document["labelled_cases"] = [dict(case) for case in labelled_cases]
+    document["sampling"] = {"settings": None, "note": NO_SAMPLING}
+    document["not_measured"] = [NOT_MEASURED_OWN_MATERIAL, NOT_MEASURED_VARIANCE]
     return document
 
 

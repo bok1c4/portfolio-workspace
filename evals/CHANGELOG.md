@@ -4,6 +4,15 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-06
 
+- Added: measuring a judge, first part of T-17 (R-015, R-016, R-017,
+  R-046). Label sets, `labels/<check>/labels.yaml`, are held to their
+  rules and read with the digest of their bytes; a measurement of one
+  named judge on one check writes a `judge_agreement` result with its
+  agreement, or with none and what it attempted when it did not finish,
+  within 2,000 Workers AI units. The judge is shown a labelled case as it
+  would be shown a project's. 35 tests, written first: 30 on the standard
+  library and 5 on platform's fakes. No label exists yet, and no command
+  starts a measurement.
 - Added: on `main` in CI the command reads `EVALS_RESULTS_ROOT`, the
   checkout of the published results, and hands it to the run, where the
   judges' measurements are read (R-014), at the owner's word in chat
