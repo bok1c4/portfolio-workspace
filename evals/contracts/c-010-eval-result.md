@@ -4,7 +4,7 @@
   build its own side (D-069). Written with `evals/SPEC.md`, approved
   2026-12-04.
 - Format version: 1
-- Last updated: 2026-12-05
+- Last updated: 2026-12-06
 
 The format of an eval result and of a project's list of results, and where
 published results are read. Written so that a reader can render a project's
@@ -150,7 +150,7 @@ field.
 | `run_allowance_used` | The run reached its own limit of 1,000 units or 5 fallback requests |
 | `time_limit` | The run reached its time limit |
 | `usage_unknown` | No Workers AI call reported the units it used, so the run's usage could not even be estimated |
-| `no_result` | The job ended without leaving a result: it was cut off, or failed before it could write one |
+| `no_result` | The job ended without leaving a result: it was cut off, failed before it could write one, or its command ended without writing one |
 | `result_refused` | The job's result file did not match the job that produced it and was not published |
 | `judge_answer_unreadable` | A judge's answer was neither a pass nor a fail |
 | `unknown_model_family` | A model answered whose family the harness does not know, so no judge could be chosen |

@@ -2,7 +2,7 @@
 
 - Status: Approved 2026-12-04
 - Brief: approved 2026-12-04
-- Last updated: 2026-12-05
+- Last updated: 2026-12-06
 - Amended: 2026-12-04, changes S-1 to S-11, listed in CHANGELOG.md, made
   after an independent review and approved by the owner in chat; they add
   R-046, R-047 and R-048; 2026-12-04, the note on R-048's dependency, once
@@ -14,7 +14,9 @@
   owner in chat; 2026-12-05, change S-18, listed in CHANGELOG.md, on how a
   dry run ends (OQ-059), approved by the owner in chat; 2026-12-05, change
   S-19, listed in CHANGELOG.md, on the usage of a case that failed
-  (OQ-061), approved by the owner in chat
+  (OQ-061), approved by the owner in chat; 2026-12-06, change S-20, listed
+  in CHANGELOG.md, on a project's eval job that ended with status zero and
+  left no result (OQ-063), approved by the owner in chat
 
 This spec covers all nine goals of BRIEF.md for the first user, `ask-boris`.
 It says what the harness does, never how. A technology is named only where a
@@ -710,11 +712,20 @@ reaches its spec. See "Out of scope".
   - Given a run that passed, one that failed and one that did not finish,
     when each ends, then each has produced one result file in the format of
     C-010.
-  - Given a job on `main` whose eval command ended with a non-zero status
-    or was cut off, and left no result, when its results are published,
-    then a did-not-finish result with the reason `no_result` is published
-    for it. A command that ends with status zero and no result is not such
-    a job (R-015).
+  - Given a job on `main` whose command ended with a non-zero status or
+    was cut off, and left no result, when its results are published, then
+    a did-not-finish result with the reason `no_result` is published for
+    it.
+  - Given a project's eval job on `main` whose command ended with status
+    zero and left no result, when its results are published, then a
+    did-not-finish result with the reason `no_result` is published for it
+    and the publish ends with a non-zero status. A run of an eval set
+    always leaves a result, so a missing one is a failure whatever the
+    status.
+  - Given the job of the project `evals` whose command ended with status
+    zero and left no result, when its results are published, then nothing
+    is published and the publish ends with status zero: a measurement can
+    have nothing to measure (R-015).
 - Verified by: test
 - Note: producing the file is the harness's. Placing it in the results
   place is done by the harness or by a step of platform's workflow; which
@@ -1087,7 +1098,7 @@ test and the rest wait for a later task of the design.
 | R-024 The exit status is the verdict | `test_r024_*` in `test_cli.py` and `test_run_evals_sh.py` | Partly (T-01): the five values, zero only for passed, an unexpected error and a misused command end non-zero. The verdict of a finished run and its status are in `test_verdict.py` (T-08). A run ends with the status of its verdict and names the requirements not met (`test_r024_*` in `test_realrun.py`); the command does not start a real run yet (OQ-066) |
 | R-025 Nothing lets a run pass below its thresholds | `test_r025_*` in `test_cli.py` and `tests_on_fakes/test_dry_run.py` | Partly (T-01, T-12): the declared options are exactly the known ones; the two declared variables are read in one function and can only refuse; `--dry` is refused on `main` in CI. The criterion on a run with a requirement not met waits for the real run |
 | R-026 Only development, only through the library | `test_r026_*` in `tests_on_fakes/test_platform_library.py` | Partly (T-03): a text call and an embedding call go through platform's library to its fake gateway, as development. A run handed any environment but development ends before any call, and a whole run of the guide's example is observed on the fakes (`test_r026_*` in `test_realrun.py` and `tests_on_fakes/test_real_run.py`). How the command learns the environment is open (OQ-066) |
-| R-027 Every run on main leaves a result | `test_r027_*` in `test_result.py` | Partly (T-11): a passed, a failed and an unfinished run each write one valid file. A run leaves exactly one file on every end (`test_realrun.py`). The command does not start a real run yet (OQ-066), A job that failed and left none gets a `no_result` result from `publish`, and a command that ended with zero publishes nothing (`test_r027_*` in `test_publish.py`, T-25) |
+| R-027 Every run on main leaves a result | `test_r027_*` in `test_result.py` | Partly (T-11): a passed, a failed and an unfinished run each write one valid file. A run leaves exactly one file on every end (`test_realrun.py`). The command does not start a real run yet (OQ-066), A job that left none gets a `no_result` result from `publish`: when its command failed, and for a project's eval job also when it ended with zero, where the publish then fails (S-20); a measurement that ended with zero publishes nothing (`test_r027_*` in `test_publish.py`, T-25) |
 | R-028 What a result of a finished run says | `test_r028_*` in `test_result.py`, `test_schema.py`, `test_evalset.py`, `test_specreader.py` and `tests_on_fakes/test_evalset_file.py` | Partly (T-04, T-05, T-11): built and valid against the schema for runs whose checks are all fixed. The judge's part waits for T-15; a model's family is shown from the list of R-047 (`test_r028_r047_*` in `test_families.py`) |
 | R-029 A result shows each case's text | `test_r028_r029_a_case_shows_its_text_and_its_scores`, `test_r029_a_retrieval_case_shows_its_sources` | Built (T-11) |
 | R-030 A run that did not finish shows a reason and no score | `test_r030_*` in `test_result.py` and `test_schema.py` | Partly (T-11): the harness's own did-not-finish result. The result for a job that left none carries the usage last recorded as a lower bound, or zero (`test_r027_r030_*` and `test_r030_*` in `test_publish.py` and `test_usagefile.py`, T-25) |

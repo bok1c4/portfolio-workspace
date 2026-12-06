@@ -16,9 +16,10 @@ else is not published; a did-not-finish result with the reason
 A file that is not a result of C-010 at all is refused in the same way: it
 does not match its job either (owner, OQ-067).
 
-A job whose command failed or was cut off and left no file gets a
-did-not-finish result with the reason `no_result`, with the usage the run
-last recorded (T-25; R-027, R-030).
+A job that left no file gets a did-not-finish result with the reason
+`no_result`, with the usage the run last recorded (T-25; R-027, R-030):
+always when its command failed or was cut off, and for a project's eval
+job also when its command ended with status zero (S-20).
 """
 
 from __future__ import annotations
@@ -173,8 +174,11 @@ def publish(
     that the job's command ended with a non-zero status or was cut off:
     when it then left no file, a `no_result` result is placed, with the
     usage the run last recorded beside where its file would be (R-027,
-    R-030). A command that ended with zero and left no file had nothing to
-    publish (R-015): nothing is placed and None is returned.
+    R-030). A project's eval job that left no file gets that result
+    whatever its command's status, since a run of an eval set always
+    leaves a result (S-20). A measurement whose command ended with zero
+    and left no file had nothing to measure (R-015): nothing is placed and
+    None is returned.
 
     Raises `PublishFailed` when something should have been published and
     was not.
@@ -195,7 +199,7 @@ def publish(
     except OSError:
         raise PublishFailed("the job's result file cannot be read; not published") from None
     if content is None:
-        if not command_failed:
+        if not command_failed and identity.kind == "judge_agreement":
             return None
         recorded = usagefile.read(file.parent / usagefile.FILE_NAME)
         made = (

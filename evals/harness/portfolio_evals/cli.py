@@ -38,8 +38,8 @@ OPTIONS: tuple[Option, ...] = (
     Option(
         "publish",
         "--command-failed",
-        "the eval command ended non-zero or was cut off; with no result file, "
-        "a no_result result is published (R-027)",
+        "the job's command ended non-zero or was cut off; with no result file, "
+        "a no_result result is published and the status is 0 (R-027)",
     ),
     Option("publish", "--results", "the checkout of the results place", value=True),
     Option("publish", "--project", "the project, as the workflow gives it (R-049)", value=True),
@@ -180,8 +180,8 @@ def publish_result(args: argparse.Namespace) -> ExitStatus:
             command_failed=args.command_failed,
         )
         if done is None:
-            # R-015, R-027: a command that ended with zero and left no
-            # result had nothing to measure.
+            # R-015, R-027: a measurement whose command ended with zero and
+            # left no result had nothing to measure.
             print("The job left no result and did not fail: nothing to publish.")
             return ExitStatus.PASSED
         publish.commit(args.results, identity)
@@ -196,6 +196,15 @@ def publish_result(args: argparse.Namespace) -> ExitStatus:
             f"{', '.join(done.refused)} is not what the workflow gave or C-010 asks. "
             "A did-not-finish "
             f"result was committed in its place as {name}",
+            file=sys.stderr,
+        )
+        return ExitStatus.DID_NOT_FINISH
+    if done.no_result and not args.command_failed:
+        # S-20: a run of an eval set always leaves a result, so this is a
+        # failure although the command's status was zero.
+        print(
+            "portfolio_evals: the eval command ended with status zero and left no result. "
+            f"A did-not-finish result with the reason no_result was committed as {name}",
             file=sys.stderr,
         )
         return ExitStatus.DID_NOT_FINISH

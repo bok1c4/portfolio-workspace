@@ -291,9 +291,22 @@ class AJobThatLeftNoResult(Publishing):
         self.assertEqual((published["usage"]["limit_workers_ai_units"],
                           published["usage"]["limit_openrouter_requests"]), (2000, 0))
 
-    def test_r027_a_command_that_ended_with_zero_and_no_result_publishes_nothing(self) -> None:
-        self.assertIsNone(self.left_none(at(10), command_failed=False))
+    def test_r027_a_measurement_that_ended_with_zero_and_no_result_publishes_nothing(
+        self,
+    ) -> None:
+        workflow = dataclasses.replace(at(10), project="evals", kind="judge_agreement")
+        self.assertIsNone(self.left_none(workflow, command_failed=False))
         self.assertEqual(self.tree(), {})
+
+    def test_r027_an_eval_job_that_ended_with_zero_and_no_result_gets_no_result(self) -> None:
+        # S-20: a run of an eval set always leaves a result, so a missing
+        # one is a failure whatever the command's status.
+        usage = json.dumps({"usage_file_version": 1, "workers_ai_units": 12.0,
+                            "openrouter_requests": 0, "estimated": False})
+        done = self.left_none(at(10), usage, command_failed=False)
+        published = self.no_result(done, at(10))
+        self.assertEqual(published["usage"]["workers_ai_units"], 12.0)
+        self.assertIn("ended without writing one", published["reason_detail"])
 
     def test_r027_a_failed_command_that_left_its_result_publishes_that_result(self) -> None:
         self.file(document(at(10), "failed"))
@@ -354,11 +367,24 @@ class TheCommand(Publishing):
         self.assertEqual(git(self.root, "rev-list", "--count", "HEAD").strip(), "1")
         self.assertEqual(git(self.root, "status", "--porcelain"), "")
 
-    def test_r027_r015_with_no_file_and_no_failure_it_ends_0_and_commits_nothing(self) -> None:
-        status, out, err = self.command(at(10), None)
+    def test_r027_r015_a_measurement_with_no_file_and_no_failure_ends_0_with_nothing(
+        self,
+    ) -> None:
+        workflow = dataclasses.replace(at(10), project="evals", kind="judge_agreement")
+        status, out, err = self.command(workflow, None)
         self.assertEqual(status, 0, err)
         self.assertIn("nothing to publish", out.lower())
         self.assertEqual(self.tree(), {})
+        self.assertEqual(git(self.root, "status", "--porcelain"), "")
+
+    def test_r027_an_eval_job_with_no_file_and_no_failure_fails_the_publish(self) -> None:
+        # S-20: status zero and no result is how a project's code that ended
+        # the process itself would look (OQ-063).
+        status, _, err = self.command(at(10), None)
+        self.assertEqual(status, ExitStatus.DID_NOT_FINISH.value)
+        self.assertIn("left no result", err)
+        self.assertEqual(self.index()["runs"][0]["reason"], "no_result")
+        self.assertEqual(git(self.root, "rev-list", "--count", "HEAD").strip(), "1")
         self.assertEqual(git(self.root, "status", "--porcelain"), "")
 
     def test_r037_outside_a_run_on_main_in_ci_it_does_nothing(self) -> None:

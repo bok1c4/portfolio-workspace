@@ -4,6 +4,18 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-06
 
+- Decided: amendment S-20 to SPEC.md (R-027), docs/design.md ("What a
+  failed job leaves") and C-010 (the meaning of `no_result`; format
+  version kept). A project's eval job on `main` whose command ended with
+  status zero and left no result gets a `no_result` result, and its
+  publish ends non-zero; the job of the project `evals` keeps the
+  exemption of R-015. It closes the case recorded in OQ-063. Drafted at
+  the owner's request; wording approved by the owner in chat on
+  2026-12-06. Built in `publish.py` and the command, which ends with
+  status 2 in that case; 4 tests changed or added first.
+- Added: P-020, the register's note on C-010 to name S-20; to P-010 the
+  corrected statuses and the condition that the publish job runs only
+  when the eval command ran. P-019 marked Applied.
 - Decided: OQ-040. The fallback model is listed as the family
   `recursive`, after its listing on its provider's page, which states
   neither its maker nor what it is built on. Accepted by the owner in chat
