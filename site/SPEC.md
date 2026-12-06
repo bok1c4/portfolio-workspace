@@ -6,7 +6,7 @@
 
 Drafted by the `site` project session on 2026-12-06 from BRIEF.md, from
 ../shared/DECISIONS.md and ../shared/CONTRACTS.md as they stand on that day,
-from the contracts C-006 (version 0.4) and C-010 (format version 1), and
+from the contracts C-006 (version 0.5) and C-010 (format version 1), and
 from the owner's answers in chat that day (OPEN_QUESTIONS.md, OQ-019,
 OQ-021, OQ-023 to OQ-025, OQ-031).
 
@@ -26,6 +26,10 @@ How to read it:
   is the consumer's spec both wait for. The points of each that the site
   does not agree to as written are listed under "Interfaces" and stay open
   after that, as D-069 allows.
+- Changed on 2026-12-06 after the coordinating session's review of the
+  first draft: C-006 is read at version 0.5, R-056 no longer tests a "not
+  ready" answer the contract has dropped, and R-031 no longer calls a
+  passed run live.
 
 ## Scope
 
@@ -507,17 +511,25 @@ R-042 to R-058 to slice 3.
     says "did not finish" followed by the reason's text (C010-10).
 - Verified by: test
 
-### R-031: The live version is marked
+### R-031: The last run that passed is marked
 
 - Requirement: A project's eval page shall mark the run named by
-  `last_passed` as the version that is live.
-- Why: The live version of a feature is the last one that passed (D-060;
-  C-010, rule C010-6).
+  `last_passed` as the last run that passed, and shall not call any run
+  live.
+- Why: D-060 and C-010, rule C010-6 say the live version of a feature is
+  the last one that passed. The list proves only that the run passed. A
+  passed run is not a deploy: a project may pass before it is ever
+  deployed (D-068), and a deploy can fail or be switched off afterwards.
+  The page claims only what the list proves; whether a project is live is
+  said by its phase (R-005). Changed on 2026-12-06 after the coordinating
+  session's review.
 - Acceptance:
   - Given `last_passed` naming the second run of the list, when the page
-    is read, then that run and no other is marked live.
+    is read, then that run and no other is marked "last run that passed".
   - Given `last_passed` is `null`, when the page is read, then it says no
-    run has passed yet and no run is marked live.
+    run has passed yet and no run is marked.
+  - Given any eval page, when it is read, then no run is described as
+    live or deployed.
 - Verified by: test
 
 ### R-032: A page for every result
@@ -854,8 +866,13 @@ R-042 to R-058 to slice 3.
   - Given no service at the configured address, when the visitor types,
     then the page shows that message and the link, and no error text of
     the browser.
-  - Given a ready check answered `503` with `{"ready": false}`, when it
-    arrives, then the page shows the same message.
+  - Given a ready check answered with anything but `200` and
+    `{"ready": true}`, when it arrives, then the page shows the same
+    message.
+  - Given a ready check answered ready and a question then answered
+    `unavailable`, when the result arrives, then it is shown as that result
+    with its text (R-051), since ready says only that the service is awake
+    (C-006, rule C006-4).
   - Given the message is shown, when the visitor sends a question anyway,
     then it is sent once.
 - Verified by: test, against the fake service
@@ -1015,7 +1032,7 @@ Each with its entry in ../shared/CONTRACTS.md. No schema is repeated here.
 
 | Contract | Role | What the site uses it for | State |
 | --- | --- | --- | --- |
-| C-006 Question answering | Consumer | The "Ask" page (R-042 to R-058) | Proposed, version 0.4; Active when this spec is approved (D-069) |
+| C-006 Question answering | Consumer | The "Ask" page (R-042 to R-058) | Proposed, version 0.5; Active when this spec is approved (D-069) |
 | C-010 Eval result | Consumer | The eval pages (R-028 to R-041) | Proposed, format version 1; Active when this spec is approved |
 | C-001 Deployment | Consumer in part | Only the gate duty: R-024 | Active. The site writes no project description (P-009) |
 | C-002 Telemetry in | None | Nothing: the site runs no server code (R-060) | Active for others. The site asks to be removed as a consumer (P-009) |
@@ -1035,7 +1052,7 @@ own today:
   sitemap, and text readable without scripts. No contract records this
   (P-010, OQ-033).
 
-### The site's agreement to C-006, version 0.4
+### The site's agreement to C-006, version 0.5
 
 The site agrees that the visitor's browser calls the service directly
 (D-067; C-006, rule C006-1). That settles OQ-016 on the site's side: the
@@ -1063,11 +1080,10 @@ change or a clarification of the contract (P-007):
 4. **The form of `resets_at` (C006-9).** "A UTC time" is not exact enough
    to read. The site asks for a date and time with a "Z", as C-010 writes
    `ran_at`.
-5. **The ready check is moving (C006-4; ask-boris OQ-061).** R-049, R-050
-   and R-056 are written to hold whether "ready" means "can take a
-   question" or only "is awake": in both, a question may still end
-   `unavailable`, and the page shows that. The site agrees to either and
-   needs to be told which before slice 3 is built.
+5. **The ready check (C006-4).** Settled by version 0.5: ready says only
+   that the service is awake, always as `200` with `{"ready": true}`, and
+   a question may still end `unavailable`. The site agrees; R-049, R-050
+   and R-056 are written for it. Nothing is open here.
 6. **Waiting times (C006-4, C006-8; ask-boris OQ-023).** The 75 seconds of
    R-056 assume a sleeping service answers within the 60 seconds the
    contract gives a question. How long waking takes is not measured.
@@ -1077,7 +1093,8 @@ change or a clarification of the contract (P-007):
    standard library, since the site's tests start it in another
    repository; a way to delay a response, so that "waking up", "working"
    and the 75 seconds can be tested; and that it answers the browser's
-   preliminary request as the real service does.
+   preliminary request as the real service does, which its `--origin`
+   setting may already do.
 
 ### The site's agreement to C-010, format version 1
 
@@ -1099,6 +1116,12 @@ C010-10 (unknown reason, R-030), C010-15 (unknown version, R-038), C010-16
    site's build must stand. If results outgrow it, the site shows the
    newest in full and links to the files of older ones; that would be a
    spec change.
+5. **"Live" (C010-6).** The contract says the live version of a feature is
+   the run `last_passed` names. The site does not show it as live, only as
+   the last run that passed (R-031), because the list does not prove a
+   deploy. The site asks that the contract's sentence say what the field
+   proves. D-060 carries the same sentence; whether it is reworded is the
+   owner's.
 
 ## Eval plan
 
@@ -1165,7 +1188,7 @@ Nothing is written yet: there is no approved design.
 | R-028 An eval page for every project with results | Test | Not written |
 | R-029 The history is complete | Test | Not written |
 | R-030 Did not finish: a reason and no score | Test | Not written |
-| R-031 The live version is marked | Test | Not written |
+| R-031 The last run that passed is marked | Test | Not written |
 | R-032 A page for every result | Test | Not written |
 | R-033 Scores beside their thresholds | Test | Not written |
 | R-034 Cases in full | Test | Not written |
@@ -1236,4 +1259,5 @@ See OPEN_QUESTIONS.md. The ones this spec depends on:
 - OQ-028: the home page's wording (R-002). Needs the owner.
 - OQ-032: how the uptime figure reaches the site (R-027).
 - OQ-033: what `ask-boris` needs from the site's pages as source material.
-- The seven points on C-006 and the four on C-010 under "Interfaces".
+- The points on C-006 and on C-010 under "Interfaces": six open on
+  C-006, five on C-010.
