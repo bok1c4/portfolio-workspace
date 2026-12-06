@@ -4,6 +4,17 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-06
 
+- Added: docs/design.md drafted, with ADR-0001 to ADR-0005 (static files
+  only; the workspace fetched by Git at build; the timer asks the live
+  site; deploy from the workflow after measuring; diagrams drawn in the
+  browser). Status: Draft, awaiting the owner's approval.
+- Added: OPEN_QUESTIONS.md OQ-036 to OQ-040 and proposal P-013.
+- Changed: OQ-023 and OQ-030 moved to Resolved; STATUS.md set to phase
+  Design.
+- Decided: the AI portfolio block stands above today's hero, which stays
+  (OQ-036); the Docker image serves the static files (OQ-037); previews
+  are kept, made by the workflow after the tests pass (OQ-038). Given by
+  the owner in chat.
 - Changed: proposals P-007 to P-012 marked Applied; the coordinating
   session applied them in pull request 146: C-006 and C-010 Active, `site`
   no longer a consumer of C-002, a new entry C-014, and D-071.
