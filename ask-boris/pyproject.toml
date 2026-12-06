@@ -14,8 +14,9 @@ license = { text = "MIT" }
 # harness's install do that. Each further package is added by the task
 # whose code needs it, and then also to requirements.lock, which holds the
 # exact versions and their hashes (contract C-005, rule C005-10). Starlette
-# and Uvicorn are the HTTP layer's (design task T-10).
-dependencies = ["portfolio-platform", "starlette", "uvicorn"]
+# and Uvicorn are the HTTP layer's (design task T-10); PyYAML reads the pin
+# file (design task T-03).
+dependencies = ["portfolio-platform", "pyyaml", "starlette", "uvicorn"]
 
 [project.optional-dependencies]
 # Exact versions: a new release of a test tool, a formatter above all, must
