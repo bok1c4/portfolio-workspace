@@ -4,6 +4,12 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-06
 
+- Added: `platformctl database usage` and `internal/neonusage` (T-30,
+  the part that needs no key; R-061): reads a Neon project's
+  compute-hours and storage through Neon's API without connecting to the
+  database, and warns on the month's pace, on more than half of a limit,
+  and on a compute allowed to grow past 0.25 CU. Tested on recorded
+  answers only; the daily job waits for the owner's Neon API key (OQ-070).
 - Changed: C-009 to version 0.5. A consumer may read `PLATFORM_ENVIRONMENT`
   to refuse work in the wrong environment, and still none of the library's
   other four variables (C009-2; OQ-073). Asked for by `evals`; `ask-boris`
