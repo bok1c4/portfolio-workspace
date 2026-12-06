@@ -1,9 +1,10 @@
 # Brief: platform
 
 - Status: Approved 2026-12-03
-- Last updated: 2026-12-03
+- Last updated: 2026-12-06
 - Amended: 2026-12-03, one constraint shortened with the owner's approval
-  in chat (OQ-043)
+  in chat (OQ-043); 2026-12-06, goal G-12 added, approved by the owner
+  in chat ("Approve G-12"; OQ-067, OQ-025)
 
 Drafted by the coordinating session at the owner's request from the decisions
 in ../shared/DECISIONS.md, and approved by the owner in chat on 2026-12-03.
@@ -45,6 +46,10 @@ platform" that `ask-boris` and `evals` need first (D-022).
   on the site and kept as history (D-018, D-032).
 - **G-7 Fault switch.** A fault can be injected at application level and is
   recorded, without the agent seeing which one (D-013, D-031, C-004).
+- **G-12 Databases.** A project that needs Postgres with vector search gets
+  a database in development and one in production, at a cost of 0, and
+  receives its connection details as keys named in its description (D-054,
+  C-011).
 
 Stage 2, on the laptop, started when `odoo-copilot` starts (D-024).
 

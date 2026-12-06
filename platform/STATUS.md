@@ -79,9 +79,10 @@ Not built yet from T-17: the Vercel deploy step (no project targets Vercel).
 The Docker image of the sample service was built and deployed to Railway on
 2026-12-04 (OQ-063).
 
-Two of the owner's earlier answers call for a change to the approved brief,
-whose wording the owner must confirm: a new goal for the databases (on Neon since 2026-12-06, OQ-067)
-(OQ-025), and memory figures added to what G-6 publishes (OQ-029).
+The brief gained goal G-12, databases, on 2026-12-06 (on Neon, OQ-067;
+OQ-025); no requirement covers it yet. One earlier answer of the owner
+still calls for a change to the approved brief, whose wording the owner
+must confirm: memory figures added to what G-6 publishes (OQ-029).
 
 ## Blocked on
 
