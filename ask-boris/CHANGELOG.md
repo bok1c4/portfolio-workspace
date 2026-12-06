@@ -4,6 +4,16 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-06
 
+- Added: the keyless command that writes and checks the recorded index
+  version, the rest of design task T-04, in `ask_boris/version_file.py`
+  (`python -m ask_boris.version_file write` or `check`). It computes the
+  version from the pinned sources as the updater does, records it in
+  `sources/index-version`, and fails a check when the two differ. It
+  prints the estimate at the rate in platform's configuration and the
+  maximum by the rule of R-019, failing above 750. Tests written first,
+  on the source reader's made-up repositories (`tests/test_version_file.py`;
+  R-018, R-019). The recorded file waits on the pin file (OQ-017,
+  OQ-038). Three readings are recorded as OQ-065.
 - Added: the pin file's form and the source reader, the code half of
   design task T-03, in `ask_boris/sources.py`. It reads only what the pin
   file lists, each repository at its pinned commit, only Markdown, the

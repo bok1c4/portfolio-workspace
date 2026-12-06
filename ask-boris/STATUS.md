@@ -23,7 +23,7 @@ call, no real database, nothing deployed.
 | --- | --- | --- |
 | T-01 Skeleton, test command, `platform.yaml` | Merged (pull request 74) | The description does not yet name the eval command or the key names: see below. The owner chose to merge it so |
 | T-02 The seven results and their wording | Merged (pull request 77) | |
-| T-04 Chunker, index version | Merged in part (pull request 83) | Done: passages, links, status marks, hashes, the index version, the estimate and the maximum's rule; a unit too long for a passage is cut (S-25), so no passage is longer than 1,400 characters. Open: OQ-057. Not done: the recorded version file and the command that checks it, which need the pin file (T-03, the owner) and GitHub from the `tests` job (P-010 (l)) |
+| T-04 Chunker, index version | Merged in part (pull request 83); the command on a branch | Done: passages, links, status marks, hashes, the index version, the estimate and the maximum's rule; a unit too long for a passage is cut (S-25), so no passage is longer than 1,400 characters. Open: OQ-057. On a branch: `ask_boris/version_file.py`, the keyless command that writes and checks the recorded version and prints the estimate and the maximum. Not done: the recorded file itself, which needs the pin file (T-03, the owner), and its check in the `tests` job, which needs GitHub from that job (P-010 (l)). Readings: OQ-065 |
 | T-09 Result builder | Merged (pull request 86) | Four ordinary outputs it turns into "does not know" are recorded for T-19 (OQ-048) |
 | T-10 HTTP layer, the request checks only | Merged (pull request 100) | `ask_boris/request.py`: the checks of R-011 and R-038 as functions that call nothing; the fake service applies them. The rest of T-10 comes after T-08 |
 | T-05 Index store, in-memory half | Merged (pull request 89) | |
@@ -32,7 +32,7 @@ call, no real database, nothing deployed.
 | T-07 Retriever | Merged (pull requests 120, 139) | `ask_boris/retriever.py`, on the in-memory store and a scripted embedding call, and through platform's fakes; built to the seam in OQ-054. The cut-off has no value yet (OQ-033). Open: OQ-058. The `retrieve` entry point for the harness is T-13 |
 | T-08 Pipeline | Merged (pull requests 104, 112, 139) | `ask_boris/pipeline.py`, with the retriever handed in; it reaches the database only through retrieval (S-30). The wording of the two sets of rules is a first version (T-19). Open: OQ-053 |
 | T-10 HTTP layer, the rest | Merged (pull requests 126, 139) | `ask_boris/service.py`, on Starlette, with `requirements.lock` for it and Uvicorn: both requests of C-006, the checks in order, the 64 KiB limit (S-26), the address, the response at second 58, a ready check that uses no database (S-29). Not in it, waiting on the database: the day's numbers and telemetry (T-11), the start-up checks (T-12), the program that reads the settings and starts the server (T-14). Open: OQ-060 |
-| T-03 Pin file and sources | The reader on a branch; the pin file waits on the owner | `ask_boris/sources.py`: the pin file's form and the source reader with its three checks, on made-up repositories. The pin file itself waits on the profile and the repository list (OQ-017) and on who moves the pin (OQ-038). Readings: OQ-064 |
+| T-03 Pin file and sources | The reader merged (pull request 173); the pin file waits on the owner | `ask_boris/sources.py`: the pin file's form and the source reader with its three checks, on made-up repositories. The pin file itself waits on the profile and the repository list (OQ-017) and on who moves the pin (OQ-038). Readings: OQ-064 |
 | T-05 Postgres half, the day's numbers of T-11 | Waits on C-011 | A development database exists since 2026-12-06, but C-011 is a draft, not an interface to build against (root rule 2); no real database until the owner says so |
 | T-11, telemetry half | Merged (pull request 160) | Every request traced through platform's helper (R-033). Open: OQ-063 |
 | T-12 Start-up checks | Waits on T-03 and T-13 | It reads the passages and the eval set in the image |
@@ -70,8 +70,8 @@ owner on 2026-12-06 with S-33 and S-34, answers the site's seven points
   OQ-047 (three stale figures), OQ-057 (two cuts the design does not
   name), OQ-058 (how the retriever merges and counts; a starting
   cut-off), OQ-059 (three readings of R-047), OQ-060 (three points of the
-  HTTP layer), OQ-063 (three readings of the telemetry) and OQ-064 (five
-  readings of the source reader).
+  HTTP layer), OQ-063 (three readings of the telemetry), OQ-064 (five readings
+  of the source reader) and OQ-065 (three readings of the version command).
 - The owner answers OQ-038 and supplies the profile and the repository
   list (OQ-017); with them T-03 and the eval set (T-13) can be written.
 - What else is left needs C-011 to become an interface (the Postgres half
