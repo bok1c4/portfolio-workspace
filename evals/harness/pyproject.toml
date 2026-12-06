@@ -15,7 +15,7 @@ dependencies = ["PyYAML>=6.0.4,<7"]
 packages = ["portfolio_evals", "portfolio_evals.checks"]
 
 [tool.setuptools.package-data]
-portfolio_evals = ["*.json", "*.yaml"]
+portfolio_evals = ["*.json", "*.yaml", "judge_instructions/*.md"]
 
 [tool.ruff]
 line-length = 100

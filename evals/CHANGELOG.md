@@ -4,6 +4,18 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-06
 
+- Added: the judged checks (T-15; R-011, R-012, R-040, R-044). The
+  instructions of `supported_by_sources` and `states_reference_points`,
+  version 1 each, in `judge/instructions/` and in the package. The judge's
+  request holds the instructions and what C005-8 shows it, nothing else;
+  it names the judge and asks for a verdict and one sentence as JSON. An
+  answer that is not exactly that ends the run as
+  `judge_answer_unreadable`. The runner judges each judged check of a case
+  whose fixed checks passed with one call, counted against the run, and
+  none once a limit or the deadline is reached. A judged check shows its
+  judge and sentence in the result. A real run still ends as "judge not
+  verified" before any call until T-16. 37 tests, written first: 30 on
+  the standard library and 7 on platform's fakes.
 - Changed: the command reads `PLATFORM_ENVIRONMENT`, as C-009 allows
   since its version 0.5 (platform pull request 161), and starts a real run
   only on exactly `development` (R-026). OQ-066 resolved. A real run is

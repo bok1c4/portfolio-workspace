@@ -1,0 +1,47 @@
+# The weekly checks (platform design, "Sleep check" and "Monthly record and
+# housekeeping"; task T-18). Today one job: the sleep test of R-026. It sends
+# the sample service `probe` one request, then reads through Railway's API
+# once a minute whether the service has gone to sleep, for at most 12
+# minutes, and then wakes it with a second request and prints how long that
+# took. Nothing else may call the probe meanwhile. A failed run reaches the
+# owner by GitHub's own email.
+#
+# Rules, the same as the daily workflow's: a schedule and a start by hand
+# only; a read-only token; one secret, RAILWAY_API_TOKEN, from `production`,
+# on the one step that runs the command; every request to Railway is a
+# read-only GraphQL query; every third-party action pinned to a full SHA.
+#
+# Switch: the repository variable PLATFORM_WEEKLY_ENABLED. Unset or anything
+# but the text `true` skips the job. Turning it on is the owner's decision,
+# because the job reads a production key every week (OQ-074).
+
+name: weekly
+
+on:
+  schedule:
+    - cron: "30 3 * * 1" # Mondays 03:30 UTC, a quiet hour
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: weekly
+  cancel-in-progress: false
+
+jobs:
+  sleep-test:
+    if: github.ref == 'refs/heads/main' && vars.PLATFORM_WEEKLY_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment: production
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup-platformctl
+      - name: Send one request, wait for the probe to sleep, wake it
+        env:
+          RAILWAY_API_TOKEN: ${{ secrets.RAILWAY_API_TOKEN }}
+        # Project optimistic-grace, environment `production`, service probe.
+        run: platformctl railway sleep-test --project 681ad1d9-6525-427b-af28-e371ef7ade2d --environment 92436f94-1411-4a12-b175-8fe06339449b --service probe --url https://probe-production-f23fc0bd.up.railway.app/healthz

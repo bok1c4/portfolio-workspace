@@ -1,7 +1,7 @@
 # Amendments to SPEC.md: ask-boris
 
 - Status: Approved (S-1 to S-17 on 2026-12-04, S-18 to S-28 on 2026-12-05,
-  S-29 to S-34 on 2026-12-06)
+  S-29 to S-36 on 2026-12-06)
 - Date: 2026-12-04
 - Applies to: SPEC.md as approved on 2026-12-04, and
   `contracts/c-006-question-answering.md` (version 0.1 for S-1 to S-16,
@@ -949,3 +949,48 @@ service.
 The fake's description (R-046, T-16) names the two delays; the example
 questions file has the form of C006-14; the origins setting holds the
 site's one origin.
+
+## S-35 and S-36: eval cases that survive a move of the pin
+
+Approved by the owner in chat on 2026-12-06 ("Approve both"). Both change
+docs/design.md only; SPEC.md and the contracts are unchanged.
+
+Why: the harness compares a source as the exact string an entry point
+returned, with nothing stripped (C-005, rule C005-7), and a citation's
+link holds the pinned commit. Without a rule, every expected source in the
+eval set would stop matching each time the pin moved. Writing that rule
+showed a second gap: the profile, read at the commit being built, would
+need a link holding a commit that does not yet exist.
+
+### S-35: How an eval case names a source
+
+- A source is a passage's link, exactly as the service's citation carries
+  it (C-006, `url`). `retrieve` returns the links of the retrieved
+  passages, best first, each once; `answer` returns each citation's link
+  as `source` and its passage as `text`.
+- An expected source is written in full, at the pinned commit. The
+  keyless command that writes `sources/index-version` also rewrites the
+  commit in every expected source of `evals/eval-set.yaml` to its
+  repository's pin. A pattern of `citations_match` writes the commit as
+  `[0-9a-f]{40}`.
+- A test fails when an expected source's commit differs from its
+  repository's pin, or when it is not the link of any passage at the
+  pinned version; the case is then mended by hand in the same pull
+  request. That check reads the pinned sources from GitHub, as the
+  index-version test does; if the `tests` job may not (P-010), it moves to
+  the eval preparation.
+
+Cost: the command has one more job, and a heading renamed in a source
+breaks the cases that name it, as it changes the citation too. Cases about
+the site's pages wait on T-18.
+
+### S-36: The profile is read at the pin
+
+`sources/profile.md` is read from this repository at the commit of the
+`repository` entry of the pin file, still as its own kind, `profile`,
+instead of at the commit being built. A link at the commit being built is
+not possible, and the index version, which hashes every link, would change
+with every commit.
+
+Cost: updating the profile takes two commits, one that writes it and one
+that moves the pin (OQ-038).
