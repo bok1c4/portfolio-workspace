@@ -29,7 +29,10 @@ if [ -z "$py" ]; then
 fi
 
 echo "== standard library only"
-"$py" -m unittest discover -s tests -t . -p 'test_*.py'
+# -S: no installed package can be imported, so a test here that needs one
+# fails on every machine, as it does in the gate, and not only where the
+# package happens to be missing.
+"$py" -S -m unittest discover -s tests -t . -p 'test_*.py'
 
 echo "== through platform's library, on its fakes"
 if [ -z "${EVALS_VENV:-}" ]; then
