@@ -15,6 +15,7 @@ import unittest
 from pathlib import Path
 
 from portfolio_evals import allowance, ending, runner
+from portfolio_evals.checks import judged
 from portfolio_evals.status import ExitStatus
 from tests.fake_project import entry
 from tests.test_runner import case, eval_set
@@ -65,6 +66,10 @@ class Reasons(unittest.TestCase):
         self.assertEqual(ending.reason_for(runner.TimeLimit(), REFUSALS), "time_limit")
         self.assertEqual(ending.reason_for(runner.PreparationFailed("x"), REFUSALS),
                          "preparation_failed")
+
+    def test_r011_an_unreadable_judge_answer_ends_the_run_with_its_reason(self) -> None:
+        unreadable = judged.JudgeAnswerUnreadable({"model": "example/judge"})
+        self.assertEqual(ending.reason_for(unreadable, REFUSALS), "judge_answer_unreadable")
 
     def test_r022_an_ordinary_error_is_no_reason_to_end_a_run(self) -> None:
         self.assertIsNone(ending.reason_for(RuntimeError("x"), REFUSALS))

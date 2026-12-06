@@ -23,6 +23,7 @@ from typing import Any
 from portfolio_evals import __version__, schema, verdict
 from portfolio_evals.allowance import REQUEST, RUN_REQUESTS, RUN_UNITS, UNIT, Meter
 from portfolio_evals.checks import fixed
+from portfolio_evals.checks.judged import Judgement
 from portfolio_evals.evalset import EvalSet
 from portfolio_evals.runner import CaseResult
 
@@ -262,6 +263,7 @@ def _case(outcome: CaseResult, families: Mapping[str, str]) -> dict[str, Any]:
     if outcome.error is not None:
         shown["error"] = outcome.error
     shown["passed"] = outcome.passed
+    judgements = {j.check: j for j in outcome.judgements}
     checks = []
     for name in case.checks:
         if name in fixed.FIXED_CHECKS:
@@ -269,13 +271,31 @@ def _case(outcome: CaseResult, families: Mapping[str, str]) -> dict[str, Any]:
             checks.append(
                 {"name": name, "kind": "fixed", "passed": outcome.check_scores.get(name, False)}
             )
+        elif name in judgements:
+            # R-028, C010-11: the judge's score, who gave it, and its sentence.
+            judgement = judgements[name]
+            checks.append({"name": name, "kind": "judged", "passed": judgement.passed,
+                           "judged_by": _judge(judgement, families),
+                           "reason": judgement.reason})
         else:
             checks.append({"name": name, "kind": "judged", "passed": False, "not_judged": True})
     shown["checks"] = checks
     shown["answered_by"] = _answered_by(outcome.calls, families)
     shown["calls"] = _case_calls(outcome.calls)
-    shown["judge_calls"] = {"calls": 0, "workers_ai_units": 0}
+    judge_calls = [j.call for j in outcome.judgements]
+    shown["judge_calls"] = {
+        "calls": len(judge_calls),
+        "workers_ai_units": _case_calls(judge_calls)["workers_ai_units"],
+    }
     return shown
+
+
+def _judge(judgement: Judgement, families: Mapping[str, str]) -> dict[str, Any]:
+    judge = dict(judgement.judged_by)
+    family = families.get(f"{judge['provider']}/{judge['model']}")
+    if family is not None:
+        judge["family"] = family
+    return judge
 
 
 def _check_totals(cases: Sequence[dict[str, Any]]) -> list[dict[str, Any]]:

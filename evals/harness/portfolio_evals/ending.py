@@ -19,6 +19,7 @@ import time
 from collections.abc import Callable
 
 from portfolio_evals import runner
+from portfolio_evals.checks.judged import JudgeAnswerUnreadable
 from portfolio_evals.status import ExitStatus
 
 TIME_LIMIT_SECONDS = 25 * 60
@@ -51,6 +52,8 @@ def reason_for(error: BaseException, refusals: Refusals) -> str | None:
         return "time_limit"
     if isinstance(error, runner.PreparationFailed):
         return "preparation_failed"
+    if isinstance(error, JudgeAnswerUnreadable):
+        return "judge_answer_unreadable"
     for kind, reason in refusals:
         if isinstance(error, kind):
             return reason

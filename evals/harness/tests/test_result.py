@@ -199,6 +199,55 @@ class AFinishedRun(unittest.TestCase):
             finished(judged)
 
 
+class AJudgedCase(unittest.TestCase):
+    def judged_result(self, *verdicts):
+        from tests.test_runner import POINTED, Judge
+
+        entry.RECEIVED.clear()
+        cases_ = eval_set(case("judged", "Which language?",
+                               checks=("outcome_is", "supported_by_sources",
+                                       "states_reference_points"), expected=POINTED))
+        used = meter()
+        results = runner.run_cases(cases_, meter=used, judge=Judge(*verdicts))
+        families = dict(FAMILIES, **{"openrouter/example/judge": "family-b"})
+        return result.finished(IDENTITY, cases_, results, requirements_without_case=(),
+                               meter=used, prepared=None, families=families)
+
+    def test_r028_a_judged_check_shows_its_score_who_judged_it_and_the_reason(self) -> None:
+        document = self.judged_result(True, False)
+        self.assertEqual(schema.faults(document), [])
+        shown = document["cases"][0]
+        judge = {"provider": "openrouter", "model": "example/judge", "family": "family-b"}
+        self.assertEqual(shown["checks"], [
+            {"name": "outcome_is", "kind": "fixed", "passed": True},
+            {"name": "supported_by_sources", "kind": "judged", "passed": True,
+             "judged_by": judge, "reason": "One sentence."},
+            {"name": "states_reference_points", "kind": "judged", "passed": False,
+             "judged_by": judge, "reason": "One sentence."},
+        ])
+        self.assertIs(shown["passed"], False)
+
+    def test_r028_r020_a_case_shows_what_judging_it_used(self) -> None:
+        shown = self.judged_result(True, True)["cases"][0]
+        # Two OpenRouter requests, which are no Workers AI units.
+        self.assertEqual(shown["judge_calls"], {"calls": 2, "workers_ai_units": 0})
+        # The judge's calls are not the feature's.
+        self.assertEqual(shown["calls"]["text_calls"], 1)
+        self.assertNotIn("example/judge", [m["model"] for m in shown["answered_by"]])
+
+    def test_r028_the_check_totals_count_judged_scores(self) -> None:
+        document = self.judged_result(True, False)
+        totals = {t["name"]: t for t in document["checks"]}
+        self.assertEqual(totals["supported_by_sources"],
+                         {"name": "supported_by_sources", "kind": "judged", "cases": 1,
+                          "passed": 1, "not_judged": 0})
+        self.assertEqual(totals["states_reference_points"]["passed"], 0)
+
+    def test_r020_the_run_counts_the_judges_calls(self) -> None:
+        document = self.judged_result(True, True)
+        self.assertEqual(document["usage"]["openrouter_requests"], 2)
+
+
 class ARunThatDidNotFinish(unittest.TestCase):
     def test_r030_it_holds_the_reason_the_commit_and_the_usage_and_no_score(self) -> None:
         used = meter()
