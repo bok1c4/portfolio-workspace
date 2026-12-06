@@ -1,6 +1,7 @@
 # Amendments to SPEC.md: ask-boris
 
-- Status: Approved (S-1 to S-17 on 2026-12-04, S-18 to S-28 on 2026-12-05)
+- Status: Approved (S-1 to S-17 on 2026-12-04, S-18 to S-28 on 2026-12-05,
+  S-29 to S-32 on 2026-12-06)
 - Date: 2026-12-04
 - Applies to: SPEC.md as approved on 2026-12-04, and
   `contracts/c-006-question-answering.md` (version 0.1 for S-1 to S-16,
@@ -782,3 +783,101 @@ line. The sentence defining a citation-like bracket becomes:
 one digit and otherwise only digits, spaces, commas and hyphens. `[1,000]`
 and `[1-3]` are citation-like; `[0.2]`, `[draft]`, `[]` and `[ ]` are
 ordinary text."
+
+## S-29 to S-32: no database connection for a request anyone can repeat
+
+Approved by the owner in chat on 2026-12-06 ("Approve S-29 to S-32").
+They are written into SPEC.md, into C-006, version 0.5, and into
+docs/design.md.
+
+Why: the database `platform` is to provide may be awake about 400 hours a
+month, every connection keeps it awake at least 5 minutes, and once the
+hours are used up it cannot be reached until the next month. Platform's
+draft of the database contract (C-011, rule C011-22, not yet approved)
+therefore says: "A deployed service may connect while handling a
+visitor's request only after a model call of that request has been
+answered through C-009. Before that point, and for any request that makes
+no such call (a health check, a ready check, a request refused for its
+origin, its form or a limit), it MUST NOT connect. A process MUST NOT
+connect when it starts or wakes." Raised by the coordinating session;
+the wording was agreed between the `platform` and `ask-boris` sessions.
+ask-boris as approved broke it in three places (OPEN_QUESTIONS.md,
+OQ-061): the ready check read the index; a question asked for the index
+before any limit was looked at; and the day's numbers were to be written
+for a question a limit refused.
+
+### S-29: The ready check reads no database (R-015, R-046; C-006, rule C006-4)
+
+R-015, requirement: "The system shall answer a ready check without
+calling a model, without counting a question and without connecting to
+the database."
+
+R-015: the two criteria S-20 added, on answering "not ready", are
+replaced by: "Given a ready check, when it is handled, then no database
+connection is opened."
+
+C-006, rule C006-4, version 0.5: `GET /v1/ready` answers `200` with
+`{"ready": true}` once the service is awake. The `503` with
+`{"ready": false}` is removed. New sentence: "Ready does not say that a
+question can be answered: while the index lacks the version the service
+was built for, or the database cannot be reached, a question is answered
+`unavailable`."
+
+R-046: the fake returns "the answer of the ready check", not both
+answers; its "not ready" setting goes.
+
+Cost: the page can no longer show "cannot be reached" before the visitor
+asks. `site` has to agree to version 0.5.
+
+### S-30: The index is asked for only at retrieval (R-040)
+
+The criterion S-20 added is replaced by: "Given an index that does not
+hold this build's version, or a database that cannot be reached, when a
+question reaches retrieval, then the result is **unavailable** and no
+further model call is made; the first call was made and stays counted."
+
+Added: "Given a question, when it is handled, then no database connection
+is opened before a model call of that request has been answered. A
+question that is declined, refused by a limit, or finds no capacity opens
+none."
+
+Cost: while the index is missing, each question spends one model call and
+one of the visitor's ten. S-20 wanted neither.
+
+### S-31: A question records the day a version was used (R-047)
+
+"Used by a ready check in the last 7 days" becomes "used to answer a
+question in the last 7 days", in the requirement and in the first two
+criteria.
+
+Fifth criterion: "Given a question whose retrieval finds its version
+complete, when it is handled, then it records the day against that
+version, at most once a day, in the connection retrieval already has, and
+changes nothing else in the index."
+
+Cost: a version that serves but gets no question for 7 days loses this
+protection. It is still kept while it is one of the five most recent.
+
+### S-32: The day's numbers only for a question a model answered (R-034)
+
+Added to the requirement: "A row is written only for a question for which
+at least one model call was answered. Any other request is counted in
+telemetry only."
+
+The criterion on invalid request is replaced by: "Given a request that
+ended before any model call was answered (**invalid request**, a
+per-visitor or daily **limit reached**, or **no capacity** or
+**unavailable** with no answered call), when it has been handled, then
+nothing was written to the database for it."
+
+Cost: the published daily counts of "limit reached", "no capacity" and
+"unavailable" will be too low. The full counts exist only in telemetry,
+which holds 14 days.
+
+### What follows in docs/design.md
+
+The index check moves from the start of a question to retrieval; the
+ready check answers from the running process; the day's numbers follow
+S-32; and the service's start time, which the ready check used to add to
+the day's row, is kept in the process and added with the first question
+that writes a row.

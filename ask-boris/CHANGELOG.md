@@ -4,6 +4,31 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-06
 
+- Decided: amendments S-29 to S-32 approved by the owner in chat on
+  2026-12-06 (D-008). They follow platform's draft rule C011-22: no
+  database connection before a model call of the request was answered.
+  The wording of the rule was agreed between the `platform` and
+  `ask-boris` sessions; this session drafted the amendments and put them
+  to the owner.
+- Changed: SPEC.md amended. R-015: the ready check connects to no
+  database and no longer answers "not ready" (S-29). R-040: the index is
+  asked for at retrieval; while it is missing the first call is made and
+  counted (S-30). R-047: the day of use is recorded by a question, not a
+  ready check (S-31). R-034: a row of the day's numbers only for a
+  question a model answered (S-32). R-046: the fake has one answer of the
+  ready check (S-29). Still 47 requirements.
+- Changed: `contracts/c-006-question-answering.md` is version 0.5: rule
+  C006-4, the ready check says only that the service is awake; the 503
+  with `{"ready": false}` is removed (S-29). Still Proposed; `site` has
+  to agree.
+- Changed: `docs/design.md` amended in the places S-29 to S-32 touch:
+  "Is the index there?", the diagram of a question, "Ready", "The day's
+  numbers", the removal of old versions, the tables of requirements,
+  tasks and risks. The service's start time is kept in the process and
+  added to the day's row with the first question that writes one.
+- Changed: `docs/spec-amendments.md` holds the wording of S-29 to S-32
+  as approved. OQ-061 is resolved. The code still follows the earlier
+  text until it is rebuilt, tests first.
 - Changed: OPEN_QUESTIONS.md gains OQ-061: platform's draft rule
   C011-22 against three places of ask-boris, with a draft answer for the
   owner. No approved text and no code is changed.

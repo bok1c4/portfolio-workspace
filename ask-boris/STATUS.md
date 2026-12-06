@@ -6,8 +6,8 @@
 | Gate | State |
 | --- | --- |
 | Brief | Approved 2026-12-04 |
-| Spec | Approved 2026-12-04; amended the same day, S-1 to S-17, and on 2026-12-05, S-18 to S-24 and S-26, S-27 |
-| Design document | Approved 2026-12-05; amended the same day, S-25 and S-28 |
+| Spec | Approved 2026-12-04; amended the same day, S-1 to S-17, on 2026-12-05, S-18 to S-24 and S-26, S-27, and on 2026-12-06, S-29 to S-32 |
+| Design document | Approved 2026-12-05; amended the same day, S-25 and S-28, and on 2026-12-06 with S-29 to S-32 |
 | Code | In progress: T-01, T-02, T-04 (in part), T-09, the in-memory half of T-05, T-16, T-06 (in part), T-08 (in part) and the request checks of T-10 merged; T-07, the removal of old versions and the HTTP layer of T-10 on branches |
 | Eval set and published result | None |
 | Live deployment | None |
@@ -54,9 +54,9 @@ Also to know: `platformctl railway plan` now lists a service for
 `ask-boris`. It is not to be created before the eval set has reached stage
 B (SPEC.md R-039).
 
-SPEC.md is approved, with amendments S-1 to S-28: 47 requirements. The
+SPEC.md is approved, with amendments S-1 to S-32: 47 requirements. The
 design was approved on 2026-12-05 and amended the same day (S-25, S-28).
-Contract C-006 is at version 0.4, still
+Contract C-006 is at version 0.5, still
 Proposed until the site's spec is approved (D-067, D-069).
 
 ## Next
@@ -73,11 +73,11 @@ Proposed until the site's spec is approved (D-067, D-069).
   readings of R-047) and OQ-060 (three points of the HTTP layer).
 - The owner answers OQ-038 and supplies the profile and the repository
   list (OQ-017).
-- OQ-061: platform's draft rule C011-22 (no database connection for a
-  request anyone can repeat) conflicts with the ready check, the index
-  check before a question and the day's numbers. A draft answer is
-  written there; it is being agreed with `platform` and then goes to the
-  owner.
+- Build what the owner approved on 2026-12-06 (S-29 to S-32), tests
+  first: the ready check reads no database and the fake has one answer
+  (S-29); the index check and the record of the day move to retrieval
+  (S-30, S-31). S-32 comes with the day's numbers (T-11). Until then the
+  code on `main` still follows the earlier text.
 - `platform` answers proposals P-008 and P-010 (its OQ-064).
 
 ## Blocked on
