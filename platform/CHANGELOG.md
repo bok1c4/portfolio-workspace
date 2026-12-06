@@ -4,6 +4,13 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-06
 
+- Added: `docs/design-databases.md`, a draft design for R-057 to R-062:
+  two Neon projects, a setup script the owner runs, a throwaway Postgres
+  for tests, a daily reading of hours and storage, tasks T-26 to T-32.
+  Not approved; nothing is built. The owner's six decisions and what must
+  first be tried on Neon are in OQ-070.
+  Decided: the owner, in chat on 2026-12-06 ("Yes, start design"), for
+  the drafting only.
 - Added: OQ-069, two notes for work not started: the publish job must run
   only for a project that names an `evals` command, and a new model in
   `config/models.yaml` fails the gate until `evals` lists its family.
