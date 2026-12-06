@@ -1093,11 +1093,11 @@ test and the rest wait for a later task of the design.
 | R-030 A run that did not finish shows a reason and no score | `test_r030_*` in `test_result.py` and `test_schema.py` | Partly (T-11): the harness's own did-not-finish result. The result for a job that left none is `publish`'s (T-25) |
 | R-031 A result says how far it can be repeated | `test_r031_how_far_it_can_be_repeated` | Built (T-11) |
 | R-032 A judge gates only above the bar | None yet | Not started |
-| R-033 Results are published as files, with their history | None yet | Not started; depends on SQ-019 |
-| R-034 A published result is never changed | None yet | Not started; depends on SQ-019 |
-| R-035 A result that cannot be published fails the run | None yet | Not started; depends on SQ-019 |
-| R-036 Results carry their format's version | `test_r036_*` in `test_schema.py` and `test_result.py` | Partly (T-11): every result names its version, is checked against the schema before it is written, and every example of C-010 is accepted. The list of results is `publish`'s (T-24) |
-| R-037 Only runs on main are published | `test_r037_*` in `test_result.py` | Partly (T-11): the rule that says whether a run writes a file. A run that is not on `main` gets its verdict and writes no file (`test_r037_*` in `test_realrun.py`). The command does not use it yet (OQ-066); depends on SQ-019 |
+| R-033 Results are published as files, with their history | `test_r033_*` in `test_publish.py` | Built on the harness's side (T-18): the list is rebuilt from the files, newest first, with the last that passed. The publish job and the results place are platform's (SQ-019, P-010) |
+| R-034 A published result is never changed | `test_r034_*` in `test_publish.py` | Built on the harness's side (T-18): no result is written over or removed, and the published file is the job's, byte for byte. It rests on `publish` being the only writer of the branch (SQ-019, P-010) |
+| R-035 A result that cannot be published fails the run | `test_r035_*` in `test_publish.py` | Partly (T-18): `publish` ends non-zero and says the result was not published. `run` failing when it cannot write its file waits for the command (OQ-066); the gate needing the publish job is platform's (P-010) |
+| R-036 Results carry their format's version | `test_r036_*` in `test_schema.py` and `test_result.py` | Partly (T-11): every result names its version, is checked against the schema before it is written, and every example of C-010 is accepted. The list of results names its version and is checked against the schema, and a file in the results place that is no result stops a publish (`test_r036_*` in `test_publish.py`) |
+| R-037 Only runs on main are published | `test_r037_*` in `test_result.py` | Partly (T-11): the rule that says whether a run writes a file. A run that is not on `main` gets its verdict and writes no file (`test_r037_*` in `test_realrun.py`). The command does not use it yet (OQ-066). `publish` does nothing outside a run on `main` in CI (`test_r037_*` in `test_publish.py`); depends on SQ-019 |
 | R-038 A run reports itself as development telemetry | None yet | Not started; depends on OQ-032 |
 | R-039 A guide with a working example | `test_r039_the_guides_example_dry_runs_with_no_fault` | Built (T-12): `docs/guide.md` and `examples/evalset/example/` |
 | R-040 The harness spends allowance only on judging | None yet | Not started; depends on platform's fake gateway |
@@ -1109,7 +1109,7 @@ test and the rest wait for a later task of the design.
 | R-046 A judge measurement stays inside its own allowance | None yet | Not started |
 | R-047 The family of every model is listed | None yet | Not started |
 | R-048 Thresholds equal the project's approved spec | `test_r048_*` in `test_specreader.py` and `tests_on_fakes/test_evalset_file.py` | Built (T-05): the table under "Thresholds in force" is read, compared in both directions, and the spec must be marked approved |
-| R-049 A result is published only as what the workflow says it is | None yet | Not started; depends on SQ-019 |
+| R-049 A result is published only as what the workflow says it is | `test_r049_*` in `test_publish.py`, `test_result.py` and `test_realrun.py` | Built for `publish` (T-24): the file is held to the workflow's four values and named from them, a refused file is replaced by a `result_refused` result, and a project's job publishes only its kind. A run writes the values it is handed; how the command is handed them is open (OQ-066). `measure` is T-17; depends on SQ-019, P-010 |
 
 ## Open questions
 

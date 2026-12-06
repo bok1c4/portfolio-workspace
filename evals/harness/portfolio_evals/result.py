@@ -21,7 +21,7 @@ from pathlib import Path
 from typing import Any
 
 from portfolio_evals import __version__, schema, verdict
-from portfolio_evals.allowance import REQUEST, UNIT, Meter
+from portfolio_evals.allowance import REQUEST, RUN_REQUESTS, RUN_UNITS, UNIT, Meter
 from portfolio_evals.checks import fixed
 from portfolio_evals.evalset import EvalSet
 from portfolio_evals.runner import CaseResult
@@ -67,8 +67,14 @@ REASONS: Mapping[str, str] = {
     "preparation_failed": (
         "The project's preparation before the cases failed or used more than it stated."
     ),
+    "result_refused": (
+        "The job's result file did not match the job that produced it and was not published."
+    ),
     "harness_error": "The harness itself failed.",
 }
+# The limits of a measurement of a judge (R-046; C010-13).
+MEASUREMENT_UNITS = 2000
+MEASUREMENT_REQUESTS = 0
 
 
 class ResultInvalid(Exception):
@@ -157,6 +163,19 @@ def did_not_finish(
     if reason == "usage_unknown":
         # The units given are the least the run used (C010-8).
         document["usage"]["lower_bound"] = True
+    return document
+
+
+def refused(identity: Identity) -> dict[str, Any]:
+    """The result published in place of a file that did not match its job
+    (R-049): zero usage, marked as a lower bound, since the refused file's
+    numbers are not trusted either."""
+    if identity.kind == "judge_agreement":
+        meter = Meter(MEASUREMENT_UNITS, MEASUREMENT_REQUESTS)
+    else:
+        meter = Meter(RUN_UNITS, RUN_REQUESTS)
+    document = did_not_finish(identity, "result_refused", meter=meter)
+    document["usage"]["lower_bound"] = True
     return document
 
 

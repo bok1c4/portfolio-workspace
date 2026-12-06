@@ -136,7 +136,13 @@ class NothingRelaxesARun(unittest.TestCase):
         # are declared in one table; this test lists them, so adding one means
         # changing this test and looking at R-025 and R-008 again.
         declared = {(o.command, o.flag) for o in cli.OPTIONS}
-        self.assertEqual(declared, {("run", "--dry")})
+        # The options of `publish` say where the results place is and who
+        # the run is, as the workflow gives it (R-049); none reaches a run.
+        self.assertEqual(declared, {
+            ("run", "--dry"), ("publish", "--results"), ("publish", "--project"),
+            ("publish", "--kind"), ("publish", "--commit"), ("publish", "--ran-at"),
+        })
+        self.assertEqual({o.flag for o in cli.OPTIONS if o.command == "run"}, {"--dry"})
 
     def test_r025_the_parser_accepts_no_option_outside_the_table(self) -> None:
         parser = cli.build_parser()
