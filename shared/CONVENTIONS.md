@@ -231,6 +231,15 @@ status on its public page (D-064). The `Phase:` value is therefore exactly
 one of the six words above, and the gate table keeps its six rows in this
 order. Everything in a project's documents may appear on a public page.
 
+### The root README's table of projects
+
+The table under "What is in here" in the root `README.md` keeps one row
+for each project folder, with the folder's name in the first cell and one
+sentence saying what the project is in the second. The site shows that
+sentence on its list of projects (site SPEC.md R-003), so a changed row
+changes a public page. The row for `shared/` stays; the site does not read
+it. Only the coordinating session edits the README.
+
 ### CHANGELOG.md
 
 Newest first, one section per date. Each line starts with one of Added,
