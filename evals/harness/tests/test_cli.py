@@ -200,13 +200,17 @@ class NothingRelaxesARun(unittest.TestCase):
         # Adding a variable means changing this test and looking at R-025
         # again. The two GitHub sets say whether this is a run on main in CI;
         # the EVALS_ values say who such a run is and where its result goes
-        # (R-049; set by the gate's eval job, OQ-066); PLATFORM_ENVIRONMENT
-        # says whether a run may start (R-026), the one variable of C009-2 a
-        # consumer may read (C-009 version 0.5). None is a key.
+        # (R-049; set by the gate's eval job, OQ-066); EVALS_RESULTS_ROOT is
+        # where such a run reads the judges' measurements (R-014; agreed with
+        # platform in P-010 (2)), which can verify a judge but never relax
+        # a run; PLATFORM_ENVIRONMENT says whether a run may start (R-026),
+        # the one variable of C009-2 a consumer may read (C-009 version
+        # 0.5). None is a key.
         self.assertEqual(tuple(cli.VARIABLES_READ), (
             "GITHUB_ACTIONS", "GITHUB_REF", "GITHUB_SHA", "GITHUB_SERVER_URL",
             "GITHUB_REPOSITORY", "GITHUB_RUN_ID", "EVALS_PROJECT", "EVALS_KIND",
-            "EVALS_RAN_AT", "EVALS_RESULT_DIR", "PLATFORM_ENVIRONMENT"))
+            "EVALS_RAN_AT", "EVALS_RESULT_DIR", "EVALS_RESULTS_ROOT",
+            "PLATFORM_ENVIRONMENT"))
 
     def test_r026_the_environment_is_taken_only_in_its_exact_form(self) -> None:
         # C009-2: exactly `development` or `production`; anything else is

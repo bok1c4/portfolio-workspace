@@ -4,6 +4,13 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-06
 
+- Added: on `main` in CI the command reads `EVALS_RESULTS_ROOT`, the
+  checkout of the published results, and hands it to the run, where the
+  judges' measurements are read (R-014), at the owner's word in chat
+  ("Yes, wire it"). Unset or empty, or off `main`, the run gets none. The
+  declared variables grow to twelve; none is a key. Nothing sets it until
+  platform builds the checkout (SQ-019). 4 tests added and one changed,
+  written first.
 - Added: the judges (T-16; R-013, R-014, R-032). `config/judges.yaml`
   names the hard label's model as the one candidate (ADR-0004). A judge is
   verified from the measurements published under `evals/runs/`; a judged
