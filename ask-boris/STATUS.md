@@ -34,7 +34,7 @@ call, no real database, nothing deployed.
 | T-10 HTTP layer, the rest | Merged (pull requests 126, 139) | `ask_boris/service.py`, on Starlette, with `requirements.lock` for it and Uvicorn: both requests of C-006, the checks in order, the 64 KiB limit (S-26), the address, the response at second 58, a ready check that uses no database (S-29). Not in it, waiting on the database: the day's numbers and telemetry (T-11), the start-up checks (T-12), the program that reads the settings and starts the server (T-14). Open: OQ-060 |
 | T-03 Pin file and sources | Waits on the owner | The profile and the repository list (OQ-017); who moves the pin (OQ-038) |
 | T-05 Postgres half, the day's numbers of T-11 | Waits on C-011 | A development database exists since 2026-12-06, but C-011 is a draft, not an interface to build against (root rule 2); no real database until the owner says so |
-| T-11, telemetry half | Can start | C-002 is Active |
+| T-11, telemetry half | On a branch | Every request traced through platform's helper (R-033). Open: OQ-063 |
 | T-12 Start-up checks | Waits on T-03 and T-13 | It reads the passages and the eval set in the image |
 | T-13 Eval set, entry points | Waits on the owner's material and a design point | The harness's dry run exists. The profile case and the pay case need the profile (OQ-017); how a source is named in a case, so that cases survive a move of the pin, is not designed |
 | T-14 Image, first eval run | Waits on `platform` and `evals` | The database, the eval job, how a build gets platform's library (OQ-039) |
@@ -64,22 +64,18 @@ points on it are OQ-062.
 
 ## Next
 
-- Build what the owner approved on 2026-12-05, each as a task of its own,
-  tests first. Done: S-25 (the chunker), S-28 (the result builder) and
-  S-27 (the updater removes old versions on the in-memory store, R-047).
-  To do: the limit on a request body, with the HTTP layer (S-26).
-- What is left needs the database or the harness: T-11, T-12, the
-  Postgres half of T-05, T-13, T-14.
+- The owner decides the drafts for the site's points on C-006 (OQ-062):
+  C-006 version 0.6, and amendments to R-031 and R-046.
 - The owner sees OQ-053 (escaped characters count in the size of a call),
   OQ-047 (three stale figures), OQ-057 (two cuts the design does not
-  name), OQ-058 (how the retriever merges and counts), OQ-059 (three
-  readings of R-047) and OQ-060 (three points of the HTTP layer).
+  name), OQ-058 (how the retriever merges and counts; a starting
+  cut-off), OQ-059 (three readings of R-047), OQ-060 (three points of the
+  HTTP layer) and OQ-063 (three readings of the telemetry).
 - The owner answers OQ-038 and supplies the profile and the repository
-  list (OQ-017).
-- S-29, S-30 and S-31 are built: the ready check uses no store and the
-  fake has one answer; the index is asked for and the day recorded at
-  retrieval, after the first call. S-32 comes with the day's numbers
-  (T-11).
+  list (OQ-017); with them T-03 and the eval set (T-13) can be written.
+- What else is left needs C-011 to become an interface (the Postgres half
+  of T-05, the day's numbers of T-11 with S-32), or T-03 and T-13 (T-12,
+  T-14).
 - `platform` answers proposals P-008 and P-010 (its OQ-064).
 
 ## Blocked on

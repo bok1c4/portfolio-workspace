@@ -108,8 +108,9 @@ def _call(
     """One request, as a server hands it to the application (ASGI).
 
     `late` is a handling that is still running when the response is sent:
-    it is then let go and awaited, with the server's loop still alive, as
-    it is in service.
+    it is let go once the response's body has been sent, and the
+    application, which waits for it before it returns, is awaited, with the
+    server's loop still alive, as it is in service.
     """
     parts = [
         {"type": "http.request", "body": chunk, "more_body": n < len(chunks) - 1}
@@ -126,6 +127,9 @@ def _call(
 
     async def send(message):
         sent.append(message)
+        if late is not None and message["type"] == "http.response.body":
+            if not message.get("more_body"):
+                late.wait.set()
 
     scope = {
         "type": "http",
@@ -145,8 +149,7 @@ def _call(
     async def run():
         await app(scope, receive, send)
         if late is not None:
-            late.wait.set()
-            await asyncio.to_thread(late.ended.wait, 10)
+            assert late.ended.is_set(), "the application returned before the late call ended"
             await asyncio.sleep(0.05)
 
     asyncio.run(asyncio.wait_for(run(), timeout=20))
