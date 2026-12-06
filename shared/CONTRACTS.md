@@ -102,6 +102,10 @@ Three things follow from that rule:
   `usage.estimated` means in C-010: it is also true when a case failed
   without a full report of its calls. Format version kept at 1 (evals
   P-019).
+  On 2026-12-06 the amendment S-20, approved the same way, widened what
+  C-010's reason `no_result` means: the job was cut off, failed before it
+  could write a result, or its command ended without writing one. Format
+  version kept at 1; no result is published yet (evals P-020).
 - **C-005** was made more exact six times on 2026-12-05, during the
   build of the harness (evals P-015, P-016, P-018). Each was agreed by `ask-boris`, the
   one consumer with an approved spec, and approved by the owner in the
