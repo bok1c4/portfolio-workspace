@@ -11,10 +11,11 @@ license = { text = "MIT" }
 # platform's library is not on the package index: it is installed from
 # platform/lib/python of this repository, at the same commit (contract
 # C-009, rule C009-1), before this package is. scripts/test.sh and the eval
-# harness's install do that. Nothing else is needed yet; each further
-# package is added by the task whose code needs it, and then also to a
-# requirements.lock (contract C-005, rule C005-10).
-dependencies = ["portfolio-platform"]
+# harness's install do that. Each further package is added by the task
+# whose code needs it, and then also to requirements.lock, which holds the
+# exact versions and their hashes (contract C-005, rule C005-10). Starlette
+# and Uvicorn are the HTTP layer's (design task T-10).
+dependencies = ["portfolio-platform", "starlette", "uvicorn"]
 
 [project.optional-dependencies]
 # Exact versions: a new release of a test tool, a formatter above all, must
