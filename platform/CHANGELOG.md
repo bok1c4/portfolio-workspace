@@ -4,6 +4,12 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-06
 
+- Changed: SPEC.md gains spec amendment S-10: goal G-12 in scope and
+  requirements R-057 to R-062 (a database in each environment, two roles,
+  connection details as keys, a real database for tests without a key,
+  cost 0 with use measured, a database does not keep a service awake).
+  `docs/s-10-databases-draft.md` is removed. Nothing is designed or built.
+  Decided: the owner, in chat on 2026-12-06 ("Approve S-10").
 - Changed: the drafts of S-10 and C-011, after the coordinating session's
   review: a stranger who asks a public ready check every few minutes can
   use up a Neon database's month. C-011 gains rule C011-22 (no connection

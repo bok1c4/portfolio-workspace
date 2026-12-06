@@ -2,7 +2,7 @@
 
 - Status: Approved 2026-12-03
 - Brief: approved 2026-12-03
-- Last updated: 2026-12-04
+- Last updated: 2026-12-06
 - Amended: 2026-12-03, changes S-1 to S-3 to R-013, R-014, R-015 and R-056
   (OQ-035), S-4 to R-051 (OQ-038), S-5 to R-003 (OQ-037) and S-6 to R-039
   (OQ-039), each approved by the owner in chat; 2026-12-04, change S-7 to
@@ -11,9 +11,13 @@
   criteria (OQ-053), approved by the owner in chat; 2026-12-04, change S-9
   to R-019 and R-055, with the glossary ("Model map", "Limit reached") and
   R-023's first criterion and note (OQ-058, OQ-060), approved by the
-  owner in chat
+  owner in chat; 2026-12-06, change S-10: goal G-12 brought into scope
+  with the new requirements R-057 to R-062, the glossary ("Serving role",
+  "Writer role"), "Interfaces" (C-011) and "Out of scope" (OQ-067,
+  OQ-068), approved by the owner in chat ("Approve S-10")
 
-This spec covers the minimal platform only: goals G-1 to G-4 of BRIEF.md. It
+This spec covers the minimal platform, goals G-1 to G-4 of BRIEF.md, and
+goal G-12, databases (added 2026-12-06, S-10). It
 says what the platform does, never how. A technology is named only where a
 decision in ../shared/DECISIONS.md fixes it, and that decision is cited.
 
@@ -40,6 +44,9 @@ In scope, from the brief's first slice of delivery:
   and enforces a per-visitor limit and a daily cap.
 - **G-4 Budget.** The whole workspace runs within 0 to 5 USD a month, under
   the Railway rules, with the cost measured.
+- **G-12 Databases.** A project that needs Postgres with vector search gets
+  a database in development and one in production, at a cost of 0, and
+  receives its connection details as keys (added 2026-12-06, S-10).
 
 Constraints passed on to the design unchanged: any service this project
 writes is in Go (D-001), and the gateway may have to be the open-source
@@ -138,6 +145,11 @@ requirements when their turn comes. See "Out of scope".
   S-2).
 - **Memory budget.** The stated upper limit on the memory one Railway service
   may use (D-041).
+- **Writer role.** The database role of a project that creates and changes
+  the project's tables and their content (R-058; added 2026-12-06, S-10).
+- **Serving role.** The database role a project's deployed service holds:
+  it can do with the project's tables only what the writer role has
+  allowed it (R-058; added 2026-12-06, S-10).
 
 ## Functional requirements
 
@@ -824,6 +836,128 @@ requirements when their turn comes. See "Out of scope".
 - Note: a month that reaches the hard limit has broken R-032 and R-034. The
   limit only stops it from going further.
 
+**Databases (G-12)**
+
+Added 2026-12-06, S-10. The provider is Neon (owner, OQ-067); whether that
+stands is open again (OQ-068 (k)), and no requirement below depends on it.
+
+### R-057: A database in each environment
+
+- Requirement: The system shall give a project that asks for one a
+  Postgres database with vector search in development, and a separate one
+  in production (D-054; owner, OQ-067).
+- Why: G-12.
+- Acceptance:
+  - Given a project's keys for an environment, when it connects, then it
+    can keep a row with a vector of 1,024 numbers and get back the rows
+    nearest to a given vector, in order of distance.
+  - Given a project's development keys, when they are used against the
+    production database, then the connection is refused; and the same the
+    other way round.
+  - Given two projects with a database, when one connects with its own
+    keys, then it can neither read nor change the other's tables.
+- Verified by: test
+
+### R-058: A serving role and a writer role
+
+- Requirement: The system shall give a project two roles in each
+  environment: a writer role, which creates and changes the project's
+  tables and their content, and a serving role, which can do with the
+  project's tables only what the writer role has allowed it, and can never
+  create, alter or drop a table. Neither is an administrator of the
+  database.
+- Why: G-12. A service that faces the internet holds a key that cannot
+  remove or reshape the data (requested by `ask-boris`, its P-010 (h)).
+- Acceptance:
+  - Given the serving role, when it tries to create, alter or drop a
+    table, or to read a table it was not allowed, then the database
+    refuses.
+  - Given the writer role, when it tries to create a role, create a
+    database or change another project's tables, then the database
+    refuses.
+  - Given a deployed service on Railway, when the key names it is given
+    are read, then the writer role's key is not among them.
+- Verified by: test
+
+### R-059: Connection details are keys
+
+- Requirement: The system shall hand a project its connection details only
+  as keys: named in the project's description (R-001), listed in the key
+  record (R-041), one set for development and one for production (R-039),
+  and present in no file of the repository (R-040).
+- Why: G-12, "receives its connection details as keys".
+- Acceptance:
+  - Given a project description that names a database key, when the key
+    record is read, then it lists that key for the environments the
+    project runs in.
+  - Given a deploy of a project whose description names a database key
+    the host does not hold, when the deploy runs, then it is blocked and
+    the run names the key (R-006).
+- Verified by: test
+
+### R-060: A real database for a project's tests, without a key
+
+- Requirement: The system shall let a project's test run in the gate use a
+  Postgres with vector search that exists only for that run, holds no
+  key of any environment, and is of the same major version, with the same
+  vector extension, as the hosted databases.
+- Why: G-12 and G-1: queries and migrations cannot be proven against a
+  stand-in, and a pull request must reach no key (R-040; requested by
+  `ask-boris`, its OQ-040).
+- Acceptance:
+  - Given a project that asks for it, when its tests run on a pull
+    request, then they can connect, create tables with a vector column
+    and search them, and the job reads no secret.
+  - Given the run has ended, when a later run starts, then nothing of the
+    earlier run's data is there.
+- Verified by: test
+
+### R-061: The databases cost nothing, and their use is measured
+
+- Requirement: The system shall keep each database within its provider's
+  free plan, and shall record each month how much of the plan's storage
+  and running time each database used.
+- Why: G-12, "at a cost of 0"; G-4 (D-044).
+- Acceptance:
+  - Given the monthly cost record (R-030), when it is read, then it holds,
+    for each database, the storage used and the running time used, each
+    beside the plan's limit, and a cost of 0.
+  - Given a database that has used more than half of either limit
+    (starting value), when the record is made, then it says so.
+  - Given a day on which a database's running time so far this month
+    would, at the same pace, pass the plan's limit before the month ends,
+    when that day's reading is made, then the owner is warned that day.
+    The reading itself does not wake the database.
+  - Given a database that has used all of its running time, when a
+    project connects, then it is refused until the next month, and nothing
+    is bought.
+  - Given nothing a project asked for, when a week passes, then platform
+    itself has made no connection to a database on a schedule.
+- Verified by: test, and by the owner's reading where the provider offers
+  no API (D-058)
+
+### R-062: A database does not keep a service awake
+
+- Requirement: The system shall provide the database so that a Railway
+  service which opens its connection inside a request and closes it before
+  the request ends still sleeps when idle (R-026).
+- Why: G-12 and G-4. Railway counts a database connection as activity
+  (SQ-007).
+- Acceptance:
+  - Given a deployed service that has answered a request using the
+    database, when no request arrives for the idle period of R-026, then
+    the service is asleep.
+  - Given a sleeping service and a database that has itself gone idle,
+    when a request arrives, then it is answered; the time this takes is
+    measured and recorded.
+- Verified by: test on the deployed sample service
+
+Starting values and points proposed with S-10: "more than half" in R-061
+is a starting value; 1,024 numbers in R-057 is the size of the embedding
+model of R-024; a project has two roles, not three; backups are out of
+scope, so a project must be able to rebuild what it keeps or accept its
+loss.
+
 ## Quality requirements
 
 ### R-032: Total monthly cost
@@ -1084,6 +1218,7 @@ against them yet.
 | C-001 | Deployment: how a project describes itself so GitOps can deploy it (register wording; stage 1 has no GitOps, see P-002) | Provides | R-001 to R-006, R-026 to R-028, R-035, R-050 |
 | C-002 | Telemetry in: how a service sends metrics, logs and traces | Provides | R-007 to R-014, R-042, R-051 |
 | C-009 | Model access: how a service calls a model through the gateway, including the label and the limits | Provides | R-015 to R-025, R-043 to R-046, R-048, R-053 to R-056 |
+| C-011 | Database access: how a project gets Postgres with vector search in development and in production, who creates its tables, and how it receives its connection details (added 2026-12-06, S-10; a draft, Proposed) | Provides | R-057 to R-062 |
 
 Some requirements fix what a contract must be able to carry before its
 schema exists: a memory budget and an always-on setting (C-001); project,
@@ -1120,10 +1255,10 @@ Also excluded:
 
 - Everything in the brief's non-goals, among them high availability, visitor
   accounts, model hosting and moving the domain's DNS.
-- Databases. Platform will own the two Supabase projects of D-002, one for
-  development and one for production, as a later slice with its own goal
-  in the brief and its own requirements (owner, OQ-025). Nothing about them
-  is specified here.
+- Of databases (R-057 to R-062; amended 2026-12-06, S-10): backups and
+  recovery of a project's data; a project's own tables, queries and
+  migrations; a database for anything on the laptop (stage 2); any
+  database engine other than Postgres.
 - The deploy gate of `site`, written in the site's own repository by the
   `site` session (owner, OQ-018).
 - Rolling back a deploy automatically. The brief asks for a gate before a
@@ -1198,13 +1333,19 @@ No test exists yet: nothing may be written before the design is approved.
 | R-054 Only development may name a model | Shared examples `production-refuses-a-named-model`, `development-accepts-a-named-model` in `store/examples`, run against the Worker and its Python fake; `test_r054_...` in `lib/python/tests/test_models_embed_images.py` and `test_models_unit.py`; `TestR054...` in `internal/gatewayconfig`, `test_r018_allowed_models_agree_with_the_configuration` in `lib/python/tests/test_models_config.py` | Partly: the production count store refuses a named model; the library answers a named model in development only, for a name on its allowed list, with no label and no fallback, reserved at that provider's share, and refuses in production and for a name not on the list with nothing sent (T-14); the fifth criterion is proven by `platformctl validate` (T-16): every entry of the allowed list in `config/models.yaml` must be a provider in use, on no blocked list, and, for Workers AI, have a rate; the list is empty, as is the library's, and a test keeps the two equal; a named model with an image is refused while OQ-052 (a) is open (`test_oq052a_...`); a named OpenRouter model through the real gateway is unconfirmed (T-01) |
 | R-055 A request with an image goes to a model that reads images | `test_r055_...` in `lib/python/tests/test_models_embed_images.py`, `test_count_store_fake.py` and `test_gateway_fake.py`; Worker tests titled `R-055, R-019: ...` in `store/worker/test`; shared example `image-refused-when-workers-ai-share-spent` in `store/examples`; `TestR055...` in `internal/gatewayconfig` | Partly: an image part is marked in `reserve` and in the gateway's metadata beside each of the three labels, the fake route answers it with an image-reading model, and a model outside the image readers is never asked in the library's calls (T-14); the generated route sends an image request of any label to the image model and never to a label's text model (T-16, walked over the rendered route). S-9 (approved by the owner on 2026-12-04, OQ-060): the fallback does not read images (`map.fallback_reads_images: false`, and `platformctl validate` refuses true); with an image, tier `primary` asks only the image model and its fallback output ends the route, and any other tier ends with no model (walked for every label, tier and failure); with the Workers AI share spent the store answers `refused: daily` and the library `LimitReached("daily")` with no gateway call; when the image model refuses with 429 or a quota code the call is `NoCapacity` and the fallback is not asked; a route that ends with HTTP 500 and `internalCode` 2028 is a fault. Unconfirmed: that the real gateway matches the boolean `image` flag (OQ-059 (b)), that an image answer comes back from the image model (T-01), and whether the real gateway passes the image model's quota refusal on or answers 2028 (then an image request refused for quota is reported as a fault) |
 | R-056 Counts outlast a sleeping service | Worker tests titled `R-056: ...` in `store/worker/test`, `test_r056_...` (Python fake of the Worker, and the library in `lib/python/tests/test_models_calls.py`); shared examples `health` in `store/examples`, run against both; cases `r056_...` in `scripts/deploy-count-store_test.sh` (tables read back before the Worker is deployed, a failed step stops the deploy, a version 1 database migrated only when it lacks the column) | Partly: the count store's tables, its schema version, the move from schema version 1 to 2 (T-25), the day's question identifiers purged, and its refusal when it holds no limits are tested locally; the library fails closed with `NoCapacity` and no gateway call when the store is unreachable, slow or answers 500, and with a fault when it answers anything else unexpected, and its counts outlast a new process (T-12); the same in production configuration, with a visitor's count of 4 questions surviving a new process, and a store that cannot be reached or answers for development refusing a visitor's call with no model called (T-13); the second criterion (a CI run and the owner's machine share the development count) rests on the store, not the library, and is not tested here; not deployed |
+| R-057 A database in each environment | Not yet written | Not started: no design, no database |
+| R-058 A serving role and a writer role | Not yet written | Not started |
+| R-059 Connection details are keys | Not yet written | Not started |
+| R-060 A real database for a project's tests, without a key | Not yet written | Not started |
+| R-061 The databases cost nothing, and their use is measured | Not yet written | Not started |
+| R-062 A database does not keep a service awake | Not yet written | Not started |
 
 ## Open questions
 
 Full text in OPEN_QUESTIONS.md. The owner answered OQ-011, OQ-013 to
 OQ-026 and OQ-028 to OQ-031 in chat on 2026-12-03; they are resolved there
 and written into the requirements above. OQ-032 to OQ-035, raised by the
-design, are also answered; OQ-035 produced the amendments S-1 to S-3, and OQ-053, answered on 2026-12-04, S-8, and OQ-060, answered on 2026-12-04, S-9. These remain open and affect requirements:
+design, are also answered; OQ-035 produced the amendments S-1 to S-3, and OQ-053, answered on 2026-12-04, S-8, and OQ-060, answered on 2026-12-04, S-9. S-10, approved on 2026-12-06, added R-057 to R-062 (OQ-067, OQ-068). These remain open and affect requirements:
 
 | Question | About | Requirements that depend on it |
 | --- | --- | --- |

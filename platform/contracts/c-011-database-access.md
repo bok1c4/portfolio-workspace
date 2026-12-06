@@ -10,8 +10,9 @@ development and in production, and what it may do with it.
 - Status: **Draft, not approved. Nothing may be built against it.** The
   register lists C-011 as Proposed with no schema location; this file is
   platform's proposal for it (../OPEN_QUESTIONS.md, P-021). It rests on
-  spec amendment S-10 (../docs/s-10-databases-draft.md), which the owner
-  has not approved, and on no design: no database exists yet.
+  R-057 to R-062 of ../SPEC.md (amendment S-10, approved by the owner on
+  2026-12-06) and on no design: no database exists yet, and `ask-boris`
+  has not agreed to it.
 - Written: 2026-12-06, at the owner's word in chat ("Yes, draft both").
 - Every figure about the provider was read from its own pages on
   2026-12-06 and has not been seen by platform on a real database. Such a
@@ -35,7 +36,7 @@ tables and its own migration, and receives two connection keys.
 
 ## Requirements carried
 
-Platform's R-057 to R-062, once S-10 is approved. For `ask-boris`: its
+Platform's R-057 to R-062. For `ask-boris`: its
 SPEC.md "Interfaces" (the five points of C-011), R-018, R-024 and R-047.
 
 ## Out of scope
