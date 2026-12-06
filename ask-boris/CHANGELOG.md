@@ -4,6 +4,16 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-06
 
+- Added: telemetry of every request, the telemetry half of design task
+  T-11, in `ask_boris/service.py`. Every request is wrapped in platform's
+  telemetry helper (C-002): one span under a fixed name with the kind of
+  result, the counted calls and the time to the response, and no text or
+  address. It is sent after the response; after a forced response, once
+  the late call has ended (S-19). Model calls are children of the
+  request's span. `setup_telemetry` is for the program that starts the
+  service (T-14). Tests written first, in `tests/test_telemetry.py`, on
+  platform's fake receiver (R-024, R-026, R-033, R-044). Three readings
+  are recorded as OQ-063.
 - Added: tests that every response of both requests, whatever its
   status, can be read by a page of the site and that the fake needs only
   Python's standard library (`tests/test_service.py`,
