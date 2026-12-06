@@ -1,0 +1,277 @@
+"""The eval entry points: what the shared harness calls (contract C-005).
+
+Design task T-13 (docs/design.md, "An eval run"; S-35, S-37). SPEC.md
+R-029, R-035 and R-036.
+
+    prepare:  ask_boris.evals:prepare
+    retrieve: ask_boris.evals:retrieve   (kind: retrieval)
+    answer:   ask_boris.evals:answer     (kind: answer)
+
+The harness calls `prepare` once, then `retrieve` or `answer` once per
+case, in one process. They call the same retriever and pipeline as the
+service, with no visitor (`NOT_A_VISITOR`).
+
+Which index they use (S-37): only when `EVALS_DRY_RUN` is exactly `1`,
+which a dry run of the harness sets while it calls them (C005-16), does
+`prepare` build the in-memory store over the made-up fixture below,
+embedded through platform's library, which a dry run points at platform's
+fakes. With any other value or none, they use the development database;
+until contract C-011 is an interface there is none, so `prepare` fails and
+a real run ends as did not finish. A real run is never measured on the
+fixture.
+
+A refusal or fault of platform's library is never turned into a result
+here: the first one met during a case is raised again once the pipeline
+has returned (C005-14), even where the service would show "no capacity" or
+"unavailable". Nothing is printed (C005-19).
+"""
+
+import os
+from dataclasses import dataclass
+from datetime import UTC, datetime
+
+from portfolio_platform import models
+
+from ask_boris import chunker, pipeline, request, retriever, updater
+from ask_boris.store import InMemoryStore
+
+# OPEN_QUESTIONS.md, OQ-058 (c): the starting cut-off, given by the owner on
+# 2026-12-06 until the first eval runs measure it (OQ-033).
+CUTOFF = 0.5
+# The example question a declined result shows. Until the example questions
+# file exists (C-006, rule C006-14; T-13), a fixed one.
+SUGGESTION = "What is ask-boris?"
+DRY_RUN_VARIABLE = "EVALS_DRY_RUN"
+# A dry run's preparation embeds only the fixture, a few hundred tokens.
+# Platform's fakes report every call's usage; for one they did not, the
+# rate of bge-m3 in platform's config/models.yaml is counted.
+_DRY_RUN_MAXIMUM_UNITS = 50
+_DRY_RUN_RATE = 1075
+
+# The fixture: made-up documents of a made-up repository, never part of a
+# real index (S-37). Each has a word no other one has, so text search can
+# find it.
+_FIXTURE_REPOSITORY = "example-owner/dry-run-fixture"
+_FIXTURE_COMMIT = "0" * 40
+_FIXTURE = {
+    "docs/plants.md": (
+        "# Plants\n\n"
+        "## Quillwort\n\n"
+        "A quillwort is a made-up plant of this fixture. It grows in shallow "
+        "water and has no flowers.\n"
+    ),
+    "docs/tools.md": (
+        "# Tools\n\n"
+        "## The marlinspike\n\n"
+        "A marlinspike is a made-up tool of this fixture, used to open knots.\n"
+    ),
+    "docs/places.md": (
+        "# Places\n\n"
+        "## Brackwater\n\n"
+        "Brackwater is a made-up town of this fixture, on a river mouth.\n"
+    ),
+}
+
+
+# The fields of a call in C-005, rule C005-6. The pipeline's own record of a
+# text call also holds the label its call was given, which C-005 does not
+# take; only these are passed on.
+CALL_FIELDS = (
+    "kind",
+    "provider",
+    "model",
+    "fell_back",
+    "input_tokens",
+    "output_tokens",
+    "allowance_amount",
+    "allowance_measure",
+)
+
+
+class NoDatabase(RuntimeError):
+    """A run that is not a dry run needs the development database, which
+    does not exist yet."""
+
+
+class NotPrepared(RuntimeError):
+    """A case was called before `prepare` built its index."""
+
+
+@dataclass
+class _Prepared:
+    store: InMemoryStore
+    version: str
+
+
+_state: dict[str, _Prepared] = {}
+
+
+def reset() -> None:
+    """Forget what `prepare` built. For tests."""
+    _state.clear()
+
+
+def fixture_sources() -> list[chunker.Source]:
+    """The made-up documents a dry run indexes, marked synthetic."""
+    return [
+        chunker.Source(
+            kind="repository",
+            repository=_FIXTURE_REPOSITORY,
+            commit=_FIXTURE_COMMIT,
+            path=path,
+            text=text,
+            synthetic=True,
+        )
+        for path, text in sorted(_FIXTURE.items())
+    ]
+
+
+def prepare() -> dict:
+    """Build the index the cases search. Returns `{"calls": [...]}` (C005-17)."""
+    reset()
+    if os.environ.get(DRY_RUN_VARIABLE) != "1":
+        raise NoDatabase(
+            "a real run needs the development database, which contract C-011 does not define yet"
+        )
+    store = InMemoryStore()
+    passages = [p for source in fixture_sources() for p in chunker.chunk(source)]
+    report = updater.update_index(
+        store,
+        passages,
+        maximum_units=_DRY_RUN_MAXIMUM_UNITS,
+        units_per_million_tokens=_DRY_RUN_RATE,
+        now=datetime.now(UTC),
+        allow_synthetic=True,
+    )
+    _state["index"] = _Prepared(store, report.version)
+    return {"calls": [_call(c) for c in report.calls]}
+
+
+def retrieve(case_input: dict) -> dict:
+    """The sources retrieval finds for the question as asked, best first,
+    each link once (R-036; S-35), and its one embedding call."""
+    prepared = _prepared()
+    # The library's refusals leave the retriever unchanged (C005-14).
+    retrieved = retriever.retriever(
+        prepared.store, prepared.version, cutoff=CUTOFF, embed=_Refusals().embed
+    )(case_input["question"])
+    sources: list[str] = []
+    for passage in retrieved.passages:
+        if passage.url not in sources:
+            sources.append(passage.url)
+    return {"sources": sources, "calls": [_call(c) for c in retrieved.calls]}
+
+
+def answer(case_input: dict) -> dict:
+    """The whole pipeline for one question, with no visitor (C005-6)."""
+    prepared = _prepared()
+    noted = _Refusals()
+    seen: list[chunker.Passage] = []
+    search = retriever.retriever(prepared.store, prepared.version, cutoff=CUTOFF, embed=noted.embed)
+
+    def retrieve_noting(query: str) -> pipeline.Retrieved:
+        found = search(query)
+        seen.extend(found.passages)
+        return found
+
+    turns = tuple(
+        request.Turn(role=turn["role"], text=turn["text"])
+        for turn in case_input.get("earlier_turns", [])
+    )
+    outcome = pipeline.handle(
+        case_input["question"],
+        turns,
+        visitor_address=models.NOT_A_VISITOR,
+        retrieve=retrieve_noting,
+        suggestion=SUGGESTION,
+        now=datetime.now(UTC),
+        open_question=noted.question,
+    )
+    if noted.first is not None:
+        raise noted.first
+
+    result = outcome.result
+    return {
+        "outcome": result.kind,
+        "text": result.text,
+        "citations": [
+            {"source": citation.url, "text": _passage_text(citation, seen)}
+            for citation in result.citations
+        ],
+        "calls": [_call(c) for c in outcome.calls],
+    }
+
+
+def _call(record: dict) -> dict:
+    return {name: record[name] for name in CALL_FIELDS}
+
+
+def _prepared() -> _Prepared:
+    if "index" not in _state:
+        raise NotPrepared("no index: the eval set's preparation did not run")
+    return _state["index"]
+
+
+def _passage_text(citation, seen: list[chunker.Passage]) -> str:
+    """The text of the retrieved passage a citation names. Parts of one cut
+    unit share a link and a section, so each such part is given."""
+    parts = []
+    for passage in seen:
+        same = (passage.url, passage.section, passage.title) == (
+            citation.url,
+            citation.section,
+            citation.title,
+        )
+        if same and passage.text not in parts:
+            parts.append(passage.text)
+    return "\n\n".join(parts)
+
+
+class _Refusals:
+    """Notes the first refusal or fault of platform's library during a case,
+    so that it can be raised again after the pipeline returns (C005-14)."""
+
+    def __init__(self) -> None:
+        self.first: models.ModelAccessError | None = None
+
+    def note(self, error: models.ModelAccessError) -> None:
+        if self.first is None:
+            self.first = error
+
+    def embed(self, texts):
+        try:
+            return models.embed(texts)
+        except models.ModelAccessError as error:
+            self.note(error)
+            raise
+
+    def question(self, address: str):
+        return _NotedQuestion(self, address)
+
+
+class _NotedQuestion:
+    def __init__(self, refusals: _Refusals, address: str) -> None:
+        self.refusals = refusals
+        self.inner = models.question(address)
+        self.asking = None
+
+    def __enter__(self):
+        try:
+            self.asking = self.inner.__enter__()
+        except models.ModelAccessError as error:
+            self.refusals.note(error)
+            raise
+        return self
+
+    def __exit__(self, *exc):
+        return self.inner.__exit__(*exc)
+
+    def generate(self, *args, **kwargs):
+        try:
+            return self.asking.generate(*args, **kwargs)
+        except models.ModelAccessError as error:
+            self.refusals.note(error)
+            raise
+
+    def __getattr__(self, name):
+        return getattr(self.asking, name)
