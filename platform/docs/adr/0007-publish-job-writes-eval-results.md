@@ -1,7 +1,8 @@
 # ADR-0007: One job of the gate may write the branch `eval-results`
 
-- Status: **Proposed**, for the owner's approval as an amendment of the
-  design. Nothing is built from it.
+- Status: Accepted 2026-12-06 by the owner in chat ("Approve, create
+  both"), as an amendment of the design, with the two repository changes
+  of point 9.
 - Date: 2026-12-06
 - Supersedes in part: rule 2 of `gate.yml`'s header ("the workflow token is
   read-only, and no job asks for more"), its check in
