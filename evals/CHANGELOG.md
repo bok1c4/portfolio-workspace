@@ -4,6 +4,11 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-06
 
+- Added: OQ-071, `ask-boris`'s request that an entry point can tell a dry
+  run from a real run, with drafts: an addition to C005-16 (the variable
+  `EVALS_DRY_RUN`, `1` during a dry run, removed by a real run) and
+  amendment S-22 to R-009 and R-025. Waiting for `ask-boris`'s agreement
+  to the change and the owner's approval of the wording; nothing built.
 - Added: measuring a judge, first part of T-17 (R-015, R-016, R-017,
   R-046). Label sets, `labels/<check>/labels.yaml`, are held to their
   rules and read with the digest of their bytes; a measurement of one
