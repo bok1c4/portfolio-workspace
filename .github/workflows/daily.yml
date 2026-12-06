@@ -1,0 +1,56 @@
+# The daily checks (platform design, "Monthly record and housekeeping";
+# task T-18). Today one job: `platformctl railway verify` reads what is set
+# on the Railway project and fails when it differs from the plan the
+# descriptions give (R-026, R-027, R-031, R-052). It cannot run in the gate:
+# Railway waits for every check on a commit, so a check that read Railway's
+# deploy of that commit would wait for itself. A failed run reaches the
+# owner by GitHub's own email.
+#
+# Rules, the same as the gate's:
+#   1. Triggers are a schedule and a start by hand only. Both run the
+#      workflow as it is on `main`; the job checks the branch again.
+#   2. The workflow token is read-only, and no job asks for more.
+#   3. The job reads one secret, RAILWAY_API_TOKEN, from `production`, on
+#      the one step that runs the command; every request it sends is a
+#      read-only GraphQL query.
+#   4. Every third-party action is pinned to a full commit SHA.
+#
+# Switch: the repository variable PLATFORM_DAILY_ENABLED. Unset or anything
+# but the text `true` skips the job. Turning it on is the owner's decision,
+# because the job reads a production key every day (OQ-074).
+#
+# Not here yet: `platformctl purge` (T-19) and the daily reading of the
+# databases' hours (`platformctl database usage`, T-30), which waits for a
+# Neon API key.
+
+name: daily
+
+on:
+  schedule:
+    - cron: "5 0 * * *" # 00:05 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: daily
+  cancel-in-progress: false
+
+jobs:
+  railway-verify:
+    if: github.ref == 'refs/heads/main' && vars.PLATFORM_DAILY_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    environment: production
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup-platformctl
+      - name: Compare the Railway project with the plan
+        env:
+          RAILWAY_API_TOKEN: ${{ secrets.RAILWAY_API_TOKEN }}
+        # Project optimistic-grace and its environment `production`
+        # (platform/scripts/confirm-railway.sh holds the same ids).
+        run: platformctl railway verify --project 681ad1d9-6525-427b-af28-e371ef7ade2d --environment 92436f94-1411-4a12-b175-8fe06339449b

@@ -4,6 +4,14 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-06
 
+- Added: `platformctl railway verify` and `internal/railwayverify` (T-18,
+  first part; R-026, R-027, R-031, R-052): reads the Railway project's
+  services, volumes, deploy triggers and usage limits with read-only
+  queries and fails on any difference from `railway plan`. Added
+  `.github/workflows/daily.yml`, which runs it at 00:05 UTC behind the new
+  switch `PLATFORM_DAILY_ENABLED`, unset until the owner turns it on; a
+  check in `internal/gateworkflow` holds it to one secret on one step.
+  Tested on recorded answers; not yet run on the account (OQ-074).
 - Added: `platformctl database usage` and `internal/neonusage` (T-30,
   the part that needs no key; R-061): reads a Neon project's
   compute-hours and storage through Neon's API without connecting to the
