@@ -195,6 +195,22 @@ class WhatTelemetryCostsARun(_AgainstAStore):
         self.assertGreater(spent, self.CASES * budget * 0.8)
         self.assertLess(spent, self.CASES * (budget + 0.5))
 
+    def test_r023_r038_past_its_allowance_a_run_stops_waiting_for_the_store(self) -> None:
+        silent = _SilentStore()
+        self.addCleanup(silent.stop)
+        cases = 6
+        with self.pointed_at(silent.url):
+            started = time.monotonic()
+            status = realrun.run(
+                loaded(*["Which language?"] * cases), ending.Deadline(),
+                environment="development", out=io.StringIO(), leave=lambda status: None,
+                telemetry=telemetry.start("example", allowance_seconds=1.5))
+            spent = time.monotonic() - started
+        self.assertIs(status, ExitStatus.PASSED)
+        # Two units pass 1.5 seconds; the other four wait for nothing.
+        self.assertGreater(spent, 1.6)
+        self.assertLess(spent, 3.5)
+
     def test_r023_r038_a_store_that_refuses_the_connection_costs_almost_nothing(self) -> None:
         self.assertLess(self.seconds(f"http://127.0.0.1:{closed_port()}"), 1.0)
 
