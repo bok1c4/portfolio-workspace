@@ -49,6 +49,9 @@ OPTIONS: tuple[Option, ...] = (
            value=True),
     Option("publish", "--ran-at", "the start of the job attempt, as 2026-12-10T10:15:00Z",
            value=True),
+    Option("measure", "--judge",
+           "the one judge to measure, as <provider>/<model> on the list of judges (R-046)",
+           value=True),
 )
 
 # Environment variables the harness itself reads; `_workflow_variables` is
@@ -110,9 +113,16 @@ def build_parser() -> argparse.ArgumentParser:
         "publish", help="add a job's result to the results place and commit it (R-033)"
     )
     publish.add_argument("result_file", type=Path, help="the result file the eval job left")
+    measure = commands.add_parser(
+        "measure", help="measure one judge on one judged check against the owner's labels (R-015)"
+    )
+    measure.add_argument("label_set", type=Path, help="the label set file of the check")
     for option in OPTIONS:
-        sub = {"run": run, "publish": publish}[option.command]
-        if option.value:
+        sub = {"run": run, "publish": publish, "measure": measure}[option.command]
+        if option.command == "measure":
+            # Collected, so that a second judge is refused, not silently kept (R-046).
+            sub.add_argument(option.flag, required=True, action="append", help=option.help)
+        elif option.value:
             sub.add_argument(option.flag, required=True, help=option.help)
         else:
             sub.add_argument(option.flag, action="store_true", help=option.help)
@@ -151,9 +161,13 @@ def _environment() -> str | None:
     return value if value in _ENVIRONMENTS else None
 
 
-def _run_on_main(workflow: Mapping[str, str]) -> tuple[Any, Path]:
+def _run_on_main(
+    workflow: Mapping[str, str], *, kind: str = "eval", only_project: str | None = None
+) -> tuple[Any, Path]:
     """Who a run on `main` in CI is and where its result goes, as the
-    workflow gives them (R-049)."""
+    workflow gives them (R-049). `run` makes runs of the kind `eval`;
+    `measure` makes measurements, of the kind `judge_agreement`, of the
+    project `evals` only."""
     from portfolio_evals import result
 
     def value(name: str, valid: Callable[[str], bool]) -> str:
@@ -163,9 +177,10 @@ def _run_on_main(workflow: Mapping[str, str]) -> tuple[Any, Path]:
         return given
 
     commit = value("GITHUB_SHA", lambda v: bool(_COMMIT.match(v)))
-    project = value("EVALS_PROJECT", lambda v: bool(_PROJECT.match(v)))
+    project = value("EVALS_PROJECT",
+                    lambda v: bool(_PROJECT.match(v)) and only_project in (None, v))
     # `run` runs an eval set; a measurement of a judge is `measure`'s.
-    kind = value("EVALS_KIND", lambda v: v == "eval")
+    kind = value("EVALS_KIND", lambda v: v == kind)
     ran_at_text = value("EVALS_RAN_AT", _is_ran_at)
     folder = Path(value("EVALS_RESULT_DIR", lambda v: True))
     ran_at = datetime.datetime.strptime(ran_at_text, _RAN_AT).replace(tzinfo=datetime.UTC)
@@ -256,6 +271,49 @@ def run_eval_set(*, eval_set: Path, dry: bool) -> ExitStatus:
 
 
 _COMMIT = re.compile(r"^[0-9a-f]{40}$")
+
+
+def measure_judge(*, label_set: Path, judges_named: Sequence[str]) -> ExitStatus:
+    """Measure one judge on one judged check against the owner's labels
+    (R-015, R-046) and return how it ended.
+
+    Exactly one judge is named, and it is on the harness's list of judges.
+    On `main` in CI the workflow must say this is a measurement of the
+    project `evals`, and every end leaves one result (R-027, R-049).
+    """
+    from portfolio_evals import ending, judges
+
+    if len(judges_named) != 1:
+        raise _UsageError("measure takes exactly one judge (R-046)")
+    [judge] = judges_named
+    if judge not in judges.load():
+        raise _UsageError("--judge names no judge on the list of judges, config/judges.yaml")
+    from portfolio_evals import labels, labels_file, measure
+    from portfolio_evals.result import on_main_in_ci
+
+    deadline = ending.Deadline()
+    workflow = _workflow_variables()
+    on_main = on_main_in_ci(workflow, dry=False)
+    identity, folder = (
+        _run_on_main(workflow, kind=judges.KIND, only_project=judges.PROJECT)
+        if on_main else (None, None)
+    )
+    try:
+        loaded = labels_file.load(label_set)
+    except labels.LabelSetRefused as refused:
+        print("portfolio_evals: the label set is refused; nothing was measured", file=sys.stderr)
+        for fault in refused.faults:
+            print(f"  - {fault}", file=sys.stderr)
+        if identity is not None and folder is not None:
+            # R-027: a measurement on `main` leaves a result whatever its end.
+            from portfolio_evals import allowance, result
+
+            meter = allowance.Meter(result.MEASUREMENT_UNITS, result.MEASUREMENT_REQUESTS)
+            result.write(result.did_not_finish(identity, "invalid_eval_set", meter=meter),
+                         folder)
+        return ExitStatus.REFUSED
+    return measure.run(loaded, judge, deadline, environment=_environment(),
+                       identity=identity, folder=folder)
 
 
 def publish_result(args: argparse.Namespace) -> ExitStatus:
@@ -351,6 +409,8 @@ def main(argv: Sequence[str]) -> int:
         if args.command == "publish":
             args.results = Path(args.results)
             return publish_result(args).value
+        if args.command == "measure":
+            return measure_judge(label_set=args.label_set, judges_named=args.judge).value
         raise _UsageError(f"unknown command {args.command}")
     except _UsageError as error:
         # The message is the parser's own, about the command line.

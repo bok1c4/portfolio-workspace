@@ -9,6 +9,13 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
   `EVALS_DRY_RUN`, `1` during a dry run, removed by a real run) and
   amendment S-22 to R-009 and R-025. Waiting for `ask-boris`'s agreement
   to the change and the owner's approval of the wording; nothing built.
+- Added: the `measure` command, second part of T-17 (R-015, R-046):
+  `python -m portfolio_evals measure <label set file> --judge
+  <provider/model>`. One judge from `config/judges.yaml`, one label set;
+  a second judge or file is refused with status 4, a refused label set
+  ends with status 3. On `main` in CI only a measurement of `evals` of
+  the kind `judge_agreement` is made, and every end leaves one result.
+  9 tests, written first.
 - Added: measuring a judge, first part of T-17 (R-015, R-016, R-017,
   R-046). Label sets, `labels/<check>/labels.yaml`, are held to their
   rules and read with the digest of their bytes; a measurement of one

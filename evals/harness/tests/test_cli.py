@@ -14,7 +14,7 @@ from contextlib import redirect_stderr, redirect_stdout
 from pathlib import Path
 from unittest import mock
 
-from portfolio_evals import cli
+from portfolio_evals import cli, judges
 from portfolio_evals.status import ExitStatus
 
 HARNESS_DIR = Path(__file__).resolve().parents[1]
@@ -139,10 +139,12 @@ class NothingRelaxesARun(unittest.TestCase):
         declared = {(o.command, o.flag) for o in cli.OPTIONS}
         # The options of `publish` say where the results place is and who
         # the run is, as the workflow gives it (R-049); none reaches a run.
+        # `measure` is told the one judge it measures (R-046).
         self.assertEqual(declared, {
             ("run", "--dry"), ("publish", "--command-failed"),
             ("publish", "--results"), ("publish", "--project"),
             ("publish", "--kind"), ("publish", "--commit"), ("publish", "--ran-at"),
+            ("measure", "--judge"),
         })
         self.assertEqual({o.flag for o in cli.OPTIONS if o.command == "run"}, {"--dry"})
 
@@ -249,6 +251,33 @@ class NothingRelaxesARun(unittest.TestCase):
         for option in cli.OPTIONS:
             for word in ("repeat", "retry", "rerun", "again", "attempt"):
                 self.assertNotIn(word, option.flag)
+
+
+class TheMeasureCommandLine(unittest.TestCase):
+    """What `measure` refuses before it reads anything (T-17; R-046)."""
+
+    def test_r046_two_judges_in_one_measurement_are_refused(self) -> None:
+        candidate = judges.load()[0]
+        status, out, err = run_main("measure", "labels.yaml", "--judge", candidate,
+                                    "--judge", candidate)
+        self.assertEqual(status, ExitStatus.HARNESS_FAILED.value)
+        self.assertIn("exactly one judge", err)
+
+    def test_r046_two_label_sets_in_one_measurement_are_refused(self) -> None:
+        status, out, err = run_main("measure", "a.yaml", "b.yaml", "--judge", judges.load()[0])
+        self.assertEqual(status, ExitStatus.HARNESS_FAILED.value)
+
+    def test_r046_a_measurement_needs_a_judge(self) -> None:
+        status, out, err = run_main("measure", "labels.yaml")
+        self.assertEqual(status, ExitStatus.HARNESS_FAILED.value)
+        self.assertIn("--judge", err)
+
+    def test_r014_a_judge_that_is_not_on_the_list_of_judges_is_refused(self) -> None:
+        status, out, err = run_main("measure", "labels.yaml", "--judge",
+                                    "workers-ai/MARKER-not-listed")
+        self.assertEqual(status, ExitStatus.HARNESS_FAILED.value)
+        self.assertIn("list of judges", err)
+        self.assertNotIn("MARKER", err)
 
 
 if __name__ == "__main__":
