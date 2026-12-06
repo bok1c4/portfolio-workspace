@@ -4,6 +4,9 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-06
 
+- Changed: P-011 (b) sent to platform at the owner's word: a change to
+  C009-2 letting a consumer read `PLATFORM_ENVIRONMENT`, or a public call
+  in the library that gives the environment.
 - Added: the command starts a real run (OQ-066, at the owner's word in
   chat). On `main` in CI it reads who the run is and where its result goes
   from the gate's eval job (`GITHUB_SHA`, the run's address, and the four
