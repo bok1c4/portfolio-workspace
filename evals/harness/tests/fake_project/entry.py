@@ -114,3 +114,16 @@ def malformed_calls(input):  # noqa: A002
     RECEIVED.append(input)
     return {"outcome": "answered", "text": "x", "citations": [],
             "calls": [call_using(40), {"kind": "text"}]}
+
+
+# How long the next call of `stuck` stays inside its call, in seconds.
+STUCK = [0.0]
+
+
+def stuck(input):  # noqa: A002
+    """Stays inside the call, as a feature stuck in a model call would."""
+    import time
+
+    RECEIVED.append(input)
+    time.sleep(STUCK[0])
+    return {"outcome": "answered", "text": "An answer.", "citations": [], "calls": [_call()]}
