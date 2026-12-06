@@ -4,6 +4,11 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-06
 
+- Changed: T-21 follows D-072 (decided by the owner on 2026-12-06): a
+  label is recorded only as the owner gave it in their own words, quoted
+  per label in the pull request that adds it. The eight answers given by
+  picking dialog options are not recorded; the 40 drafted candidates wait
+  for labels given that way.
 - Decided: amendment S-22 and an addition to C005-16, the variable
   `EVALS_DRY_RUN` (OQ-071), agreed by `ask-boris` and approved by the
   owner in chat on 2026-12-06. R-009 and R-025 each gain a criterion; the
