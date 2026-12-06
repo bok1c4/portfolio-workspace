@@ -4,6 +4,12 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-06
 
+- Decided: the owner had slice 1 merged before the deploy keys ("Merge
+  first, keys later"). `bok1c4/prtf` pull requests 24 to 35 are merged
+  and the site is live with the projects, documents, system and privacy
+  pages and the home block. Three of them (28, 29, 34) were refused by
+  that repository's rule requiring a passing Vercel check, and reached
+  `main` through the later pull requests, whose Vercel check passed.
 - Changed: SPEC.md traceability table and STATUS.md: slice 1 written as
   `bok1c4/prtf` pull requests 24 to 35, none merged. The owner approved
   the home page block's wording in chat (OQ-028, Draft A); recorded in the

@@ -8,9 +8,9 @@
 | Brief | Approved 2026-12-04 |
 | Spec | Approved 2026-12-06 |
 | Design document | Approved 2026-12-06 |
-| Code | An existing site is live at bok1c4.com from its own repository (D-037). Slice 1 in build in `bok1c4/prtf`: tasks T-01 to T-03, T-05 (in part), T-07 to T-15 written as pull requests 24 to 35 there, stacked in that order, none merged. T-04, T-16 and the timer of T-05 wait on the owner's one-time steps; T-17 is blocked (OQ-032) |
+| Code | An existing site is live at bok1c4.com from its own repository (D-037). Slice 1 merged in `bok1c4/prtf` on 2026-12-06 (pull requests 24 to 35), apart from T-04, T-16 and the timer of T-05, which wait on the owner's one-time steps; T-17 is blocked (OQ-032) |
 | Eval set and published result | None. The site has no AI feature; it publishes its own uptime and page scores instead (D-065) |
-| Live deployment | The existing site is live. Nothing of this project is deployed |
+| Live deployment | Slice 1 live at bok1c4.com since 2026-12-06, deployed by Vercel from Git until T-04 |
 
 ## Now
 
@@ -26,11 +26,13 @@ chose this (OQ-035, P-014).
 
 ## Next
 
-- The owner reviews and merges `bok1c4/prtf` pull requests 24 to 35, in
-  order; each has its own CI run. Until T-04, Vercel still builds the
-  site from Git, so each merge goes live as before.
+- `bok1c4/prtf` pull request 36: the icon and the sharing image are
+  served as PNG again (a regression of the static export). Checks pass;
+  waits for the owner's word to merge.
 - T-04: the workflow that tests, measures and deploys, with the timer of
-  T-05. Needs the owner first (OQ-018, ADR-0006).
+  T-05. Needs the owner's one-time steps first (OQ-018, ADR-0006). Until
+  then Vercel deploys from Git and a change in the workspace shows on the
+  site only at the site's next deploy.
 - T-16: page scores, measured by that workflow.
 
 ## Blocked on
