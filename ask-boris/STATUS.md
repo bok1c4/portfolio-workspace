@@ -8,7 +8,7 @@
 | Brief | Approved 2026-12-04 |
 | Spec | Approved 2026-12-04; amended the same day, S-1 to S-17, and on 2026-12-05, S-18 to S-24 and S-26, S-27 |
 | Design document | Approved 2026-12-05; amended the same day, S-25 and S-28 |
-| Code | In progress: T-01, T-02, T-04 (in part), T-09, the in-memory half of T-05, T-16, T-06 (in part), T-08 (in part) and the request checks of T-10 merged; T-07, the retriever, on a branch |
+| Code | In progress: T-01, T-02, T-04 (in part), T-09, the in-memory half of T-05, T-16, T-06 (in part), T-08 (in part) and the request checks of T-10 merged; T-07, the removal of old versions and the HTTP layer of T-10 on branches |
 | Eval set and published result | None |
 | Live deployment | None |
 
@@ -31,7 +31,7 @@ call, no real database, nothing deployed.
 | T-06 Index updater | Merged (pull request 95); removal of old versions on a branch | On the in-memory store and platform's fakes. Old versions are removed after a completed update (R-047, S-27); the ready check's record of the day comes with T-10. Open: OQ-059 |
 | T-07 Retriever | On a branch | `ask_boris/retriever.py`, on the in-memory store and a scripted embedding call, and through platform's fakes; built to the seam in OQ-054. The cut-off has no value yet (OQ-033). Open: OQ-058. The `retrieve` entry point for the harness is T-13 |
 | T-08 Pipeline | Merged in part (pull requests 104, 112) | `ask_boris/pipeline.py`, on the in-memory store, platform's fakes and a retrieval handed in as a function, since the retriever (T-07) is not built. The wording of the two sets of rules is a first version (T-19). Open: OQ-053 |
-| T-10 HTTP layer, the rest | Not started | After T-08 |
+| T-10 HTTP layer, the rest | On a branch | `ask_boris/service.py`, on Starlette, with `requirements.lock` for it and Uvicorn: both requests of C-006, the checks in order, the 64 KiB limit (S-26), the address, the response at second 58, the ready check with its record of the day. Not in it, waiting on the database: the day's numbers and telemetry (T-11), the start-up checks (T-12), the program that reads the settings and starts the server (T-14). Open: OQ-060 |
 | T-03 Pin file and sources | Waits on the owner | The profile and the repository list (OQ-017); who moves the pin (OQ-038) |
 | T-05 Postgres half, T-11, T-12 | Waits on `platform` | C-011 has no schema; no database is provided (OQ-019; platform OQ-064) |
 | T-13 Eval set, entry points | Waits on `evals` | The harness and its dry run are not built |
@@ -65,11 +65,12 @@ Proposed until the site's spec is approved (D-067, D-069).
   tests first. Done: S-25 (the chunker), S-28 (the result builder) and
   S-27 (the updater removes old versions on the in-memory store, R-047).
   To do: the limit on a request body, with the HTTP layer (S-26).
-- The rest of T-10, the HTTP layer.
+- What is left needs the database or the harness: T-11, T-12, the
+  Postgres half of T-05, T-13, T-14.
 - The owner sees OQ-053 (escaped characters count in the size of a call),
   OQ-047 (three stale figures), OQ-057 (two cuts the design does not
-  name), OQ-058 (how the retriever merges and counts) and OQ-059 (three
-  readings of R-047).
+  name), OQ-058 (how the retriever merges and counts), OQ-059 (three
+  readings of R-047) and OQ-060 (three points of the HTTP layer).
 - The owner answers OQ-038 and supplies the profile and the repository
   list (OQ-017).
 - `platform` answers proposals P-008 and P-010 (its OQ-064).

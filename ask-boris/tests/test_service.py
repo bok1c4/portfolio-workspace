@@ -1,0 +1,621 @@
+"""The HTTP layer (design task T-10).
+
+docs/design.md, "Components", "A question" ("The 60 seconds") and
+"Deployment and operations"; contract C-006. SPEC.md R-011, R-012, R-015,
+R-024, R-026, R-027, R-028, R-031, R-038, R-040, R-042, R-044, R-047.
+
+The application is called as a server would call it, in this process: no
+port is opened. Most tests give it a scripted handling of a question; the
+last ones run the real pipeline and retriever through platform's library
+against platform's fakes (contract C-009). The index is the in-memory
+store. Every text is made up for the test.
+"""
+
+import asyncio
+import gc
+import json
+import logging
+import threading
+from datetime import UTC, date, datetime
+
+import pytest
+import uvicorn
+from portfolio_platform import models
+from portfolio_platform_fakes.gateway import Step
+from portfolio_platform_fakes.model_access import ModelAccessFakes
+
+from ask_boris import chunker, request, results, service
+from ask_boris.chunker import Source
+from ask_boris.pipeline import Outcome
+from ask_boris.store import InMemoryStore
+
+NOW = datetime(2026, 12, 6, 12, 0, tzinfo=UTC)
+MODEL = models.EMBEDDING_MODEL
+VERSION = "v1"
+SITE = "https://site.example"
+ADDRESS = "203.0.113.7"  # an address reserved for documentation
+QUESTIONS = "/v1/questions"
+READY = "/v1/ready"
+BIG_SHARE = {"share.workers-ai": 10_000}
+SETTINGS = service.Settings(
+    origins=(SITE,), index_version=VERSION, cutoff=3.0, suggestion="What is ask-boris?"
+)
+
+
+def _passage(n: int, body: str):
+    source = Source(
+        kind="repository",
+        repository="bok1c4/portfolio-workspace",
+        commit="a" * 40,
+        path=f"docs/doc{n}.md",
+        text=f"# Document {n}\n\n## Part\n\n{body}\n",
+    )
+    return chunker.chunk(source)[0]
+
+
+P1 = _passage(1, "The service runs on Railway.")
+
+
+def _store(complete: bool = True, vector=(1.0, 0.0)) -> InMemoryStore:
+    store = InMemoryStore()
+    store.add_embeddings(MODEL, {P1.text_hash: vector})
+    store.write_version(VERSION, MODEL, [P1])
+    if complete:
+        store.complete_version(VERSION, units=1.0, at=NOW)
+    return store
+
+
+class Handling:
+    """Stands in for the pipeline: records what it was asked, returns one result."""
+
+    def __init__(self, result=None, error: Exception | None = None, wait=None):
+        self.result = result or results.does_not_know()
+        self.error = error
+        self.wait = wait
+        self.asked: list[tuple[request.Question, str, float]] = []
+        self.ended = threading.Event()
+
+    def __call__(self, asked, address, started):
+        self.asked.append((asked, address, started))
+        try:
+            if self.wait is not None:
+                self.wait.wait(10)
+            if self.error:
+                raise self.error
+            return Outcome(self.result)
+        finally:
+            self.ended.set()
+
+
+class Answer:
+    def __init__(self, messages, received: int):
+        (start,) = [m for m in messages if m["type"] == "http.response.start"]
+        self.bodies = [m for m in messages if m["type"] == "http.response.body"]
+        self.status = start["status"]
+        self.headers = {k.decode().lower(): v.decode() for k, v in start["headers"]}
+        self.body = b"".join(m.get("body", b"") for m in self.bodies)
+        self.received = received  # how many parts of the request body were read
+
+    @property
+    def json(self):
+        return json.loads(self.body)
+
+
+def _call(
+    app, method, path, *, headers=None, chunks=(b"",), client=("198.51.100.9", 4000), late=None
+):
+    """One request, as a server hands it to the application (ASGI).
+
+    `late` is a handling that is still running when the response is sent:
+    it is then let go and awaited, with the server's loop still alive, as
+    it is in service.
+    """
+    parts = [
+        {"type": "http.request", "body": chunk, "more_body": n < len(chunks) - 1}
+        for n, chunk in enumerate(chunks)
+    ]
+    sent, received = [], 0
+
+    async def receive():
+        nonlocal received
+        if received < len(parts):
+            received += 1
+            return parts[received - 1]
+        await asyncio.Event().wait()  # the visitor stays connected
+
+    async def send(message):
+        sent.append(message)
+
+    scope = {
+        "type": "http",
+        "asgi": {"version": "3.0"},
+        "http_version": "1.1",
+        "method": method,
+        "scheme": "https",
+        "path": path,
+        "raw_path": path.encode(),
+        "query_string": b"",
+        "root_path": "",
+        "headers": [(k.lower().encode(), v.encode()) for k, v in (headers or {}).items()],
+        "client": client,
+        "server": ("service.example", 443),
+    }
+
+    async def run():
+        await app(scope, receive, send)
+        if late is not None:
+            late.wait.set()
+            await asyncio.to_thread(late.ended.wait, 10)
+            await asyncio.sleep(0.05)
+
+    asyncio.run(asyncio.wait_for(run(), timeout=20))
+    return Answer(sent, received)
+
+
+def _app(handling=None, store=None, **changes):
+    options = {"handle": handling or Handling(), "now": lambda: NOW}
+    options.update(changes)
+    return service.create_app(store if store is not None else _store(), SETTINGS, **options)
+
+
+def _headers(**changes):
+    headers = {"Origin": SITE, "Content-Type": "application/json", "X-Real-Ip": ADDRESS}
+    headers.update(changes)
+    return {k: v for k, v in headers.items() if v is not None}
+
+
+def _body(question="How is it hosted?", **more) -> bytes:
+    return json.dumps({"question": question, **more}).encode()
+
+
+def _ask(app, body=None, *, headers=None, **more):
+    chunks = more.pop("chunks", (body if body is not None else _body(),))
+    return _call(app, "POST", QUESTIONS, headers=headers or _headers(), chunks=chunks, **more)
+
+
+# --- R-038: a request from elsewhere is refused before anything else --------
+
+
+@pytest.mark.parametrize(
+    "headers",
+    [
+        _headers(Origin="https://other.example"),
+        _headers(Origin=None),
+        _headers(Origin=SITE + ":8443"),
+        _headers(**{"Content-Type": "text/plain"}),
+        _headers(**{"Content-Type": None}),
+    ],
+    ids=["another origin", "no origin", "another port", "not JSON", "no content type"],
+)
+def test_r038_a_question_from_elsewhere_or_not_declared_as_json_is_refused(headers):
+    handling = Handling()
+    answer = _ask(_app(handling), headers=headers)
+    assert answer.status == 400
+    assert answer.json["result"] == "invalid_request"
+    assert handling.asked == []
+    # Refused before anything else: the body was not even read.
+    assert answer.received == 0
+
+
+def test_r038_a_question_from_a_page_of_the_site_declared_as_json_is_handled():
+    handling = Handling()
+    answer = _ask(
+        _app(handling), headers=_headers(**{"Content-Type": "application/json; charset=utf-8"})
+    )
+    assert answer.status == 200 and answer.json["result"] == "does_not_know"
+    (asked,) = handling.asked
+    assert asked[0] == request.Question(question="How is it hosted?")
+
+
+# --- R-031: only a page of the site may read a result ------------------------
+
+
+def test_r031_a_browser_may_read_a_result_sent_to_a_page_of_the_site():
+    answer = _ask(_app())
+    assert answer.headers["access-control-allow-origin"] == SITE
+    ready = _call(_app(), "GET", READY, headers={"Origin": SITE})
+    assert ready.headers["access-control-allow-origin"] == SITE
+
+
+def test_r031_a_browser_may_not_read_a_result_sent_to_any_other_origin():
+    other = "https://other.example"
+    answer = _ask(_app(), headers=_headers(Origin=other))
+    assert "access-control-allow-origin" not in answer.headers
+    ready = _call(_app(), "GET", READY, headers={"Origin": other})
+    assert "access-control-allow-origin" not in ready.headers
+
+
+def _preflight(origin):
+    headers = {
+        "Origin": origin,
+        "Access-Control-Request-Method": "POST",
+        "Access-Control-Request-Headers": "content-type",
+    }
+    return _call(_app(), "OPTIONS", QUESTIONS, headers=headers)
+
+
+def test_r031_a_browsers_question_before_the_question_is_allowed_for_the_site_only():
+    # A browser asks first whether a JSON question may be sent from its page.
+    allowed = _preflight(SITE)
+    assert allowed.status == 200
+    assert allowed.headers["access-control-allow-origin"] == SITE
+    assert "POST" in allowed.headers["access-control-allow-methods"]
+    refused = _preflight("https://other.example")
+    assert refused.status == 400
+    assert "access-control-allow-origin" not in refused.headers
+
+
+def test_r031_no_cookie_is_set_and_no_credentials_are_allowed():
+    # C006-2: the service sets no cookie and the page sends no credentials.
+    for answer in (_ask(_app()), _preflight(SITE), _call(_app(), "GET", READY)):
+        assert "set-cookie" not in answer.headers
+        assert "access-control-allow-credentials" not in answer.headers
+
+
+# --- R-011: bounded input -----------------------------------------------------
+
+
+def test_r011_a_body_declared_larger_than_64_kib_is_refused_without_being_read():
+    handling = Handling()
+    body = b" " * (service.MAX_BODY_BYTES + 1)
+    answer = _ask(_app(handling), body, headers=_headers(**{"Content-Length": str(len(body))}))
+    assert answer.status == 400 and answer.json["result"] == "invalid_request"
+    assert "65,536" in answer.json["text"]
+    assert answer.received == 0 and handling.asked == []
+
+
+def test_r011_a_body_that_turns_out_larger_than_64_kib_is_not_read_as_json(monkeypatch):
+    def never(body):
+        raise AssertionError("the body was read as JSON")
+
+    monkeypatch.setattr(request, "parse", never)
+    handling = Handling()
+    # Sent in parts with no length declared: it is refused once it is too
+    # long, and the parts that follow are not read.
+    chunks = tuple(b"x" * 30_000 for _ in range(5))
+    answer = _ask(_app(handling), chunks=chunks)
+    assert answer.status == 400 and answer.json["result"] == "invalid_request"
+    assert answer.received == 3 and handling.asked == []
+
+
+def test_r011_a_body_of_exactly_64_kib_is_within_the_limit():
+    handling = Handling()
+    body = _body()
+    body += b" " * (service.MAX_BODY_BYTES - len(body))
+    answer = _ask(_app(handling), body, headers=_headers(**{"Content-Length": str(len(body))}))
+    assert answer.status == 200 and len(handling.asked) == 1
+
+
+def test_r011_a_length_that_is_not_a_number_is_refused():
+    handling = Handling()
+    answer = _ask(_app(handling), headers=_headers(**{"Content-Length": "many"}))
+    assert answer.status == 400 and handling.asked == []
+
+
+@pytest.mark.parametrize(
+    ("body", "names"),
+    [
+        (_body("q" * 501), "500"),
+        (_body(earlier_turns=[{"role": "visitor", "text": "t"}] * 7), "6"),
+        (_body(earlier_turns=[{"role": "visitor", "text": "t" * 4001}]), "4,000"),
+        (_body("   "), "empty"),
+        (b"{not json", "JSON"),
+        (_body(visitor="me"), "field"),
+    ],
+    ids=["long question", "too many turns", "long turns", "empty", "not JSON", "unknown field"],
+)
+def test_r011_a_request_over_a_limit_is_refused_and_names_the_limit(body, names):
+    handling = Handling()
+    answer = _ask(_app(handling), body)
+    assert answer.status == 400 and answer.json["result"] == "invalid_request"
+    assert names in answer.json["text"]
+    assert handling.asked == []
+
+
+def test_r011_earlier_turns_within_the_limits_reach_the_handling():
+    handling = Handling()
+    turns = [
+        {"role": "visitor", "text": "What is it?"},
+        {"role": "assistant", "text": "A service."},
+    ]
+    _ask(_app(handling), _body("And where?", earlier_turns=turns))
+    asked = handling.asked[0][0]
+    assert [(t.role, t.text) for t in asked.earlier_turns] == [
+        ("visitor", "What is it?"),
+        ("assistant", "A service."),
+    ]
+
+
+# --- R-027: the visitor's address ---------------------------------------------
+
+
+def test_r027_the_address_is_the_one_in_the_header_the_host_sets():
+    handling = Handling()
+    headers = _headers(
+        **{
+            "X-Forwarded-For": "192.0.2.1",
+            "Forwarded": "for=192.0.2.2",
+            "True-Client-Ip": "192.0.2.3",
+            "Cf-Connecting-Ip": "192.0.2.4",
+        }
+    )
+    _ask(_app(handling), headers=headers, client=("192.0.2.5", 4000))
+    assert handling.asked[0][1] == ADDRESS
+
+
+def test_r027_with_no_readable_address_the_result_is_unavailable_and_nothing_is_asked():
+    handling = Handling()
+    headers = _headers(**{"X-Real-Ip": None, "X-Forwarded-For": "192.0.2.1"})
+    answer = _ask(_app(handling), headers=headers, client=("192.0.2.5", 4000))
+    assert answer.status == 503 and answer.json["result"] == "unavailable"
+    assert handling.asked == []
+
+
+def test_r027_the_server_trusts_no_forwarding_header_and_r044_writes_no_access_log():
+    config = uvicorn.Config(_app(), **service.server_options())
+    assert config.proxy_headers is False
+    assert config.access_log is False
+
+
+# --- R-012 and C006-8: a whole result, with its status ------------------------
+
+_CITATION = results.Citation(
+    number=1, title="Document 1", section="Part", kind="repository", url=P1.url
+)
+
+
+@pytest.mark.parametrize(
+    ("result", "status"),
+    [
+        (results.answered("It runs on Railway [1].", [_CITATION]), 200),
+        (results.does_not_know(), 200),
+        (results.declined("out_of_scope", suggestion="What is ask-boris?"), 200),
+        (results.limit_reached("per_visitor", now=NOW), 429),
+        (results.limit_reached("per_question", now=NOW), 429),
+        (results.limit_reached("daily", now=NOW), 429),
+        (results.no_capacity(), 503),
+        (results.unavailable(), 503),
+    ],
+    ids=lambda value: getattr(value, "kind", None),
+)
+def test_r012_each_result_is_sent_whole_with_its_status_and_every_field(result, status):
+    answer = _ask(_app(Handling(result)))
+    assert answer.status == status
+    assert answer.json == result.to_json()
+    assert set(answer.json) == {
+        "result",
+        "text",
+        "citations",
+        "suggestion",
+        "point_to_contact",
+        "limit",
+        "resets_at",
+    }
+    assert answer.headers["content-type"] == "application/json"
+    # One body, complete, and nothing after it.
+    (body,) = answer.bodies
+    assert not body.get("more_body", False)
+
+
+# --- R-042: a question ends within 60 seconds ---------------------------------
+
+
+def test_r042_the_http_layer_has_its_result_at_second_58_at_the_latest():
+    assert service.ANSWER_WITHIN_SECONDS == 58.0
+
+
+def test_r042_a_question_not_answered_in_time_is_unavailable_and_nothing_follows():
+    handling = Handling(results.answered("Late [1].", [_CITATION]), wait=threading.Event())
+    answer = _ask(_app(handling, answer_within=0.05), late=handling)
+    assert answer.status == 503 and answer.json["result"] == "unavailable"
+    # The late answer came after the response and was discarded.
+    (body,) = answer.bodies
+    assert b"Late" not in answer.body and not body.get("more_body", False)
+
+
+def test_r042_the_time_runs_from_the_arrival_of_the_request():
+    # The clock reads 0 when the request arrives and 58 once its body is
+    # read: nothing is left to wait, though the full time was allowed.
+    readings = iter([0.0, 58.0])
+    handling = Handling(wait=threading.Event())
+    answer = _ask(_app(handling, clock=lambda: next(readings, 58.0)), late=handling)
+    assert answer.json["result"] == "unavailable"
+    # The handling was told when the request arrived, for its own deadline.
+    assert handling.asked[0][2] == 0.0
+
+
+def test_r042_a_question_answered_in_time_is_not_held_back():
+    answer = _ask(_app(Handling(results.no_capacity())))
+    assert answer.json["result"] == "no_capacity"
+
+
+# --- R-040: a failure shows as unavailable, without its text ------------------
+
+
+def test_r040_an_unexpected_error_in_the_handling_is_unavailable_and_shows_nothing(caplog):
+    # OPEN_QUESTIONS.md, OQ-056: an error that is not one of platform's
+    # library's leaves the pipeline uncaught.
+    handling = Handling(error=RuntimeError("marker-of-the-error"))
+    with caplog.at_level(logging.DEBUG):
+        answer = _ask(_app(handling), _body("marker-of-the-question"))
+    assert answer.status == 503 and answer.json == results.unavailable().to_json()
+    assert "marker-of-the-error" not in answer.body.decode()
+    assert "marker-of-the-error" not in caplog.text
+    assert "marker-of-the-question" not in caplog.text
+
+
+def test_r040_an_error_after_a_forced_response_is_not_logged_either(caplog):
+    handling = Handling(error=RuntimeError("marker-of-the-late-error"), wait=threading.Event())
+    with caplog.at_level(logging.DEBUG):
+        answer = _ask(_app(handling, answer_within=0.05), late=handling)
+        gc.collect()
+    assert answer.json["result"] == "unavailable"
+    assert "marker-of-the-late-error" not in caplog.text
+
+
+# --- R-015: the ready check ---------------------------------------------------
+
+
+def test_r015_the_ready_check_answers_ready_when_the_index_holds_this_builds_version():
+    handling = Handling()
+    answer = _call(_app(handling), "GET", READY)
+    assert answer.status == 200 and answer.json == {"ready": True}
+    assert handling.asked == []
+
+
+def test_r015_the_ready_check_answers_not_ready_while_the_version_is_missing_or_incomplete():
+    for store in (InMemoryStore(), _store(complete=False)):
+        answer = _call(_app(store=store), "GET", READY)
+        assert answer.status == 503 and answer.json == {"ready": False}
+
+
+def test_r015_the_ready_check_answers_not_ready_when_the_database_cannot_be_reached(caplog):
+    class Unreachable(InMemoryStore):
+        def version_is_complete(self, version):
+            raise ConnectionError("marker-of-the-database")
+
+    with caplog.at_level(logging.DEBUG):
+        answer = _call(_app(store=Unreachable()), "GET", READY)
+    assert answer.status == 503 and answer.json == {"ready": False}
+    assert "marker-of-the-database" not in caplog.text
+
+
+def test_r015_the_ready_check_calls_no_model_and_counts_nothing():
+    with ModelAccessFakes("production", limits=BIG_SHARE) as fakes:
+        app = service.create_app(_store(), SETTINGS, now=lambda: NOW)
+        assert _call(app, "GET", READY).status == 200
+        assert _call(service.create_app(InMemoryStore(), SETTINGS), "GET", READY).status == 503
+        assert fakes.gateway.requests == []
+        assert fakes.store.store.dump()["questions"] == []
+
+
+# --- R-047: the ready check records the day it used its version ---------------
+
+
+def test_r047_a_ready_check_that_finds_its_version_complete_records_the_day():
+    store = _store()
+    _call(_app(store=store), "GET", READY)
+    (record,) = store.versions()
+    assert record.last_used == date(2026, 12, 6)
+
+
+def test_r047_the_day_is_recorded_at_most_once_a_day_and_nothing_else_changes():
+    store = _store()
+    app = _app(store=store)
+    _call(app, "GET", READY)
+    before = store.versions()
+    found = store.search_by_vector(VERSION, (1.0, 0.0), limit=5)
+    _call(app, "GET", READY)
+    assert store.versions() == before
+    assert store.search_by_vector(VERSION, (1.0, 0.0), limit=5) == found
+
+
+def test_r047_a_ready_check_that_is_not_ready_records_nothing():
+    store = _store(complete=False)
+    _call(_app(store=store), "GET", READY)
+    assert [record.last_used for record in store.versions()] == [None]
+
+
+def test_r047_a_question_does_not_record_a_use():
+    store = _store()
+    _ask(_app(store=store))
+    assert [record.last_used for record in store.versions()] == [None]
+
+
+# --- R-024: nothing happens except while handling a request -------------------
+
+
+def test_r024_building_the_application_reads_no_store_and_calls_nothing():
+    class Untouchable:
+        def __getattr__(self, name):
+            raise AssertionError(f"the store was used before any request: {name}")
+
+    with ModelAccessFakes("production", limits=BIG_SHARE) as fakes:
+        service.create_app(Untouchable(), SETTINGS)
+        assert fakes.gateway.requests == []
+
+
+# --- through platform's library: the real pipeline and retriever --------------
+
+
+def _scripted_gateway(fakes, *texts):
+    """Makes the fake gateway answer the text calls with these texts, in order."""
+    left = list(texts)
+
+    def before(recorded):
+        if recorded.path.endswith("/chat/completions") and left:
+            fakes.gateway.workers_ai = Step(text=left.pop(0))
+
+    fakes.gateway.on_request = before
+
+
+def _real_app(fakes):
+    """The application as it is in service, on a store the fake's embeddings fit."""
+    (vector,) = models.embed(["anything"]).vectors
+    fakes.gateway.clear()
+    return service.create_app(_store(vector=vector), SETTINGS, now=lambda: NOW)
+
+
+def test_r028_one_request_counts_one_question_and_two_count_two():
+    with ModelAccessFakes("production", limits=BIG_SHARE) as fakes:
+        app = _real_app(fakes)
+        _scripted_gateway(fakes, "QUERY Where does it run?", "It runs on Railway [1].")
+        first = _ask(app)
+        assert first.status == 200 and first.json["result"] == "answered"
+        assert first.json["citations"][0]["url"] == P1.url
+        assert len(fakes.gateway.chat_requests()) == 2
+        assert len(fakes.store.store.dump()["questions"]) == 1
+        _scripted_gateway(fakes, "QUERY Where does it run?", "It runs on Railway [1].")
+        _ask(app)
+        assert len(fakes.store.store.dump()["questions"]) == 2
+
+
+def test_r011_an_invalid_request_calls_no_model_and_changes_no_count():
+    with ModelAccessFakes("production", limits=BIG_SHARE) as fakes:
+        app = _real_app(fakes)
+        assert _ask(app, _body("q" * 501)).status == 400
+        assert _ask(app, headers=_headers(Origin="https://other.example")).status == 400
+        assert fakes.gateway.requests == []
+        assert fakes.store.store.dump()["questions"] == []
+
+
+def test_r027_without_an_address_no_model_is_called_and_no_count_changes():
+    with ModelAccessFakes("production", limits=BIG_SHARE) as fakes:
+        app = _real_app(fakes)
+        assert _ask(app, headers=_headers(**{"X-Real-Ip": None})).status == 503
+        assert fakes.gateway.requests == []
+        assert fakes.store.store.dump()["questions"] == []
+
+
+def test_r015_a_question_while_the_index_lacks_the_version_is_unavailable_and_asks_nothing():
+    with ModelAccessFakes("production", limits=BIG_SHARE) as fakes:
+        app = service.create_app(_store(complete=False), SETTINGS, now=lambda: NOW)
+        answer = _ask(app)
+        assert answer.status == 503 and answer.json["result"] == "unavailable"
+        assert fakes.gateway.requests == []
+
+
+def test_r026_a_follow_up_sent_with_no_earlier_turns_holds_nothing_of_the_first():
+    with ModelAccessFakes("production", limits=BIG_SHARE) as fakes:
+        app = _real_app(fakes)
+        _scripted_gateway(fakes, "QUERY first", "It runs on Railway [1].")
+        _ask(app, _body("A question with marker-of-the-first-visit in it."))
+        fakes.gateway.clear()
+        _scripted_gateway(fakes, "QUERY second", "It runs on Railway [1].")
+        second = _ask(app, _body("And what about it?"))
+        sent = json.dumps([recorded.body for recorded in fakes.gateway.requests])
+    assert "marker-of-the-first-visit" not in sent
+    assert "marker-of-the-first-visit" not in second.body.decode()
+
+
+def test_r026_r044_neither_the_text_nor_the_address_is_logged(caplog, capfd):
+    with caplog.at_level(logging.DEBUG), ModelAccessFakes("production", limits=BIG_SHARE) as fakes:
+        app = _real_app(fakes)
+        _scripted_gateway(fakes, "QUERY Where does it run?", "It runs on Railway [1].")
+        turns = [{"role": "visitor", "text": "marker-of-a-turn"}]
+        answer = _ask(app, _body("marker-of-the-question", earlier_turns=turns))
+        assert answer.json["result"] == "answered"
+    printed = "".join(capfd.readouterr())
+    for marker in ("marker-of-the-question", "marker-of-a-turn", ADDRESS):
+        assert marker not in caplog.text
+        assert marker not in printed
