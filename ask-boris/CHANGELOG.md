@@ -4,6 +4,22 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-06
 
+- Added: the HTTP layer, the rest of design task T-10, in
+  `ask_boris/service.py`, on Starlette. `POST /v1/questions` checks where
+  a question is from, its size (64 KiB, S-26), its form and the
+  visitor's address, in that order, then runs the pipeline in a worker
+  thread and responds at second 58 at the latest; an error the pipeline
+  does not turn into a result is "unavailable" (OQ-056, resolved).
+  `GET /v1/ready` answers from the index store and records the day it
+  used its version (R-047). Only the site's origins may read an answer.
+  Tests written first, in `tests/test_service.py`. Not in it: the day's
+  numbers, telemetry, the start-up checks and the program that starts the
+  server, which wait on the database. Three points are recorded as
+  OQ-060.
+- Added: `requirements.lock`, the packages the service imports beyond
+  platform's library, with hashes: Starlette 1.10.0, Uvicorn 0.55.0 and
+  what they need. The test command installs it. idna and
+  typing_extensions are at the eval harness's versions; a test checks it.
 - Added: old index versions are removed, R-047 (S-27). After it has
   completed a version, and still holding the store, the updater removes
   every version that is not the one just completed or one of the four

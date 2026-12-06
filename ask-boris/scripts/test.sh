@@ -8,7 +8,8 @@
 #      ../evals/harness/requirements.lock, the same pins an eval run of this
 #      project is installed with (contract C-005, rule C005-10); platform's
 #      library from ../platform/lib/python (contract C-009, rule C009-1);
-#      the test tools, at the exact versions and hashes of
+#      the packages the service imports, at the exact versions and hashes
+#      of requirements.lock; the test tools, at the exact versions and hashes of
 #      requirements-test.lock; this folder as a package
 #   2. pytest
 #   3. ruff check, and ruff format --check
@@ -59,6 +60,7 @@ pip_install() {
 
 "$py" -m venv "$tmp/venv"
 pip_install --require-hashes --only-binary :all: -r "$repository/evals/harness/requirements.lock"
+pip_install --require-hashes --only-binary :all: -r "$here/requirements.lock"
 pip_install --require-hashes --only-binary :all: -r "$here/requirements-test.lock"
 # The two local folders are built with the setuptools of the harness's lock
 # and are never looked up on the package index, so nothing can be fetched
