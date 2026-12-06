@@ -36,18 +36,19 @@ Three things follow from that rule:
 | ID | Interface | Provider | Consumer(s) | Schema location | Status | Recorded |
 | --- | --- | --- | --- | --- | --- | --- |
 | C-001 | Deployment: how a project describes itself so it can be deployed | platform | evals, site, ask-boris, odoo-copilot, doc-intake, incident-agent | `platform/contracts/c-001-project-description.schema.json`, explained in `c-001-project-description.md`, examples in `examples/c-001/` | Active | 2026-12-03 |
-| C-002 | Telemetry in: how a service sends metrics, logs and traces | platform | evals, site, ask-boris, odoo-copilot, doc-intake, incident-agent | `platform/contracts/c-002-telemetry.md` | Active | 2026-12-03 |
+| C-002 | Telemetry in: how a service sends metrics, logs and traces | platform | evals, ask-boris, odoo-copilot, doc-intake, incident-agent | `platform/contracts/c-002-telemetry.md` | Active | 2026-12-03 |
 | C-003 | Telemetry out: read-only query access to metrics, logs and traces | platform | incident-agent | Not yet defined | Proposed | 2026-12-03 |
 | C-004 | Fault injection: how a fault from the catalogue is triggered and recorded | platform | incident-agent | Not yet defined | Proposed | 2026-12-03 |
 | C-005 | Eval run: what a project hands the harness (eval set, the way to call the feature, thresholds) and the command and exit status it gets back | evals | ask-boris, odoo-copilot, doc-intake, incident-agent | `evals/contracts/c-005-eval-run.md` | Active | 2026-12-03 |
-| C-006 | Question answering: a question in, an answer with citations out | ask-boris | site | `ask-boris/contracts/c-006-question-answering.md` | Proposed | 2026-12-03 |
+| C-006 | Question answering: a question in, an answer with citations out | ask-boris | site | `ask-boris/contracts/c-006-question-answering.md` | Active | 2026-12-03 |
 | C-007 | Draft record creation through the MCP server's write tools | odoo-copilot | doc-intake | Not yet defined | Proposed | 2026-12-03 |
 | C-008 | Odoo demo definition: version, modules, seed data and reset job to run | odoo-copilot | platform | Not yet defined | Proposed | 2026-12-03 |
 | C-009 | Model access: how a service calls a model through platform's client library, including the request's label and the limits that apply | platform | ask-boris, odoo-copilot, doc-intake, incident-agent, evals | `platform/contracts/c-009-model-access.md` | Active | 2026-12-03 |
-| C-010 | Eval result: the format of a result and where published results are read | evals | site | `evals/contracts/c-010-eval-result.md`, with its schema `c-010-eval-result.schema.json` and examples in `examples/c-010/` | Proposed | 2026-12-04 |
+| C-010 | Eval result: the format of a result and where published results are read | evals | site | `evals/contracts/c-010-eval-result.md`, with its schema `c-010-eval-result.schema.json` and examples in `examples/c-010/` | Active | 2026-12-04 |
 | C-011 | Database access: how a project gets Postgres with vector search in development and in production, who creates its tables, and how it receives its connection details | platform | ask-boris | Not yet defined | Proposed | 2026-12-04 |
 | C-012 | Published numbers: the format of load-test, uptime and cost records and where the site reads them | platform | site | Not yet defined | Proposed | 2026-12-04 |
 | C-013 | Reachability signal: the health address the site checks to learn whether a demo on the home server can be reached, and what it returns | platform | site | Not yet defined | Proposed | 2026-12-04 |
+| C-014 | Site pages as source material: what `ask-boris` may rely on when it reads and cites pages of the site | site | ask-boris | Not yet defined | Proposed | 2026-12-06 |
 
 ## Notes on entries
 
@@ -55,25 +56,39 @@ Three things follow from that rule:
   GitHub Actions to Vercel and Railway (D-033). GitOps arrives in stage 2
   (D-030). For `site`, whose code is in another repository (D-037), only
   the gate duty applies: its deploy is blocked by a failed or missing test
-  run (platform SPEC.md, note to R-003; SQ-017). Whether `site` writes a
-  project description at all is open (site OQ-027).
+  run (platform SPEC.md, note to R-003; SQ-017). `site` writes no project
+  description: it runs no server code and only the gate duty applies to it
+  (site SPEC.md R-024, R-060; site P-009).
 - **C-005** does not list `platform` as a consumer. The deploy gate reads only
   whether an eval run passed or failed (owner, platform OQ-023).
 - **C-005 and C-010** were one entry until 2026-12-04. They are split because
   the site never runs an eval set and the projects never read the published
   results, so the two become Active at different times. Both were written
   with the `evals` spec, approved on 2026-12-04. The shape of C-005 was
-  settled between the `evals` and `ask-boris` sessions. C-010 stays
-  Proposed until the site's approved spec refers to it; `evals` may build
-  its own side before then (D-069). Where results are published is still
-  open (SQ-019).
+  settled between the `evals` and `ask-boris` sessions. C-010 is
+  Active since 2026-12-06, when the site's spec, which refers to it, was
+  approved (D-069). The site agrees to format version 1 and meets its
+  reader rules; it agrees to the results root `evals` proposes, the root
+  of a branch `eval-results`, and needs no notification of a new result,
+  since its own timer rebuilds it (site SPEC.md R-020; site P-008). Where
+  results are published is still open with `platform` (SQ-019). Open on
+  the provider's side: which format version a list carries once a newer
+  result format exists, and whether a result's `ci_run_url` is checked
+  when it is published (evals OQ-069).
 - **C-006** was written with the `ask-boris` spec, approved on 2026-12-04.
   It is written for the visitor's browser calling `ask-boris` directly, as
-  the owner chose in the `ask-boris` session (D-067). The site has the same
-  question open on its side (site OQ-016), so the rules that depend on it
-  hold only if the site's spec agrees, and the contract stays Proposed
-  until the site's approved spec refers to it; `ask-boris` may build its
-  own side before then (D-069). It carries a question together with
+  the owner chose in the `ask-boris` session (D-067). The site's spec,
+  approved on 2026-12-06, agrees to it at version 0.5 (site OQ-016
+  resolved), so the contract is Active since that day (D-069) and a change
+  needs the agreement of both. Six points of the site's are open for
+  `ask-boris` to answer (site SPEC.md, "The site's agreement to C-006";
+  site P-007): that every response of both requests, error statuses
+  included, can be read by a page of the site and the browser's
+  preliminary request is answered; that the site's one origin is
+  `https://bok1c4.com` and preview deployments are not the site; the path
+  and form of the example questions file; the exact form of `resets_at`;
+  how long a sleeping service takes to answer; and three requests about
+  the fake service. It carries a question together with
   the earlier turns of the same visit, which the browser supplies (D-059);
   an answer with citations, each a source the visitor can open; the
   distinct results "does not know", "declined", "limit reached" (per
@@ -138,6 +153,9 @@ Three things follow from that rule:
 
   Which Python version the gate's eval job uses is not fixed yet, and a
   lock of built packages depends on it (evals P-010, for `platform`).
+- **C-002** does not list `site` as a consumer since 2026-12-06: the site
+  runs no server code and sends no telemetry (D-067; site SPEC.md R-060;
+  site P-009).
 - **C-011** exists because `platform` owns the databases (D-054; on Neon
   since 2026-12-06, where D-054 first named Supabase) and `ask-boris`
   cannot build its first slice without a database. Providing the
@@ -169,6 +187,13 @@ Three things follow from that rule:
   file. One point in it is pending the owner: a named model with an image
   (platform OQ-052 (a)). The per-visitor limit in it is counted in questions
   (D-047).
+- **C-014** records that `ask-boris` reads and cites pages of the site
+  (C-006, rule C006-10) and plans a reader for them (ask-boris OQ-017).
+  What the site offers today is fixed addresses, a complete sitemap and
+  text readable without scripts (site SPEC.md R-017 to R-019). The entry
+  has no file yet: `site` writes it once `ask-boris` says what its reader
+  needs, or the two sessions find a note on C-006 enough (site P-010,
+  site OQ-033).
 
 ## Column guide
 
