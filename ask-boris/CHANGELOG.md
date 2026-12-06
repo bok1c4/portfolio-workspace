@@ -4,6 +4,10 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-06
 
+- Decided: who moves the pin (OQ-038, resolved). A session proposes a
+  move as a pull request, when a project has passed a gate and at most
+  once a week, and the owner merges it; given by the owner in chat on
+  2026-12-06. STATUS.md records pull request 184 as merged.
 - Added: the eval entry points, the code half of design task T-13, in
   `ask_boris/evals.py`: `prepare`, `retrieve` and `answer`, as C-005
   names them. Only when `EVALS_DRY_RUN` is `1` do they use the in-memory
