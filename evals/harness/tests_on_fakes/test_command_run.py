@@ -12,7 +12,7 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
-from portfolio_evals import cli, result, schema, usagefile
+from portfolio_evals import result, schema, usagefile
 from portfolio_evals.status import ExitStatus
 from tests.fake_project import entry
 from tests.test_cli import run_main
@@ -38,7 +38,8 @@ class TheCommandRuns(unittest.TestCase):
         self.out.mkdir()
         entry.RECEIVED.clear()
         # Nothing of the machine's own workflow may leak into a test.
-        names = [n for n in os.environ if n.startswith(("EVALS_", "GITHUB_"))]
+        names = [n for n in os.environ
+                 if n.startswith(("EVALS_", "GITHUB_")) or n == "PLATFORM_ENVIRONMENT"]
         patch = mock.patch.dict(os.environ)
         patch.start()
         self.addCleanup(patch.stop)
@@ -60,10 +61,11 @@ class TheCommandRuns(unittest.TestCase):
                 workflow[name] = value
         return workflow
 
-    def run_command(self, workflow: dict[str, str], *, development: bool = True):
-        environment = "development" if development else None
-        with mock.patch.dict(os.environ, workflow), \
-                mock.patch.object(cli, "_environment", return_value=environment):
+    def run_command(self, workflow: dict[str, str], *, environment: str | None = "development"):
+        variables = dict(workflow)
+        if environment is not None:
+            variables["PLATFORM_ENVIRONMENT"] = environment
+        with mock.patch.dict(os.environ, variables):
             return run_main("run", str(self.file))
 
     def written(self) -> dict:
@@ -72,20 +74,18 @@ class TheCommandRuns(unittest.TestCase):
         return document
 
 
-class UntilTheEnvironmentIsKnown(TheCommandRuns):
-    def test_r026_the_command_knows_no_environment_yet(self) -> None:
-        # OQ-066 (a): how the command learns the environment is not settled.
-        self.assertIsNone(cli._environment())
-
-    def test_r026_a_real_run_ends_before_any_call(self) -> None:
-        with mock.patch.dict(os.environ, NOT_IN_CI):
-            status, out, _ = run_main("run", str(self.file))
-        self.assertEqual(status, ExitStatus.DID_NOT_FINISH.value)
-        self.assertEqual(entry.RECEIVED, [])
-        self.assertIn("not started in development", out)
+class OutsideDevelopment(TheCommandRuns):
+    def test_r026_a_run_outside_development_ends_before_any_call(self) -> None:
+        for environment in ("production", None, "", "Development", "staging"):
+            with self.subTest(environment=environment):
+                entry.RECEIVED.clear()
+                status, out, _ = self.run_command(NOT_IN_CI, environment=environment)
+                self.assertEqual(status, ExitStatus.DID_NOT_FINISH.value)
+                self.assertEqual(entry.RECEIVED, [])
+                self.assertIn("not started in development", out)
 
     def test_r026_r027_on_main_it_leaves_a_result_with_that_reason(self) -> None:
-        status, _, _ = self.run_command(self.on_main(), development=False)
+        status, _, _ = self.run_command(self.on_main(), environment="production")
         self.assertEqual(status, ExitStatus.DID_NOT_FINISH.value)
         self.assertEqual(self.written()["reason"], "wrong_environment")
         self.assertEqual(entry.RECEIVED, [])

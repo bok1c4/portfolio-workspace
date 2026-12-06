@@ -188,29 +188,45 @@ class NothingRelaxesARun(unittest.TestCase):
     def test_r025_the_one_reader_returns_only_declared_variables(self) -> None:
         everything = {"GITHUB_ACTIONS": "true", "GITHUB_REF": "refs/heads/main",
                       "EVALS_PROJECT": "example", "EVALS_RELAX": "1", "GITHUB_TOKEN": "MARKER",
-                      "PLATFORM_ENVIRONMENT": "development"}
+                      "PLATFORM_ENVIRONMENT": "development", "CLOUDFLARE_GATEWAY_TOKEN": "MARKER",
+                      "PLATFORM_GATEWAY_URL": "MARKER", "COUNT_STORE_SECRET": "MARKER",
+                      "PLATFORM_COUNT_STORE_URL": "MARKER"}
         with mock.patch.dict("os.environ", everything, clear=True):
             self.assertEqual(cli._workflow_variables(),
                              {"GITHUB_ACTIONS": "true", "GITHUB_REF": "refs/heads/main",
-                              "EVALS_PROJECT": "example"})
+                              "EVALS_PROJECT": "example", "PLATFORM_ENVIRONMENT": "development"})
 
     def test_r025_the_harness_declares_exactly_the_workflow_variables(self) -> None:
         # Adding a variable means changing this test and looking at R-025
         # again. The two GitHub sets say whether this is a run on main in CI;
-        # the others say who such a run is and where its result goes (R-049;
-        # set by the gate's eval job, OQ-066). None is a key, and the
-        # environment variable of C009-2 is not among them.
+        # the EVALS_ values say who such a run is and where its result goes
+        # (R-049; set by the gate's eval job, OQ-066); PLATFORM_ENVIRONMENT
+        # says whether a run may start (R-026), the one variable of C009-2 a
+        # consumer may read (C-009 version 0.5). None is a key.
         self.assertEqual(tuple(cli.VARIABLES_READ), (
             "GITHUB_ACTIONS", "GITHUB_REF", "GITHUB_SHA", "GITHUB_SERVER_URL",
             "GITHUB_REPOSITORY", "GITHUB_RUN_ID", "EVALS_PROJECT", "EVALS_KIND",
-            "EVALS_RAN_AT", "EVALS_RESULT_DIR"))
+            "EVALS_RAN_AT", "EVALS_RESULT_DIR", "PLATFORM_ENVIRONMENT"))
+
+    def test_r026_the_environment_is_taken_only_in_its_exact_form(self) -> None:
+        # C009-2: exactly `development` or `production`; anything else is
+        # neither, as the library takes it.
+        for value, taken in (("development", "development"), ("production", "production"),
+                             ("", None), ("Development", None), (" development", None),
+                             ("dev", None), ("staging", None)):
+            with self.subTest(value=value), mock.patch.dict(
+                    "os.environ", {"PLATFORM_ENVIRONMENT": value}, clear=True):
+                self.assertEqual(cli._environment(), taken)
+        with mock.patch.dict("os.environ", {}, clear=True):
+            self.assertIsNone(cli._environment())
 
     def test_r025_the_declared_variables_can_only_refuse(self) -> None:
         # Whatever the variables hold, an eval set that cannot be read never
         # passes: they decide whether this is a run on main, who it is and
         # where its result goes, and can refuse; they cannot make it pass.
         identity = {"GITHUB_SHA": "0" * 40, "EVALS_PROJECT": "example",
-                    "EVALS_KIND": "eval", "EVALS_RAN_AT": "2026-12-06T17:27:18Z"}
+                    "EVALS_KIND": "eval", "EVALS_RAN_AT": "2026-12-06T17:27:18Z",
+                    "PLATFORM_ENVIRONMENT": "development"}
         for value in ("true", "false", "", "1"):
             for ref in ("refs/heads/main", "refs/pull/7/merge", ""):
                 with self.subTest(actions=value, ref=ref), \

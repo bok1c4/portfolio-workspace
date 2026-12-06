@@ -138,8 +138,9 @@ class DryRun(unittest.TestCase):
         self.assertEqual(done.returncode, 0, done.stderr)
 
     def test_r024_r026_without_dry_it_is_a_real_run_that_ends_before_any_call(self) -> None:
-        # The command does not know the environment yet (OQ-066 (a)), so a
-        # real run of the example ends as did not finish, never as a pass.
+        # Every key and PLATFORM_ENVIRONMENT are taken out of the
+        # environment, so a real run of the example ends as did not finish
+        # before any call, never as a pass.
         log = self.project / "called.log"
         self.change_feature(
             'def _find(question):',

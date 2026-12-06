@@ -9,8 +9,7 @@ environment (R-026), then verified judges (R-014). Then the preparation
 Who the run is and where its file goes are handed in, never read here; the
 command reads them from the workflow (R-049). A run that is not on `main`
 in CI is given neither: it gets its verdict and writes no file (R-037). So
-is the environment, which the command does not know yet (OQ-066 (a)): until
-it does, every real run ends as `wrong_environment` before any call.
+is the environment (R-026), which the command reads as C009-2 allows.
 
 What is not built here yet: judged checks (T-15, T-16), so an eval set
 that names one ends as "judge not verified", which is also true, since no

@@ -4,6 +4,12 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-06
 
+- Changed: the command reads `PLATFORM_ENVIRONMENT`, as C-009 allows
+  since its version 0.5 (platform pull request 161), and starts a real run
+  only on exactly `development` (R-026). OQ-066 resolved. A real run is
+  no longer blocked by the harness; the guide now says that naming an
+  `evals` command starts real runs on `main`. 3 tests added and the
+  command's tests changed first.
 - Changed: P-011 (b) sent to platform at the owner's word: a change to
   C009-2 letting a consumer read `PLATFORM_ENVIRONMENT`, or a public call
   in the library that gives the environment.

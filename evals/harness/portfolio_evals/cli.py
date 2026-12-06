@@ -61,6 +61,9 @@ OPTIONS: tuple[Option, ...] = (
 #   and the four EVALS_ values the gate's eval job sets in a step with no
 #   secret (OQ-066). A value missing or malformed there ends the command with
 #   status 4 before anything runs; none of them can make a run pass.
+# - PLATFORM_ENVIRONMENT says whether a real run may start (R-026). It is
+#   the one variable of C009-2 a consumer may read (C-009 version 0.5,
+#   platform OQ-073), and only to refuse work in the wrong environment.
 VARIABLES_READ: tuple[str, ...] = (
     "GITHUB_ACTIONS",
     "GITHUB_REF",
@@ -72,7 +75,10 @@ VARIABLES_READ: tuple[str, ...] = (
     "EVALS_KIND",
     "EVALS_RAN_AT",
     "EVALS_RESULT_DIR",
+    "PLATFORM_ENVIRONMENT",
 )
+# The two values C009-2 knows; anything else is neither.
+_ENVIRONMENTS = ("development", "production")
 
 
 def _workflow_variables() -> dict[str, str]:
@@ -135,15 +141,13 @@ _RAN_AT = "%Y-%m-%dT%H:%M:%SZ"
 
 
 def _environment() -> str | None:
-    """The environment this run was started in (R-026).
-
-    Not known yet. The design has the command read `PLATFORM_ENVIRONMENT`,
-    but C009-2 says a consumer's code must not read it, and changing that is
-    a change to C-009, an Active contract (OQ-066 (a); P-011 (b)). Until it
-    is settled the command knows no environment, so a real run ends as did
-    not finish, `wrong_environment`, before any call.
-    """
-    return None
+    """The environment this run was started in (R-026): `development`,
+    `production`, or None for a missing, empty or other value, taken only
+    in its exact form as C009-2 asks. A real run starts only in
+    `development`; anything else ends it as `wrong_environment` before any
+    call."""
+    value = _workflow_variables().get("PLATFORM_ENVIRONMENT")
+    return value if value in _ENVIRONMENTS else None
 
 
 def _run_on_main(workflow: Mapping[str, str]) -> tuple[Any, Path]:
