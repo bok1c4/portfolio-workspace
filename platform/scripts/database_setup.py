@@ -18,8 +18,11 @@ PG* variables in its environment.
 What it does: runs database-setup.sql, then, when it created the roles or
 rotated their passwords, appends the two addresses to the secrets file as
 
-    <PROJECT>_DATABASE_URL (<environment>)=<serving role, pooled address>
-    <PROJECT>_DATABASE_WRITER_URL (<environment>)=<writer role, direct address>
+    <PROJECT>_DATABASE_URL_<ENV> (<environment>)=<serving role, pooled address>
+    <PROJECT>_DATABASE_WRITER_URL_<ENV> (<environment>)=<writer role, direct address>
+
+<ENV> is DEV, PROD or TEST: the name the value has as a GitHub secret
+(owner, 2026-12-06: a secret's name says which environment it is for).
 
 The secrets file is platform/keys/LOCAL-SECRETS.txt, which Git ignores
 (LOCAL_SECRETS_FILE names another place, for the tests). It is created
@@ -53,6 +56,8 @@ from urllib.parse import parse_qs, quote, unquote, urlsplit
 HERE = Path(__file__).resolve().parent
 SQL = HERE / "database-setup.sql"
 ENVIRONMENTS = ("development", "production", "test")
+# The end of a secret's name in GitHub, by environment (design-databases.md).
+SUFFIX = {"development": "DEV", "production": "PROD", "test": "TEST"}
 # The project names C-001 allows: lower case, digits and hyphens.
 PROJECT = re.compile(r"^[a-z][a-z0-9]*(-[a-z0-9]+)*$")
 ALPHABET = string.ascii_letters + string.digits
@@ -232,10 +237,11 @@ def main(argv: list[str]) -> int:
         return 0
 
     upper = schema.upper()
+    suffix = SUFFIX[environment]
     lines = [
-        f"{upper}_DATABASE_URL ({environment})="
+        f"{upper}_DATABASE_URL_{suffix} ({environment})="
         + address(serving, serving_password, pooled_host(admin["host"]), admin),
-        f"{upper}_DATABASE_WRITER_URL ({environment})="
+        f"{upper}_DATABASE_WRITER_URL_{suffix} ({environment})="
         + address(writer, writer_password, admin["host"], admin),
     ]
     target = Path(os.environ.get("LOCAL_SECRETS_FILE", "")
@@ -244,7 +250,8 @@ def main(argv: list[str]) -> int:
     with os.fdopen(descriptor, "a") as handle:
         os.chmod(target, 0o600)
         handle.write("\n".join(lines) + "\n")
-    print(f"database-setup: wrote {upper}_DATABASE_URL and {upper}_DATABASE_WRITER_URL "
+    print(f"database-setup: wrote {upper}_DATABASE_URL_{suffix} and "
+          f"{upper}_DATABASE_WRITER_URL_{suffix} "
           f"({environment}) to {target}")
     print("database-setup: paste them where they are used, add them to the key "
           "record by name, then destroy the file: shred -u " + str(target))
