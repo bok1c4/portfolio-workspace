@@ -86,14 +86,19 @@ or drop a schema.
 
 | Key | Development | Production |
 | --- | --- | --- |
-| Serving address | GitHub `development`, as `<PROJECT>_DATABASE_URL`; the owner's machine | Railway, as `DATABASE_URL` of the project's service only |
-| Writer address | GitHub `development`, as `<PROJECT>_DATABASE_WRITER_URL`; the owner's machine | GitHub `production`, as `<PROJECT>_DATABASE_WRITER_URL` |
+| Serving address | GitHub `development`, as `<PROJECT>_DATABASE_URL_DEV`; the owner's machine | Railway, as `DATABASE_URL` of the project's service only |
+| Writer address | GitHub `development`, as `<PROJECT>_DATABASE_WRITER_URL_DEV`; the owner's machine | GitHub `production`, as `<PROJECT>_DATABASE_WRITER_URL_PROD` |
 | Neon API key | GitHub `development`, as `NEON_API_KEY` | GitHub `production`, as `NEON_API_KEY` |
 
 A GitHub environment is shared by every project, so the secret's name
-there carries the project (`ASK_BORIS_DATABASE_URL`). The workflow step
-that runs a project's command hands it over under the name the project
-reads (`DATABASE_URL`, C011-8). A project lists the names it reads in its
+there carries the project, and it ends in the environment, `_DEV` or
+`_PROD` (`ASK_BORIS_DATABASE_URL_DEV`). The ending was decided by the
+owner on 2026-12-06 ("Keep the _DEV names"), after the first two secrets
+were stored that way: a name then says by itself which database it opens.
+The workflow step that runs a project's command picks the name for its
+environment and hands the value over under the name the project reads
+(`DATABASE_URL`, C011-8), which is the same in both environments.
+A project lists the names it reads in its
 description; `platformctl keys check` compares them with the hosts as it
 does for every key (R-006). The key record gains the provider `neon`,
 with one entry per key and environment.

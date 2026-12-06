@@ -4,6 +4,11 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-06
 
+- Changed: a database secret's name in GitHub ends in the environment:
+  `ASK_BORIS_DATABASE_URL_DEV`, `ASK_BORIS_DATABASE_WRITER_URL_DEV`. The
+  setup script writes those names; the design and the checklist follow.
+  The two development secrets exist under those names (OQ-071).
+  Decided: the owner, in chat on 2026-12-06 ("Keep the _DEV names").
 - Confirmed on Neon: the fixed setup ran for `ask-boris` in development;
   the serving role connects through the pooled address and the writer
   role through the direct one, on Postgres 18.7 with `vector` 0.8.7, and

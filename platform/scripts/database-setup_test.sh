@@ -92,16 +92,20 @@ if setup demo-one && setup demo-two; then ok "R-057 setup runs for two projects"
 fi
 [ "$(stat -c %a "$secrets")" = 600 ] && ok "R-059 the secrets file is readable by the owner only" ||
 	bad "R-059 the secrets file has mode $(stat -c %a "$secrets")"
+grep -q "^DEMO_ONE_DATABASE_URL_TEST (test)=postgresql://demo_one_serving:" "$secrets" &&
+	grep -q "^DEMO_ONE_DATABASE_WRITER_URL_TEST (test)=postgresql://demo_one_writer:" "$secrets" &&
+	ok "R-059 each address is written under its secret name, ending in the environment" ||
+	bad "R-059 the names in the secrets file are not as designed"
 [ "$(wc -l <"$secrets")" = 4 ] && ok "R-059 two addresses for each project" ||
 	bad "R-059 expected 4 lines, got $(wc -l <"$secrets")"
 if grep -q "postgresql://" "$tmp/out"; then bad "R-059 an address was printed"; else
 	ok "R-059 no address is printed"
 fi
 
-one_w=$(address DEMO_ONE_DATABASE_WRITER_URL)
-one_s=$(address DEMO_ONE_DATABASE_URL)
-two_w=$(address DEMO_TWO_DATABASE_WRITER_URL)
-two_s=$(address DEMO_TWO_DATABASE_URL)
+one_w=$(address DEMO_ONE_DATABASE_WRITER_URL_TEST)
+one_s=$(address DEMO_ONE_DATABASE_URL_TEST)
+two_w=$(address DEMO_TWO_DATABASE_WRITER_URL_TEST)
+two_s=$(address DEMO_TWO_DATABASE_URL_TEST)
 
 # --- second run changes nothing ------------------------------------------
 before=$(sha256sum <"$secrets")
@@ -170,16 +174,16 @@ else
 	bad "a half-made project: $(cat "$tmp/out")"
 fi
 if setup demo-half --rotate; then
-	works "R-058 --rotate finishes a half-made project" "$(address DEMO_HALF_DATABASE_WRITER_URL)" \
+	works "R-058 --rotate finishes a half-made project" "$(address DEMO_HALF_DATABASE_WRITER_URL_TEST)" \
 		"create table t (id int); grant select on t to demo_half_serving"
-	works "R-058 its serving role reads what it was granted" "$(address DEMO_HALF_DATABASE_URL)" "select count(*) from t"
+	works "R-058 its serving role reads what it was granted" "$(address DEMO_HALF_DATABASE_URL_TEST)" "select count(*) from t"
 else
 	bad "--rotate on a half-made project failed: $(cat "$tmp/out")"
 fi
 
 # --- rotation ------------------------------------------------------------
 if setup demo-one --rotate; then
-	new_w=$(address DEMO_ONE_DATABASE_WRITER_URL)
+	new_w=$(address DEMO_ONE_DATABASE_WRITER_URL_TEST)
 	[ "$new_w" != "$one_w" ] && ok "R-059 --rotate writes new addresses" || bad "--rotate wrote the same address"
 	refused "R-059 the old password is refused after --rotate" "$one_w" "select 1"
 	works "R-059 the new password works, and the tables are still there" "$new_w" "select count(*) from passages"
