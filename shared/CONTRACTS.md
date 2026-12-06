@@ -87,8 +87,11 @@ Three things follow from that rule:
   preliminary request is answered; that the site's one origin is
   `https://bok1c4.com` and preview deployments are not the site; the path
   and form of the example questions file; the exact form of `resets_at`;
-  how long a sleeping service takes to answer; and three requests about
-  the fake service. It carries a question together with
+  how long a sleeping service takes to answer; and two requests about
+  the fake service (that it keeps needing only the Python standard
+  library, and answers the browser's preliminary request). A third, a way
+  to delay a response, the site withdrew with its design: its browser
+  tests delay and drop responses themselves (site P-013). It carries a question together with
   the earlier turns of the same visit, which the browser supplies (D-059);
   an answer with citations, each a source the visitor can open; the
   distinct results "does not know", "declined", "limit reached" (per
