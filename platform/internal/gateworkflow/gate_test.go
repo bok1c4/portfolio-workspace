@@ -99,10 +99,92 @@ func TestR040TriggersArePullRequestAndPushOnly(t *testing.T) {
 	if len(w.Permissions) != 1 || w.Permissions["contents"] != "read" {
 		t.Fatalf("workflow permissions = %v, want contents: read only", w.Permissions)
 	}
+	// ADR-0007: two jobs set their own permissions, and only these.
+	allowed := map[string]map[string]string{
+		"evals":   {"contents": "read", "actions": "read"},
+		"publish": {"contents": "write", "actions": "read"},
+	}
 	for name, j := range w.Jobs {
-		if j.Permissions != nil {
-			t.Errorf("job %s sets its own permissions; the workflow's read-only token is the only one", name)
+		if j.Permissions == nil {
+			continue
 		}
+		want, ok := allowed[name]
+		got, isMap := j.Permissions.(map[string]any)
+		if !ok || !isMap || len(got) != len(want) {
+			t.Errorf("job %s sets permissions %v; only evals and publish may, as ADR-0007 says", name, j.Permissions)
+			continue
+		}
+		for k, v := range want {
+			if got[k] != v {
+				t.Errorf("job %s: permission %s = %v, want %s", name, k, got[k], v)
+			}
+		}
+	}
+}
+
+// TestR040PublishJobHoldsOnlyTheTokenWhereADR0007Says proves ADR-0007's
+// limits on the one job that may write: push to main only; no environment
+// and no secret; nothing of the project installed; the workflow's token on
+// exactly two steps, one that reads this run's jobs through gh and one
+// that runs the push script; and gate and deploy need it.
+func TestR040PublishJobHoldsOnlyTheTokenWhereADR0007Says(t *testing.T) {
+	w := load(t)
+	j := w.Jobs["publish"]
+	if j == nil {
+		t.Fatal("job publish is missing")
+	}
+	if !strings.Contains(j.If, pushToMain) || !strings.Contains(j.If, "always()") {
+		t.Errorf("if %q: want always() and a push to main", j.If)
+	}
+	if j.Environment != nil || strings.Contains(j.raw, "secrets.") {
+		t.Error("publish names an environment or a secret")
+	}
+	if len(j.Env) > 0 {
+		t.Errorf("job-level env %v", j.Env)
+	}
+	tokened := 0
+	for _, s := range j.Steps {
+		if strings.Contains(s.Run, "${{") {
+			t.Errorf("step %q: a run text holds an expression", s.Name)
+		}
+		if strings.HasPrefix(s.Uses, "actions/checkout@") && s.With["persist-credentials"] != false {
+			t.Errorf("step %q: a checkout keeps a credential", s.Name+s.Uses)
+		}
+		if strings.Contains(s.Run, "install.sh") && strings.Contains(s.Run, "PROJECT") {
+			t.Errorf("the harness is installed with the project under evaluation: %q", s.Run)
+		}
+		has := false
+		for _, v := range s.Env {
+			if strings.Contains(v, "github.token") {
+				has = true
+			}
+		}
+		if !has {
+			continue
+		}
+		tokened++
+		switch {
+		case strings.HasPrefix(s.Run, "job=$(gh api \"repos/$REPO/actions/runs/$RUN_ID/attempts/$ATTEMPT/jobs\""):
+		case s.Run == "bash platform/scripts/push-eval-results.sh eval-results":
+		default:
+			t.Errorf("the token reaches a step that runs %q", s.Run)
+		}
+	}
+	if tokened != 2 {
+		t.Errorf("the token reaches %d steps, want 2", tokened)
+	}
+	for _, name := range []string{"deploy", "gate"} {
+		if !slices.Contains(needs(w.Jobs[name]), "publish") {
+			t.Errorf("%s does not need publish", name)
+		}
+	}
+	raw, err := os.ReadFile("../../scripts/push-eval-results.sh")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(string(raw), "ref=refs/heads/eval-results") || strings.Count(string(raw), "git push") != 1 ||
+		!strings.Contains(string(raw), `git push -q origin "HEAD:$ref"`) {
+		t.Error("the push script must push HEAD to refs/heads/eval-results and nothing else")
 	}
 }
 
