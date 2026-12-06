@@ -4,6 +4,12 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-06
 
+- Added: tests that every response of both requests, whatever its
+  status, can be read by a page of the site and that the fake needs only
+  Python's standard library (`tests/test_service.py`,
+  `tests/test_fake_service.py`), for the site's points on C-006. OQ-062
+  records the site's seven points and this project's answers; a draft of
+  C-006 version 0.6 and two spec amendments wait on the owner.
 - Changed: the code follows amendments S-29 to S-31. The ready check
   answers from the running process and uses no store (`service.py`). The
   pipeline no longer asks for the index before a question is opened and

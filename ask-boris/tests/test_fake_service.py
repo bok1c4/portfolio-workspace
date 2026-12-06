@@ -12,6 +12,8 @@ this process and talk to it there; nothing leaves the machine.
 import ast
 import inspect
 import json
+import subprocess
+import sys
 import threading
 import urllib.error
 import urllib.request
@@ -299,6 +301,63 @@ def test_r046_the_fake_imports_nothing_that_could_call_a_model_or_reach_out():
         "ask_boris.results",
     }
     assert _imports(PACKAGE / "fake_service.py") <= allowed
+
+
+def test_r046_the_fake_needs_nothing_beyond_pythons_standard_library():
+    # The site's tests start it in another repository (site SPEC.md, "The
+    # site's agreement to C-006", point 7). Imported in a fresh interpreter
+    # with only this folder on the path, every module it loads is the
+    # standard library's or this package's. `-S` leaves out the
+    # machine's own site set-up, which is not the fake's.
+    script = (
+        "import sys; import ask_boris.fake_service; "
+        "print('\\n'.join(sorted({m.split('.')[0] for m in sys.modules})))"
+    )
+    loaded = subprocess.run(
+        [
+            sys.executable,
+            "-I",
+            "-S",
+            "-c",
+            f"import sys; sys.path.insert(0, {str(PACKAGE.parent)!r}); " + script,
+        ],
+        capture_output=True,
+        text=True,
+        check=True,
+    ).stdout.split()
+    outside = {
+        name
+        for name in loaded
+        if name not in sys.stdlib_module_names
+        and name not in ("ask_boris", "__main__")
+        and not name.startswith("_")
+    }
+    assert outside == set()
+
+
+def test_r046_every_response_of_the_fake_is_readable_by_its_origin():
+    server = fake_service.make_server(port=0, origin="http://localhost:3000")
+    thread = threading.Thread(
+        target=server.serve_forever, kwargs={"poll_interval": 0.01}, daemon=True
+    )
+    thread.start()
+    base = f"http://127.0.0.1:{server.server_address[1]}"
+    try:
+        for question, status in [
+            ("fake: limit_reached daily", 429),
+            ("fake: unavailable", 503),
+            ("fake: no_capacity", 503),
+            ("fake: invalid_request", 400),
+        ]:
+            got, _, headers = _call(
+                f"{base}/v1/questions", {"question": question}, origin="http://localhost:3000"
+            )
+            assert got == status
+            assert headers["Access-Control-Allow-Origin"] == "http://localhost:3000"
+    finally:
+        server.shutdown()
+        server.server_close()
+        thread.join(timeout=5)
 
 
 def test_r046_the_fake_listens_on_the_loopback_address_only():
