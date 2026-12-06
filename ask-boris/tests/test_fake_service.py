@@ -15,6 +15,7 @@ import json
 import subprocess
 import sys
 import threading
+import time
 import urllib.error
 import urllib.request
 from pathlib import Path
@@ -293,7 +294,9 @@ def test_r046_the_fake_imports_nothing_that_could_call_a_model_or_reach_out():
     allowed = {
         "argparse",
         "json",
+        "math",
         "sys",
+        "time",
         "datetime",
         "http.server",
         "ask_boris",
@@ -303,11 +306,11 @@ def test_r046_the_fake_imports_nothing_that_could_call_a_model_or_reach_out():
     assert _imports(PACKAGE / "fake_service.py") <= allowed
 
 
-def test_r046_the_fake_needs_nothing_beyond_pythons_standard_library():
-    # The site's tests start it in another repository (site SPEC.md, "The
-    # site's agreement to C-006", point 7). Imported in a fresh interpreter
-    # with only this folder on the path, every module it loads is the
-    # standard library's or this package's. `-S` leaves out the
+def test_r046_s34_the_fake_needs_nothing_beyond_pythons_standard_library():
+    # R-046, fifth criterion (S-34). The site's tests start it in another
+    # repository (site SPEC.md, "The site's agreement to C-006", point 7).
+    # Imported in a fresh interpreter with only this folder on the path,
+    # every module it loads is the standard library's or this package's. `-S` leaves out the
     # machine's own site set-up, which is not the fake's.
     script = (
         "import sys; import ask_boris.fake_service; "
@@ -358,6 +361,102 @@ def test_r046_every_response_of_the_fake_is_readable_by_its_origin():
         server.shutdown()
         server.server_close()
         thread.join(timeout=5)
+
+
+# --- R-046, sixth criterion: a delay for the ready check or questions (S-34) --
+
+
+def _serving(server):
+    thread = threading.Thread(
+        target=server.serve_forever, kwargs={"poll_interval": 0.01}, daemon=True
+    )
+    thread.start()
+    return f"http://127.0.0.1:{server.server_address[1]}", thread
+
+
+def _stop(server, thread) -> None:
+    server.shutdown()
+    server.server_close()
+    thread.join(timeout=5)
+
+
+def _timed(call):
+    started = time.monotonic()
+    answer = call()
+    return answer, time.monotonic() - started
+
+
+def test_r046_s34_started_with_a_ready_delay_the_ready_check_answers_no_sooner():
+    server = fake_service.make_server(port=0, ready_delay=0.4)
+    base, thread = _serving(server)
+    try:
+        (status, body, _), took = _timed(lambda: _call(f"{base}/v1/ready"))
+        assert (status, body) == (200, {"ready": True})
+        assert took >= 0.4
+        # Only the ready check waits.
+        (status, _, _), took = _timed(lambda: _ask(base, "fake: answered"))
+        assert status == 200
+        assert took < 0.4
+    finally:
+        _stop(server, thread)
+
+
+def test_r046_s34_started_with_a_question_delay_every_question_answers_no_sooner():
+    server = fake_service.make_server(port=0, question_delay=0.4)
+    base, thread = _serving(server)
+    try:
+        for question, status in [("fake: answered", 200), ("fake: unavailable", 503)]:
+            (got, _, _), took = _timed(lambda q=question: _ask(base, q))
+            assert got == status
+            assert took >= 0.4
+        # A refused question waits too: the page sees what it would see.
+        (got, _, _), took = _timed(lambda: _call(f"{base}/v1/questions", {"wrong": 1}))
+        assert got == 400
+        assert took >= 0.4
+        # Only questions wait.
+        (got, _, _), took = _timed(lambda: _call(f"{base}/v1/ready"))
+        assert got == 200
+        assert took < 0.4
+    finally:
+        _stop(server, thread)
+
+
+def test_r046_s34_without_a_delay_nothing_waits(fake):
+    for call in (lambda: _call(f"{fake}/v1/ready"), lambda: _ask(fake, "fake: answered")):
+        _, took = _timed(call)
+        assert took < 0.4
+
+
+def test_r046_s34_the_delays_are_given_when_the_fake_is_started(monkeypatch, capsys):
+    made = {}
+
+    class _Stopped:
+        server_address = ("127.0.0.1", 0)
+
+        def serve_forever(self):
+            raise KeyboardInterrupt
+
+        def server_close(self):
+            pass
+
+    def make_server(**given):
+        made.update(given)
+        return _Stopped()
+
+    monkeypatch.setattr(fake_service, "make_server", make_server)
+    argv = ["--port", "0", "--ready-delay", "2.5", "--question-delay", "8"]
+    assert fake_service.main(argv) == 0
+    assert made["ready_delay"] == 2.5
+    assert made["question_delay"] == 8.0
+    capsys.readouterr()
+
+
+@pytest.mark.parametrize("option", ["--ready-delay", "--question-delay"])
+@pytest.mark.parametrize("value", ["-1", "soon", "inf", "nan"])
+def test_r046_s34_a_delay_is_a_finite_number_of_seconds_not_below_zero(option, value, capsys):
+    with pytest.raises(SystemExit):
+        fake_service.main([option, value, "--list"])
+    capsys.readouterr()
 
 
 def test_r046_the_fake_listens_on_the_loopback_address_only():

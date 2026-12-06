@@ -4,6 +4,12 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-06
 
+- Added: `platformctl railway sleep-test` (T-18, second part; R-026): one
+  request to the service, then Railway is read once a minute until the
+  service's deployment is `SLEEPING`, at most 12 minutes; a second request
+  measures the wake. `.github/workflows/weekly.yml` runs it on Mondays
+  behind a new switch `PLATFORM_WEEKLY_ENABLED`, unset (OQ-074). Tested
+  with a fake clock and a fake Railway only.
 - Added: `platformctl railway verify` and `internal/railwayverify` (T-18,
   first part; R-026, R-027, R-031, R-052): reads the Railway project's
   services, volumes, deploy triggers and usage limits with read-only
