@@ -1,6 +1,8 @@
 package main
 
 import (
+	"net/http"
+	"net/http/httptest"
 	"path/filepath"
 	"strings"
 	"testing"
@@ -134,5 +136,47 @@ func TestR005HasCommandSaysWhetherAnEvalSetIsNamed(t *testing.T) {
 		if status != 0 || strings.TrimSpace(out) != c.want {
 			t.Errorf("%s %s --has-command: status %d, output %q, want 0 and %q", c.what, c.project, status, out, c.want)
 		}
+	}
+}
+
+// TestR061DatabaseUsageCommand proves the command around the reading: it
+// takes the key from NEON_API_KEY, never prints it, and exits 0 within
+// every limit and 1 with a warning or a failed reading.
+func TestR061DatabaseUsageCommand(t *testing.T) {
+	answers := map[string]string{
+		"/projects/p": `{"project":{"active_time_seconds":360000,"synthetic_storage_size":30000000,` +
+			`"consumption_period_start":"2026-12-01T00:00:00Z","consumption_period_end":"2027-01-01T00:00:00Z"}}`,
+		"/projects/p/endpoints": `{"endpoints":[{"autoscaling_limit_max_cu":0.25}]}`,
+	}
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.Header.Get("Authorization") != "Bearer key-under-test" {
+			w.WriteHeader(http.StatusUnauthorized)
+			return
+		}
+		_, _ = w.Write([]byte(answers[r.URL.Path]))
+	}))
+	defer srv.Close()
+
+	t.Setenv("NEON_API_KEY", "key-under-test")
+	status, out, errOut := exec(t, "database", "usage", "--project", "p", "--api", srv.URL, "--now", "2026-12-16T12:00:00Z")
+	if status != 0 || !strings.Contains(out, "25.00 of 100 compute-hours") || !strings.Contains(out, "within every limit") {
+		t.Fatalf("status %d, output %q %q", status, out, errOut)
+	}
+	if strings.Contains(out+errOut, "key-under-test") {
+		t.Fatal("the key was printed")
+	}
+	status, out, _ = exec(t, "database", "usage", "--project", "p", "--api", srv.URL, "--now", "2026-12-02T00:00:00Z")
+	if status != 1 || !strings.Contains(out, "at this pace") {
+		t.Fatalf("25 compute-hours in the first day must warn; status %d, %q", status, out)
+	}
+
+	t.Setenv("NEON_API_KEY", "wrong")
+	status, out, _ = exec(t, "database", "usage", "--project", "p", "--api", srv.URL)
+	if status != 1 || !strings.Contains(out, "HTTP 401") {
+		t.Fatalf("a refused key must fail the reading; status %d, %q", status, out)
+	}
+	t.Setenv("NEON_API_KEY", "")
+	if status, _, _ := exec(t, "database", "usage", "--project", "p"); status != 2 {
+		t.Fatalf("no key: status %d, want 2", status)
 	}
 }
