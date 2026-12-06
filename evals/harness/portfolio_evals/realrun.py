@@ -14,10 +14,11 @@ in CI is given neither: it gets its verdict and writes no file (R-037). So
 is the environment (R-026), which the command reads as C009-2 allows.
 
 Which judges are verified is read from the results root the run is
-handed. The command hands none yet, because how the gate tells it where
-its checkout of the results is waits on platform (P-010 (2)); so an eval
-set that names a judged check ends as "judge not verified", which is also
-true, since no judge has been measured. Not built here yet: what is left
+handed: on `main` in CI, the checkout the gate's eval job names in
+`EVALS_RESULTS_ROOT` (P-010 (2)). Until platform builds that checkout the
+command hands none, so an eval set that names a judged check ends as
+"judge not verified", which is also true, since no judge has been
+measured. Not built here yet: what is left
 of the day's allowance (R-021, T-20).
 """
 

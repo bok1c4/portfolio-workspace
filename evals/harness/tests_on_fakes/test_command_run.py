@@ -156,5 +156,48 @@ class InDevelopment(TheCommandRuns):
         self.assertEqual(list(self.out.iterdir()), [])
 
 
+JUDGED = EVAL_SET.replace("checks: [outcome_is, has_citation]",
+                          "checks: [outcome_is, has_citation, supported_by_sources]")
+
+
+class TheResultsRoot(TheCommandRuns):
+    """Where a run on `main` reads the judges' measurements (R-014): the
+    checkout the gate's eval job names in `EVALS_RESULTS_ROOT` (P-010 (2),
+    agreed with platform in its OQ-072)."""
+
+    def handed(self, workflow: dict[str, str]) -> object:
+        from portfolio_evals import realrun
+
+        with mock.patch.object(realrun, "run", wraps=realrun.run) as run:
+            self.run_command(workflow)
+        return run.call_args.kwargs["results_root"]
+
+    def test_r014_on_main_the_run_is_handed_the_checkout_the_workflow_names(self) -> None:
+        checkout = Path(self._tmp.name) / "eval-results"
+        checkout.mkdir()
+        self.assertEqual(self.handed(self.on_main(EVALS_RESULTS_ROOT=str(checkout))), checkout)
+
+    def test_r014_on_main_without_the_variable_the_run_is_handed_none(self) -> None:
+        for workflow in (self.on_main(), self.on_main(EVALS_RESULTS_ROOT="")):
+            with self.subTest(workflow=workflow.get("EVALS_RESULTS_ROOT")):
+                for path in self.out.iterdir():
+                    path.unlink()
+                self.assertIsNone(self.handed(workflow))
+
+    def test_r014_r037_off_main_the_variable_is_not_read(self) -> None:
+        checkout = Path(self._tmp.name) / "eval-results"
+        checkout.mkdir()
+        self.assertIsNone(self.handed(dict(NOT_IN_CI, EVALS_RESULTS_ROOT=str(checkout))))
+
+    def test_r014_r027_a_judged_set_with_an_empty_checkout_ends_before_any_call(self) -> None:
+        checkout = Path(self._tmp.name) / "eval-results"
+        checkout.mkdir()
+        self.file.write_text(JUDGED)
+        status, out, err = self.run_command(self.on_main(EVALS_RESULTS_ROOT=str(checkout)))
+        self.assertEqual(status, ExitStatus.DID_NOT_FINISH.value)
+        self.assertEqual(self.written()["reason"], "judge_not_verified")
+        self.assertEqual(entry.RECEIVED, [])
+
+
 if __name__ == "__main__":
     unittest.main()

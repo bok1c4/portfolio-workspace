@@ -108,11 +108,13 @@ written first:
   verifies nothing. A judged check with no verified judge ends the run
   before any call. For each case the first verified judge of another
   family than every model that answered is chosen (R-013), and the result
-  lists the agreements used. Proven on platform's fakes. The command hands
-  the run no results root yet: the spelling `EVALS_RESULTS_ROOT` is
-  proposed to platform in P-010 (2), so a real run with a judged check
-  still ends as "judge not verified". A dry run makes no judge call
-  (OQ-070).
+  lists the agreements used. Proven on platform's fakes. On `main` in CI
+  the command reads the results root from `EVALS_RESULTS_ROOT`, the name
+  platform accepted (P-010 (2), its OQ-072), at the owner's word in chat.
+  Nothing sets it until platform builds the checkout of `eval-results`,
+  which waits on the owner's decision on write permission (SQ-019), so a
+  real run with a judged check still ends as "judge not verified". A dry
+  run makes no judge call (OQ-070).
 
 - T-18 and T-24: publishing. `python -m portfolio_evals publish` adds a
   job's result file to a checkout of the results place as
