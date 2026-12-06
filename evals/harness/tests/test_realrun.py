@@ -13,7 +13,7 @@ import unittest
 from pathlib import Path
 
 from portfolio_evals import ending, realrun, result, schema
-from portfolio_evals.evalset_file import Loaded
+from portfolio_evals.evalset import Loaded
 from portfolio_evals.status import ExitStatus
 from tests.fake_project import entry
 from tests.test_result import IDENTITY

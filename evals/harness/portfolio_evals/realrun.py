@@ -27,7 +27,7 @@ from pathlib import Path
 from typing import Any, TextIO
 
 from portfolio_evals import allowance, ending, result, runner, verdict
-from portfolio_evals.evalset_file import Loaded
+from portfolio_evals.evalset import Loaded
 from portfolio_evals.status import ExitStatus
 
 DEVELOPMENT = "development"
