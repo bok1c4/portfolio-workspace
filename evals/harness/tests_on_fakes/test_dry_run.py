@@ -137,10 +137,18 @@ class DryRun(unittest.TestCase):
                                                 "GITHUB_REF": "refs/pull/7/merge"})
         self.assertEqual(done.returncode, 0, done.stderr)
 
-    def test_r024_a_real_run_is_not_built_and_is_never_a_pass(self) -> None:
+    def test_r024_r026_without_dry_it_is_a_real_run_that_ends_before_any_call(self) -> None:
+        # The command does not know the environment yet (OQ-066 (a)), so a
+        # real run of the example ends as did not finish, never as a pass.
+        log = self.project / "called.log"
+        self.change_feature(
+            'def _find(question):',
+            f'def _find(question):\n    open({str(log)!r}, "a").write(question + "\\n")',
+        )
         done = self.command()
-        self.assertEqual(done.returncode, 4)
-        self.assertIn("not built yet", done.stderr)
+        self.assertEqual(done.returncode, 2, done.stderr)
+        self.assertIn("not started in development", done.stdout)
+        self.assertFalse(log.exists())
 
 
 if __name__ == "__main__":

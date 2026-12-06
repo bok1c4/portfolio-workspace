@@ -77,9 +77,11 @@ written first:
   running, and on `main` writes the one result file, whatever the end. A
   run that is not on `main` gets its verdict and writes no file. It is
   proven on the fake project and, through platform's library, on the
-  guide's example on the fakes. The command does not start it yet: how the
-  command learns the environment, who the run is and where the file goes
-  is open (OQ-066), so `run` without `--dry` still ends with status 4. An
+  guide's example on the fakes. Since 2026-12-06 the command starts it: on
+  `main` in CI it reads who the run is and where its result goes from the
+  gate's eval job, and a refused eval set leaves a result too. The command
+  does not yet know the environment (OQ-066 (a)), so every real run ends
+  as did not finish, `wrong_environment`, before any call. An
   eval set with a judged check ends as "judge not verified" until a judge
   exists (T-15 to T-17).
 
@@ -130,8 +132,9 @@ since platform's pull request 119.
 
 ## Next
 
-Wiring the run into the command once OQ-066 is answered; then the
-judge (T-15 to T-17). The first slice of the design (T-01 to T-14, T-18,
+Settling how the command learns the environment (OQ-066 (a)), which is
+all that stands between the command and a real run; then the judge (T-15
+to T-17). The first slice of the design (T-01 to T-14, T-18,
 T-24) is built except T-02, which waits on platform.
 
 ## Not started, and why
@@ -145,7 +148,9 @@ T-24) is built except T-02, which waits on platform.
 
 - `ask-boris` and the owner: whether an entry point's callable is held to
   the project's own package (OQ-054). Hardening; it blocks nothing.
-- `platform`: what the command is told by the step that starts it
-  (OQ-066; P-010, P-011 (b)). It blocks the real run from the command.
+- `platform` and the owner: whether the harness may read
+  `PLATFORM_ENVIRONMENT`, a change to C-009 (OQ-066 (a); P-011 (b)). It
+  blocks every real run. Until it is settled a project that names an
+  `evals` command fails the gate on `main` with `wrong_environment`.
 - `platform`: P-006 (a), P-010, P-011, and its side of SQ-019 (all in its
   OQ-064, none built).

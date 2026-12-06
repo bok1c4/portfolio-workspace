@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import ast
 import io
+import tempfile
 import unittest
 from contextlib import redirect_stderr, redirect_stdout
 from pathlib import Path
@@ -186,22 +187,36 @@ class NothingRelaxesARun(unittest.TestCase):
 
     def test_r025_the_one_reader_returns_only_declared_variables(self) -> None:
         everything = {"GITHUB_ACTIONS": "true", "GITHUB_REF": "refs/heads/main",
-                      "EVALS_RELAX": "1", "GITHUB_TOKEN": "MARKER"}
+                      "EVALS_PROJECT": "example", "EVALS_RELAX": "1", "GITHUB_TOKEN": "MARKER",
+                      "PLATFORM_ENVIRONMENT": "development"}
         with mock.patch.dict("os.environ", everything, clear=True):
             self.assertEqual(cli._workflow_variables(),
-                             {"GITHUB_ACTIONS": "true", "GITHUB_REF": "refs/heads/main"})
+                             {"GITHUB_ACTIONS": "true", "GITHUB_REF": "refs/heads/main",
+                              "EVALS_PROJECT": "example"})
 
-    def test_r025_the_harness_declares_exactly_the_two_workflow_variables(self) -> None:
-        # Adding a variable means changing this test and looking at R-025 again.
-        self.assertEqual(tuple(cli.VARIABLES_READ), ("GITHUB_ACTIONS", "GITHUB_REF"))
+    def test_r025_the_harness_declares_exactly_the_workflow_variables(self) -> None:
+        # Adding a variable means changing this test and looking at R-025
+        # again. The two GitHub sets say whether this is a run on main in CI;
+        # the others say who such a run is and where its result goes (R-049;
+        # set by the gate's eval job, OQ-066). None is a key, and the
+        # environment variable of C009-2 is not among them.
+        self.assertEqual(tuple(cli.VARIABLES_READ), (
+            "GITHUB_ACTIONS", "GITHUB_REF", "GITHUB_SHA", "GITHUB_SERVER_URL",
+            "GITHUB_REPOSITORY", "GITHUB_RUN_ID", "EVALS_PROJECT", "EVALS_KIND",
+            "EVALS_RAN_AT", "EVALS_RESULT_DIR"))
 
     def test_r025_the_declared_variables_can_only_refuse(self) -> None:
-        # Whatever the two variables hold, a run that is not built to pass
-        # does not pass: the only thing they decide is refusing `--dry` on main.
+        # Whatever the variables hold, an eval set that cannot be read never
+        # passes: they decide whether this is a run on main, who it is and
+        # where its result goes, and can refuse; they cannot make it pass.
+        identity = {"GITHUB_SHA": "0" * 40, "EVALS_PROJECT": "example",
+                    "EVALS_KIND": "eval", "EVALS_RAN_AT": "2026-12-06T17:27:18Z"}
         for value in ("true", "false", "", "1"):
             for ref in ("refs/heads/main", "refs/pull/7/merge", ""):
-                with self.subTest(actions=value, ref=ref), mock.patch.dict(
-                    "os.environ", {"GITHUB_ACTIONS": value, "GITHUB_REF": ref}
+                with self.subTest(actions=value, ref=ref), \
+                        tempfile.TemporaryDirectory() as folder, mock.patch.dict(
+                    "os.environ", {"GITHUB_ACTIONS": value, "GITHUB_REF": ref,
+                                   "EVALS_RESULT_DIR": folder, **identity}
                 ):
                     for argv in (["run", "no-such-file.yaml"],
                                  ["run", "--dry", "no-such-file.yaml"]):

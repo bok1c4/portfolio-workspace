@@ -4,6 +4,16 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-06
 
+- Added: the command starts a real run (OQ-066, at the owner's word in
+  chat). On `main` in CI it reads who the run is and where its result goes
+  from the gate's eval job (`GITHUB_SHA`, the run's address, and the four
+  `EVALS_` values platform's pull request 155 sets), refuses with status 4
+  when one is missing or malformed, and every end leaves one result, a
+  refused eval set included. The harness's declared variables grow from
+  two to ten; none is a key. It does not read `PLATFORM_ENVIRONMENT`
+  (C009-2), so every real run ends as `wrong_environment` before any call
+  until OQ-066 (a) is settled. 11 tests, written first, and three older
+  ones changed. The guide says not to name an `evals` command yet.
 - Decided: three changes to C-010, rule C010-6, drafted in OQ-069 and
   approved as worded by the owner in chat on 2026-12-06, before the
   contract is Active. (1) `last_passed` says which version last passed

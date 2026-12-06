@@ -15,11 +15,14 @@ Read this first, so you plan with what is built.
 | Checking an eval set against C-005 and against your spec | Built |
 | A dry run (`--dry`) on platform's fakes | Built |
 | The eleven fixed checks | Built |
-| A real run to a verdict and a published result | Not built yet |
+| A real run to a verdict and a result file | Built, but it ends as "not started in development" before any call until the harness can learn its environment |
+| Publishing a result | Built on the harness's side; the publish job is platform's and not built |
 | The two judged checks | Not built yet; an eval set may name them and is checked, but no judge scores them |
 
 So today you can write your eval set and entry points and have a dry run
-accept them. You cannot yet get a score.
+accept them. You cannot yet get a score. Do not write the `evals` command
+into your `platform.yaml` until a real run can start: on `main` it would
+end as did not finish and fail the gate.
 
 ## The four things a project writes
 
