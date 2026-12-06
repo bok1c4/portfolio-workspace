@@ -14,20 +14,22 @@ command does not start a real run.
 
 What is not built here yet: judged checks (T-15, T-16), so an eval set
 that names one ends as "judge not verified", which is also true, since no
-judge has been measured; what is left of the day's allowance (R-021, T-20);
-and telemetry (T-13).
+judge has been measured; and what is left of the day's allowance (R-021,
+T-20).
 """
 
 from __future__ import annotations
 
 import os
 import sys
+from contextlib import nullcontext
 from collections.abc import Callable, Mapping
 from pathlib import Path
 from typing import Any, TextIO
 
 from portfolio_evals import allowance, ending, result, runner, usagefile, verdict
 from portfolio_evals import families as family_list
+from portfolio_evals import telemetry as run_telemetry
 from portfolio_evals.evalset import Loaded
 from portfolio_evals.status import ExitStatus
 
@@ -65,6 +67,7 @@ def run(  # noqa: PLR0913 - what a run is handed, each named
     folder: Path | None = None,
     families: Mapping[str, str] | None = None,
     refusals: ending.Refusals | None = None,
+    telemetry: run_telemetry.Reporter | None = None,
     out: TextIO | None = None,
     leave: Callable[[int], None] = os._exit,
 ) -> ExitStatus:
@@ -128,11 +131,19 @@ def run(  # noqa: PLR0913 - what a run is handed, each named
 
     if refusals is None:
         refusals = ending.library_refusals()
+    # R-038: the preparation and each case are a unit of work in telemetry.
+    # A reporter that cannot be set up does nothing.
+    reporter = run_telemetry.start(eval_set.project) if telemetry is None else telemetry
     try:
-        prepared[0] = runner.prepare(eval_set)
+        with reporter.preparation() if eval_set.prepare is not None else nullcontext():
+            prepared[0] = runner.prepare(eval_set)
         leave_usage()
         results = runner.run_cases(
-            eval_set, stop_on=ending.stop_on(refusals), meter=meter, deadline=deadline
+            eval_set,
+            stop_on=ending.stop_on(refusals),
+            meter=meter,
+            deadline=deadline,
+            around=reporter.case,
         )
     except Exception as error:  # noqa: BLE001 - told apart just below
         reason = ending.reason_for(error, refusals)
@@ -142,6 +153,8 @@ def run(  # noqa: PLR0913 - what a run is handed, each named
         # The runner's own message names a kind only (R-042).
         failed_preparation = isinstance(error, runner.PreparationFailed)
         return end(reason, str(error) if failed_preparation else None)
+    finally:
+        reporter.close()
 
     # R-020: the totals once more, so a last case that crossed a limit, or
     # usage nobody reported, gets no verdict.

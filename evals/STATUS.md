@@ -8,7 +8,7 @@
 | Brief | Approved 2026-12-04, amended 2026-12-04 |
 | Spec | Approved 2026-12-04, amended 2026-12-04, 2026-12-05 and 2026-12-06 |
 | Design document | Approved 2026-12-05 |
-| Code | In progress: T-01, T-03 to T-12, T-14, T-18, T-24 and T-25 built; the run itself built up to the command |
+| Code | In progress: T-01, T-03 to T-14, T-18, T-24 and T-25 built; the run itself built up to the command |
 | Eval set and published result | None |
 | Live deployment | None |
 
@@ -111,6 +111,13 @@ written first:
   read from Cloudflare's pages; the fallback model's is not stated on its
   provider's page and is listed as `recursive`, accepted by the owner
   (OQ-040).
+- T-13: telemetry. A run reports each case, and its preparation, as one
+  unit of work through platform's helper, as development, under the
+  project `evals` and the service `harness` with the evaluated project
+  as an attribute. Nothing of an error's text is sent. A helper that is
+  missing, or a store that is not configured, unreachable or refusing,
+  leaves the verdict as it was. The names are the design's proposal and
+  wait for platform's confirmation (OQ-032). A dry run sends none.
 
 `sh evals/bin/test.sh` runs two stages: tests on the standard library
 only, with no install and no network; and tests through platform's library
@@ -121,9 +128,9 @@ since platform's pull request 119.
 
 ## Next
 
-Wiring the run into the command once OQ-066 is answered; T-13
-(telemetry, OQ-032), then the judge (T-15
-to T-17).
+Wiring the run into the command once OQ-066 is answered; then the
+judge (T-15 to T-17). The first slice of the design (T-01 to T-14, T-18,
+T-24) is built except T-02, which waits on platform.
 
 ## Not started, and why
 
