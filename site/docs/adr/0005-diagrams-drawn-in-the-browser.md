@@ -1,6 +1,6 @@
 # ADR-0005: Diagrams are drawn in the browser
 
-- Status: Proposed
+- Status: Accepted
 - Date: 2026-12-06
 - Related: R-012, R-019, R-026, R-064
 

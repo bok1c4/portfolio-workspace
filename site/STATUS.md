@@ -7,30 +7,28 @@
 | --- | --- |
 | Brief | Approved 2026-12-04 |
 | Spec | Approved 2026-12-06 |
-| Design document | Draft, awaiting the owner's approval |
-| Code | An existing site is live at bok1c4.com from its own repository (D-037). No code of this project yet (blocked on approved design document) |
+| Design document | Approved 2026-12-06 |
+| Code | An existing site is live at bok1c4.com from its own repository (D-037). No code of this project yet (waits for the owner's word to enter build, D-022) |
 | Eval set and published result | None. The site has no AI feature; it publishes its own uptime and page scores instead (D-065) |
 | Live deployment | The existing site is live. Nothing of this project is deployed |
 
 ## Now
 
-docs/design.md is drafted, with ADR-0001 to ADR-0005, and waits for the
-owner's approval. The owner started the design on 2026-12-06, relayed by
-the coordinating session. The owner's answers of that day for the design
-are OQ-036 to OQ-038 in OPEN_QUESTIONS.md.
+docs/design.md and ADR-0001 to ADR-0005 were approved by the owner in chat
+on 2026-12-06. Brief, spec and design are all approved. C-006 and C-010
+are Active.
 
-SPEC.md (R-001 to R-069) was approved by the owner on 2026-12-06. C-006
-and C-010 are Active.
+No code is written. The build happens in the site's own repository and
+starts only on the owner's word (D-022; OQ-035).
 
 ## Next
 
-After the design is approved: the build, in the site's own repository,
-when the owner says the site may enter build (D-022; OQ-035). Slice 1
-needs nothing from another project.
+The build, slice 1 first (tasks T-01 to T-16 of docs/design.md), which
+needs nothing from another project. Before T-04 the owner's one-time steps
+for the deploy key and the settings (OQ-018).
 
 ## Blocked on
 
-- The owner's approval of docs/design.md.
 - Proposal P-013 in OPEN_QUESTIONS.md, for the coordinating session.
 - The six open points on C-006, with `ask-boris` (SPEC.md, "Interfaces").
 - C-014 has no file yet; it waits on what `ask-boris` needs (OQ-033).

@@ -1,6 +1,6 @@
 # ADR-0002: The build fetches the workspace by Git, at fixed commits
 
-- Status: Proposed
+- Status: Accepted
 - Date: 2026-12-06
 - Related: R-009, R-020, R-063, R-068, R-069, D-060, D-064, D-071, C-010, SQ-019
 

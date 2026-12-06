@@ -4,6 +4,8 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-06
 
+- Decided: docs/design.md approved by the owner in chat, with ADR-0001 to
+  ADR-0005, now Accepted, and the answer to OQ-030 (D-008).
 - Added: docs/design.md drafted, with ADR-0001 to ADR-0005 (static files
   only; the workspace fetched by Git at build; the timer asks the live
   site; deploy from the workflow after measuring; diagrams drawn in the

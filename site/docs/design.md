@@ -1,6 +1,6 @@
 # Design: site
 
-- Status: Draft, awaiting the owner's approval
+- Status: Approved 2026-12-06
 - Spec: approved 2026-12-06
 - Last updated: 2026-12-06
 
@@ -10,8 +10,9 @@ R-069), from a read of the site's repository `bok1c4/prtf` at its commit
 (version 0.5) and C-010 (format version 1), and from the owner's answers in
 chat that day (OPEN_QUESTIONS.md, OQ-036 to OQ-038).
 
-It says how the spec is met. No code is written before the owner approves
-it. Five decisions with a real alternative are recorded as ADR-0001 to
+It says how the spec is met. Approved by the owner in chat on 2026-12-06;
+the approval covers the five decision records and the answer to OQ-030
+under "What is written where". Five decisions with a real alternative are recorded as ADR-0001 to
 ADR-0005 in `adr/`.
 
 Facts this design rests on that nobody has tried yet are marked

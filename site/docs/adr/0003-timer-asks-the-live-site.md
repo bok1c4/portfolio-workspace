@@ -1,6 +1,6 @@
 # ADR-0003: The timer compares the workspace with what the live site says it was built from
 
-- Status: Proposed
+- Status: Accepted
 - Date: 2026-12-06
 - Related: R-020, R-021, R-059, D-071, OQ-031
 

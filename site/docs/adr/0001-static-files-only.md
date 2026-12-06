@@ -1,6 +1,6 @@
 # ADR-0001: The site is built as static files only
 
-- Status: Proposed
+- Status: Accepted
 - Date: 2026-12-06
 - Related: R-001, R-019, R-060, D-067, OQ-037
 
