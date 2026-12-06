@@ -1,7 +1,7 @@
 # Amendments to SPEC.md: ask-boris
 
 - Status: Approved (S-1 to S-17 on 2026-12-04, S-18 to S-28 on 2026-12-05,
-  S-29 to S-32 on 2026-12-06)
+  S-29 to S-34 on 2026-12-06)
 - Date: 2026-12-04
 - Applies to: SPEC.md as approved on 2026-12-04, and
   `contracts/c-006-question-answering.md` (version 0.1 for S-1 to S-16,
@@ -881,3 +881,71 @@ ready check answers from the running process; the day's numbers follow
 S-32; and the service's start time, which the ready check used to add to
 the day's row, is kept in the process and added with the first question
 that writes a row.
+
+## S-33 and S-34: the site's points on C-006
+
+Approved by the owner in chat on 2026-12-06 ("Approve all three": C-006
+version 0.6, S-33 and S-34). They are written into SPEC.md, into C-006,
+version 0.6, and into docs/design.md.
+
+Why: the site's spec, approved on 2026-12-06, agreed to C-006 at version
+0.5 and listed seven points on it (site SPEC.md, "The site's agreement to
+C-006"; OPEN_QUESTIONS.md, OQ-062). Points (1) to (4) are written into the
+contract; (1) and (7) change this spec. Points (5) and (6) need no change.
+
+### C-006, version 0.6
+
+C006-2: "Every response of both requests, whatever its status (`400`,
+`429` and `503` included), lets a page of the site's origin read it, and
+the browser's preliminary request for either is answered. No other origin
+is let read anything. The site has one origin, `https://bok1c4.com`;
+`https://www.bok1c4.com`, which redirects to it, and the site's preview
+deployments are not the site."
+
+C006-9, `resets_at`: "a UTC time in the form `YYYY-MM-DDTHH:MM:SSZ`, for
+example `2026-12-07T00:00:00Z`, or `null`".
+
+C006-14: "The file is `ask-boris/sources/example-questions.yaml`. It holds
+one key, `questions`: a list of 3 to 6 questions, each a string of at
+most 500 characters, in the order the page may show them."
+
+The header: status "Active since 2026-12-06 (D-069)".
+
+"Versioning" and "Conformance", approved by the owner in chat on
+2026-12-06 ("Approve the draft"), because both still described a
+contract that was not Active. Versioning: the contract stays `0.x` until
+the service is first deployed to production (R-039) and becomes `1.0`
+with that deploy; below `1.0` every change raises the minor number; from
+`1.0` the major and minor rules apply as before; every change needs both
+sides and the owner; the page ignores fields it does not know.
+Conformance: `ask-boris`'s checks are the tests in its `tests/` folder,
+"nothing stored" only against the in-memory store until T-05; the site's
+checks are its own tests against the fake, which is named with its
+options.
+
+### S-33: Every response is readable by the site (R-031)
+
+R-031, first criterion: "Given a browser request from a page of the site,
+whatever its result and status, when it is answered, then the browser may
+read it, and the browser's preliminary request for it is answered."
+
+Cost: none in the code; the service and the fake already do so, and tests
+prove it (`test_r031_...`, `test_r046_...`).
+
+### S-34: The fake needs only the standard library, and can wait (R-046)
+
+Two criteria are added to R-046: "Given the fake, when it runs, then it
+needs nothing beyond the Python standard library." and "Given the fake
+started with a delay of N seconds for the ready check or for questions,
+when one is sent, then its answer comes no sooner than N seconds later."
+
+The delays are given when the fake is started (`--ready-delay` and
+`--question-delay`), so the site can test what it shows while the service
+wakes and while it works. Cost: two options in the fake; nothing in the
+service.
+
+### What follows in docs/design.md
+
+The fake's description (R-046, T-16) names the two delays; the example
+questions file has the form of C006-14; the origins setting holds the
+site's one origin.

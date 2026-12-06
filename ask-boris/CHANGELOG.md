@@ -4,6 +4,30 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-06
 
+- Added: the fake can be started with `--ready-delay` and
+  `--question-delay`, the seconds the ready check or every question waits
+  from its arrival before it is answered (S-34). Tests written first and
+  seen failing (`test_r046_s34_...` in `tests/test_fake_service.py`).
+- Decided: C-006 version 0.6 and amendments S-33 and S-34 approved by the
+  owner in chat on 2026-12-06 ("Approve all three"), on the site's points
+  (OQ-062, resolved).
+- Changed: C-006 is version 0.6 and its header says Active since
+  2026-12-06 (D-069). C006-2: every response of both requests, whatever
+  its status, is readable by the site's one origin, `https://bok1c4.com`,
+  and the preliminary request is answered; `www` and preview deployments
+  are not the site. C006-9: `resets_at` is written
+  `YYYY-MM-DDTHH:MM:SSZ`. C006-14: the example questions file is
+  `ask-boris/sources/example-questions.yaml`, one key `questions`, 3 to 6
+  strings of at most 500 characters. SPEC.md: R-031's first criterion
+  covers every result and status and the preliminary request (S-33);
+  R-046 gains two criteria, the standard library only and the delays
+  (S-34). docs/design.md and docs/spec-amendments.md follow. The site has
+  to agree to version 0.6.
+- Changed: C-006's "Versioning" and "Conformance", approved by the owner
+  in chat on 2026-12-06 as part of version 0.6. The contract becomes
+  `1.0` at the service's first production deploy, not when it became
+  Active; below `1.0` every change raises the minor number. Conformance
+  says where each side's checks run and names the fake and its options.
 - Added: telemetry of every request, the telemetry half of design task
   T-11, in `ask_boris/service.py`. Every request is wrapped in platform's
   telemetry helper (C-002): one span under a fixed name with the kind of

@@ -5,12 +5,11 @@ what it gets back.
 
 - Contract: C-006, "Question answering: a question in, an answer with
   citations out" (../../shared/CONTRACTS.md)
-- Version: 0.5 (draft)
-- Status in the register: **Proposed**. This file is the schema the
-  register's "Schema location" column is to point to (P-006 in
-  ../OPEN_QUESTIONS.md). It is not an interface to build against yet. Only
-  the coordinating session can register it and make the contract Active,
-  once both sides' specs refer to it (root CLAUDE.md, rule 2).
+- Version: 0.6
+- Status in the register: **Active since 2026-12-06 (D-069)**, when the
+  site's spec was approved and agreed to version 0.5. This file is the
+  schema the register's "Schema location" column points to (P-006 in
+  ../OPEN_QUESTIONS.md). A change now needs both sides and the owner.
 - Written: 2026-12-04, with ../SPEC.md.
 - Amended: 2026-12-04, version 0.2 (a minor version, see "Versioning"),
   with spec amendments S-2, S-8 and S-16, approved by the owner in chat:
@@ -29,6 +28,15 @@ what it gets back.
   the owner in chat: the ready check reads no database, so it says only
   that the service is awake, and the answer "not ready" of version 0.3 is
   removed. A minor version for the same reason; `site` has to agree to it.
+- Amended: 2026-12-06, version 0.6, with spec amendments S-33 and S-34,
+  approved by the owner in chat, on the site's points (ask-boris OQ-062):
+  C006-2 says that every response of both requests, whatever its status,
+  is readable by the site's one origin, and names it; C006-9 gives the
+  form of `resets_at`; C006-14 names the example questions file and its
+  form. Approved with them: "Versioning" says when the contract becomes
+  `1.0`, and "Conformance" says where each side's checks run and names
+  the fake. A minor version: a page that met version 0.5 still meets it.
+  `site` has to agree to it.
 - Needs `site`'s agreement before it can become Active. The owner chose, in
   the `ask-boris` session on 2026-12-04, that the visitor's browser calls
   `ask-boris` directly (ask-boris OQ-018); the same question is open on the
@@ -135,10 +143,13 @@ C009-22); the page MUST NOT send an address or any other identifier of the
 visitor, and the service ignores any it receives.
 
 **C006-2. Origins.** (R-031, R-038; browser-direct)
-The service lets a browser read its answers only for requests from the
-site's origins, which are configuration of the service. The list is not
-fixed yet (ask-boris OQ-032). The service sets no cookie and the page MUST
-NOT send credentials.
+Every response of both requests, whatever its status (`400`, `429` and
+`503` included), lets a page of the site's origin read it, and the
+browser's preliminary request for either is answered. No other origin is
+let read anything. The site has one origin, `https://bok1c4.com`;
+`https://www.bok1c4.com`, which redirects to it, and the site's preview
+deployments are not the site. The origin is configuration of the service.
+The service sets no cookie and the page MUST NOT send credentials.
 - That alone only stops another website from reading an answer. So the
   service also refuses, with `invalid_request` and before any model call
   or count, a question whose `Origin` is not one of the site's origins or
@@ -243,7 +254,7 @@ network failure) is not a result; the page shows it as "cannot be reached".
 | `suggestion` | string or `null` | For `declined`: one question the visitor could ask instead |
 | `point_to_contact` | boolean | `true` when the page should offer its contact page |
 | `limit` | `"per_visitor"`, `"per_question"`, `"daily"` or `null` | For `limit_reached`: which limit |
-| `resets_at` | string, a UTC time, or `null` | For `per_visitor` and `daily`: the next 00:00 UTC. `null` for `per_question` |
+| `resets_at` | a UTC time in the form `YYYY-MM-DDTHH:MM:SSZ`, for example `2026-12-07T00:00:00Z`, or `null` | For `per_visitor` and `daily`: the next 00:00 UTC. `null` for `per_question` |
 
 - A result is whole: nothing is sent before it is complete, and nothing
   follows it.
@@ -290,39 +301,54 @@ keeps it nowhere (C-009, rule C009-24).
 `ask-boris` keeps the example questions the page offers as a file in its
 folder, which the site reads when it builds, as it reads this repository's
 other documents (D-064). They are not fetched from the service, so showing
-them wakes nothing. The file's name and form are set in the design.
+them wakes nothing. The file is `ask-boris/sources/example-questions.yaml`.
+It holds one key, `questions`: a list of 3 to 6 questions, each a string
+of at most 500 characters, in the order the page may show them.
 
 ## Conformance
 
-Nothing can be run yet: neither side has a design.
+`ask-boris`'s checks are tests in its `tests/` folder (`test_results.py`,
+`test_request.py`, `test_service.py`, `test_telemetry.py`), run by its
+test command on every change. Each names the requirement it proves.
+"Nothing stored" is checked only against the in-memory store until the
+database half is built (T-05). The site's checks are its own tests, run
+against the fake.
 
 | Check | Rules | Whose |
 | --- | --- | --- |
 | Each of the seven results has the status and the fields of C006-8 and C006-9 | C006-8, C006-9 | ask-boris |
 | A request over a limit of C006-5, or with an unknown field, is `invalid_request` and reaches no model | C006-5 | ask-boris |
-| A browser request from an origin not on the list cannot read the answer; a question from such an origin, with no origin, or not declared as JSON is `invalid_request` and reaches no model | C006-2 | ask-boris |
+| Every response of both requests, whatever its status, and the answer to the browser's preliminary request, lets the site's origin read it; a browser request from any other origin cannot read the answer; a question from such an origin, with no origin, or not declared as JSON is `invalid_request` and reaches no model | C006-2 | ask-boris |
 | The ready check reaches no model, changes no count and opens no database connection; a question sent while the index lacks the service's version is `unavailable` | C006-4 | ask-boris |
 | A marker phrase sent as a question and as a turn is found in nothing the service stored or sent to telemetry | C006-12 | ask-boris |
 | The page shows each of the seven results, and "cannot be reached", as what it is, built against a fake service that returns each | C006-8, C006-9 | site |
 | The page keeps no turn after a reload and sends no text to analytics | C006-6, C006-12 | site |
 | The page sends nothing on a timer and does not resend on its own | C006-4, C006-11 | site |
 
-`ask-boris` is to supply the fake service the site builds against, once
-this contract is Active (../../shared/CONTRACTS.md, "Working against a
-contract").
+The fake the site builds against is `python -m ask_boris.fake_service`
+(R-046). It needs only Python's standard library. `--list` prints which
+question brings which result, `--origin` names the page origin it lets
+read its answers, and `--ready-delay` and `--question-delay` make it wait
+before answering.
 
 ## Versioning
 
-- The contract version is `major.minor`, at the top of this file. It stays
-  `0.x` while the contract is Proposed and becomes `1.0` when it is
-  registered as Active. The path's `/v1` follows the major number from
-  `1.0` on.
-- A change a conforming page would fail after raises the major number: a
-  removed or renamed field or result, a new result, a new required field
-  in the request, a smaller limit, a changed status.
-- A change every conforming page still meets raises the minor number: a
-  new optional field, a clarification. The page MUST ignore fields of a
-  result that it does not know.
+- The contract version is `major.minor`, at the top of this file. The
+  contract became Active at version 0.5 on 2026-12-06 (D-069). It stays
+  `0.x` until the service is first deployed to production (R-039), and
+  becomes `1.0` with that deploy. The path's `/v1` follows the major
+  number from `1.0` on.
+- Below `1.0`, every change raises the minor number, even one a
+  conforming page would fail after.
+- From `1.0`, a change a conforming page would fail after raises the
+  major number: a removed or renamed field or result, a new result, a new
+  required field in the request, a smaller limit, a changed status. A
+  change every conforming page still meets raises the minor number: a new
+  optional field, a clarification.
+- Every change, below `1.0` or after, needs the agreement of `ask-boris`
+  and `site` and the owner's approval (../../shared/CONTRACTS.md, "A
+  contract change").
+- The page MUST ignore fields of a result that it does not know.
 - The sizes of C006-5 change only with ../SPEC.md.
 
 ## Open points
@@ -330,7 +356,7 @@ contract").
 | Point | Question |
 | --- | --- |
 | Whether the browser calls the service, as written here, or the site's server passes the question on | site OQ-016; the owner's answer is ask-boris OQ-018 |
-| The service's public address and the site's origins | ask-boris OQ-032 |
+| The service's public address | ask-boris OQ-032 |
 | The header from which the service reads the visitor's address on its host | ask-boris OQ-020; platform task T-03 |
 | How long a sleeping service takes to answer the ready check | ask-boris OQ-023 |
 | Whether `text` for the results that are not answers is shown as sent, or the site words those states itself | site OQ-028 |
