@@ -4,6 +4,11 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-06
 
+- Fixed: `scripts/database-setup.sql` failed on Neon, where the
+  administrator is not a superuser ("must be able to SET ROLE"). It now
+  grants itself the right to act as the writer role and changes the
+  schema's rights as that role. The tests run as a non-superuser
+  administrator and cover a run that stopped half way (OQ-070).
 - Added: the Neon development project `portfolio-dev` (Frankfurt,
   Postgres 18, database `portfolio`), with its compute fixed at 0.25 CU,
   made by the platform session in the owner's browser; the owner already
