@@ -4,6 +4,24 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-06
 
+- Added: `scripts/test-database.sh` (T-28; R-060): a Postgres 18 with
+  `vector` 0.8.7 from an image named by digest, alive for one command,
+  with no key.
+- Added: `scripts/database-setup.sh`, `database_setup.py` and
+  `database-setup.sql` (T-27, the part that needs no Neon account; R-057,
+  R-058, R-059): one project's schema and two roles, safe to run again,
+  `--rotate` for new passwords; the addresses go only to the git-ignored
+  `keys/LOCAL-SECRETS.txt`. 33 cases in `scripts/database-setup_test.sh`
+  run in platform's test command on the throwaway database. Not tried on
+  Neon: no account exists (T-26).
+- Added: `keys/.gitignore`, so `LOCAL-SECRETS.txt` is ignored in every
+  clone and not only in this one.
+- Decided: the design for the databases, `docs/design-databases.md`, is
+  approved with its six proposals: two Neon projects; development now and
+  production at go-live; Frankfurt; a Neon API key scoped to one project
+  in each GitHub environment; the production writer key held by the
+  index-update job on `main`, built at go-live; no backups (OQ-070).
+  Decided: the owner, in chat on 2026-12-06 ("Approve as proposed").
 - Added: `docs/design-databases.md`, a draft design for R-057 to R-062:
   two Neon projects, a setup script the owner runs, a throwaway Postgres
   for tests, a daily reading of hours and storage, tasks T-26 to T-32.
