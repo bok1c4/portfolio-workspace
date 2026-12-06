@@ -4,6 +4,9 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-06
 
+- Changed: OPEN_QUESTIONS.md gains OQ-061: platform's draft rule
+  C011-22 against three places of ask-boris, with a draft answer for the
+  owner. No approved text and no code is changed.
 - Added: the HTTP layer, the rest of design task T-10, in
   `ask_boris/service.py`, on Starlette. `POST /v1/questions` checks where
   a question is from, its size (64 KiB, S-26), its form and the

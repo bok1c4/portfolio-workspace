@@ -73,6 +73,11 @@ Proposed until the site's spec is approved (D-067, D-069).
   readings of R-047) and OQ-060 (three points of the HTTP layer).
 - The owner answers OQ-038 and supplies the profile and the repository
   list (OQ-017).
+- OQ-061: platform's draft rule C011-22 (no database connection for a
+  request anyone can repeat) conflicts with the ready check, the index
+  check before a question and the day's numbers. A draft answer is
+  written there; it is being agreed with `platform` and then goes to the
+  owner.
 - `platform` answers proposals P-008 and P-010 (its OQ-064).
 
 ## Blocked on
