@@ -4,6 +4,9 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-06
 
+- Changed: OQ-066 notes platform's answer: the gate's eval job sets the
+  four variables proposed in P-010 and uploads the result folder. Whether
+  the harness may read `PLATFORM_ENVIRONMENT` is still open.
 - Decided: three changes to C-010, rule C010-6, drafted in OQ-069 and
   approved as worded by the owner in chat on 2026-12-06, before the
   contract is Active. (1) `last_passed` says which version last passed
