@@ -1,7 +1,7 @@
 # Amendments to SPEC.md: ask-boris
 
 - Status: Approved (S-1 to S-17 on 2026-12-04, S-18 to S-28 on 2026-12-05,
-  S-29 to S-37 on 2026-12-06, S-38 to S-50 on 2026-12-07)
+  S-29 to S-37 on 2026-12-06, S-38 to S-53 on 2026-12-07)
 - Date: 2026-12-04
 - Applies to: SPEC.md as approved on 2026-12-04, and
   `contracts/c-006-question-answering.md` (version 0.1 for S-1 to S-16,
@@ -1379,3 +1379,27 @@ readings of the first real eval run (OQ-071, OQ-072 (a), OQ-074, OQ-075
 
 Cost: the answering call costs more at `medium` than at `simple`; the
 spec's arithmetic already assumed `medium` (about 42 units a question).
+
+## S-51 to S-53: tuning after the second real eval run
+
+Approved by the owner in chat on 2026-12-07 ("Take them all"), from the
+readings of the second real eval run (OQ-077 (a), OQ-078, OQ-079 (a)).
+Changes to docs/design.md, and to the expected sources of the 40
+retrieval cases; no requirement and no threshold changes.
+
+- **S-51** (OQ-077 (a)). Nine answers of the second run ended
+  "unavailable" because their JSON could not be read. The reply is read
+  leniently: the first complete JSON object in it, whatever stands around
+  it, and a mark written as a number in a string counts as that number.
+  The result builder still verifies every line.
+- **S-52** (OQ-078). The scope rules test first whether the question is
+  written in English, whatever it is about, and count hiring questions
+  (work permits, visas, contract terms, start dates) as in scope.
+- **S-53** (OQ-079 (a)). R-036 asks for the source that holds the answer.
+  A retrieval case's source is now a document, the file at the pinned
+  commit without its section, and `retrieve` returns each document once,
+  best first. Each E-1 case keeps its question; its expected source
+  becomes the document of the section it named. Answers still cite
+  sections. Counted this way from the published results, the second run
+  found the expected document for 33 of 40.
+

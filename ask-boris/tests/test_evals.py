@@ -130,6 +130,13 @@ def test_r036_s35_retrieve_returns_the_passages_links_best_first_each_once(prepa
     assert any("plants.md" in s for s in sources)
 
 
+def test_r036_s53_retrieve_returns_each_document_once_without_its_section(prepared):
+    output = evals.retrieve({"question": f"What is a {_fixture_word()}?"})
+    assert output["sources"]
+    assert all("#" not in s for s in output["sources"])
+    assert len(output["sources"]) == len(set(output["sources"]))
+
+
 def test_r036_retrieve_makes_one_embedding_call_and_no_text_call(prepared):
     output = evals.retrieve({"question": f"What is a {_fixture_word()}?"})
     assert [call["kind"] for call in output["calls"]] == ["embedding"]

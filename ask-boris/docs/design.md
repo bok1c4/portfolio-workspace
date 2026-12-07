@@ -48,6 +48,11 @@
   OQ-071, OQ-072 (a), OQ-074, OQ-075 (a)): text search by rare words;
   another repository's name in its passages' trail; the answer as JSON;
   the scope rules' budget and content
+- Amended: 2026-12-07, changes S-51 to S-53 to this design, approved by
+  the owner in chat after the second real eval run ("Take them all";
+  OQ-077 (a), OQ-078, OQ-079 (a)): the JSON answer read leniently; the
+  scope rules test the language first and include hiring questions;
+  retrieval cases measured by document
 - Last updated: 2026-12-07
 - Revised: 2026-12-05, four times, after rounds of independent review. What
   changed, finding by finding, is in ../CHANGELOG.md.
@@ -242,8 +247,10 @@ Details that matter:
   `medium` (C009-10), so it stays `simple`. The rules name what is in
   scope (Boris, his work, rate, availability, location and contact; the
   portfolio projects and ask-boris by name; his other repositories by
-  name), say that "not English" is only for a question not written in
-  English, and show one example of each output (S-50). `max_output_tokens` is 100. Output: one line, either
+  name; hiring questions such as work permits, visas, contract terms and
+  start dates; S-52), test first whether the question is written in
+  English, whatever it is about (S-52), and show one example of each
+  output (S-50). `max_output_tokens` is 100. Output: one line, either
   `DECLINE` with a reason code (out of scope, not English) or `QUERY`
   followed by the question rewritten to stand alone. Plain text, parsed by
   code; a line that is neither is treated as a fault of that call. The
@@ -263,7 +270,8 @@ Details that matter:
   platform's library counts it: its characters as JSON, divided by 4
   (S-46). The question's database
   connection is closed at the end of this step. For the eval entry point
-  `retrieve`, the result is the distinct sources in that order (R-036).
+  `retrieve`, the result is the distinct documents in that order, each
+  once (R-036; S-53).
 - **Nothing relevant.** If the best passage's vector distance is beyond a
   cut-off and the text search found nothing, the result is "does not know"
   with no second call. The cut-off is a setting; its value is found in the
@@ -280,8 +288,10 @@ Details that matter:
   form below, one statement to a line with its marks at its end, `NOT
   COVERED` as its own line when `not_covered` is true, `UNKNOWN` for
   `unknown`; a line with no marks is left out. So the verification below
-  is unchanged. An answer that is not JSON of that form is a fault of the
-  call (R-040).
+  is unchanged. The reply is read leniently (S-51): the first complete
+  JSON object in it, whatever stands around it (a code fence, text before
+  or after), and a mark written as a number in a string counts as that
+  number. A reply holding no such object is a fault of the call (R-040).
 - **Verification, in code, line by line.** The unit is the line, so no
   rule for where a sentence ends is needed. The grammar:
   - *A control line.* A line whose first word or words, after an optional
@@ -566,12 +576,15 @@ synthetic and are never part of a real index.
 the exact string the entry point returned (C-005, rule C005-7), and a
 link holds the pinned commit. So:
 
-- A source is a passage's link, exactly as the service's citation carries
-  it (C-006, `url`): the file at the pinned commit and its heading's
-  anchor. The eval set checks the link a visitor would open. `retrieve`
-  returns the links of the retrieved passages, best first, each once,
-  since passages under one heading share a link. `answer` returns each
-  citation's link as `source` and its passage as `text`.
+- An answer's source is a passage's link, exactly as the service's
+  citation carries it (C-006, `url`): the file at the pinned commit and
+  its heading's anchor. `answer` returns each citation's link as `source`
+  and its passage as `text`. A retrieval case's source is a document: the
+  file at the pinned commit, the link without its anchor. `retrieve`
+  returns the documents of the retrieved passages, best first, each once,
+  because R-036 asks for the source that holds the answer, and this
+  material often says one thing in several sections of one document
+  (S-53; OQ-079).
 - An expected source (`sources_required`, `sources_allowed`) is written in
   full, at the pinned commit. The keyless command that writes
   `sources/index-version` also rewrites the commit in every expected
@@ -579,8 +592,9 @@ link holds the pinned commit. So:
   `citations_match` writes the commit as `[0-9a-f]{40}` and is never
   rewritten.
 - A test fails when an expected source's commit differs from its
-  repository's pin, or when it is not the link of any passage at the
-  pinned version (a heading renamed, a file moved); that case is then
+  repository's pin, or when it is not the link, or for a retrieval case
+  the document, of any passage at the pinned version (a heading renamed,
+  a file moved); that case is then
   mended by hand in the same pull request. The second check reads the
   pinned sources from GitHub, as the index-version test does; if the
   `tests` job may not (P-010), both checks move to the eval preparation.
@@ -1053,6 +1067,9 @@ record):
 | S-48 | A passage of another repository starts its trail with the repository's name (a change to this design) | "Passages"; R-036; T-04 |
 | S-49 | The answering call returns JSON, which platform labels `medium`; code turns it into the verified line form (a change to this design) | "Call 2"; R-001, R-002, R-021; T-08, T-09 |
 | S-50 | The scope call's rules may use 400 estimated tokens, name what is in scope and show examples, and stay `simple` (a change to this design) | "Call 1"; R-006, R-010, R-021; T-08, T-19 |
+| S-51 | The JSON answer is read leniently: the first complete object in the reply, and a mark written as a number in a string (a change to this design) | "Call 2"; R-040; T-08 |
+| S-52 | The scope rules test the language first and count hiring questions as in scope (a change to this design) | "Call 1"; R-006, R-007, R-010; T-19 |
+| S-53 | A retrieval case's source is a document, and `retrieve` returns each document once (a change to this design) | "An eval run"; R-036; T-13 |
 
 Decision records, all Accepted 2026-12-05: ADR-0001 (two calls, not an agent loop),
 ADR-0002 (Postgres with vector and text search, merged), ADR-0003 (sources

@@ -4,6 +4,26 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-07
 
+- Measured: an eval run nobody asked for, gate run 47767897037 on `main`
+  at 5d3d7bc, started by platform's pull request 233, which touched
+  `.github/` and so counts as touching every project: 26 of 55, 532
+  units, with every answer case "unavailable" or declined, as OQ-077's
+  cut-off answers predict. Retrieval 22 of 40 by section again.
+- Changed: tuning after the second real eval run, approved by the owner
+  in chat on 2026-12-07 ("Take them all"). S-51: the JSON answer is read
+  leniently, the first complete object in the reply, a mark as a number
+  in a string allowed. S-52: the scope rules test the language first and
+  count hiring questions as in scope. S-53: a retrieval case's source is
+  a document, `retrieve` returns each document once, and the 40 E-1 cases
+  expect the document of the section they named; questions and the
+  threshold unchanged. Tests first for each. The index is unchanged.
+- Measured: the second real eval run, gate run 47763828043 on `main` at
+  017596f, after S-47 to S-50: 29 of 55 again, 561 units (38 of them
+  preparation). The scope rules now pass the rate, ask-boris and Tokos
+  questions; nine answers ended "unavailable" because their JSON could
+  not be read; retrieval stayed at 22 of 40, most misses being another
+  section of the right document. Diagnosis for the owner: OQ-077 to
+  OQ-079.
 - Changed: tuning after the first real eval run, approved by the owner in
   chat on 2026-12-07 ("Take them all"). S-47: text search leaves out
   common English words and weighs the rest by how rare they are, in both

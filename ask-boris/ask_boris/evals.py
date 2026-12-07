@@ -205,16 +205,19 @@ def _prepare_in_the_database() -> dict:
 
 def retrieve(case_input: dict) -> dict:
     """The sources retrieval finds for the question as asked, best first,
-    each link once (R-036; S-35), and its one embedding call."""
+    each document once (R-036; S-35, S-53), and its one embedding call."""
     prepared = _prepared()
     # The library's refusals leave the retriever unchanged (C005-14).
     retrieved = retriever.retriever(
         prepared.store, prepared.version, cutoff=CUTOFF, embed=_Refusals().embed
     )(case_input["question"])
+    # A retrieval case's source is a document: the file at the pinned
+    # commit, each once, best first (S-53).
     sources: list[str] = []
     for passage in retrieved.passages:
-        if passage.url not in sources:
-            sources.append(passage.url)
+        document = passage.url.split("#", 1)[0]
+        if document not in sources:
+            sources.append(document)
     return {"sources": sources, "calls": [_call(c) for c in retrieved.calls]}
 
 
