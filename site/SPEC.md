@@ -11,6 +11,8 @@
   project listed with its architecture; the hero first; the CV one page;
   checkable tone rules. Changes R-001 to R-004, R-008, R-016 to R-018,
   R-025; adds R-070 to R-079. Full text in docs/spec-amendments.md
+- Amended: 2026-12-07, amendment S-3, approved by the owner in chat:
+  R-073, the Tokos page's text and diagram are the owner's approved text
 
 Drafted by the `site` project session on 2026-12-06 from BRIEF.md, from
 ../shared/DECISIONS.md and ../shared/CONTRACTS.md as they stand on that day,
@@ -1119,6 +1121,8 @@ Requirements R-070 to R-079, from docs/spec-amendments.md, S-2: every project th
     panel in real time over WebSockets; PostgreSQL with Prisma and GORM;
     and a diagram of exactly those parts.
 - Verified by: test, and the owner's review of the text
+
+- **Changed by S-3 (approved 2026-12-07).** This takes precedence over the text above (docs/spec-amendments.md, S-3): the page's text and diagram are the owner's approved text, recorded in the site repository's `CONTENT_REVIEW.md` with its origin, and nothing else; it names no client, partner, person or account, links no repository of Tokos, and shows no code, data, schema, address or key.
 
 ### R-074: One list of other repositories
 

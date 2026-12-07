@@ -404,3 +404,26 @@ that its sources do not say.
   the CV of R-079, once the owner has given the role line (OQ-050); T-35
   accessibility and the privacy check. One pull request each, in that order, each with its own
   passing checks.
+
+## S-3: the Tokos page's text and diagram are the owner's
+
+- Status: Approved 2026-12-07, by the owner in the site session's chat
+  ("Approve S-3"); applied to SPEC.md the same day
+- Why: R-073 asked for "a diagram of the parts those two name", which
+  broke R-078 rule 6 (every diagram from a named source); found in the
+  coordinating session's review of S-2 (OQ-053).
+- Changes: R-073.
+
+**R-073: The Tokos admin panel page** (changed)
+
+- Requirement: The site shall have a page for the Tokos admin panel whose
+  text and diagram are the owner's approved text, recorded in the site
+  repository's `CONTENT_REVIEW.md` with its origin, and nothing else.
+- Acceptance:
+  - Given the page, when it is read, then its text and diagram are those
+    of the recorded text.
+  - Given the page, when it is read, then it names no client, partner,
+    person or account, links no repository of Tokos, and shows no code,
+    data, schema, address or key.
+- Verified by: test, and the owner's approval of the text
+
