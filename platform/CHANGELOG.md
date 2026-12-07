@@ -4,6 +4,9 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-07
 
+- Confirmed: the weekly sleep test passes on the real account: the probe
+  slept 6 minutes after one request and woke in 1.17 seconds (R-026;
+  OQ-074).
 - Changed: `PLATFORM_DAILY_ENABLED` and `PLATFORM_WEEKLY_ENABLED` set to
   `true`; the first `daily` run passed on the real accounts (OQ-074).
   Decided: the owner, in chat on 2026-12-07 ("okay lets go with these
