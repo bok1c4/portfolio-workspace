@@ -1,7 +1,9 @@
 package gateworkflow
 
 import (
+	"encoding/base64"
 	"os"
+	"os/exec"
 	"regexp"
 	"slices"
 	"strings"
@@ -502,6 +504,7 @@ func TestR005EvalJobKeepsKeysToOneStep(t *testing.T) {
 			"COUNT_STORE_SECRET":       "${{ secrets.COUNT_STORE_SECRET }}",
 			"DATABASE_URL":             "${{ matrix.project == 'ask-boris' && secrets.ASK_BORIS_DATABASE_URL_DEV || '' }}",
 			"DATABASE_WRITER_URL":      "${{ matrix.project == 'ask-boris' && secrets.ASK_BORIS_DATABASE_WRITER_URL_DEV || '' }}",
+			"GRAFANA_OTLP_TOKEN":       "${{ secrets.GRAFANA_OTLP_TOKEN }}",
 		}
 		for k, v := range want {
 			if s.Env[k] != v {
@@ -509,7 +512,9 @@ func TestR005EvalJobKeepsKeysToOneStep(t *testing.T) {
 			}
 		}
 		for k, v := range s.Env {
-			if _, known := want[k]; !known && k != "PLATFORM_GATEWAY_URL" && k != "PLATFORM_COUNT_STORE_URL" {
+			settings := map[string]bool{"PLATFORM_GATEWAY_URL": true, "PLATFORM_COUNT_STORE_URL": true,
+				"OTEL_EXPORTER_OTLP_ENDPOINT": true, "OTEL_EXPORTER_OTLP_PROTOCOL": true, "GRAFANA_INSTANCE_ID": true}
+			if _, known := want[k]; !known && !settings[k] {
 				t.Errorf("keyed step has an env %s the test does not know", k)
 			}
 			if strings.Contains(v, "toJSON(secrets)") || strings.Contains(v, "secrets[") {
@@ -523,14 +528,52 @@ func TestR005EvalJobKeepsKeysToOneStep(t *testing.T) {
 			!strings.Contains(s.Env["PLATFORM_COUNT_STORE_URL"], "counts-dev") {
 			t.Errorf("the keyed step does not point at the development gateway and count store")
 		}
-		if s.Run != `platformctl run evals "$PROJECT"` {
+		if s.Run != `bash platform/scripts/eval-step.sh "$PROJECT"` {
 			t.Errorf("the keyed step runs %q", s.Run)
 		}
 	}
 	if asked < 0 || installed < 0 || keyed < 0 || !(asked < installed && installed < keyed) {
 		t.Errorf("want ask (%d), then install (%d), then the keyed step (%d)", asked, installed, keyed)
 	}
-	if strings.Count(j.raw, "secrets.") != 4 {
-		t.Errorf("the job names %d secrets, want 4", strings.Count(j.raw, "secrets."))
+	if strings.Count(j.raw, "secrets.") != 5 {
+		t.Errorf("the job names %d secrets, want 5", strings.Count(j.raw, "secrets."))
+	}
+}
+
+// TestR042EvalStepBuildsTheHeaderAndDropsTheToken proves C-002 and R-042 for
+// platform/scripts/eval-step.sh: the header Grafana expects is built from
+// the instance ID and the token, masked in GitHub's log, the raw token is
+// not in the eval command's environment, and without a token no header is
+// set and nothing is sent.
+func TestR042EvalStepBuildsTheHeaderAndDropsTheToken(t *testing.T) {
+	bin := t.TempDir()
+	// A platformctl that prints the environment the eval command would get.
+	fake := "#!/bin/sh\necho \"args=$*\"\necho \"headers=$OTEL_EXPORTER_OTLP_HEADERS\"\necho \"endpoint=$OTEL_EXPORTER_OTLP_ENDPOINT\"\necho \"token=${GRAFANA_OTLP_TOKEN:-unset}\"\n"
+	if err := os.WriteFile(bin+"/platformctl", []byte(fake), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	run := func(env ...string) string {
+		cmd := exec.Command("bash", "../../scripts/eval-step.sh", "ask-boris")
+		cmd.Env = append([]string{"PATH=" + bin + ":" + os.Getenv("PATH"), "OTEL_EXPORTER_OTLP_ENDPOINT=https://otlp.example/otlp"}, env...)
+		out, err := cmd.CombinedOutput()
+		if err != nil {
+			t.Fatalf("%v: %s", err, out)
+		}
+		return string(out)
+	}
+	out := run("GRAFANA_OTLP_TOKEN=glc_test-token", "GRAFANA_INSTANCE_ID=1950583")
+	basic := base64.StdEncoding.EncodeToString([]byte("1950583:glc_test-token"))
+	for _, want := range []string{"::add-mask::" + basic, "args=run evals ask-boris",
+		"headers=Authorization=Basic%20" + basic, "endpoint=https://otlp.example/otlp", "token=unset"} {
+		if !strings.Contains(out, want) {
+			t.Errorf("output lacks %q:\n%s", want, out)
+		}
+	}
+	if strings.Index(out, "::add-mask::") > strings.Index(out, "headers=") {
+		t.Error("the header was printed before it was masked")
+	}
+	out = run("GRAFANA_INSTANCE_ID=1950583")
+	if !strings.Contains(out, "headers=\n") || !strings.Contains(out, "endpoint=\n") || !strings.Contains(out, "sends no telemetry") {
+		t.Errorf("without a token no header and no endpoint:\n%s", out)
 	}
 }
