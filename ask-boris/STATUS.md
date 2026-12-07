@@ -8,7 +8,7 @@
 | Brief | Approved 2026-12-04 |
 | Spec | Approved 2026-12-04; amended the same day, S-1 to S-17, on 2026-12-05, S-18 to S-24 and S-26, S-27, on 2026-12-06, S-29 to S-34, and on 2026-12-07, S-39 |
 | Design document | Approved 2026-12-05; amended the same day, S-25 and S-28, on 2026-12-06 with S-29 to S-37, and on 2026-12-07 with S-38 to S-43, to meet C-011 version 0.2 |
-| Code | In progress: T-01, T-02, T-04 (in part), T-05 (in-memory half), T-06, T-07, T-08, T-09, T-10, T-11 (telemetry half) and T-16 merged, with S-29 to S-31 and S-34; the rest waits on the owner's material, on C-011 and on the eval set |
+| Code | In progress: T-01, T-02, T-04 (in part), T-05 (in-memory half; the Postgres half in review), T-06, T-07, T-08, T-09, T-10, T-11 (telemetry half) and T-16 merged, with S-29 to S-31 and S-34; the rest waits on the owner's material, on C-011 and on the eval set |
 | Eval set and published result | None |
 | Live deployment | None |
 
@@ -33,7 +33,8 @@ call, no real database, nothing deployed.
 | T-08 Pipeline | Merged (pull requests 104, 112, 139) | `ask_boris/pipeline.py`, with the retriever handed in; it reaches the database only through retrieval (S-30). The wording of the two sets of rules is a first version (T-19). Open: OQ-053 |
 | T-10 HTTP layer, the rest | Merged (pull requests 126, 139) | `ask_boris/service.py`, on Starlette, with `requirements.lock` for it and Uvicorn: both requests of C-006, the checks in order, the 64 KiB limit (S-26), the address, the response at second 55 (S-39; 58 until 2026-12-07), a ready check that uses no database (S-29). Not in it, waiting on the database: the day's numbers and telemetry (T-11), the start-up checks (T-12), the program that reads the settings and starts the server (T-14). Open: OQ-060 |
 | T-03 Pin file and sources | The reader merged (pull request 173); the pin file waits on the owner | `ask_boris/sources.py`: the pin file's form and the source reader with its three checks, on made-up repositories. The pin file itself waits on the profile and the repository list (OQ-017). Readings: OQ-064 |
-| T-05 Postgres half, the day's numbers of T-11 | Can start; waits on the owner's word on a test database | C-011 is Active since 2026-12-07 (shared/CONTRACTS.md): the owner approved version 0.2 and this project agreed, with one point for `platform` (a concurrency group per project on the gate's `evals` job, C011-14). The design meets it with S-38 to S-43. The store's tests need a Postgres started by `platform/scripts/test-database.sh` (C011-21), which the rule "no real database until the owner says so" has not yet allowed |
+| T-05 Postgres half | In review (branch `feat/ask-boris-postgres-store`, on top of the S-38 to S-43 pull request) | `PostgresStore` in `ask_boris/store.py` and its migration in `ask_boris/migration.py`, on psycopg 3: the same tests as the in-memory store, run against the throwaway Postgres of C-011, rule C011-21, which the test command now starts (S-43); the serving role's rights (S-42); at most five connections at once (S-38); a connection only inside `opened()`, which a retrieval and an update each use once. Readings: OQ-068. Not in it: where the migration and the store are called for a real eval run and the deploy (T-13, T-14) |
+| The day's numbers of T-11 | Waits on T-05 | Its table, view and write, with S-32, S-38, S-39 and S-41 |
 | T-11, telemetry half | Merged (pull request 160) | Every request traced through platform's helper (R-033). Open: OQ-063 |
 | T-12 Start-up checks | Waits on T-03 and T-13 | It reads the passages and the eval set in the image |
 | T-13 Eval set, entry points | The entry points merged (pull request 184); the eval set waits on the owner's material | `ask_boris/evals.py`: `prepare`, `retrieve` and `answer`, on the in-memory store over a made-up fixture only in a dry run (S-37), checked against the harness's rules. The harness sets `EVALS_DRY_RUN` once `evals` builds its side (evals OQ-071). Readings: OQ-067. The profile case and the pay case need the profile (OQ-017). How a case names a source, so that cases survive a move of the pin, is designed (S-35) |
@@ -65,7 +66,7 @@ owner on 2026-12-06 with S-33 and S-34, answers the site's seven points
 
 ## Next
 
-- C-011 is Active since 2026-12-07. With the owner's word that the store's tests may use the test database of C011-21, the Postgres half of T-05 and the day's numbers of T-11 can be built, with S-38 to S-43. `platform` gives the gate's `evals` job a concurrency group per project (C011-14) and marks the contract file 1.0.
+- C-011 is Active since 2026-12-07. The Postgres half of T-05 is built; next, the day's numbers of T-11, and a real eval run's preparation on the development database (T-13). `platform` gives the gate's `evals` job a concurrency group per project (C011-14) and marks the contract file 1.0.
 - The owner sees OQ-053 (escaped characters count in the size of a call),
   OQ-047 (three stale figures), OQ-057 (two cuts the design does not
   name), OQ-058 (how the retriever merges and counts), OQ-059 (three readings of R-047), OQ-060 (three points of the
@@ -73,9 +74,7 @@ owner on 2026-12-06 with S-33 and S-34, answers the site's seven points
   of the source reader), OQ-065 (three readings of the version command)
   and OQ-067 (four readings of the eval entry points).
 - The owner supplies the profile and the repository list (OQ-017); with them T-03 and the eval set (T-13) can be written.
-- What else is left needs C-011 to become an interface (the Postgres half
-  of T-05, the day's numbers of T-11 with S-32), or T-03 and T-13 (T-12,
-  T-14).
+- What else is left needs T-03 and T-13 (T-12, T-14).
 - `platform` answers proposals P-008 and P-010 (its OQ-064).
 
 ## Blocked on
@@ -83,8 +82,9 @@ owner on 2026-12-06 with S-33 and S-34, answers the site's seven points
 For the build:
 
 - The database: C-011 is Active since 2026-12-07; the development
-  database exists since 2026-12-06. No real database is used by this
-  project's code or tests until the owner says so.
+  database exists since 2026-12-06. The store's tests use only the
+  throwaway Postgres of C011-21 (owner, 2026-12-07); nothing of this
+  project has used the development database yet.
 - The visitor's address is read on Railway since 2026-12-04; not seen for
   IPv6 (OQ-020).
 - C-006 is Active since 2026-12-06 (D-069); version 0.6 waits on the

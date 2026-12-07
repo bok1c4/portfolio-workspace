@@ -11,7 +11,10 @@
 #      the packages the service imports, at the exact versions and hashes
 #      of requirements.lock; the test tools, at the exact versions and hashes of
 #      requirements-test.lock; this folder as a package
-#   2. pytest
+#   2. pytest, under ../platform/scripts/test-database.sh, which starts a
+#      throwaway Postgres with vector search for the store's tests and
+#      removes it afterwards (contract C-011, rule C011-21; docs/design.md,
+#      S-43). It needs Docker; without it the tests fail, never skip
 #   3. ruff check, and ruff format --check
 #
 # This folder and platform's library are copied to a temporary folder before
@@ -20,7 +23,8 @@
 # it.
 #
 # The tests use no key and no model. Platform's fakes listen on the loopback
-# address; nothing else is reached. Installing does reach the package index,
+# address, and the throwaway database on the loopback address of this
+# machine; nothing else is reached. Installing does reach the package index,
 # as platform's own test command does, and takes from it only packages whose
 # hash a lock names.
 set -eu
@@ -77,7 +81,7 @@ export ASK_BORIS_REPOSITORY="$repository"
 
 cd "$tmp/ask-boris"
 echo "== pytest"
-"$tmp/venv/bin/python" -m pytest -q
+sh "$repository/platform/scripts/test-database.sh" "$tmp/venv/bin/python" -m pytest -q
 echo "== ruff"
 "$tmp/venv/bin/python" -m ruff check .
 "$tmp/venv/bin/python" -m ruff format --check .

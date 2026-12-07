@@ -6,6 +6,7 @@ can be reached; the last ones run it through platform's real library
 against platform's fakes (contract C-009).
 """
 
+from contextlib import contextmanager
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
 
@@ -308,6 +309,37 @@ def test_r019_a_second_update_while_one_is_running_is_refused():
             ScriptedEmbed(fail_on_call=1, error=models.NoCapacity("no capacity")),
         )
     _update(store, _passages(4, start=20), ScriptedEmbed())
+
+
+def test_r018_an_update_does_all_its_work_on_one_opened_store():
+    # The Postgres store holds one connection, the writer role's, while it
+    # is open; the update's lock belongs to that connection (C-011, rules
+    # C011-11 and C011-14).
+    inner = InMemoryStore()
+    events: list[str] = []
+
+    class Watched:
+        def __init__(self):
+            self.open = False
+
+        @contextmanager
+        def opened(self):
+            events.append("open")
+            self.open = True
+            try:
+                yield self
+            finally:
+                self.open = False
+                events.append("close")
+
+        def __getattr__(self, name):
+            if not self.open:
+                events.append(f"{name} while closed")
+            return getattr(inner, name)
+
+    report = _update(Watched(), _passages(3), ScriptedEmbed())
+    assert inner.version_is_complete(report.version)
+    assert events == ["open", "close"]
 
 
 # --- through platform's library, against platform's fakes (C-009) -----------
