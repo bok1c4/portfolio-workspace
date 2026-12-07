@@ -1238,7 +1238,7 @@ site built from them is live.
 | R-023 The MIT licence | Test | Written; bok1c4/prtf#26, merged |
 | R-024 Test gate | Test; owner's checklist | Written; bok1c4/prtf#38, merged; the hosting setting by the owner's checklist |
 | R-025 Accessibility gate | Test | Written; bok1c4/prtf#34, merged |
-| R-026 Page scores published | Test | Not written |
+| R-026 Page scores published | Test | Written; bok1c4/prtf#39, merged |
 | R-027 Uptime published | Test | Not written; waits on OQ-032 |
 | R-028 An eval page for every project with results | Test | Not written |
 | R-029 The history is complete | Test | Not written |
