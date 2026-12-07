@@ -478,8 +478,8 @@ About, Contact.
 
 ## S-5: aimed at systems and networking roles
 
-- Status: Proposed 2026-12-07, after the owner's request in the site
-  session's chat: "okay we want to aim for systems/networking and some
+- Status: Approved 2026-12-07, by the owner in the site session's chat
+  ("Approve S-5"), after the owner's request in the same chat: "okay we want to aim for systems/networking and some
   cpp/rust positions. in CV and portfolio updates please". The owner chose
   each point below from options in the same chat (OQ-054).
 - Changes: the role line of R-002 (OQ-050's answer), R-079's selected
