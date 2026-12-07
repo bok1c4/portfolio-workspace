@@ -4,6 +4,11 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-07
 
+- Changed: `confirm`'s `reasoning_check` input also checks a temperature
+  of 0 (OQ-079, asked by `ask-boris`): three answers per model at 0, with
+  a seed for granite and gemma, and through the route, each with a short
+  hash; the settled reasoning probes of OQ-078 shrink to one call per label
+  through the route. Not run yet.
 - Changed: a labelled model call asks its model not to reason (spec
   amendment S-12 to R-017; OQ-078). `portfolio_platform.models` sends
   `chat_template_kwargs: {enable_thinking: false}` on every labelled call,
