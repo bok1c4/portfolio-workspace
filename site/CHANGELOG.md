@@ -4,6 +4,9 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-07
 
+- Decided: amendment S-4, every project in the home page's Work section,
+  grouped as AI systems, Web, Backend and infrastructure, Systems (C and
+  C++, Go), approved by the owner in chat. OQ-051 resolved.
 - Decided: amendment S-3, R-073 reworded so the Tokos page's text and
   diagram are the owner's approved text (OQ-053). The owner's Tokos text
   received, with the owner's word that the repositories' account owner

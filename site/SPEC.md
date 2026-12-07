@@ -13,6 +13,9 @@
   R-025; adds R-070 to R-079. Full text in docs/spec-amendments.md
 - Amended: 2026-12-07, amendment S-3, approved by the owner in chat:
   R-073, the Tokos page's text and diagram are the owner's approved text
+- Amended: 2026-12-07, amendment S-4, approved by the owner in chat: every
+  project in the home page's Work section, grouped by category; replaces
+  "Selected work" (R-003), and changes R-002 and R-078 rules 1 and 2
 
 Drafted by the `site` project session on 2026-12-06 from BRIEF.md, from
 ../shared/DECISIONS.md and ../shared/CONTRACTS.md as they stand on that day,
@@ -168,6 +171,8 @@ slice 2, R-042 to R-058 to slice 3.
     - Given slice 3 is live, when the hero is read, then it also links to
       `/ask`.
 
+- **Changed by S-4 (approved 2026-12-07).** Where this differs, docs/spec-amendments.md, S-4, takes precedence: every project in Work, grouped by category; the home page order is the hero, Work, Experience, About, Contact.
+
 ### R-003: Projects list
 
 - Requirement: The site shall have a page at `/projects` that lists all
@@ -205,6 +210,8 @@ slice 2, R-042 to R-058 to slice 3.
   - Acceptance: as before for the seven workspace projects; given an other
     project, when the list is read, then it shows the project's name, its
     purpose and a link to its page when it has one.
+
+- **Changed by S-4 (approved 2026-12-07).** Where this differs, docs/spec-amendments.md, S-4, takes precedence: every project in Work, grouped by category; the home page order is the hero, Work, Experience, About, Contact.
 
 ### R-004: A page for every project
 
@@ -1222,6 +1229,8 @@ Requirements R-070 to R-079, from docs/spec-amendments.md, S-2: every project th
 - Acceptance: one test per rule, on the built site; rule 4 by reading
   the built pages for the removed elements.
 - Verified by: test
+
+- **Changed by S-4 (approved 2026-12-07).** Where this differs, docs/spec-amendments.md, S-4, takes precedence: every project in Work, grouped by category; the home page order is the hero, Work, Experience, About, Contact.
 
 ### R-079: The CV is one page
 
