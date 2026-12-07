@@ -4,6 +4,12 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-07
 
+- Confirmed (T-04): Cloudflare's analytics give Workers AI units, D1,
+  Worker and gateway figures per day to the development edit token, and
+  refuse the D1 token; GitHub bills no Actions time for this public
+  repository (`confirm` run 47735895586; OQ-077). Grafana's usage is
+  still to be asked.
+  Decided: the owner, in chat on 2026-12-07 ("Yes, both"), for the run.
 - Confirmed: the weekly sleep test passes on the real account: the probe
   slept 6 minutes after one request and woke in 1.17 seconds (R-026;
   OQ-074).

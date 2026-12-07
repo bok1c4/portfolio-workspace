@@ -1092,7 +1092,12 @@ How it works:
   The record also holds each Railway service's memory budget and highest
   measured use, and names any service over budget (R-049). The figures
   collected each week are part of the same record.
-- **Where figures come from.** Unconfirmed for every provider (T-04):
+- **Where figures come from.** Seen in T-04 (OQ-077, 2026-12-07): Cloudflare's
+  units and request counts through its analytics API with an edit-class
+  token; Railway's and Neon's usage through their APIs; GitHub Actions
+  billed at 0 while the repository is public; OpenRouter typed by the
+  owner, since its key stays in the gateway. Grafana's still to be asked.
+  The paragraph as written before T-04: Unconfirmed for every provider (T-04):
   Railway usage and GitHub Actions minutes through their APIs, Grafana
   usage from its own usage metrics, Cloudflare units from its analytics
   API, OpenRouter from its key-usage endpoint, Vercel from its API. For any
