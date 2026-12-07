@@ -458,6 +458,11 @@ func TestR005EvalJobKeepsKeysToOneStep(t *testing.T) {
 	if j.TimeoutMinutes < 35 || j.TimeoutMinutes > 60 {
 		t.Errorf("timeout-minutes = %d: the command needs its 25 minutes after the install", j.TimeoutMinutes)
 	}
+	// C011-14: one writer connection per database, so one eval run per
+	// project at a time, and never a run cancelled to make room.
+	if j.Concurrency["group"] != "evals-dev-${{ matrix.project }}" || j.Concurrency["cancel-in-progress"] != false {
+		t.Errorf("concurrency = %v, want group evals-dev-${{ matrix.project }}, cancel-in-progress false", j.Concurrency)
+	}
 	const whenNamed = "steps.has.outputs.command == 'true'"
 	asked, keyed, installed := -1, -1, -1
 	for i, s := range j.Steps {
