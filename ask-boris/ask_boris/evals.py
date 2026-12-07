@@ -30,7 +30,15 @@ the harness installs a copy of this package.
 A refusal or fault of platform's library is never turned into a result
 here: the first one met during a case is raised again once the pipeline
 has returned (C005-14), even where the service would show "no capacity" or
-"unavailable". Nothing is printed (C005-19).
+"unavailable".
+
+What is printed is in the eval job's public log (C005-19). `prepare` and
+`retrieve` print nothing. `answer` prints each case's steps once the case
+has returned (S-60): the question, the scope call's raw output, the query
+retrieval used, the passages chosen, the answering call's raw reply and
+the result. All of it is public already: the eval set, passages of public
+sources and the models' output. A case that a refusal or fault ends
+prints nothing, so an error's text never reaches the log.
 """
 
 import os
@@ -228,9 +236,14 @@ def answer(case_input: dict) -> dict:
     seen: list[chunker.Passage] = []
     search = retriever.retriever(prepared.store, prepared.version, cutoff=CUTOFF, embed=noted.embed)
 
+    queries: list[str] = []
+    chosen: list[chunker.Passage] = []
+
     def retrieve_noting(query: str) -> pipeline.Retrieved:
         found = search(query)
         seen.extend(found.passages)
+        queries.append(query)
+        chosen[:] = found.passages
         return found
 
     turns = tuple(
@@ -250,6 +263,21 @@ def answer(case_input: dict) -> dict:
         raise noted.first
 
     result = outcome.result
+    print(
+        "\n".join(
+            ["ask-boris answer case (S-60):"]
+            + trace_lines(
+                case_input["question"],
+                turns,
+                noted.replies,
+                queries[-1] if queries else None,
+                chosen,
+                result,
+                outcome.calls,
+            )
+        ),
+        flush=True,
+    )
     return {
         "outcome": result.kind,
         "text": result.text,
@@ -261,6 +289,43 @@ def answer(case_input: dict) -> dict:
         ],
         "calls": [_call(c) for c in outcome.calls],
     }
+
+
+def short_link(url: str) -> str:
+    """A link without its host, owner and commit, which say nothing here."""
+    parts = url.split("/blob/", 1)
+    if len(parts) != 2:
+        return url
+    repository = parts[0].rsplit("/", 1)[-1]
+    return f"{repository}: {parts[1].split('/', 1)[-1]}"
+
+
+def trace_lines(question, turns, replies, query, passages, result, calls) -> list[str]:
+    """The steps of one answer case, as S-58's command and S-60 print them.
+    Only public text: the case, passages of public sources, the models'
+    output. The first reply is the scope call's, a second the answering
+    call's."""
+
+    def indented(text: str) -> list[str]:
+        return ["  " + line for line in (text.splitlines() or [""])]
+
+    lines = [f"question: {question}"]
+    lines += [f"earlier turn ({turn.role}): {turn.text}" for turn in turns]
+    lines.append("scope call, raw output:")
+    lines += indented(replies[0]) if replies else ["  (no call)"]
+    lines.append(f"retrieval query: {query if query is not None else '(none)'}")
+    lines.append("passages chosen:")
+    for number, passage in enumerate(passages, start=1):
+        text = " ".join(passage.text.split())[:120]
+        lines.append(f"  [{number}] {short_link(passage.url)} | {text}")
+    lines.append("answering call, raw reply:")
+    lines += indented(replies[-1]) if len(replies) > 1 else ["  (no call)"]
+    lines.append(f"outcome: {result.kind}")
+    lines.append(f"text: {result.text}")
+    lines += [f"  cites: {short_link(citation.url)}" for citation in result.citations]
+    units = sum(call.get("allowance_amount") or 0 for call in calls)
+    lines.append(f"calls: {len(calls)}, units: {units:g}")
+    return lines
 
 
 def _call(record: dict) -> dict:
@@ -294,6 +359,8 @@ class _Refusals:
 
     def __init__(self) -> None:
         self.first: models.ModelAccessError | None = None
+        # Each text call's raw reply, in order, for the case's steps (S-60).
+        self.replies: list[str] = []
 
     def note(self, error: models.ModelAccessError) -> None:
         if self.first is None:
@@ -329,10 +396,12 @@ class _NotedQuestion:
 
     def generate(self, *args, **kwargs):
         try:
-            return self.asking.generate(*args, **kwargs)
+            reply = self.asking.generate(*args, **kwargs)
         except models.ModelAccessError as error:
             self.refusals.note(error)
             raise
+        self.refusals.replies.append(reply.text or "")
+        return reply
 
     def __getattr__(self, name):
         return getattr(self.asking, name)

@@ -63,6 +63,9 @@
   the owner in chat after the fourth real eval run ("Yes, all of it";
   OQ-082 (a), (c)): a rewrite adds nothing from the earlier turns; a
   question with no earlier turns is retrieved as asked
+- Amended: 2026-12-07, change S-58 to this design, approved by the owner
+  through the coordinating session ("Yes, ask it"; OQ-076): a command that
+  looks at one answer case ("An eval run")
 - Last updated: 2026-12-07
 - Revised: 2026-12-05, four times, after rounds of independent review. What
   changed, finding by finding, is in ../CHANGELOG.md.
@@ -586,6 +589,31 @@ in the process between `prepare` and the cases. The retriever's cut-off is
 the starting value, 0.5 (OQ-058 (c)). The fixture's documents are
 synthetic and are never part of a real index.
 
+**Looking at one case** (S-58; OQ-076). A command, `python -m
+ask_boris.case_look <case>`, runs one answer case of the eval set as the
+`answer` entry point does, against the development database as the
+serving role and real models, and prints the scope call's raw output, the
+query retrieval used, the passages chosen, the answering call's raw reply
+and the result. It writes nothing to the database (not even the day of
+S-31), refuses outside development, and prints no key or address. The
+owner runs it with the development keys; it costs one question's calls.
+
+**Each answer case's steps in the run's log** (S-60). The development
+keys cannot be read back for the owner to run that command, so the
+`answer` entry point prints the same steps for every answer case of a
+run, to the eval job's public log: the question and its earlier turns,
+the scope call's raw output, the query retrieval used, the passages
+chosen (each as its link and its first 120 characters), the answering
+call's raw reply, the result, its citations, and the units of its calls.
+It prints what the case already did and makes no call of its own. The
+entry point is given a case's input, not its name or what it expects, so
+it cannot pick out the cases that fail; there are 15 answer cases, and
+each is printed. Everything printed is public already: the eval set's
+questions, passages of the pinned public sources, and the models'
+output. A case that a refusal or fault of platform's library ends prints
+nothing, so an error's text never reaches the log. `retrieve` and
+`prepare` still print nothing.
+
 **How a case names a source** (S-35). The harness compares a source as
 the exact string the entry point returned (C-005, rule C005-7), and a
 link holds the pinned commit. So:
@@ -622,7 +650,8 @@ public log. The `evals` session has drafted two changes to C-005 on this
 (its S-13 and S-16), which this project agreed to and the owner has not
 decided. What follows is taken in ahead of that decision; it is stricter
 than C-005 asks today, so nothing breaks if they are refused. The entry
-points print nothing, and an error from the
+points print no key, address or error text (`answer` prints only the
+steps of S-60), and an error from the
 database is raised again as an error of this project's own with a fixed
 message: a database library's own message can carry the connection
 address or key. The same wrapping is used in the service, whose logs hold
@@ -723,6 +752,7 @@ Not fully met by this design, said plainly:
 | C-005 Eval run | Consumes | `evals/eval-set.yaml`; three entry points written `ask_boris.evals:answer`, `ask_boris.evals:retrieve` and `ask_boris.evals:prepare`; the thresholds of SPEC.md. The eval command is `sh ../evals/bin/run-evals.sh evals/eval-set.yaml`, and the same with `--dry` for a dry run | Active (D-069). These spellings are the approved `evals` design's (OQ-042, resolved). The eval job gets no Python and none of the needed variables today, so stage A cannot run in CI until `platform` changes it (evals P-010; P-010 here) |
 | C-010 Eval result | Not a consumer | The harness publishes; this project supplies cases and outputs | |
 | C-012 Published numbers | Not a consumer yet | The day's numbers are kept in the database; how they reach the site is open | No schema (OQ-027) |
+| C-015 Other repositories | Provides, to `site` | `sources/sources.yaml` as the pin file already is (ADR-0003): each entry of kind `other_repository` names a public repository, its commit and its include patterns. The site reads those entries and nothing else, so the file's other entries and fields may change without the site. `tests/test_pin_file.py` holds the list of repositories and patterns, so a change to them is a reviewed change | Agreed by this project on 2026-12-07 (S-59); Active once the coordinating session records it (D-069) |
 
 A consumer builds against a contract only once it is Active, and a
 provider may build its own side of a Proposed one once its approved spec
@@ -1089,6 +1119,8 @@ record):
 | S-55 | At most 2 passages of one document are chosen for the answering call and for retrieval's result (a change to this design) | "Retrieval"; R-021, R-036; T-07 |
 | S-56 | A rewrite only resolves what the question refers to (a change to this design) | "Call 1"; R-009; T-19 |
 | S-57 | A question with no earlier turns is retrieved as the visitor asked it; the answering call still gets the rewrite (a change to this design) | "Retrieval"; R-030, R-036; T-08 |
+| S-58 | A command that runs one answer case against the development database and prints each step (a change to this design) | "An eval run"; R-035; T-15, T-19 |
+| S-60 | The `answer` entry point prints each answer case's steps to the eval job's log (a change to this design) | "An eval run"; R-035, R-044; T-13 |
 
 Decision records, all Accepted 2026-12-05: ADR-0001 (two calls, not an agent loop),
 ADR-0002 (Postgres with vector and text search, merged), ADR-0003 (sources

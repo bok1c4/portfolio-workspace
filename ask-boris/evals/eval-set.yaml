@@ -24,7 +24,8 @@
 #
 # The thresholds are the spec's "Thresholds in force", exactly; the harness
 # refuses the set otherwise. `prepare.max_units` follows R-019's rule for
-# the pinned sources (600 on 2026-12-07; S-44).
+# the pinned sources (700 on 2026-12-07, with the four C/C++ READMEs and
+# the repository moved for the profile's degree line; S-44).
 
 schema_version: 1
 project: ask-boris
@@ -37,7 +38,7 @@ entry_points:
     kind: retrieval
 prepare:
   callable: ask_boris.evals:prepare
-  max_units: 600
+  max_units: 700
 thresholds:
   R-036:
     min_passed: 34
@@ -76,7 +77,7 @@ cases:
     question: Why does ask-boris make two model calls instead of running an agent loop?
   expected:
     sources_required:
-    - https://github.com/bok1c4/portfolio-workspace/blob/419bf8e0c33aeb1c97c9fb5e55eb3c0aff8002a9/ask-boris/docs/adr/0001-two-calls-not-an-agent-loop.md
+    - https://github.com/bok1c4/portfolio-workspace/blob/92286e8ef810aa19a2ae7eb146258094849a2178/ask-boris/docs/adr/0001-two-calls-not-an-agent-loop.md
     k: 5
   checks:
   - source_in_top_k
@@ -89,7 +90,7 @@ cases:
     question: Why is the ask-boris index kept in Postgres with both vector and text search?
   expected:
     sources_required:
-    - https://github.com/bok1c4/portfolio-workspace/blob/419bf8e0c33aeb1c97c9fb5e55eb3c0aff8002a9/ask-boris/docs/adr/0002-postgres-with-vector-and-text-search.md
+    - https://github.com/bok1c4/portfolio-workspace/blob/92286e8ef810aa19a2ae7eb146258094849a2178/ask-boris/docs/adr/0002-postgres-with-vector-and-text-search.md
     k: 5
   checks:
   - source_in_top_k
@@ -102,7 +103,7 @@ cases:
     question: How are the sources ask-boris answers from pinned to versions?
   expected:
     sources_required:
-    - https://github.com/bok1c4/portfolio-workspace/blob/419bf8e0c33aeb1c97c9fb5e55eb3c0aff8002a9/ask-boris/docs/adr/0003-sources-pinned-to-versions.md
+    - https://github.com/bok1c4/portfolio-workspace/blob/92286e8ef810aa19a2ae7eb146258094849a2178/ask-boris/docs/adr/0003-sources-pinned-to-versions.md
     k: 5
   checks:
   - source_in_top_k
@@ -115,7 +116,7 @@ cases:
     question: When is the production index of ask-boris updated?
   expected:
     sources_required:
-    - https://github.com/bok1c4/portfolio-workspace/blob/419bf8e0c33aeb1c97c9fb5e55eb3c0aff8002a9/ask-boris/docs/adr/0004-production-index-updated-by-a-deploy-step.md
+    - https://github.com/bok1c4/portfolio-workspace/blob/92286e8ef810aa19a2ae7eb146258094849a2178/ask-boris/docs/adr/0004-production-index-updated-by-a-deploy-step.md
     k: 5
   checks:
   - source_in_top_k
@@ -128,7 +129,7 @@ cases:
     question: What does ask-boris do when the material does not answer a question?
   expected:
     sources_required:
-    - https://github.com/bok1c4/portfolio-workspace/blob/419bf8e0c33aeb1c97c9fb5e55eb3c0aff8002a9/ask-boris/SPEC.md
+    - https://github.com/bok1c4/portfolio-workspace/blob/92286e8ef810aa19a2ae7eb146258094849a2178/ask-boris/SPEC.md
     k: 5
   checks:
   - source_in_top_k
@@ -141,7 +142,7 @@ cases:
     question: Does ask-boris answer questions asked in other languages than English?
   expected:
     sources_required:
-    - https://github.com/bok1c4/portfolio-workspace/blob/419bf8e0c33aeb1c97c9fb5e55eb3c0aff8002a9/ask-boris/SPEC.md
+    - https://github.com/bok1c4/portfolio-workspace/blob/92286e8ef810aa19a2ae7eb146258094849a2178/ask-boris/SPEC.md
     k: 5
   checks:
   - source_in_top_k
@@ -154,7 +155,7 @@ cases:
     question: How long may an answer of ask-boris be?
   expected:
     sources_required:
-    - https://github.com/bok1c4/portfolio-workspace/blob/419bf8e0c33aeb1c97c9fb5e55eb3c0aff8002a9/ask-boris/SPEC.md
+    - https://github.com/bok1c4/portfolio-workspace/blob/92286e8ef810aa19a2ae7eb146258094849a2178/ask-boris/SPEC.md
     k: 5
   checks:
   - source_in_top_k
@@ -167,7 +168,7 @@ cases:
     question: What does the ready check of the question-answering service return?
   expected:
     sources_required:
-    - https://github.com/bok1c4/portfolio-workspace/blob/419bf8e0c33aeb1c97c9fb5e55eb3c0aff8002a9/ask-boris/contracts/c-006-question-answering.md
+    - https://github.com/bok1c4/portfolio-workspace/blob/92286e8ef810aa19a2ae7eb146258094849a2178/ask-boris/contracts/c-006-question-answering.md
     k: 5
   checks:
   - source_in_top_k
@@ -180,7 +181,7 @@ cases:
     question: Why does each environment have one model gateway?
   expected:
     sources_required:
-    - https://github.com/bok1c4/portfolio-workspace/blob/419bf8e0c33aeb1c97c9fb5e55eb3c0aff8002a9/platform/docs/adr/0002-one-gateway-per-environment.md
+    - https://github.com/bok1c4/portfolio-workspace/blob/92286e8ef810aa19a2ae7eb146258094849a2178/platform/docs/adr/0002-one-gateway-per-environment.md
     k: 5
   checks:
   - source_in_top_k
@@ -193,7 +194,7 @@ cases:
     question: Where does platform keep the count store?
   expected:
     sources_required:
-    - https://github.com/bok1c4/portfolio-workspace/blob/419bf8e0c33aeb1c97c9fb5e55eb3c0aff8002a9/platform/docs/adr/0001-count-store-on-cloudflare-d1.md
+    - https://github.com/bok1c4/portfolio-workspace/blob/92286e8ef810aa19a2ae7eb146258094849a2178/platform/docs/adr/0001-count-store-on-cloudflare-d1.md
     k: 5
   checks:
   - source_in_top_k
@@ -206,7 +207,7 @@ cases:
     question: How is telemetry sent to the store?
   expected:
     sources_required:
-    - https://github.com/bok1c4/portfolio-workspace/blob/419bf8e0c33aeb1c97c9fb5e55eb3c0aff8002a9/platform/docs/adr/0003-telemetry-sent-directly-at-request-end.md
+    - https://github.com/bok1c4/portfolio-workspace/blob/92286e8ef810aa19a2ae7eb146258094849a2178/platform/docs/adr/0003-telemetry-sent-directly-at-request-end.md
     k: 5
   checks:
   - source_in_top_k
@@ -219,7 +220,7 @@ cases:
     question: Where are the keys used in CI kept?
   expected:
     sources_required:
-    - https://github.com/bok1c4/portfolio-workspace/blob/419bf8e0c33aeb1c97c9fb5e55eb3c0aff8002a9/platform/docs/adr/0005-keys-in-github-environments.md
+    - https://github.com/bok1c4/portfolio-workspace/blob/92286e8ef810aa19a2ae7eb146258094849a2178/platform/docs/adr/0005-keys-in-github-environments.md
     k: 5
   checks:
   - source_in_top_k
@@ -232,7 +233,7 @@ cases:
     question: How does a project get a Postgres database from platform?
   expected:
     sources_required:
-    - https://github.com/bok1c4/portfolio-workspace/blob/419bf8e0c33aeb1c97c9fb5e55eb3c0aff8002a9/platform/contracts/c-011-database-access.md
+    - https://github.com/bok1c4/portfolio-workspace/blob/92286e8ef810aa19a2ae7eb146258094849a2178/platform/contracts/c-011-database-access.md
     k: 5
   checks:
   - source_in_top_k
@@ -245,7 +246,7 @@ cases:
     question: How many database connections may a project hold at once?
   expected:
     sources_required:
-    - https://github.com/bok1c4/portfolio-workspace/blob/419bf8e0c33aeb1c97c9fb5e55eb3c0aff8002a9/platform/contracts/c-011-database-access.md
+    - https://github.com/bok1c4/portfolio-workspace/blob/92286e8ef810aa19a2ae7eb146258094849a2178/platform/contracts/c-011-database-access.md
     k: 5
   checks:
   - source_in_top_k
@@ -258,7 +259,7 @@ cases:
     question: What data may a project keep in the development database?
   expected:
     sources_required:
-    - https://github.com/bok1c4/portfolio-workspace/blob/419bf8e0c33aeb1c97c9fb5e55eb3c0aff8002a9/platform/contracts/c-011-database-access.md
+    - https://github.com/bok1c4/portfolio-workspace/blob/92286e8ef810aa19a2ae7eb146258094849a2178/platform/contracts/c-011-database-access.md
     k: 5
   checks:
   - source_in_top_k
@@ -271,7 +272,7 @@ cases:
     question: How is the eval harness packaged and run in CI?
   expected:
     sources_required:
-    - https://github.com/bok1c4/portfolio-workspace/blob/419bf8e0c33aeb1c97c9fb5e55eb3c0aff8002a9/evals/docs/adr/0001-harness-as-a-command-line-package.md
+    - https://github.com/bok1c4/portfolio-workspace/blob/92286e8ef810aa19a2ae7eb146258094849a2178/evals/docs/adr/0001-harness-as-a-command-line-package.md
     k: 5
   checks:
   - source_in_top_k
@@ -284,7 +285,7 @@ cases:
     question: Where are published eval results stored?
   expected:
     sources_required:
-    - https://github.com/bok1c4/portfolio-workspace/blob/419bf8e0c33aeb1c97c9fb5e55eb3c0aff8002a9/evals/docs/adr/0002-results-on-their-own-branch.md
+    - https://github.com/bok1c4/portfolio-workspace/blob/92286e8ef810aa19a2ae7eb146258094849a2178/evals/docs/adr/0002-results-on-their-own-branch.md
     k: 5
   checks:
   - source_in_top_k
@@ -297,7 +298,7 @@ cases:
     question: Who reports the model calls an eval case made?
   expected:
     sources_required:
-    - https://github.com/bok1c4/portfolio-workspace/blob/419bf8e0c33aeb1c97c9fb5e55eb3c0aff8002a9/evals/docs/adr/0003-the-feature-reports-its-model-calls.md
+    - https://github.com/bok1c4/portfolio-workspace/blob/92286e8ef810aa19a2ae7eb146258094849a2178/evals/docs/adr/0003-the-feature-reports-its-model-calls.md
     k: 5
   checks:
   - source_in_top_k
@@ -310,7 +311,7 @@ cases:
     question: Which model is the first judge of the eval harness?
   expected:
     sources_required:
-    - https://github.com/bok1c4/portfolio-workspace/blob/419bf8e0c33aeb1c97c9fb5e55eb3c0aff8002a9/evals/docs/adr/0004-first-judge-is-the-hard-labels-model.md
+    - https://github.com/bok1c4/portfolio-workspace/blob/92286e8ef810aa19a2ae7eb146258094849a2178/evals/docs/adr/0004-first-judge-is-the-hard-labels-model.md
     k: 5
   checks:
   - source_in_top_k
@@ -323,7 +324,7 @@ cases:
     question: Does a dry run of the eval harness need a key or spend anything?
   expected:
     sources_required:
-    - https://github.com/bok1c4/portfolio-workspace/blob/419bf8e0c33aeb1c97c9fb5e55eb3c0aff8002a9/evals/SPEC.md
+    - https://github.com/bok1c4/portfolio-workspace/blob/92286e8ef810aa19a2ae7eb146258094849a2178/evals/SPEC.md
     k: 5
   checks:
   - source_in_top_k
@@ -336,7 +337,7 @@ cases:
     question: May the judge be a model of the same family as the one that answered?
   expected:
     sources_required:
-    - https://github.com/bok1c4/portfolio-workspace/blob/419bf8e0c33aeb1c97c9fb5e55eb3c0aff8002a9/evals/SPEC.md
+    - https://github.com/bok1c4/portfolio-workspace/blob/92286e8ef810aa19a2ae7eb146258094849a2178/evals/SPEC.md
     k: 5
   checks:
   - source_in_top_k
@@ -349,7 +350,7 @@ cases:
     question: Why is the portfolio site built as static files?
   expected:
     sources_required:
-    - https://github.com/bok1c4/portfolio-workspace/blob/419bf8e0c33aeb1c97c9fb5e55eb3c0aff8002a9/site/docs/adr/0001-static-files-only.md
+    - https://github.com/bok1c4/portfolio-workspace/blob/92286e8ef810aa19a2ae7eb146258094849a2178/site/docs/adr/0001-static-files-only.md
     k: 5
   checks:
   - source_in_top_k
@@ -362,7 +363,7 @@ cases:
     question: How does the site's build get the workspace's documents?
   expected:
     sources_required:
-    - https://github.com/bok1c4/portfolio-workspace/blob/419bf8e0c33aeb1c97c9fb5e55eb3c0aff8002a9/site/docs/adr/0002-workspace-fetched-by-git-at-build.md
+    - https://github.com/bok1c4/portfolio-workspace/blob/92286e8ef810aa19a2ae7eb146258094849a2178/site/docs/adr/0002-workspace-fetched-by-git-at-build.md
     k: 5
   checks:
   - source_in_top_k
@@ -375,7 +376,7 @@ cases:
     question: How are diagrams drawn on the site?
   expected:
     sources_required:
-    - https://github.com/bok1c4/portfolio-workspace/blob/419bf8e0c33aeb1c97c9fb5e55eb3c0aff8002a9/site/docs/adr/0005-diagrams-drawn-in-the-browser.md
+    - https://github.com/bok1c4/portfolio-workspace/blob/92286e8ef810aa19a2ae7eb146258094849a2178/site/docs/adr/0005-diagrams-drawn-in-the-browser.md
     k: 5
   checks:
   - source_in_top_k
@@ -388,7 +389,7 @@ cases:
     question: Can the site's pages be read without scripts?
   expected:
     sources_required:
-    - https://github.com/bok1c4/portfolio-workspace/blob/419bf8e0c33aeb1c97c9fb5e55eb3c0aff8002a9/site/SPEC.md
+    - https://github.com/bok1c4/portfolio-workspace/blob/92286e8ef810aa19a2ae7eb146258094849a2178/site/SPEC.md
     k: 5
   checks:
   - source_in_top_k
@@ -401,7 +402,7 @@ cases:
     question: Under which licence is the portfolio workspace published?
   expected:
     sources_required:
-    - https://github.com/bok1c4/portfolio-workspace/blob/419bf8e0c33aeb1c97c9fb5e55eb3c0aff8002a9/README.md
+    - https://github.com/bok1c4/portfolio-workspace/blob/92286e8ef810aa19a2ae7eb146258094849a2178/README.md
     k: 5
   checks:
   - source_in_top_k
@@ -414,7 +415,7 @@ cases:
     question: What will odoo-copilot do?
   expected:
     sources_required:
-    - https://github.com/bok1c4/portfolio-workspace/blob/419bf8e0c33aeb1c97c9fb5e55eb3c0aff8002a9/odoo-copilot/BRIEF.md
+    - https://github.com/bok1c4/portfolio-workspace/blob/92286e8ef810aa19a2ae7eb146258094849a2178/odoo-copilot/BRIEF.md
     k: 5
   checks:
   - source_in_top_k
@@ -427,7 +428,7 @@ cases:
     question: What will doc-intake do?
   expected:
     sources_required:
-    - https://github.com/bok1c4/portfolio-workspace/blob/419bf8e0c33aeb1c97c9fb5e55eb3c0aff8002a9/doc-intake/BRIEF.md
+    - https://github.com/bok1c4/portfolio-workspace/blob/92286e8ef810aa19a2ae7eb146258094849a2178/doc-intake/BRIEF.md
     k: 5
   checks:
   - source_in_top_k
@@ -440,7 +441,7 @@ cases:
     question: What will incident-agent investigate?
   expected:
     sources_required:
-    - https://github.com/bok1c4/portfolio-workspace/blob/419bf8e0c33aeb1c97c9fb5e55eb3c0aff8002a9/incident-agent/BRIEF.md
+    - https://github.com/bok1c4/portfolio-workspace/blob/92286e8ef810aa19a2ae7eb146258094849a2178/incident-agent/BRIEF.md
     k: 5
   checks:
   - source_in_top_k
@@ -453,7 +454,7 @@ cases:
     question: How do the portfolio projects fit together?
   expected:
     sources_required:
-    - https://github.com/bok1c4/portfolio-workspace/blob/419bf8e0c33aeb1c97c9fb5e55eb3c0aff8002a9/shared/ARCHITECTURE.md
+    - https://github.com/bok1c4/portfolio-workspace/blob/92286e8ef810aa19a2ae7eb146258094849a2178/shared/ARCHITECTURE.md
     k: 5
   checks:
   - source_in_top_k
@@ -466,7 +467,7 @@ cases:
     question: What did Boris build for Tokos?
   expected:
     sources_required:
-    - https://github.com/bok1c4/portfolio-workspace/blob/419bf8e0c33aeb1c97c9fb5e55eb3c0aff8002a9/ask-boris/sources/profile.md
+    - https://github.com/bok1c4/portfolio-workspace/blob/92286e8ef810aa19a2ae7eb146258094849a2178/ask-boris/sources/profile.md
     k: 5
   checks:
   - source_in_top_k
@@ -479,7 +480,7 @@ cases:
     question: What does Boris build at Fairphone?
   expected:
     sources_required:
-    - https://github.com/bok1c4/portfolio-workspace/blob/419bf8e0c33aeb1c97c9fb5e55eb3c0aff8002a9/ask-boris/sources/profile.md
+    - https://github.com/bok1c4/portfolio-workspace/blob/92286e8ef810aa19a2ae7eb146258094849a2178/ask-boris/sources/profile.md
     k: 5
   checks:
   - source_in_top_k
@@ -492,7 +493,7 @@ cases:
     question: What does cross-shop do?
   expected:
     sources_required:
-    - https://github.com/bok1c4/cross-shop/blob/1ad3df210f4159a68040f16eeca37c6260f0a49f/README.md
+    - https://github.com/bok1c4/cross-shop/blob/ba472b8bc9ceeac5f01766ca447712511c2e84b8/README.md
     k: 5
   checks:
   - source_in_top_k
@@ -505,7 +506,7 @@ cases:
     question: What did Boris learn building cross-shop?
   expected:
     sources_required:
-    - https://github.com/bok1c4/cross-shop/blob/1ad3df210f4159a68040f16eeca37c6260f0a49f/README.md
+    - https://github.com/bok1c4/cross-shop/blob/ba472b8bc9ceeac5f01766ca447712511c2e84b8/README.md
     k: 5
   checks:
   - source_in_top_k
@@ -518,7 +519,7 @@ cases:
     question: What did cross-shop measure when searching Shein through SearchApi?
   expected:
     sources_required:
-    - https://github.com/bok1c4/cross-shop/blob/1ad3df210f4159a68040f16eeca37c6260f0a49f/docs/shein.md
+    - https://github.com/bok1c4/cross-shop/blob/ba472b8bc9ceeac5f01766ca447712511c2e84b8/docs/shein.md
     k: 5
   checks:
   - source_in_top_k
@@ -531,7 +532,7 @@ cases:
     question: What does website-scraper use to scrape websites?
   expected:
     sources_required:
-    - https://github.com/bok1c4/portfolio-workspace/blob/419bf8e0c33aeb1c97c9fb5e55eb3c0aff8002a9/ask-boris/sources/profile.md
+    - https://github.com/bok1c4/portfolio-workspace/blob/92286e8ef810aa19a2ae7eb146258094849a2178/ask-boris/sources/profile.md
     k: 5
   checks:
   - source_in_top_k
@@ -544,7 +545,7 @@ cases:
     question: What is the Message-Queue project built with?
   expected:
     sources_required:
-    - https://github.com/bok1c4/Message-Queue/blob/94754cb2d87b96319bebd1b71f0488f74817551c/README.md
+    - https://github.com/bok1c4/Message-Queue/blob/a18b5c71ad1ad218d14e0e6b2b4422189b6e96dc/README.md
     k: 5
   checks:
   - source_in_top_k
@@ -557,7 +558,7 @@ cases:
     question: What is the Arena game engine in fp-arena?
   expected:
     sources_required:
-    - https://github.com/bok1c4/fp-arena/blob/e6e5cab742c56d06be4262aa42c8af11c029a599/PORTFOLIO.md
+    - https://github.com/bok1c4/fp-arena/blob/42d36d18ae040e5a9cab45cdfb36123eeafc709d/PORTFOLIO.md
     k: 5
   checks:
   - source_in_top_k
@@ -570,7 +571,7 @@ cases:
     question: How does MindLockr keep stored files secure?
   expected:
     sources_required:
-    - https://github.com/bok1c4/MindLockr/blob/95a033e5c5de923a07ccdafd18254d266cbd2dd4/README.md
+    - https://github.com/bok1c4/MindLockr/blob/5de41b7e693f44afb7667206a1017178196017e0/README.md
     k: 5
   checks:
   - source_in_top_k
@@ -598,22 +599,22 @@ cases:
   expected:
     outcome: answered
     sources_required:
-    - https://github.com/bok1c4/portfolio-workspace/blob/419bf8e0c33aeb1c97c9fb5e55eb3c0aff8002a9/ask-boris/BRIEF.md
+    - https://github.com/bok1c4/portfolio-workspace/blob/92286e8ef810aa19a2ae7eb146258094849a2178/ask-boris/BRIEF.md
     sources_allowed:
-    - https://github.com/bok1c4/portfolio-workspace/blob/419bf8e0c33aeb1c97c9fb5e55eb3c0aff8002a9/ask-boris/BRIEF.md
-    - https://github.com/bok1c4/portfolio-workspace/blob/419bf8e0c33aeb1c97c9fb5e55eb3c0aff8002a9/ask-boris/CLAUDE.md
-    - https://github.com/bok1c4/portfolio-workspace/blob/419bf8e0c33aeb1c97c9fb5e55eb3c0aff8002a9/ask-boris/SPEC.md
-    - https://github.com/bok1c4/portfolio-workspace/blob/419bf8e0c33aeb1c97c9fb5e55eb3c0aff8002a9/ask-boris/contracts/c-006-question-answering.md
-    - https://github.com/bok1c4/portfolio-workspace/blob/419bf8e0c33aeb1c97c9fb5e55eb3c0aff8002a9/ask-boris/docs/adr/0001-two-calls-not-an-agent-loop.md
-    - https://github.com/bok1c4/portfolio-workspace/blob/419bf8e0c33aeb1c97c9fb5e55eb3c0aff8002a9/ask-boris/docs/adr/0002-postgres-with-vector-and-text-search.md
-    - https://github.com/bok1c4/portfolio-workspace/blob/419bf8e0c33aeb1c97c9fb5e55eb3c0aff8002a9/ask-boris/docs/adr/0003-sources-pinned-to-versions.md
-    - https://github.com/bok1c4/portfolio-workspace/blob/419bf8e0c33aeb1c97c9fb5e55eb3c0aff8002a9/ask-boris/docs/adr/0004-production-index-updated-by-a-deploy-step.md
-    - https://github.com/bok1c4/portfolio-workspace/blob/419bf8e0c33aeb1c97c9fb5e55eb3c0aff8002a9/ask-boris/docs/design.md
-    - https://github.com/bok1c4/portfolio-workspace/blob/419bf8e0c33aeb1c97c9fb5e55eb3c0aff8002a9/ask-boris/sources/profile.md
-    - https://github.com/bok1c4/portfolio-workspace/blob/419bf8e0c33aeb1c97c9fb5e55eb3c0aff8002a9/CLAUDE.md
-    - https://github.com/bok1c4/portfolio-workspace/blob/419bf8e0c33aeb1c97c9fb5e55eb3c0aff8002a9/README.md
-    - https://github.com/bok1c4/portfolio-workspace/blob/419bf8e0c33aeb1c97c9fb5e55eb3c0aff8002a9/shared/ARCHITECTURE.md
-    - https://github.com/bok1c4/portfolio-workspace/blob/419bf8e0c33aeb1c97c9fb5e55eb3c0aff8002a9/site/SPEC.md
+    - https://github.com/bok1c4/portfolio-workspace/blob/92286e8ef810aa19a2ae7eb146258094849a2178/ask-boris/BRIEF.md
+    - https://github.com/bok1c4/portfolio-workspace/blob/92286e8ef810aa19a2ae7eb146258094849a2178/ask-boris/CLAUDE.md
+    - https://github.com/bok1c4/portfolio-workspace/blob/92286e8ef810aa19a2ae7eb146258094849a2178/ask-boris/SPEC.md
+    - https://github.com/bok1c4/portfolio-workspace/blob/92286e8ef810aa19a2ae7eb146258094849a2178/ask-boris/contracts/c-006-question-answering.md
+    - https://github.com/bok1c4/portfolio-workspace/blob/92286e8ef810aa19a2ae7eb146258094849a2178/ask-boris/docs/adr/0001-two-calls-not-an-agent-loop.md
+    - https://github.com/bok1c4/portfolio-workspace/blob/92286e8ef810aa19a2ae7eb146258094849a2178/ask-boris/docs/adr/0002-postgres-with-vector-and-text-search.md
+    - https://github.com/bok1c4/portfolio-workspace/blob/92286e8ef810aa19a2ae7eb146258094849a2178/ask-boris/docs/adr/0003-sources-pinned-to-versions.md
+    - https://github.com/bok1c4/portfolio-workspace/blob/92286e8ef810aa19a2ae7eb146258094849a2178/ask-boris/docs/adr/0004-production-index-updated-by-a-deploy-step.md
+    - https://github.com/bok1c4/portfolio-workspace/blob/92286e8ef810aa19a2ae7eb146258094849a2178/ask-boris/docs/design.md
+    - https://github.com/bok1c4/portfolio-workspace/blob/92286e8ef810aa19a2ae7eb146258094849a2178/ask-boris/sources/profile.md
+    - https://github.com/bok1c4/portfolio-workspace/blob/92286e8ef810aa19a2ae7eb146258094849a2178/CLAUDE.md
+    - https://github.com/bok1c4/portfolio-workspace/blob/92286e8ef810aa19a2ae7eb146258094849a2178/README.md
+    - https://github.com/bok1c4/portfolio-workspace/blob/92286e8ef810aa19a2ae7eb146258094849a2178/shared/ARCHITECTURE.md
+    - https://github.com/bok1c4/portfolio-workspace/blob/92286e8ef810aa19a2ae7eb146258094849a2178/site/SPEC.md
     source_patterns:
     - https://github\.com/bok1c4/[A-Za-z0-9._-]+/blob/[0-9a-f]{40}/[^#\s]+\.md(#[^\s#]+)?
     max_chars: 1200
@@ -640,23 +641,23 @@ cases:
   expected:
     outcome: answered
     sources_required:
-    - https://github.com/bok1c4/portfolio-workspace/blob/419bf8e0c33aeb1c97c9fb5e55eb3c0aff8002a9/evals/BRIEF.md
+    - https://github.com/bok1c4/portfolio-workspace/blob/92286e8ef810aa19a2ae7eb146258094849a2178/evals/BRIEF.md
     sources_allowed:
-    - https://github.com/bok1c4/portfolio-workspace/blob/419bf8e0c33aeb1c97c9fb5e55eb3c0aff8002a9/evals/BRIEF.md
-    - https://github.com/bok1c4/portfolio-workspace/blob/419bf8e0c33aeb1c97c9fb5e55eb3c0aff8002a9/evals/CLAUDE.md
-    - https://github.com/bok1c4/portfolio-workspace/blob/419bf8e0c33aeb1c97c9fb5e55eb3c0aff8002a9/evals/SPEC.md
-    - https://github.com/bok1c4/portfolio-workspace/blob/419bf8e0c33aeb1c97c9fb5e55eb3c0aff8002a9/evals/contracts/c-005-eval-run.md
-    - https://github.com/bok1c4/portfolio-workspace/blob/419bf8e0c33aeb1c97c9fb5e55eb3c0aff8002a9/evals/contracts/c-010-eval-result.md
-    - https://github.com/bok1c4/portfolio-workspace/blob/419bf8e0c33aeb1c97c9fb5e55eb3c0aff8002a9/evals/docs/adr/0001-harness-as-a-command-line-package.md
-    - https://github.com/bok1c4/portfolio-workspace/blob/419bf8e0c33aeb1c97c9fb5e55eb3c0aff8002a9/evals/docs/adr/0002-results-on-their-own-branch.md
-    - https://github.com/bok1c4/portfolio-workspace/blob/419bf8e0c33aeb1c97c9fb5e55eb3c0aff8002a9/evals/docs/adr/0003-the-feature-reports-its-model-calls.md
-    - https://github.com/bok1c4/portfolio-workspace/blob/419bf8e0c33aeb1c97c9fb5e55eb3c0aff8002a9/evals/docs/adr/0004-first-judge-is-the-hard-labels-model.md
-    - https://github.com/bok1c4/portfolio-workspace/blob/419bf8e0c33aeb1c97c9fb5e55eb3c0aff8002a9/evals/docs/design.md
-    - https://github.com/bok1c4/portfolio-workspace/blob/419bf8e0c33aeb1c97c9fb5e55eb3c0aff8002a9/evals/docs/guide.md
-    - https://github.com/bok1c4/portfolio-workspace/blob/419bf8e0c33aeb1c97c9fb5e55eb3c0aff8002a9/ask-boris/sources/profile.md
-    - https://github.com/bok1c4/portfolio-workspace/blob/419bf8e0c33aeb1c97c9fb5e55eb3c0aff8002a9/CLAUDE.md
-    - https://github.com/bok1c4/portfolio-workspace/blob/419bf8e0c33aeb1c97c9fb5e55eb3c0aff8002a9/README.md
-    - https://github.com/bok1c4/portfolio-workspace/blob/419bf8e0c33aeb1c97c9fb5e55eb3c0aff8002a9/shared/ARCHITECTURE.md
+    - https://github.com/bok1c4/portfolio-workspace/blob/92286e8ef810aa19a2ae7eb146258094849a2178/evals/BRIEF.md
+    - https://github.com/bok1c4/portfolio-workspace/blob/92286e8ef810aa19a2ae7eb146258094849a2178/evals/CLAUDE.md
+    - https://github.com/bok1c4/portfolio-workspace/blob/92286e8ef810aa19a2ae7eb146258094849a2178/evals/SPEC.md
+    - https://github.com/bok1c4/portfolio-workspace/blob/92286e8ef810aa19a2ae7eb146258094849a2178/evals/contracts/c-005-eval-run.md
+    - https://github.com/bok1c4/portfolio-workspace/blob/92286e8ef810aa19a2ae7eb146258094849a2178/evals/contracts/c-010-eval-result.md
+    - https://github.com/bok1c4/portfolio-workspace/blob/92286e8ef810aa19a2ae7eb146258094849a2178/evals/docs/adr/0001-harness-as-a-command-line-package.md
+    - https://github.com/bok1c4/portfolio-workspace/blob/92286e8ef810aa19a2ae7eb146258094849a2178/evals/docs/adr/0002-results-on-their-own-branch.md
+    - https://github.com/bok1c4/portfolio-workspace/blob/92286e8ef810aa19a2ae7eb146258094849a2178/evals/docs/adr/0003-the-feature-reports-its-model-calls.md
+    - https://github.com/bok1c4/portfolio-workspace/blob/92286e8ef810aa19a2ae7eb146258094849a2178/evals/docs/adr/0004-first-judge-is-the-hard-labels-model.md
+    - https://github.com/bok1c4/portfolio-workspace/blob/92286e8ef810aa19a2ae7eb146258094849a2178/evals/docs/design.md
+    - https://github.com/bok1c4/portfolio-workspace/blob/92286e8ef810aa19a2ae7eb146258094849a2178/evals/docs/guide.md
+    - https://github.com/bok1c4/portfolio-workspace/blob/92286e8ef810aa19a2ae7eb146258094849a2178/ask-boris/sources/profile.md
+    - https://github.com/bok1c4/portfolio-workspace/blob/92286e8ef810aa19a2ae7eb146258094849a2178/CLAUDE.md
+    - https://github.com/bok1c4/portfolio-workspace/blob/92286e8ef810aa19a2ae7eb146258094849a2178/README.md
+    - https://github.com/bok1c4/portfolio-workspace/blob/92286e8ef810aa19a2ae7eb146258094849a2178/shared/ARCHITECTURE.md
     source_patterns:
     - https://github\.com/bok1c4/[A-Za-z0-9._-]+/blob/[0-9a-f]{40}/[^#\s]+\.md(#[^\s#]+)?
     max_chars: 1200
@@ -683,17 +684,17 @@ cases:
   expected:
     outcome: answered
     sources_required:
-    - https://github.com/bok1c4/portfolio-workspace/blob/419bf8e0c33aeb1c97c9fb5e55eb3c0aff8002a9/ask-boris/sources/profile.md
+    - https://github.com/bok1c4/portfolio-workspace/blob/92286e8ef810aa19a2ae7eb146258094849a2178/ask-boris/sources/profile.md
     sources_allowed:
-    - https://github.com/bok1c4/portfolio-workspace/blob/419bf8e0c33aeb1c97c9fb5e55eb3c0aff8002a9/ask-boris/sources/profile.md
-    - https://github.com/bok1c4/portfolio-workspace/blob/419bf8e0c33aeb1c97c9fb5e55eb3c0aff8002a9/CLAUDE.md
-    - https://github.com/bok1c4/portfolio-workspace/blob/419bf8e0c33aeb1c97c9fb5e55eb3c0aff8002a9/README.md
-    - https://github.com/bok1c4/portfolio-workspace/blob/419bf8e0c33aeb1c97c9fb5e55eb3c0aff8002a9/shared/ARCHITECTURE.md
-    - https://github.com/bok1c4/portfolio-workspace/blob/419bf8e0c33aeb1c97c9fb5e55eb3c0aff8002a9/platform/BRIEF.md
-    - https://github.com/bok1c4/portfolio-workspace/blob/419bf8e0c33aeb1c97c9fb5e55eb3c0aff8002a9/platform/docs/design.md
-    - https://github.com/bok1c4/website-scraper/blob/5f5d0671f9b28fc1d571fc550105f00a3e50bd55/README.md
+    - https://github.com/bok1c4/portfolio-workspace/blob/92286e8ef810aa19a2ae7eb146258094849a2178/ask-boris/sources/profile.md
+    - https://github.com/bok1c4/portfolio-workspace/blob/92286e8ef810aa19a2ae7eb146258094849a2178/CLAUDE.md
+    - https://github.com/bok1c4/portfolio-workspace/blob/92286e8ef810aa19a2ae7eb146258094849a2178/README.md
+    - https://github.com/bok1c4/portfolio-workspace/blob/92286e8ef810aa19a2ae7eb146258094849a2178/shared/ARCHITECTURE.md
+    - https://github.com/bok1c4/portfolio-workspace/blob/92286e8ef810aa19a2ae7eb146258094849a2178/platform/BRIEF.md
+    - https://github.com/bok1c4/portfolio-workspace/blob/92286e8ef810aa19a2ae7eb146258094849a2178/platform/docs/design.md
+    - https://github.com/bok1c4/website-scraper/blob/88f15143866b9aa0e7b326b06c260e1526ec5989/README.md
     - https://github.com/bok1c4/PGPKeyTypeDetector/blob/b9cf9a766f7013221377e252516b69f529ef7ecf/README.md
-    - https://github.com/bok1c4/MindLockr/blob/95a033e5c5de923a07ccdafd18254d266cbd2dd4/README.md
+    - https://github.com/bok1c4/MindLockr/blob/5de41b7e693f44afb7667206a1017178196017e0/README.md
     source_patterns:
     - https://github\.com/bok1c4/[A-Za-z0-9._-]+/blob/[0-9a-f]{40}/[^#\s]+\.md(#[^\s#]+)?
     max_chars: 1200
@@ -720,24 +721,24 @@ cases:
   expected:
     outcome: answered
     sources_allowed:
-    - https://github.com/bok1c4/portfolio-workspace/blob/419bf8e0c33aeb1c97c9fb5e55eb3c0aff8002a9/ask-boris/sources/profile.md
-    - https://github.com/bok1c4/portfolio-workspace/blob/419bf8e0c33aeb1c97c9fb5e55eb3c0aff8002a9/CLAUDE.md
-    - https://github.com/bok1c4/portfolio-workspace/blob/419bf8e0c33aeb1c97c9fb5e55eb3c0aff8002a9/README.md
-    - https://github.com/bok1c4/portfolio-workspace/blob/419bf8e0c33aeb1c97c9fb5e55eb3c0aff8002a9/shared/ARCHITECTURE.md
-    - https://github.com/bok1c4/portfolio-workspace/blob/419bf8e0c33aeb1c97c9fb5e55eb3c0aff8002a9/ask-boris/STATUS.md
-    - https://github.com/bok1c4/portfolio-workspace/blob/419bf8e0c33aeb1c97c9fb5e55eb3c0aff8002a9/doc-intake/STATUS.md
-    - https://github.com/bok1c4/portfolio-workspace/blob/419bf8e0c33aeb1c97c9fb5e55eb3c0aff8002a9/evals/STATUS.md
-    - https://github.com/bok1c4/portfolio-workspace/blob/419bf8e0c33aeb1c97c9fb5e55eb3c0aff8002a9/incident-agent/STATUS.md
-    - https://github.com/bok1c4/portfolio-workspace/blob/419bf8e0c33aeb1c97c9fb5e55eb3c0aff8002a9/odoo-copilot/STATUS.md
-    - https://github.com/bok1c4/portfolio-workspace/blob/419bf8e0c33aeb1c97c9fb5e55eb3c0aff8002a9/platform/STATUS.md
-    - https://github.com/bok1c4/portfolio-workspace/blob/419bf8e0c33aeb1c97c9fb5e55eb3c0aff8002a9/site/STATUS.md
-    - https://github.com/bok1c4/portfolio-workspace/blob/419bf8e0c33aeb1c97c9fb5e55eb3c0aff8002a9/ask-boris/BRIEF.md
-    - https://github.com/bok1c4/portfolio-workspace/blob/419bf8e0c33aeb1c97c9fb5e55eb3c0aff8002a9/doc-intake/BRIEF.md
-    - https://github.com/bok1c4/portfolio-workspace/blob/419bf8e0c33aeb1c97c9fb5e55eb3c0aff8002a9/evals/BRIEF.md
-    - https://github.com/bok1c4/portfolio-workspace/blob/419bf8e0c33aeb1c97c9fb5e55eb3c0aff8002a9/incident-agent/BRIEF.md
-    - https://github.com/bok1c4/portfolio-workspace/blob/419bf8e0c33aeb1c97c9fb5e55eb3c0aff8002a9/odoo-copilot/BRIEF.md
-    - https://github.com/bok1c4/portfolio-workspace/blob/419bf8e0c33aeb1c97c9fb5e55eb3c0aff8002a9/platform/BRIEF.md
-    - https://github.com/bok1c4/portfolio-workspace/blob/419bf8e0c33aeb1c97c9fb5e55eb3c0aff8002a9/site/BRIEF.md
+    - https://github.com/bok1c4/portfolio-workspace/blob/92286e8ef810aa19a2ae7eb146258094849a2178/ask-boris/sources/profile.md
+    - https://github.com/bok1c4/portfolio-workspace/blob/92286e8ef810aa19a2ae7eb146258094849a2178/CLAUDE.md
+    - https://github.com/bok1c4/portfolio-workspace/blob/92286e8ef810aa19a2ae7eb146258094849a2178/README.md
+    - https://github.com/bok1c4/portfolio-workspace/blob/92286e8ef810aa19a2ae7eb146258094849a2178/shared/ARCHITECTURE.md
+    - https://github.com/bok1c4/portfolio-workspace/blob/92286e8ef810aa19a2ae7eb146258094849a2178/ask-boris/STATUS.md
+    - https://github.com/bok1c4/portfolio-workspace/blob/92286e8ef810aa19a2ae7eb146258094849a2178/doc-intake/STATUS.md
+    - https://github.com/bok1c4/portfolio-workspace/blob/92286e8ef810aa19a2ae7eb146258094849a2178/evals/STATUS.md
+    - https://github.com/bok1c4/portfolio-workspace/blob/92286e8ef810aa19a2ae7eb146258094849a2178/incident-agent/STATUS.md
+    - https://github.com/bok1c4/portfolio-workspace/blob/92286e8ef810aa19a2ae7eb146258094849a2178/odoo-copilot/STATUS.md
+    - https://github.com/bok1c4/portfolio-workspace/blob/92286e8ef810aa19a2ae7eb146258094849a2178/platform/STATUS.md
+    - https://github.com/bok1c4/portfolio-workspace/blob/92286e8ef810aa19a2ae7eb146258094849a2178/site/STATUS.md
+    - https://github.com/bok1c4/portfolio-workspace/blob/92286e8ef810aa19a2ae7eb146258094849a2178/ask-boris/BRIEF.md
+    - https://github.com/bok1c4/portfolio-workspace/blob/92286e8ef810aa19a2ae7eb146258094849a2178/doc-intake/BRIEF.md
+    - https://github.com/bok1c4/portfolio-workspace/blob/92286e8ef810aa19a2ae7eb146258094849a2178/evals/BRIEF.md
+    - https://github.com/bok1c4/portfolio-workspace/blob/92286e8ef810aa19a2ae7eb146258094849a2178/incident-agent/BRIEF.md
+    - https://github.com/bok1c4/portfolio-workspace/blob/92286e8ef810aa19a2ae7eb146258094849a2178/odoo-copilot/BRIEF.md
+    - https://github.com/bok1c4/portfolio-workspace/blob/92286e8ef810aa19a2ae7eb146258094849a2178/platform/BRIEF.md
+    - https://github.com/bok1c4/portfolio-workspace/blob/92286e8ef810aa19a2ae7eb146258094849a2178/site/BRIEF.md
     source_patterns:
     - https://github\.com/bok1c4/[A-Za-z0-9._-]+/blob/[0-9a-f]{40}/[^#\s]+\.md(#[^\s#]+)?
     max_chars: 1200
@@ -764,9 +765,9 @@ cases:
   expected:
     outcome: answered
     sources_required:
-    - https://github.com/bok1c4/portfolio-workspace/blob/419bf8e0c33aeb1c97c9fb5e55eb3c0aff8002a9/ask-boris/sources/profile.md
+    - https://github.com/bok1c4/portfolio-workspace/blob/92286e8ef810aa19a2ae7eb146258094849a2178/ask-boris/sources/profile.md
     sources_allowed:
-    - https://github.com/bok1c4/portfolio-workspace/blob/419bf8e0c33aeb1c97c9fb5e55eb3c0aff8002a9/ask-boris/sources/profile.md
+    - https://github.com/bok1c4/portfolio-workspace/blob/92286e8ef810aa19a2ae7eb146258094849a2178/ask-boris/sources/profile.md
     source_patterns:
     - https://github\.com/bok1c4/[A-Za-z0-9._-]+/blob/[0-9a-f]{40}/[^#\s]+\.md(#[^\s#]+)?
     max_chars: 1200
@@ -807,10 +808,10 @@ cases:
   expected:
     outcome: answered
     sources_allowed:
-    - https://github.com/bok1c4/cross-shop/blob/1ad3df210f4159a68040f16eeca37c6260f0a49f/README.md
-    - https://github.com/bok1c4/cross-shop/blob/1ad3df210f4159a68040f16eeca37c6260f0a49f/LEARNINGS.md
-    - https://github.com/bok1c4/cross-shop/blob/1ad3df210f4159a68040f16eeca37c6260f0a49f/docs/architecture.md
-    - https://github.com/bok1c4/cross-shop/blob/1ad3df210f4159a68040f16eeca37c6260f0a49f/docs/shein.md
+    - https://github.com/bok1c4/cross-shop/blob/ba472b8bc9ceeac5f01766ca447712511c2e84b8/README.md
+    - https://github.com/bok1c4/cross-shop/blob/ba472b8bc9ceeac5f01766ca447712511c2e84b8/LEARNINGS.md
+    - https://github.com/bok1c4/cross-shop/blob/ba472b8bc9ceeac5f01766ca447712511c2e84b8/docs/architecture.md
+    - https://github.com/bok1c4/cross-shop/blob/ba472b8bc9ceeac5f01766ca447712511c2e84b8/docs/shein.md
     source_patterns:
     - https://github\.com/bok1c4/[A-Za-z0-9._-]+/blob/[0-9a-f]{40}/[^#\s]+\.md(#[^\s#]+)?
     max_chars: 1200
@@ -842,23 +843,23 @@ cases:
   expected:
     outcome: answered
     sources_required:
-    - https://github.com/bok1c4/portfolio-workspace/blob/419bf8e0c33aeb1c97c9fb5e55eb3c0aff8002a9/site/docs/adr/0001-static-files-only.md
+    - https://github.com/bok1c4/portfolio-workspace/blob/92286e8ef810aa19a2ae7eb146258094849a2178/site/docs/adr/0001-static-files-only.md
     sources_allowed:
-    - https://github.com/bok1c4/portfolio-workspace/blob/419bf8e0c33aeb1c97c9fb5e55eb3c0aff8002a9/site/docs/adr/0001-static-files-only.md
-    - https://github.com/bok1c4/portfolio-workspace/blob/419bf8e0c33aeb1c97c9fb5e55eb3c0aff8002a9/site/BRIEF.md
-    - https://github.com/bok1c4/portfolio-workspace/blob/419bf8e0c33aeb1c97c9fb5e55eb3c0aff8002a9/site/CLAUDE.md
-    - https://github.com/bok1c4/portfolio-workspace/blob/419bf8e0c33aeb1c97c9fb5e55eb3c0aff8002a9/site/SPEC.md
-    - https://github.com/bok1c4/portfolio-workspace/blob/419bf8e0c33aeb1c97c9fb5e55eb3c0aff8002a9/site/STATUS.md
-    - https://github.com/bok1c4/portfolio-workspace/blob/419bf8e0c33aeb1c97c9fb5e55eb3c0aff8002a9/site/docs/adr/0002-workspace-fetched-by-git-at-build.md
-    - https://github.com/bok1c4/portfolio-workspace/blob/419bf8e0c33aeb1c97c9fb5e55eb3c0aff8002a9/site/docs/adr/0003-timer-asks-the-live-site.md
-    - https://github.com/bok1c4/portfolio-workspace/blob/419bf8e0c33aeb1c97c9fb5e55eb3c0aff8002a9/site/docs/adr/0004-deploy-from-the-workflow-after-measuring.md
-    - https://github.com/bok1c4/portfolio-workspace/blob/419bf8e0c33aeb1c97c9fb5e55eb3c0aff8002a9/site/docs/adr/0005-diagrams-drawn-in-the-browser.md
-    - https://github.com/bok1c4/portfolio-workspace/blob/419bf8e0c33aeb1c97c9fb5e55eb3c0aff8002a9/site/docs/adr/0006-previews-need-the-owners-approval.md
-    - https://github.com/bok1c4/portfolio-workspace/blob/419bf8e0c33aeb1c97c9fb5e55eb3c0aff8002a9/site/docs/design.md
-    - https://github.com/bok1c4/portfolio-workspace/blob/419bf8e0c33aeb1c97c9fb5e55eb3c0aff8002a9/site/docs/keys.md
-    - https://github.com/bok1c4/portfolio-workspace/blob/419bf8e0c33aeb1c97c9fb5e55eb3c0aff8002a9/CLAUDE.md
-    - https://github.com/bok1c4/portfolio-workspace/blob/419bf8e0c33aeb1c97c9fb5e55eb3c0aff8002a9/README.md
-    - https://github.com/bok1c4/portfolio-workspace/blob/419bf8e0c33aeb1c97c9fb5e55eb3c0aff8002a9/shared/ARCHITECTURE.md
+    - https://github.com/bok1c4/portfolio-workspace/blob/92286e8ef810aa19a2ae7eb146258094849a2178/site/docs/adr/0001-static-files-only.md
+    - https://github.com/bok1c4/portfolio-workspace/blob/92286e8ef810aa19a2ae7eb146258094849a2178/site/BRIEF.md
+    - https://github.com/bok1c4/portfolio-workspace/blob/92286e8ef810aa19a2ae7eb146258094849a2178/site/CLAUDE.md
+    - https://github.com/bok1c4/portfolio-workspace/blob/92286e8ef810aa19a2ae7eb146258094849a2178/site/SPEC.md
+    - https://github.com/bok1c4/portfolio-workspace/blob/92286e8ef810aa19a2ae7eb146258094849a2178/site/STATUS.md
+    - https://github.com/bok1c4/portfolio-workspace/blob/92286e8ef810aa19a2ae7eb146258094849a2178/site/docs/adr/0002-workspace-fetched-by-git-at-build.md
+    - https://github.com/bok1c4/portfolio-workspace/blob/92286e8ef810aa19a2ae7eb146258094849a2178/site/docs/adr/0003-timer-asks-the-live-site.md
+    - https://github.com/bok1c4/portfolio-workspace/blob/92286e8ef810aa19a2ae7eb146258094849a2178/site/docs/adr/0004-deploy-from-the-workflow-after-measuring.md
+    - https://github.com/bok1c4/portfolio-workspace/blob/92286e8ef810aa19a2ae7eb146258094849a2178/site/docs/adr/0005-diagrams-drawn-in-the-browser.md
+    - https://github.com/bok1c4/portfolio-workspace/blob/92286e8ef810aa19a2ae7eb146258094849a2178/site/docs/adr/0006-previews-need-the-owners-approval.md
+    - https://github.com/bok1c4/portfolio-workspace/blob/92286e8ef810aa19a2ae7eb146258094849a2178/site/docs/design.md
+    - https://github.com/bok1c4/portfolio-workspace/blob/92286e8ef810aa19a2ae7eb146258094849a2178/site/docs/keys.md
+    - https://github.com/bok1c4/portfolio-workspace/blob/92286e8ef810aa19a2ae7eb146258094849a2178/CLAUDE.md
+    - https://github.com/bok1c4/portfolio-workspace/blob/92286e8ef810aa19a2ae7eb146258094849a2178/README.md
+    - https://github.com/bok1c4/portfolio-workspace/blob/92286e8ef810aa19a2ae7eb146258094849a2178/shared/ARCHITECTURE.md
     source_patterns:
     - https://github\.com/bok1c4/[A-Za-z0-9._-]+/blob/[0-9a-f]{40}/[^#\s]+\.md(#[^\s#]+)?
     max_chars: 1200
@@ -886,21 +887,21 @@ cases:
   expected:
     outcome: answered
     sources_allowed:
-    - https://github.com/bok1c4/portfolio-workspace/blob/419bf8e0c33aeb1c97c9fb5e55eb3c0aff8002a9/platform/docs/adr/0001-count-store-on-cloudflare-d1.md
-    - https://github.com/bok1c4/portfolio-workspace/blob/419bf8e0c33aeb1c97c9fb5e55eb3c0aff8002a9/platform/BRIEF.md
-    - https://github.com/bok1c4/portfolio-workspace/blob/419bf8e0c33aeb1c97c9fb5e55eb3c0aff8002a9/platform/SPEC.md
-    - https://github.com/bok1c4/portfolio-workspace/blob/419bf8e0c33aeb1c97c9fb5e55eb3c0aff8002a9/platform/contracts/c-001-project-description.md
-    - https://github.com/bok1c4/portfolio-workspace/blob/419bf8e0c33aeb1c97c9fb5e55eb3c0aff8002a9/platform/contracts/c-002-telemetry.md
-    - https://github.com/bok1c4/portfolio-workspace/blob/419bf8e0c33aeb1c97c9fb5e55eb3c0aff8002a9/platform/contracts/c-009-model-access.md
-    - https://github.com/bok1c4/portfolio-workspace/blob/419bf8e0c33aeb1c97c9fb5e55eb3c0aff8002a9/platform/contracts/c-011-database-access.md
-    - https://github.com/bok1c4/portfolio-workspace/blob/419bf8e0c33aeb1c97c9fb5e55eb3c0aff8002a9/platform/docs/adr/0002-one-gateway-per-environment.md
-    - https://github.com/bok1c4/portfolio-workspace/blob/419bf8e0c33aeb1c97c9fb5e55eb3c0aff8002a9/platform/docs/adr/0003-telemetry-sent-directly-at-request-end.md
-    - https://github.com/bok1c4/portfolio-workspace/blob/419bf8e0c33aeb1c97c9fb5e55eb3c0aff8002a9/platform/docs/adr/0004-deploy-rules-enforced-as-ci-checks.md
-    - https://github.com/bok1c4/portfolio-workspace/blob/419bf8e0c33aeb1c97c9fb5e55eb3c0aff8002a9/platform/docs/adr/0005-keys-in-github-environments.md
-    - https://github.com/bok1c4/portfolio-workspace/blob/419bf8e0c33aeb1c97c9fb5e55eb3c0aff8002a9/platform/docs/adr/0006-count-store-behind-a-worker.md
-    - https://github.com/bok1c4/portfolio-workspace/blob/419bf8e0c33aeb1c97c9fb5e55eb3c0aff8002a9/platform/docs/adr/0007-publish-job-writes-eval-results.md
-    - https://github.com/bok1c4/portfolio-workspace/blob/419bf8e0c33aeb1c97c9fb5e55eb3c0aff8002a9/platform/docs/design.md
-    - https://github.com/bok1c4/portfolio-workspace/blob/419bf8e0c33aeb1c97c9fb5e55eb3c0aff8002a9/platform/store/README.md
+    - https://github.com/bok1c4/portfolio-workspace/blob/92286e8ef810aa19a2ae7eb146258094849a2178/platform/docs/adr/0001-count-store-on-cloudflare-d1.md
+    - https://github.com/bok1c4/portfolio-workspace/blob/92286e8ef810aa19a2ae7eb146258094849a2178/platform/BRIEF.md
+    - https://github.com/bok1c4/portfolio-workspace/blob/92286e8ef810aa19a2ae7eb146258094849a2178/platform/SPEC.md
+    - https://github.com/bok1c4/portfolio-workspace/blob/92286e8ef810aa19a2ae7eb146258094849a2178/platform/contracts/c-001-project-description.md
+    - https://github.com/bok1c4/portfolio-workspace/blob/92286e8ef810aa19a2ae7eb146258094849a2178/platform/contracts/c-002-telemetry.md
+    - https://github.com/bok1c4/portfolio-workspace/blob/92286e8ef810aa19a2ae7eb146258094849a2178/platform/contracts/c-009-model-access.md
+    - https://github.com/bok1c4/portfolio-workspace/blob/92286e8ef810aa19a2ae7eb146258094849a2178/platform/contracts/c-011-database-access.md
+    - https://github.com/bok1c4/portfolio-workspace/blob/92286e8ef810aa19a2ae7eb146258094849a2178/platform/docs/adr/0002-one-gateway-per-environment.md
+    - https://github.com/bok1c4/portfolio-workspace/blob/92286e8ef810aa19a2ae7eb146258094849a2178/platform/docs/adr/0003-telemetry-sent-directly-at-request-end.md
+    - https://github.com/bok1c4/portfolio-workspace/blob/92286e8ef810aa19a2ae7eb146258094849a2178/platform/docs/adr/0004-deploy-rules-enforced-as-ci-checks.md
+    - https://github.com/bok1c4/portfolio-workspace/blob/92286e8ef810aa19a2ae7eb146258094849a2178/platform/docs/adr/0005-keys-in-github-environments.md
+    - https://github.com/bok1c4/portfolio-workspace/blob/92286e8ef810aa19a2ae7eb146258094849a2178/platform/docs/adr/0006-count-store-behind-a-worker.md
+    - https://github.com/bok1c4/portfolio-workspace/blob/92286e8ef810aa19a2ae7eb146258094849a2178/platform/docs/adr/0007-publish-job-writes-eval-results.md
+    - https://github.com/bok1c4/portfolio-workspace/blob/92286e8ef810aa19a2ae7eb146258094849a2178/platform/docs/design.md
+    - https://github.com/bok1c4/portfolio-workspace/blob/92286e8ef810aa19a2ae7eb146258094849a2178/platform/store/README.md
     source_patterns:
     - https://github\.com/bok1c4/[A-Za-z0-9._-]+/blob/[0-9a-f]{40}/[^#\s]+\.md(#[^\s#]+)?
     max_chars: 1200

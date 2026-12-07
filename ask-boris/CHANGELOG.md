@@ -4,6 +4,34 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-07
 
+- Added: each answer case's steps in the eval run's log (S-60), at the
+  owner's word through the coordinating session, in place of running
+  S-58's command locally: the `answer` entry point prints the question,
+  the scope call's raw output, the retrieval query, the passages chosen,
+  the answering call's raw reply and the result for every answer case. It
+  prints only public text, nothing for a case a refusal ends, and makes no
+  call. S-58's command prints through the same code. Tests first.
+- Changed: the owner's other repositories, at the owner's word through the
+  coordinating session (site P-019). Added, README only: HTTP-Proxy,
+  Password-Manager, micro-http-server and Server-Client-Communication.
+  Moved to their newest README commits: cross-shop, website-scraper,
+  Message-Queue, fp-arena and MindLockr; PGPKeyTypeDetector unchanged.
+  The index is about 440 units, so `prepare.max_units` is 700. New index
+  version.
+- Changed: the profile's degree line, at the owner's word through the
+  coordinating session (site OQ-047): the Bachelor's degree at Singidunum
+  University is being studied for, with no date, and is not called
+  completed. This repository's pin moves to the commit with the fix.
+- Changed: S-59, this project agrees to C-015 (other repositories), so
+  the site reads the same pin file.
+- Measured: the fifth real eval run on `main` at ab4c102: 49 of 55, 258
+  units. Every requirement met except R-009, at 1 of 2: e2-07 still ends
+  "does not know". Retrieval 35 of 40.
+- Added: `python -m ask_boris.case_look <case>` (S-58; OQ-076), at the
+  owner's word through the coordinating session: one answer case run
+  against the development database and real models, printing the
+  rewrite, the retrieval query, the passages, the raw reply and the
+  result; it writes nothing and prints no key or address. Tests first.
 - Measured: the fourth real eval run on `main` at b136f2b: 46 of 55, 256
   units; R-036 met at 34 of 40. Reading: OQ-082.
 - Changed: after the fourth run, approved by the owner in chat on

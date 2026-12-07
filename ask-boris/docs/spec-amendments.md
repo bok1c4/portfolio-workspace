@@ -1,7 +1,7 @@
 # Amendments to SPEC.md: ask-boris
 
 - Status: Approved (S-1 to S-17 on 2026-12-04, S-18 to S-28 on 2026-12-05,
-  S-29 to S-37 on 2026-12-06, S-38 to S-57 on 2026-12-07)
+  S-29 to S-37 on 2026-12-06, S-38 to S-58 on 2026-12-07)
 - Date: 2026-12-04
 - Applies to: SPEC.md as approved on 2026-12-04, and
   `contracts/c-006-question-answering.md` (version 0.1 for S-1 to S-16,
@@ -1487,3 +1487,63 @@ E-2 row and two cases.
 Asked of `platform` at the owner's word (OQ-082 (e)): a temperature of 0
 on labelled calls, to steady the answers between runs.
 
+## S-58: a command that looks at one answer case
+
+Approved by the owner through the coordinating session on 2026-12-07
+("Yes, ask it"; OQ-076). A change to docs/design.md only.
+
+Why: a published result holds each case's result, text, citations and
+calls (C005-6), not the rewritten question, the passages retrieved or the
+model's raw reply. After the fifth run, e2-07 alone keeps R-009 unmet, and
+its cause cannot be read from the result. `python -m ask_boris.case_look
+<case>` runs one answer case as the eval does, against the development
+database as the serving role and real models, and prints each step. It
+writes nothing, refuses outside development and prints no key or
+address. The owner runs it with the development keys.
+
+## S-59: this project agrees to C-015, other repositories
+
+Approved by the owner through the coordinating session on 2026-12-07
+("Yes, ask it"; site P-019). A row added to the "Interfaces" table of
+SPEC.md and of docs/design.md; no requirement changes.
+
+Why: the site shows the owner's other public repositories from this
+project's pin file (site S-2, ADR-0007). C-015 records that interface,
+and under D-069 it becomes Active when this project agrees and its
+approved documents refer to it. What this project provides: the entries
+of kind `other_repository` in `sources/sources.yaml`, each with a public
+repository, its commit and its include patterns. A pin move (OQ-038)
+changes what the site shows, and a private repository is never pinned.
+
+With it, at the same word: four repositories added, README only
+(HTTP-Proxy, Password-Manager, micro-http-server,
+Server-Client-Communication), and every README pin that had moved is
+moved. The profile's degree line is corrected at the owner's word (site
+OQ-047), and since the profile is read at this repository's pin, that
+pin moves to the commit with the fix. The index estimate rises to 440
+units, so the eval set's `prepare.max_units` rises from 600 to 700
+(OQ-017).
+
+## S-60: each answer case's steps in the eval run's log
+
+Approved by the owner through the coordinating session on 2026-12-07
+("Yes, ask it"). A change to docs/design.md only, and to R-035's row of
+the spec's Traceability table.
+
+Why: S-58's command needs three development keys on the owner's machine,
+and none of them can be read back. Making new ones would mean rotating
+keys before go-live, against the plan to keep them until then. So the
+run that a merge starts anyway shows the steps instead. During a run, the
+`answer` entry point prints, for every answer case, what S-58's command
+prints: the question, the scope call's raw output, the query retrieval
+used, the passages chosen (link and first 120 characters), the answering
+call's raw reply, the result, its citations and its units. The entry
+point is given only a case's input, so it cannot tell which case fails,
+and all 15 are printed.
+
+The log is public. Only what is already public is printed: the eval
+set's text, passages of public pinned sources, and model output. A case
+that a refusal or fault ends prints nothing, so no error text reaches the
+log. No key, address or connection string is printed, and tests check
+this as S-58's tests do. The trace makes no call, so a run costs what it
+did. No eval case, label or threshold changes.

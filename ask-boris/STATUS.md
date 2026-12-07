@@ -6,7 +6,7 @@
 | Gate | State |
 | --- | --- |
 | Brief | Approved 2026-12-04 |
-| Spec | Approved 2026-12-04; amended the same day, S-1 to S-17, on 2026-12-05, S-18 to S-24 and S-26, S-27, on 2026-12-06, S-29 to S-34, and on 2026-12-07, S-39 and S-44 and S-45 |
+| Spec | Approved 2026-12-04; amended the same day, S-1 to S-17, on 2026-12-05, S-18 to S-24 and S-26, S-27, on 2026-12-06, S-29 to S-34, and on 2026-12-07, S-39, S-44, S-45 and the later ones in docs/spec-amendments.md, to S-59 (C-015 agreed) |
 | Design document | Approved 2026-12-05; amended the same day, S-25 and S-28, on 2026-12-06 with S-29 to S-37, and on 2026-12-07 with S-38 to S-43, to meet C-011 version 0.2, and S-44 and S-46 |
 | Code | In progress: T-01, T-02, T-04 (in part), T-05 (in-memory half; the Postgres half in review), T-06, T-07, T-08, T-09, T-10, T-11 (telemetry half) and T-16 merged, with S-29 to S-31 and S-34; the rest waits on the owner's material, on C-011 and on the eval set |
 | Eval set and published result | None |
@@ -68,7 +68,7 @@ owner on 2026-12-06 with S-33 and S-34, answers the site's seven points
 
 - C-011 is Active since 2026-12-07. The Postgres half of T-05 is built; next, the day's numbers of T-11, and a real eval run's preparation on the development database (T-13). `platform` gives the gate's `evals` job a concurrency group per project (C011-14) and marks the contract file 1.0.
 - The owner accepted every recorded reading on 2026-12-07 (OQ-047 to OQ-068, except OQ-050, OQ-052 and OQ-060 (c), which are with `platform` and `evals`). S-46 (a passage weighed as the library weighs it; no answering call above 3,000 estimated tokens) is to be built in the retriever and the pipeline.
-- Real eval runs on 2026-12-07: 29, 29, 26, 42, then 46 of 55 (gate run 47782877616). Met: R-005, R-006, R-007, R-010, R-036 (34 of 40). Not met: R-002 and R-037 (5 of 8), R-009, R-030, from three answer cases (OQ-082). In review: S-56, S-57 and two answer cases widened. Asked of platform: a temperature of 0 on labelled calls. Merging starts a run. Open: OQ-076.
+- Real eval runs on 2026-12-07: 29, 29, 26, 42, 46, then 49 of 55 (gate run 47786005273). Every requirement met except R-009 (1 of 2): e2-07 ends "does not know". In review: `ask_boris.case_look` (S-58), for the owner to run on e2-07 with the development keys (OQ-076). Asked of platform: a temperature of 0 (its pull request 242). Open: OQ-076.
 - What else is left needs T-03 and T-13 (T-12, T-14).
 - `platform` answers proposals P-008 and P-010 (its OQ-064).
 

@@ -245,13 +245,88 @@ def test_r035_a_refusal_during_retrieve_reaches_the_harness(prepared, monkeypatc
         evals.retrieve({"question": "Anything?"})
 
 
-# --- C005-19: nothing printed -----------------------------------------------------
+# --- C005-19 and S-60: what is printed --------------------------------------------
 
 
-def test_r035_the_entry_points_print_nothing(prepared, capsys):
+def test_r035_s60_retrieve_and_prepare_print_nothing(dry_run, capsys):
+    with ModelAccessFakes("development", limits=SHARE):
+        evals.prepare()
+        evals.retrieve({"question": "Anything?"})
+    printed = capsys.readouterr()
+    assert printed.out == "" and printed.err == ""
+
+
+def test_r035_s60_answer_prints_each_step_of_the_case(prepared, capsys):
+    question = f"What is a {_fixture_word()}?"
+    _scripted_gateway(prepared, f"QUERY {question}", f"A {_fixture_word()} is a plant [1].")
+    output = evals.answer({"question": question})
+    printed = capsys.readouterr()
+    assert printed.err == ""
+    out = printed.out
+    assert f"question: {question}" in out
+    assert f"QUERY {question}" in out  # the scope call's raw output
+    assert f"retrieval query: {question}" in out
+    assert "docs/plants.md" in out  # a passage chosen, by its link
+    assert '"marks"' in out  # the answering call's raw reply, as JSON
+    assert "outcome: answered" in out
+    assert "cites: " in out
+    assert f"calls: {len(output['calls'])}" in out
+    # The output the harness reads is unchanged.
+    assert set(output) == {"outcome", "text", "citations", "calls"}
+
+
+def test_r035_s60_a_passage_is_printed_as_its_link_and_first_120_characters(prepared, capsys):
+    question = f"What is a {_fixture_word()}?"
+    _scripted_gateway(prepared, f"QUERY {question}", f"A {_fixture_word()} is a plant [1].")
+    evals.answer({"question": question})
+    lines = [line for line in capsys.readouterr().out.splitlines() if line.startswith("  [")]
+    assert lines
+    for line in lines:
+        assert len(line.split(" | ", 1)[1]) <= 120
+
+
+def test_r035_s60_a_declined_case_prints_that_no_answering_call_was_made(prepared, capsys):
     _scripted_gateway(prepared, "DECLINE out_of_scope")
-    evals.retrieve({"question": "Anything?"})
-    evals.answer({"question": "Anything?"})
+    evals.answer(
+        {
+            "question": "And the weather?",
+            "earlier_turns": [{"role": "visitor", "text": "What is ask-boris?"}],
+        }
+    )
+    out = capsys.readouterr().out
+    assert "earlier turn (visitor): What is ask-boris?" in out
+    assert "DECLINE out_of_scope" in out
+    assert "answering call, raw reply:\n  (no call)" in out
+    assert "outcome: declined" in out
+
+
+def test_r035_s60_the_trace_makes_no_call_of_its_own(prepared):
+    question = f"What is a {_fixture_word()}?"
+    _scripted_gateway(prepared, f"QUERY {question}", f"A {_fixture_word()} is a plant [1].")
+    output = evals.answer({"question": question})
+    assert len(prepared.gateway.requests) == len(output["calls"])
+
+
+def test_r044_s60_a_case_a_refusal_ends_prints_nothing(prepared, monkeypatch, capsys):
+    real = models.question
+
+    class Refusing:
+        def __init__(self, address):
+            self.inner = real(address)
+
+        def __enter__(self):
+            self.asking = self.inner.__enter__()
+            return self
+
+        def __exit__(self, *exc):
+            return self.inner.__exit__(*exc)
+
+        def generate(self, *args, **kwargs):
+            raise models.ModelFault("fault at 10.0.0.1", status=500, call_id="x")
+
+    monkeypatch.setattr(models, "question", Refusing)
+    with pytest.raises(models.ModelFault):
+        evals.answer({"question": "What is ask-boris?"})
     printed = capsys.readouterr()
     assert printed.out == "" and printed.err == ""
 
@@ -345,3 +420,17 @@ def test_r035_s37_an_unreachable_database_is_said_without_its_address(real_run, 
         evals.prepare()
     said = str(raised.value)
     assert "made-up-secret" not in said and "127.0.0.1" not in said
+
+
+def test_r044_s60_a_real_run_prints_no_key_or_address(real_run, database, capsys):
+    evals.prepare()
+    real_run.gateway.clear()
+    _scripted_gateway(real_run, "QUERY What does it answer?", "It answers questions [1].")
+    evals.answer({"question": "What does it answer?"})
+    printed = capsys.readouterr()
+    out = printed.out + printed.err
+    assert "outcome: answered" in out
+    for key in (database.serving, database.writer):
+        password = key.split(":")[2].split("@")[0]
+        assert password not in out
+    assert "127.0.0.1" not in out and "postgresql://" not in out
