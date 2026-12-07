@@ -10,7 +10,8 @@
 #
 # This repository: every Markdown document but the synthetic files, the
 # profile (its own kind, below) and the change logs and open-question files
-# (S-44). The profile is read at this entry's commit (S-36).
+# (S-44). The profile and the synthetic files are read at this entry's
+# commit (S-36; OQ-064).
 #
 # The other repositories and which of their files count are the owner's
 # (OQ-017, 2026-12-07). Not indexed: the Tokos repositories, and Fairphone
@@ -19,7 +20,7 @@
 sources:
   - kind: repository
     repository: bok1c4/portfolio-workspace
-    commit: "0b729f078b2c0530679c16cb0af18c9f85984e22"
+    commit: "419bf8e0c33aeb1c97c9fb5e55eb3c0aff8002a9"
     include: ["**/*.md"]
     exclude:
       - "ask-boris/evals/synthetic/**"
@@ -28,6 +29,9 @@ sources:
       - "**/OPEN_QUESTIONS.md"
   - kind: profile
     path: ask-boris/sources/profile.md
+  # Development only: the reader skips it for production (R-017).
+  - kind: synthetic
+    include: ["ask-boris/evals/synthetic/**/*.md"]
   - kind: other_repository
     repository: bok1c4/cross-shop
     commit: "1ad3df210f4159a68040f16eeca37c6260f0a49f"

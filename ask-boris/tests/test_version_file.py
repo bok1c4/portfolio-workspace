@@ -316,3 +316,27 @@ def test_r036_s35_an_expected_source_of_a_repository_that_is_not_pinned_fails(fi
     files["evalset"].write_text(_eval_set(unpinned, _link(OTHER, "README.md")), encoding="utf-8")
     assert _run(files, "write") == 1
     assert "example-owner/elsewhere" in capsys.readouterr().err
+
+
+# --- R-019: the eval set states at least the maximum the rule gives --------------
+
+
+def _with_prepare(text: str, max_units: int) -> str:
+    return f'prepare: {{callable: "ask_boris.evals:prepare", max_units: {max_units}}}\n' + text
+
+
+def test_r019_check_fails_when_the_eval_sets_maximum_is_below_the_rule(files, capsys):
+    text = _eval_set(_link(THIS, "ask-boris/SPEC.md"), _link(OTHER, "README.md"))
+    files["evalset"].write_text(_with_prepare(text, 49), encoding="utf-8")
+    _run(files, "write")
+    assert _run(files, "check") == 1
+    said = capsys.readouterr().err
+    assert "49" in said and "50" in said
+
+
+def test_r019_check_passes_when_the_eval_sets_maximum_meets_the_rule(files, capsys):
+    text = _eval_set(_link(THIS, "ask-boris/SPEC.md"), _link(OTHER, "README.md"))
+    files["evalset"].write_text(_with_prepare(text, 50), encoding="utf-8")
+    _run(files, "write")
+    assert _run(files, "check") == 0
+    capsys.readouterr()

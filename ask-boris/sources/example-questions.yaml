@@ -1,0 +1,9 @@
+# The example questions the site's "Ask" page offers (SPEC.md R-016;
+# contract C-006, rule C006-14). Each is an answer case of the eval set
+# (evals/eval-set.yaml, e2-01 to e2-04). Approved by the owner in chat on
+# 2026-12-07.
+questions:
+  - "What is ask-boris?"
+  - "How do the portfolio projects share one eval harness?"
+  - "What has Boris built in Go?"
+  - "What does Boris work on now?"
