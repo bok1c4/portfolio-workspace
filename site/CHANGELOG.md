@@ -4,6 +4,10 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-07
 
+- Added: docs/spec-amendments.md with S-2, every project listed with its
+  architecture in place of the skills tree and "How I work with AI", and
+  ADR-0007 (Proposed). Draft, awaiting the owner's approval. OQ-042 to
+  OQ-049 and P-016 to P-018 added.
 - Changed: SPEC.md traceability and STATUS.md: T-16, page scores, merged
   and live (`bok1c4/prtf` pull request 39). Slice 1 is complete apart
   from T-17, blocked on OQ-032.

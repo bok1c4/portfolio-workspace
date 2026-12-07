@@ -24,6 +24,13 @@ With `evals` and `ask-boris` also in build, three projects besides
 `platform` are in the build phase, one more than D-022 allows; the owner
 chose this (OQ-035, P-014).
 
+## Spec amendment S-2, awaiting the owner
+
+Asked by the owner on 2026-12-07: every project listed, each with its
+architecture, in place of the skills tree and "How I work with AI".
+Drafted in `docs/spec-amendments.md` with ADR-0007; open points OQ-042 to
+OQ-049; proposals P-016 to P-018. No code before the owner approves it.
+
 ## Next
 
 - Done on 2026-12-07: the owner's setup (`docs/keys.md`) and T-04 with the
