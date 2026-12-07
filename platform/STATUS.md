@@ -5,7 +5,7 @@
 
 | Gate | State |
 | --- | --- |
-| Brief | Approved 2026-12-03; goal G-12, databases, added 2026-12-06 (OQ-067). One wording change still waits on the owner: memory figures in G-6 (OQ-029) |
+| Brief | Approved 2026-12-03; goal G-12, databases, added 2026-12-06 (OQ-067); G-6 names the memory figures since 2026-12-07 (OQ-029) |
 | Spec | Approved 2026-12-03; amended S-1 to S-9 (2026-12-03 and 04), S-10 (R-057 to R-062, databases, 2026-12-06) and S-11 (R-039, `production_pending_providers`, 2026-12-06) |
 | Design document | `docs/design.md` approved 2026-12-03, count-store sections 2026-12-04 (ADR-0006); `docs/design-databases.md` approved 2026-12-06 (OQ-070); ADR-0007, the publish job that writes `eval-results`, accepted 2026-12-06 (OQ-075) |
 | Code | Most of stage 1 is built and merged; see "Built" below. Not built: `platformctl collect` and its weekly job (T-19), the weekly checks (T-20), the runbook (T-22), the review (T-23), the Vercel deploy step (no project targets Vercel) |
@@ -53,16 +53,19 @@ contract is agreed with every consumer whose approved spec refers to it.
 ## Waits on the owner
 
 - Merging the pull requests that are open.
-- The G-6 wording for memory figures (OQ-029).
-- OQ-052 (a), a named model with an image; OQ-054 (a), where the gateway
-  token's expected id comes from; OQ-061 (h), C009-29 and the owner's
-  published material in development.
 - Whether Grafana's usage is read by a program at go-live, with the rotated
   read token; read by hand on 2026-12-07 instead (OQ-077).
 - After 2026-12-17, a look at Grafana's plan (checklist Group 4).
-- Go-live: rotate both sets of keys (checklist Group 10), deploy the
-  production store, turn on the monthly and production-store switches,
-  create the production Neon project.
+- Go-live, decided on 2026-12-07 to wait until `ask-boris` has a verified
+  judge (D-068) and its eval plan reaches stage B: rotate both sets of
+  keys (checklist Group 10), deploy the production store, turn on the
+  monthly and production-store switches, create the production Neon
+  project.
+
+## Waits on others
+
+- C-009 version 0.6 (OQ-052 (a) and OQ-061 (h), decided by the owner on
+  2026-12-07): agreement of `ask-boris` and `evals`.
 
 ## Not yet seen
 
