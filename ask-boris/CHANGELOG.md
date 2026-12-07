@@ -4,6 +4,11 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-07
 
+- Measured: an eval run nobody asked for, gate run 47767897037 on `main`
+  at 5d3d7bc, started by platform's pull request 233, which touched
+  `.github/` and so counts as touching every project: 26 of 55, 532
+  units, with every answer case "unavailable" or declined, as OQ-077's
+  cut-off answers predict. Retrieval 22 of 40 by section again.
 - Changed: tuning after the second real eval run, approved by the owner
   in chat on 2026-12-07 ("Take them all"). S-51: the JSON answer is read
   leniently, the first complete object in the reply, a mark as a number
