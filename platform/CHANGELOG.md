@@ -4,8 +4,8 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-07
 
-- Changed: C-009 version 0.6, pending the agreement of `ask-boris` and
-  `evals`. A named model with an image is refused in both environments
+- Changed: C-009 version 0.6, agreed by `ask-boris` and `evals` by
+  message on 2026-12-07. A named model with an image is refused in both environments
   (C009-7, C009-9; OQ-052 (a), resolved); the library's switch constant
   `NAMED_MODEL_WITH_IMAGE_ALLOWED` and the test that flipped it are
   removed, and the refusal is unchanged. C009-29 allows, in development,

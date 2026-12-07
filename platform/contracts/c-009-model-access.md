@@ -52,7 +52,10 @@ and what it gets back.
   conforming consumer, so the minor number rises. `evals` agreed by
   message on 2026-12-07 ("agreed to C-009 version 0.6"; its harness names
   a model only for text-only judge calls, and its material is already
-  "synthetic" or "published"). `ask-boris`: pending.
+  "synthetic" or "published"). `ask-boris` agreed by message on
+  2026-12-07 ("Agreed to C-009 version 0.6"; it names no model and sends
+  no image, and its index and eval set use the owner's published
+  material).
 - Written before task T-01 has finished. Every rule that rests on a
   gateway fact not yet tried with a live request says so, as
   "Unconfirmed", with the task that settles it. Every rule that rests on a
