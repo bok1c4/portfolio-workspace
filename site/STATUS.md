@@ -8,7 +8,7 @@
 | Brief | Approved 2026-12-04 |
 | Spec | Approved 2026-12-06 |
 | Design document | Approved 2026-12-06 |
-| Code | An existing site is live at bok1c4.com from its own repository (D-037). Slice 1 merged in `bok1c4/prtf` (pull requests 24 to 36 on 2026-12-06, 38 on 2026-12-07), apart from T-16 (page scores); T-17 is blocked (OQ-032) |
+| Code | An existing site is live at bok1c4.com from its own repository (D-037). Slice 1 merged in `bok1c4/prtf` (pull requests 24 to 36 on 2026-12-06, 38 and 39 on 2026-12-07) and live; only T-17 (uptime) is left, blocked on OQ-032 |
 | Eval set and published result | None. The site has no AI feature; it publishes its own uptime and page scores instead (D-065) |
 | Live deployment | Slice 1 live at bok1c4.com since 2026-12-06, deployed by its own workflow since 2026-12-07 |
 
@@ -32,7 +32,10 @@ chose this (OQ-035, P-014).
   passed `test`, `verify` and `deploy`, Vercel shows it as made by the
   CLI, and no deploy came from Git. Every address answers as before, and
   the page-view counter still loads.
-- T-16: page scores, measured by that workflow.
+- Done on 2026-12-07: T-16, page scores (`bok1c4/prtf` pull request 39).
+  Every production deploy is measured with Lighthouse and the scores
+  are on `/projects/site`, kept on the branch `site-metrics`. First
+  measurement: page speed 98 to 99, accessibility 100.
 - T-17: uptime, blocked on OQ-032.
 - Slice 2 (eval pages): the results branch `eval-results` exists now and
   the live build already reads its commit; the pages are not built yet.
