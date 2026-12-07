@@ -4,6 +4,8 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-07
 
+- Changed: P-015 marked Applied; `platform` took in all four points in
+  workspace pull request 221.
 - Decided: the setup for the site's own deploys is done and
   `bok1c4/prtf` pull request 38 is merged; the site deploys only from its
   workflow, and the first deploy is live. The owner chose a token with no
