@@ -674,3 +674,67 @@ def test_r036_s48_this_repositorys_passages_keep_their_own_trail():
         )
     )
     assert passage.trail == ("Part",)
+
+
+# --- S-61: a header of metadata alone joins the section after it ------------
+
+ADR = """# ADR-0001: Static files only
+
+- Status: Accepted
+- Date: 2026-12-06
+- Related: R-060, D-067
+
+## Context
+
+The spec forbids server code.
+
+## Decision
+
+The site is exported as static files.
+"""
+ADR_PATH = "site/docs/adr/0001-static-files-only.md"
+
+
+def test_r036_s61_a_metadata_header_opens_the_first_passage_of_the_next_section():
+    passages = chunker.chunk(_source(ADR, path=ADR_PATH))
+    assert len(passages) == 2
+    joined, decision = passages
+    # The record's title and its context arrive together.
+    assert "- Status: Accepted" in joined.text
+    assert "The spec forbids server code." in joined.text
+    # The joined passage keeps the metadata section's link and trail.
+    assert joined.url.endswith("#adr-0001-static-files-only")
+    assert joined.trail == ("ADR-0001: Static files only",)
+    assert not any(p.url.endswith("#context") for p in passages)
+    assert decision.url.endswith("#decision")
+    assert len(joined.text) <= chunker.PASSAGE_CHARS
+
+
+def test_r036_s61_the_joined_passage_keeps_the_metadata_sections_status_mark():
+    proposed = ADR.replace("Status: Accepted", "Status: Proposed")
+    (alone,) = chunker.chunk(
+        _source("# ADR-0001: Static files only\n\n- Status: Proposed\n", path=ADR_PATH)
+    )
+    joined = chunker.chunk(_source(proposed, path=ADR_PATH))[0]
+    assert joined.status == alone.status
+
+
+def test_r036_s61_metadata_with_other_text_is_not_joined():
+    passages = chunker.chunk(_source(SPEC))
+    assert not any("Status: Approved" in p.text and "It returns" in p.text for p in passages)
+
+
+def test_r036_s61_metadata_stays_alone_where_the_join_would_be_too_long():
+    long_context = "word " * 270
+    text = ADR.replace("The spec forbids server code.", long_context.strip())
+    passages = chunker.chunk(_source(text, path=ADR_PATH))
+    assert passages[0].text.startswith("- Status: Accepted")
+    assert "word" not in passages[0].text
+    assert passages[1].url.endswith("#context")
+    assert all(len(p.text) <= chunker.PASSAGE_CHARS for p in passages)
+
+
+def test_r036_s61_metadata_with_nothing_after_it_stays_a_passage():
+    text = "# ADR-0002: Nothing yet\n\n- Status: Proposed\n- Date: 2026-12-07\n"
+    (passage,) = chunker.chunk(_source(text, path=ADR_PATH))
+    assert passage.text.startswith("- Status: Proposed")

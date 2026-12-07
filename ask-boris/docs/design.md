@@ -66,6 +66,11 @@
 - Amended: 2026-12-07, change S-58 to this design, approved by the owner
   through the coordinating session ("Yes, ask it"; OQ-076): a command that
   looks at one answer case ("An eval run")
+- Amended: 2026-12-07, change S-61 to this design and the spec, approved
+  by the owner through the coordinating session after the sixth real eval
+  run ("okay yea maybe go with those three parts"): the merged order's
+  constant is 5; amendment logs are not indexed; a header of metadata
+  alone joins the section after it ("Retrieval", "Data", "Passages")
 - Last updated: 2026-12-07
 - Revised: 2026-12-05, four times, after rounds of independent review. What
   changed, finding by finding, is in ../CHANGELOG.md.
@@ -276,7 +281,9 @@ Details that matter:
   (S-57). The answering call is always given the rewrite (R-030). The index is
   searched by vector distance and by text search, 20 passages each, only
   among the passages of this build's index version, and the two lists are
-  merged by rank (ADR-0002). The text search leaves out common English
+  merged by rank (ADR-0002): a passage scores 1 / (5 + its rank) in each
+  list that holds it, so the first of one list outranks a passage both
+  lists hold only in their middle (S-61). The text search leaves out common English
   words (a fixed list) and ranks a passage by the sum, over the other
   words of the question it holds, of how rare each is among the version's
   passages: the natural logarithm of one more than their number over the
@@ -772,7 +779,7 @@ text is stored.
 
 | Kind | Entry holds | Indexed as |
 | --- | --- | --- |
-| `repository` | This repository, a commit, the paths to include (`**/*.md`) and the paths to leave out: `ask-boris/evals/synthetic/**`, `ask-boris/sources/profile.md`, `**/CHANGELOG.md` and `**/OPEN_QUESTIONS.md` (S-44) | `repository` |
+| `repository` | This repository, a commit, the paths to include (`**/*.md`) and the paths to leave out: `ask-boris/evals/synthetic/**`, `ask-boris/sources/profile.md`, `**/CHANGELOG.md`, `**/OPEN_QUESTIONS.md` (S-44) and `**/spec-amendments.md` (S-61) | `repository` |
 | `other_repository` | A repository the owner listed, a commit, which paths (README and documentation) | `other_repository` |
 | `profile` | `sources/profile.md`, read from this repository at the commit of the `repository` entry (S-36) | `profile` |
 | `site` | Not designed: how the site's pages are read is open (OQ-017 (c); T-18) | `site` |
@@ -813,6 +820,15 @@ section and status mark of the whole. A part of a table row keeps the
 table's header, and a part of a code block stays marked as code. No
 passage is longer than 1,400 characters, its heading trail not counted
 (S-25).
+
+A section whose text is only a list of metadata (`- Status: …`, `- Date:
+…`, `- Related: …`, as a decision record opens) is not a passage of its
+own: its lines open the first passage of the section after it, and that
+passage keeps the metadata section's link, trail and status mark (S-61).
+So the record's title and its context arrive together, and three lines of
+metadata do not take one of a document's two places (S-55). Where the
+joined text would pass 1,400 characters, or no section follows, the
+metadata stays a passage of its own.
 
 **Links** (R-004). A passage links to its file on GitHub at the pinned
 commit, with the anchor of its nearest heading. Where a heading's text
@@ -1121,6 +1137,7 @@ record):
 | S-57 | A question with no earlier turns is retrieved as the visitor asked it; the answering call still gets the rewrite (a change to this design) | "Retrieval"; R-030, R-036; T-08 |
 | S-58 | A command that runs one answer case against the development database and prints each step (a change to this design) | "An eval run"; R-035; T-15, T-19 |
 | S-60 | The `answer` entry point prints each answer case's steps to the eval job's log (a change to this design) | "An eval run"; R-035, R-044; T-13 |
+| S-61 | The merged order's constant is 5; amendment logs are not indexed; a header of metadata alone joins the section after it (a change to this design and to R-017) | "Retrieval", "Data", "Passages"; R-017, R-019, R-036; T-03, T-04, T-07 |
 
 Decision records, all Accepted 2026-12-05: ADR-0001 (two calls, not an agent loop),
 ADR-0002 (Postgres with vector and text search, merged), ADR-0003 (sources

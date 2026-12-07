@@ -1547,3 +1547,45 @@ that a refusal or fault ends prints nothing, so no error text reaches the
 log. No key, address or connection string is printed, and tests check
 this as S-58's tests do. The trace makes no call, so a run costs what it
 did. No eval case, label or threshold changes.
+
+## S-61: retrieval after the sixth run
+
+Approved by the owner through the coordinating session on 2026-12-07
+("okay yea maybe go with those three parts"), after the sixth real eval
+run (gate run 47891481180 on `main` at 32b878f). Changes SPEC.md (R-017,
+the allowance arithmetic and the eval plan's stated maximum) and
+docs/design.md ("Retrieval", "Data", "Passages").
+
+Why: the run went from 35 to 33 of 40 on R-036. This repository's pin
+moved for the profile's degree line, and with it about 1,200 new lines of
+specifications and amendment logs. Replayed offline with bge-m3 over the
+same passages, the replay gives the run's 33 and its seven misses
+exactly; with this repository's documents back at the old pin it gives
+35. In each new miss the expected document is the first or second of the
+vector search and absent from the text search. Merged with a constant of
+60, a passage both searches hold in their middle outranks it (1/72 + 1/69
+against 1/61). And e2-07's answer lacked its decision record's context,
+because the record's first passage, three lines of metadata, took one of
+its two places (S-55).
+
+Three parts:
+
+1. The merged order's constant is 5, not 60 (OQ-058 (a)).
+2. Amendment logs (`**/spec-amendments.md`) are not indexed, as S-44 left
+   out change logs: they say how a spec changed, the spec and design say
+   what holds, and their long sections crowd out the documents they
+   amend. R-017 gains the criterion.
+3. A section of metadata alone opens the first passage of the section
+   after it, which keeps the metadata section's link and trail, if the
+   two fit one passage.
+
+Measured offline over the new index (R-036 by document): 33 as merged;
+36 with the three parts. e1-09, which passes today, is lost with the
+constant of 5. e2-07's answering call is given its record's context.
+e2-04 and e2-06 depend on the model's reply, which cannot be run
+offline, so R-002 and R-037 are not promised.
+
+The index falls to 2,638 passages and about 411 units, so the maximum of
+an update and the eval set's `prepare.max_units` return to 650 by
+R-019's rule. Only the 21 joined passages are new, about 4 units. No eval
+case, label, threshold or allowed source changes.

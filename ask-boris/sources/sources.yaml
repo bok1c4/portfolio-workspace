@@ -9,8 +9,8 @@
 # rewrites the eval set's expected sources (S-35).
 #
 # This repository: every Markdown document but the synthetic files, the
-# profile (its own kind, below) and the change logs and open-question files
-# (S-44). The profile and the synthetic files are read at this entry's
+# profile (its own kind, below), the change logs and open-question files
+# (S-44) and the amendment logs (S-61). The profile and the synthetic files are read at this entry's
 # commit (S-36; OQ-064).
 #
 # The other repositories and which of their files count are the owner's
@@ -29,6 +29,7 @@ sources:
       - "ask-boris/sources/profile.md"
       - "**/CHANGELOG.md"
       - "**/OPEN_QUESTIONS.md"
+      - "**/spec-amendments.md"
   - kind: profile
     path: ask-boris/sources/profile.md
   # Development only: the reader skips it for production (R-017).

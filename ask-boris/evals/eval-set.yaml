@@ -24,8 +24,8 @@
 #
 # The thresholds are the spec's "Thresholds in force", exactly; the harness
 # refuses the set otherwise. `prepare.max_units` follows R-019's rule for
-# the pinned sources (700 on 2026-12-07, with the four C/C++ READMEs and
-# the repository moved for the profile's degree line; S-44).
+# the pinned sources (650 on 2026-12-07, with amendment logs no longer
+# indexed; S-44, S-61).
 
 schema_version: 1
 project: ask-boris
@@ -38,7 +38,7 @@ entry_points:
     kind: retrieval
 prepare:
   callable: ask_boris.evals:prepare
-  max_units: 700
+  max_units: 650
 thresholds:
   R-036:
     min_passed: 34

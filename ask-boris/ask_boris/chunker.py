@@ -13,6 +13,7 @@ Only headings written with `#` are read as headings. A document that
 underlines its headings instead is cut as if it had none.
 """
 
+import dataclasses
 import hashlib
 import json
 import math
@@ -51,6 +52,11 @@ _COMMIT = re.compile(r"^[0-9a-f]{40}$")
 _STATUS_LINES_READ = 25
 _SENTENCE_GAP = re.compile(r"(?<=[.!?])[ \t]+")
 _WORD_GAP = re.compile(r"[ \t]+")
+# S-61: a line of the metadata a decision record opens with.
+_METADATA_LINE = re.compile(
+    r"^[ \t]*[-*][ \t]+\**(Status|Date|Related|Deciders|Supersedes|Superseded by)\**[ \t]*:",
+    re.IGNORECASE,
+)
 
 
 class MaximumAboveCeiling(ValueError):
@@ -171,7 +177,35 @@ def chunk(source: Source) -> list[Passage]:
                     synthetic=source.synthetic,
                 )
             )
-    return passages
+    return _metadata_joined(passages)
+
+
+def _metadata_joined(passages: list[Passage]) -> list[Passage]:
+    """S-61: a passage of metadata alone, such as the Status, Date and
+    Related lines a decision record opens with, opens the first passage of
+    the section after it. The joined passage keeps the metadata's link,
+    trail, section and status mark. Where the two would not fit one
+    passage, or nothing follows, the metadata stays a passage of its own."""
+    joined: list[Passage] = []
+    index = 0
+    while index < len(passages):
+        passage = passages[index]
+        following = passages[index + 1] if index + 1 < len(passages) else None
+        lines = [line for line in passage.text.split("\n") if line.strip()]
+        text = f"{passage.text}\n\n{following.text}" if following else ""
+        if (
+            following is not None
+            and following.url != passage.url
+            and lines
+            and all(_METADATA_LINE.match(line) for line in lines)
+            and len(text) <= PASSAGE_CHARS
+        ):
+            joined.append(dataclasses.replace(passage, text=text))
+            index += 2
+            continue
+        joined.append(passage)
+        index += 1
+    return joined
 
 
 def index_version(passages: Iterable[Passage], embedding_model: str) -> str:

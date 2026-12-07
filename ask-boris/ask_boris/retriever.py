@@ -19,9 +19,11 @@ the pipeline answers "does not know" without a second call.
 Three things the design leaves to the build (OPEN_QUESTIONS.md, OQ-058):
 
 - "Merged by rank" is built as reciprocal rank fusion: a passage scores
-  1 / (60 + its rank) in each list that holds it, and the sums are ordered
-  from the highest. Passages with the same score are ordered by their
-  passage hash, so the order never depends on chance.
+  1 / (5 + its rank) in each list that holds it, and the sums are ordered
+  from the highest. The constant was 60 until S-61: with 60, a passage
+  both lists hold in their middle outranked the first of one list.
+  Passages with the same score are ordered by their passage hash, so the
+  order never depends on chance.
 - A passage's estimated tokens are the characters of its text divided by
   four. Its title, section and status line are not counted here; the
   pipeline's own test of the answering call's size covers them.
@@ -47,7 +49,8 @@ MAX_PASSAGES = 6
 # document are chosen, so that one long document cannot fill the budget.
 MAX_PER_DOCUMENT = 2
 PASSAGE_BUDGET_TOKENS = 2000
-RANK_CONSTANT = 60
+# docs/design.md, "Retrieval" (S-61).
+RANK_CONSTANT = 5
 
 
 def retriever(

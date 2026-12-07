@@ -36,6 +36,9 @@
   are checked by document. It changes the eval plan's E-2 row; 2026-12-07,
   change S-45, approved by the owner in chat: the pay question is the
   profile's answered case. It changes the eval plan's wording, not its
+  thresholds; 2026-12-07, change S-61, approved by the owner through the
+  coordinating session: amendment logs are not indexed. It changes R-017,
+  the allowance arithmetic and the eval plan's stated maximum, not its
   thresholds
 
 Approved by the owner in chat on 2026-12-04. The approval covers the
@@ -420,8 +423,8 @@ own.
 
 - Requirement: The system shall index only these four kinds of source, and
   nothing else: the documents of this repository on `main`, other than its
-  change logs (`CHANGELOG.md`) and open-question files (`OPEN_QUESTIONS.md`)
-  (S-44); the pages of the site; the profile; the READMEs and documentation of the repositories on
+  change logs (`CHANGELOG.md`), open-question files (`OPEN_QUESTIONS.md`)
+  (S-44) and amendment logs (`spec-amendments.md`) (S-61); the pages of the site; the profile; the READMEs and documentation of the repositories on
   the owner's list.
 - Why: Brief, "Source material"; owner, OQ-003, OQ-014, OQ-017. The profile
   and the list are files the owner writes in this folder, under `sources/`.
@@ -439,6 +442,8 @@ own.
     indexed.
   - Given a `CHANGELOG.md` or an `OPEN_QUESTIONS.md` of this repository,
     when the index is updated, then it is not indexed (S-44).
+  - Given a `spec-amendments.md` of this repository, when the index is
+    updated, then it is not indexed (S-61).
   - Given the production index, when its sources are listed, then none is
     marked synthetic.
   - Given a repository on the list that cannot be read, when the index is
@@ -989,18 +994,18 @@ a day, C-009):
 
 The index:
 
-- What is indexed (S-44: this repository without its change logs and
-  open-question files; the profile; the files of the six other
-  repositories the owner chose) was about 1,273,000 characters on
-  2026-12-07, about 318,000 estimated tokens. Embedding all of it once:
-  318,000 × 1,075 / 1,000,000 = about 342 units, and about 382 counted
-  over the passages with the heading trail each carries.
+- What is indexed (S-44, S-61: this repository without its change logs,
+  open-question files and amendment logs; the profile; the files of the
+  ten other repositories the owner chose) was 2,638 passages on
+  2026-12-07, with the commits pinned after site P-019: about 411 units
+  to embed once, counted over the passages with the heading trail each
+  carries. (Before P-019 and S-61 it was about 382.)
 - The repository grows with every project, so the estimate is made again
   whenever the pinned version of the sources changes. An ordinary change
   embeds only what is new.
-- By the rule of R-019 the maximum of an update is 600 units on
-  2026-12-07; it has to rise when the estimate passes 400 units, and the
-  ceiling of 750 is reached when it passes 500 (S-21, S-44).
+- By the rule of R-019 the maximum of an update is 650 units on
+  2026-12-07 (S-61); it has to rise when the estimate passes 433 units, and
+  the ceiling of 750 is reached when it passes 500 (S-21, S-44).
 
 ## Eval plan
 
@@ -1160,7 +1165,7 @@ development share (owner, in the `evals` session, 2026-12-04): little for
 an ordinary change, about 382 when everything is embedded again (S-44).
 
 The eval set states the most units the preparation may use, by the rule of
-R-019: 600 on 2026-12-07 (S-44). A test fails when the stated maximum is below what the
+R-019: 650 on 2026-12-07 (S-61). A test fails when the stated maximum is below what the
 rule gives, so it is raised in the same change that grows the source
 material. A preparation that reaches the maximum fails, so the run does
 not finish and no case is run on an incomplete index; what it embedded is
@@ -1264,7 +1269,7 @@ approved and before the code, and each names its requirement.
 | R-014 No capacity is told apart | `test_r014_...` in `tests/test_results.py` and `tests/test_pipeline.py` | In part: the result and its wording; no capacity, after the one retry, becomes it, also through platform's library against its fakes. The response is T-10 |
 | R-015 Ready check | `test_r015_...` in `tests/test_service.py` | In part: the ready check answers ready from the running process, calls no model, counts nothing and uses no store (S-29). Waking a sleeping service is seen only when deployed |
 | R-016 Example questions | `test_r016_...` in `tests/test_eval_set.py` | Met: `sources/example-questions.yaml` holds 4 questions in the form of C006-14, and each is an answer case of the eval set (e2-01 to e2-04) |
-| R-017 What is indexed | `test_r017_...` in `tests/test_store.py`, `tests/test_updater.py`, `tests/test_sources.py` and `tests/test_pin_file.py` | In part: an update refuses a synthetic passage unless it is a development update. The source reader reads only what the pin file lists, at its commits, only Markdown, the profile as its own kind, synthetic files only in development, and fails naming the repository that cannot be read; its three checks hold. Proven on made-up repositories. The pin file (`sources/sources.yaml`) names this repository, the profile and the owner's six repositories with the files the owner chose (OQ-017), holds no synthetic source, and leaves out change logs and open-question files (S-44). The pages of the site wait on T-18 |
+| R-017 What is indexed | `test_r017_...` in `tests/test_store.py`, `tests/test_updater.py`, `tests/test_sources.py` and `tests/test_pin_file.py` | In part: an update refuses a synthetic passage unless it is a development update. The source reader reads only what the pin file lists, at its commits, only Markdown, the profile as its own kind, synthetic files only in development, and fails naming the repository that cannot be read; its three checks hold. Proven on made-up repositories. The pin file (`sources/sources.yaml`) names this repository, the profile and the owner's six repositories with the files the owner chose (OQ-017), holds no synthetic source, and leaves out change logs and open-question files (S-44) and amendment logs (S-61). The pages of the site wait on T-18 |
 | R-018 The index states its version | `test_r018_...` in `tests/test_chunker.py`, `tests/test_store.py`, `tests/test_store_postgres.py`, `tests/test_updater.py` and `tests/test_version_file.py` | In part: each passage names its source and version; an update completes the version computed from its passages; a store searches only a complete version's own passages; a keyless command records the version of the pinned sources and fails a check when it differs. The version of the pinned sources is recorded in `sources/index-version` (`tests/test_pin_file.py`); its check in the `tests` job waits on P-010. The Postgres store passes the same tests as the in-memory one, against the throwaway Postgres of C-011, rule C011-21; its migration can be run again (C011-18); an update holds the store alone |
 | R-019 An update embeds only what changed | `test_r019_...` in `tests/test_chunker.py`, `tests/test_store.py` and `tests/test_updater.py` | Met on both stores: only texts without an embedding are embedded; an update stops at its maximum and keeps what it embedded; where no usage is reported it counts its own estimate. The rate is read from platform's configuration, and the command prints the estimate and the maximum by the rule, failing above 750, and failing a check when the eval set states a lower maximum (`tests/test_version_file.py`) |
 | R-020 Counted calls per question | `test_r020_...` in `tests/test_pipeline.py` | In part: the worst paths make 3 text calls and never a fourth, and every call is listed. The check on each eval case is T-13 |

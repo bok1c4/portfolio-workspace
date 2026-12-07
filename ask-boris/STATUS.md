@@ -6,7 +6,7 @@
 | Gate | State |
 | --- | --- |
 | Brief | Approved 2026-12-04 |
-| Spec | Approved 2026-12-04; amended the same day, S-1 to S-17, on 2026-12-05, S-18 to S-24 and S-26, S-27, on 2026-12-06, S-29 to S-34, and on 2026-12-07, S-39, S-44, S-45 and the later ones in docs/spec-amendments.md, to S-59 (C-015 agreed) |
+| Spec | Approved 2026-12-04; amended the same day, S-1 to S-17, on 2026-12-05, S-18 to S-24 and S-26, S-27, on 2026-12-06, S-29 to S-34, and on 2026-12-07, S-39, S-44, S-45 and the later ones in docs/spec-amendments.md, to S-61 (C-015 agreed in S-59; retrieval after the sixth run in S-61) |
 | Design document | Approved 2026-12-05; amended the same day, S-25 and S-28, on 2026-12-06 with S-29 to S-37, and on 2026-12-07 with S-38 to S-43, to meet C-011 version 0.2, and S-44 and S-46 |
 | Code | In progress: T-01, T-02, T-04 (in part), T-05 (in-memory half; the Postgres half in review), T-06, T-07, T-08, T-09, T-10, T-11 (telemetry half) and T-16 merged, with S-29 to S-31 and S-34; the rest waits on the owner's material, on C-011 and on the eval set |
 | Eval set and published result | None |

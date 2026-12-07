@@ -93,6 +93,16 @@ def test_r017_s44_change_logs_open_questions_synthetic_files_and_the_profile_are
     ]
 
 
+def test_r017_s61_amendment_logs_are_left_out():
+    (repository,) = _entries("repository")
+    kept = "site/docs/design.md"
+    left_out = ["ask-boris/docs/spec-amendments.md", "site/docs/spec-amendments.md"]
+    files = {path: "# A document\n\nSome text.\n" for path in [kept, *left_out]}
+    github = FakeGitHub({(THIS, repository.commit): files})
+    read = sources.read(sources.PinFile(entries=[repository]), github, development=False)
+    assert [source.path for source in read] == [kept]
+
+
 def test_r018_a_version_is_recorded_for_the_pinned_sources():
     recorded = version_file.VERSION_FILE.read_text(encoding="utf-8")
     assert re.fullmatch(r"[0-9a-f]{64}\n", recorded)
