@@ -4,6 +4,9 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-07
 
+- Added: OQ-073. The candidate judge's answers vary even at temperature 0
+  (platform, C-009 version 1.2), so one measurement under R-032 is a
+  sample. Not decided whether R-032 should ask for more.
 - Added: OQ-072. The owner's labels (T-21) are parked: shown the 40
   candidates in chat, the owner declined to label them now. No label is
   recorded. Three ways on are listed, none decided.
