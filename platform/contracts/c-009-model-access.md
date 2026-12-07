@@ -49,8 +49,10 @@ and what it gets back.
   development a consumer may send synthetic data or material the owner
   has already published, as D-049 says since its amendment of 2026-12-04
   (OQ-061 (h)); this widens what a consumer may do. Both are met by every
-  conforming consumer, so the minor number rises. Agreed by `ask-boris`
-  and `evals`: pending.
+  conforming consumer, so the minor number rises. `evals` agreed by
+  message on 2026-12-07 ("agreed to C-009 version 0.6"; its harness names
+  a model only for text-only judge calls, and its material is already
+  "synthetic" or "published"). `ask-boris`: pending.
 - Written before task T-01 has finished. Every rule that rests on a
   gateway fact not yet tried with a live request says so, as
   "Unconfirmed", with the task that settles it. Every rule that rests on a
