@@ -82,6 +82,42 @@ def test_r015_a_call_reaches_a_model_only_through_the_gateway(fakes, store_calls
     assert answer.text == "fake answer"
 
 
+# -- R-017 as amended by S-12: a labelled call asks the model not to reason
+
+
+@pytest.mark.parametrize("label", ["simple", "medium", "hard"])
+def test_r017_s12_every_labelled_call_turns_reasoning_off(fakes, label):
+    """S-12 (OQ-078): the body carries `chat_template_kwargs.enable_thinking`
+    false for every label, so the output limit holds the answer; never
+    OpenRouter's `reasoning` object, which the fallback refuses."""
+    models.generate(**REQUESTS[label])
+    (chat,) = fakes.gateway.chat_requests()
+    assert chat.metadata["label"] == label
+    assert chat.body["chat_template_kwargs"] == {"enable_thinking": False}
+    assert "reasoning" not in chat.body
+
+
+def test_r017_s12_a_structured_answer_keeps_its_output_limit_and_format(fakes):
+    """The case of ask-boris's answering call: a JSON object at 400 tokens,
+    labelled medium, sent with its limit and format unchanged."""
+    fmt = {"type": "json_object"}
+    models.generate(HELLO, response_format=fmt, max_output_tokens=400)
+    (chat,) = fakes.gateway.chat_requests()
+    assert chat.metadata["label"] == "medium"
+    assert chat.body["max_tokens"] == 400
+    assert chat.body["response_format"] == fmt
+    assert chat.body["chat_template_kwargs"] == {"enable_thinking": False}
+
+
+def test_r017_s12_the_switch_is_not_shared_between_calls(fakes):
+    """Each call gets its own copy; a caller or a later call cannot change it."""
+    models.generate(HELLO)
+    models.generate(HELLO)
+    first, second = fakes.gateway.chat_requests()
+    assert first.body["chat_template_kwargs"] is not second.body["chat_template_kwargs"]
+    assert models.REASONING_OFF == {"chat_template_kwargs": {"enable_thinking": False}}
+
+
 def test_r015_proxy_and_provider_variables_change_nothing(fakes, monkeypatch):
     dead = f"http://127.0.0.1:{closed_port()}"
     for name in ("HTTP_PROXY", "HTTPS_PROXY", "http_proxy", "https_proxy", "ALL_PROXY"):

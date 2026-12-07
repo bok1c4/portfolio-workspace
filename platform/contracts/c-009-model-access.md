@@ -6,7 +6,7 @@ and what it gets back.
 - Contract: C-009, "Model access: how a service calls a model through the
   gateway, including the request's label and the limits that apply"
   (../../shared/CONTRACTS.md)
-- Version: 1.0
+- Version: 1.1
 - Status in the register: **Active** since 2026-12-05 (D-069 in
   ../../shared/DECISIONS.md: the file exists at the registered location
   and the approved specs of platform, `evals` and `ask-boris` refer to
@@ -60,6 +60,12 @@ and what it gets back.
   2026-12-07 ("Agreed to C-009 version 0.6"; it names no model and sends
   no image, and its index and eval set use the owner's published
   material).
+- Amended: 2026-12-07, version 1.1. Spec amendment S-12 to R-017,
+  approved by the owner in chat on 2026-12-07 ("Approve, build it";
+  ../OPEN_QUESTIONS.md, OQ-078): a labelled call asks its model not to
+  reason, so `max_output_tokens` holds the answer (C009-5). No argument
+  changes and every conforming consumer still meets it, so the minor number
+  rises. Agreed by `ask-boris` and `evals`: pending.
 - Written before task T-01 has finished. Every rule that rests on a
   gateway fact not yet tried with a live request says so, as
   "Unconfirmed", with the task that settles it. Every rule that rests on a
@@ -349,6 +355,19 @@ and from nothing else:
   and `model` (C009-31).
 - The library does not parse or check a structured answer: it returns
   the model's text (C009-11).
+- A labelled call asks its model not to reason before answering, so the
+  whole of `max_output_tokens` is for the answer (R-017, S-12; OQ-078).
+  The library sends `chat_template_kwargs` with `enable_thinking` false,
+  which turns reasoning off for the medium model and is ignored by the
+  others. A consumer has no argument for it and need not leave room for
+  reasoning. A call that names a model (C009-7) is sent as asked.
+- The fallback, `recursive/flint-v1.1:free`, reasons whatever is sent: it
+  refuses any request to turn reasoning off, and spent 33 to 267 of 400
+  tokens on it in the runs of 2026-12-07, and all 64 of a 64-token limit.
+  An answer given by the fallback (`fell_back` true, C009-11) can
+  therefore end with `finish_reason` `length` and be cut off or empty. A
+  consumer that needs a whole answer from it asks for room: in those runs
+  400 tokens held an answer of about 100.
 - An argument outside the types above, or no message at all, raises
   `InvalidCall` and makes no network call (proposed here: the design says
   only that a bad request is a fault).
