@@ -6,7 +6,7 @@ and what it gets back.
 - Contract: C-009, "Model access: how a service calls a model through the
   gateway, including the request's label and the limits that apply"
   (../../shared/CONTRACTS.md)
-- Version: 0.5 (draft)
+- Version: 0.6 (draft)
 - Status in the register: **Active** since 2026-12-05 (D-069 in
   ../../shared/DECISIONS.md: the file exists at the registered location
   and the approved specs of platform, `evals` and `ask-boris` refer to
@@ -41,6 +41,21 @@ and what it gets back.
   on 2026-12-06 ("Yes, allow reading it"; ../OPEN_QUESTIONS.md, OQ-073).
   Every conforming consumer still meets it, so the minor number rises.
   `ask-boris` agreed by message on 2026-12-06.
+- Amended: 2026-12-07, version 0.6. Two answers of the owner in chat on
+  2026-12-07 ("Go with recommended options"). C009-7 and C009-9: a named
+  model with an image is refused with `InvalidCall`, nothing sent
+  (OQ-052 (a)); the library has refused it since T-14, so no conforming
+  consumer is affected, and no rule is pending any more. C009-29: in
+  development a consumer may send synthetic data or material the owner
+  has already published, as D-049 says since its amendment of 2026-12-04
+  (OQ-061 (h)); this widens what a consumer may do. Both are met by every
+  conforming consumer, so the minor number rises. `evals` agreed by
+  message on 2026-12-07 ("agreed to C-009 version 0.6"; its harness names
+  a model only for text-only judge calls, and its material is already
+  "synthetic" or "published"). `ask-boris` agreed by message on
+  2026-12-07 ("Agreed to C-009 version 0.6"; it names no model and sends
+  no image, and its index and eval set use the owner's published
+  material).
 - Written before task T-01 has finished. Every rule that rests on a
   gateway fact not yet tried with a live request says so, as
   "Unconfirmed", with the task that settles it. Every rule that rests on a
@@ -356,8 +371,8 @@ and from nothing else:
   which forms of the address (a `data:` address with the image inside, or
   an `https` address) are accepted (OQ-027b, T-01).
 
-**C009-7. A request that names a model.** (R-054; pending OQ-052 (a) for
-a named model with an image)
+**C009-7. A request that names a model.** (R-054; a named model with an
+image: owner, OQ-052 (a))
 - `model=` is accepted only when the library runs in `development` and
   the name is on the allowed list in platform's model configuration. The
   name is written `workers-ai/<model>` or `openrouter/<model>`, as on
@@ -370,10 +385,9 @@ a named model with an image)
   provider.
 - Seen for Workers AI (OQ-045). Unconfirmed: that an OpenRouter model can
   be named through the gateway with the stored key (T-01).
-- With an image, pending OQ-052 (a): proposed, the call is accepted in
-  development and goes to the named model; the consumer is responsible
-  for naming a model that reads images, and the library does not check
-  it.
+- With an image, the call raises `InvalidCall` and nothing is sent, in
+  both environments (owner, OQ-052 (a), 2026-12-07). An image goes by
+  label to the image model (C009-6), never to a named model.
 
 **C009-8. An embedding request.** (R-016, R-022, R-024)
 - `embed(texts)` takes one or more texts and always uses the one
@@ -398,7 +412,7 @@ rows on questions: owner, OQ-053; S-8)
 | `generate()` with neither | Answered | `InvalidCall`, nothing sent |
 | `generate(model=...)`, on the allowed list | Answered by that model | `InvalidCall`, nothing sent |
 | `generate(model=...)`, not on the list | `InvalidCall`, nothing sent | `InvalidCall`, nothing sent |
-| `generate(model=...)` with an image | Pending OQ-052 (a); proposed: answered by that model | `InvalidCall`, nothing sent |
+| `generate(model=...)` with an image | `InvalidCall`, nothing sent (owner, OQ-052 (a)) | `InvalidCall`, nothing sent |
 | `question()` with a `visitor_address` that is `None` or not an IPv4 or IPv6 address | Not checked (the address is not used) | `InvalidCall` raised by `question()`, nothing sent (owner, OQ-052 (b); OQ-053) |
 | `embed()` | Answered | Answered, counted for no visitor |
 
@@ -787,11 +801,13 @@ key.** (R-042, R-046, R-053)
   attach the visitor's address or its hash, and MUST NOT attach a key.
   What it MAY attach about a model call is listed in C009-11.
 
-**C009-29. Development stores text, so development data is synthetic.**
-(R-046, R-047)
+**C009-29. Development stores text, so development data is synthetic or
+already published.** (R-046, R-047; D-049)
 In development the gateway logs requests and answers and telemetry MAY
-carry their text (C002-16). A consumer MUST send only synthetic data in
-development, eval runs included (root CLAUDE.md, rule 6).
+carry their text (C002-16). A consumer MUST send in development, eval runs
+included, only synthetic data or material the owner has already published
+(D-049, amended by the owner on 2026-12-04; OQ-061 (h)). Never client or
+employer data (root CLAUDE.md, rule 6), and never a visitor's question.
 
 ### Evals
 
@@ -879,18 +895,15 @@ gateway (T-01, T-16, T-20).
 
 ## Pending questions
 
-The rules marked "pending" carry a proposed answer that the owner has not
-given. Full text in ../OPEN_QUESTIONS.md.
-
-| Question | About | Rules |
-| --- | --- | --- |
-| OQ-052 (a) | A named model with an image | C009-7, C009-9 |
+No rule is pending since version 0.6. Full text of each question in
+../OPEN_QUESTIONS.md.
 
 Answered by the owner on 2026-12-04 and no longer pending: OQ-048
 (C009-2), OQ-049 (C009-5, C009-25), OQ-050 (C009-11, C009-16, C009-26),
 OQ-051 (C009-19), OQ-052 (b) (C009-9, C009-22) and (c) (C009-5), and OQ-053, the per-visitor limit counted in questions (S-8; C009-5, C009-9,
 C009-14, C009-15, C009-18 to C009-23, C009-25, C009-31, C009-32), and OQ-060, the fallback that does not read images (S-9; C009-6,
-C009-11, C009-13, C009-14).
+C009-11, C009-13, C009-14). Answered by the owner on 2026-12-07: OQ-052 (a)
+(C009-7, C009-9) and OQ-061 (h) (C009-29).
 
 Facts not yet confirmed, and the task that confirms each: the label route
 with a live request, embeddings and images through the gateway, a named

@@ -4,6 +4,16 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-07
 
+- Changed: C-009 version 0.6, agreed by `ask-boris` and `evals` by
+  message on 2026-12-07. A named model with an image is refused in both environments
+  (C009-7, C009-9; OQ-052 (a), resolved); the library's switch constant
+  `NAMED_MODEL_WITH_IMAGE_ALLOWED` and the test that flipped it are
+  removed, and the refusal is unchanged. C009-29 allows, in development,
+  material the owner has already published beside synthetic data, as
+  D-049 does (OQ-061 (h)); R-046's note follows.
+  Decided: the owner, in chat on 2026-12-07 ("yea we can reject images,
+  why would we process images there is no need. Go with recommended
+  options.").
 - Changed: the owner's answers to the open list of 2026-12-07. The brief's
   G-6 names each Railway service's highest memory against its budget among
   the published numbers (OQ-029). The gateway token's expected ids stay

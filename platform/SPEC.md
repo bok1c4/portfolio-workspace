@@ -1185,8 +1185,9 @@ loss.
 - Verified by: test
 - Depends on: OQ-027 (logging is to be off on the production gateway; not
   yet confirmed on a real account).
-- Note: development and eval runs use only synthetic data (R-047) and may
-  store this text, so that answers can be debugged.
+- Note: development and eval runs use only synthetic data or material the
+  owner has already published (D-049 as amended on 2026-12-04; C009-29)
+  and may store this text, so that answers can be debugged.
 
 ### R-047: No client or employer data
 
