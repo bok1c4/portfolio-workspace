@@ -49,8 +49,6 @@ Vercel login, and the same code built in 35. The site repository's
 
 ## Blocked on
 
-- Proposals P-013 and P-014 in OPEN_QUESTIONS.md, for the coordinating
-  session.
 - Waiting times on C-006, with `ask-boris` (SPEC.md, "Interfaces").
 - C-014 has no file yet; it waits on what `ask-boris` needs (OQ-033).
 - For building slice 2: the results root (OQ-017, SQ-019).
