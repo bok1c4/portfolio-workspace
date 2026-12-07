@@ -290,6 +290,63 @@ if [ "${CONFIRM_PROBE_FREE:-false}" = true ]; then
   done
 fi
 
+# OQ-078: reasoning and a 400-token answer. The medium model and the
+# fallback spent a short output limit on reasoning and answered empty or cut
+# off (confirm run 47765919348; ask-boris's eval run 2). Each call asks for a
+# JSON object of about the size of ask-boris's answer, with max_tokens 400
+# (its R-021), as is and with each way of turning reasoning off: Workers AI's
+# `chat_template_kwargs.enable_thinking` (the model page's schema; default
+# true) and OpenRouter's `reasoning` object (`effort: "none"`, `enabled:
+# false`). Every model of the map gets the switch, to see that it is harmless
+# where it means nothing, and the route is called with it to see that the
+# gateway passes it on. About 15 calls, under 100 Workers AI units and 6
+# OpenRouter requests; nothing here can be billed (`:free` ids only).
+if [ "${CONFIRM_REASONING:-false}" = true ]; then
+  echo
+  echo "# OQ-078: reasoning and a 400-token answer"
+  r_route="${CONFIRM_ROUTE:-portfolio}"
+  r_prompt='Answer as a JSON object with the keys "answer" (two or three sentences: why is the sky blue?) and "sources" (an empty list). Return only the JSON object.'
+  r_off='{"enable_thinking":false}'
+  # body MODEL [EXTRA-JSON]: the request, with the extra fields merged in.
+  r_body() {
+    jq -cn --arg m "$1" --arg p "$r_prompt" --argjson x "${2:-{\}}" \
+      '{model:$m,messages:[{role:"user",content:$p}],response_format:{type:"json_object"},max_tokens:400} + $x'
+  }
+  # What came back: why it ended, the tokens, how much reasoning was
+  # returned, whether the content parses as JSON, and its first 160 characters.
+  r_shape() {
+    jq -c '{model, finish: .choices[0].finish_reason, usage,
+      reasoning_chars: ((.choices[0].message.reasoning_content // .choices[0].message.reasoning // "") | length),
+      content_is_json: ((.choices[0].message.content // "") | (try (fromjson | type == "object") catch false)),
+      content: ((.choices[0].message.content // "") | .[0:160])}' "$last" 2>/dev/null | sed 's/^/   shape: /'
+  }
+  for model in "workers-ai/$M_MEDIUM" "workers-ai/$M_SIMPLE" "workers-ai/$M_HARD"; do
+    compat "reasoning as is, 400 tokens, $model" "$(r_body "$model")"
+    r_shape
+    compat "enable_thinking false, 400 tokens, $model" \
+      "$(r_body "$model" "{\"chat_template_kwargs\":$r_off}")"
+    r_shape
+  done
+  # What the library would send on every labelled call if both switches are
+  # adopted: Workers AI must not refuse the OpenRouter field.
+  compat "both switches, 400 tokens, workers-ai/$M_MEDIUM" \
+    "$(r_body "workers-ai/$M_MEDIUM" "{\"chat_template_kwargs\":$r_off,\"reasoning\":{\"effort\":\"none\"}}")"
+  r_shape
+  for extra in '{}' '{"reasoning":{"effort":"none"}}' '{"reasoning":{"enabled":false}}' \
+    "{\"chat_template_kwargs\":$r_off,\"reasoning\":{\"effort\":\"none\"}}"; do
+    compat "fallback, 400 tokens, extra $extra" "$(r_body "openrouter/$OPENROUTER_MODEL" "$extra")"
+    r_shape
+  done
+  # Through the route, as the library calls it: does the gateway pass the
+  # fields on to the model it picks, for the medium label and the fallback?
+  for tier in primary fallback; do
+    compat "route dynamic/$r_route, label medium, tier $tier, both switches" \
+      "$(r_body "dynamic/$r_route" "{\"chat_template_kwargs\":$r_off,\"reasoning\":{\"effort\":\"none\"}}")" \
+      -H "cf-aig-metadata: {\"label\":\"medium\",\"tier\":\"$tier\",\"fallback_allowed\":true,\"image\":false}"
+    r_shape
+  done
+fi
+
 # A model that does not exist: what a fault looks like, beside the 410 of a
 # retired model.
 compat "a model name that does not exist" \

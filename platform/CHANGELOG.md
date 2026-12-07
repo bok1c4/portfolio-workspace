@@ -4,6 +4,12 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-07
 
+- Added: the `confirm` input `reasoning_check` (OQ-078): each model of the
+  map and the fallback, with a 400-token JSON answer, as is and with
+  reasoning turned off (`chat_template_kwargs.enable_thinking` false,
+  `reasoning.effort` none), directly and through the route. Not run yet.
+  OQ-078 lays out the owner's options for the medium model and the
+  fallback spending their output on reasoning.
 - Changed: C-009's version line reads 1.0, Active since 2026-12-05,
   instead of "0.6 (draft)": its own "Versioning" makes an Active contract
   `1.0`, as C-011 is. The text of version 0.6 becomes 1.0 with no rule

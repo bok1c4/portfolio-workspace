@@ -53,6 +53,11 @@ on:
         description: Free OpenRouter model ids to try, separated by spaces (empty for the script's list)
         required: false
         default: ""
+      reasoning_check:
+        description: Also call each model with a 400-token JSON answer, with and without reasoning turned off (OQ-078)
+        type: boolean
+        required: false
+        default: false
       library_check:
         description: Also make live calls through the model library (development)
         type: boolean
@@ -111,6 +116,7 @@ jobs:
           CONFIRM_MODEL_MEDIUM: ${{ inputs.model_medium }}
           CONFIRM_MODEL_HARD: ${{ inputs.model_hard }}
           CONFIRM_PROBE_FREE: ${{ inputs.probe_free_models }}
+          CONFIRM_REASONING: ${{ inputs.reasoning_check }}
           CONFIRM_OPENROUTER_CANDIDATES: ${{ inputs.free_candidates }}
         run: bash platform/scripts/confirm.sh
 
