@@ -4,6 +4,10 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-07
 
+- Decided: amendment S-3, R-073 reworded so the Tokos page's text and
+  diagram are the owner's approved text (OQ-053). The owner's Tokos text
+  received, with the owner's word that the repositories' account owner
+  agrees (OQ-042); P-020 asks for D-074 to be amended.
 - Changed: P-016 to P-018 marked Applied (C-015, the note on C-014,
   D-074; workspace pull request 239). OQ-053 added: the Tokos diagram
   against R-078 rule 6, found in the coordinating session's review.
