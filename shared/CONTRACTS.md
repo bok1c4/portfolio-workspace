@@ -204,9 +204,16 @@ Three things follow from that rule:
   calls the gateway itself, and a service in another language cannot call a
   model in this slice (D-053). It was written before platform confirmed the
   gateway facts of its OQ-027; the rules that rest on them are marked in the
-  file. One point in it is pending the owner: a named model with an image
-  (platform OQ-052 (a)). The per-visitor limit in it is counted in questions
-  (D-047).
+  file. The per-visitor limit in it is counted in questions (D-047). It
+  stands at version 1.0 since 2026-12-07, with three changes agreed by
+  `evals` and `ask-boris` and approved by the owner: a consumer may read
+  `PLATFORM_ENVIRONMENT` to refuse work in the wrong environment (version
+  0.5, platform OQ-073); a named model is refused a request with an image
+  (platform OQ-052 (a)); and development and eval runs may send material
+  the owner has already published, not only synthetic data (C009-29,
+  D-049 as amended). Its version line had read `0.x (draft)` while the
+  contract was Active; its own versioning rule makes an Active contract
+  `1.0`, and no rule changed with the number (platform pull request 227).
 - **C-014** records that `ask-boris` reads and cites pages of the site
   (C-006, rule C006-10) and plans a reader for them (ask-boris OQ-017).
   What the site offers today is fixed addresses, a complete sitemap and
