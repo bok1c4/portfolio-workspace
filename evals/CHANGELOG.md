@@ -2,8 +2,18 @@
 
 Newest first. Format is described in ../shared/CONVENTIONS.md.
 
+## 2026-12-07
+
+- Added: OQ-072. The owner's labels (T-21) are parked: shown the 40
+  candidates in chat, the owner declined to label them now. No label is
+  recorded. Three ways on are listed, none decided.
+
 ## 2026-12-06
 
+- Changed: the test of R-014 no longer lets the hard label's model be
+  missing from platform's allowed list, now that platform has put it
+  there (P-011, platform pull request 196). P-010 notes that platform
+  built its parts (2) to (4), the publish job; (5) is not built.
 - Changed: T-21 follows D-072 (decided by the owner on 2026-12-06): a
   label is recorded only as the owner gave it in their own words, quoted
   per label in the pull request that adds it. The eight answers given by

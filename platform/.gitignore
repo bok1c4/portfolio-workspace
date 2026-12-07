@@ -1,0 +1,3 @@
+# Python bytecode caches, made when the setup script or tests run.
+__pycache__/
+*.pyc

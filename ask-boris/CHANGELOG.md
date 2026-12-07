@@ -11,6 +11,21 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
   fails when an expected source is not at its pin or is the link of no
   passage there, and fails on a repository the pin file does not hold.
   The owner accepted where the check lives (OQ-069).
+- Changed: the profile, at the owner's word in chat on 2026-12-07: when
+  he started at Fairphone (May 2025), his experience and education,
+  availability and how he works, his rate (flexible, depending on the
+  work) and his languages. Indexed once the pin moves (S-36).
+- Added: the planted synthetic file for the eval case of R-030,
+  `evals/synthetic/count-store-notes.md`, development only.
+- Changed: S-45 (the pay question is the profile's answered case; the
+  eval plan's wording, not its thresholds) and S-46 (a passage weighed as
+  platform's library weighs it, and no answering call above 3,000
+  estimated tokens; to be built), approved by the owner in chat on
+  2026-12-07. The design's passage estimate is corrected (OQ-047).
+- Decided: the owner accepted every recorded reading for the owner
+  (OQ-047, OQ-048, OQ-051, OQ-053, OQ-054, OQ-057 to OQ-059, OQ-060 (a)
+  and (b), OQ-063 to OQ-065, OQ-067, OQ-068), and the eval set's 15 cases
+  with a text call and its example questions.
 - Added: the pin file, `sources/sources.yaml`, and the recorded index
   version, `sources/index-version` (design tasks T-03 and T-04). This
   repository is pinned at the commit that added the profile (S-36),

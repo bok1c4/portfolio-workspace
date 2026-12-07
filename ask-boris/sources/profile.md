@@ -6,7 +6,7 @@ Building toward AI engineer and forward deployed engineer roles.
 
 ## Work
 
-### Fairphone: outsourced full-stack developer
+### Fairphone: outsourced full-stack developer, since May 2025
 Builds Odoo modules that run on Fairphone's infrastructure, among them
 modules for material sourcing (Fair Materials) and greenhouse-gas
 reporting (GHG). Works from specifications written by non-technical
@@ -63,6 +63,26 @@ results are published.
 - **fp-arena**: an ECS game engine in functional JavaScript.
 - **MindLockr** and **PGPKeyTypeDetector**: encrypted file storage, and
   detection of RSA and ECC key types in Go.
+
+## Experience and education
+Working as a developer since 2022. Bachelor's degree in software
+engineering from Singidunum University.
+
+## Availability and how he works
+Available for new work, and open to both full-time employment and
+contract work. For when and on what terms, check with Boris directly
+through the site's contact page.
+Works remotely, or hybrid with one day a week in an office, two at most.
+Open to every time zone. Based in Serbia; he likes to travel, so where he
+works from may change, which does not affect his work.
+
+## Rate
+Flexible: it depends on the work.
+
+## Languages
+English at a professional working level. Serbian, his native language.
+German, learned through middle school, which he keeps studying bit by bit
+when he has time.
 
 ## Experience with
 Odoo development, event-driven systems, webhooks, WebSockets, message
