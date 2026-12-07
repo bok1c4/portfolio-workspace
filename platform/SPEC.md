@@ -2,7 +2,7 @@
 
 - Status: Approved 2026-12-03
 - Brief: approved 2026-12-03
-- Last updated: 2026-12-06
+- Last updated: 2026-12-07
 - Amended: 2026-12-03, changes S-1 to S-3 to R-013, R-014, R-015 and R-056
   (OQ-035), S-4 to R-051 (OQ-038), S-5 to R-003 (OQ-037) and S-6 to R-039
   (OQ-039), each approved by the owner in chat; 2026-12-04, change S-7 to
@@ -16,7 +16,9 @@
   "Writer role"), "Interfaces" (C-011) and "Out of scope" (OQ-067,
   OQ-068), approved by the owner in chat ("Approve S-10"); 2026-12-06,
   change S-11 to R-039: a provider whose production keys do not exist yet
-  (OQ-071), approved by the owner in chat ("Approve it")
+  (OQ-071), approved by the owner in chat ("Approve it"); 2026-12-07,
+  change S-12 to R-017: a labelled request asks its model not to reason
+  (OQ-078), approved by the owner in chat ("Approve, build it")
 
 This spec covers the minimal platform, goals G-1 to G-4 of BRIEF.md, and
 goal G-12, databases (added 2026-12-06, S-10). It
@@ -426,12 +428,18 @@ requirements when their turn comes. See "Out of scope".
 
 - Requirement: The system shall answer a request with the model the model
   map names for its label, unless R-019, R-054 or R-055 applies (D-026,
-  D-043).
-- Why: G-3.
+  D-043). A labelled request asks its model not to reason before answering,
+  where the model offers that choice, so that the requested output limit
+  holds the answer (S-12; OQ-078).
+- Why: G-3. The medium model reasons by default and spent a 400-token
+  limit on reasoning, leaving no answer (OQ-078).
 - Acceptance:
   - Given the starting model map of D-043 and enough allowance, when a
     request labelled simple, medium or hard is sent, then it is answered by
     the model the map names for that label.
+  - Given a labelled request for a JSON object of about 100 tokens with an
+    output limit of 400 tokens, when the medium model answers it, then the
+    answer is complete and parses as JSON (added 2026-12-07, S-12).
   - Given a request with no label or an unknown label, when it is sent, then
     it is refused with an error that says so, and no model is called.
 - Verified by: test
@@ -1309,7 +1317,7 @@ No test exists yet: nothing may be written before the design is approved.
 | R-014 A telemetry failure does not fail the request | `test_r014_...` (Python), `TestR014...` (Go) | Tests written and passing, merged |
 | R-015 One gateway for every model call | `test_r015_...` in `lib/python/tests/test_models_calls.py` and `test_models_unit.py` (the library against the fake gateway and the fake count store Worker); `test_r015_...` in `test_gateway_fake.py` | Partly: the library sends every call to its environment's gateway only, holds no provider address and reads only the five variables of C009-2 (T-12); the real gateway's call form through the label route is unconfirmed until T-01 |
 | R-016 Requests are labelled | `test_r016_...` in `lib/python/tests/test_models_unit.py` and `test_models_calls.py`; `test_r016_...` in `lib/python/tests/test_models_config.py` | Partly: the label rules, their thresholds, repeatability and that no model is called are tested (T-12); an embedding request carries no label: its reserve body holds none (T-14, `test_r016_an_embedding_request_carries_no_label_and_no_visitor`); the library's thresholds and image estimate agree with `config/models.yaml` (T-16) |
-| R-017 The label picks the model | `test_r017_...` in `lib/python/tests/test_models_calls.py` and `test_gateway_fake.py`; `TestR017...` in `internal/gatewayconfig` and `cmd/platformctl`; `test_r017_...` in `lib/python/tests/test_models_config.py`; cases `r017_...` in `scripts/deploy-count-store_test.sh` | Partly: the library sends the label to the route and refuses an unknown label before any call (T-12), tested against the fake gateway's route; the route is generated from `config/models.yaml` (T-16): each label reaches the map's model and nothing else, an unknown or missing label or tier reaches no model, and the library asks for the route by its name; applying it (create, new version, deploy, read back, `by-label` never written) is tested against a stub of Cloudflare's API; not yet applied on the real gateway, where branching on our metadata and the write calls are unconfirmed (OQ-059 (a) to (c)); D-043's map through the real route is unconfirmed until then |
+| R-017 The label picks the model | `test_r017_...` in `lib/python/tests/test_models_calls.py` and `test_gateway_fake.py`; `TestR017...` in `internal/gatewayconfig` and `cmd/platformctl`; `test_r017_...` in `lib/python/tests/test_models_config.py`; cases `r017_...` in `scripts/deploy-count-store_test.sh` | Partly: the library sends the label to the route and refuses an unknown label before any call (T-12), tested against the fake gateway's route; the route is generated from `config/models.yaml` (T-16): each label reaches the map's model and nothing else, an unknown or missing label or tier reaches no model, and the library asks for the route by its name; applying it (create, new version, deploy, read back, `by-label` never written) is tested against a stub of Cloudflare's API; not yet applied on the real gateway, where branching on our metadata and the write calls are unconfirmed (OQ-059 (a) to (c)); D-043's map through the real route is unconfirmed until then; S-12's criterion: `test_r017_s12_...` in `lib/python/tests/test_models_calls.py` for the request sent, and the live `confirm` input `reasoning_check` (runs 47769283061, 47770844088) for the whole answer |
 | R-018 The model map is configuration | Worker tests titled `R-018: ...` in `store/worker/test`, `test_r018_...` (Python fake of the Worker, and the library in `lib/python/tests/test_models_calls.py`); shared examples `limits-refuse-unknown-names`, `limits-take-effect-on-the-next-call` in `store/examples`, run against both; `TestR018...` in `internal/gatewayconfig`, `cmd/platformctl` and `internal/gateworkflow`; `test_r018_...` in `lib/python/tests/test_models_config.py`; cases `r018_...` in `scripts/deploy-count-store_test.sh` | Partly: the count store enforces the limits it holds from the next call, and the library holds no model name, so a changed map or limit reaches a caller unchanged (T-12, against the fakes); the model map and every limit are now generated from `config/models.yaml` (T-16): rendering is deterministic, changing one label's model changes only its node, each environment's `limits` body holds exactly the names the Worker requires, the library's constants agree with the file, a change to the file or the rendering code runs the `cloudflare-*` jobs, and the deploy writes the limits through the Worker and applies the route, a second run changing nothing (against stubs); not yet run on `main` |
 | R-019 Fall back when a quota is used up | Worker tests titled `R-019: ...` and `R-055, R-019: ...` in `store/worker/test`; shared examples `reserve-primary-with-fallback`, `fallback-when-primary-share-spent`, `settle-answered-by-fallback`, `image-reserves-no-fallback` in `store/examples`, run against both; `test_r019_...` and `test_r055_r019_...` in `lib/python/tests/test_models_calls.py`, `test_models_embed_images.py`, `test_count_store_fake.py` and `test_gateway_fake.py`; `TestR019...`, `TestR055R019...` in `internal/gatewayconfig` | Partly: the count store's tiers and the library's fallback (share spent, quota refusal by status or code; `fell_back` and the provider on the answer) are tested against the fakes (T-12); the generated route leads a refused primary model to the fallback only when `fallback_allowed` is true and tier `fallback` straight to it (T-16, walked over the rendered route). S-9 (approved by the owner on 2026-12-04, OQ-060): the fallback is `recursive/flint-v1.1:free`; a request with an image never reaches it, in the walked route for every label and tier, in the Worker and its fake (no OpenRouter request reserved, never tier `fallback`) and in the library (a store answer of tier `fallback` for an image is a fault, no gateway call). Unconfirmed: the real route's condition on a fallback output until the first run on `main` (OQ-059 (b), (c)); an answer from the new fallback through the generated route |
 | R-020 No capacity is reported, not hidden | `test_r020_...` in `lib/python/tests/test_models_unit.py`, `test_models_calls.py` and `test_gateway_fake.py` | Partly: `NoCapacity` within 5 seconds when every provider refuses, told apart from faults and "limit reached", given back after it is raised (T-12, against the fakes); an error body's code is read from `errors`, `error` and the AI error's `internalCode`, so a quota refusal in that shape is `NoCapacity` and the non-existent-model error (5007) stays a fault (`test_r020_...ai_error...`, `test_r020_the_error_codes_are_read_from_every_shape_seen`); an answer that names no provider is a fault with the reservation standing; how fast a real provider's quota refusal comes back and what it looks like are unconfirmed (T-01), and "no paid model" rests on the model map (T-16) |

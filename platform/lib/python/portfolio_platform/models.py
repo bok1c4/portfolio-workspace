@@ -80,6 +80,7 @@ log line, nor is any text of the request.
 
 from __future__ import annotations
 
+import copy
 import hashlib
 import http.client
 import ipaddress
@@ -978,6 +979,15 @@ def _settle_answered(
 # give it this name (the route that exists by hand is `by-label`).
 
 COMPAT_PATH = "/compat/chat/completions"
+# R-017 as amended by S-12 (owner, 2026-12-07; OQ-078; C009-5): a labelled
+# call asks the model not to reason, so that `max_output_tokens` holds the
+# answer. Workers AI's switch for gemma-4-26b-a4b-it, whose default is to
+# reason; seen harmless on granite, gpt-oss-120b and the OpenRouter fallback,
+# directly and through the route (`confirm` runs 47769283061, 47770844088).
+# Never OpenRouter's `reasoning` object: the fallback refuses any attempt to
+# turn its reasoning off with HTTP 400, and the route sends it this same body.
+# A named-model call (R-054) is sent as the caller asked.
+REASONING_OFF = {"chat_template_kwargs": {"enable_thinking": False}}
 EMBEDDINGS_PATH = "/compat/embeddings"
 ROUTE_MODEL = "dynamic/portfolio"
 METADATA_HEADER = "cf-aig-metadata"
@@ -999,6 +1009,8 @@ def _gateway_request(
         body["tools"] = request.tools
     if request.response_format is not None:
         body["response_format"] = request.response_format
+    if named is None:
+        body.update(copy.deepcopy(REASONING_OFF))
     headers = {"cf-aig-authorization": f"Bearer {config.gateway_token}"}
     if named is None:
         metadata = {

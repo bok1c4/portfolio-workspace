@@ -4,6 +4,15 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-07
 
+- Changed: a labelled model call asks its model not to reason (spec
+  amendment S-12 to R-017; OQ-078). `portfolio_platform.models` sends
+  `chat_template_kwargs: {enable_thinking: false}` on every labelled call,
+  never OpenRouter's `reasoning` object, which the fallback refuses; a
+  named-model call is unchanged. Implements C-009 version 1.1, which says
+  so and warns that the fallback still reasons; agreed by `ask-boris` and
+  `evals` by message on 2026-12-07. Seen working on the real gateway in
+  `confirm` runs 47769283061 and 47770844088.
+  Decided: the owner, in chat on 2026-12-07 ("Approve, build it").
 - Confirmed (OQ-078, `confirm` run 47769283061): gemma answers a whole
   400-token JSON object with `chat_template_kwargs.enable_thinking` false,
   directly and through the route, at a fifth of the units; granite and
