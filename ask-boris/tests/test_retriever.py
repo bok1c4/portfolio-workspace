@@ -8,6 +8,7 @@ real library against platform's fakes (contract C-009). Every text is made
 up for the test.
 """
 
+from contextlib import contextmanager
 from dataclasses import dataclass
 from datetime import UTC, date, datetime
 
@@ -85,22 +86,42 @@ class Watched:
         self.store = store
         self.searches: list[tuple[str, str, int]] = []
         self.asked: list[str] = []
+        # When the store was opened and closed, and what was asked while it
+        # was not open (R-024, S-30: one connection for a retrieval).
+        self.opened_and_closed: list[str] = []
+        self.asked_while_closed: list[str] = []
+        self.open = False
+
+    @contextmanager
+    def opened(self):
+        self.opened_and_closed.append("open")
+        self.open = True
+        try:
+            yield self
+        finally:
+            self.open = False
+            self.opened_and_closed.append("close")
+
+    def _note(self, what):
+        self.asked.append(what)
+        if not self.open:
+            self.asked_while_closed.append(what)
 
     def version_is_complete(self, version):
-        self.asked.append("complete?")
+        self._note("complete?")
         return self.store.version_is_complete(version)
 
     def record_use(self, version, day):
-        self.asked.append("record use")
+        self._note("record use")
         self.store.record_use(version, day)
 
     def search_by_vector(self, version, vector, *, limit):
-        self.asked.append("search")
+        self._note("search")
         self.searches.append(("vector", version, limit))
         return self.store.search_by_vector(version, vector, limit=limit)
 
     def search_by_text(self, version, query, *, limit):
-        self.asked.append("search")
+        self._note("search")
         self.searches.append(("text", version, limit))
         return self.store.search_by_text(version, query, limit=limit)
 
@@ -326,6 +347,23 @@ def test_r040_s30_the_store_is_not_touched_before_the_embedding_was_answered():
     with pytest.raises(models.LimitReached):
         _retrieve(store, embed=ScriptedEmbed(error=models.LimitReached("daily", limit="daily")))
     assert store.asked == []
+    assert store.opened_and_closed == []
+
+
+def test_r024_s30_a_retrieval_opens_the_store_once_and_closes_it_before_it_returns():
+    # The Postgres store holds one connection while it is open (C-011, rule
+    # C011-12): every question it asks goes through that one.
+    store = Watched(_store(THREE))
+    _retrieve(store)
+    assert store.opened_and_closed == ["open", "close"]
+    assert store.asked and store.asked_while_closed == []
+
+
+def test_r024_s30_the_store_is_closed_when_the_index_lacks_the_version():
+    store = Watched(InMemoryStore())
+    with pytest.raises(LookupError):
+        _retrieve(store)
+    assert store.opened_and_closed == ["open", "close"]
 
 
 # --- R-047 (S-31): a question records the day its version was used ------------

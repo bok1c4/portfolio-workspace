@@ -4,16 +4,21 @@
 #
 # What is here: Starlette and Uvicorn, which the HTTP layer is built on
 # (design task T-10), and what they need to run; PyYAML, which reads the pin
-# file (design task T-03). idna, PyYAML and typing_extensions are also in
+# file (design task T-03); psycopg 3 with its built library, psycopg-binary,
+# which the Postgres store speaks to the database with (design task T-05;
+# docs/design.md, "Language and libraries"). idna, PyYAML and typing_extensions are also in
 # the eval harness's lock, ../evals/harness/requirements.lock, which is
 # installed first; the two must name the same version, and every hash here
 # must be one the harness lists (C-005, rule C005-10).
 #
-# Built packages only. Every one here but PyYAML is pure Python, one wheel
-# for every platform. PyYAML is built per Python version and platform: the
-# hashes here are its wheels for Linux on x86-64, Python 3.11 to 3.14, the
-# ones the harness's lock lists. Versions and hashes were read from the
-# public package index on 2026-12-06. Every release pinned here had been on
+# Built packages only. Every one here but PyYAML and psycopg-binary is pure
+# Python, one wheel for every platform. PyYAML is built per Python version
+# and platform: the hashes here are its wheels for Linux on x86-64, Python
+# 3.11 to 3.14, the ones the harness's lock lists. psycopg-binary likewise:
+# its manylinux wheels for x86-64, CPython 3.11 to 3.14 (C-005, rule
+# C005-10); the harness's lock does not list it. Versions and hashes were
+# read from the public package index on 2026-12-06, and psycopg's on
+# 2026-12-07. Every release pinned here had been on
 # the index for at least 7 days.
 #
 # To change a pin, change the version here and take its hashes from the
@@ -28,6 +33,13 @@ h11==0.16.0 \
     --hash=sha256:63cf8bbe7522de3bf65932fda1d9c2772064ffb3dae62d55932da54b31cb6c86
 idna==3.20 \
     --hash=sha256:ab7ae7122974553370f0bdb919e1a960b2cd1bc1ef0276416d896db81c14582c
+psycopg==3.3.9 \
+    --hash=sha256:d2d7d04a1ce6dab4f5b27316bea3b52585cafa2f2d631e5b09dd69823f5c26f6
+psycopg-binary==3.3.9 \
+    --hash=sha256:0953c1b94c73f97efce5b8fb1dad85cf5e4085b94902e439e27e6805ebc8be99 \
+    --hash=sha256:a99f0b9a19ed7a56bf5d6776456b8f15f5364db8853b0f5d184db394a45c391d \
+    --hash=sha256:180e4a99904d7a77f826fbb6dd16834bb3313675d8a6f055e39742fda00c33dc \
+    --hash=sha256:4992acd5a7479013d52615b8c23fdce9bc22f3cacbfb1007fa474e6b5ebe94c7
 PyYAML==6.0.4 \
     --hash=sha256:15c52bb238a15bb4fd7e6342a5ac71d594507667c7fe0e5a5abbc0f6875d1e91 \
     --hash=sha256:50588147ab2c6a59b5f990a4905db80899a6c2bd197e046a6201f1e67587e794 \

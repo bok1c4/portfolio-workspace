@@ -1,7 +1,9 @@
-"""The index store: its interface, and the store kept in memory.
+"""The index store: its interface, the store kept in memory, and the
+Postgres store.
 
-Design task T-05, the in-memory half (docs/design.md, "Data" and "Updating
-the index"; ADR-0002). SPEC.md R-018, R-019, R-041, R-047.
+Design task T-05 (docs/design.md, "Data" and "Updating the index";
+ADR-0002; S-38, S-40 to S-43). SPEC.md R-018, R-019, R-024, R-041, R-047.
+Contract C-011 for the Postgres store.
 
 Rows are keyed by content. An embedding is kept once per text and model
 and never changed. A version is a list of passages; writing a new version
@@ -10,9 +12,15 @@ not in a version's list cannot be found in it. A version is searched only
 once it has been marked complete.
 
 `IndexStore` is what the retriever and the updater are
-written against. `InMemoryStore` is the one tests and dry runs use. The
-Postgres store (the other half of T-05) waits for the database `platform`
-is to provide (contract C-011) and must pass the same tests.
+written against. `InMemoryStore` is the one tests and dry runs use.
+`PostgresStore` is the one the service, the eval run and the deploy's
+update use, on the database `platform` provides (contract C-011); both
+pass the same tests.
+
+A store is used inside `opened()`. The Postgres store connects there, and
+nowhere else, and closes the connection when the block ends: a retrieval
+holds one connection for its questions to the index (S-30), an update one
+for all of its work (R-024; C-011, rule C011-12).
 
 Old versions are removed by the updater (R-047), which decides which ones.
 The store lists its versions, keeps the day a version was last used to
@@ -23,12 +31,17 @@ and embedding that no remaining version uses.
 import math
 import re
 import threading
+import time
 from collections.abc import Iterable, Iterator, Mapping, Sequence
 from contextlib import AbstractContextManager, contextmanager
 from dataclasses import dataclass
 from datetime import date, datetime
 from typing import Protocol
 
+import psycopg
+from psycopg import errors
+
+from ask_boris import migration
 from ask_boris.chunker import Passage
 
 _WORD = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*")
@@ -36,6 +49,11 @@ _WORD = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*")
 
 class UpdateInProgress(RuntimeError):
     """Another update holds this store; one update runs at a time."""
+
+
+class StoreUnreachable(RuntimeError):
+    """The database cannot be reached, or did not answer in time (C-011,
+    rule C011-13). Its text never holds the address."""
 
 
 @dataclass(frozen=True)
@@ -95,6 +113,11 @@ class IndexStore(Protocol):
     def exclusive(self) -> AbstractContextManager[None]:
         """Held by an update for as long as it writes. A second update that
         asks for it meanwhile gets `UpdateInProgress`; it does not wait."""
+        ...
+
+    def opened(self) -> AbstractContextManager["IndexStore"]:
+        """The store, ready to be used until the block ends. Everything
+        else is asked of what this gives."""
         ...
 
 
@@ -226,6 +249,10 @@ class InMemoryStore:
         self._embeddings = {k: v for k, v in self._embeddings.items() if k in used_embeddings}
 
     @contextmanager
+    def opened(self) -> Iterator["InMemoryStore"]:
+        yield self
+
+    @contextmanager
     def exclusive(self) -> Iterator[None]:
         if not self._update_lock.acquire(blocking=False):
             raise UpdateInProgress("another update of this index is running")
@@ -251,3 +278,409 @@ def _cosine_distance(a: Sequence[float], b: Sequence[float]) -> float:
     if norm == 0:
         return 1.0
     return 1.0 - sum(x * y for x, y in zip(a, b, strict=True)) / norm
+
+
+# --- the Postgres store -----------------------------------------------------------
+
+# S-38 (C-011, rule C011-14): the process holds at most 5 connections at
+# once. Every Postgres store of the process counts against this one number.
+MAX_CONNECTIONS = 5
+CONNECTIONS = threading.BoundedSemaphore(MAX_CONNECTIONS)
+# C011-13: a connection attempt is allowed 5 seconds, a sleeping database
+# being woken by it.
+CONNECT_SECONDS = 5.0
+# One update at a time (docs/design.md, "It can be stopped"): a lock of the
+# writer role's session, which C011-11 allows on the direct address only.
+_UPDATE_LOCK = "ask_boris.index_update"
+
+_PASSAGE_COLUMNS = (
+    "p.kind, p.repository, p.source_commit, p.path, p.title, p.trail, "
+    "p.section, p.url, p.text, p.status, p.synthetic"
+)
+
+
+class PostgresStore:
+    """The index in the database `platform` provides (contract C-011).
+
+    `address` is a key of C011-8, read by whoever makes the store: the
+    serving role's for the service and an eval run's cases, the writer
+    role's for the migration and the update. It is used as it is, never
+    built from parts, and never written anywhere.
+
+    Nothing connects until `opened()`. The wait for one of the process's
+    places (S-38) counts toward the `connect_seconds` allowed to connect.
+    `statement_seconds`, when given, limits each query; it is set for the
+    query's own transaction only (`SET LOCAL`), as the pooled address
+    requires (C011-10). A failure to connect, or a query ended by its
+    limit, is `StoreUnreachable`, without the driver's text.
+    """
+
+    def __init__(
+        self,
+        address: str,
+        *,
+        slots: threading.Semaphore = CONNECTIONS,
+        connect_seconds: float = CONNECT_SECONDS,
+        statement_seconds: float | None = None,
+    ) -> None:
+        self._address = address
+        self.slots = slots
+        self.connect_seconds = connect_seconds
+        self.statement_seconds = statement_seconds
+        self._connection: psycopg.Connection | None = None
+
+    def __repr__(self) -> str:
+        return "PostgresStore(<address withheld>)"
+
+    # --- connecting ----------------------------------------------------------------
+
+    @contextmanager
+    def opened(self) -> Iterator["PostgresStore"]:
+        if self._connection is not None:
+            yield self
+            return
+        started = time.monotonic()
+        if not self.slots.acquire(timeout=self.connect_seconds):
+            raise StoreUnreachable(
+                "the database cannot be reached: every connection of this process is in use"
+            )
+        try:
+            left = self.connect_seconds - (time.monotonic() - started)
+            connection = self._connect(left)
+            store = PostgresStore(
+                self._address,
+                slots=self.slots,
+                connect_seconds=self.connect_seconds,
+                statement_seconds=self.statement_seconds,
+            )
+            store._connection = connection
+            try:
+                yield store
+            finally:
+                store._connection = None
+                connection.close()
+        finally:
+            self.slots.release()
+
+    def _connect(self, seconds: float) -> psycopg.Connection:
+        if seconds <= 0:
+            raise StoreUnreachable("the database cannot be reached in the time allowed")
+        try:
+            # libpq counts whole seconds, and no fewer than 2.
+            return psycopg.connect(
+                self._address, autocommit=True, connect_timeout=max(2, math.ceil(seconds))
+            )
+        except psycopg.Error:
+            # The driver's text may hold the address (C011-8).
+            raise StoreUnreachable("the database cannot be reached") from None
+
+    def migrate(self) -> None:
+        """Create or bring up to date this project's tables, as the writer
+        role (C011-17, C011-18)."""
+        with self.opened() as store, store._transaction() as cursor:
+            for statement in migration.STATEMENTS:
+                cursor.execute(statement)
+
+    @contextmanager
+    def _transaction(self) -> Iterator[psycopg.Cursor]:
+        if self._connection is None:
+            raise RuntimeError("a Postgres store is used inside opened() only")
+        try:
+            with self._connection.transaction(), self._connection.cursor() as cursor:
+                if self.statement_seconds is not None:
+                    cursor.execute(
+                        "select set_config('statement_timeout', %s, true)",
+                        (f"{max(1, round(self.statement_seconds * 1000))}ms",),
+                    )
+                yield cursor
+        except errors.DataException as failure:
+            raise ValueError(_vector_problem(failure)) from None
+        except psycopg.OperationalError:
+            # A query ended by its limit, or a connection that was lost.
+            raise StoreUnreachable("the database did not answer in time") from None
+
+    def _fetch(self, sql: str, params: Sequence = ()) -> list[tuple]:
+        with self._transaction() as cursor:
+            cursor.execute(sql, params)
+            return cursor.fetchall() if cursor.description else []
+
+    # --- reading -------------------------------------------------------------------
+
+    def version_is_complete(self, version: str) -> bool:
+        rows = self._fetch(
+            "select 1 from index_state where version = %s and completed_at is not null",
+            (version,),
+        )
+        return bool(rows)
+
+    def search_by_vector(self, version: str, vector: Sequence[float], *, limit: int) -> list[Hit]:
+        _check_limit(limit)
+        with self._transaction() as cursor:
+            model = self._complete_model(cursor, version)
+            cursor.execute(
+                f"""
+                select {_PASSAGE_COLUMNS}, e.vector <=> %s::vector as distance
+                from index_versions v
+                join passages p on p.passage_hash = v.passage_hash
+                join embeddings e on e.text_hash = p.text_hash and e.model = %s
+                where v.version = %s
+                order by distance, p.passage_hash
+                limit %s
+                """,
+                (_vector(vector), model, version, limit),
+            )
+            return [Hit(passage=_passage(row[:11]), distance=float(row[11])) for row in cursor]
+
+    def search_by_text(self, version: str, query: str, *, limit: int) -> list[Passage]:
+        _check_limit(limit)
+        # The same words as the in-memory store: each different word of the
+        # query counts once, found by the database's own text search.
+        words = sorted(set(_WORD.findall(query.lower())))
+        with self._transaction() as cursor:
+            self._complete_model(cursor, version)
+            if not words:
+                return []
+            found = " + ".join(["(p.search @@ plainto_tsquery('simple', %s))::int"] * len(words))
+            cursor.execute(
+                f"""
+                select {_PASSAGE_COLUMNS}, found from (
+                    select p.*, {found} as found
+                    from index_versions v
+                    join passages p on p.passage_hash = v.passage_hash
+                    where v.version = %s
+                ) p
+                where found > 0
+                order by found desc, p.passage_hash
+                limit %s
+                """,
+                (*words, version, limit),
+            )
+            return [_passage(row[:11]) for row in cursor]
+
+    def versions(self) -> list[VersionRecord]:
+        rows = self._fetch(
+            "select version, completed_at, last_used from index_state order by version"
+        )
+        return [
+            VersionRecord(version=version, completed_at=completed_at, last_used=last_used)
+            for version, completed_at, last_used in rows
+        ]
+
+    # --- writing -------------------------------------------------------------------
+
+    def text_hashes_without_embedding(self, model: str, text_hashes: Iterable[str]) -> set[str]:
+        wanted = set(text_hashes)
+        if not wanted:
+            return set()
+        rows = self._fetch(
+            "select text_hash from embeddings where model = %s and text_hash = any(%s)",
+            (model, list(wanted)),
+        )
+        return wanted - {row[0] for row in rows}
+
+    def add_embeddings(self, model: str, vectors: Mapping[str, Sequence[float]]) -> None:
+        new = {text_hash: tuple(float(x) for x in vector) for text_hash, vector in vectors.items()}
+        if not new:
+            return
+        with self._transaction() as cursor:
+            cursor.execute(
+                "select vector_dims(vector) from embeddings where model = %s limit 1", (model,)
+            )
+            row = cursor.fetchone()
+            lengths = {len(vector) for vector in new.values()} | ({row[0]} if row else set())
+            if len(lengths) > 1:
+                raise ValueError("the vector has another length than the stored embeddings")
+            hashes = list(new)
+            texts = [_vector(new[h]) for h in hashes]
+            cursor.execute(
+                """
+                select e.text_hash from embeddings e
+                join unnest(%s::text[], %s::text[]) as n(text_hash, vector)
+                    on n.text_hash = e.text_hash
+                where e.model = %s and e.vector <> n.vector::vector
+                """,
+                (hashes, texts, model),
+            )
+            if cursor.fetchone():
+                raise ValueError("an embedding, once written, is never changed")
+            cursor.executemany(
+                "insert into embeddings (model, text_hash, vector) values (%s, %s, %s::vector) "
+                "on conflict do nothing",
+                [(model, h, v) for h, v in zip(hashes, texts, strict=True)],
+            )
+
+    def write_version(self, version: str, model: str, passages: Iterable[Passage]) -> None:
+        passages = list(passages)
+        hashes = sorted(p.passage_hash for p in passages)
+        with self._transaction() as cursor:
+            cursor.execute(
+                "select model, completed_at from index_state where version = %s for update",
+                (version,),
+            )
+            row = cursor.fetchone()
+            if row is not None and row[1] is not None:
+                cursor.execute(
+                    "select passage_hash from index_versions where version = %s "
+                    "order by passage_hash",
+                    (version,),
+                )
+                if row[0] != model or [r[0] for r in cursor] != hashes:
+                    raise ValueError("a complete version cannot be given other passages")
+                return
+            cursor.executemany(
+                """
+                insert into passages (passage_hash, text_hash, kind, repository,
+                    source_commit, path, title, trail, section, url, text, status,
+                    synthetic, search)
+                values (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s,
+                    to_tsvector('simple', %s))
+                on conflict do nothing
+                """,
+                [
+                    (
+                        p.passage_hash,
+                        p.text_hash,
+                        p.kind,
+                        p.repository,
+                        p.commit,
+                        p.path,
+                        p.title,
+                        list(p.trail),
+                        p.section,
+                        p.url,
+                        p.text,
+                        p.status,
+                        p.synthetic,
+                        p.embedded_text,
+                    )
+                    for p in passages
+                ],
+            )
+            cursor.execute(
+                "insert into index_state (version, model) values (%s, %s) "
+                "on conflict (version) do update set model = excluded.model",
+                (version, model),
+            )
+            cursor.execute("delete from index_versions where version = %s", (version,))
+            cursor.executemany(
+                "insert into index_versions (version, passage_hash, synthetic) "
+                "values (%s, %s, %s) on conflict do nothing",
+                [(version, p.passage_hash, p.synthetic) for p in passages],
+            )
+
+    def complete_version(self, version: str, *, units: float, at: datetime) -> None:
+        with self._transaction() as cursor:
+            cursor.execute(
+                "select model, completed_at from index_state where version = %s for update",
+                (version,),
+            )
+            row = cursor.fetchone()
+            if row is None:
+                raise LookupError(f"no such version: {version!r}")
+            model, completed_at = row
+            cursor.execute(
+                """
+                select count(*), count(e.text_hash)
+                from index_versions v
+                join passages p on p.passage_hash = v.passage_hash
+                left join embeddings e on e.text_hash = p.text_hash and e.model = %s
+                where v.version = %s
+                """,
+                (model, version),
+            )
+            passages, embedded = cursor.fetchone()
+            if not passages:
+                # An empty index would look ready and find nothing for anything.
+                raise ValueError("a version with no passages cannot be completed")
+            if embedded < passages:
+                raise ValueError("a passage of this version has no embedding yet")
+            if completed_at is None:
+                cursor.execute(
+                    "update index_state set completed_at = %s, units = %s where version = %s",
+                    (at, units, version),
+                )
+
+    def record_use(self, version: str, day: date) -> None:
+        with self._transaction() as cursor:
+            cursor.execute(
+                """
+                update index_state set last_used = %s
+                where version = %s and completed_at is not null
+                    and (last_used is null or last_used < %s)
+                """,
+                (day, version, day),
+            )
+            if cursor.rowcount == 0:
+                self._complete_model(cursor, version)
+
+    def remove_versions(self, versions: Iterable[str]) -> None:
+        names = sorted(set(versions))
+        if not names:
+            return
+        with self._transaction() as cursor:
+            # The list goes with its record (on delete cascade).
+            cursor.execute("delete from index_state where version = any(%s)", (names,))
+            if cursor.rowcount == 0:
+                return
+            cursor.execute(
+                "delete from passages p where not exists "
+                "(select 1 from index_versions v where v.passage_hash = p.passage_hash)"
+            )
+            cursor.execute(
+                """
+                delete from embeddings e where not exists (
+                    select 1 from index_versions v
+                    join index_state s on s.version = v.version
+                    join passages p on p.passage_hash = v.passage_hash
+                    where p.text_hash = e.text_hash and s.model = e.model
+                )
+                """
+            )
+
+    @contextmanager
+    def exclusive(self) -> Iterator[None]:
+        (held,) = self._fetch("select pg_try_advisory_lock(hashtext(%s))", (_UPDATE_LOCK,))[0]
+        if not held:
+            raise UpdateInProgress("another update of this index is running")
+        try:
+            yield
+        finally:
+            if self._connection is not None and not self._connection.closed:
+                self._fetch("select pg_advisory_unlock(hashtext(%s))", (_UPDATE_LOCK,))
+
+    def _complete_model(self, cursor: psycopg.Cursor, version: str) -> str:
+        cursor.execute(
+            "select model from index_state where version = %s and completed_at is not null",
+            (version,),
+        )
+        row = cursor.fetchone()
+        if row is None:
+            raise LookupError(f"the index holds no complete version {version!r}")
+        return row[0]
+
+
+def _vector(values: Sequence[float]) -> str:
+    return "[" + ",".join(repr(float(x)) for x in values) + "]"
+
+
+def _vector_problem(failure: Exception) -> str:
+    if "dimensions" in str(failure):
+        return "the vector has another length than the stored embeddings"
+    return "the database refused a value"
+
+
+def _passage(row: Sequence) -> Passage:
+    kind, repository, commit, path, title, trail, section, url, text, status, synthetic = row
+    return Passage(
+        kind=kind,
+        repository=repository,
+        commit=commit,
+        path=path,
+        title=title,
+        trail=tuple(trail),
+        section=section,
+        url=url,
+        text=text,
+        status=status,
+        synthetic=synthetic,
+    )

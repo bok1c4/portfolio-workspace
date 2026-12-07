@@ -4,6 +4,21 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-07
 
+- Added: the Postgres store, the rest of design task T-05, at the owner's
+  word in chat on 2026-12-07 ("Yes, build T-05"). `PostgresStore` in
+  `ask_boris/store.py` and its migration in `ask_boris/migration.py`, on
+  psycopg 3.3.9 (added to `requirements.lock` with hashes for Linux on
+  x86-64). It passes the in-memory store's tests (now `tests/test_store.py`,
+  run on both stores) against the throwaway Postgres of C-011, rule
+  C011-21, and its own in `tests/test_store_postgres.py`: the migration
+  can run again, the serving role has exactly the rights of S-42 and
+  cannot change the index, at most five connections at once (S-38), a
+  connection only inside `opened()` and none left after, an unreachable
+  database said without its address, a query limit set for its own
+  transaction only, one update at a time. The retriever and the updater
+  open the store once each. The test command runs pytest under
+  `platform/scripts/test-database.sh` (S-43) and so needs Docker.
+  Readings for the owner: OQ-068.
 - Changed: the design meets platform's contract C-011 version 0.2
   (database access), with amendments S-38 to S-43, approved by the owner
   in chat on 2026-12-07 ("Approve all six"). At most five database

@@ -101,12 +101,14 @@ def update_index(
     version = chunker.index_version(passages, model)
     report = UpdateReport(version=version)
 
-    with store.exclusive():
-        if store.version_is_complete(version):
+    # One opening of the store for the whole update: for the Postgres store,
+    # one connection of the writer role, which holds the update's lock.
+    with store.opened() as index, index.exclusive():
+        if index.version_is_complete(version):
             return report
 
         texts = {p.text_hash: p.embedded_text for p in passages}
-        missing = sorted(store.text_hashes_without_embedding(model, texts))
+        missing = sorted(index.text_hashes_without_embedding(model, texts))
         for start in range(0, len(missing), batch_size):
             if report.units_used >= maximum_units:
                 raise MaximumReached(report.units_used, maximum_units)
@@ -114,7 +116,7 @@ def update_index(
             batch_texts = [texts[text_hash] for text_hash in batch]
             # A refusal or a fault leaves here unchanged; nothing is retried.
             answer = embed(batch_texts)
-            store.add_embeddings(model, dict(zip(batch, answer.vectors, strict=True)))
+            index.add_embeddings(model, dict(zip(batch, answer.vectors, strict=True)))
             report.calls.append(_call_record(answer))
             used = answer.usage.allowance_amount
             if used is None:
@@ -124,12 +126,12 @@ def update_index(
                 used = characters / 4 * units_per_million_tokens / 1_000_000
             report.units_used += used
 
-        store.write_version(version, model, passages)
-        store.complete_version(version, units=report.units_used, at=now)
+        index.write_version(version, model, passages)
+        index.complete_version(version, units=report.units_used, at=now)
         # Still under the lock, and only after a version was completed (R-047).
-        old = _versions_to_remove(store.versions(), just_completed=version, now=now)
+        old = _versions_to_remove(index.versions(), just_completed=version, now=now)
         if old:
-            store.remove_versions(old)
+            index.remove_versions(old)
     return report
 
 
