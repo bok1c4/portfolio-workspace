@@ -2,12 +2,16 @@
 
 - Status: Approved 2026-12-06
 - Spec: approved 2026-12-06
-- Last updated: 2026-12-06
+- Last updated: 2026-12-07
 - Amended: 2026-12-06, after the approval, with ADR-0006, which supersedes
   ADR-0004: the `preview` environment requires the owner's approval for
   every run (owner, OQ-041). Changed: the `preview` row under "Workflows"
   and the points "Keys" and "What the owner does once" under "Deployment
   and operations". Nothing else
+- Amended: 2026-12-07, with spec amendment S-2 and ADR-0007, approved by the
+  owner: the design changes, tasks T-29 to T-35, are listed under
+  "Design changes, with S-2" in docs/spec-amendments.md and take
+  precedence over this document where they differ
 
 Drafted by the `site` project session on 2026-12-06 from SPEC.md (R-001 to
 R-069), from a read of the site's repository `bok1c4/prtf` at its commit

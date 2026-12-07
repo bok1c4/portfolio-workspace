@@ -4,6 +4,26 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-07
 
+- Decided: spec amendment S-2 approved by the owner in chat ("Approve
+  S-2"), with ADR-0007; applied to SPEC.md, noted in docs/design.md.
+  OQ-044 and OQ-045 resolved with it (D-008).
+- Changed: S-2 (draft): Selected work also lists every other selected
+  project, one line each, below the four cards (the owner: "we should
+  also have the list of projects that we have selected in the projects
+  section").
+- Changed: S-2 (draft): the home page opens with the hero, then Selected
+  work (at most four cards), Experience, About, Contact, replacing the AI
+  block first (R-002); the CV is one A4 page at most in the same order
+  (R-079, the owner: "for cv we want to keep 1 page max pdf"). OQ-046
+  resolved; OQ-050 (role line) and OQ-051 (fourth card) added.
+- Changed: S-2 (draft): the Home lab section goes too; R-077, the project
+  page layout the owner chose from a prototype; R-078, "clean, precise,
+  minimal" as six checkable rules, with the terminal look kept and its
+  decoration trimmed; About stays. OQ-048 resolved.
+- Added: docs/spec-amendments.md with S-2, every project listed with its
+  architecture in place of the skills tree and "How I work with AI", and
+  ADR-0007 (Proposed). Draft, awaiting the owner's approval. OQ-042 to
+  OQ-049 and P-016 to P-018 added.
 - Changed: SPEC.md traceability and STATUS.md: T-16, page scores, merged
   and live (`bok1c4/prtf` pull request 39). Slice 1 is complete apart
   from T-17, blocked on OQ-032.
