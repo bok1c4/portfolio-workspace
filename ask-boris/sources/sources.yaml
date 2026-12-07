@@ -1,0 +1,54 @@
+# The pin file: every source the index is built from, each at an exact
+# commit (docs/design.md, "Data"; ADR-0003; SPEC.md R-017).
+#
+# Read by ask_boris/sources.py. Each commit must be on its repository's
+# default branch; the reader checks it. A pin moves by a pull request that
+# the owner merges, when a project has passed a gate and at most once a
+# week (OPEN_QUESTIONS.md, OQ-038). That pull request also writes
+# sources/index-version (`python -m ask_boris.version_file write`) and
+# rewrites the eval set's expected sources (S-35).
+#
+# This repository: every Markdown document but the synthetic files, the
+# profile (its own kind, below) and the change logs and open-question files
+# (S-44). The profile is read at this entry's commit (S-36).
+#
+# The other repositories and which of their files count are the owner's
+# (OQ-017, 2026-12-07). Not indexed: the Tokos repositories, and Fairphone
+# material of any kind (root rule 6).
+
+sources:
+  - kind: repository
+    repository: bok1c4/portfolio-workspace
+    commit: "0b729f078b2c0530679c16cb0af18c9f85984e22"
+    include: ["**/*.md"]
+    exclude:
+      - "ask-boris/evals/synthetic/**"
+      - "ask-boris/sources/profile.md"
+      - "**/CHANGELOG.md"
+      - "**/OPEN_QUESTIONS.md"
+  - kind: profile
+    path: ask-boris/sources/profile.md
+  - kind: other_repository
+    repository: bok1c4/cross-shop
+    commit: "1ad3df210f4159a68040f16eeca37c6260f0a49f"
+    include: ["README.md", "LEARNINGS.md", "docs/**/*.md"]
+  - kind: other_repository
+    repository: bok1c4/website-scraper
+    commit: "5f5d0671f9b28fc1d571fc550105f00a3e50bd55"
+    include: ["README.md"]
+  - kind: other_repository
+    repository: bok1c4/Message-Queue
+    commit: "94754cb2d87b96319bebd1b71f0488f74817551c"
+    include: ["README.md"]
+  - kind: other_repository
+    repository: bok1c4/fp-arena
+    commit: "e6e5cab742c56d06be4262aa42c8af11c029a599"
+    include: ["README.md", "PORTFOLIO.md"]
+  - kind: other_repository
+    repository: bok1c4/MindLockr
+    commit: "95a033e5c5de923a07ccdafd18254d266cbd2dd4"
+    include: ["README.md"]
+  - kind: other_repository
+    repository: bok1c4/PGPKeyTypeDetector
+    commit: "b9cf9a766f7013221377e252516b69f529ef7ecf"
+    include: ["README.md"]
