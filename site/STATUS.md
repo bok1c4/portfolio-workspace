@@ -8,9 +8,9 @@
 | Brief | Approved 2026-12-04 |
 | Spec | Approved 2026-12-06 |
 | Design document | Approved 2026-12-06 |
-| Code | An existing site is live at bok1c4.com from its own repository (D-037). Slice 1 merged in `bok1c4/prtf` on 2026-12-06 (pull requests 24 to 35), apart from T-04, T-16 and the timer of T-05, which wait on the owner's one-time steps; T-17 is blocked (OQ-032) |
+| Code | An existing site is live at bok1c4.com from its own repository (D-037). Slice 1 merged in `bok1c4/prtf` (pull requests 24 to 36 on 2026-12-06, 38 on 2026-12-07), apart from T-16 (page scores); T-17 is blocked (OQ-032) |
 | Eval set and published result | None. The site has no AI feature; it publishes its own uptime and page scores instead (D-065) |
-| Live deployment | Slice 1 live at bok1c4.com since 2026-12-06, deployed by Vercel from Git until T-04 |
+| Live deployment | Slice 1 live at bok1c4.com since 2026-12-06, deployed by its own workflow since 2026-12-07 |
 
 ## Now
 
@@ -26,22 +26,16 @@ chose this (OQ-035, P-014).
 
 ## Next
 
-- T-04 with the timer of T-05 is written as `bok1c4/prtf` pull request
-  38: one workflow that tests, verifies the real build, and deploys.
-  Its tests and real-page check pass; the upload itself is untried.
-- Before it is merged, the owner's one-time setup in `bok1c4/prtf`, in
-  this order (ADR-0006, OQ-018):
-  1. `Preview` environment: required reviewer, the owner.
-  2. `Production` environment: deployment branch `main` only.
-  3. A Vercel token, created and stored by the owner as the environment
-     secret `VERCEL_TOKEN` in both.
-  4. Repository variables `VERCEL_PROJECT_ID` and `VERCEL_ORG_ID`.
-  5. Ruleset `main`: add `test` to the required checks.
-  6. Ruleset `main`: remove `Vercel` from the required checks. Pull
-     request 38 turns off Vercel's Git builds, so it gets no `Vercel`
-     check and cannot be merged while one is required.
-- After the merge, the owner confirms in Vercel that the deploy came from
-  the workflow. Then T-16: page scores.
+- Done on 2026-12-07: the owner's setup (`docs/keys.md`) and T-04 with the
+  timer of T-05, `bok1c4/prtf` pull request 38, merged. The site now
+  deploys only from its own workflow: the first deploy (`2e21b88`)
+  passed `test`, `verify` and `deploy`, Vercel shows it as made by the
+  CLI, and no deploy came from Git. Every address answers as before, and
+  the page-view counter still loads.
+- T-16: page scores, measured by that workflow.
+- T-17: uptime, blocked on OQ-032.
+- Slice 2 (eval pages): the results branch `eval-results` exists now and
+  the live build already reads its commit; the pages are not built yet.
 
 ## How work lands in `bok1c4/prtf`
 

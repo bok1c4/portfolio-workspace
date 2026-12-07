@@ -1232,11 +1232,11 @@ site built from them is live.
 | R-017 Addresses are fixed | Test | Written; bok1c4/prtf#28, bok1c4/prtf#31, merged |
 | R-018 The sitemap | Test | Written; bok1c4/prtf#31, merged |
 | R-019 Readable without scripts | Test | Written, slice 1 part; bok1c4/prtf#30, bok1c4/prtf#32, merged |
-| R-020 Follows the workspace within six hours | Test; monitoring | Written; bok1c4/prtf#27, merged, and #38 (the timer), open |
-| R-021 No deploy when nothing changed | Test | Written; bok1c4/prtf#27, merged, and #38 (the timer), open |
+| R-020 Follows the workspace within six hours | Test; monitoring | Written; bok1c4/prtf#27, merged, and #38 (the timer), merged |
+| R-021 No deploy when nothing changed | Test | Written; bok1c4/prtf#27, merged, and #38 (the timer), merged |
 | R-022 A privacy note | Test | Written; bok1c4/prtf#33, merged |
 | R-023 The MIT licence | Test | Written; bok1c4/prtf#26, merged |
-| R-024 Test gate | Test; owner's checklist | Written; bok1c4/prtf#38, open; the hosting setting by the owner's checklist |
+| R-024 Test gate | Test; owner's checklist | Written; bok1c4/prtf#38, merged; the hosting setting by the owner's checklist |
 | R-025 Accessibility gate | Test | Written; bok1c4/prtf#34, merged |
 | R-026 Page scores published | Test | Not written |
 | R-027 Uptime published | Test | Not written; waits on OQ-032 |
@@ -1278,7 +1278,7 @@ site built from them is live.
 | R-063 A build stays short | Test | Not written |
 | R-064 Text from outside is never run | Test | Written, documents part; bok1c4/prtf#29, merged |
 | R-065 No question or answer text leaves the page | Test against the fake | Not written |
-| R-066 The site holds no key | Test | Written; bok1c4/prtf#38, open |
+| R-066 The site holds no key | Test | Written; bok1c4/prtf#38, merged |
 | R-067 Requests only where the privacy note says | Test | In part: scripts come from the site; bok1c4/prtf#32, merged |
 | R-068 Pages only from the named sources | Test | Written; bok1c4/prtf#28, merged |
 | R-069 Older results are left to their files | Test | Not written |
