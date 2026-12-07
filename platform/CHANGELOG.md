@@ -4,6 +4,16 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-07
 
+- Confirmed (OQ-078, `confirm` run 47769283061): gemma answers a whole
+  400-token JSON object with `chat_template_kwargs.enable_thinking` false,
+  directly and through the route, at a fifth of the units; granite and
+  gpt-oss are unaffected by the switch; flint refuses any `reasoning`
+  switch with HTTP 400 and answers whole at 400 tokens as is. The check is
+  narrowed to what is left: flint and the route's fallback tier with
+  `chat_template_kwargs` alone, every label through the route, flint at 64
+  tokens.
+  Decided: the owner, in chat on 2026-12-07 ("Yes, merge and run"), for
+  the merge and the run.
 - Added: the `confirm` input `reasoning_check` (OQ-078): each model of the
   map and the fallback, with a 400-token JSON answer, as is and with
   reasoning turned off (`chat_template_kwargs.enable_thinking` false,

@@ -299,7 +299,7 @@ fi
 # true) and OpenRouter's `reasoning` object (`effort: "none"`, `enabled:
 # false`). Every model of the map gets the switch, to see that it is harmless
 # where it means nothing, and the route is called with it to see that the
-# gateway passes it on. About 15 calls, under 100 Workers AI units and 6
+# gateway passes it on. 12 calls, under 100 Workers AI units and 3
 # OpenRouter requests; nothing here can be billed (`:free` ids only).
 if [ "${CONFIRM_REASONING:-false}" = true ]; then
   echo
@@ -327,24 +327,34 @@ if [ "${CONFIRM_REASONING:-false}" = true ]; then
       "$(r_body "$model" "{\"chat_template_kwargs\":$r_off}")"
     r_shape
   done
-  # What the library would send on every labelled call if both switches are
-  # adopted: Workers AI must not refuse the OpenRouter field.
-  compat "both switches, 400 tokens, workers-ai/$M_MEDIUM" \
-    "$(r_body "workers-ai/$M_MEDIUM" "{\"chat_template_kwargs\":$r_off,\"reasoning\":{\"effort\":\"none\"}}")"
+  # Run 47769283061 (2026-12-07) showed that flint refuses any `reasoning`
+  # switch ("Reasoning is mandatory for this endpoint and cannot be
+  # disabled", HTTP 400) and answers a whole JSON object at 400 tokens as is,
+  # and that gemma's switch passes the route. So the library would send only
+  # `chat_template_kwargs`, and the route sends the fallback the same body:
+  # flint must take it. Each call below is that body.
+  r_kwargs="{\"chat_template_kwargs\":$r_off}"
+  compat "enable_thinking false alone, 400 tokens, fallback" \
+    "$(r_body "openrouter/$OPENROUTER_MODEL" "$r_kwargs")"
   r_shape
-  for extra in '{}' '{"reasoning":{"effort":"none"}}' '{"reasoning":{"enabled":false}}' \
-    "{\"chat_template_kwargs\":$r_off,\"reasoning\":{\"effort\":\"none\"}}"; do
-    compat "fallback, 400 tokens, extra $extra" "$(r_body "openrouter/$OPENROUTER_MODEL" "$extra")"
+  # Through the route, as the library would call it, for each label and the
+  # fallback tier: the gateway passes the field on, and every model it picks
+  # answers whole.
+  for label in simple medium hard; do
+    compat "route dynamic/$r_route, label $label, tier primary, enable_thinking false" \
+      "$(r_body "dynamic/$r_route" "$r_kwargs")" \
+      -H "cf-aig-metadata: {\"label\":\"$label\",\"tier\":\"primary\",\"fallback_allowed\":true,\"image\":false}"
     r_shape
   done
-  # Through the route, as the library calls it: does the gateway pass the
-  # fields on to the model it picks, for the medium label and the fallback?
-  for tier in primary fallback; do
-    compat "route dynamic/$r_route, label medium, tier $tier, both switches" \
-      "$(r_body "dynamic/$r_route" "{\"chat_template_kwargs\":$r_off,\"reasoning\":{\"effort\":\"none\"}}")" \
-      -H "cf-aig-metadata: {\"label\":\"medium\",\"tier\":\"$tier\",\"fallback_allowed\":true,\"image\":false}"
-    r_shape
-  done
+  compat "route dynamic/$r_route, label medium, tier fallback, enable_thinking false" \
+    "$(r_body "dynamic/$r_route" "$r_kwargs")" \
+    -H "cf-aig-metadata: {\"label\":\"medium\",\"tier\":\"fallback\",\"fallback_allowed\":true,\"image\":false}"
+  r_shape
+  # The fallback at a small limit, as is: does its mandatory reasoning leave
+  # room for a short answer (the plain call of run 47765919348 had 64)?
+  compat "fallback as is, 64 tokens" \
+    "$(r_body "openrouter/$OPENROUTER_MODEL" '{"max_tokens":64}')"
+  r_shape
 fi
 
 # A model that does not exist: what a fault looks like, beside the 410 of a
