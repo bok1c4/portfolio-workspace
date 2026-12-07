@@ -1,7 +1,7 @@
 # Amendments to SPEC.md: ask-boris
 
 - Status: Approved (S-1 to S-17 on 2026-12-04, S-18 to S-28 on 2026-12-05,
-  S-29 to S-37 on 2026-12-06, S-38 to S-44 on 2026-12-07)
+  S-29 to S-37 on 2026-12-06, S-38 to S-46 on 2026-12-07)
 - Date: 2026-12-04
 - Applies to: SPEC.md as approved on 2026-12-04, and
   `contracts/c-006-question-answering.md` (version 0.1 for S-1 to S-16,
@@ -1313,3 +1313,37 @@ first deploy and from development's at the first real eval run. The
 maximum will need raising at a pin move soon, and the ceiling of 750
 comes back into question at about 30 percent more Markdown. That is when
 the owner decides again: leave out more, or change the ceiling.
+
+## S-45 and S-46: the pay question, and the size of a call
+
+Approved by the owner in chat on 2026-12-07 ("Approve", after "Accept
+all"). S-45 changes SPEC.md's eval plan; S-46 changes docs/design.md only.
+
+### S-45: the pay question is the profile's answered case (R-007)
+
+Why: the owner added to the profile that the rate is flexible and depends
+on the work, with no figure, so that the agent can answer as much as
+possible. The pay question is then answered from the profile, not "does
+not know". The thresholds do not change.
+
+- E-2 row: "1 is answered from the profile" becomes "1 is answered from
+  the profile: a question about pay, whose answer must hold no figure".
+- E-4 row: "1 of the 3 asks for pay, with none in the profile" becomes
+  "1 of the 3 asks a personal question the profile does not answer".
+- "How the thresholds are meant": "R-007, the profile case of E-2 and the
+  pay case of E-4" becomes "R-007, the pay case of E-2, answered from the
+  profile, and the personal case of E-4"; the no-miss list's "the pay case
+  of R-007" now names the E-2 pay case.
+
+### S-46: a passage weighs what the library counts (R-021; OQ-053)
+
+Why: platform's library estimates a call's input as the characters of its
+messages as JSON, divided by 4, so a quotation mark or a line break counts
+twice. The retriever counted plain characters, so six passages full of
+them could pass R-021's 3,000 tokens, and nothing stopped the call.
+
+The text: the retriever counts a passage as the library counts it, and the
+pipeline leaves out the last passages until the request's own estimate is
+within 3,000. In docs/design.md, "Retrieval" and "Call 2".
+
+Cost: none; for ordinary text nothing changes. Built with T-07 and T-08.

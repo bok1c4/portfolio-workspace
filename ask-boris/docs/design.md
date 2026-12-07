@@ -39,6 +39,10 @@
 - Amended: 2026-12-07, with spec amendment S-44, approved by the owner in
   chat: this repository's change logs and open-question files are not
   indexed ("Data"; "It is capped")
+- Amended: 2026-12-07, change S-46 to this design, approved by the owner in
+  chat (OQ-053): a passage is weighed as platform's library weighs it,
+  and no answering call is sent above 3,000 estimated tokens. The
+  passage estimate corrected (OQ-047)
 - Last updated: 2026-12-07
 - Revised: 2026-12-05, four times, after rounds of independent review. What
   changed, finding by finding, is in ../CHANGELOG.md.
@@ -240,7 +244,9 @@ Details that matter:
   searched by vector distance and by text search, 20 passages each, only
   among the passages of this build's index version, and the two lists are
   merged by rank (ADR-0002). Passages are taken in merged order until 6
-  are chosen or 2,000 estimated tokens are filled. The question's database
+  are chosen or 2,000 estimated tokens are filled, a passage counted as
+  platform's library counts it: its characters as JSON, divided by 4
+  (S-46). The question's database
   connection is closed at the end of this step. For the eval entry point
   `retrieve`, the result is the distinct sources in that order (R-036).
 - **Nothing relevant.** If the best passage's vector distance is beyond a
@@ -249,7 +255,9 @@ Details that matter:
   first measured eval runs (OQ-033).
 - **Call 2, the answer.** Input: the rules, the rewritten question and the
   numbered passages, each with its title, section and status mark: at most
-  about 2,700 estimated tokens, under the 3,000 of R-021.
+  about 2,700 estimated tokens, under the 3,000 of R-021. Before the call
+  the pipeline estimates the request as the library will; while it is
+  over 3,000, the last passage is left out (S-46).
   `max_output_tokens` is 400. The rules ask for one of two outputs: the
   single word `UNKNOWN`; or an answer written one statement to a line,
   each line ending with one or more marks `[n]`, optionally with one line
@@ -754,7 +762,7 @@ updater runs with the writer role and the serving process never runs):
 | `index_state` | index version; when completed; units used; the last day a question was answered from it | A version is searched only once it is complete |
 | `daily_numbers` | day; result kind; count; counted calls; units; fallback answers; a count for each of 12 time ranges; start time ranges | One row per day and kind. Percentiles are read from the time ranges, so they are approximate. A view over it gives every day from the day of its first row on, with zeros for a day that has no row (S-41) |
 
-About 600 to 900 passages today (estimate). Search uses exact vector
+About 2,461 passages on 2026-12-07 (OQ-047; S-44). Search uses exact vector
 distance over the passages of one version; at that size no approximate
 index is needed. What is kept (S-40; estimates, not measured): an
 embedding is 1,024 numbers of 4 bytes, about 4 KB; one version of the
@@ -1017,6 +1025,8 @@ record):
 | S-42 | The serving role's rights, table by table (C011-6; a change to this design) | "Two database roles"; T-05 |
 | S-43 | The store's tests get a Postgres from platform's test-database script (C011-21; a change to this design) | Test strategy; T-05 |
 | S-44 | This repository's change logs and open-question files are not indexed, so that R-019's ceiling holds | "Data"; R-008, R-017, R-019; T-03 |
+| S-45 | The pay question is the profile's answered case; a personal question the profile does not answer is the "does not know" case (the spec's eval plan) | R-005, R-007; T-13 |
+| S-46 | A passage is weighed as platform's library weighs it, and the answering call is never sent above 3,000 estimated tokens (a change to this design) | "Retrieval", "Call 2"; R-021; T-07, T-08 |
 
 Decision records, all Accepted 2026-12-05: ADR-0001 (two calls, not an agent loop),
 ADR-0002 (Postgres with vector and text search, merged), ADR-0003 (sources
