@@ -36,6 +36,9 @@
   than 28 seconds left; what the database keeps; what is rebuilt and what
   may be lost; the serving role's rights table by table; where the
   store's tests get a Postgres. The places are marked
+- Amended: 2026-12-07, with spec amendment S-44, approved by the owner in
+  chat: this repository's change logs and open-question files are not
+  indexed ("Data"; "It is capped")
 - Last updated: 2026-12-07
 - Revised: 2026-12-05, four times, after rounds of independent review. What
   changed, finding by finding, is in ../CHANGELOG.md.
@@ -428,15 +431,15 @@ How it is made safe:
   embedded, so the next run embeds only the rest. One update runs at a
   time, under a database lock.
 - **It is capped, and the cap follows the corpus.** The Markdown the pin
-  file would take was about 1,056,000 characters when this was written
-  (1,023,000 a few commits earlier): about 264,000 estimated tokens, about
-  284 units to embed once, and about 326 with heading trails and repeated
-  table headers (allowing 15 percent; not measured). The spec's figures of
-  723,000 characters and a maximum of 250 units are out of date (S-21).
-  The rule, not the number, is what binds: the cap is one and a half times
-  the estimate for embedding everything, heading trails included, rounded
-  up to the next 50. That is 500 today, and it stops being enough at about
-  1,078,500 characters, which is 2 percent away. The keyless command prints the estimate, and a test
+  file takes was about 1,273,000 characters on 2026-12-07 (S-44: without
+  this repository's change logs and open-question files, which alone
+  would have passed the ceiling), in 2,461 passages: about 318,000
+  estimated tokens and an estimate of about 382 units, counted over the
+  passages with their heading trails. The rule, not the number, is what
+  binds: the cap is one and a half times the estimate for embedding
+  everything, heading trails included, rounded up to the next 50. That is
+  600 on 2026-12-07; it stops being enough when the estimate passes 400,
+  and the ceiling of 750 is reached when it passes 500. The keyless command prints the estimate, and a test
   fails when the stated maximum is below one and a half times it, so the
   cap is raised in the same commit that moves the pin. It may not pass 750
   without a change to the spec, so it cannot grow without the owner
@@ -682,7 +685,7 @@ text is stored.
 
 | Kind | Entry holds | Indexed as |
 | --- | --- | --- |
-| `repository` | This repository, a commit, the paths to include (`**/*.md`) and the paths to leave out: `ask-boris/evals/synthetic/**` and `ask-boris/sources/profile.md` | `repository` |
+| `repository` | This repository, a commit, the paths to include (`**/*.md`) and the paths to leave out: `ask-boris/evals/synthetic/**`, `ask-boris/sources/profile.md`, `**/CHANGELOG.md` and `**/OPEN_QUESTIONS.md` (S-44) | `repository` |
 | `other_repository` | A repository the owner listed, a commit, which paths (README and documentation) | `other_repository` |
 | `profile` | `sources/profile.md`, read from this repository at the commit of the `repository` entry (S-36) | `profile` |
 | `site` | Not designed: how the site's pages are read is open (OQ-017 (c); T-18) | `site` |
@@ -733,8 +736,8 @@ row, for example "Decided, D-047".
 
 | Mark | When |
 | --- | --- |
-| `open question` | A passage under "Open" in an `OPEN_QUESTIONS.md` |
-| `proposal` | A passage under "Proposed changes to shared/" whose status is Proposed |
+| `open question` | A passage under "Open" in an `OPEN_QUESTIONS.md` (not indexed since S-44) |
+| `proposal` | A passage under "Proposed changes to shared/" whose status is Proposed (not indexed since S-44) |
 | `draft` | Any passage of a document whose status line says Draft, Not started or Proposed |
 | `proposed` | A row of the register in `shared/CONTRACTS.md` whose status is Proposed, and any passage of a contract file whose own status says Proposed |
 | `undecided` | A passage under "Undecided" in `shared/DECISIONS.md` |
@@ -1013,6 +1016,7 @@ record):
 | S-41 | What is rebuilt if the database is lost; the loss of the day's numbers is accepted (C011-16; a change to this design) | "Data"; R-034; T-05, T-11 |
 | S-42 | The serving role's rights, table by table (C011-6; a change to this design) | "Two database roles"; T-05 |
 | S-43 | The store's tests get a Postgres from platform's test-database script (C011-21; a change to this design) | Test strategy; T-05 |
+| S-44 | This repository's change logs and open-question files are not indexed, so that R-019's ceiling holds | "Data"; R-008, R-017, R-019; T-03 |
 
 Decision records, all Accepted 2026-12-05: ADR-0001 (two calls, not an agent loop),
 ADR-0002 (Postgres with vector and text search, merged), ADR-0003 (sources

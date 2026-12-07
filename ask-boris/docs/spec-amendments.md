@@ -1,7 +1,7 @@
 # Amendments to SPEC.md: ask-boris
 
 - Status: Approved (S-1 to S-17 on 2026-12-04, S-18 to S-28 on 2026-12-05,
-  S-29 to S-37 on 2026-12-06, S-38 to S-43 on 2026-12-07)
+  S-29 to S-37 on 2026-12-06, S-38 to S-44 on 2026-12-07)
 - Date: 2026-12-04
 - Applies to: SPEC.md as approved on 2026-12-04, and
   `contracts/c-006-question-answering.md` (version 0.1 for S-1 to S-16,
@@ -1073,6 +1073,12 @@ about 44 seconds after the response, against R-024's bound of 45. So that
 the margin stays what it is today (about 39 seconds), no call starts with
 less than 28 seconds left instead of 25.
 
+Note (2026-12-07), raised by the coordinating session: at about 64
+seconds for one call, the latest a late call ends is about 41 seconds
+after the response, both before this change (start at 35, response at
+58 to 60) and after it (start at 32, response at 55). "About 39 seconds"
+above is the old wording's figure; SPEC.md, R-024 holds the right one.
+
 SPEC.md, R-042, second criterion, new wording: "Given a question with less
 than 28 seconds of its 60 left (starting value), when a further model
 call, an embedding or a retry would be needed, then none is started and
@@ -1228,3 +1234,82 @@ Docker can no longer run the whole test command, as C011-21 means it.
 OPEN_QUESTIONS.md: OQ-040 moves to Resolved, answered by C011-21.
 
 Cost: the test command needs Docker.
+
+## S-44: change logs and open-question files are not indexed
+
+Approved by the owner in chat on 2026-12-07 ("Approve S-44"), after the
+owner chose this way in the same chat. Changes SPEC.md (R-008, R-017,
+R-019, the allowance arithmetic and the eval plan's stated maximum) and
+docs/design.md ("Data": the pin file and the status marks; "It is
+capped").
+
+Why:
+
+R-019 allows an index update at most one and a half times the estimate,
+rounded up to the next 50, and never more than 750. On 2026-12-07 the
+Markdown of this repository alone is about 1,700,000 characters: an
+estimate of about 500 units and a maximum of 800. With the six other
+repositories it would be 850. The owner chose, in chat on 2026-12-07, to
+leave this repository's change logs (`CHANGELOG.md`) and open-question
+files (`OPEN_QUESTIONS.md`) out of the index rather than raise the
+ceiling. Together they are about 560,000 characters.
+
+With them left out, and with the profile and the six repositories'
+files the owner chose (OQ-017), the index is about 1,273,000 characters
+in 2,461 passages: an estimate of about 382 units and a maximum of 600.
+That maximum holds until the estimate passes 400, about 5 percent of
+growth, and the ceiling of 750 until it passes 500, about 30 percent.
+
+What is lost: an answer can no longer cite an open question or a
+proposal to `shared/`, which live only in those files. What is
+undecided can still be cited and marked as such from what remains: drafts,
+Proposed contracts and undecided decisions (R-008).
+
+**SPEC.md**
+
+R-017, the requirement, new wording of the first kind: "the documents of
+this repository on `main`, other than its change logs (`CHANGELOG.md`)
+and open-question files (`OPEN_QUESTIONS.md`) (S-44)".
+
+R-017 gains a criterion: "Given a `CHANGELOG.md` or an
+`OPEN_QUESTIONS.md` of this repository, when the index is updated, then
+it is not indexed (S-44)."
+
+R-008, "Why", new wording: "The source material includes documents that
+are drafts or Proposed, and decisions not yet taken (owner, OQ-017).
+Stating one as fact would be false. Open-question files are not indexed
+(S-44)."
+
+R-008, the first criterion, new wording: "Given a question whose only
+support is an undecided decision or a Proposed contract, when it is
+answered, then the answer says that the point is undecided or proposed
+and not decided."
+
+R-019, "Why": "about 326 units today" becomes "about 382 units on
+2026-12-07 (S-44)".
+
+"Allowance arithmetic", the paragraph on the documents of this
+repository, and the later "about 326 when everything is embedded again":
+restated with the figures above: about 1,273,000 characters, about
+318,000 estimated tokens, about 382 units with heading trails, a maximum
+of 600.
+
+**docs/design.md**
+
+"Data", the pin file, the `repository` row: the paths left out become
+`ask-boris/evals/synthetic/**`, `ask-boris/sources/profile.md`,
+`**/CHANGELOG.md` and `**/OPEN_QUESTIONS.md` (S-44).
+
+"Data", the status marks: the rows `open question` and `proposal` gain
+"(not indexed since S-44)". The chunker keeps setting them, so that the
+files can be indexed again by a change to the spec alone.
+
+"It is capped, and the cap follows the corpus": the figures restated as
+above. The rule is unchanged.
+
+Cost:
+About 382 units to embed everything once, from production's share at the
+first deploy and from development's at the first real eval run. The
+maximum will need raising at a pin move soon, and the ceiling of 750
+comes back into question at about 30 percent more Markdown. That is when
+the owner decides again: leave out more, or change the ceiling.

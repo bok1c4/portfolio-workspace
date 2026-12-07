@@ -4,6 +4,15 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-07
 
+- Changed: this repository's change logs (`CHANGELOG.md`) and
+  open-question files (`OPEN_QUESTIONS.md`) are not indexed, by spec
+  amendment S-44, approved by the owner in chat on 2026-12-07. This
+  repository alone had grown to about 1,700,000 characters, an estimate
+  of about 500 units and a maximum of 800, above R-019's ceiling of 750.
+  Without them, and with the profile and the six repositories' files, the
+  index is about 382 units and its maximum 600. R-008's first criterion
+  now names undecided decisions and Proposed contracts. A note under S-39
+  corrects "about 39 seconds" to about 41, as SPEC.md R-024 has it.
 - Added: the Postgres store, the rest of design task T-05, at the owner's
   word in chat on 2026-12-07 ("Yes, build T-05"). `PostgresStore` in
   `ask_boris/store.py` and its migration in `ask_boris/migration.py`, on
