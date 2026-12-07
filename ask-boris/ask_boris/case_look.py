@@ -103,15 +103,6 @@ class _Recorded:
         return Asking()
 
 
-def _short(url: str) -> str:
-    """A link without its host, owner and commit, which say nothing here."""
-    parts = url.split("/blob/", 1)
-    if len(parts) != 2:
-        return url
-    repository = parts[0].rsplit("/", 1)[-1]
-    return f"{repository}: {parts[1].split('/', 1)[-1]}"
-
-
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
         prog="python -m ask_boris.case_look",
@@ -168,26 +159,17 @@ def main(argv: list[str] | None = None) -> int:
         print(f"case look: stopped: {type(failure).__name__}", file=sys.stderr)
         return 1
 
-    result = outcome.result
     print(f"case: {args.case}")
-    print(f"question: {case['input']['question']}")
-    for turn in turns:
-        print(f"earlier turn ({turn.role}): {turn.text}")
-    print("scope call, raw output:")
-    print("  " + (recorded.replies[0] if recorded.replies else "(no call)"))
-    print(f"retrieval query: {seen['query'] if seen['query'] is not None else '(none)'}")
-    print("passages chosen:")
-    for number, passage in enumerate(seen["passages"], start=1):
-        text = " ".join(passage.text.split())[:120]
-        print(f"  [{number}] {_short(passage.url)} | {text}")
-    print("answering call, raw reply:")
-    print("  " + (recorded.replies[-1] if len(recorded.replies) > 1 else "(no call)"))
-    print(f"outcome: {result.kind}")
-    print(f"text: {result.text}")
-    for citation in result.citations:
-        print(f"  cites: {_short(citation.url)}")
-    units = sum(call.get("allowance_amount") or 0 for call in outcome.calls)
-    print(f"calls: {len(outcome.calls)}, units: {units:g}")
+    for line in evals.trace_lines(
+        case["input"]["question"],
+        turns,
+        recorded.replies,
+        seen["query"],
+        seen["passages"],
+        outcome.result,
+        outcome.calls,
+    ):
+        print(line)
     return 0
 
 

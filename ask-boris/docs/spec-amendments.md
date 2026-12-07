@@ -1524,3 +1524,26 @@ pin moves to the commit with the fix. The index estimate rises to 440
 units, so the eval set's `prepare.max_units` rises from 600 to 700
 (OQ-017).
 
+## S-60: each answer case's steps in the eval run's log
+
+Approved by the owner through the coordinating session on 2026-12-07
+("Yes, ask it"). A change to docs/design.md only, and to R-035's row of
+the spec's Traceability table.
+
+Why: S-58's command needs three development keys on the owner's machine,
+and none of them can be read back. Making new ones would mean rotating
+keys before go-live, against the plan to keep them until then. So the
+run that a merge starts anyway shows the steps instead. During a run, the
+`answer` entry point prints, for every answer case, what S-58's command
+prints: the question, the scope call's raw output, the query retrieval
+used, the passages chosen (link and first 120 characters), the answering
+call's raw reply, the result, its citations and its units. The entry
+point is given only a case's input, so it cannot tell which case fails,
+and all 15 are printed.
+
+The log is public. Only what is already public is printed: the eval
+set's text, passages of public pinned sources, and model output. A case
+that a refusal or fault ends prints nothing, so no error text reaches the
+log. No key, address or connection string is printed, and tests check
+this as S-58's tests do. The trace makes no call, so a run costs what it
+did. No eval case, label or threshold changes.

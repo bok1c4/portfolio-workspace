@@ -4,6 +4,13 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-07
 
+- Added: each answer case's steps in the eval run's log (S-60), at the
+  owner's word through the coordinating session, in place of running
+  S-58's command locally: the `answer` entry point prints the question,
+  the scope call's raw output, the retrieval query, the passages chosen,
+  the answering call's raw reply and the result for every answer case. It
+  prints only public text, nothing for a case a refusal ends, and makes no
+  call. S-58's command prints through the same code. Tests first.
 - Changed: the owner's other repositories, at the owner's word through the
   coordinating session (site P-019). Added, README only: HTTP-Proxy,
   Password-Manager, micro-http-server and Server-Client-Communication.

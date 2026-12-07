@@ -598,6 +598,22 @@ and the result. It writes nothing to the database (not even the day of
 S-31), refuses outside development, and prints no key or address. The
 owner runs it with the development keys; it costs one question's calls.
 
+**Each answer case's steps in the run's log** (S-60). The development
+keys cannot be read back for the owner to run that command, so the
+`answer` entry point prints the same steps for every answer case of a
+run, to the eval job's public log: the question and its earlier turns,
+the scope call's raw output, the query retrieval used, the passages
+chosen (each as its link and its first 120 characters), the answering
+call's raw reply, the result, its citations, and the units of its calls.
+It prints what the case already did and makes no call of its own. The
+entry point is given a case's input, not its name or what it expects, so
+it cannot pick out the cases that fail; there are 15 answer cases, and
+each is printed. Everything printed is public already: the eval set's
+questions, passages of the pinned public sources, and the models'
+output. A case that a refusal or fault of platform's library ends prints
+nothing, so an error's text never reaches the log. `retrieve` and
+`prepare` still print nothing.
+
 **How a case names a source** (S-35). The harness compares a source as
 the exact string the entry point returned (C-005, rule C005-7), and a
 link holds the pinned commit. So:
@@ -634,7 +650,8 @@ public log. The `evals` session has drafted two changes to C-005 on this
 (its S-13 and S-16), which this project agreed to and the owner has not
 decided. What follows is taken in ahead of that decision; it is stricter
 than C-005 asks today, so nothing breaks if they are refused. The entry
-points print nothing, and an error from the
+points print no key, address or error text (`answer` prints only the
+steps of S-60), and an error from the
 database is raised again as an error of this project's own with a fixed
 message: a database library's own message can carry the connection
 address or key. The same wrapping is used in the service, whose logs hold
@@ -1103,6 +1120,7 @@ record):
 | S-56 | A rewrite only resolves what the question refers to (a change to this design) | "Call 1"; R-009; T-19 |
 | S-57 | A question with no earlier turns is retrieved as the visitor asked it; the answering call still gets the rewrite (a change to this design) | "Retrieval"; R-030, R-036; T-08 |
 | S-58 | A command that runs one answer case against the development database and prints each step (a change to this design) | "An eval run"; R-035; T-15, T-19 |
+| S-60 | The `answer` entry point prints each answer case's steps to the eval job's log (a change to this design) | "An eval run"; R-035, R-044; T-13 |
 
 Decision records, all Accepted 2026-12-05: ADR-0001 (two calls, not an agent loop),
 ADR-0002 (Postgres with vector and text search, merged), ADR-0003 (sources
