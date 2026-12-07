@@ -4,6 +4,10 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-07
 
+- Fixed: `platformctl railway sleep-test` read Railway's newest deployment,
+  which is often one Railway skipped for a commit outside the probe's watch
+  paths; the first weekly run failed on it. It now reads the active
+  deployments (OQ-074).
 - Added: the job `database-usage` of `daily.yml` (T-30; R-061): the Neon
   development project's month read through Neon's API every day, with
   development's `NEON_API_KEY`, behind `PLATFORM_DAILY_ENABLED`. The
