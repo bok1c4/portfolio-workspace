@@ -4,6 +4,14 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-07
 
+- Measured: the fifth real eval run on `main` at ab4c102: 49 of 55, 258
+  units. Every requirement met except R-009, at 1 of 2: e2-07 still ends
+  "does not know". Retrieval 35 of 40.
+- Added: `python -m ask_boris.case_look <case>` (S-58; OQ-076), at the
+  owner's word through the coordinating session: one answer case run
+  against the development database and real models, printing the
+  rewrite, the retrieval query, the passages, the raw reply and the
+  result; it writes nothing and prints no key or address. Tests first.
 - Measured: the fourth real eval run on `main` at b136f2b: 46 of 55, 256
   units; R-036 met at 34 of 40. Reading: OQ-082.
 - Changed: after the fourth run, approved by the owner in chat on

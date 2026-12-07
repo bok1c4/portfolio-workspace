@@ -63,6 +63,9 @@
   the owner in chat after the fourth real eval run ("Yes, all of it";
   OQ-082 (a), (c)): a rewrite adds nothing from the earlier turns; a
   question with no earlier turns is retrieved as asked
+- Amended: 2026-12-07, change S-58 to this design, approved by the owner
+  through the coordinating session ("Yes, ask it"; OQ-076): a command that
+  looks at one answer case ("An eval run")
 - Last updated: 2026-12-07
 - Revised: 2026-12-05, four times, after rounds of independent review. What
   changed, finding by finding, is in ../CHANGELOG.md.
@@ -586,6 +589,15 @@ in the process between `prepare` and the cases. The retriever's cut-off is
 the starting value, 0.5 (OQ-058 (c)). The fixture's documents are
 synthetic and are never part of a real index.
 
+**Looking at one case** (S-58; OQ-076). A command, `python -m
+ask_boris.case_look <case>`, runs one answer case of the eval set as the
+`answer` entry point does, against the development database as the
+serving role and real models, and prints the scope call's raw output, the
+query retrieval used, the passages chosen, the answering call's raw reply
+and the result. It writes nothing to the database (not even the day of
+S-31), refuses outside development, and prints no key or address. The
+owner runs it with the development keys; it costs one question's calls.
+
 **How a case names a source** (S-35). The harness compares a source as
 the exact string the entry point returned (C-005, rule C005-7), and a
 link holds the pinned commit. So:
@@ -1089,6 +1101,7 @@ record):
 | S-55 | At most 2 passages of one document are chosen for the answering call and for retrieval's result (a change to this design) | "Retrieval"; R-021, R-036; T-07 |
 | S-56 | A rewrite only resolves what the question refers to (a change to this design) | "Call 1"; R-009; T-19 |
 | S-57 | A question with no earlier turns is retrieved as the visitor asked it; the answering call still gets the rewrite (a change to this design) | "Retrieval"; R-030, R-036; T-08 |
+| S-58 | A command that runs one answer case against the development database and prints each step (a change to this design) | "An eval run"; R-035; T-15, T-19 |
 
 Decision records, all Accepted 2026-12-05: ADR-0001 (two calls, not an agent loop),
 ADR-0002 (Postgres with vector and text search, merged), ADR-0003 (sources

@@ -1,7 +1,7 @@
 # Amendments to SPEC.md: ask-boris
 
 - Status: Approved (S-1 to S-17 on 2026-12-04, S-18 to S-28 on 2026-12-05,
-  S-29 to S-37 on 2026-12-06, S-38 to S-57 on 2026-12-07)
+  S-29 to S-37 on 2026-12-06, S-38 to S-58 on 2026-12-07)
 - Date: 2026-12-04
 - Applies to: SPEC.md as approved on 2026-12-04, and
   `contracts/c-006-question-answering.md` (version 0.1 for S-1 to S-16,
@@ -1486,4 +1486,18 @@ E-2 row and two cases.
 
 Asked of `platform` at the owner's word (OQ-082 (e)): a temperature of 0
 on labelled calls, to steady the answers between runs.
+
+## S-58: a command that looks at one answer case
+
+Approved by the owner through the coordinating session on 2026-12-07
+("Yes, ask it"; OQ-076). A change to docs/design.md only.
+
+Why: a published result holds each case's result, text, citations and
+calls (C005-6), not the rewritten question, the passages retrieved or the
+model's raw reply. After the fifth run, e2-07 alone keeps R-009 unmet, and
+its cause cannot be read from the result. `python -m ask_boris.case_look
+<case>` runs one answer case as the eval does, against the development
+database as the serving role and real models, and prints each step. It
+writes nothing, refuses outside development and prints no key or
+address. The owner runs it with the development keys.
 
