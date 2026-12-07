@@ -1515,7 +1515,7 @@ site built from them is live.
 | Requirement | Test or eval case | Status |
 | --- | --- | --- |
 | R-001 Existing pages stay | Test | Written; Tests in bok1c4/prtf#25, bok1c4/prtf#35, merged; changed for S-2 and S-4 in bok1c4/prtf#42, merged |
-| R-002 Home page leads with the AI work | Test; owner's review | Written; bok1c4/prtf#35, bok1c4/prtf#42, merged; the role line in bok1c4/prtf#44, open |
+| R-002 Home page leads with the AI work | Test; owner's review | Written; bok1c4/prtf#35, bok1c4/prtf#42, merged; the role line in bok1c4/prtf#44, merged |
 | R-003 Projects list | Test | Written; bok1c4/prtf#28, bok1c4/prtf#30, bok1c4/prtf#42, merged |
 | R-004 A page for every project | Test | Written; bok1c4/prtf#30, merged |
 | R-005 The phase shown is the phase recorded | Test | Written; bok1c4/prtf#28, bok1c4/prtf#30, merged |
@@ -1583,7 +1583,7 @@ site built from them is live.
 | R-067 Requests only where the privacy note says | Test | In part: scripts come from the site; bok1c4/prtf#32, merged |
 | R-068 Pages only from the named sources | Test | Written; bok1c4/prtf#28, merged |
 | R-069 Older results are left to their files | Test | Not written |
-| R-070 The projects shown | Test | In part; bok1c4/prtf#42, merged; the crypto store off the CV in bok1c4/prtf#44, open; other repositories wait on C-015 |
+| R-070 The projects shown | Test | In part; bok1c4/prtf#42, merged; the crypto store off the CV in bok1c4/prtf#44, merged; other repositories wait on C-015 |
 | R-071 An architecture page for each other repository | Test | Not written |
 | R-072 Source and version of an other project's page | Test | Not written |
 | R-073 The Tokos admin panel page | Test | Written; bok1c4/prtf#41, merged |
@@ -1592,7 +1592,7 @@ site built from them is live.
 | R-076 Nothing private on a project page | Test | In part; the private-name check on every built page, bok1c4/prtf#43, merged |
 | R-077 A project page leads with the idea and the architecture | Test | Written; bok1c4/prtf#40, merged |
 | R-078 Clean and precise, checked | Test | In part; rules 1 to 3 in bok1c4/prtf#40, bok1c4/prtf#42, merged; rules 4 to 6 not written |
-| R-079 The CV is one page | Test | Written; bok1c4/prtf#44, open |
+| R-079 The CV is one page | Test | Written; bok1c4/prtf#44, merged |
 
 ## Proposed here
 

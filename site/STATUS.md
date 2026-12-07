@@ -44,7 +44,7 @@ Done on 2026-12-07 in `bok1c4/prtf`: T-30, the project page layout
 first and every project in Work by category (42); the private-name
 check on every built page (43); all merged and live. T-34, the CV on
 one page with the owner's role line and the degree without dates: pull
-request 44, open.
+request 44, merged.
 
 ## Next
 
