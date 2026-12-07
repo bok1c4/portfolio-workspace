@@ -988,6 +988,13 @@ COMPAT_PATH = "/compat/chat/completions"
 # turn its reasoning off with HTTP 400, and the route sends it this same body.
 # A named-model call (R-054) is sent as the caller asked.
 REASONING_OFF = {"chat_template_kwargs": {"enable_thinking": False}}
+# R-017 as amended by S-13 (owner, 2026-12-07; OQ-079; C009-5): a labelled
+# call is sent at temperature 0, so the same question gets the same answer as
+# far as the model allows. Seen in `confirm` run 47786293268: granite, gemma
+# (directly and through the route) and the fallback gave the same answer three
+# times in three; gpt-oss-120b, the hard model, still varied. No seed: it
+# added nothing beyond 0. A named-model call is sent as the caller asked.
+LABELLED_TEMPERATURE = 0
 EMBEDDINGS_PATH = "/compat/embeddings"
 ROUTE_MODEL = "dynamic/portfolio"
 METADATA_HEADER = "cf-aig-metadata"
@@ -1011,6 +1018,7 @@ def _gateway_request(
         body["response_format"] = request.response_format
     if named is None:
         body.update(copy.deepcopy(REASONING_OFF))
+        body["temperature"] = LABELLED_TEMPERATURE
     headers = {"cf-aig-authorization": f"Bearer {config.gateway_token}"}
     if named is None:
         metadata = {

@@ -118,6 +118,21 @@ def test_r017_s12_the_switch_is_not_shared_between_calls(fakes):
     assert models.REASONING_OFF == {"chat_template_kwargs": {"enable_thinking": False}}
 
 
+# -- R-017 as amended by S-13: a labelled call is sent at temperature 0
+
+
+@pytest.mark.parametrize("label", ["simple", "medium", "hard"])
+def test_r017_s13_every_labelled_call_is_sent_at_temperature_0(fakes, label):
+    """S-13 (OQ-079): temperature 0 on every label, beside S-12's switch,
+    and no seed."""
+    models.generate(**REQUESTS[label])
+    (chat,) = fakes.gateway.chat_requests()
+    assert chat.metadata["label"] == label
+    assert chat.body["temperature"] == 0
+    assert chat.body["chat_template_kwargs"] == {"enable_thinking": False}
+    assert "seed" not in chat.body
+
+
 def test_r015_proxy_and_provider_variables_change_nothing(fakes, monkeypatch):
     dead = f"http://127.0.0.1:{closed_port()}"
     for name in ("HTTP_PROXY", "HTTPS_PROXY", "http_proxy", "https_proxy", "ALL_PROXY"):
