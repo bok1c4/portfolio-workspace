@@ -68,7 +68,7 @@ owner on 2026-12-06 with S-33 and S-34, answers the site's seven points
 
 - C-011 is Active since 2026-12-07. The Postgres half of T-05 is built; next, the day's numbers of T-11, and a real eval run's preparation on the development database (T-13). `platform` gives the gate's `evals` job a concurrency group per project (C011-14) and marks the contract file 1.0.
 - The owner accepted every recorded reading on 2026-12-07 (OQ-047 to OQ-068, except OQ-050, OQ-052 and OQ-060 (c), which are with `platform` and `evals`). S-46 (a passage weighed as the library weighs it; no answering call above 3,000 estimated tokens) is to be built in the retriever and the pipeline.
-- The first real eval run (gate run 47758405107, 2026-12-07) failed on quality: 29 of 55 cases; the wiring worked. Diagnosis: OQ-071 to OQ-076. Tuning in review, approved by the owner: S-47 (text search by rare words), S-48 (another repository's name in its passages), S-49 (the answer as JSON, so labelled `medium`), S-50 (scope rules naming what is in scope), and e1-36 expecting the profile (OQ-073). Merging it starts a run. Open: OQ-076, after the run.
+- The first two real eval runs failed on quality, 29 of 55 each (gate runs 47758405107 and 47763828043, 2026-12-07); the wiring works. The second run's diagnosis: OQ-077 (the JSON answer fails to parse; nine cases "unavailable"), OQ-078 (two scope misjudgements), OQ-079 (retrieval measured by section; by document it would be 33 of 40). Fixes wait on the owner; the next merge touching ask-boris/ starts a third run. Open: OQ-076.
 - What else is left needs T-03 and T-13 (T-12, T-14).
 - `platform` answers proposals P-008 and P-010 (its OQ-064).
 
