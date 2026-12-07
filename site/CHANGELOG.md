@@ -4,6 +4,10 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-07
 
+- Changed: S-2 (draft): the Home lab section goes too; R-077, the project
+  page layout the owner chose from a prototype; R-078, "clean, precise,
+  minimal" as six checkable rules, with the terminal look kept and its
+  decoration trimmed; About stays. OQ-048 resolved.
 - Added: docs/spec-amendments.md with S-2, every project listed with its
   architecture in place of the skills tree and "How I work with AI", and
   ADR-0007 (Proposed). Draft, awaiting the owner's approval. OQ-042 to

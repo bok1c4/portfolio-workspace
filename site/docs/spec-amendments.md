@@ -17,15 +17,23 @@ recorded in SPEC.md's header.
 - Given in the site session's chat the same day: "we can mention admin
   panel and how we have integrated and architecture behind it, the
   fairphone work should be kept private as well as rust crypto store."
+- Added by the owner the same day in the coordinating session's chat,
+  relayed: "also the homelab section as well, we need portfolio to be
+  clean percise minimalistic but also full of useful infromation."
+- Chosen by the owner in the site session's chat the same day, after a
+  prototype of `/projects/platform` was shown: every project page uses
+  that layout (R-077); the terminal look stays with its decoration
+  trimmed (R-078); the About section stays.
 - Changes: R-001, R-003, R-004, R-008, R-016, R-017, R-018, R-025. Adds
-  R-070 to R-076. Design: ADR-0007 and the sections named at the end.
+  R-070 to R-078. Design: ADR-0007 and the sections named at the end.
   Slices 2 and 3 are unchanged.
 
 ### What changes for a visitor
 
 The home page keeps, in order: the AI portfolio block, the hero,
-Experience, Home lab, About, Contact. The sections "Skills"
-(`#capabilities`) and "How I work with AI" (`#ai`) are removed. The
+Projects, Experience, About, Contact. The sections "Skills"
+(`#capabilities`), "How I work with AI" (`#ai`) and "Home lab"
+(`#homelab`) are removed. The
 "Work" section (`#work`) becomes **Projects**: every project the owner
 has built and may show, in two groups.
 
@@ -52,11 +60,11 @@ that its sources do not say.
 
 - Requirement: The site shall keep serving `/`, `/resume` and the CV file
   at their addresses, and the home page's sections introduction, Projects
-  (`#work`), Experience, Home lab, About and Contact.
+  (`#work`), Experience, About and Contact.
 - Acceptance:
   - Given the three addresses, when each is requested, then each answers.
   - Given the home page, when it is read, then those sections are present
-    and `#capabilities` and `#ai` are not.
+    and `#capabilities`, `#ai` and `#homelab` are not.
   - Given `/resume` and the CV file, when they are compared with the
     version before S-2, then they are unchanged, the skills included
     (proposed, OQ-046).
@@ -83,10 +91,10 @@ that its sources do not say.
 
 **R-016: Navigation reaches every new page** (changed)
 
-- Adds: the top bar's tabs `skills` and `ai` and the keyboard chords
-  `g s` and `g a` are removed; the shell's `skills` command and its file
-  `ai-workflow.md` are removed (proposed, OQ-046). Every remaining
-  address, tab and chord works as before.
+- Adds: the top bar's tabs `skills`, `ai` and `lab` and the keyboard
+  chords `g s`, `g a` and `g l` are removed; so are the shell entries of
+  the removed sections (R-078). Every remaining address, tab and chord
+  works as before.
 
 **R-017: Addresses are fixed** (changed)
 
@@ -96,8 +104,8 @@ that its sources do not say.
   `/projects/<slug>/docs/<path, lower case, without ".md">`; the Tokos page
   is `/projects/tokos-admin-panel`. A slug never equals a workspace
   project's name; the build fails if it would.
-- The anchors `/#capabilities` and `/#ai` stop existing. `/` still
-  answers.
+- The anchors `/#capabilities`, `/#ai` and `/#homelab` stop existing.
+  `/` still answers.
 
 **R-018: The sitemap lists every page** (changed)
 
@@ -202,11 +210,74 @@ that its sources do not say.
 
 - Requirement: No page or card of the site shall show code, data,
   schemas or internal architecture of Fairphone or of Tokos, or anything
-  about the owner's home equipment or network beyond what the site
-  showed before S-2 (OQ-048).
+  about the owner's home equipment or network.
 - Verified by: the owner's review; a test that the strings the owner
   lists in the site repository's `CONTENT_REVIEW.md` as private appear on
   no page.
+
+**R-077: A project page leads with the idea and the architecture**
+
+- Requirement: A project's page shall show, in this order, only these
+  parts, each taken whole from the named source, and leave out a part
+  whose source does not exist:
+
+  | Part | Workspace project | Other repository | Tokos |
+  | --- | --- | --- | --- |
+  | Name, one-sentence purpose, phase | README table, STATUS.md (phase; the gate table folded) | profile | profile |
+  | What it is | the brief's "Purpose" | README "What it is" | profile and the owner's text |
+  | Architecture | the design's first diagram shown; its other diagrams behind one toggle | the README's diagrams | the diagram of R-073 |
+  | How it was built | the design's "Summary" | README "How it works" | the owner's text |
+  | Key decisions | each decision record's title and the first full sentence of its "Decision", linked | README "Design decisions" | the owner's text |
+  | Documents | every document of R-009, folded behind one line | the other listed files, folded | none |
+
+  Each part says which document it comes from.
+- Why: the owner's word of 2026-12-07, choosing the prototype of
+  `/projects/platform` shown in chat: a visitor needs the architecture,
+  the idea and how it was built, not the list of every document first.
+- Acceptance:
+  - Given `/projects/platform`, when it is read, then its parts are those
+    six, in that order, and each part's text is present, as written, in
+    the named document.
+  - Given a project with only a brief, when its page is read, then it
+    shows the name, purpose, phase and "What it is", and nothing else.
+  - Given a design with six diagrams, when its page is opened, then one
+    diagram is drawn and the other five are behind one toggle.
+  - Given any project page, when it is opened, then the list of documents
+    is folded.
+- Verified by: test
+
+**R-078: Clean and precise, checked**
+
+- Requirement: The site shall carry only what informs a visitor, by
+  these checkable rules:
+  1. The home page has exactly these sections, in this order: the AI
+     portfolio block, the hero, Projects, Experience, About, Contact.
+  2. A project card holds its name, its one-sentence purpose, the phase
+     for a workspace project, and links to its page, repository and demo
+     where they exist. No bullet list and no list of technologies on a
+     card; those are on the project's page.
+  3. A project page holds only the parts of R-077.
+  4. Decoration that carries no information is removed: the decorative
+     prompt lines above sections and headings (for example
+     `boris@prtf:~/workspace$ cat README.md`), the hero's line-number
+     gutter, the fixed status line at the bottom of the window, and the
+     `#` glyph before headings. The colours, the font, the pane borders
+     and their titles stay (the owner's answer of 2026-12-07).
+  5. The shell stays as a way to move around and read the site. It keeps
+     `help`, `ls`, `cat`, `open`, `contact`, `resume`, `cv` and `clear`,
+     and the files `about.md`, `contact.md`, `experience.md`,
+     `resume.txt` and `work/`. It loses `neofetch`, `whoami`, `git`,
+     `uname`, `date`, `echo`, `pwd`, `history`, `theme` and `cd`, and the
+     entries of the removed sections: `skills`, `infra`, `ai`,
+     `skills/`, `infra.md` and `ai-workflow.md`.
+  6. Every diagram and figure on a project page is taken from a source
+     document named on the page; the site draws no diagram and states no
+     number of its own about a project.
+- Why: "clean percise minimalistic but also full of useful infromation"
+  (the owner, 2026-12-07), made checkable.
+- Acceptance: one test per rule, on the built site; rule 4 by reading
+  the built pages for the removed elements.
+- Verified by: test
 
 ### What it does to the rest
 
@@ -223,8 +294,7 @@ that its sources do not say.
 - **Slice 3** is unchanged.
 - **Proposed here, approved with S-2:** card-only for e-commerce platform,
   Rootkit and SnapSyncAi (OQ-044); ask-boris's pins as the version
-  (OQ-045); `/resume` and the CV unchanged, the shell's `skills` and
-  `ai-workflow.md` removed (OQ-046).
+  (OQ-045); `/resume` and the CV unchanged, skills included (OQ-046).
 
 ### Design changes, with S-2
 
@@ -242,12 +312,19 @@ that its sources do not say.
   data file in the site repository (`data/tokos.ts`), with its Mermaid
   diagram, recorded in `CONTENT_REVIEW.md`.
 - **Home**: `sections/Work.tsx` becomes the two-group project list from
-  the same data as `/projects`; `sections/Capabilities.tsx` and
-  `sections/AiWorkflow.tsx` are deleted with their data, tabs, chords and
-  shell entries.
+  the same data as `/projects`; `sections/Capabilities.tsx`,
+  `sections/AiWorkflow.tsx` and `sections/HomeLab.tsx` are deleted with
+  their data, tabs, chords and shell entries; the decoration of R-078 is
+  removed from the shared components (`Prompt`, `Buffer`'s gutter,
+  `StatusLine`, `SectionHeader`).
+- **Project pages**: `lib/workspace/overview.ts` takes each part of R-077
+  from its document (a section by its heading, the Mermaid blocks of the
+  design, each decision record's first sentence); a prototype of it was
+  shown to the owner on 2026-12-07 and is not merged.
 - **Tests**: a second fixture of two small repositories with a pin file
   in the fixture workspace; every new requirement's test runs on it.
-- **Tasks**: T-29 fetch and list the repositories; T-30 repository pages;
-  T-31 Tokos page; T-32 home and navigation; T-33 accessibility and the
-  privacy check. One pull request each, in that order, each with its own
+- **Tasks**: T-29 fetch and list the repositories; T-30 the project page
+  layout of R-077 for workspace projects; T-31 repository pages; T-32
+  Tokos page; T-33 home, navigation and the trimming of R-078; T-34
+  accessibility and the privacy check. One pull request each, in that order, each with its own
   passing checks.
