@@ -5,6 +5,16 @@
   "last_passed": null,
   "runs": [
     {
+      "id": "20261207T062838Z-017596f",
+      "file": "runs/20261207T062838Z-017596f.json",
+      "kind": "eval",
+      "ran_at": "2026-12-07T06:28:38Z",
+      "commit": "017596fbbab04210a94aef75de6bad83173762f4",
+      "verdict": "failed",
+      "cases": 55,
+      "passed": 27
+    },
+    {
       "id": "20261207T054503Z-ae8e95b",
       "file": "runs/20261207T054503Z-ae8e95b.json",
       "kind": "eval",
