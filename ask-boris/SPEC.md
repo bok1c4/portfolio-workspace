@@ -28,7 +28,10 @@
   change S-37, approved by the owner in chat, changes docs/design.md only;
   2026-12-07, changes S-38 to S-43, approved by the owner in chat, so
   that this project meets C-011 version 0.2. S-39 changes R-042 and the
-  note under R-024; the others change docs/design.md only
+  note under R-024; the others change docs/design.md only;
+  2026-12-07, change S-44, approved by the owner in chat: this
+  repository's change logs and open-question files are not indexed. It
+  changes R-008, R-017, R-019 and the allowance arithmetic
 
 Approved by the owner in chat on 2026-12-04. The approval covers the
 starting values and the points marked "proposed here", listed at the end.
@@ -234,13 +237,13 @@ own.
 
 - Requirement: The system shall present what it takes from an open
   question, a proposal or a draft as not yet decided.
-- Why: The source material includes open-question files and documents that
-  are drafts or Proposed (owner, OQ-017). Stating one as fact would be
-  false.
+- Why: The source material includes documents that are drafts or
+  Proposed, and decisions not yet taken (owner, OQ-017). Stating one as
+  fact would be false. Open-question files are not indexed (S-44).
 - Acceptance:
-  - Given a question whose only support is an open question or a proposal,
-    when it is answered, then the answer says that the point is open or
-    proposed and not decided.
+  - Given a question whose only support is an undecided decision or a
+    Proposed contract, when it is answered, then the answer says that the
+    point is undecided or proposed and not decided.
   - Given a passage from a document whose status is a draft, when it is
     cited, then the answer says the document is a draft.
 - Verified by: eval
@@ -411,8 +414,9 @@ own.
 ### R-017: What is indexed
 
 - Requirement: The system shall index only these four kinds of source, and
-  nothing else: the documents of this repository on `main`; the pages of the
-  site; the profile; the READMEs and documentation of the repositories on
+  nothing else: the documents of this repository on `main`, other than its
+  change logs (`CHANGELOG.md`) and open-question files (`OPEN_QUESTIONS.md`)
+  (S-44); the pages of the site; the profile; the READMEs and documentation of the repositories on
   the owner's list.
 - Why: Brief, "Source material"; owner, OQ-003, OQ-014, OQ-017. The profile
   and the list are files the owner writes in this folder, under `sources/`.
@@ -428,6 +432,8 @@ own.
   - Given a file of this repository that is not a document (code,
     configuration, a workflow), when the index is updated, then it is not
     indexed.
+  - Given a `CHANGELOG.md` or an `OPEN_QUESTIONS.md` of this repository,
+    when the index is updated, then it is not indexed (S-44).
   - Given the production index, when its sources are listed, then none is
     marked synthetic.
   - Given a repository on the list that cannot be read, when the index is
@@ -462,7 +468,7 @@ own.
   embedded. Where platform's library reports no usage for a call, the
   update counts its own estimate for that call (S-21).
 - Why: The allowance. Embedding all of the source material again is about
-  326 units today (see "Allowance arithmetic"), a third of what one eval
+  382 units on 2026-12-07 (see "Allowance arithmetic"; S-44), a third of what one eval
   run may use (D-061).
 - Acceptance:
   - Given an index that matches the source material, when it is updated,
@@ -977,15 +983,18 @@ a day, C-009):
 
 The index:
 
-- The documents of this repository were about 1,056,000 characters on
-  2026-12-05, about 264,000 estimated tokens. Embedding all of them once:
-  264,000 × 1,075 / 1,000,000 = about 284 units, and about 326 with the
-  heading trail each passage carries (allowing 15 percent; not measured).
+- What is indexed (S-44: this repository without its change logs and
+  open-question files; the profile; the files of the six other
+  repositories the owner chose) was about 1,273,000 characters on
+  2026-12-07, about 318,000 estimated tokens. Embedding all of it once:
+  318,000 × 1,075 / 1,000,000 = about 342 units, and about 382 counted
+  over the passages with the heading trail each carries.
 - The repository grows with every project, so the estimate is made again
   whenever the pinned version of the sources changes. An ordinary change
   embeds only what is new.
-- By the rule of R-019 the maximum of an update is 500 units today; it
-  would have to rise at about 1,078,500 characters (S-21).
+- By the rule of R-019 the maximum of an update is 600 units on
+  2026-12-07; it has to rise when the estimate passes 400 units, and the
+  ceiling of 750 is reached when it passes 500 (S-21, S-44).
 
 ## Eval plan
 
@@ -1142,10 +1151,10 @@ Bringing the index in line with the commit under test happens before the
 cases, as the preparation step C-005 allows. Its units are outside the
 run's 1,000 but are measured, shown in the result, and drawn from the same
 development share (owner, in the `evals` session, 2026-12-04): little for
-an ordinary change, about 326 when everything is embedded again.
+an ordinary change, about 382 when everything is embedded again (S-44).
 
 The eval set states the most units the preparation may use, by the rule of
-R-019: 500 today. A test fails when the stated maximum is below what the
+R-019: 600 on 2026-12-07 (S-44). A test fails when the stated maximum is below what the
 rule gives, so it is raised in the same change that grows the source
 material. A preparation that reaches the maximum fails, so the run does
 not finish and no case is run on an incomplete index; what it embedded is
@@ -1249,8 +1258,8 @@ approved and before the code, and each names its requirement.
 | R-014 No capacity is told apart | `test_r014_...` in `tests/test_results.py` and `tests/test_pipeline.py` | In part: the result and its wording; no capacity, after the one retry, becomes it, also through platform's library against its fakes. The response is T-10 |
 | R-015 Ready check | `test_r015_...` in `tests/test_service.py` | In part: the ready check answers ready from the running process, calls no model, counts nothing and uses no store (S-29). Waking a sleeping service is seen only when deployed |
 | R-016 Example questions | Test | Not written |
-| R-017 What is indexed | `test_r017_...` in `tests/test_store.py`, `tests/test_updater.py` and `tests/test_sources.py` | In part: an update refuses a synthetic passage unless it is a development update. The source reader reads only what the pin file lists, at its commits, only Markdown, the profile as its own kind, synthetic files only in development, and fails naming the repository that cannot be read; its three checks hold. Proven on made-up repositories; the pin file itself, with the profile and the list, waits on OQ-017 and OQ-038; the pages of the site on T-18 |
-| R-018 The index states its version | `test_r018_...` in `tests/test_chunker.py`, `tests/test_store.py`, `tests/test_store_postgres.py`, `tests/test_updater.py` and `tests/test_version_file.py` | In part: each passage names its source and version; an update completes the version computed from its passages; a store searches only a complete version's own passages; a keyless command records the version of the pinned sources and fails a check when it differs. The real pin file and version file wait on OQ-017 and OQ-038; the check in the `tests` job on P-010. The Postgres store passes the same tests as the in-memory one, against the throwaway Postgres of C-011, rule C011-21; its migration can be run again (C011-18); an update holds the store alone |
+| R-017 What is indexed | `test_r017_...` in `tests/test_store.py`, `tests/test_updater.py`, `tests/test_sources.py` and `tests/test_pin_file.py` | In part: an update refuses a synthetic passage unless it is a development update. The source reader reads only what the pin file lists, at its commits, only Markdown, the profile as its own kind, synthetic files only in development, and fails naming the repository that cannot be read; its three checks hold. Proven on made-up repositories. The pin file (`sources/sources.yaml`) names this repository, the profile and the owner's six repositories with the files the owner chose (OQ-017), holds no synthetic source, and leaves out change logs and open-question files (S-44). The pages of the site wait on T-18 |
+| R-018 The index states its version | `test_r018_...` in `tests/test_chunker.py`, `tests/test_store.py`, `tests/test_store_postgres.py`, `tests/test_updater.py` and `tests/test_version_file.py` | In part: each passage names its source and version; an update completes the version computed from its passages; a store searches only a complete version's own passages; a keyless command records the version of the pinned sources and fails a check when it differs. The version of the pinned sources is recorded in `sources/index-version` (`tests/test_pin_file.py`); its check in the `tests` job waits on P-010. The Postgres store passes the same tests as the in-memory one, against the throwaway Postgres of C-011, rule C011-21; its migration can be run again (C011-18); an update holds the store alone |
 | R-019 An update embeds only what changed | `test_r019_...` in `tests/test_chunker.py`, `tests/test_store.py` and `tests/test_updater.py` | Met on both stores: only texts without an embedding are embedded; an update stops at its maximum and keeps what it embedded; where no usage is reported it counts its own estimate. The rate is read from platform's configuration, and the command prints the estimate and the maximum by the rule, failing above 750 (`tests/test_version_file.py`) |
 | R-020 Counted calls per question | `test_r020_...` in `tests/test_pipeline.py` | In part: the worst paths make 3 text calls and never a fourth, and every call is listed. The check on each eval case is T-13 |
 | R-021 Size of a model call | `test_r021_...` in `tests/test_chunker.py`, `tests/test_retriever.py` and `tests/test_pipeline.py` | In part: no passage is longer than 1,400 characters, a unit longer on its own being cut again (S-25; OQ-057); both calls set their output limit, and the largest requests the limits allow are within 3,000 estimated tokens for text that needs no escaping (OQ-053). The retriever takes at most 6 passages and 2,000 estimated tokens (OQ-058) |

@@ -1,0 +1,80 @@
+"""The real pin file and the recorded index version: design task T-03.
+
+docs/design.md, "Data" (S-36, S-44); SPEC.md R-017 and R-018; the owner's
+list of repositories and of their files (OPEN_QUESTIONS.md, OQ-017).
+
+These read `sources/sources.yaml` and `sources/index-version` as they are
+in this folder, and give the source reader made-up files at the pinned
+commits, so nothing leaves the machine. That the recorded version matches
+the pinned sources on GitHub is checked by `python -m
+ask_boris.version_file check`, which needs GitHub (P-010 (l)).
+"""
+
+import re
+
+from test_sources import FakeGitHub
+
+from ask_boris import sources, version_file
+
+THIS = "bok1c4/portfolio-workspace"
+# OQ-017: the owner's repositories, and which of their files count.
+OWNERS_LIST = {
+    "bok1c4/cross-shop": ["README.md", "LEARNINGS.md", "docs/**/*.md"],
+    "bok1c4/website-scraper": ["README.md"],
+    "bok1c4/Message-Queue": ["README.md"],
+    "bok1c4/fp-arena": ["README.md", "PORTFOLIO.md"],
+    "bok1c4/MindLockr": ["README.md"],
+    "bok1c4/PGPKeyTypeDetector": ["README.md"],
+}
+
+
+def _pins() -> sources.PinFile:
+    return sources.load(version_file.PIN_FILE.read_text(encoding="utf-8"))
+
+
+def _entries(kind: str) -> list[sources.Entry]:
+    return [entry for entry in _pins().entries if entry.kind == kind]
+
+
+def test_r017_the_pin_file_names_this_repository_and_the_profile():
+    (repository,) = _entries("repository")
+    assert repository.repository == THIS
+    assert re.fullmatch(r"[0-9a-f]{40}", repository.commit)
+    (profile,) = _entries("profile")
+    assert profile.path == "ask-boris/sources/profile.md"
+    assert version_file.PIN_FILE.parent.joinpath("profile.md").is_file()
+
+
+def test_r017_the_other_repositories_are_the_owners_list_with_its_files():
+    found = {entry.repository: list(entry.include) for entry in _entries("other_repository")}
+    assert found == OWNERS_LIST
+
+
+def test_r017_the_production_pins_hold_no_synthetic_source():
+    assert _entries("synthetic") == []
+
+
+def test_r017_s44_change_logs_open_questions_synthetic_files_and_the_profile_are_left_out():
+    (repository,) = _entries("repository")
+    kept = "ask-boris/SPEC.md"
+    left_out = [
+        "CHANGELOG.md",
+        "OPEN_QUESTIONS.md",
+        "platform/CHANGELOG.md",
+        "evals/OPEN_QUESTIONS.md",
+        "ask-boris/evals/synthetic/planted.md",
+    ]
+    files = {path: "# A document\n\nSome text.\n" for path in [kept, *left_out]}
+    files["ask-boris/sources/profile.md"] = "# Boris\n\nA profile.\n"
+    github = FakeGitHub({(THIS, repository.commit): files})
+    pins = sources.PinFile(entries=[repository, *_entries("profile")])
+    read = sources.read(pins, github, development=False)
+    assert sorted((source.kind, source.path) for source in read) == [
+        ("profile", "ask-boris/sources/profile.md"),
+        ("repository", kept),
+    ]
+
+
+def test_r018_a_version_is_recorded_for_the_pinned_sources():
+    recorded = version_file.VERSION_FILE.read_text(encoding="utf-8")
+    assert re.fullmatch(r"[0-9a-f]{64}\n", recorded)
