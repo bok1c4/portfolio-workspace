@@ -4,6 +4,13 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-07
 
+- Added: S-35's rewrite of expected sources, in the keyless version
+  command at the owner's word in chat on 2026-12-07 ("Yes, build it").
+  `write` moves the commit of every link in `evals/eval-set.yaml` to its
+  repository's pin, leaving `citations_match` patterns alone; `check`
+  fails when an expected source is not at its pin or is the link of no
+  passage there, and fails on a repository the pin file does not hold.
+  Reading for the owner: OQ-069.
 - Added: the pin file, `sources/sources.yaml`, and the recorded index
   version, `sources/index-version` (design tasks T-03 and T-04). This
   repository is pinned at the commit that added the profile (S-36),

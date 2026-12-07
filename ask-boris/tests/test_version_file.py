@@ -11,11 +11,12 @@ machine and no key is used.
 """
 
 import os
+import re
 from pathlib import Path
 
 import pytest
 from portfolio_platform import models
-from test_sources import COMMIT, PIN_FILE, THIS, FakeGitHub, _github
+from test_sources import COMMIT, OTHER, OTHER_COMMIT, PIN_FILE, THIS, FakeGitHub, _github
 
 from ask_boris import chunker, sources, version_file
 
@@ -45,7 +46,12 @@ def files(tmp_path):
     pin.write_text(PIN_FILE, encoding="utf-8")
     config = tmp_path / "models.yaml"
     config.write_text(CONFIG, encoding="utf-8")
-    return {"pin": pin, "version": tmp_path / "index-version", "config": config}
+    return {
+        "pin": pin,
+        "version": tmp_path / "index-version",
+        "config": config,
+        "evalset": tmp_path / "eval-set.yaml",
+    }
 
 
 def _run(files, command: str, github=None) -> int:
@@ -58,6 +64,8 @@ def _run(files, command: str, github=None) -> int:
             str(files["version"]),
             "--platform-config",
             str(files["config"]),
+            "--eval-set",
+            str(files["evalset"]),
         ],
         github=github or _github(),
     )
@@ -220,3 +228,91 @@ def test_r019_a_maximum_above_the_ceiling_fails_the_command(files, capsys):
     assert _run(files, "write", github) == 1
     assert "750" in capsys.readouterr().err
     assert not files["version"].exists()
+
+
+# --- S-35: an eval case names a source by its link at the pin ---------------------
+
+
+def _link(repository: str, path: str) -> str:
+    """The link of the first passage of a file of the made-up repositories."""
+    read = sources.read(sources.load(PIN_FILE), _github(), development=False)
+    for source in read:
+        if (source.repository, source.path) == (repository, path):
+            return chunker.chunk(source)[0].url
+    raise AssertionError(f"no such file: {repository} {path}")
+
+
+def _at(link: str, commit: str) -> str:
+    return re.sub(r"/blob/[0-9a-f]{40}/", f"/blob/{commit}/", link)
+
+
+EVAL_SET = """\
+cases:
+  - id: e1-01
+    expected:
+      sources_required: ["{required}"]
+  - id: e2-01
+    expected:
+      sources_required: ["{required}"]
+      sources_allowed: ["{required}", "{allowed}"]
+      source_patterns: ["https://github\\\\.com/[^/]+/[^/]+/blob/[0-9a-f]{{40}}/.+"]
+"""
+
+
+def _eval_set(required: str, allowed: str) -> str:
+    return EVAL_SET.format(required=required, allowed=allowed)
+
+
+def test_r036_s35_write_moves_every_expected_source_to_its_repositorys_pin(files, capsys):
+    old = "c" * 40
+    required = _link(THIS, "ask-boris/SPEC.md")
+    allowed = _link(OTHER, "README.md")
+    files["evalset"].write_text(_eval_set(_at(required, old), _at(allowed, old)), encoding="utf-8")
+    assert _run(files, "write") == 0
+    written = files["evalset"].read_text(encoding="utf-8")
+    assert written == _eval_set(_at(required, COMMIT), _at(allowed, OTHER_COMMIT))
+    assert "4 expected sources" in capsys.readouterr().out
+
+
+def test_r036_s35_write_leaves_a_pattern_and_the_rest_of_the_file_alone(files, capsys):
+    text = _eval_set(_link(THIS, "ask-boris/SPEC.md"), _link(OTHER, "README.md"))
+    files["evalset"].write_text(text, encoding="utf-8")
+    assert _run(files, "write") == 0
+    assert files["evalset"].read_text(encoding="utf-8") == text
+    assert "[0-9a-f]{40}" in text
+    capsys.readouterr()
+
+
+def test_r036_s35_check_passes_when_every_expected_source_is_a_link_at_the_pin(files, capsys):
+    text = _eval_set(_link(THIS, "ask-boris/SPEC.md"), _link(OTHER, "README.md"))
+    files["evalset"].write_text(text, encoding="utf-8")
+    _run(files, "write")
+    assert _run(files, "check") == 0
+    capsys.readouterr()
+
+
+def test_r036_s35_check_fails_when_an_expected_source_is_not_at_the_pin(files, capsys):
+    _run(files, "write")
+    stale = _at(_link(THIS, "ask-boris/SPEC.md"), "c" * 40)
+    files["evalset"].write_text(_eval_set(stale, _link(OTHER, "README.md")), encoding="utf-8")
+    assert _run(files, "check") == 1
+    said = capsys.readouterr().err
+    assert stale in said and "write" in said
+    # A check writes nothing.
+    assert stale in files["evalset"].read_text(encoding="utf-8")
+
+
+def test_r036_s35_check_fails_when_an_expected_source_is_no_passages_link(files, capsys):
+    _run(files, "write")
+    renamed = _link(THIS, "ask-boris/SPEC.md").replace("#r-001", "#r-001-renamed")
+    files["evalset"].write_text(_eval_set(renamed, _link(OTHER, "README.md")), encoding="utf-8")
+    assert _run(files, "check") == 1
+    said = capsys.readouterr().err
+    assert renamed in said and "no passage" in said
+
+
+def test_r036_s35_an_expected_source_of_a_repository_that_is_not_pinned_fails(files, capsys):
+    unpinned = "https://github.com/example-owner/elsewhere/blob/" + "d" * 40 + "/README.md"
+    files["evalset"].write_text(_eval_set(unpinned, _link(OTHER, "README.md")), encoding="utf-8")
+    assert _run(files, "write") == 1
+    assert "example-owner/elsewhere" in capsys.readouterr().err
