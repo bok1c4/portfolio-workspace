@@ -6,15 +6,17 @@ development and in production, and what it may do with it.
 - Contract: C-011, "Database access: how a project gets Postgres with
   vector search in development and in production, who creates its tables,
   and how it receives its connection details" (../../shared/CONTRACTS.md)
-- Version: 0.2 (draft)
-- Status: **Draft, not approved. Nothing may be built against it.** The
-  register lists C-011 as Proposed with no schema location; this file is
-  platform's proposal for it (../OPEN_QUESTIONS.md, P-021). It rests on
-  R-057 to R-062 of ../SPEC.md (amendment S-10, approved by the owner on
-  2026-12-06) and on ../docs/design-databases.md (approved 2026-12-06).
-  `ask-boris` has agreed to C011-8's names and to C011-22 by message on
-  2026-12-06 (its OQ-061); the whole contract has not yet been put to it
-  or to the owner.
+- Version: 1.0
+- Status in the register: **Active** since 2026-12-07 (D-069): approved by
+  the owner on 2026-12-07 in the coordinating session ("Yes, approve
+  C-011"), agreed by `ask-boris`, its consumer, the same day to every rule
+  of version 0.2 with no change to the text, and registered at this
+  location by the coordinating session (workspace pull request 205;
+  ../OPEN_QUESTIONS.md, P-021). It rests on R-057 to R-062 of ../SPEC.md
+  (amendment S-10, approved 2026-12-06) and on ../docs/design-databases.md
+  (approved 2026-12-06). A change to it is agreed by platform and every
+  consumer whose approved spec refers to it, and versioned by
+  "Versioning" below.
 - Written: 2026-12-06, at the owner's word in chat ("Yes, draft both").
 - Amended: 2026-12-06, version 0.2, with what the Neon development
   database showed the same day (task T-26; OQ-070) and the owner's
@@ -22,6 +24,9 @@ development and in production, and what it may do with it.
   0.1; C011-7 and C011-14 confirmed; C011-10 loosened for prepared
   statements of the protocol; C011-15 given the plan's figures; C011-21
   given its spelling. No rule was taken away and no name changed.
+- Amended: 2026-12-07, version 1.0, on becoming Active. No rule changed:
+  only this header, the note on C011-22 and "Pending questions", which
+  still called settled points pending.
 - A figure about the provider that platform has not seen on its own
   database says "Unconfirmed". A rule that rests on a point nobody has
   decided says "pending" with the letter of OQ-068 in
@@ -163,8 +168,8 @@ SPEC.md "Interfaces" (the five points of C-011), R-018, R-024 and R-047.
   per-visitor limit and daily cap then bound how often a stranger can
   cause one. Worded with `ask-boris` on 2026-12-06 (its OQ-061), which
   changes its ready check, the order of a question's steps and where it
-  records a day's use to meet it; pending (k) until the owner has approved
-  those changes there. A consumer whose requests call no model needs a
+  records a day's use to meet it; those changes are its amendments S-29 to
+  S-32, approved by the owner on 2026-12-06. A consumer whose requests call no model needs a
   change to this rule before it may connect.
 - **C011-13** A database may be asleep: it sleeps after 5 minutes without
   a connection (fixed on the free plan) and wakes on the next one. A
@@ -261,12 +266,12 @@ number. Moving to another provider that keeps every rule is not a change.
 
 ## Pending questions
 
-Under OQ-068 in ../OPEN_QUESTIONS.md: (k) the changes `ask-boris` makes
-to meet C011-22, which wait for the owner's approval there. Settled in
-version 0.2: (a) two projects; (b) Postgres 18, `vector` 0.8.7; (c) the
+None. Settled: (a) two projects; (b) Postgres 18, `vector` 0.8.7; (c) the
 names, agreed with `ask-boris`; (d) the job that holds the production
-writer key; (e) how a project gets a test database. Still to be seen,
-not decided: the wake time (C011-13) and protocol-level prepared
+writer key; (e) how a project gets a test database; (k) the changes
+`ask-boris` makes to meet C011-22 (its S-29 to S-32, approved 2026-12-06).
+Still to be seen, not decided, under OQ-068 and OQ-070 in
+../OPEN_QUESTIONS.md: the wake time (C011-13) and protocol-level prepared
 statements on the pooled address (C011-10).
 
 ## Sources
