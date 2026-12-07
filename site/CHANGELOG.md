@@ -4,6 +4,16 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-07
 
+- Added: docs/keys.md, the site's key and settings guide for the owner,
+  click by click: the Vercel token, the two identifiers, the two
+  environments and the required checks, how to check each step, and how
+  to replace the token. P-015 asks `platform` to add the token to the key
+  record and handbook, and lists keys and switches set on GitHub that the
+  handbook does not document.
+- Changed: SPEC.md traceability and STATUS.md: T-04 with the timer
+  written as `bok1c4/prtf` pull request 38, and the owner's six setup
+  steps in order; the required `Vercel` check must be removed before the
+  merge, not after.
 - Changed: proposals P-013 and P-014 marked Applied; the coordinating
   session applied both on the workspace's main.
 

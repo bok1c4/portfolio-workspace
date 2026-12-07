@@ -30,7 +30,7 @@ chose this (OQ-035, P-014).
   38: one workflow that tests, verifies the real build, and deploys.
   Its tests and real-page check pass; the upload itself is untried.
 - Before it is merged, the owner's one-time setup in `bok1c4/prtf`, in
-  this order (ADR-0006, OQ-018):
+  this order (ADR-0006, OQ-018), click by click in `docs/keys.md`:
   1. `Preview` environment: required reviewer, the owner.
   2. `Production` environment: deployment branch `main` only.
   3. A Vercel token, created and stored by the owner as the environment
