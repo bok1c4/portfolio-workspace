@@ -793,42 +793,24 @@ def test_r055_an_image_call_with_not_a_visitor_in_production_is_answered(prod, s
     assert body["image"] is True and body["visitor"] == models.NOT_A_VISITOR
 
 
-# -- OQ-052 (a), undecided by the owner: a named model with an image
+# -- R-054, C009-7: a named model with an image is refused (the owner,
+# OQ-052 (a), 2026-12-07)
 
 
-def test_oq052a_a_named_model_with_an_image_is_refused_and_nothing_is_sent(fakes, store_calls):
-    """The most conservative reading, until the owner answers: InvalidCall
-    before anything is sent (C009-9 row, `generate(model=...)` with an
-    image). The decision is the constant `NAMED_MODEL_WITH_IMAGE_ALLOWED`."""
-    assert models.NAMED_MODEL_WITH_IMAGE_ALLOWED is False
+def test_r054_a_named_model_with_an_image_is_refused_and_nothing_is_sent(fakes, store_calls):
+    """InvalidCall before anything is sent (C009-9 row,
+    `generate(model=...)` with an image)."""
     with pytest.raises(models.InvalidCall):
         models.generate(with_image(), model=NAMED)
     nothing_sent(fakes, store_calls)
 
 
-def test_oq052a_in_production_a_named_model_with_an_image_is_invalid_and_nothing_is_sent(
+def test_r054_in_production_a_named_model_with_an_image_is_invalid_and_nothing_is_sent(
     prod, store_calls
 ):
     with pytest.raises(models.InvalidCall):
         models.generate(with_image(), visitor_address=models.NOT_A_VISITOR, model=NAMED)
     nothing_sent(prod, store_calls)
-
-
-def test_oq052a_flipping_the_one_constant_gives_the_proposed_reading(
-    fakes, store_calls, monkeypatch
-):
-    """Shows only that the decision is one line: with the constant True the
-    call is accepted in development and sent to the named model, which here
-    reads images. It is not a decision."""
-    monkeypatch.setattr(models, "NAMED_MODEL_WITH_IMAGE_ALLOWED", True)
-    fakes.gateway.image_readers.add(NAMED)
-    answer = models.generate(with_image(), model=NAMED)
-    assert (answer.provider, answer.label) == ("workers-ai", None)
-    (chat,) = fakes.gateway.chat_requests()
-    assert chat.body["model"] == NAMED
-    assert chat.body["messages"] == with_image()
-    (body,) = reserves(store_calls)
-    assert body["model"] == NAMED and body["image"] is True
 
 
 # -- R-024: an embedding is counted with the library's own estimate

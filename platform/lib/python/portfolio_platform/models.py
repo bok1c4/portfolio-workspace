@@ -58,8 +58,7 @@ counts ``IMAGE_TOKEN_ESTIMATE`` tokens toward the request's estimate and its
 address is not counted as characters. ``generate(model=...)`` goes straight to
 the named model, with no label and no fallback, in development only and only
 for a name on ``ALLOWED_MODELS`` (C009-7, R-054). A named model together with
-an image is refused (OQ-052 (a) is undecided; see
-``NAMED_MODEL_WITH_IMAGE_ALLOWED``).
+an image is refused (the owner's answer to OQ-052 (a), C009-7).
 
 LLM spans (task T-15, C009-27, C002-12, C002-13; R-010, R-051). Every call
 opens one ``CLIENT`` span when the library is entered and ends it when the
@@ -148,15 +147,6 @@ MAX_OUTPUT_TOKENS_CEILING = 4_096
 # can be named (fail closed); the fakes' helper sets synthetic names for its
 # tests. An entry is written `workers-ai/<model>` or `openrouter/<model>`.
 ALLOWED_MODELS: frozenset[str] = frozenset({"workers-ai/@cf/openai/gpt-oss-120b"})
-
-# OQ-052 (a), UNDECIDED by the owner: a named model together with an image.
-# C009-7 proposes accepting it in development and sending it to the named
-# model (the consumer names a model that reads images); the alternative is a
-# check against an allowed list that marks which models read images. Until
-# the owner answers, the most conservative reading is built: refused with
-# InvalidCall, nothing sent. This constant is the one place that decides it:
-# True gives the proposed reading, with no other change (R-054, R-055).
-NAMED_MODEL_WITH_IMAGE_ALLOWED = False
 
 # What an image adds to a request's token estimate. The design says tokens are
 # characters divided by 4 and gives no rule for an image, whose address (often
@@ -1175,14 +1165,14 @@ def generate(
 
 def _check_named_model(config: _Config, model: Any, request: _Request) -> str:
     """The named model, or ``InvalidCall`` with nothing sent (C009-7, R-054):
-    never in production, only a name on ``ALLOWED_MODELS``, and, while
-    OQ-052 (a) is undecided, never together with an image."""
+    never in production, only a name on ``ALLOWED_MODELS``, and never
+    together with an image (the owner, OQ-052 (a), 2026-12-07)."""
     if config.environment == "production":
         raise InvalidCall("a named model is refused in production")
     if not isinstance(model, str) or model not in ALLOWED_MODELS:
         raise InvalidCall("the named model is not on the allowed list")
-    if request.images and not NAMED_MODEL_WITH_IMAGE_ALLOWED:
-        raise InvalidCall("a named model with an image is not accepted (OQ-052 (a) is open)")
+    if request.images:
+        raise InvalidCall("a named model with an image is refused (C009-7)")
     return model
 
 

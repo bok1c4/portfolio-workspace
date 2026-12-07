@@ -4,6 +4,16 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-07
 
+- Changed: C-009 version 0.6, pending the agreement of `ask-boris` and
+  `evals`. A named model with an image is refused in both environments
+  (C009-7, C009-9; OQ-052 (a), resolved); the library's switch constant
+  `NAMED_MODEL_WITH_IMAGE_ALLOWED` and the test that flipped it are
+  removed, and the refusal is unchanged. C009-29 allows, in development,
+  material the owner has already published beside synthetic data, as
+  D-049 does (OQ-061 (h)); R-046's note follows.
+  Decided: the owner, in chat on 2026-12-07 ("yea we can reject images,
+  why would we process images there is no need. Go with recommended
+  options.").
 - Added: the key guide's gaps found by the site session (site P-015, at the owner's request that every key be in the guide). `VERCEL_TOKEN` (`prtf-github-actions`, production, kept in the site's repository `bok1c4/prtf`) in `keys/record.yaml` and in `docs/key-rotation.md`; the Neon development keys `ASK_BORIS_DATABASE_URL_DEV`, `ASK_BORIS_DATABASE_WRITER_URL_DEV` and `NEON_API_KEY` in the handbook's go-live list, its "Where each key lives" and its steps; every switch in its switch table, with its state; and the environment `optimistic-grace / production`, which Railway's GitHub integration made and which holds nothing. With a key recorded, Vercel counts as a provider in use, so the monthly record (`platformctl record`) now asks for its figure too, typed into `costs/manual.yaml` like the others. `platform/.gitignore` added, ignoring Python's bytecode caches.
 - Changed: STATUS.md brought up to date (it described the code of 2026-12-04): gates, contracts, what is built, the switches, and what waits on the owner. Documents only.
 - Confirmed (T-04): Cloudflare's analytics give Workers AI units, D1,
