@@ -49,6 +49,7 @@ Three things follow from that rule:
 | C-012 | Published numbers: the format of load-test, uptime and cost records and where the site reads them | platform | site | Not yet defined | Proposed | 2026-12-04 |
 | C-013 | Reachability signal: the health address the site checks to learn whether a demo on the home server can be reached, and what it returns | platform | site | Not yet defined | Proposed | 2026-12-04 |
 | C-014 | Site pages as source material: what `ask-boris` may rely on when it reads and cites pages of the site | site | ask-boris | Not yet defined | Proposed | 2026-12-06 |
+| C-015 | Other repositories: which of the owner's other public repositories, at which commits and which of their files, `ask-boris` indexes and the site shows | ask-boris | site | `ask-boris/sources/sources.yaml`, its entries of kind `other_repository` | Proposed | 2026-12-07 |
 
 ## Notes on entries
 
@@ -222,7 +223,22 @@ Three things follow from that rule:
   text readable without scripts (site SPEC.md R-017 to R-019). The entry
   has no file yet: `site` writes it once `ask-boris` says what its reader
   needs, or the two sessions find a note on C-006 enough (site P-010,
-  site OQ-033).
+  site OQ-033). Site amendment S-2 (approved by the owner on 2026-12-07)
+  removes the home page's sections "Skills", "How I work with AI" and
+  "Home lab", so they are no longer source material. The site's pages for
+  the owner's other repositories repeat the READMEs and documents
+  `ask-boris` already indexes from those repositories (C-015), so
+  `ask-boris` need not read those pages as site pages (site P-017).
+- **C-015** records that the site reads `ask-boris`'s pin file to choose
+  which of the owner's other public repositories it shows, at which
+  commits, and which of their files (site S-2, ADR-0007; site P-016). The
+  site reads only the entries of kind `other_repository` and their
+  include patterns, and nothing else in the file. A pin move in
+  `ask-boris` (its OQ-038) therefore also changes what the site shows,
+  and a private repository is never pinned. It becomes Active when
+  `ask-boris` agrees and its approved documents refer to the entry, as
+  `site`'s S-2 already does (D-069). Until then the site builds nothing
+  against it beyond what S-2 describes.
 
 ## Column guide
 
