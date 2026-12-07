@@ -517,19 +517,19 @@ def test_r021_the_rules_of_the_first_call_are_at_most_200_estimated_tokens():
 # --- R-042: the 60 seconds ---------------------------------------------------
 
 
-def test_r042_with_less_than_25_seconds_left_no_further_call_is_started():
+def test_r042_s39_with_less_than_28_seconds_left_no_further_call_is_started():
     clock = Clock()
-    script = Script(("QUERY q", 36.0), "never asked", clock=clock)
+    script = Script(("QUERY q", 33.0), "never asked", clock=clock)
     retrieval = Retrieval(FOUND)
     outcome = _handle(script, retrieval, clock=clock, started=clock.now)
     assert outcome.result.kind == "unavailable"
-    # 24 seconds are left: neither the embedding nor the second call is started.
+    # 27 seconds are left: neither the embedding nor the second call is started.
     assert len(script.calls) == 1 and retrieval.queries == []
 
 
-def test_r042_with_exactly_25_seconds_left_a_call_is_still_started():
+def test_r042_s39_with_exactly_28_seconds_left_a_call_is_still_started():
     clock = Clock()
-    script = Script(("QUERY q", 35.0), "A [1].", clock=clock)
+    script = Script(("QUERY q", 32.0), "A [1].", clock=clock)
     assert _handle(script, clock=clock, started=clock.now).result.kind == "answered"
 
 

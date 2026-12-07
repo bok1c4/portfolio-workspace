@@ -14,8 +14,8 @@ visitor's address, from the one header the host sets (R-027). A request
 refused by any of these has called no model and changed no count.
 
 The pipeline runs in a worker thread, because platform's library is
-synchronous and has no time limit. This layer has a result at second 58
-at the latest, counted from the arrival of the request: the pipeline's,
+synchronous and has no time limit. This layer has a result at second 55
+at the latest (S-39), counted from the arrival of the request: the pipeline's,
 or "unavailable". A call still in progress then cannot be stopped; it is
 left to end and its result is discarded (R-042, S-19). An error the
 pipeline does not turn into a result is "unavailable" too, and its text
@@ -67,8 +67,9 @@ from ask_boris.store import IndexStore
 
 # SPEC.md R-011 (S-26); contract C-006, rule C006-5.
 MAX_BODY_BYTES = 65_536
-# docs/design.md, "The 60 seconds": the result is in hand at second 58.
-ANSWER_WITHIN_SECONDS = 58.0
+# docs/design.md, "The 60 seconds": the result is in hand at second 55, so
+# that the write of the day's counts has 5 seconds (S-39; C-011, C011-13).
+ANSWER_WITHIN_SECONDS = 55.0
 # The host whose header carries the visitor's address (C-009, rule C009-22),
 # and that header, which the telemetry helper drops and masks (C002-15).
 HOST = "railway"

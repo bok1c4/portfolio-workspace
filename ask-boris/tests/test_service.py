@@ -433,8 +433,10 @@ def test_r012_each_result_is_sent_whole_with_its_status_and_every_field(result, 
 # --- R-042: a question ends within 60 seconds ---------------------------------
 
 
-def test_r042_the_http_layer_has_its_result_at_second_58_at_the_latest():
-    assert service.ANSWER_WITHIN_SECONDS == 58.0
+def test_r042_s39_the_http_layer_has_its_result_at_second_55_at_the_latest():
+    # Five seconds are left for the write of the day's counts, its
+    # connection included (C-011, rule C011-13).
+    assert service.ANSWER_WITHIN_SECONDS == 55.0
 
 
 def test_r042_a_question_not_answered_in_time_is_unavailable_and_nothing_follows():
@@ -447,11 +449,11 @@ def test_r042_a_question_not_answered_in_time_is_unavailable_and_nothing_follows
 
 
 def test_r042_the_time_runs_from_the_arrival_of_the_request():
-    # The clock reads 0 when the request arrives and 58 once its body is
+    # The clock reads 0 when the request arrives and 55 once its body is
     # read: nothing is left to wait, though the full time was allowed.
-    readings = iter([0.0, 58.0])
+    readings = iter([0.0, 55.0])
     handling = Handling(wait=threading.Event())
-    answer = _ask(_app(handling, clock=lambda: next(readings, 58.0)), late=handling)
+    answer = _ask(_app(handling, clock=lambda: next(readings, 55.0)), late=handling)
     assert answer.json["result"] == "unavailable"
     # The handling was told when the request arrived, for its own deadline.
     assert handling.asked[0][2] == 0.0

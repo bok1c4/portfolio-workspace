@@ -29,7 +29,14 @@
   in chat with the addition to C-005, rule C005-16, that tells an entry
   point it is called by a dry run: which index the entry points use ("An
   eval run")
-- Last updated: 2026-12-06
+- Amended: 2026-12-07, changes S-38 to S-43, approved by the owner in
+  chat, so that this design meets platform's C-011 version 0.2: at most
+  five connections at once; five seconds for the write of the day's
+  counts, with the result at second 55 and no call started with less
+  than 28 seconds left; what the database keeps; what is rebuilt and what
+  may be lost; the serving role's rights table by table; where the
+  store's tests get a Postgres. The places are marked
+- Last updated: 2026-12-07
 - Revised: 2026-12-05, four times, after rounds of independent review. What
   changed, finding by finding, is in ../CHANGELOG.md.
 - Rests on amendments S-18 to S-24 to the spec and to C-006, which the
@@ -204,7 +211,18 @@ Details that matter:
   the 60 left, so none of its reads can still be running when the response
   is due. A question uses at most two connections: the pipeline's, and a
   second, short one for the single write of the day's counts, which the
-  HTTP layer makes just before responding with a limit of 2 seconds.
+  HTTP layer makes just before responding. That write has 5 seconds, its
+  connection included (S-39; C-011, rule C011-13).
+- **At most five connections** (S-38; C-011, rule C011-14). The process
+  holds at most 5 database connections at once, counted across every
+  request. A request that needs one waits for a free place, and the
+  waiting counts toward the 5 seconds allowed to connect. If no place
+  frees in time, it is treated as the database not being reachable: at
+  retrieval the result is "unavailable", and the write of the day's
+  counts is given up and counted in telemetry. There is one process
+  (C-001, one service). A second replica would need this number shared
+  between the replicas first. In development, the eval run's cases are
+  called one at a time (C-005), so they hold one connection.
 - **Call 1, scope and rewrite.** Input: the rules (at most 200 estimated
   tokens), the question, and the most recent earlier turns that fit 2,800
   characters; older turns are left out. That is at most about 1,050
@@ -324,21 +342,23 @@ Details that matter:
   platform's library is synchronous and has no time limit a consumer can
   set: one call can take about 64 seconds (C-009, rule C009-26).
   - The pipeline carries a deadline. It starts no call of the library, the
-    embedding included, and no retry, when less than 25 seconds of the 60
-    remain. When a call it needs cannot be started, the result is
+    embedding included, and no retry, when less than 28 seconds of the 60
+    remain (S-39). When a call it needs cannot be started, the result is
     "unavailable".
-  - The HTTP layer has the result at second 58 at the latest: either the
-    pipeline's, or "unavailable". It then adds the day's counts, with a
-    limit of 2 seconds on that write, and responds. A failed or slow write
+  - The HTTP layer has the result at second 55 at the latest (S-39):
+    either the pipeline's, or "unavailable". It then adds the day's
+    counts, with a limit of 5 seconds on that write, its connection
+    included, and responds. A failed or slow write
     is given up; the response is not held back for it.
-  - A call already in progress at second 58 cannot be stopped. It is left
-    to end and its result is discarded. It can have started at second 35
-    at the latest, so it ends at most about 39 seconds after the response.
+  - A call already in progress at second 55 cannot be stopped. It is left
+    to end and its result is discarded. It can have started at second 32
+    at the latest, so it ends at most about 41 seconds after the earliest
+    forced response, at second 55 (S-39).
     Until it ends, the request's telemetry wrapper stays open, so that the
     call's span is sent with its request (C-009, rule C009-27). Nothing
     else happens for that request after the response: no further call, no
     retry, no database write. The day's numbers therefore hold that
-    question as "unavailable" with the calls known at second 58; the late
+    question as "unavailable" with the calls known at second 55; the late
     call and its units are in telemetry only (S-23).
   - So after such a response the service still has one model call open,
     the library's own settling of it, and one telemetry send, for up to
@@ -729,12 +749,33 @@ updater runs with the writer role and the serving process never runs):
 | `passages` | passage hash; text hash; source kind, repository, path, commit; title; heading trail; link; text; status mark; synthetic flag; text-search vector | The text is published material, not visitor text |
 | `index_versions` | index version; passage hash; synthetic flag | The list of passages of each version. Synthetic rows exist only in development and are not part of the version's hash |
 | `index_state` | index version; when completed; units used; the last day a question was answered from it | A version is searched only once it is complete |
-| `daily_numbers` | day; result kind; count; counted calls; units; fallback answers; a count for each of 12 time ranges; start time ranges | One row per day and kind. Percentiles are read from the time ranges, so they are approximate. A view over it gives every day, with zeros for a day that has no row |
+| `daily_numbers` | day; result kind; count; counted calls; units; fallback answers; a count for each of 12 time ranges; start time ranges | One row per day and kind. Percentiles are read from the time ranges, so they are approximate. A view over it gives every day from the day of its first row on, with zeros for a day that has no row (S-41) |
 
 About 600 to 900 passages today (estimate). Search uses exact vector
-distance over the passages of one version: at that size no approximate
-index is needed. The size is a few megabytes against the 500 MB of
-Supabase's free plan (SQ-007).
+distance over the passages of one version; at that size no approximate
+index is needed. What is kept (S-40; estimates, not measured): an
+embedding is 1,024 numbers of 4 bytes, about 4 KB; one version of the
+corpus, with its text and text-search vectors, is about 5 MB. Versions
+share every passage that did not change, so the versions kept (R-047) add
+little; even ten wholly different versions would be about 50 MB. The
+day's numbers are one row per day and kind. Against 1 GB on Neon's free
+plan, shared by every project in that database (C-011, rule C011-15). A
+write that fails for lack of room loses nothing: the updater's batches
+are committed one by one and a failed one is embedded again by the next
+run, and a failed write of the day's counts leaves that day's row as it
+was and is counted in telemetry.
+
+**If the database is lost** (S-41; C-011, rule C011-16: no backup).
+(a) `embeddings`, `passages`, `index_versions` and `index_state` are
+rebuilt by running the index update at the commit that serves: by the
+next deploy in production, by the next eval run's preparation in
+development. It costs about 330 units (estimate; capped by R-019), and
+until it has run every question is "unavailable". Older versions are not
+rebuilt, so a rollback afterwards costs its embeddings again.
+(b) The loss of `daily_numbers` is accepted (owner, 2026-12-07). The view
+gives every day from the day of its first row on, so a lost history shows
+as numbers starting later, never as days of zeros. Telemetry holds the
+last 14 days. Keeping the history anywhere else is OQ-027's (C-012).
 
 **The day's numbers** (R-034).
 
@@ -782,7 +823,7 @@ requirement (`test_r038_foreign_origin_is_refused_before_any_call`).
 | Sources | The recorded index version against a fresh computation; no synthetic file and one copy of the profile among this repository's passages, the profile read at the pin (S-36); each pin on its default branch; the cap against the estimate; every expected source of the eval set at its repository's pin and the link of a passage there (S-35) | GitHub, without a key (P-010) | R-017, R-018, R-019, R-036 |
 | Pipeline | The whole pipeline with platform's fake gateway and count store scripted for each path, including a partly covered question, and the in-memory store | platform's fakes | R-001 (third criterion), R-005, R-006, R-009, R-012, R-020, R-021, R-028 to R-030 (as far as code can), R-040, R-045 |
 | HTTP | The service started in the test process, requests made to it | platform's fakes, the fake OTLP receiver, the in-memory store | R-015, R-024 (nothing sent outside a request), R-026, R-027, R-031, R-033, R-038, R-042, R-044, the fake service (S-24) and C-006's conformance table |
-| Store | The Postgres store's queries, the migration, the updater's lock, batches, resume and removal of old versions; that the retrieval step leaves no connection open | A real Postgres with vector search. Where that runs in CI is open (OQ-040) | R-018, R-019, R-024 (no connection stays open), R-041 |
+| Store | The Postgres store's queries, the migration, the updater's lock, batches, resume and removal of old versions; that the retrieval step leaves no connection open | A Postgres with vector search started for the test command by `platform/scripts/test-database.sh` (S-43; C-011, rule C011-21). The tests create the schema and the two roles with `platform/scripts/database-setup.sql`, run the migration as the writer role and the store's queries as the serving role. A test that would need the database fails when it has none; it is never skipped | R-018, R-019, R-024 (no connection stays open), R-041 |
 | Contract | The eval set against C-005 by the harness's dry run; the fake service against C-006; `platform.yaml` against C-001 | The harness's dry run; `platformctl validate` | R-016, R-025, R-032, R-035 |
 | Eval | The eval set of SPEC.md | Real models, development | R-001, R-005 to R-010, R-030, R-036, R-037 |
 | Monitoring | Telemetry and the day's numbers | Production | R-022, R-023, R-043 |
@@ -811,7 +852,25 @@ including a hostile one; only the eval set shows what real models do
   address is open (OQ-032).
 - **Two database roles.** The serving process, which faces the internet,
   holds a role that can read the index, add to the day's numbers, and
-  stamp the day its own index version was last used, and nothing else. The updater and the migration use a writer role that the
+  stamp the day its own index version was last used, and nothing else.
+  What the migration grants the serving role (`ask_boris_serving`; S-42;
+  C-011, rules C011-4 and C011-6); the writer role (`ask_boris_writer`)
+  owns the schema and everything in it:
+
+  | Table | Serving role | Because |
+  | --- | --- | --- |
+  | `embeddings` | SELECT | Vector search |
+  | `passages` | SELECT | Both searches, and the text sent to call 2 |
+  | `index_versions` | SELECT | A version's passages |
+  | `index_state` | SELECT; UPDATE of the last-used day only | Is the version complete; stamp the day it was used (S-31) |
+  | `daily_numbers` | SELECT, INSERT, UPDATE | Add one question's counts to the day's row; adding reads the row it adds to |
+  | the view over `daily_numbers` | none | Read by whatever publishes the numbers (OQ-027), not by the service |
+
+  Nothing else: no DELETE, TRUNCATE, ALTER or DROP, no right to create,
+  and no sequence (every key is a hash or a day). A test of the store
+  reads the rights from the catalogue after the migration and compares
+  them with this table.
+  The updater and the migration use a writer role that the
   serving process does not hold. Asked of `platform` with C-011 (P-008,
   P-010). If the update runs as Railway's pre-deploy command, the writer
   key is a variable of the same service and the serving process could read
@@ -859,10 +918,10 @@ including a hostile one; only the eval set shows what real models do
 | A rollback past the kept versions | The service answers every question "unavailable" | The way back is a commit that reverts; its version is written by the deploy step, at the cost of its embeddings |
 | The fixed "not covered" sentence in a judged case | The judge may score the answer as not supported | No exclusion is built: judged cases are questions the material covers fully, so the sentence appearing there is itself a fault worth failing |
 | Production's share is used by index updates | Fewer questions answered that day | Small for an ordinary change, about 320 units of 6,000 the first time, capped at 500 a run (estimates). Whether this use is allowed is open (OQ-043) |
-| A model call is still running when the 60 seconds end | One connection stays open for up to about 45 seconds after the response, and a counted call is spent on a result nobody sees | No call starts with under 25 seconds left; no retry; nothing else is done after the response, as S-19 bounds it. A time limit in platform's library would remove the case |
+| A model call is still running when the 60 seconds end | One connection stays open for up to about 45 seconds after the response, and a counted call is spent on a result nobody sees | No call starts with under 28 seconds left (S-39); no retry; nothing else is done after the response, as S-19 bounds it. A time limit in platform's library would remove the case |
 | Dropping every line with a doubtful mark | A good answer shown shorter, or as "does not know" | Chosen on purpose over showing an uncited statement. The answer cases of the eval set show how often it happens |
 | A Python service is slower to wake and heavier than the measured Go sample | R-043 or R-023 missed | Few imports, one process, nothing contacted at start. Measured in T-15 before go-live; the budget is a starting value |
-| The database is unavailable or paused (Supabase pauses an idle free project, SQ-007) | Every question is "unavailable" | Keeping it from pausing is platform's (D-054). Not solved here |
+| The database is asleep, or its month's hours are used up (C-011, rules C011-13 and C011-15) | A wake adds time to a question; with the hours used up, every question is "unavailable" until the next month | A wake is allowed for (S-39). The hours are kept low by connecting only after an answered model call (S-30) and are watched by platform (C011-15). Not solved here (S-40) |
 | Opening a database connection for each request is slow from Railway | Answer time grows | Not measured. Whether a pooled address exists is part of C-011. Measured in T-15 |
 | Pinned sources lag behind `main` | An answer describes an older state, with a citation to that older text | The citation shows the version. How often the pin moves is the owner's choice (OQ-038) |
 | The origin check is passed by a program that states the site's origin | The shared share can be drained, and each such request writes one row of counts | Accepted by the owner for now (D-068) |
@@ -916,7 +975,6 @@ Full text in ../OPEN_QUESTIONS.md.
 | OQ-033 | Every starting value is unmeasured | T-15 |
 | OQ-038 | Who moves the pin of this repository's documents, and how often | T-03 |
 | OQ-039 | How a Railway build of this folder is given `platform/lib/python` | T-14 |
-| OQ-040 | Where tests that need a real Postgres run | T-05 |
 | OQ-041 | Whether the day's numbers may be kept in the database, and platform's data register | T-11 |
 | OQ-042 | The spellings of the eval command and of an entry point come from the `evals` design draft, which is not approved | T-13 |
 | OQ-043 | Which deploy step updates the production index, that it cannot be skipped, and whether production's share may be used for it | Go-live |
@@ -930,7 +988,7 @@ record):
 | Amendment | What | This design needs it for |
 | --- | --- | --- |
 | S-18 | R-024 allows the index update of a deploy, and what S-19 allows | ADR-0004 |
-| S-19 | What may still happen after a response forced by the 60 seconds; no call starts with under 25 seconds left | The deadline; R-024, R-033, R-042 |
+| S-19 | What may still happen after a response forced by the 60 seconds; no call starts with under 25 seconds left (28 since S-39) | The deadline; R-024, R-033, R-042 |
 | S-20 | "Not ready": the ready check and a question while the index lacks the build's version | R-015, R-040, C-006 version 0.3 |
 | S-21 | The corpus has grown; the maximum of an index update follows it by a rule, up to 750 units | R-019, the eval plan |
 | S-22 | A partly covered question gets a fixed sentence that names no part | R-001, third criterion |
@@ -949,6 +1007,12 @@ record):
 | S-35 | An eval case names a source by its link at the pinned commit; the keyless command rewrites the commit when a pin moves, and a test keeps them in step (a change to this design) | "An eval run"; R-002, R-036; T-03, T-13 |
 | S-36 | The profile is read at the pin of this repository, not at the commit being built (a change to this design) | "Data"; R-007, R-018; T-03 |
 | S-37 | The entry points use the in-memory store over a fixture only when a dry run says so (`EVALS_DRY_RUN`, C005-16), and the database otherwise (a change to this design) | "An eval run"; R-029, R-035, R-036; T-13 |
+| S-38 | At most five database connections at once (C011-14; a change to this design) | "Details that matter"; T-05, T-10, T-11 |
+| S-39 | The write of the day's counts gets 5 seconds; the result at second 55; no call started with under 28 seconds left (C011-13) | "The 60 seconds"; R-024, R-042; T-08, T-10, T-11 |
+| S-40 | What the database keeps, on Neon (C011-15; a change to this design) | "Data"; risks; T-05 |
+| S-41 | What is rebuilt if the database is lost; the loss of the day's numbers is accepted (C011-16; a change to this design) | "Data"; R-034; T-05, T-11 |
+| S-42 | The serving role's rights, table by table (C011-6; a change to this design) | "Two database roles"; T-05 |
+| S-43 | The store's tests get a Postgres from platform's test-database script (C011-21; a change to this design) | Test strategy; T-05 |
 
 Decision records, all Accepted 2026-12-05: ADR-0001 (two calls, not an agent loop),
 ADR-0002 (Postgres with vector and text search, merged), ADR-0003 (sources
