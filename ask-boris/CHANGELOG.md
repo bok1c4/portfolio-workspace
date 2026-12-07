@@ -9,6 +9,9 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
   lets development and eval runs send material the owner has published,
   which closes point (j) of P-010. STATUS.md no longer lists it as a
   block, nor the profile and repository list, which the owner supplied.
+- Changed: docs/design.md's interfaces table states C-009 at version 0.6
+  and C-011 as Active, an editorial update approved by the owner in chat
+  on 2026-12-07 ("Yes, update them").
 - Added: S-35's rewrite of expected sources, in the keyless version
   command at the owner's word in chat on 2026-12-07 ("Yes, build it").
   `write` moves the commit of every link in `evals/eval-set.yaml` to its
