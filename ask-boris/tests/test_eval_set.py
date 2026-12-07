@@ -124,3 +124,10 @@ def test_r036_s53_a_retrieval_case_expects_a_document():
     for case in _cases("e1"):
         (source,) = case["expected"]["sources_required"]
         assert "#" not in source, case["id"]
+
+
+def test_r002_s54_an_answer_case_expects_documents():
+    for case in _cases("e2"):
+        expected = case["expected"]
+        for source in expected["sources_required"] + expected["sources_allowed"]:
+            assert "#" not in source, case["id"]

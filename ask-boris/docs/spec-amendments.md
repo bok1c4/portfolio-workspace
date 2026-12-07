@@ -1,7 +1,7 @@
 # Amendments to SPEC.md: ask-boris
 
 - Status: Approved (S-1 to S-17 on 2026-12-04, S-18 to S-28 on 2026-12-05,
-  S-29 to S-37 on 2026-12-06, S-38 to S-53 on 2026-12-07)
+  S-29 to S-37 on 2026-12-06, S-38 to S-54 on 2026-12-07)
 - Date: 2026-12-04
 - Applies to: SPEC.md as approved on 2026-12-04, and
   `contracts/c-006-question-answering.md` (version 0.1 for S-1 to S-16,
@@ -1402,4 +1402,29 @@ retrieval cases; no requirement and no threshold changes.
   becomes the document of the section it named. Answers still cite
   sections. Counted this way from the published results, the second run
   found the expected document for 33 of 40.
+
+## S-54: an answer case's citations are checked by document
+
+Approved by the owner in chat on 2026-12-07 ("Yes, both"; OQ-080 (a) and
+(b)). Changes SPEC.md's eval plan (the E-2 row) and docs/design.md ("An
+eval run").
+
+Why: the third real eval run answered every answer case, but six failed
+their citation checks. A required source was one section, and the
+answers cited other sections of the same document, as retrieval did
+before S-53; and three allowed lists had lost the folders the owner
+approved, through a path pattern that kept only their first level, a
+defect of the eval set's writing.
+
+- E-2 row, new wording of two checks: "the expected document is cited; no
+  citation outside the allowed documents".
+- The `answer` entry point gives each citation's document as its source;
+  the passage it shows the judge is unchanged.
+- Each answer case's required and allowed sources become the documents of
+  those it named, and the allowed lists of e2-02, e2-06 and e2-07 cover
+  the folders the owner approved (OQ-080 (a)).
+
+Counted offline on the third run's own answers, 5 of the 8 answer cases
+would pass, against the 7 needed; the three others are the owner's
+(OQ-080 (c)).
 

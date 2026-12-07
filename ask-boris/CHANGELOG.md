@@ -4,6 +4,15 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-07
 
+- Measured: the third real eval run on `main` at c3bdb22, with C-009 1.1
+  turning gemma's reasoning off: 42 of 55, 282 units. Every answer case
+  answered; R-005, R-006, R-007 and R-010 met. Reading: OQ-080.
+- Changed: S-54, approved by the owner in chat on 2026-12-07 ("Yes,
+  both"): an answer case's citations are checked by document, and the
+  `answer` entry point gives each citation's document as its source. The
+  allowed lists of e2-02, e2-06 and e2-07 now cover the folders the owner
+  approved, which a path pattern had cut to their first level (a defect
+  of the eval set's writing). Tests first.
 - Measured: an eval run nobody asked for, gate run 47767897037 on `main`
   at 5d3d7bc, started by platform's pull request 233, which touched
   `.github/` and so counts as touching every project: 26 of 55, 532

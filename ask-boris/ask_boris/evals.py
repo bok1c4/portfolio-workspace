@@ -254,7 +254,9 @@ def answer(case_input: dict) -> dict:
         "outcome": result.kind,
         "text": result.text,
         "citations": [
-            {"source": citation.url, "text": _passage_text(citation, seen)}
+            # In the eval set a source is a document (S-54); the judge is
+            # shown the passage the answer relied on.
+            {"source": citation.url.split("#", 1)[0], "text": _passage_text(citation, seen)}
             for citation in result.citations
         ],
         "calls": [_call(c) for c in outcome.calls],

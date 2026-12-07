@@ -53,6 +53,9 @@
   OQ-077 (a), OQ-078, OQ-079 (a)): the JSON answer read leniently; the
   scope rules test the language first and include hiring questions;
   retrieval cases measured by document
+- Amended: 2026-12-07, change S-54, approved by the owner in chat after the
+  third real eval run ("Yes, both"; OQ-080 (a), (b)): an answer case's
+  citations are checked by document ("An eval run")
 - Last updated: 2026-12-07
 - Revised: 2026-12-05, four times, after rounds of independent review. What
   changed, finding by finding, is in ../CHANGELOG.md.
@@ -576,11 +579,12 @@ synthetic and are never part of a real index.
 the exact string the entry point returned (C-005, rule C005-7), and a
 link holds the pinned commit. So:
 
-- An answer's source is a passage's link, exactly as the service's
-  citation carries it (C-006, `url`): the file at the pinned commit and
-  its heading's anchor. `answer` returns each citation's link as `source`
-  and its passage as `text`. A retrieval case's source is a document: the
-  file at the pinned commit, the link without its anchor. `retrieve`
+- The service's citation carries a passage's link (C-006, `url`): the
+  file at the pinned commit and its heading's anchor. In the eval set
+  every source is a document, the file at the pinned commit, the link
+  without its anchor (S-53, S-54): `answer` returns each citation's
+  document as `source` and the cited passage as `text`, so the judge sees
+  what the answer relied on. `retrieve`
   returns the documents of the retrieved passages, best first, each once,
   because R-036 asks for the source that holds the answer, and this
   material often says one thing in several sections of one document
@@ -1070,6 +1074,7 @@ record):
 | S-51 | The JSON answer is read leniently: the first complete object in the reply, and a mark written as a number in a string (a change to this design) | "Call 2"; R-040; T-08 |
 | S-52 | The scope rules test the language first and count hiring questions as in scope (a change to this design) | "Call 1"; R-006, R-007, R-010; T-19 |
 | S-53 | A retrieval case's source is a document, and `retrieve` returns each document once (a change to this design) | "An eval run"; R-036; T-13 |
+| S-54 | An answer case's citations are checked by document; `answer` gives each citation's document as its source (the spec's eval plan) | "An eval run"; R-002, R-003; T-13 |
 
 Decision records, all Accepted 2026-12-05: ADR-0001 (two calls, not an agent loop),
 ADR-0002 (Postgres with vector and text search, merged), ADR-0003 (sources
