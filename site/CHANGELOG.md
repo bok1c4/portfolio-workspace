@@ -4,6 +4,11 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-07
 
+- Decided: the setup for the site's own deploys is done and
+  `bok1c4/prtf` pull request 38 is merged; the site deploys only from its
+  workflow, and the first deploy is live. The owner chose a token with no
+  expiry, limited to the project `prtf`. OQ-018 resolved; OQ-039 (b)
+  confirmed.
 - Added: docs/keys.md, the site's key and settings guide for the owner,
   click by click: the Vercel token, the two identifiers, the two
   environments and the required checks, how to check each step, and how

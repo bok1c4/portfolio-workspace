@@ -31,6 +31,12 @@ changes anything under `.github/`.
 
 ## Setup, once, in this order
 
+Done on 2026-12-07: steps 1, 2, 4, 5 and 6 set by the site session at the
+owner's word; step 3, the token, created by the session in the owner's
+browser at the owner's request and pasted into both environments by the
+owner. The first deploy from the workflow succeeded the same day. Kept
+here for a new setup or a replacement.
+
 Tick each step; a session can check every one except the token's value.
 
 ### 1. Require your approval on `Preview`
@@ -56,9 +62,12 @@ Check: the page lists one rule, `main`.
 
 1. Open <https://vercel.com/account/settings/tokens>.
 2. **Token name**: `prtf-github-actions`.
-3. **Scope**: the team the project `prtf` belongs to (`b0kic4s-projects`).
-4. **Expiration**: your choice. A token that expires stops every deploy
-   until it is replaced, so put its expiry date in your calendar.
+3. **Scope**: "b0kic4's projects", then the project `prtf` only. A token
+   limited to the project is enough for the workflow's deploys (seen on
+   the first deploy, 2026-12-07) and can touch nothing else.
+4. **Expiration**: the owner chose "No Expiration" on 2026-12-07; it is
+   replaced at go-live with every other key. A token with an expiry stops
+   every deploy when it runs out.
 5. Click **Create** and copy the value. Vercel shows it once.
 6. Open the `Production` page from step 2, scroll to **Environment
    secrets**, click **Add environment secret**. Name: `VERCEL_TOKEN`.
