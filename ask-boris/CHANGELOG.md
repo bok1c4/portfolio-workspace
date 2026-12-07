@@ -10,7 +10,7 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
   repository's pin, leaving `citations_match` patterns alone; `check`
   fails when an expected source is not at its pin or is the link of no
   passage there, and fails on a repository the pin file does not hold.
-  Reading for the owner: OQ-069.
+  The owner accepted where the check lives (OQ-069).
 - Added: the pin file, `sources/sources.yaml`, and the recorded index
   version, `sources/index-version` (design tasks T-03 and T-04). This
   repository is pinned at the commit that added the profile (S-36),
