@@ -1,6 +1,6 @@
 # Status: site
 
-- Last updated: 2026-12-06
+- Last updated: 2026-12-07
 - Phase: Build
 
 | Gate | State |
@@ -35,11 +35,16 @@ owner in chat, with ADR-0007. Build tasks T-29 to T-35.
 Waiting before parts of the build:
 - T-29 and T-31 (other repositories): P-016, the register entry for the
   site reading ask-boris's pin file (root rule 2).
-- T-32 (Tokos page beyond the profile): the owner's text (OQ-042).
-- T-33 and T-34: the role line is given (OQ-050); the fourth card waits
-  on OQ-051.
-- The four C and C++ projects: their README rewrites, then P-019.
-- T-30 (project page layout) needs nothing and can start.
+- The four C and C++ projects: their READMEs are rewritten; they join
+  once ask-boris pins them (P-019).
+- T-33, rest: R-078 rules 4 and 5 (decoration, the shell's commands).
+
+Done on 2026-12-07 in `bok1c4/prtf`: T-30, the project page layout
+(pull request 40); T-32, the Tokos page (41); T-33 in part, the hero
+first and every project in Work by category (42); the private-name
+check on every built page (43); all merged and live. T-34, the CV on
+one page with the owner's role line and the degree without dates: pull
+request 44, merged.
 
 ## Next
 

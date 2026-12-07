@@ -475,3 +475,46 @@ About, Contact.
    page, repository and demo where they exist. No bullet list and no
    list of technologies on a card.
 
+
+## S-5: aimed at systems and networking roles
+
+- Status: Approved 2026-12-07, by the owner in the site session's chat
+  ("Approve S-5"), after the owner's request in the same chat: "okay we want to aim for systems/networking and some
+  cpp/rust positions. in CV and portfolio updates please". The owner chose
+  each point below from options in the same chat (OQ-054).
+- Changes: the role line of R-002 (OQ-050's answer), R-079's selected
+  projects, S-4's category order and its rule for repositories not yet
+  pinned, and the card-only projects of R-070.
+
+**Role line** (replaces OQ-050's wording in R-002 and R-079): "Software
+Engineer · systems, networking and backend", then "For systems,
+networking, C++ and Rust roles · also backend, full-stack and AI
+engineering". The hero and the CV's headline carry it, as before.
+
+**R-079, Selected projects** (changed): Password-Manager, HTTP-Proxy,
+platform and ask-boris, in that order, one line each with its link; a
+workspace project also with its true phase. Then at most one other. The
+rest of R-079 is unchanged (one A4 page; the section order; sources in
+`CONTENT_REVIEW.md`).
+
+- Acceptance (added): given `/resume`, when Selected projects is read,
+  then the first four are those, in that order.
+
+**Rust**: no project backs it yet. The owner's only Rust work, the crypto
+store, stays private (R-070), so Rust appears in the skills only, until a
+public Rust project exists.
+
+**S-4, Work** (changed): the categories, in this order: Systems and
+networking (C, C++, Go); Backend and infrastructure; Web; AI systems.
+Their projects are unchanged.
+
+**R-070 and S-4, a repository not yet pinned** (changed): HTTP-Proxy,
+Password-Manager, micro-http-server and Server-Client-Communication show
+in Work before ask-boris pins them (P-019), as card-only projects: the
+first sentence of the README's "What it is", quoted, and a link to the
+repository, no page. Once pinned, each gets its page by R-071.
+
+- Acceptance: given the home page, when Work is read, then the four
+  headings are in the order above, and the first category holds those
+  four repositories, each linking its repository.
+- Verified by: test
