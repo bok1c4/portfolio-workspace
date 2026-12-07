@@ -196,7 +196,8 @@ for the two judged checks (T-21), which the owner gives in their own
 words: under D-072 a pull request that adds a label quotes, for each
 label, where and in what words the owner gave it, and an answer given
 only by picking an offered option does not count. 40 synthetic candidates
-are drafted and none is labelled yet. The first slice of the design (T-01 to T-14, T-18,
+are drafted and none is labelled. Parked on 2026-12-07 at the owner's
+word (OQ-072); no project names a judged check yet. The first slice of the design (T-01 to T-14, T-18,
 T-24) is built except T-02, which waits on platform.
 
 ## Not started, and why

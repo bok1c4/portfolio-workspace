@@ -2,6 +2,12 @@
 
 Newest first. Format is described in ../shared/CONVENTIONS.md.
 
+## 2026-12-07
+
+- Added: OQ-072. The owner's labels (T-21) are parked: shown the 40
+  candidates in chat, the owner declined to label them now. No label is
+  recorded. Three ways on are listed, none decided.
+
 ## 2026-12-06
 
 - Changed: T-21 follows D-072 (decided by the owner on 2026-12-06): a
