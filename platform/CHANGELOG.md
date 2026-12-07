@@ -4,6 +4,12 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-07
 
+- Added: eval runs in the gate send telemetry to the Grafana Cloud stack.
+  The keyed eval step gets the endpoint, the instance ID and the write
+  token, and `scripts/eval-step.sh` builds the Basic header Grafana
+  expects, masks it, and drops the raw token before the eval command runs
+  (C-002; OQ-072 (a)). Not yet seen sending: no project names an eval
+  command.
 - Fixed: a test of the Go telemetry library that failed now and then. A
   background flush left by one test could reach the next test's fake
   store; every test now waits for those flushes before it starts and

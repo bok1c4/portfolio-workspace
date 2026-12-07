@@ -267,9 +267,11 @@ jobs:
   #   3a. Check out the published results read-only, with no credential,
   #      as EVALS_RESULTS_ROOT (agreed with `evals`, OQ-072).
   #   4. Run the command. This is the only step that reads a secret. It
-  #      gets the library's five variables (C-009, rule C009-2) and, for the
-  #      project named, its database addresses under the names it reads
-  #      (C-011, rule C011-8). Each secret is written out here by name: a
+  #      gets the library's five variables (C-009, rule C009-2), the
+  #      telemetry settings of C-002 with the header built from the write
+  #      token by platform/scripts/eval-step.sh, and, for the project named,
+  #      its database addresses under the names it reads (C-011, rule
+  #      C011-8). Each secret is written out here by name: a
   #      project's key reaches its own run and no other project's.
   #   5. Keep the command's output folder as an artifact.
   # The job's time limit leaves the command its 25 minutes after the install.
@@ -361,7 +363,14 @@ jobs:
           COUNT_STORE_SECRET: ${{ secrets.COUNT_STORE_SECRET }}
           DATABASE_URL: ${{ matrix.project == 'ask-boris' && secrets.ASK_BORIS_DATABASE_URL_DEV || '' }}
           DATABASE_WRITER_URL: ${{ matrix.project == 'ask-boris' && secrets.ASK_BORIS_DATABASE_WRITER_URL_DEV || '' }}
-        run: platformctl run evals "$PROJECT"
+          # Telemetry to the Grafana Cloud stack (C-002; owner's checklist,
+          # Group 4). The endpoint and instance ID are not secret; the
+          # script builds the header from them and the write token.
+          OTEL_EXPORTER_OTLP_ENDPOINT: https://otlp-gateway-prod-eu-central-0.grafana.net/otlp
+          OTEL_EXPORTER_OTLP_PROTOCOL: http/protobuf
+          GRAFANA_INSTANCE_ID: "1950583"
+          GRAFANA_OTLP_TOKEN: ${{ secrets.GRAFANA_OTLP_TOKEN }}
+        run: bash platform/scripts/eval-step.sh "$PROJECT"
       - name: Keep the command's output folder
         if: always() && steps.has.outputs.command == 'true'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
