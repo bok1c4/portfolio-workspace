@@ -65,8 +65,8 @@ results are published.
   detection of RSA and ECC key types in Go.
 
 ## Experience and education
-Working as a developer since 2022. Bachelor's degree in software
-engineering from Singidunum University.
+Working as a developer since 2022. Studying for a Bachelor's degree in
+software engineering at Singidunum University.
 
 ## Availability and how he works
 Available for new work, and open to both full-time employment and
