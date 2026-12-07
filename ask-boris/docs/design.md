@@ -71,6 +71,10 @@
   run ("okay yea maybe go with those three parts"): the merged order's
   constant is 5; amendment logs are not indexed; a header of metadata
   alone joins the section after it ("Retrieval", "Data", "Passages")
+- Amended: 2026-12-07, change S-62 to this design, approved by the owner
+  through the coordinating session after the seventh real eval run
+  ("yes", to parts 1 and 2): the profile is not held to the per-document
+  cap; up to 8 passages within the same budget ("Retrieval")
 - Last updated: 2026-12-07
 - Revised: 2026-12-05, four times, after rounds of independent review. What
   changed, finding by finding, is in ../CHANGELOG.md.
@@ -214,7 +218,7 @@ sequenceDiagram
         R->>D: is this build's index version complete? (S-30)
         R->>D: vector search and text search, this version only
         D-->>R: passages
-        R-->>P: up to 6 passages, with status marks
+        R-->>P: up to 8 passages, with status marks
         alt nothing relevant retrieved
             P-->>H: does not know
         else
@@ -288,8 +292,9 @@ Details that matter:
   words of the question it holds, of how rare each is among the version's
   passages: the natural logarithm of one more than their number over the
   number that hold the word. Ties go by passage hash; both stores rank alike (S-47).
-  Passages are taken in merged order, at most 2 of one document (S-55),
-  until 6
+  Passages are taken in merged order, at most 2 of one document (S-55)
+  except the profile, whose sections are separate facts the owner wrote
+  to be answered from (S-62), until 8
   are chosen or 2,000 estimated tokens are filled, a passage counted as
   platform's library counts it: its characters as JSON, divided by 4
   (S-46). The question's database
@@ -1138,6 +1143,7 @@ record):
 | S-58 | A command that runs one answer case against the development database and prints each step (a change to this design) | "An eval run"; R-035; T-15, T-19 |
 | S-60 | The `answer` entry point prints each answer case's steps to the eval job's log (a change to this design) | "An eval run"; R-035, R-044; T-13 |
 | S-61 | The merged order's constant is 5; amendment logs are not indexed; a header of metadata alone joins the section after it (a change to this design and to R-017) | "Retrieval", "Data", "Passages"; R-017, R-019, R-036; T-03, T-04, T-07 |
+| S-62 | The profile is not held to the per-document cap; up to 8 passages within the same 2,000 estimated tokens (a change to this design) | "Retrieval"; R-021, R-036; T-07 |
 
 Decision records, all Accepted 2026-12-05: ADR-0001 (two calls, not an agent loop),
 ADR-0002 (Postgres with vector and text search, merged), ADR-0003 (sources

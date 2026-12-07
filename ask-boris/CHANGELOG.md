@@ -4,6 +4,16 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-07
 
+- Measured: the seventh real eval run on `main` at 276a98d, after S-61:
+  cases 255 units, preparation 4. R-036 36 of 40 and R-009 2 of 2, both
+  met; R-002 and R-037 6 of 8. e2-02 missed `evals/BRIEF.md` by one place;
+  e2-03 added a line from a passage outside its list. The estimate of 190
+  was wrong: the result's `workers_ai_units` is the cases alone, and the
+  sixth run's cases were 265, not 185.
+- Changed: S-62, approved by the owner through the coordinating session
+  ("yes", parts 1 and 2). The profile is not held to the per-document cap;
+  up to 8 passages within the same 2,000 estimated tokens. Offline: R-036
+  38 of 40. The answering rules are not changed. Tests first.
 - Measured: the sixth real eval run on `main` at 32b878f, after pull
   request 248: 265 units (80 of preparation). R-036 33 of 40, R-002 and
   R-037 4 of 8, R-009 0 of 2. The re-pin for the profile moved about 1,200

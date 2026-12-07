@@ -498,12 +498,13 @@ def test_r021_both_calls_set_their_output_limit():
     assert [limit for _, limit in script.calls] == [100, 400]
 
 
-def test_r021_the_largest_requests_are_within_3000_estimated_tokens():
+def test_r021_s62_the_largest_requests_are_within_3000_estimated_tokens():
     # The largest request R-011 allows: a question of 500 characters and
     # earlier turns of 4,000 characters together. The largest retrieval the
-    # design allows: 6 passages filling 2,000 estimated tokens.
+    # design allows: 8 passages filling 2,000 estimated tokens (S-62), each
+    # with its own title, section and link around its text.
     turns = [Turn("visitor" if n % 2 == 0 else "assistant", "t" * 666) for n in range(6)]
-    passages = tuple(_passage(n, "p" * 1290) for n in range(1, 7))
+    passages = tuple(_passage(n, "p" * 1000) for n in range(1, 9))
     assert sum(len(p.text) for p in passages) / 4 <= 2000
     script = Script("QUERY " + "w" * 400, "A [1].")
     _handle(script, Retrieval(Retrieved(passages=passages)), question="q" * 500, turns=turns)

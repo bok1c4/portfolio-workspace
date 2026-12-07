@@ -1589,3 +1589,41 @@ The index falls to 2,638 passages and about 411 units, so the maximum of
 an update and the eval set's `prepare.max_units` return to 650 by
 R-019's rule. Only the 21 joined passages are new, about 4 units. No eval
 case, label, threshold or allowed source changes.
+
+## S-62: the profile's passages, and eight passages
+
+Approved by the owner through the coordinating session on 2026-12-07
+("yes", to parts 1 and 2 of the proposal), after the seventh real eval
+run (gate run 47904445129 on `main` at 276a98d). A change to
+docs/design.md only ("Retrieval"). A third part, a rule that each line of
+an answer answers the question, was proposed and not approved, and is not
+made.
+
+Why: after S-61, two answer cases kept R-002 and R-037 at 6 of 8.
+e2-02's required document, `evals/BRIEF.md`, came 7th, one place past
+the six passages, behind two passages each of the workspace's README and
+CLAUDE.md. e2-03's answer was right, but it added a line about another
+Go mention in its context and cited a document outside the case's list.
+The profile held the whole answer in the merged order's first six, and
+S-55 let only two of them in, so four places went to status and design
+passages.
+
+Two parts:
+
+1. The profile is not held to the per-document cap of S-55. S-55 keeps
+   one long document from filling the call; the profile is the document
+   the owner wrote to be answered from (R-007), and each of its sections
+   is a separate fact.
+2. Up to 8 passages are chosen, not 6, within the same 2,000 estimated
+   tokens. R-021 is unchanged: its largest request, with 8 passages, stays
+   within 3,000.
+
+Measured offline over the S-61 index, with the queries the seventh run
+used: R-036 from 36 to 38 of 40 (e1-09 back; e1-11 and e1-30 missed);
+e2-02's brief 6th of 7 passages; e2-03's first six passages all from the
+profile, covering every Go project, with places 7 and 8 outside its list.
+Not promised: that e2-02 cites the brief; that e2-03 leaves out places 7
+and 8; e2-05 and e2-06 each get one more passage outside their lists.
+
+The index does not change. No eval case, label, threshold or allowed
+source changes.
