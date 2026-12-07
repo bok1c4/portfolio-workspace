@@ -42,6 +42,9 @@ is stored and recorded.
 | [ ] | OpenRouter key `portfolio-dev` | development | value passed through a chat |
 | [ ] | `GRAFANA_OTLP_TOKEN` | development | value passed through a chat |
 | [ ] | `COUNT_STORE_SECRET` | development | made by a session, not by the owner; the value was piped into the GitHub secret unseen, but it is replaced with the rest so that every secret in use at go-live was made by the owner |
+| [ ] | `ASK_BORIS_DATABASE_URL_DEV` | development | made before go-live; replaced with the writer's address by one run of the setup script with `--rotate` (see "Neon" below) |
+| [ ] | `ASK_BORIS_DATABASE_WRITER_URL_DEV` | development | as above, in the same run |
+| [ ] | `NEON_API_KEY` | development | made before go-live, in a session's browser tab (the value was copied by the owner and not read by the session) |
 | [ ] | `CLOUDFLARE_GATEWAY_TOKEN` | production | value passed through a chat; narrow to "AI Gateway Run" only |
 | [ ] | `CLOUDFLARE_D1_TOKEN` | production | value passed through a chat; no longer needed, delete and do not make a new one |
 | [ ] | `CLOUDFLARE_EDIT_TOKEN` | production | value passed through a chat; the new one also needs "Workers Scripts Edit" so `cloudflare-prod` can deploy |
@@ -50,6 +53,8 @@ is stored and recorded.
 | [ ] | `GRAFANA_READ_TOKEN` | production | value passed through a chat |
 | [ ] | `RAILWAY_API_TOKEN` | production | value passed through a chat |
 | [ ] | `COUNT_STORE_SECRET` | production | does not exist yet; made for the first time at go-live, by the owner |
+| [ ] | `VERCEL_TOKEN` | production | made before go-live (2026-12-07); kept in the site's repository `bok1c4/prtf`, in both of its environments `Production` and `Preview`; steps in the site's guide, `site/docs/keys.md` |
+| [ ] | Neon production keys | production | do not exist yet; made for the first time at go-live with the production Neon project (`docs/owner-checklist.md`, Group 11) |
 
 After the last line is ticked:
 
@@ -57,7 +62,9 @@ After the last line is ticked:
       entries carry `replaced` with the date, and the notes about values
       seen in a chat are gone from the live entries.
 - [ ] The provider pages (Cloudflare API tokens, OpenRouter keys, Grafana
-      access policies, Railway tokens) list no key made before go-live.
+      access policies, Railway tokens, Neon API keys, Vercel tokens) list no
+      key made before go-live, and Neon's roles have the passwords of the
+      last `--rotate` run.
 - [ ] The new gateway tokens' ids are read with the `confirm` workflow and
       written as `provider_id` into `platform/keys/record.yaml` and into
       `GATEWAY_TOKEN_IDENTIFIERS` in the library (the production token's id
@@ -100,11 +107,21 @@ minutes until step 2 is done.
 | `GRAFANA_OTLP_TOKEN` | Grafana Cloud portal > Access Policies > `portfolio-dev-write` or `portfolio-prod-write` > "Add token" | set by the policy: metrics, logs, traces write | GitHub environment secret; for production also the Railway variable `OTEL_EXPORTER_OTLP_HEADERS` of each service, in the form Grafana's OpenTelemetry page shows |
 | `GRAFANA_READ_TOKEN` | Grafana Cloud portal > Access Policies > `portfolio-read` > "Add token" | set by the policy: metrics, logs, traces read | GitHub `production` secret only |
 | `RAILWAY_API_TOKEN` | Railway > Account > Tokens | token for the workspace | GitHub `production` secret only |
+| `ASK_BORIS_DATABASE_URL_DEV` | not at a provider page: `sh platform/scripts/database-setup.sh development ask-boris` sets the role's password and writes the address to the git-ignored `platform/keys/LOCAL-SECRETS.txt` | the role `ask_boris_serving`: read and write on the project's schema, nothing else | GitHub `development` secret only; the eval step hands it to the project as `DATABASE_URL` |
+| `ASK_BORIS_DATABASE_WRITER_URL_DEV` | the same script run, the same file | the role `ask_boris_writer`, owner of the schema | GitHub `development` secret only; handed over as `DATABASE_WRITER_URL`, never to a deployed service |
+| `NEON_API_KEY` | Neon console > organization settings > API keys > "Create new API key" > project-scoped, project `portfolio-dev` | that one project | GitHub `development` secret only |
+| `VERCEL_TOKEN` | Vercel > Account Settings > Tokens, name `prtf-github-actions` | the team that holds the project `prtf` | the site's repository `bok1c4/prtf`, environments `Production` and `Preview`, both; not this repository. Steps: `site/docs/keys.md` |
 
 GitHub environment secrets: repository Settings > Environments >
 `development` or `production` > "Add environment secret". Development
 values go only into `development`, production values only into
 `production`.
+
+This repository has a third environment, `optimistic-grace / production`.
+Railway's GitHub integration made it on 2026-12-04 to record its deploys of
+the Railway project `optimistic-grace`; it holds no secret and no variable
+(read on 2026-12-07). Put nothing in it and leave it: removing it would
+only take Railway's deploy records off the repository page.
 
 ## Click by click
 
@@ -126,6 +143,7 @@ Pages used below:
 - Grafana access policies:
   <https://grafana.com/orgs/ardentparrot669/access-policies>
 - Railway tokens: <https://railway.com/account/tokens>
+- Neon console: <https://console.neon.tech/> (project `portfolio-dev`)
 
 ### Putting a value into GitHub (used by most keys below)
 
@@ -335,18 +353,64 @@ If it leaked, do the same at once; there is nothing to delete at a
 provider, because once the Worker holds the new value the old one is
 worth nothing.
 
-**Switches.** Two repository variables turn the deploy jobs on. Each job
-runs only when its variable is the text `true`; unset, or any other value,
-skips it, and a skipped job does not fail `gate`. Setting either is the
-owner's decision, not a session's.
+**Switches.** Repository variables turn jobs that read keys on. Each job
+runs only when its variables are the text `true`; unset, or any other
+value, skips it, and a skipped job does not fail its workflow. Setting one
+is the owner's decision, not a session's. Repository Settings > Secrets and
+variables > Actions > tab **Variables**.
 
-| Variable | Turns on | Set it only when |
+| Variable | Turns on | State on 2026-12-07 |
 | --- | --- | --- |
-| `PLATFORM_STORE_DEV_ENABLED` | `cloudflare-dev`: tables, Worker and secret of `counts-dev` | `COUNT_STORE_SECRET` is in the `development` environment |
-| `PLATFORM_STORE_PROD_ENABLED` | `cloudflare-prod`: the same for `counts-prod`, after `cloudflare-dev` passed on the same commit | `COUNT_STORE_SECRET` is in `production`, and the production edit token may deploy Workers (go-live) |
+| `PLATFORM_DEPLOY_ENABLED` | in `gate`: `keys`, `evals`, `publish` and `deploy` | on |
+| `PLATFORM_STORE_DEV_ENABLED` | in `gate`: `cloudflare-dev`, tables, Worker and secret of `counts-dev`; set only when `COUNT_STORE_SECRET` is in `development` | on |
+| `PLATFORM_STORE_PROD_ENABLED` | in `gate`: `cloudflare-prod`, the same for `counts-prod` after `cloudflare-dev` passed on the same commit; also needed by `daily`'s `purge` and `monthly`'s `record`. Set only when `COUNT_STORE_SECRET` is in `production` and the production edit token may deploy Workers (go-live) | off |
+| `PLATFORM_DAILY_ENABLED` | in `daily`: `railway-verify` (production `RAILWAY_API_TOKEN`, read only), `database-usage` (development `NEON_API_KEY`), and `purge` with the switch above | on |
+| `PLATFORM_WEEKLY_ENABLED` | in `weekly`: `sleep-test` (production `RAILWAY_API_TOKEN`, read only) | on |
+| `PLATFORM_MONTHLY_ENABLED` | in `monthly`: `record`, together with `PLATFORM_STORE_PROD_ENABLED` | off until go-live |
 
-To turn one off, delete the variable or set it to `false`. The Worker
+To turn one off, delete the variable or set it to `false`. A Worker
 already deployed keeps serving.
+
+### Neon (`ASK_BORIS_DATABASE_URL_DEV`, `ASK_BORIS_DATABASE_WRITER_URL_DEV`, `NEON_API_KEY`)
+
+The two database addresses are made by a script, not on a provider page.
+Running it again with `--rotate` gives both roles new passwords, which ends
+the old addresses at once.
+
+1. In the Neon console open the project `portfolio-dev`, click
+   **Connect**, turn **Connection pooling** off and copy the address. It
+   is the administrator's; keep it yourself and put it in no GitHub
+   environment.
+2. In a terminal of your own, from the repository's root:
+   `sh platform/scripts/database-setup.sh development ask-boris --rotate`,
+   and paste the administrator's address when it asks.
+3. The script writes the two new addresses to
+   `platform/keys/LOCAL-SECRETS.txt` (git-ignored), under the names
+   `ASK_BORIS_DATABASE_URL_DEV` and `ASK_BORIS_DATABASE_WRITER_URL_DEV`.
+   Replace the two GitHub `development` secrets of those names with them.
+4. `shred -u platform/keys/LOCAL-SECRETS.txt`.
+5. In `platform/keys/record.yaml`, set `created` on both lines to today.
+
+The Neon API key:
+
+1. Neon console > your organization's settings > **API keys** >
+   **Create new API key**.
+2. Choose a key scoped to a project, project `portfolio-dev`, name
+   `portfolio-dev-usage` (add `-2` if the old one still has the name).
+3. Copy the value (shown once) and replace the GitHub `development` secret
+   `NEON_API_KEY`.
+4. Delete the old key on the same page.
+
+At go-live the same is done for the production project `portfolio-prod`
+when it is created; its serving address goes to Railway, not to GitHub
+(`docs/owner-checklist.md`, Group 11).
+
+### Vercel (`VERCEL_TOKEN`)
+
+Kept in the site's repository, not this one. The steps are in the site's
+guide, `site/docs/keys.md`: one token, pasted into both environments
+`Production` and `Preview` of `bok1c4/prtf`. When it is replaced, set
+`created` on its line in `platform/keys/record.yaml` to today.
 
 ### After any of the above
 
