@@ -45,7 +45,7 @@ Three things follow from that rule:
 | C-008 | Odoo demo definition: version, modules, seed data and reset job to run | odoo-copilot | platform | Not yet defined | Proposed | 2026-12-03 |
 | C-009 | Model access: how a service calls a model through platform's client library, including the request's label and the limits that apply | platform | ask-boris, odoo-copilot, doc-intake, incident-agent, evals | `platform/contracts/c-009-model-access.md` | Active | 2026-12-03 |
 | C-010 | Eval result: the format of a result and where published results are read | evals | site | `evals/contracts/c-010-eval-result.md`, with its schema `c-010-eval-result.schema.json` and examples in `examples/c-010/` | Active | 2026-12-04 |
-| C-011 | Database access: how a project gets Postgres with vector search in development and in production, who creates its tables, and how it receives its connection details | platform | ask-boris | Not yet defined | Proposed | 2026-12-04 |
+| C-011 | Database access: how a project gets Postgres with vector search in development and in production, who creates its tables, and how it receives its connection details | platform | ask-boris | `platform/contracts/c-011-database-access.md` | Active | 2026-12-04 |
 | C-012 | Published numbers: the format of load-test, uptime and cost records and where the site reads them | platform | site | Not yet defined | Proposed | 2026-12-04 |
 | C-013 | Reachability signal: the health address the site checks to learn whether a demo on the home server can be reached, and what it returns | platform | site | Not yet defined | Proposed | 2026-12-04 |
 | C-014 | Site pages as source material: what `ask-boris` may rely on when it reads and cites pages of the site | site | ask-boris | Not yet defined | Proposed | 2026-12-06 |
@@ -166,9 +166,22 @@ Three things follow from that rule:
 - **C-011** exists because `platform` owns the databases (D-054; on Neon
   since 2026-12-06, where D-054 first named Supabase) and `ask-boris`
   cannot build its first slice without a database. Providing the
-  databases is goal G-12 of platform's approved brief since 2026-12-06;
-  no requirement of its spec covers it yet. Any later project that stores
-  data becomes a consumer.
+  databases is goal G-12 of platform's approved brief and R-057 to R-062
+  of its spec (amendment S-10), approved on 2026-12-06; `ask-boris`'s
+  spec refers to it under "Interfaces". The owner approved version 0.2
+  on 2026-12-07 in the coordinating session ("Yes, approve C-011"), and
+  `ask-boris` agreed to every rule the same day, so it is Active (D-069)
+  and platform marks the file 1.0 (platform P-021). The rule that a
+  deployed service connects only after an answered model call (C011-22)
+  rests on `ask-boris` amendments S-29 to S-32, approved on 2026-12-06.
+  To conform, without changing the contract: platform gives the gate's
+  eval job a concurrency group per project, so that two eval runs never
+  hold two writer connections at once (C011-14); and `ask-boris` drafts
+  design amendments for the owner on its connection bound, its time to
+  connect, its grants and its tests (C011-6, C011-13 to C011-16, C011-21).
+  Still to be seen on the database, not decided: how long a sleeping one
+  takes to wake (C011-13) and prepared statements on the pooled address
+  (C011-10). Any later project that stores data becomes a consumer.
 - **C-012** covers the numbers that are not eval results, which platform
   publishes on the site with history (D-018; platform BRIEF.md G-6). It
   belongs to a later slice of both projects. Whether a project's own
