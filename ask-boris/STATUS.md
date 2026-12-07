@@ -32,7 +32,7 @@ call, no real database, nothing deployed.
 | T-07 Retriever | Merged (pull requests 120, 139) | `ask_boris/retriever.py`, on the in-memory store and a scripted embedding call, and through platform's fakes; built to the seam in OQ-054. The cut-off starts at 0.5, given by the owner on 2026-12-06, until the first eval runs measure it (OQ-033, OQ-058 (c)). Open: OQ-058 (a) and (b). The `retrieve` entry point for the harness is T-13 |
 | T-08 Pipeline | Merged (pull requests 104, 112, 139) | `ask_boris/pipeline.py`, with the retriever handed in; it reaches the database only through retrieval (S-30). The wording of the two sets of rules is a first version (T-19). Open: OQ-053 |
 | T-10 HTTP layer, the rest | Merged (pull requests 126, 139) | `ask_boris/service.py`, on Starlette, with `requirements.lock` for it and Uvicorn: both requests of C-006, the checks in order, the 64 KiB limit (S-26), the address, the response at second 55 (S-39; 58 until 2026-12-07), a ready check that uses no database (S-29). Not in it, waiting on the database: the day's numbers and telemetry (T-11), the start-up checks (T-12), the program that reads the settings and starts the server (T-14). Open: OQ-060 |
-| T-03 Pin file and sources | The reader merged (pull request 173); the pin file waits on the owner | `ask_boris/sources.py`: the pin file's form and the source reader with its three checks, on made-up repositories. The pin file itself waits on the profile and the repository list (OQ-017). Readings: OQ-064 |
+| T-03 Pin file and sources | The reader merged (pull request 173); the profile in review; the pin file follows it | `ask_boris/sources.py`: the pin file's form and the source reader with its three checks, on made-up repositories. The pin file itself waits on the profile and the repository list (OQ-017). Readings: OQ-064 |
 | T-05 Postgres half | In review (branch `feat/ask-boris-postgres-store`, on top of the S-38 to S-43 pull request) | `PostgresStore` in `ask_boris/store.py` and its migration in `ask_boris/migration.py`, on psycopg 3: the same tests as the in-memory store, run against the throwaway Postgres of C-011, rule C011-21, which the test command now starts (S-43); the serving role's rights (S-42); at most five connections at once (S-38); a connection only inside `opened()`, which a retrieval and an update each use once. Readings: OQ-068. Not in it: where the migration and the store are called for a real eval run and the deploy (T-13, T-14) |
 | The day's numbers of T-11 | Waits on T-05 | Its table, view and write, with S-32, S-38, S-39 and S-41 |
 | T-11, telemetry half | Merged (pull request 160) | Every request traced through platform's helper (R-033). Open: OQ-063 |
@@ -73,7 +73,7 @@ owner on 2026-12-06 with S-33 and S-34, answers the site's seven points
   HTTP layer), OQ-063 (three readings of the telemetry), OQ-064 (five readings
   of the source reader), OQ-065 (three readings of the version command)
   and OQ-067 (four readings of the eval entry points).
-- The owner supplies the profile and the repository list (OQ-017); with them T-03 and the eval set (T-13) can be written.
+- The pin file, pinned at a commit that holds the profile (S-36), with the recorded index version: the profile is on `main` and S-44 is approved (this repository's change logs and open-question files are left out, so that R-019's ceiling holds). Then the eval set (T-13).
 - What else is left needs T-03 and T-13 (T-12, T-14).
 - `platform` answers proposals P-008 and P-010 (its OQ-064).
 
