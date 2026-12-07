@@ -7,7 +7,6 @@ R-023: "the description states a budget".
 
 from pathlib import Path
 
-import pytest
 import yaml
 
 PROJECT_DIR = Path(__file__).resolve().parent.parent
@@ -34,16 +33,13 @@ def test_r025_description_names_the_test_command_and_it_exists():
     assert (PROJECT_DIR / script).is_file()
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason=(
-        "R-025 is not yet met in full: the eval command is added with the eval "
-        "set (design tasks T-13 and T-14). Naming it before the harness's "
-        "evals/bin/run-evals.sh exists would fail the gate's evals job on main."
-    ),
-)
-def test_r025_description_names_the_eval_command():
-    assert _description().get("evals", "").strip()
+def test_r025_description_names_the_eval_command_and_it_runs_this_eval_set():
+    # Contract C-005, rule C005-10: `sh ../evals/bin/run-evals.sh <eval set>`,
+    # run by `sh -c` in this folder (C-001). The set must be the one here.
+    command = _description()["evals"].split()
+    assert command[:2] == ["sh", "../evals/bin/run-evals.sh"]
+    assert command[2:] == ["evals/eval-set.yaml"]
+    assert (PROJECT_DIR / "evals" / "eval-set.yaml").is_file()
 
 
 def test_r023_description_states_the_memory_budget():

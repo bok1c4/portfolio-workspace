@@ -15,10 +15,17 @@ Which index they use (S-37): only when `EVALS_DRY_RUN` is exactly `1`,
 which a dry run of the harness sets while it calls them (C005-16), does
 `prepare` build the in-memory store over the made-up fixture below,
 embedded through platform's library, which a dry run points at platform's
-fakes. With any other value or none, they use the development database;
-until contract C-011 is an interface there is none, so `prepare` fails and
-a real run ends as did not finish. A real run is never measured on the
-fixture.
+fakes. With any other value or none, they use the development database
+of contract C-011: `prepare` reads the pinned sources from GitHub without
+a key, synthetic files included (development), brings the tables up to
+date and updates the index as the writer role (`DATABASE_WRITER_URL`,
+C011-8, C011-17), within the maximum R-019's rule gives at the rate in
+platform's configuration; the cases search it as the serving role
+(`DATABASE_URL`), each query within 5 seconds. Without both keys
+`prepare` fails before anything is called, so a real run is never
+measured on the fixture. The pin file and platform's configuration are
+read from the project's folder, the run's working folder (C-001), since
+the harness installs a copy of this package.
 
 A refusal or fault of platform's library is never turned into a result
 here: the first one met during a case is raised again once the pipeline
@@ -29,11 +36,12 @@ has returned (C005-14), even where the service would show "no capacity" or
 import os
 from dataclasses import dataclass
 from datetime import UTC, datetime
+from pathlib import Path
 
 from portfolio_platform import models
 
-from ask_boris import chunker, pipeline, request, retriever, updater
-from ask_boris.store import InMemoryStore
+from ask_boris import chunker, pipeline, request, retriever, sources, updater, version_file
+from ask_boris.store import IndexStore, InMemoryStore, PostgresStore
 
 # OPEN_QUESTIONS.md, OQ-058 (c): the starting cut-off, given by the owner on
 # 2026-12-06 until the first eval runs measure it (OQ-033).
@@ -42,6 +50,11 @@ CUTOFF = 0.5
 # file exists (C-006, rule C006-14; T-13), a fixed one.
 SUGGESTION = "What is ask-boris?"
 DRY_RUN_VARIABLE = "EVALS_DRY_RUN"
+# Contract C-011, rule C011-8: the eval run is given both keys.
+SERVING_KEY = "DATABASE_URL"
+WRITER_KEY = "DATABASE_WRITER_URL"
+# docs/design.md, "Limits on the database": every query within 5 seconds.
+_QUERY_SECONDS = 5.0
 # A dry run's preparation embeds only the fixture, a few hundred tokens.
 # Platform's fakes report every call's usage; for one they did not, the
 # rate of bge-m3 in platform's config/models.yaml is counted.
@@ -99,7 +112,7 @@ class NotPrepared(RuntimeError):
 
 @dataclass
 class _Prepared:
-    store: InMemoryStore
+    store: IndexStore
     version: str
 
 
@@ -130,9 +143,7 @@ def prepare() -> dict:
     """Build the index the cases search. Returns `{"calls": [...]}` (C005-17)."""
     reset()
     if os.environ.get(DRY_RUN_VARIABLE) != "1":
-        raise NoDatabase(
-            "a real run needs the development database, which contract C-011 does not define yet"
-        )
+        return _prepare_in_the_database()
     store = InMemoryStore()
     passages = [p for source in fixture_sources() for p in chunker.chunk(source)]
     report = updater.update_index(
@@ -144,6 +155,51 @@ def prepare() -> dict:
         allow_synthetic=True,
     )
     _state["index"] = _Prepared(store, report.version)
+    return {"calls": [_call(c) for c in report.calls]}
+
+
+def _project_folder() -> Path:
+    """The project's folder: the working folder of an eval run (C-001)."""
+    return Path.cwd()
+
+
+def _github() -> sources.GitHub:
+    return sources.PublicGitHub()
+
+
+def _prepare_in_the_database() -> dict:
+    """A real run's preparation, on the development database (S-37; C-011)."""
+    missing = [key for key in (WRITER_KEY, SERVING_KEY) if not os.environ.get(key)]
+    if missing:
+        raise NoDatabase(
+            "a real run needs the development database; not set: "
+            + ", ".join(missing)
+            + " (contract C-011, rule C011-8)"
+        )
+    folder = _project_folder()
+    pins = sources.load((folder / "sources" / "sources.yaml").read_text(encoding="utf-8"))
+    rate = version_file.embedding_rate(
+        (folder.parent / "platform" / "config" / "models.yaml").read_text(encoding="utf-8")
+    )
+    read = sources.read(pins, _github(), development=True)
+    passages = [passage for source in read for passage in chunker.chunk(source)]
+    # R-019's maximum is of what production embeds; the margin covers the
+    # few synthetic passages a development update adds (OQ-065 (b)).
+    estimate = chunker.estimate_units(
+        [p for p in passages if not p.synthetic], units_per_million_tokens=rate
+    )
+    writer = PostgresStore(os.environ[WRITER_KEY])
+    writer.migrate()
+    report = updater.update_index(
+        writer,
+        passages,
+        maximum_units=chunker.update_maximum(estimate),
+        units_per_million_tokens=rate,
+        now=datetime.now(UTC),
+        allow_synthetic=True,
+    )
+    serving = PostgresStore(os.environ[SERVING_KEY], statement_seconds=_QUERY_SECONDS)
+    _state["index"] = _Prepared(serving, report.version)
     return {"calls": [_call(c) for c in report.calls]}
 
 
