@@ -1,0 +1,18 @@
+{
+  "format_version": 1,
+  "document": "index",
+  "project": "ask-boris",
+  "last_passed": null,
+  "runs": [
+    {
+      "id": "20261207T054503Z-ae8e95b",
+      "file": "runs/20261207T054503Z-ae8e95b.json",
+      "kind": "eval",
+      "ran_at": "2026-12-07T05:45:03Z",
+      "commit": "ae8e95b8f21277c7b686f1424895269b02b65b50",
+      "verdict": "failed",
+      "cases": 55,
+      "passed": 29
+    }
+  ]
+}
