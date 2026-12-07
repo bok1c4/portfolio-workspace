@@ -101,7 +101,8 @@ written first:
 - T-16: the judges. `config/judges.yaml` lists the candidates, today the
   hard label's model alone (ADR-0004), carried in the package as a copy a
   test holds identical; a test fails when a candidate is not on platform's
-  allowed list, except the one P-011 asks for. A judge is verified for a
+  allowed list (the hard label's model is on it since platform's pull
+  request 196). A judge is verified for a
   check by its newest finished measurement under `evals/runs/` of the
   results root, made with the instructions now in use, at 18 of 20 or
   better (R-014, R-032); a file there that is no result of `evals`
@@ -131,9 +132,8 @@ written first:
   On `main` in CI the workflow must say this is a measurement of `evals`
   (`EVALS_PROJECT=evals`, `EVALS_KIND=judge_agreement`), and every end
   leaves one result, a refused label set too (status 3). Not yet:
-  choosing a stale pair by itself (T-26), the owner's labels (T-21), the
-  hard label's model on platform's allowed list (P-011), and a gate job
-  that sets `EVALS_KIND=judge_agreement` (P-010).
+  choosing a stale pair by itself (T-26), the owner's labels (T-21), and a
+  gate job that sets `EVALS_KIND=judge_agreement` (P-010 (5)).
 
 - Amendment S-22, the dry run's variable (OQ-071; C005-16): a dry run
   sets `EVALS_DRY_RUN` to `1` before it imports or calls the project's

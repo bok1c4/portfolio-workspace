@@ -88,9 +88,10 @@ func TestR039CommittedRecordPasses(t *testing.T) {
 	}
 	// 9 development keys since 2026-12-06: the two database addresses of
 	// ask-boris on Neon and Neon's API key, whose production keys are made
-	// at go-live (S-11).
-	if dev != 9 || prod != 7 {
-		t.Errorf("committed record lists %d development and %d production keys, want 9 and 7", dev, prod)
+	// at go-live (S-11). 8 production keys since 2026-12-07: the site's
+	// VERCEL_TOKEN, kept in the site's own repository (site P-015).
+	if dev != 9 || prod != 8 {
+		t.Errorf("committed record lists %d development and %d production keys, want 9 and 8", dev, prod)
 	}
 	if strings.Join(r.ProductionPendingProviders, ",") != "neon" {
 		t.Errorf("production_pending_providers = %v, want neon", r.ProductionPendingProviders)
