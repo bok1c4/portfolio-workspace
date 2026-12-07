@@ -6,8 +6,8 @@
 | Gate | State |
 | --- | --- |
 | Brief | Approved 2026-12-04 |
-| Spec | Approved 2026-12-04; amended the same day, S-1 to S-17, on 2026-12-05, S-18 to S-24 and S-26, S-27, on 2026-12-06, S-29 to S-34, and on 2026-12-07, S-39 and S-44 |
-| Design document | Approved 2026-12-05; amended the same day, S-25 and S-28, on 2026-12-06 with S-29 to S-37, and on 2026-12-07 with S-38 to S-43, to meet C-011 version 0.2, and S-44 |
+| Spec | Approved 2026-12-04; amended the same day, S-1 to S-17, on 2026-12-05, S-18 to S-24 and S-26, S-27, on 2026-12-06, S-29 to S-34, and on 2026-12-07, S-39 and S-44 and S-45 |
+| Design document | Approved 2026-12-05; amended the same day, S-25 and S-28, on 2026-12-06 with S-29 to S-37, and on 2026-12-07 with S-38 to S-43, to meet C-011 version 0.2, and S-44 and S-46 |
 | Code | In progress: T-01, T-02, T-04 (in part), T-05 (in-memory half; the Postgres half in review), T-06, T-07, T-08, T-09, T-10, T-11 (telemetry half) and T-16 merged, with S-29 to S-31 and S-34; the rest waits on the owner's material, on C-011 and on the eval set |
 | Eval set and published result | None |
 | Live deployment | None |
@@ -67,13 +67,8 @@ owner on 2026-12-06 with S-33 and S-34, answers the site's seven points
 ## Next
 
 - C-011 is Active since 2026-12-07. The Postgres half of T-05 is built; next, the day's numbers of T-11, and a real eval run's preparation on the development database (T-13). `platform` gives the gate's `evals` job a concurrency group per project (C011-14) and marks the contract file 1.0.
-- The owner sees OQ-053 (escaped characters count in the size of a call),
-  OQ-047 (three stale figures), OQ-057 (two cuts the design does not
-  name), OQ-058 (how the retriever merges and counts), OQ-059 (three readings of R-047), OQ-060 (three points of the
-  HTTP layer), OQ-063 (three readings of the telemetry), OQ-064 (five readings
-  of the source reader), OQ-065 (three readings of the version command)
-  and OQ-067 (four readings of the eval entry points).
-- The eval set (T-13): 55 cases over the pinned sources, written against S-35's links. Then the start-up checks (T-12).
+- The owner accepted every recorded reading on 2026-12-07 (OQ-047 to OQ-068, except OQ-050, OQ-052 and OQ-060 (c), which are with `platform` and `evals`). S-46 (a passage weighed as the library weighs it; no answering call above 3,000 estimated tokens) is to be built in the retriever and the pipeline.
+- The eval set (T-13). The owner approved its 15 cases with a text call, the example questions and the profile additions on 2026-12-07. Order: the profile and the planted synthetic file reach `main` (this change); the pin moves once to a commit that holds them, with a `synthetic` entry (owner, 2026-12-07: one move outside OQ-038's rule); the eval set's 55 cases, the example questions file and S-35's rewrite of expected sources go with that move, checked by a dry run. The eval command is named in `platform.yaml` in a later change, after the owner has seen a dry run and the real-run half of the entry points is built. Then the start-up checks (T-12).
 - What else is left needs T-03 and T-13 (T-12, T-14).
 - `platform` answers proposals P-008 and P-010 (its OQ-064).
 
