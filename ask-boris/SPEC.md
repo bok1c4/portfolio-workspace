@@ -25,7 +25,10 @@
   in chat, on the site's points on C-006 (OQ-062). They change R-031 and
   R-046 and make C-006 version 0.6; 2026-12-06, changes S-35 and S-36,
   approved by the owner in chat, change docs/design.md only; 2026-12-06,
-  change S-37, approved by the owner in chat, changes docs/design.md only
+  change S-37, approved by the owner in chat, changes docs/design.md only;
+  2026-12-07, changes S-38 to S-43, approved by the owner in chat, so
+  that this project meets C-011 version 0.2. S-39 changes R-042 and the
+  note under R-024; the others change docs/design.md only
 
 Approved by the owner in chat on 2026-12-04. The approval covers the
 starting values and the points marked "proposed here", listed at the end.
@@ -572,11 +575,11 @@ own.
   - Given a question whose handling takes longer than 60 seconds, when 60
     seconds have passed, then the result is **unavailable** and nothing
     follows it.
-  - Given a question with less than 25 seconds of its 60 left (starting
+  - Given a question with less than 28 seconds of its 60 left (starting
     value), when a further model call, an embedding or a retry would be
     needed, then none is started and the result is **unavailable**, or
     **no capacity** when the call that would have been retried ended so
-    (S-19).
+    (S-19, S-39).
 - Verified by: test
 
 ### R-043: Wake time
@@ -777,8 +780,8 @@ own.
   - Given a deployed service, when it starts, wakes or runs any process
     other than that one step of a deploy, then it sends nothing and
     connects to nothing until a request arrives.
-- The 45 seconds are a starting value: with the 25 seconds of R-042, a
-  call that was allowed to start ends at most about 39 seconds after the
+- The 45 seconds are a starting value: with the 28 seconds of R-042, a
+  call that was allowed to start ends at most about 41 seconds after the
   response at today's limit of about 64 seconds for one call. If
   `platform` adds a time limit to its library's calls, the exception for a
   forced response can be withdrawn.
@@ -1271,7 +1274,7 @@ approved and before the code, and each names its requirement.
 | R-039 No production deploy without the judged checks | Test | Not written |
 | R-040 Failures are told apart | `test_r040_...` in `tests/test_results.py`, `tests/test_pipeline.py`, `tests/test_retriever.py` and `tests/test_service.py` | In part: the result takes no detail of a failure; a fault is retried once for the whole request; an index without this build's version or a database that cannot be reached is "unavailable" at retrieval, with the first call made and counted and no further call; no store is used before a model call was answered, and none for a question that is declined or refused by a limit (S-30). Proven on the in-memory store; an error the pipeline does not turn into a result is "unavailable" at the HTTP layer, its text shown and logged nowhere (`tests/test_service.py`). The Postgres store is T-05 |
 | R-041 Removed sources leave the index | `test_r041_...` in `tests/test_store_memory.py` | In part: a source left out of a version cannot be found in it, and the older version is untouched. The updater is T-06 |
-| R-042 A question ends within 60 seconds | `test_r042_...` in `tests/test_pipeline.py` and `tests/test_service.py` | In part: with less than 25 seconds of the 60 left no call, embedding or retry is started, and the result is "unavailable", or "no capacity" when the call that would have been retried ended so. The HTTP layer responds "unavailable" at second 58 of the request at the latest and discards what ends later (`tests/test_service.py`) |
+| R-042 A question ends within 60 seconds | `test_r042_...` in `tests/test_pipeline.py` and `tests/test_service.py` | In part: with less than 28 seconds of the 60 left no call, embedding or retry is started, and the result is "unavailable", or "no capacity" when the call that would have been retried ended so. The HTTP layer responds "unavailable" at second 55 of the request at the latest, leaving 5 seconds for the day's counts (S-39) and discards what ends later (`tests/test_service.py`) |
 | R-043 Wake time | Monitoring | Not written |
 | R-044 The visitor's address is kept nowhere | `test_r027_...` and `test_r026_r044_...` in `tests/test_service.py` | In part: the address goes only to the handling of the question, the server writes no access log, and nothing the HTTP layer logs or prints holds it; the header that carries it is given to the telemetry helper to drop, and it is found in nothing sent (`tests/test_telemetry.py`). The database is T-11 |
 | R-045 No model is named in production | `test_r045_...` in `tests/test_pipeline.py` | In part: through platform's library against its fakes, set to production, no call names a model. The service's production configuration is T-10 and T-14 |
@@ -1315,8 +1318,8 @@ seconds (R-022) and 60 seconds (R-042); the case counts and thresholds of the ev
 "no miss" on E-4 and E-5, which is the owner's (OQ-029); 34 of 40
 retrieval cases (R-036). Added by the amendments: 256 MB (R-023); 1,200
 characters (R-037); 30 seconds to wake (R-043); the factor of one and a
-half and the ceiling of 750 units for an index update (R-019); 25 seconds
-(R-042) and 45 seconds (R-024, R-033).
+half and the ceiling of 750 units for an index update (R-019); 28 seconds
+(R-042; 25 until S-39) and 45 seconds (R-024, R-033).
 
 Proposed here and approved with the spec, not put to the owner on their own: a result with no citation
 becomes "does not know" (R-002); a question in another language is declined

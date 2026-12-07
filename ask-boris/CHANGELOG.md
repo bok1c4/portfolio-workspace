@@ -2,6 +2,25 @@
 
 Newest first. Format is described in ../shared/CONVENTIONS.md.
 
+## 2026-12-07
+
+- Changed: the design meets platform's contract C-011 version 0.2
+  (database access), with amendments S-38 to S-43, approved by the owner
+  in chat on 2026-12-07 ("Approve all six"). At most five database
+  connections at once (S-38, C011-14). The write of the day's counts gets
+  5 seconds, its connection included, so the HTTP layer has its result at
+  second 55 instead of 58, and no call is started with less than 28
+  seconds left instead of 25 (S-39, C011-13; SPEC.md R-042 and the note
+  under R-024). What the database keeps, on Neon (S-40, C011-15). What is
+  rebuilt if the database is lost, and the loss of the day's numbers
+  accepted by the owner (S-41, C011-16). The serving role's rights, table
+  by table (S-42, C011-6). The store's tests get a Postgres from
+  `platform/scripts/test-database.sh` (S-43, C011-21), which resolves
+  OQ-040.
+- Changed: `ANSWER_WITHIN_SECONDS` in `ask_boris/service.py` from 58 to
+  55, and `CALL_NEEDS_SECONDS` in `ask_boris/pipeline.py` from 25 to 28
+  (S-39). The tests that name them were changed first.
+
 ## 2026-12-06
 
 - Decided: who moves the pin (OQ-038, resolved). A session proposes a

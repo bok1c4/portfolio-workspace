@@ -1,7 +1,7 @@
 # Amendments to SPEC.md: ask-boris
 
 - Status: Approved (S-1 to S-17 on 2026-12-04, S-18 to S-28 on 2026-12-05,
-  S-29 to S-37 on 2026-12-06)
+  S-29 to S-37 on 2026-12-06, S-38 to S-43 on 2026-12-07)
 - Date: 2026-12-04
 - Applies to: SPEC.md as approved on 2026-12-04, and
   `contracts/c-006-question-answering.md` (version 0.1 for S-1 to S-16,
@@ -1019,3 +1019,212 @@ and the cases. The retriever's cut-off is the starting value, 0.5
 a real index."
 
 Cost: none beyond the fixture.
+
+## S-38 to S-43: ask-boris meets C-011 version 0.2
+
+Approved by the owner in chat on 2026-12-07 ("Approve all six"). S-39
+changes SPEC.md (R-042, R-024's note and the list of starting values); the
+others change docs/design.md only.
+
+Why: `platform`'s contract C-011 version 0.2 (database access) was approved
+by the owner on 2026-12-07, to become Active once this project agrees.
+Read rule by rule, the approved design fell short of six of its rules:
+C011-6, C011-13, C011-14, C011-15, C011-16 and C011-21. Each change below
+brings the design into line with one rule. None changes C-011. One further
+point, two eval runs at once holding two writer connections (C011-14), is
+platform's and was raised with the coordinating session.
+
+### S-38: At most five database connections at once (C011-14)
+
+A change to docs/design.md only.
+
+Why: C011-14 allows a consumer at most 5 connections at once with the
+serving role in each environment. Each question holds at most one
+connection at a time. But each question runs in its own worker thread,
+and nothing limits how many run at once, so the design cannot promise 5.
+
+The text, new under "Details that matter" after "Limits on the database":
+
+"**At most five connections** (C-011, rule C011-14). The process holds at
+most 5 database connections at once, counted across every request. A
+request that needs one waits for a free place, and the waiting counts
+toward the 5 seconds allowed to connect. If no place frees in time, it is
+treated as the database not being reachable: at retrieval the result is
+'unavailable', and the write of the day's counts is given up and counted
+in telemetry. There is one process (C-001, one service). A second replica
+would need this number shared between the replicas first. In development,
+the eval run's cases are called one at a time (C-005), so they hold one
+connection."
+
+Cost: under load, questions over the fifth wait or are answered
+'unavailable'. With the daily limits of C-009 that is not expected.
+
+### S-39: The day's counts get five seconds to connect (C011-13; R-042)
+
+Changes SPEC.md (R-042: one starting value) and docs/design.md.
+
+Why: C011-13 says a consumer allows a connection attempt at least 5
+seconds, because a sleeping database must be woken. The design gives the
+write of the day's counts 2 seconds, and that write can be the request's
+first connection: a declined question never reaches retrieval. To fit 5
+seconds before the response at 60, the HTTP layer must have the result by
+second 55, not 58. On its own, that would let a late model call end up to
+about 44 seconds after the response, against R-024's bound of 45. So that
+the margin stays what it is today (about 39 seconds), no call starts with
+less than 28 seconds left instead of 25.
+
+SPEC.md, R-042, second criterion, new wording: "Given a question with less
+than 28 seconds of its 60 left (starting value), when a further model
+call, an embedding or a retry would be needed, then none is started and
+the result is **unavailable**, or **no capacity** when the call that would
+have been retried ended so (S-19, S-39)."
+
+SPEC.md, R-024, the note on the 45 seconds: "with the 25 seconds of
+R-042" becomes "with the 28 seconds of R-042".
+
+SPEC.md, the list of starting values: "25 seconds (R-042)" becomes
+"28 seconds (R-042)".
+
+docs/design.md, "Limits on the database", the last sentence, new wording:
+"A question uses at most two connections: the pipeline's, and a second,
+short one for the single write of the day's counts, which the HTTP layer
+makes just before responding. That write has 5 seconds, its connection
+included (C-011, rule C011-13)."
+
+docs/design.md, "The 60 seconds":
+- "when less than 25 seconds of the 60 remain" becomes "when less than
+  28 seconds of the 60 remain".
+- "The HTTP layer has the result at second 58 at the latest" becomes "at
+  second 55 at the latest".
+- "with a limit of 2 seconds on that write" becomes "with a limit of 5
+  seconds on that write, its connection included".
+- "It can have started at second 35 at the latest, so it ends at most
+  about 39 seconds after the response" becomes "It can have started at
+  second 32 at the latest, so it ends at most about 41 seconds after the
+  earliest forced response, at second 55".
+
+Code that follows (T-11's part, already built): `ANSWER_WITHIN_SECONDS`
+in `ask_boris/service.py` goes from 58 to 55, and the pipeline's 25
+seconds go to 28. The tests that name them are changed first.
+
+Cost: a question gets 3 seconds less before it is answered
+'unavailable', and a further call is refused 3 seconds sooner. R-022's
+targets (10 and 30 seconds) are not touched.
+
+### S-40: What the database keeps, on Neon (C011-15)
+
+A change to docs/design.md only.
+
+Why: C011-15 asks a consumer to say in its design how much it expects to
+keep, and to handle a failed write without losing what was there. The
+design still compares the size with Supabase's free plan.
+
+docs/design.md, after the table of tables, new wording: "About 600 to 900
+passages today (estimate). Search uses exact vector distance over the
+passages of one version; at that size no approximate index is needed.
+What is kept (estimates, not measured): an embedding is 1,024 numbers of
+4 bytes, about 4 KB; one version of the corpus, with its text and
+text-search vectors, is about 5 MB. Versions share every passage that did
+not change, so the versions kept (R-047) add little; even ten wholly
+different versions would be about 50 MB. The day's numbers are one row
+per day and kind. Against 1 GB on Neon's free plan, shared by every
+project in that database (C-011, rule C011-15). A write that fails for
+lack of room loses nothing: the updater's batches are committed one by
+one and a failed one is embedded again by the next run, and a failed
+write of the day's counts leaves that day's row as it was and is counted
+in telemetry."
+
+docs/design.md, risks table, the row "The database is unavailable or
+paused (Supabase pauses an idle free project, SQ-007)", new wording:
+"| The database is asleep, or its month's hours are used up (C-011, rules
+C011-13 and C011-15) | A wake adds time to a question; with the hours used
+up, every question is 'unavailable' until the next month | A wake is
+allowed for (S-39). The hours are kept low by connecting only after an
+answered model call (S-30) and are watched by platform (C011-15). Not
+solved here |"
+
+Cost: none.
+
+### S-41: What is rebuilt and what may be lost (C011-16)
+
+A change to docs/design.md only.
+
+Why: C011-16 says platform promises no backup, and that for each table a
+consumer's design says either how it is rebuilt or that its loss is
+accepted.
+
+docs/design.md, new paragraph after the table of tables:
+
+"**If the database is lost** (C-011, rule C011-16: no backup).
+(a) `embeddings`, `passages`, `index_versions` and `index_state` are
+rebuilt by running the index update at the commit that serves: by the
+next deploy in production, by the next eval run's preparation in
+development. It costs about 330 units (estimate; capped by R-019), and
+until it has run every question is 'unavailable'. Older versions are not
+rebuilt, so a rollback afterwards costs its embeddings again.
+(b) The loss of `daily_numbers` is accepted. The view gives every day from
+the day of its first row on, so a lost history shows as numbers starting
+later, never as days of zeros. Telemetry holds the last 14 days. Keeping
+the history anywhere else is OQ-027's (C-012)."
+
+The owner accepted the loss in (b) on 2026-12-07 ("Approve all six").
+
+The view's change ("from the day of its first row on") keeps R-034's
+criterion that a day with no questions is present with zeros, from the
+first row on.
+
+Cost: none.
+
+### S-42: The serving role's rights, table by table (C011-6)
+
+A change to docs/design.md only.
+
+Why: C011-6 says the migration grants the serving role what the serving
+process needs and nothing more, never the right to delete, truncate,
+alter, drop or create, and that the consumer's design lists the grants
+table by table. The design says it only in a sentence.
+
+docs/design.md, "Two database roles", the first sentence is followed by:
+
+"What the migration grants the serving role (`ask_boris_serving`; C-011,
+rules C011-4 and C011-6); the writer role (`ask_boris_writer`) owns the
+schema and everything in it:
+
+| Table | Serving role | Because |
+| --- | --- | --- |
+| `embeddings` | SELECT | Vector search |
+| `passages` | SELECT | Both searches, and the text sent to call 2 |
+| `index_versions` | SELECT | A version's passages |
+| `index_state` | SELECT; UPDATE of the last-used day only | Is the version complete; stamp the day it was used (S-31) |
+| `daily_numbers` | SELECT, INSERT, UPDATE | Add one question's counts to the day's row; adding reads the row it adds to |
+| the view over `daily_numbers` | none | Read by whatever publishes the numbers (OQ-027), not by the service |
+
+Nothing else: no DELETE, TRUNCATE, ALTER or DROP, no right to create, and
+no sequence (every key is a hash or a day). A test of the store reads the
+rights from the catalogue after the migration and compares them with this
+table."
+
+Cost: none.
+
+### S-43: Where the store's tests get a Postgres (C011-21; OQ-040)
+
+A change to docs/design.md only. It resolves OQ-040.
+
+Why: C011-21 says a consumer's tests that need a real Postgres start one
+with `platform/scripts/test-database.sh`, and that in the gate a missing
+Docker is a failure, never a skip. That answers OQ-040.
+
+docs/design.md, test strategy, the row "Store", column "Against", new
+wording: "A Postgres with vector search started for the test command by
+`platform/scripts/test-database.sh` (C-011, rule C011-21; OQ-040). The
+tests create the schema and the two roles with
+`platform/scripts/database-setup.sql`, run the migration as the writer
+role and the store's queries as the serving role. A test that would need
+the database fails when it has none; it is never skipped."
+
+`scripts/test.sh` then runs pytest under that script. A machine without
+Docker can no longer run the whole test command, as C011-21 means it.
+
+OPEN_QUESTIONS.md: OQ-040 moves to Resolved, answered by C011-21.
+
+Cost: the test command needs Docker.
