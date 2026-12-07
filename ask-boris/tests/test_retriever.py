@@ -453,3 +453,21 @@ def test_r005_through_platforms_library_a_spent_share_is_the_librarys_refusal():
             retriever.retriever(store, VERSION, cutoff=CUTOFF, now=lambda: NOW)(
                 "Where does the service run?"
             )
+
+
+# --- S-61: the merged order's constant -----------------------------------------
+
+
+def test_r036_s61_the_merged_orders_constant_is_5():
+    assert retriever.RANK_CONSTANT == 5
+
+
+def test_r036_s61_the_first_of_one_list_outranks_a_passage_both_lists_hold_in_their_middle():
+    first = _passage(1, "First by vector, not found by its words.")
+    middle = _passage(2, "Tenth in both lists.")
+    by_vector = [first, *(_passage(10 + n, f"Vector filler {n}.") for n in range(8)), middle]
+    by_text = [*(_passage(30 + n, f"Text filler {n}.") for n in range(9)), middle]
+    merged = retriever._merge(by_vector, by_text)
+    # 1 / (5 + 1) against 1 / (5 + 10) twice. With a constant of 60 the
+    # order would be the other way round (1/61 against 2/70).
+    assert merged.index(first) < merged.index(middle)

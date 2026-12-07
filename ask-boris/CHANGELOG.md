@@ -4,6 +4,19 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-07
 
+- Measured: the sixth real eval run on `main` at 32b878f, after pull
+  request 248: 265 units (80 of preparation). R-036 33 of 40, R-002 and
+  R-037 4 of 8, R-009 0 of 2. The re-pin for the profile moved about 1,200
+  lines of specifications and amendment logs into the index; replayed
+  offline, the same index with this repository's documents at the old pin
+  gives 35.
+- Changed: S-61, approved by the owner through the coordinating session
+  ("okay yea maybe go with those three parts"). Retrieval's merged order
+  uses a constant of 5, not 60; amendment logs (`spec-amendments.md`) are
+  not indexed (R-017); a header of metadata alone opens the first passage
+  of the section after it. Offline over the new index: R-036 36 of 40,
+  from 33; e1-09 is lost. The index is 2,638 passages, about 411 units,
+  and `prepare.max_units` returns to 650 by R-019's rule. Tests first.
 - Added: each answer case's steps in the eval run's log (S-60), at the
   owner's word through the coordinating session, in place of running
   S-58's command locally: the `answer` entry point prints the question,
