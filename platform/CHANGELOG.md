@@ -4,6 +4,10 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-07
 
+- Fixed: `platformctl railway sleep-test` read Railway's newest deployment,
+  which is often one Railway skipped for a commit outside the probe's watch
+  paths; the first weekly run failed on it. It now reads the active
+  deployments (OQ-074).
 - Changed: C-011 to version 1.0, Active, registered at its location. No
   rule changed; its header and "Pending questions" no longer call settled
   points pending.

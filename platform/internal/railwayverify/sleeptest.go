@@ -7,7 +7,7 @@ import (
 	"time"
 )
 
-// StatusSleeping is the status Railway gives a service's newest deployment
+// StatusSleeping is the status Railway gives a service's active deployment
 // while the service sleeps (seen in the confirm run of 2026-12-05, OQ-063).
 const StatusSleeping = "SLEEPING"
 
@@ -36,29 +36,40 @@ func (c Client) ServiceID(ctx context.Context, name string) (string, error) {
 	return "", fmt.Errorf("%w: no service %q on the project", ErrRead, name)
 }
 
-// DeploymentStatus is the status of the service's newest deployment.
+// DeploymentStatus is the status of the service's active deployment, the
+// one serving. Not the newest deployment: Railway records a deployment with
+// the status SKIPPED for every commit on main outside the service's watch
+// paths, so the newest is often one that never ran (seen in the first
+// weekly run, 2026-12-07). With several active deployments it gives
+// SLEEPING only when every one sleeps, else the first that does not.
 func (c Client) DeploymentStatus(ctx context.Context, serviceID string) (string, error) {
 	if !idForm.MatchString(c.Project) || !idForm.MatchString(c.Environment) || !idForm.MatchString(serviceID) {
 		return "", fmt.Errorf("%w: the project, environment and service must be Railway ids", ErrRead)
 	}
 	var d struct {
-		Deployments struct {
-			Edges []struct {
-				Node struct {
-					Status string `json:"status"`
-				} `json:"node"`
-			} `json:"edges"`
-		} `json:"deployments"`
+		ServiceInstance *struct {
+			ActiveDeployments []struct {
+				Status string `json:"status"`
+			} `json:"activeDeployments"`
+		} `json:"serviceInstance"`
 	}
-	q := fmt.Sprintf(`{ deployments(first: 1, input: { projectId: %q, environmentId: %q, serviceId: %q }) { edges { node { status } } } }`,
-		c.Project, c.Environment, serviceID)
-	if err := c.query(ctx, "deployments", q, &d); err != nil {
+	q := fmt.Sprintf(`{ serviceInstance(environmentId: %q, serviceId: %q) { activeDeployments { status } } }`,
+		c.Environment, serviceID)
+	if err := c.query(ctx, "active deployments", q, &d); err != nil {
 		return "", err
 	}
-	if len(d.Deployments.Edges) == 0 || d.Deployments.Edges[0].Node.Status == "" {
-		return "", fmt.Errorf("%w: the service has no deployment", ErrRead)
+	if d.ServiceInstance == nil || len(d.ServiceInstance.ActiveDeployments) == 0 {
+		return "", fmt.Errorf("%w: the service has no active deployment", ErrRead)
 	}
-	return d.Deployments.Edges[0].Node.Status, nil
+	for _, a := range d.ServiceInstance.ActiveDeployments {
+		if a.Status != StatusSleeping {
+			if a.Status == "" {
+				return "", fmt.Errorf("%w: an active deployment has no status", ErrRead)
+			}
+			return a.Status, nil
+		}
+	}
+	return StatusSleeping, nil
 }
 
 // SleepTest is R-026's second criterion: after one request and no other,
