@@ -4,6 +4,11 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-07
 
+- Added: the job `database-usage` of `daily.yml` (T-30; R-061): the Neon
+  development project's month read through Neon's API every day, with
+  development's `NEON_API_KEY`, behind `PLATFORM_DAILY_ENABLED`. The
+  scheduled-workflow check now holds each key to the environment it lives
+  in.
 - Added: eval runs in the gate send telemetry to the Grafana Cloud stack.
   The keyed eval step gets the endpoint, the instance ID and the write
   token, and `scripts/eval-step.sh` builds the Basic header Grafana
