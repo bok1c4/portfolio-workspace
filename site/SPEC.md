@@ -16,6 +16,10 @@
 - Amended: 2026-12-07, amendment S-4, approved by the owner in chat: every
   project in the home page's Work section, grouped by category; replaces
   "Selected work" (R-003), and changes R-002 and R-078 rules 1 and 2
+- Amended: 2026-12-07, amendment S-5, approved by the owner in chat:
+  aimed at systems and networking roles; a new role line (R-002, R-079),
+  systems projects first on the CV (R-079) and in Work (S-4), and the
+  C and C++ repositories as cards before they are pinned (R-070)
 
 Drafted by the `site` project session on 2026-12-06 from BRIEF.md, from
 ../shared/DECISIONS.md and ../shared/CONTRACTS.md as they stand on that day,
