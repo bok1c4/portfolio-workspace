@@ -75,7 +75,9 @@ and what it gets back.
   ../OPEN_QUESTIONS.md, OQ-079), asked for by `ask-boris`: a labelled call
   is sent at temperature 0 (C009-5), and temperature leaves "Out of scope".
   No argument changes and every conforming consumer still meets it, so the
-  minor number rises. Agreed by `ask-boris` and `evals`: pending.
+  minor number rises. `evals` agreed by message on 2026-12-07 ("agreed to
+  C-009 version 1.2"; its only calls name a model and go out as asked, and
+  its tests pass against this library). `ask-boris`: pending.
 - Written before task T-01 has finished. Every rule that rests on a
   gateway fact not yet tried with a live request says so, as
   "Unconfirmed", with the task that settles it. Every rule that rests on a
