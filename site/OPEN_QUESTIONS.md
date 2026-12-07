@@ -39,6 +39,7 @@ Unknowns are written here, never assumed. Entry format is described in
 - **OQ-049** (2026-12-07) "The fairphone work should be kept private" (the owner, 2026-12-07). S-2 reads it as: no project card or page about it; the Experience section keeps the employer and the level of description the site's `PROJECT_ARCHITECTURE.md` already allows. Is that the owner's meaning, or should Experience change too?
 - **OQ-051** (2026-12-07) The fourth card of Selected work (S-2): ask-boris, evals and platform are three; which one other project should a recruiter see first? Candidates with an architecture page: cross-shop, website-scraper, Message-Queue, fp-arena, MindLockr, PGPKeyTypeDetector, the Tokos admin panel.
 - **OQ-052** (2026-12-07) The owner's systems work in C and C++ joins the projects (the owner, 2026-12-07: "everyhting that we have built with cpp include it in as well"; chose the four projects HTTP-Proxy, Password-Manager, micro-http-server and Server-Client-Communication, not the practice repositories). Under S-2 a repository is shown once it is in ask-boris's pin file (R-070, R-074), so nothing in the site's spec changes. Needed first: each README rewritten from its code in the structure of the other five (what it is, how it works with a diagram, design decisions, running it, scaling and next steps), which the owner asked for; then the four added to the pin file (P-019). Two have a one-line README today, and none has a diagram.
+- **OQ-053** (2026-12-07) The Tokos page's diagram. Found by the coordinating session's review of S-2: R-073 asks for "a diagram of the parts those two name" (the profile and the owner's text), while R-078 rule 6 says the site draws no diagram of its own and every diagram comes from a named source document. As written, the Tokos diagram breaks rule 6. Proposed: the owner's text for the Tokos page, recorded in the site repository's `CONTENT_REVIEW.md`, holds the diagram, so it has a named source and rule 6 holds unchanged; R-073 is reworded to say so (a small amendment, S-3). The other way is to carve R-073 out of rule 6. Needed before T-32.
 
 ## Resolved
 
@@ -181,15 +182,15 @@ Unknowns are written here, never assumed. Entry format is described in
 - **P-016** (2026-12-07) File: CONTRACTS.md
   Change: add an entry "Other repositories: which of the owner's other public repositories, at which commits and which of their files, are shown and indexed", provider `ask-boris` (its `sources/sources.yaml`, entries of kind `other_repository`), consumer `site`. Proposed, with S-2.
   Reason: S-2 and ADR-0007 have the site read that file; an interface between two projects exists only once it is in the register (root rule 2). ask-boris's pin rules (OQ-038) then also move what the site shows.
-  Status: Proposed
+  Status: Applied 2026-12-07 (workspace pull request 239), as C-015 "Other repositories" (Proposed)
 - **P-017** (2026-12-07) File: CONTRACTS.md, the note on C-014 (for `ask-boris`)
   Change: say that the site's project pages of other repositories repeat the README and documents ask-boris already indexes from those repositories, so ask-boris need not read them as site pages; and that S-2 removes the home page's sections "Skills" and "How I work with AI" (anchors `/#capabilities` and `/#ai`), so they are no longer source material.
   Reason: ask-boris uses the site's pages as source material and may cite them (C-006, rule C006-10).
-  Status: Proposed
+  Status: Applied 2026-12-07 (workspace pull request 239), in the note on C-014
 - **P-018** (2026-12-07) File: DECISIONS.md
   Change: record the owner's decisions of 2026-12-07 once S-2 is approved: the site lists every project the owner may show, each with its architecture, in place of the skills tree and "How I work with AI"; the Fairphone work and the crypto store stay private; the Tokos admin panel may be described from the owner's own words, without its repositories or partner.
   Reason: they bind `site` and `ask-boris` (whose profile and sources describe the same projects).
-  Status: Proposed
+  Status: Applied 2026-12-07 (workspace pull request 239), as D-074
 - **P-019** (2026-12-07) File: `ask-boris/sources/sources.yaml` (for `ask-boris`)
   Change: once their READMEs are rewritten and merged, add `bok1c4/HTTP-Proxy`, `bok1c4/Password-Manager`, `bok1c4/micro-http-server` and `bok1c4/Server-Client-Communication` as `other_repository` entries, each with `README.md` and any architecture document it gains, pinned at the merged commit.
   Reason: the owner wants the systems work on the site and in ask-boris's answers (site OQ-052); under S-2 and ADR-0007 the site shows exactly the pinned repositories.

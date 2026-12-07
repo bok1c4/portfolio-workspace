@@ -4,6 +4,9 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-07
 
+- Changed: P-016 to P-018 marked Applied (C-015, the note on C-014,
+  D-074; workspace pull request 239). OQ-053 added: the Tokos diagram
+  against R-078 rule 6, found in the coordinating session's review.
 - Decided: the role line for the hero and the CV, chosen by the owner
   (OQ-050); the four C and C++ systems projects join the projects once
   their READMEs are rewritten and pinned (OQ-052, P-019).
