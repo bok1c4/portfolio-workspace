@@ -4,6 +4,16 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-07
 
+- Added: the real run of the eval entry points (S-37) and the eval
+  command in `platform.yaml`, the first part of design task T-14, at the
+  owner's word relayed on 2026-12-07 ("Yes, start T-14"). Outside a dry
+  run, `prepare` reads the pinned sources from GitHub, brings the tables up
+  to date and updates the development index as the writer role, and the
+  cases search it as the serving role; without both database keys it
+  fails before anything is called. Proven against the throwaway Postgres
+  of C011-21; the harness's dry run of the 55 cases passes. Merging this
+  starts the first real eval run on `main`. The owner accepted its
+  readings (OQ-070).
 - Agreed: C-009 version 0.6, at platform's request on 2026-12-07. A named
   model with an image is refused (ask-boris sends none), and C009-29 now
   lets development and eval runs send material the owner has published,

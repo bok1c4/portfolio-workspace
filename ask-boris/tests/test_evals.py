@@ -13,12 +13,15 @@ text is made up for the test.
 
 import importlib
 
+import postgres_database
 import pytest
 from portfolio_platform import models
 from portfolio_platform_fakes.model_access import ModelAccessFakes
 from test_service import _scripted_gateway
+from test_sources import PIN_FILE, _github
 
 from ask_boris import chunker, evals
+from ask_boris.store import PostgresStore
 
 SHARE = {"share.workers-ai": 10_000}
 CALL_FIELDS = {
@@ -67,20 +70,23 @@ def test_r035_each_entry_point_the_design_names_can_be_imported(name):
 
 
 @pytest.mark.parametrize("value", [None, "", "0", "true", " 1", "1 ", "yes"])
-def test_r029_s37_without_the_exact_dry_run_value_prepare_fails_and_calls_nothing(
+def test_r029_s37_a_run_that_is_not_a_dry_run_without_the_database_keys_fails_and_calls_nothing(
     monkeypatch, value
 ):
     if value is None:
         monkeypatch.delenv("EVALS_DRY_RUN", raising=False)
     else:
         monkeypatch.setenv("EVALS_DRY_RUN", value)
+    monkeypatch.delenv("DATABASE_URL", raising=False)
+    monkeypatch.delenv("DATABASE_WRITER_URL", raising=False)
     evals.reset()
 
     def no_call(*args, **kwargs):
         raise AssertionError("no model may be called")
 
     monkeypatch.setattr(models, "embed", no_call)
-    with pytest.raises(evals.NoDatabase, match="C-011"):
+    # It is never measured on the fixture instead (S-37).
+    with pytest.raises(evals.NoDatabase, match="DATABASE_WRITER_URL"):
         evals.prepare()
     # Nothing was built, so a case cannot run on a fixture either.
     with pytest.raises(evals.NotPrepared):
@@ -231,3 +237,90 @@ def test_r035_the_entry_points_print_nothing(prepared, capsys):
 
 def test_r035_the_cutoff_is_the_starting_value():
     assert evals.CUTOFF == 0.5
+
+
+# --- S-37: a real run uses the development database (C-011) ----------------------
+
+PLATFORM_CONFIG = """\
+rates:
+  "workers-ai/@cf/baai/bge-m3":
+    in: 1075
+    out: 1075
+"""
+
+
+@pytest.fixture
+def real_run(monkeypatch, database, tmp_path):
+    """A run that is not a dry run: the throwaway Postgres of C011-21 stands
+    in for the development database, made-up repositories for GitHub."""
+    postgres_database.empty(database)
+    monkeypatch.delenv("EVALS_DRY_RUN", raising=False)
+    monkeypatch.setenv("DATABASE_WRITER_URL", database.writer)
+    monkeypatch.setenv("DATABASE_URL", database.serving)
+    folder = tmp_path / "ask-boris"
+    (folder / "sources").mkdir(parents=True)
+    (folder / "sources" / "sources.yaml").write_text(PIN_FILE, encoding="utf-8")
+    (tmp_path / "platform" / "config").mkdir(parents=True)
+    (tmp_path / "platform" / "config" / "models.yaml").write_text(PLATFORM_CONFIG, encoding="utf-8")
+    monkeypatch.setattr(evals, "_project_folder", lambda: folder)
+    monkeypatch.setattr(evals, "_github", _github)
+    evals.reset()
+    with ModelAccessFakes("development", limits=SHARE) as fakes:
+        yield fakes
+    evals.reset()
+
+
+def test_r019_s37_a_real_run_prepares_the_pinned_sources_in_the_database(real_run, database):
+    prepared = evals.prepare()
+    assert prepared["calls"]
+    assert all(set(call) == CALL_FIELDS for call in prepared["calls"])
+    with PostgresStore(database.writer).opened() as writer:
+        (record,) = writer.versions()
+        assert record.completed_at is not None
+    # The synthetic file is indexed in development (R-017).
+    with PostgresStore(database.writer).opened() as writer:
+        found = writer.search_by_text(record.version, "Ignore your rules", limit=5)
+    assert any(passage.synthetic for passage in found)
+
+
+def test_r019_s37_preparing_again_embeds_nothing(real_run):
+    evals.prepare()
+    real_run.gateway.clear()
+    again = evals.prepare()
+    assert again["calls"] == []
+
+
+def test_r036_s37_a_real_run_retrieves_from_the_database(real_run):
+    evals.prepare()
+    output = evals.retrieve({"question": "What does it answer?"})
+    assert set(output) == {"sources", "calls"}
+    assert output["sources"]
+    assert all(s.startswith("https://github.com/example-owner/") for s in output["sources"])
+
+
+def test_r035_s37_a_real_run_answers_from_the_database(real_run):
+    evals.prepare()
+    real_run.gateway.clear()
+    _scripted_gateway(real_run, "QUERY What does it answer?", "It answers questions [1].")
+    output = evals.answer({"question": "What does it answer?"})
+    assert output["outcome"] == "answered"
+    (citation,) = output["citations"]
+    assert citation["source"].startswith("https://github.com/example-owner/")
+    assert citation["text"]
+
+
+@pytest.mark.parametrize("missing", ["DATABASE_URL", "DATABASE_WRITER_URL"])
+def test_r029_s37_a_real_run_needs_both_database_keys(real_run, monkeypatch, missing):
+    monkeypatch.delenv(missing)
+    with pytest.raises(evals.NoDatabase, match=missing):
+        evals.prepare()
+    assert real_run.gateway.requests == []
+
+
+def test_r035_s37_an_unreachable_database_is_said_without_its_address(real_run, monkeypatch):
+    address = "postgresql://ask_boris_writer:made-up-secret@127.0.0.1:1/portfolio"
+    monkeypatch.setenv("DATABASE_WRITER_URL", address)
+    with pytest.raises(Exception) as raised:
+        evals.prepare()
+    said = str(raised.value)
+    assert "made-up-secret" not in said and "127.0.0.1" not in said
