@@ -9,8 +9,8 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
   `chat_template_kwargs: {enable_thinking: false}` on every labelled call,
   never OpenRouter's `reasoning` object, which the fallback refuses; a
   named-model call is unchanged. Implements C-009 version 1.1, which says
-  so and warns that the fallback still reasons; 1.1 takes effect once
-  `ask-boris` and `evals` agree. Seen working on the real gateway in
+  so and warns that the fallback still reasons; agreed by `ask-boris` and
+  `evals` by message on 2026-12-07. Seen working on the real gateway in
   `confirm` runs 47769283061 and 47770844088.
   Decided: the owner, in chat on 2026-12-07 ("Approve, build it").
 - Confirmed (OQ-078, `confirm` run 47769283061): gemma answers a whole
