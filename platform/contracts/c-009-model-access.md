@@ -65,7 +65,9 @@ and what it gets back.
   ../OPEN_QUESTIONS.md, OQ-078): a labelled call asks its model not to
   reason, so `max_output_tokens` holds the answer (C009-5). No argument
   changes and every conforming consumer still meets it, so the minor number
-  rises. Agreed by `ask-boris` and `evals`: pending.
+  rises. `ask-boris` agreed by message on 2026-12-07 ("Agreed to C-009
+  version 1.1"; it calls labelled models only, and a cut fallback answer
+  is a fault of its call, retried once). `evals`: pending.
 - Written before task T-01 has finished. Every rule that rests on a
   gateway fact not yet tried with a live request says so, as
   "Unconfirmed", with the task that settles it. Every rule that rests on a
