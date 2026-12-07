@@ -41,9 +41,9 @@ from ask_boris.chunker import Passage
 from ask_boris.results import Result
 
 # SPEC.md R-042, starting values: a question ends within 60 seconds, and no
-# call of the library is started with less than 25 of them left.
+# call of the library is started with less than 28 of them left (S-39).
 TOTAL_SECONDS = 60.0
-CALL_NEEDS_SECONDS = 25.0
+CALL_NEEDS_SECONDS = 28.0
 
 # SPEC.md R-021 and docs/design.md.
 SCOPE_MAX_OUTPUT_TOKENS = 100
