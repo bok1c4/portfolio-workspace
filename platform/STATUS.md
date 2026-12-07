@@ -26,7 +26,7 @@ contract is agreed with every consumer whose approved spec refers to it.
 | T-00, T-24 | History scan before going public; the owner's checklist |
 | T-01, T-02 | Gateway and count store confirmed on the development account (OQ-046, OQ-047, OQ-058, OQ-059) |
 | T-03 | Railway confirmed in part: API reads, sleeping, "Wait for CI" with a skipped and a failing check, `X-Real-Ip` (OQ-063, OQ-076) |
-| T-04 | Which usage figures a program can read (OQ-077): Cloudflare, GitHub, Railway and Neon yes; OpenRouter typed by the owner; Grafana not yet asked |
+| T-04 | Which usage figures a program can read (OQ-077): Cloudflare, GitHub, Railway and Neon yes; OpenRouter and Grafana read on their pages each month (both 0 USD so far) |
 | T-05a to T-05c | C-001, C-002, C-009 |
 | T-06, T-07 | `platformctl validate`, `railway plan`, `keys check`, the key record |
 | T-08, T-17 | The `gate` workflow, the key scans, the sample service and its deploy |
@@ -57,7 +57,8 @@ contract is agreed with every consumer whose approved spec refers to it.
 - OQ-052 (a), a named model with an image; OQ-054 (a), where the gateway
   token's expected id comes from; OQ-061 (h), C009-29 and the owner's
   published material in development.
-- One read of Grafana's usage with the production read token (OQ-077).
+- Whether Grafana's usage is read by a program at go-live, with the rotated
+  read token; read by hand on 2026-12-07 instead (OQ-077).
 - After 2026-12-17, a look at Grafana's plan (checklist Group 4).
 - Go-live: rotate both sets of keys (checklist Group 10), deploy the
   production store, turn on the monthly and production-store switches,
