@@ -14,8 +14,8 @@
 # The second part of T-01 (the dynamic route with a live request, embeddings,
 # image input, a tool call and a JSON-schema answer per model) is the section
 # "T-01, second part" below. The Railway checks of T-03 are in
-# `confirm-railway.sh`, with their own job. Not covered yet: the usage
-# figures of T-04.
+# `confirm-railway.sh`, with their own job, and the usage figures of T-04
+# in `confirm-usage.sh`.
 set -u
 
 ACCOUNT="45269997070c24d696e17209fea4b432"

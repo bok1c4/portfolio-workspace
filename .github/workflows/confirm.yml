@@ -74,6 +74,11 @@ on:
         type: boolean
         required: false
         default: false
+      usage_figures:
+        description: Also ask Cloudflare's analytics and GitHub how usage can be read (T-04)
+        type: boolean
+        required: false
+        default: false
 
 permissions:
   contents: read
@@ -198,3 +203,26 @@ jobs:
           NEON_API_KEY: ${{ secrets.NEON_API_KEY }}
         # portfolio-dev (design-databases.md; the project id is not a secret).
         run: platformctl database usage --project still-queen-56991891
+
+  # T-04: how Cloudflare's and GitHub's usage figures can be read by a
+  # program. Off unless asked for. Development's two Cloudflare tokens that
+  # are not the gateway's, and the workflow's own token, which may read
+  # actions; every request only reads.
+  usage-figures:
+    if: github.ref == 'refs/heads/main' && inputs.usage_figures
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    environment: development
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Ask Cloudflare's analytics and GitHub, with the development keys
+        env:
+          CLOUDFLARE_EDIT_TOKEN: ${{ secrets.CLOUDFLARE_EDIT_TOKEN }}
+          CLOUDFLARE_D1_TOKEN: ${{ secrets.CLOUDFLARE_D1_TOKEN }}
+          GH_TOKEN: ${{ github.token }}
+        run: bash platform/scripts/confirm-usage.sh

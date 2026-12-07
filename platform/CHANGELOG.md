@@ -4,6 +4,13 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-07
 
+- Changed: `PLATFORM_DAILY_ENABLED` and `PLATFORM_WEEKLY_ENABLED` set to
+  `true`; the first `daily` run passed on the real accounts (OQ-074).
+  Decided: the owner, in chat on 2026-12-07 ("okay lets go with these
+  three").
+- Added: `scripts/confirm-usage.sh` and the `confirm` job `usage-figures`
+  (T-04): read-only questions to Cloudflare's analytics and GitHub about
+  how usage can be read by a program. Not run yet (OQ-077).
 - Fixed: `platformctl railway sleep-test` read Railway's newest deployment,
   which is often one Railway skipped for a commit outside the probe's watch
   paths; the first weekly run failed on it. It now reads the active
