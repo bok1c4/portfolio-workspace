@@ -1,0 +1,21 @@
+{
+  "format_version": 1,
+  "document": "result",
+  "id": "20261207T080020Z-c3bdb22",
+  "project": "ask-boris",
+  "kind": "eval",
+  "commit": "c3bdb2283fd13023a45459b9fe4bfff175860888",
+  "ran_at": "2026-12-07T08:00:20Z",
+  "harness_version": "0.1.0",
+  "verdict": "did_not_finish",
+  "reason": "no_result",
+  "reason_detail": "The job ended without leaving a result: it was cut off, failed before it could write one, or its command ended without writing one.",
+  "usage": {
+    "workers_ai_units": 0.0,
+    "openrouter_requests": 0,
+    "estimated": false,
+    "limit_workers_ai_units": 1000,
+    "limit_openrouter_requests": 5,
+    "lower_bound": true
+  }
+}
