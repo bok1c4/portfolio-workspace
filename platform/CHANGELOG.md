@@ -8,8 +8,8 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
   S-13 to R-017; OQ-079, asked for by `ask-boris`). `portfolio_platform.models`
   adds `temperature: 0` beside S-12's switch, and no seed; a named-model
   call is unchanged. Implements C-009 version 1.2, which also warns that
-  the hard model may still vary; 1.2 takes effect once `ask-boris` and
-  `evals` agree. Seen on the real gateway in `confirm` run 47786293268.
+  the hard model may still vary; agreed by `ask-boris` and `evals` by
+  message on 2026-12-07. Seen on the real gateway in `confirm` run 47786293268.
   Decided: the owner, in chat on 2026-12-07 ("Approve, build it").
 - Changed: `confirm`'s `reasoning_check` input also checks a temperature
   of 0 (OQ-079, asked by `ask-boris`): three answers per model at 0, with
