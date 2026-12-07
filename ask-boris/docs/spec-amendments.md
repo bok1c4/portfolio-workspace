@@ -1,7 +1,7 @@
 # Amendments to SPEC.md: ask-boris
 
 - Status: Approved (S-1 to S-17 on 2026-12-04, S-18 to S-28 on 2026-12-05,
-  S-29 to S-37 on 2026-12-06, S-38 to S-54 on 2026-12-07)
+  S-29 to S-37 on 2026-12-06, S-38 to S-55 on 2026-12-07)
 - Date: 2026-12-04
 - Applies to: SPEC.md as approved on 2026-12-04, and
   `contracts/c-006-question-answering.md` (version 0.1 for S-1 to S-16,
@@ -1432,4 +1432,29 @@ row says so: "the expected document is cited, or, where several
 documents of one project answer it, every citation is one of them".
 Counted offline on the third run's own answers, 7 of the 8 answer cases
 would then pass; e2-07 is a real miss.
+
+## S-55: at most two passages of one document
+
+Approved by the owner in chat on 2026-12-07, through the coordinating
+session ("Yes, ask it": a retrieval fix, proven offline at 34 or more of
+40, before pull request 238 is merged), and measured on this machine at
+the owner's word ("Yes, measure locally"; OQ-081). A change to
+docs/design.md only; R-036's threshold, the cases' questions and their
+expected documents are unchanged.
+
+Why: retrieval chose up to 6 passages within 2,000 estimated tokens in
+merged order, and the passages of one long document often filled the
+budget, so it returned 3.65 documents a question on average, where R-036
+looks at the first 5. Passages are now taken in merged order, at most 2 of
+one document. That keeps a document's two best sections together, an
+ADR's decision beside its context, and gives the answering call more
+documents to cite.
+
+Measured with the open bge-m3 model on this machine over the 2,513 pinned
+passages (as the development index holds them), with the retriever's own
+code: 32 of 40 as built (the third real run had 33), 34 of 40 with this
+change, 4.33 documents a question instead of 3.48. At most one passage a
+document gave 36, but leaves an ADR only its title section, so it is not
+taken. Searching 40 passages a list (31) or another rank constant (32) did
+not help. Not measured: answers, which only a run shows.
 

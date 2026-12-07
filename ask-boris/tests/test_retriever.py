@@ -258,6 +258,29 @@ def _many(count: int, chars: int):
     return vectors
 
 
+def test_r036_s55_at_most_two_passages_of_one_document_are_chosen():
+    # Five sections of one document lie nearest the query; three other
+    # documents a little further. Taking every section of the first would
+    # leave a single document for the answer and for R-036 (OQ-081).
+    big = chunker.chunk(
+        Source(
+            kind="repository",
+            repository="bok1c4/portfolio-workspace",
+            commit="a" * 40,
+            path="docs/big.md",
+            text="# Big\n\n"
+            + "".join(f"## Part {n}\n\nThe service runs here, part {n}.\n\n" for n in range(5)),
+        )
+    )
+    assert len({p.url for p in big}) >= 5
+    others = [_passage(n, f"Other text number {n}.") for n in range(1, 4)]
+    vectors = {p: (1.0, 0.0, 0.0) for p in big} | {p: (0.9, 0.1, 0.0) for p in others}
+    found = _retrieve(_store(vectors), "kubernetes")
+    paths = [p.path for p in found.passages]
+    assert paths.count("docs/big.md") == retriever.MAX_PER_DOCUMENT == 2
+    assert set(paths) == {"docs/big.md", *(p.path for p in others)}
+
+
 def test_r021_at_most_six_passages_are_chosen():
     found = _retrieve(_store(_many(10, 200)), "kubernetes")
     assert len(found.passages) == 6

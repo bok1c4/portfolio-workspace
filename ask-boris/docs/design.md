@@ -56,6 +56,9 @@
 - Amended: 2026-12-07, change S-54, approved by the owner in chat after the
   third real eval run ("Yes, both"; OQ-080 (a), (b)): an answer case's
   citations are checked by document ("An eval run")
+- Amended: 2026-12-07, change S-55 to this design, approved by the owner
+  in chat (OQ-081): at most 2 passages of one document are chosen
+  ("Retrieval")
 - Last updated: 2026-12-07
 - Revised: 2026-12-05, four times, after rounds of independent review. What
   changed, finding by finding, is in ../CHANGELOG.md.
@@ -268,7 +271,8 @@ Details that matter:
   words of the question it holds, of how rare each is among the version's
   passages: the natural logarithm of one more than their number over the
   number that hold the word. Ties go by passage hash; both stores rank alike (S-47).
-  Passages are taken in merged order until 6
+  Passages are taken in merged order, at most 2 of one document (S-55),
+  until 6
   are chosen or 2,000 estimated tokens are filled, a passage counted as
   platform's library counts it: its characters as JSON, divided by 4
   (S-46). The question's database
@@ -1075,6 +1079,7 @@ record):
 | S-52 | The scope rules test the language first and count hiring questions as in scope (a change to this design) | "Call 1"; R-006, R-007, R-010; T-19 |
 | S-53 | A retrieval case's source is a document, and `retrieve` returns each document once (a change to this design) | "An eval run"; R-036; T-13 |
 | S-54 | An answer case's citations are checked by document; `answer` gives each citation's document as its source (the spec's eval plan) | "An eval run"; R-002, R-003; T-13 |
+| S-55 | At most 2 passages of one document are chosen for the answering call and for retrieval's result (a change to this design) | "Retrieval"; R-021, R-036; T-07 |
 
 Decision records, all Accepted 2026-12-05: ADR-0001 (two calls, not an agent loop),
 ADR-0002 (Postgres with vector and text search, merged), ADR-0003 (sources

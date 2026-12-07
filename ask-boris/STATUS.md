@@ -68,7 +68,7 @@ owner on 2026-12-06 with S-33 and S-34, answers the site's seven points
 
 - C-011 is Active since 2026-12-07. The Postgres half of T-05 is built; next, the day's numbers of T-11, and a real eval run's preparation on the development database (T-13). `platform` gives the gate's `evals` job a concurrency group per project (C011-14) and marks the contract file 1.0.
 - The owner accepted every recorded reading on 2026-12-07 (OQ-047 to OQ-068, except OQ-050, OQ-052 and OQ-060 (c), which are with `platform` and `evals`). S-46 (a passage weighed as the library weighs it; no answering call above 3,000 estimated tokens) is to be built in the retriever and the pipeline.
-- Real eval runs on 2026-12-07: 29, 29 and 26 of 55, then 42 of 55 once platform's library stopped gemma reasoning inside the output limit (C-009 1.1; gate run 47776229668). Met: R-005, R-006, R-007, R-010. In review: S-54, answers' citations checked by document, with a defect in three allowed lists corrected (OQ-080 (a), (b)). Still the owner's: OQ-080 (c), (d). Merging starts a run. Open: OQ-076, OQ-080.
+- Real eval runs on 2026-12-07: 29, 29 and 26 of 55, then 42 of 55 once platform's library stopped gemma reasoning inside the output limit (C-009 1.1; gate run 47776229668). Met: R-005, R-006, R-007, R-010. In review in pull request 238: S-54 (answers' citations checked by document, three allowed lists corrected, e2-01 and e2-06 widened) and S-55 (at most 2 passages of one document; offline, R-036 34 of 40). Still the owner's: OQ-080 (c), (d). Merging starts a run. Open: OQ-076, OQ-080.
 - What else is left needs T-03 and T-13 (T-12, T-14).
 - `platform` answers proposals P-008 and P-010 (its OQ-064).
 

@@ -4,6 +4,11 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-07
 
+- Changed: S-55, at most 2 passages of one document are chosen, at the
+  owner's word through the coordinating session (a retrieval fix proven
+  offline at 34 or more before pull request 238 is merged). Measured with
+  bge-m3 run on this machine over the pinned passages: R-036 34 of 40 by
+  document, from 32 as built (OQ-081). Test first.
 - Measured: the third real eval run on `main` at c3bdb22, with C-009 1.1
   turning gemma's reasoning off: 42 of 55, 282 units. Every answer case
   answered; R-005, R-006, R-007 and R-010 met. Reading: OQ-080.
