@@ -4,6 +4,15 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-07
 
+- Measured: the fourth real eval run on `main` at b136f2b: 46 of 55, 256
+  units; R-036 met at 34 of 40. Reading: OQ-082.
+- Changed: after the fourth run, approved by the owner in chat on
+  2026-12-07 ("Yes, all of it"). S-56: a rewrite only resolves what the
+  question refers to. S-57: a question with no earlier turns is retrieved
+  as the visitor asked it, while the answering call still gets the rewrite
+  (R-030). e2-04 and e2-08 widened: every citation must be one of the
+  documents they list. Asked of platform: a temperature of 0 on labelled
+  calls. Tests first.
 - Changed: S-55, at most 2 passages of one document are chosen, at the
   owner's word through the coordinating session (a retrieval fix proven
   offline at 34 or more before pull request 238 is merged). Measured with

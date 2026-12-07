@@ -270,8 +270,9 @@ def test_r009_only_the_most_recent_turns_that_fit_2800_characters_are_sent():
 
 def test_r009_the_rewritten_question_is_cut_to_300_characters():
     script, retrieval = Script("QUERY " + "w" * 400, "A [1]."), Retrieval(FOUND)
-    _handle(script, retrieval)
+    _handle(script, retrieval, turns=TURNS)
     assert retrieval.queries == ["w" * 300]
+    assert "w" * 301 not in script.input_of(1)
 
 
 # --- R-030: what is sent is material, never instructions --------------------
@@ -326,7 +327,7 @@ def test_r030_a_first_output_that_is_neither_form_is_a_fault_and_is_never_shown(
 def test_r030_a_query_whose_text_is_a_reason_to_decline_is_searched_not_declined(reason):
     # `QUERY out_of_scope` is a query, however odd: only `DECLINE` declines.
     script, retrieval = Script(f"QUERY {reason}", "A [1]."), Retrieval(FOUND)
-    outcome = _handle(script, retrieval)
+    outcome = _handle(script, retrieval, turns=TURNS)
     assert outcome.result.kind == "answered"
     assert retrieval.queries == [reason]
 
@@ -553,6 +554,30 @@ def test_r010_s52_the_language_is_tested_first_whatever_the_question_is_about():
     assert "If the question is not written in English" in rules
     assert "whatever it is about" in rules
     assert rules.index("DECLINE not_english") < rules.index("In scope")
+
+
+def test_r009_s56_a_rewrite_only_resolves_what_the_question_refers_to():
+    script = Script("QUERY q", "A [1].")
+    _handle(script)
+    rules = script.calls[0][0][0]["content"]
+    assert "adds nothing else from the earlier turns" in rules
+
+
+def test_r036_s57_with_no_earlier_turns_retrieval_uses_the_question_as_asked():
+    script = Script("QUERY Where is the ask-boris service hosted these days?", "A [1].")
+    retrieval = Retrieval(FOUND)
+    _handle(script, retrieval, question="How is ask-boris hosted?")
+    assert retrieval.queries == ["How is ask-boris hosted?"]
+    # The answering call still gets the rewrite, never the visitor's wording (R-030).
+    assert "Where is the ask-boris service hosted these days?" in script.input_of(1)
+
+
+def test_r009_s57_a_follow_up_is_retrieved_and_answered_by_its_rewrite():
+    script = Script("QUERY How is ask-boris tested?", "A [1].")
+    retrieval = Retrieval(FOUND)
+    _handle(script, retrieval, question="And how is that tested?", turns=TURNS)
+    assert retrieval.queries == ["How is ask-boris tested?"]
+    assert "How is ask-boris tested?" in script.input_of(1)
 
 
 def test_r007_s52_hiring_questions_are_in_scope():

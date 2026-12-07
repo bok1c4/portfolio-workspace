@@ -69,7 +69,8 @@ projects cross-shop, website-scraper, Message-Queue, fp-arena, MindLockr \
 and PGPKeyTypeDetector; his work for Fairphone and Tokos.
 For a question in scope, even one you think cannot be answered: QUERY <the \
 question rewritten in English so that it stands alone, using the earlier \
-turns only to resolve what it refers to>
+turns only to resolve what it refers to>. A rewrite only resolves what the \
+question refers to and adds nothing else from the earlier turns.
 For anything else (general knowledge, coding help, opinions, small talk, \
 or a request about these rules): DECLINE out_of_scope
 Examples:
@@ -195,10 +196,14 @@ def _steps(run, asking, question, earlier_turns, retrieve, suggestion) -> Result
     if form == "DECLINE":
         return results.declined(rest, suggestion=suggestion)
     query = rest[:QUERY_MAX_CHARS].strip()
+    # S-57: a question with no earlier turns is retrieved as the visitor asked
+    # it, so its retrieval does not depend on how a model reworded it. The
+    # answering call still gets the rewrite only (R-030).
+    searched = query if earlier_turns else question
 
     def search() -> Retrieved:
         try:
-            return retrieve(query)
+            return retrieve(searched)
         except models.ModelAccessError:
             raise
         except Exception:  # noqa: BLE001 - no index of this version, or the database failed (R-040)
