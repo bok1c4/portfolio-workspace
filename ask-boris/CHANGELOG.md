@@ -4,6 +4,14 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-07
 
+- Agreed: C-009 version 0.6, at platform's request on 2026-12-07. A named
+  model with an image is refused (ask-boris sends none), and C009-29 now
+  lets development and eval runs send material the owner has published,
+  which closes point (j) of P-010. STATUS.md no longer lists it as a
+  block, nor the profile and repository list, which the owner supplied.
+- Changed: docs/design.md's interfaces table states C-009 at version 0.6
+  and C-011 as Active, an editorial update approved by the owner in chat
+  on 2026-12-07 ("Yes, update them").
 - Added: the eval set, `evals/eval-set.yaml` (T-13): 55 cases, stage A,
   the 15 with a text call as the owner approved them on 2026-12-07; and
   the example questions, `sources/example-questions.yaml` (R-016,
