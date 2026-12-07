@@ -4,6 +4,11 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-07
 
+- Agreed: C-009 version 0.6, at platform's request on 2026-12-07. A named
+  model with an image is refused (ask-boris sends none), and C009-29 now
+  lets development and eval runs send material the owner has published,
+  which closes point (j) of P-010. STATUS.md no longer lists it as a
+  block, nor the profile and repository list, which the owner supplied.
 - Added: S-35's rewrite of expected sources, in the keyless version
   command at the owner's word in chat on 2026-12-07 ("Yes, build it").
   `write` moves the commit of every link in `evals/eval-set.yaml` to its

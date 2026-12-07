@@ -85,13 +85,10 @@ For the build:
 - C-006 is Active since 2026-12-06 (D-069); version 0.6 waits on the
   site's agreement. The site's origin is `https://bok1c4.com`; the
   service's public address is open (OQ-032).
-  C-001, C-002, C-005 and C-009 are Active since 2026-12-05 (D-069). The
+  C-001, C-002, C-005 and C-009 are Active since 2026-12-05 (D-069); C-009
+  is at version 0.6 since 2026-12-07, which lets development send material
+  the owner has published (C009-29; this project agreed). The
   harness behind C-005 has a dry run; a real run is not built yet.
-- C-009's rule C009-29 still says "synthetic only"; D-049 is amended to
-  allow published material in development and eval runs (OQ-028), and the
-  rule is `platform`'s to change.
-- The source material the owner supplies: the profile and the list of other
-  repositories (OQ-017).
 - Going live waits on a verified judge: the owner's labelled answers, and a
   judge model allowed by `platform` and verified by `evals` (OQ-035).
 - Nothing is measured; every starting value is to be set again after the
