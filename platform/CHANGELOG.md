@@ -4,6 +4,7 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-07
 
+- Changed: STATUS.md brought up to date (it described the code of 2026-12-04): gates, contracts, what is built, the switches, and what waits on the owner. Documents only.
 - Confirmed (T-04): Cloudflare's analytics give Workers AI units, D1,
   Worker and gateway figures per day to the development edit token, and
   refuse the D1 token; GitHub bills no Actions time for this public
