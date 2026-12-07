@@ -26,11 +26,22 @@ chose this (OQ-035, P-014).
 
 ## Next
 
-- T-04: the workflow that tests, measures and deploys, with the timer of
-  T-05. Needs the owner's one-time steps first (OQ-018, ADR-0006). Until
-  then Vercel deploys from Git and a change in the workspace shows on the
-  site only at the site's next deploy.
-- T-16: page scores, measured by that workflow.
+- T-04 with the timer of T-05 is written as `bok1c4/prtf` pull request
+  38: one workflow that tests, verifies the real build, and deploys.
+  Its tests and real-page check pass; the upload itself is untried.
+- Before it is merged, the owner's one-time setup in `bok1c4/prtf`, in
+  this order (ADR-0006, OQ-018):
+  1. `Preview` environment: required reviewer, the owner.
+  2. `Production` environment: deployment branch `main` only.
+  3. A Vercel token, created and stored by the owner as the environment
+     secret `VERCEL_TOKEN` in both.
+  4. Repository variables `VERCEL_PROJECT_ID` and `VERCEL_ORG_ID`.
+  5. Ruleset `main`: add `test` to the required checks.
+  6. Ruleset `main`: remove `Vercel` from the required checks. Pull
+     request 38 turns off Vercel's Git builds, so it gets no `Vercel`
+     check and cannot be merged while one is required.
+- After the merge, the owner confirms in Vercel that the deploy came from
+  the workflow. Then T-16: page scores.
 
 ## How work lands in `bok1c4/prtf`
 
