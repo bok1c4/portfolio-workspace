@@ -4,6 +4,12 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-07
 
+- Measured: the first real eval run, gate run 47758405107 on `main` at
+  ae8e95b, failed on quality: 29 of 55 cases passed (R-036 22 of 40;
+  R-002 and R-037 1 of 8; R-009 0 of 2; R-005, R-007 and R-030 one case
+  short; R-006 and R-010 met). Preparation 435 units, cases 130. The
+  diagnosis, from the published result and an offline look at the pinned
+  passages with no model call, is OQ-071 to OQ-076.
 - Added: the real run of the eval entry points (S-37) and the eval
   command in `platform.yaml`, the first part of design task T-14, at the
   owner's word relayed on 2026-12-07 ("Yes, start T-14"). Outside a dry
