@@ -29,7 +29,10 @@ link in `evals/eval-set.yaml` to its repository's pin; a pattern of
 `check` fails, writing nothing, when an expected source is not at its
 repository's pin, or is not the link of any passage at the pinned
 version (a heading renamed, a file moved); that case is mended by hand.
-A link of a repository the pin file does not name fails both.
+A link of a repository the pin file does not name fails both. `check`
+also fails when the eval set's `prepare.max_units` is below the maximum
+the rule of R-019 gives, so the stated maximum is raised in the same
+change that grows the sources.
 
 No key is read. GitHub is read as the source reader reads it.
 """
@@ -140,6 +143,17 @@ def at_pins(text: str, pins: sources.PinFile) -> tuple[str, int]:
     return _LINK.sub(moved, text), count
 
 
+def _stated_maximum(text: str) -> int | None:
+    """The eval set's `prepare.max_units`, if it states one."""
+    try:
+        eval_set = yaml.safe_load(text)
+    except yaml.YAMLError:
+        return None
+    prepare = eval_set.get("prepare") if isinstance(eval_set, dict) else None
+    value = prepare.get("max_units") if isinstance(prepare, dict) else None
+    return value if isinstance(value, int) and not isinstance(value, bool) else None
+
+
 def expected_source_problems(text: str, pins: sources.PinFile, links: frozenset[str]) -> list[str]:
     """What is wrong with the eval set's expected sources, if anything (S-35)."""
     try:
@@ -226,12 +240,18 @@ def main(argv: list[str] | None = None, *, github: sources.GitHub | None = None)
     problems = (
         expected_source_problems(eval_set, pins, computed.links) if eval_set is not None else []
     )
+    stated = _stated_maximum(eval_set) if eval_set is not None else None
+    if stated is not None and stated < computed.maximum_units:
+        problems.append(
+            f"prepare.max_units is {stated}, below the {computed.maximum_units} units the rule "
+            "of R-019 gives for the pinned sources; raise it"
+        )
     for problem in problems:
         print(f"eval set: {problem}", file=sys.stderr)
     if problems:
         print(
             f"eval set: run `{_COMMAND}` to move expected sources to the pins; "
-            "a source that is no passage's link is mended by hand",
+            "a source that is no passage's link, and the maximum, are mended by hand",
             file=sys.stderr,
         )
 

@@ -4,6 +4,16 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-07
 
+- Added: the eval set, `evals/eval-set.yaml` (T-13): 55 cases, stage A,
+  the 15 with a text call as the owner approved them on 2026-12-07; and
+  the example questions, `sources/example-questions.yaml` (R-016,
+  C006-14). The pin moves to a commit that holds the profile's additions
+  and the planted synthetic file, which is pinned for development only
+  (the one move the owner allowed outside OQ-038's rule); the recorded
+  version is rewritten (2,512 passages, 387.4 units, maximum 600). The
+  version command's check also fails when the eval set states a maximum
+  below R-019's rule. The set passes the harness's dry run; no real run
+  yet.
 - Added: S-35's rewrite of expected sources, in the keyless version
   command at the owner's word in chat on 2026-12-07 ("Yes, build it").
   `write` moves the commit of every link in `evals/eval-set.yaml` to its
