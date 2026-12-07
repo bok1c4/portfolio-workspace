@@ -427,3 +427,51 @@ that its sources do not say.
     data, schema, address or key.
 - Verified by: test, and the owner's approval of the text
 
+## S-4: every project in Work, grouped by category
+
+- Status: Approved 2026-12-07, by the owner in the site session's chat
+  ("Approve this grouping"), after asking: "set tokos to be in projects
+  section under work ... All of the projects should be under work we
+  should just create a seperation of that work you understand?
+  Seperation between AI systems web and etc... like categories"
+- Changes: R-002, the "Selected work" part of R-003, R-078 rules 1 and 2.
+  Resolves OQ-051 (no fourth card is needed).
+
+**Work** (replaces "Selected work" under R-003)
+
+- Requirement: The home page's Work section (`#work`) shall show every
+  project of R-070 exactly once, as a card, grouped under these
+  headings in this order:
+
+  | Category | Projects |
+  | --- | --- |
+  | AI systems | ask-boris, evals, odoo-copilot, doc-intake, incident-agent, Insightify (website-scraper), SnapSyncAi |
+  | Web | site, Tokos admin panel, e-commerce platform (toy_store), cross-shop, Arena (fp-arena), Rootkit |
+  | Backend and infrastructure | platform, Message-Queue |
+  | Systems (C and C++, Go) | HTTP-Proxy, Password-Manager, micro-http-server, Server-Client-Communication, MindLockr, PGPKeyTypeDetector |
+
+  A pinned repository not yet pinned is left out until it is (R-074). A
+  project added later goes into one category by a change the owner
+  approves. Insightify and website-scraper are one project: the card is
+  "Insightify (website-scraper)" and links to website-scraper's page.
+- Acceptance:
+  - Given the home page, when Work is read, then the four headings are
+    present in that order and every project shown is under exactly one.
+  - Given the Tokos admin panel, when Work is read, then its card is
+    under Web and links to its page.
+  - Given `/projects`, when it is read, then it shows the same
+    categories.
+- Verified by: test
+
+**R-002** (changed): the home page's order is the hero, Work, Experience,
+About, Contact.
+
+**R-078 rules 1 and 2** (changed):
+
+1. The home page has exactly these sections, in this order: the hero,
+   Work, Experience, About, Contact; Work is grouped as above.
+2. A project card holds its name, its one-sentence purpose, the phase
+   (workspace project) or the period (other project), and links to its
+   page, repository and demo where they exist. No bullet list and no
+   list of technologies on a card.
+
