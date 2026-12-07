@@ -7,7 +7,8 @@ recorded in SPEC.md's header.
 
 ## S-2: every project listed, each with its architecture
 
-- Status: Draft, awaiting the owner's approval
+- Status: Approved 2026-12-07, by the owner in the site session's chat
+  ("Approve S-2"); applied to SPEC.md the same day
 - Asked: 2026-12-07, by the owner in the coordinating session's chat,
   relayed: "we want to improve our portfolio website instead of having the
   skills tree and how i work with ai. We want to list the projects that we

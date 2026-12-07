@@ -4,6 +4,9 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-07
 
+- Decided: spec amendment S-2 approved by the owner in chat ("Approve
+  S-2"), with ADR-0007; applied to SPEC.md, noted in docs/design.md.
+  OQ-044 and OQ-045 resolved with it (D-008).
 - Changed: S-2 (draft): Selected work also lists every other selected
   project, one line each, below the four cards (the owner: "we should
   also have the list of projects that we have selected in the projects

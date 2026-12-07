@@ -24,12 +24,20 @@ With `evals` and `ask-boris` also in build, three projects besides
 `platform` are in the build phase, one more than D-022 allows; the owner
 chose this (OQ-035, P-014).
 
-## Spec amendment S-2, awaiting the owner
+## Spec amendment S-2, approved 2026-12-07
 
-Asked by the owner on 2026-12-07: every project listed, each with its
-architecture, in place of the skills tree and "How I work with AI".
-Drafted in `docs/spec-amendments.md` with ADR-0007; open points OQ-042 to
-OQ-049; proposals P-016 to P-018. No code before the owner approves it.
+Every project listed with its architecture; the hero first; Selected work
+with four cards and a line for every other selected project; the CV one
+page; "clean, precise, minimal" as checkable rules (R-070 to R-079, and
+changes to R-001 to R-004, R-008, R-016 to R-018, R-025). Approved by the
+owner in chat, with ADR-0007. Build tasks T-29 to T-35.
+
+Waiting before parts of the build:
+- T-29 and T-31 (other repositories): P-016, the register entry for the
+  site reading ask-boris's pin file (root rule 2).
+- T-32 (Tokos page beyond the profile): the owner's text (OQ-042).
+- T-33 and T-34 (hero line, CV headline, fourth card): OQ-050, OQ-051.
+- T-30 (project page layout) needs nothing and can start.
 
 ## Next
 

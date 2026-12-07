@@ -1,6 +1,6 @@
 # ADR-0007: Other repositories are read at ask-boris's pins
 
-- Status: Proposed, with spec amendment S-2
+- Status: Accepted, with spec amendment S-2 (owner, in chat, 2026-12-07)
 - Date: 2026-12-07
 - Related: S-2, R-071, R-074, OQ-045, C-006, C-014, ADR-0002
 
