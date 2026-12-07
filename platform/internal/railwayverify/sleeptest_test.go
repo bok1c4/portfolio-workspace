@@ -34,10 +34,15 @@ func sleepServer(t *testing.T, statuses []string) (*httptest.Server, *int) {
 		switch {
 		case strings.HasPrefix(req.Query, "{ project("):
 			_, _ = w.Write([]byte(`{"data":{"project":{"services":{"edges":[{"node":{"id":"` + serviceID + `","name":"probe"}}]}}}}`))
-		case strings.HasPrefix(req.Query, "{ deployments("):
+		case strings.HasPrefix(req.Query, "{ serviceInstance(") && strings.Contains(req.Query, "activeDeployments"):
 			st := statuses[min(asked, len(statuses)-1)]
 			asked++
-			_, _ = w.Write([]byte(`{"data":{"deployments":{"edges":[{"node":{"status":"` + st + `"}}]}}}`))
+			_, _ = w.Write([]byte(`{"data":{"serviceInstance":{"activeDeployments":[{"status":"` + st + `"}]}}}`))
+		case strings.HasPrefix(req.Query, "{ deployments("):
+			// What the first weekly run read: the newest deployment was one
+			// Railway skipped. The test must not ask this any more.
+			t.Errorf("the newest deployment was asked for: %q", req.Query)
+			_, _ = w.Write([]byte(`{"data":{"deployments":{"edges":[{"node":{"status":"SKIPPED"}}]}}}`))
 		default:
 			t.Errorf("unexpected query %q", req.Query)
 		}
@@ -112,5 +117,32 @@ func TestR026AServiceThatDoesNotAnswerCannotBeTested(t *testing.T) {
 	st.Service = "nope"
 	if _, err := st.Run(context.Background()); !errors.Is(err, ErrRead) {
 		t.Fatalf("an unknown service must fail the reading, got %v", err)
+	}
+}
+
+// TestR026ASleepingServiceWithASkippedLaterDeploymentIsAsleep proves the
+// fix of 2026-12-07: what counts is the deployment that serves, and a
+// sleeping one among several active ones is asleep only when all sleep.
+func TestR026ASleepingServiceWithASkippedLaterDeploymentIsAsleep(t *testing.T) {
+	answers := []string{
+		`{"data":{"serviceInstance":{"activeDeployments":[{"status":"SLEEPING"}]}}}`,
+		`{"data":{"serviceInstance":{"activeDeployments":[{"status":"SLEEPING"},{"status":"SUCCESS"}]}}}`,
+	}
+	calls := 0
+	s := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		raw, _ := io.ReadAll(r.Body)
+		if !strings.Contains(string(raw), "activeDeployments") {
+			t.Errorf("unexpected query %s", raw)
+		}
+		_, _ = w.Write([]byte(answers[min(calls, len(answers)-1)]))
+		calls++
+	}))
+	defer s.Close()
+	c := Client{API: s.URL, Token: "t", Project: projectID, Environment: envID}
+	if st, err := c.DeploymentStatus(context.Background(), serviceID); err != nil || st != StatusSleeping {
+		t.Fatalf("one sleeping deployment: status %q, %v; want SLEEPING", st, err)
+	}
+	if st, err := c.DeploymentStatus(context.Background(), serviceID); err != nil || st != "SUCCESS" {
+		t.Fatalf("one of two awake: status %q, %v; want SUCCESS", st, err)
 	}
 }
