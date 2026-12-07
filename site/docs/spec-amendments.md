@@ -29,7 +29,9 @@ recorded in SPEC.md's header.
   analyze what would be the best for other recruiters what order it
   should be and how should we actually structure our portfolio and cv as
   well?" The site session proposed the order below and the CV's
-  structure; the owner added: "for cv we want to keep 1 page max pdf".
+  structure; the owner added: "for cv we want to keep 1 page max pdf",
+  and "we should also have the list of projects that we have selected in
+  the projects section".
 - Changes: R-001, R-002, R-003, R-004, R-008, R-016, R-017, R-018,
   R-025. Adds R-070 to R-079. Design: ADR-0007 and the sections named at the end.
   Slices 2 and 3 are unchanged.
@@ -103,8 +105,16 @@ that its sources do not say.
 - The home page's Selected work section opens with one sentence on the
   portfolio and shows at most four project cards: ask-boris, evals,
   platform, and the owner's choice of one other project (OQ-051); each
-  card as R-078 rule 2, with its true phase; then a link to `/projects`,
-  which lists every project of R-070.
+  card as R-078 rule 2, with its true phase. Below the cards it lists
+  every other project of R-070, one line each: the name, its
+  one-sentence purpose, and a link to its page, or to its repository for
+  a card-only project. The same list, in full, is `/projects`.
+- Acceptance:
+  - Given the home page, when Selected work is read, then every project
+    of R-070 appears in it exactly once: as one of the four cards or as
+    one line of the list.
+  - Given a line of the list, when it is read, then it holds only the
+    name, one sentence and one link.
 
 **R-003: Projects list** (changed)
 
@@ -289,7 +299,7 @@ that its sources do not say.
   these checkable rules:
   1. The home page has exactly these sections, in this order: the hero,
      Selected work, Experience, About, Contact; Selected work shows at
-     most four cards.
+     most four cards, then one line for each other selected project.
   2. A project card holds its name, its one-sentence purpose, the phase
      for a workspace project, and links to its page, repository and demo
      where they exist. No bullet list and no list of technologies on a
