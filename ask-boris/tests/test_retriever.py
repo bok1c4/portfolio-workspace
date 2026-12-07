@@ -281,10 +281,34 @@ def test_r036_s55_at_most_two_passages_of_one_document_are_chosen():
     assert set(paths) == {"docs/big.md", *(p.path for p in others)}
 
 
-def test_r021_at_most_six_passages_are_chosen():
+def test_r021_s62_at_most_eight_passages_are_chosen():
     found = _retrieve(_store(_many(10, 200)), "kubernetes")
-    assert len(found.passages) == 6
-    assert [p.text[:10] for p in found.passages] == [f"Passage {n:02d}" for n in range(6)]
+    assert retriever.MAX_PASSAGES == 8
+    assert len(found.passages) == 8
+    assert [p.text[:10] for p in found.passages] == [f"Passage {n:02d}" for n in range(8)]
+
+
+def test_r036_s62_the_profile_is_not_held_to_the_per_document_cap():
+    # The profile's sections lie nearest the query; each is a separate fact
+    # the owner wrote to be answered from, so all of them are taken.
+    profile = chunker.chunk(
+        Source(
+            kind="profile",
+            repository="bok1c4/portfolio-workspace",
+            commit="a" * 40,
+            path="ask-boris/sources/profile.md",
+            text="# Boris\n\n"
+            + "".join(f"## Fact {n}\n\nHe built thing {n} in Go.\n\n" for n in range(5)),
+        )
+    )
+    assert len({p.url for p in profile}) >= 5
+    others = [_passage(n, f"Other text number {n}.") for n in range(1, 4)]
+    vectors = {p: (1.0, 0.0, 0.0) for p in profile} | {p: (0.9, 0.1, 0.0) for p in others}
+    found = _retrieve(_store(vectors), "kubernetes")
+    kinds = [p.kind for p in found.passages]
+    assert kinds.count("profile") == len(profile) == 5
+    # The places left still go to the other documents.
+    assert {p.path for p in found.passages if p.kind != "profile"} == {p.path for p in others}
 
 
 def test_r021_passages_are_taken_until_2000_estimated_tokens_are_filled():
