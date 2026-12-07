@@ -124,3 +124,18 @@ def test_r036_s53_a_retrieval_case_expects_a_document():
     for case in _cases("e1"):
         (source,) = case["expected"]["sources_required"]
         assert "#" not in source, case["id"]
+
+
+def test_r002_s54_an_answer_case_expects_documents():
+    for case in _cases("e2"):
+        expected = case["expected"]
+        for source in expected.get("sources_required", []) + expected["sources_allowed"]:
+            assert "#" not in source, case["id"]
+
+
+def test_r002_s54_a_case_without_a_required_document_allows_only_one_projects():
+    # e2-06: several of cross-shop's documents answer it (owner, OQ-080 (c)).
+    (case,) = [c for c in _cases("e2") if c["id"] == "e2-06"]
+    assert "cites_required" not in case["checks"]
+    assert {"has_citation", "cites_only_allowed"} <= set(case["checks"])
+    assert all("/bok1c4/cross-shop/" in s for s in case["expected"]["sources_allowed"])

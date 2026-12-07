@@ -4,6 +4,24 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-07
 
+- Changed: S-55, at most 2 passages of one document are chosen, at the
+  owner's word through the coordinating session (a retrieval fix proven
+  offline at 34 or more before pull request 238 is merged). Measured with
+  bge-m3 run on this machine over the pinned passages: R-036 34 of 40 by
+  document, from 32 as built (OQ-081). Test first.
+- Measured: the third real eval run on `main` at c3bdb22, with C-009 1.1
+  turning gemma's reasoning off: 42 of 55, 282 units. Every answer case
+  answered; R-005, R-006, R-007 and R-010 met. Reading: OQ-080.
+- Changed: S-54, approved by the owner in chat on 2026-12-07 ("Yes,
+  both"): an answer case's citations are checked by document, and the
+  `answer` entry point gives each citation's document as its source. The
+  allowed lists of e2-02, e2-06 and e2-07 now cover the folders the owner
+  approved, which a path pattern had cut to their first level (a defect
+  of the eval set's writing). Tests first.
+- Changed: widened by the owner in chat on 2026-12-07 ("Widen both";
+  OQ-080 (c)): e2-01 also allows the site's spec, and e2-06 requires every
+  citation to be one of cross-shop's documents instead of naming one. The
+  E-2 row of the eval plan says so.
 - Measured: an eval run nobody asked for, gate run 47767897037 on `main`
   at 5d3d7bc, started by platform's pull request 233, which touched
   `.github/` and so counts as touching every project: 26 of 55, 532

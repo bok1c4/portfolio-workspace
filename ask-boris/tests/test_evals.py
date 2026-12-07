@@ -169,6 +169,20 @@ def test_r035_answer_returns_the_result_its_citations_with_their_passages_and_ca
     assert all(set(call) == CALL_FIELDS for call in output["calls"])
 
 
+def test_r002_s54_answer_gives_each_citation_as_its_document(prepared):
+    _scripted_gateway(
+        prepared,
+        f"QUERY What is a {_fixture_word()}?",
+        f"A {_fixture_word()} is a made-up plant [1].",
+    )
+    output = evals.answer({"question": f"What is a {_fixture_word()}?"})
+    (citation,) = output["citations"]
+    assert "#" not in citation["source"]
+    assert citation["source"].endswith("docs/plants.md")
+    # The judge is still shown the passage the answer relied on.
+    assert _fixture_word() in citation["text"]
+
+
 def test_r035_answer_takes_earlier_turns(prepared):
     _scripted_gateway(prepared, "DECLINE out_of_scope")
     output = evals.answer(

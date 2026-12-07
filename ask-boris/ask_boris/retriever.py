@@ -43,6 +43,9 @@ from ask_boris.store import IndexStore
 
 SEARCH_LIMIT = 20
 MAX_PASSAGES = 6
+# docs/design.md, "Retrieval" (S-55): at most this many passages of one
+# document are chosen, so that one long document cannot fill the budget.
+MAX_PER_DOCUMENT = 2
 PASSAGE_BUDGET_TOKENS = 2000
 RANK_CONSTANT = 60
 
@@ -94,15 +97,21 @@ def _merge(*lists: Sequence[Passage]) -> list[Passage]:
 
 
 def _within_budget(merged: Sequence[Passage]) -> tuple[Passage, ...]:
-    """The first passages of the merged order that fit the budget of R-021."""
+    """The first passages of the merged order that fit the budget of R-021,
+    at most `MAX_PER_DOCUMENT` of one document (S-55)."""
     chosen: list[Passage] = []
     characters = 0
+    per_document: dict[str, int] = {}
     for passage in merged:
         if len(chosen) == MAX_PASSAGES:
             break
+        document = passage.url.split("#", 1)[0]
+        if per_document.get(document, 0) == MAX_PER_DOCUMENT:
+            continue
         if (characters + len(passage.text)) / 4 > PASSAGE_BUDGET_TOKENS:
             break
         chosen.append(passage)
+        per_document[document] = per_document.get(document, 0) + 1
         characters += len(passage.text)
     return tuple(chosen)
 

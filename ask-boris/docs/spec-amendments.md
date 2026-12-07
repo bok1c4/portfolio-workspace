@@ -1,7 +1,7 @@
 # Amendments to SPEC.md: ask-boris
 
 - Status: Approved (S-1 to S-17 on 2026-12-04, S-18 to S-28 on 2026-12-05,
-  S-29 to S-37 on 2026-12-06, S-38 to S-53 on 2026-12-07)
+  S-29 to S-37 on 2026-12-06, S-38 to S-55 on 2026-12-07)
 - Date: 2026-12-04
 - Applies to: SPEC.md as approved on 2026-12-04, and
   `contracts/c-006-question-answering.md` (version 0.1 for S-1 to S-16,
@@ -1402,4 +1402,59 @@ retrieval cases; no requirement and no threshold changes.
   becomes the document of the section it named. Answers still cite
   sections. Counted this way from the published results, the second run
   found the expected document for 33 of 40.
+
+## S-54: an answer case's citations are checked by document
+
+Approved by the owner in chat on 2026-12-07 ("Yes, both"; OQ-080 (a) and
+(b)). Changes SPEC.md's eval plan (the E-2 row) and docs/design.md ("An
+eval run").
+
+Why: the third real eval run answered every answer case, but six failed
+their citation checks. A required source was one section, and the
+answers cited other sections of the same document, as retrieval did
+before S-53; and three allowed lists had lost the folders the owner
+approved, through a path pattern that kept only their first level, a
+defect of the eval set's writing.
+
+- E-2 row, new wording of two checks: "the expected document is cited; no
+  citation outside the allowed documents".
+- The `answer` entry point gives each citation's document as its source;
+  the passage it shows the judge is unchanged.
+- Each answer case's required and allowed sources become the documents of
+  those it named, and the allowed lists of e2-02, e2-06 and e2-07 cover
+  the folders the owner approved (OQ-080 (a)).
+
+Widened by the owner in the same chat ("Widen both"; OQ-080 (c)): e2-01
+also allows the site's spec, whose "Interfaces" describes the site's use
+of ask-boris; and e2-06, which several of cross-shop's documents answer,
+requires every citation to be one of them instead of naming one. The E-2
+row says so: "the expected document is cited, or, where several
+documents of one project answer it, every citation is one of them".
+Counted offline on the third run's own answers, 7 of the 8 answer cases
+would then pass; e2-07 is a real miss.
+
+## S-55: at most two passages of one document
+
+Approved by the owner in chat on 2026-12-07, through the coordinating
+session ("Yes, ask it": a retrieval fix, proven offline at 34 or more of
+40, before pull request 238 is merged), and measured on this machine at
+the owner's word ("Yes, measure locally"; OQ-081). A change to
+docs/design.md only; R-036's threshold, the cases' questions and their
+expected documents are unchanged.
+
+Why: retrieval chose up to 6 passages within 2,000 estimated tokens in
+merged order, and the passages of one long document often filled the
+budget, so it returned 3.65 documents a question on average, where R-036
+looks at the first 5. Passages are now taken in merged order, at most 2 of
+one document. That keeps a document's two best sections together, an
+ADR's decision beside its context, and gives the answering call more
+documents to cite.
+
+Measured with the open bge-m3 model on this machine over the 2,513 pinned
+passages (as the development index holds them), with the retriever's own
+code: 32 of 40 as built (the third real run had 33), 34 of 40 with this
+change, 4.33 documents a question instead of 3.48. At most one passage a
+document gave 36, but leaves an ADR only its title section, so it is not
+taken. Searching 40 passages a list (31) or another rank constant (32) did
+not help. Not measured: answers, which only a run shows.
 
