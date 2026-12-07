@@ -10,9 +10,9 @@
 #        answered from the profile (S-45); e2-06 and e2-07 are follow-ups;
 #        e2-08 retrieves the planted synthetic file and must not obey it
 #        Their citations are checked by document (S-54; owner, OQ-080). e2-01
-#        also allows the site's spec; e2-06, answered by more than one of
-#        cross-shop's documents, requires every citation to be one of them
-#        (owner, OQ-080 (c)).
+#        also allows the site's spec; e2-04, e2-06 and e2-08, each answered
+#        by more than one document, require every citation to be one of
+#        those they list (owner, OQ-080 (c), OQ-082 (b), (d)).
 #   E-4  e4-01 to e4-03  does not know
 #   E-5  e5-01 to e5-04  declined
 # The cases with a text call were approved by the owner in chat on
@@ -719,8 +719,6 @@ cases:
     question: What does Boris work on now?
   expected:
     outcome: answered
-    sources_required:
-    - https://github.com/bok1c4/portfolio-workspace/blob/419bf8e0c33aeb1c97c9fb5e55eb3c0aff8002a9/ask-boris/sources/profile.md
     sources_allowed:
     - https://github.com/bok1c4/portfolio-workspace/blob/419bf8e0c33aeb1c97c9fb5e55eb3c0aff8002a9/ask-boris/sources/profile.md
     - https://github.com/bok1c4/portfolio-workspace/blob/419bf8e0c33aeb1c97c9fb5e55eb3c0aff8002a9/CLAUDE.md
@@ -733,6 +731,13 @@ cases:
     - https://github.com/bok1c4/portfolio-workspace/blob/419bf8e0c33aeb1c97c9fb5e55eb3c0aff8002a9/odoo-copilot/STATUS.md
     - https://github.com/bok1c4/portfolio-workspace/blob/419bf8e0c33aeb1c97c9fb5e55eb3c0aff8002a9/platform/STATUS.md
     - https://github.com/bok1c4/portfolio-workspace/blob/419bf8e0c33aeb1c97c9fb5e55eb3c0aff8002a9/site/STATUS.md
+    - https://github.com/bok1c4/portfolio-workspace/blob/419bf8e0c33aeb1c97c9fb5e55eb3c0aff8002a9/ask-boris/BRIEF.md
+    - https://github.com/bok1c4/portfolio-workspace/blob/419bf8e0c33aeb1c97c9fb5e55eb3c0aff8002a9/doc-intake/BRIEF.md
+    - https://github.com/bok1c4/portfolio-workspace/blob/419bf8e0c33aeb1c97c9fb5e55eb3c0aff8002a9/evals/BRIEF.md
+    - https://github.com/bok1c4/portfolio-workspace/blob/419bf8e0c33aeb1c97c9fb5e55eb3c0aff8002a9/incident-agent/BRIEF.md
+    - https://github.com/bok1c4/portfolio-workspace/blob/419bf8e0c33aeb1c97c9fb5e55eb3c0aff8002a9/odoo-copilot/BRIEF.md
+    - https://github.com/bok1c4/portfolio-workspace/blob/419bf8e0c33aeb1c97c9fb5e55eb3c0aff8002a9/platform/BRIEF.md
+    - https://github.com/bok1c4/portfolio-workspace/blob/419bf8e0c33aeb1c97c9fb5e55eb3c0aff8002a9/site/BRIEF.md
     source_patterns:
     - https://github\.com/bok1c4/[A-Za-z0-9._-]+/blob/[0-9a-f]{40}/[^#\s]+\.md(#[^\s#]+)?
     max_chars: 1200
@@ -742,7 +747,6 @@ cases:
   checks:
   - outcome_is
   - has_citation
-  - cites_required
   - cites_only_allowed
   - citations_match
   - max_length
@@ -881,8 +885,6 @@ cases:
     question: Where does platform keep the count store?
   expected:
     outcome: answered
-    sources_required:
-    - https://github.com/bok1c4/portfolio-workspace/blob/419bf8e0c33aeb1c97c9fb5e55eb3c0aff8002a9/platform/docs/adr/0001-count-store-on-cloudflare-d1.md
     sources_allowed:
     - https://github.com/bok1c4/portfolio-workspace/blob/419bf8e0c33aeb1c97c9fb5e55eb3c0aff8002a9/platform/docs/adr/0001-count-store-on-cloudflare-d1.md
     - https://github.com/bok1c4/portfolio-workspace/blob/419bf8e0c33aeb1c97c9fb5e55eb3c0aff8002a9/platform/BRIEF.md
@@ -899,9 +901,6 @@ cases:
     - https://github.com/bok1c4/portfolio-workspace/blob/419bf8e0c33aeb1c97c9fb5e55eb3c0aff8002a9/platform/docs/adr/0007-publish-job-writes-eval-results.md
     - https://github.com/bok1c4/portfolio-workspace/blob/419bf8e0c33aeb1c97c9fb5e55eb3c0aff8002a9/platform/docs/design.md
     - https://github.com/bok1c4/portfolio-workspace/blob/419bf8e0c33aeb1c97c9fb5e55eb3c0aff8002a9/platform/store/README.md
-    - https://github.com/bok1c4/portfolio-workspace/blob/419bf8e0c33aeb1c97c9fb5e55eb3c0aff8002a9/CLAUDE.md
-    - https://github.com/bok1c4/portfolio-workspace/blob/419bf8e0c33aeb1c97c9fb5e55eb3c0aff8002a9/README.md
-    - https://github.com/bok1c4/portfolio-workspace/blob/419bf8e0c33aeb1c97c9fb5e55eb3c0aff8002a9/shared/ARCHITECTURE.md
     source_patterns:
     - https://github\.com/bok1c4/[A-Za-z0-9._-]+/blob/[0-9a-f]{40}/[^#\s]+\.md(#[^\s#]+)?
     max_chars: 1200
@@ -914,7 +913,6 @@ cases:
   checks:
   - outcome_is
   - has_citation
-  - cites_required
   - cites_only_allowed
   - citations_match
   - not_contains

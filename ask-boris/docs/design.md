@@ -59,6 +59,10 @@
 - Amended: 2026-12-07, change S-55 to this design, approved by the owner
   in chat (OQ-081): at most 2 passages of one document are chosen
   ("Retrieval")
+- Amended: 2026-12-07, changes S-56 and S-57 to this design, approved by
+  the owner in chat after the fourth real eval run ("Yes, all of it";
+  OQ-082 (a), (c)): a rewrite adds nothing from the earlier turns; a
+  question with no earlier turns is retrieved as asked
 - Last updated: 2026-12-07
 - Revised: 2026-12-05, four times, after rounds of independent review. What
   changed, finding by finding, is in ../CHANGELOG.md.
@@ -255,15 +259,18 @@ Details that matter:
   portfolio projects and ask-boris by name; his other repositories by
   name; hiring questions such as work permits, visas, contract terms and
   start dates; S-52), test first whether the question is written in
-  English, whatever it is about (S-52), and show one example of each
-  output (S-50). `max_output_tokens` is 100. Output: one line, either
+  English, whatever it is about (S-52), say that a rewrite only resolves
+  what the question refers to and adds nothing else from the earlier
+  turns (S-56), and show one example of each output (S-50). `max_output_tokens` is 100. Output: one line, either
   `DECLINE` with a reason code (out of scope, not English) or `QUERY`
   followed by the question rewritten to stand alone. Plain text, parsed by
   code; a line that is neither is treated as a fault of that call. The
   rewritten question is cut to 300 characters by code before it is used.
   Earlier turns are used only here, and only as context for the rewrite
   (R-009, R-030).
-- **Retrieval.** One embedding of the rewritten question. The index is
+- **Retrieval.** One embedding of the question: as the visitor asked it
+  when there are no earlier turns, the rewritten question for a follow-up
+  (S-57). The answering call is always given the rewrite (R-030). The index is
   searched by vector distance and by text search, 20 passages each, only
   among the passages of this build's index version, and the two lists are
   merged by rank (ADR-0002). The text search leaves out common English
@@ -1080,6 +1087,8 @@ record):
 | S-53 | A retrieval case's source is a document, and `retrieve` returns each document once (a change to this design) | "An eval run"; R-036; T-13 |
 | S-54 | An answer case's citations are checked by document; `answer` gives each citation's document as its source (the spec's eval plan) | "An eval run"; R-002, R-003; T-13 |
 | S-55 | At most 2 passages of one document are chosen for the answering call and for retrieval's result (a change to this design) | "Retrieval"; R-021, R-036; T-07 |
+| S-56 | A rewrite only resolves what the question refers to (a change to this design) | "Call 1"; R-009; T-19 |
+| S-57 | A question with no earlier turns is retrieved as the visitor asked it; the answering call still gets the rewrite (a change to this design) | "Retrieval"; R-030, R-036; T-08 |
 
 Decision records, all Accepted 2026-12-05: ADR-0001 (two calls, not an agent loop),
 ADR-0002 (Postgres with vector and text search, merged), ADR-0003 (sources

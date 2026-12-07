@@ -1,7 +1,7 @@
 # Amendments to SPEC.md: ask-boris
 
 - Status: Approved (S-1 to S-17 on 2026-12-04, S-18 to S-28 on 2026-12-05,
-  S-29 to S-37 on 2026-12-06, S-38 to S-55 on 2026-12-07)
+  S-29 to S-37 on 2026-12-06, S-38 to S-57 on 2026-12-07)
 - Date: 2026-12-04
 - Applies to: SPEC.md as approved on 2026-12-04, and
   `contracts/c-006-question-answering.md` (version 0.1 for S-1 to S-16,
@@ -1457,4 +1457,33 @@ change, 4.33 documents a question instead of 3.48. At most one passage a
 document gave 36, but leaves an ADR only its title section, so it is not
 taken. Searching 40 passages a list (31) or another rank constant (32) did
 not help. Not measured: answers, which only a run shows.
+
+## S-56 and S-57, and two answer cases widened: after the fourth run
+
+Approved by the owner in chat on 2026-12-07 ("Yes, all of it"; OQ-082).
+S-56 and S-57 change docs/design.md; the widening changes the eval plan's
+E-2 row and two cases.
+
+- **S-56** (OQ-082 (a)). The scope rules say a rewrite only resolves what
+  the question refers to and adds nothing else from the earlier turns. In
+  the fourth run e2-07's follow-up ended "does not know"; offline, a
+  rewrite that carries the earlier turn's detail retrieves the wrong ADR
+  first.
+- **S-57** (OQ-082 (c)). A question with no earlier turns is retrieved as
+  the visitor asked it; the rewrite is used to retrieve only for a
+  follow-up. The answering call is always given the rewrite, so that
+  nothing the visitor wrote reaches it (R-030). Offline, two rewordings of
+  "What does Boris work on now?" retrieved quite different passages; a
+  standalone question's retrieval no longer depends on a model's wording.
+- **Widened** (OQ-082 (b), (d)). e2-04, "What does Boris work on now?",
+  which can mean his job or his portfolio projects, and e2-08, "Where does
+  platform keep the count store?", which several of platform's documents
+  answer, each require every citation to be one of the documents they
+  list instead of naming one: for e2-04 the profile, the root documents
+  and every project's brief and status; for e2-08 platform's documents.
+  The E-2 row: "the expected document is cited, or, where several
+  documents answer it, every citation is one of those the case lists".
+
+Asked of `platform` at the owner's word (OQ-082 (e)): a temperature of 0
+on labelled calls, to steady the answers between runs.
 
