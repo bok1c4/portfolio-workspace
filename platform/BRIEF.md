@@ -1,10 +1,12 @@
 # Brief: platform
 
 - Status: Approved 2026-12-03
-- Last updated: 2026-12-06
+- Last updated: 2026-12-07
 - Amended: 2026-12-03, one constraint shortened with the owner's approval
   in chat (OQ-043); 2026-12-06, goal G-12 added, approved by the owner
-  in chat ("Approve G-12"; OQ-067, OQ-025)
+  in chat ("Approve G-12"; OQ-067, OQ-025); 2026-12-07, G-6 names the
+  memory figures, approved by the owner in chat ("Go with recommended
+  options"; OQ-029)
 
 Drafted by the coordinating session at the owner's request from the decisions
 in ../shared/DECISIONS.md, and approved by the owner in chat on 2026-12-03.
@@ -42,8 +44,9 @@ platform" that `ask-boris` and `evals` need first (D-022).
   under the Railway rules (D-041), with the cost measured, not assumed.
 - **G-5 Telemetry out.** `incident-agent` can query metrics, logs and traces
   with read-only access (D-029, C-003).
-- **G-6 Published numbers.** Load-test results, uptime and cost are published
-  on the site and kept as history (D-018, D-032).
+- **G-6 Published numbers.** Load-test results, uptime, cost and each
+  Railway service's highest memory against its budget are published on the
+  site and kept as history (D-018, D-032, D-041).
 - **G-7 Fault switch.** A fault can be injected at application level and is
   recorded, without the agent seeing which one (D-013, D-031, C-004).
 - **G-12 Databases.** A project that needs Postgres with vector search gets

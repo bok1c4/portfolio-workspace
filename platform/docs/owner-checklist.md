@@ -433,6 +433,11 @@ not block on a skipped job (2026-12-04), so this list can be read back by
 
 Unblocks: T-17's first production deploy and T-23's review (R-041).
 
+When: not before `ask-boris` has a judged check with a verified judge
+(D-068) and its eval plan reaches stage B (owner, in chat on 2026-12-07).
+At that point the monthly and production-store switches go on, with the
+rotated keys (OQ-074).
+
 - [ ] Replace every production key that was used while building or testing
   with a fresh one: make the new key, enter it in the places Group 8
   names, delete the old key at the provider. Done when no production key
