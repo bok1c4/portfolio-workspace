@@ -735,6 +735,7 @@ Not fully met by this design, said plainly:
 | C-005 Eval run | Consumes | `evals/eval-set.yaml`; three entry points written `ask_boris.evals:answer`, `ask_boris.evals:retrieve` and `ask_boris.evals:prepare`; the thresholds of SPEC.md. The eval command is `sh ../evals/bin/run-evals.sh evals/eval-set.yaml`, and the same with `--dry` for a dry run | Active (D-069). These spellings are the approved `evals` design's (OQ-042, resolved). The eval job gets no Python and none of the needed variables today, so stage A cannot run in CI until `platform` changes it (evals P-010; P-010 here) |
 | C-010 Eval result | Not a consumer | The harness publishes; this project supplies cases and outputs | |
 | C-012 Published numbers | Not a consumer yet | The day's numbers are kept in the database; how they reach the site is open | No schema (OQ-027) |
+| C-015 Other repositories | Provides, to `site` | `sources/sources.yaml` as the pin file already is (ADR-0003): each entry of kind `other_repository` names a public repository, its commit and its include patterns. The site reads those entries and nothing else, so the file's other entries and fields may change without the site. `tests/test_pin_file.py` holds the list of repositories and patterns, so a change to them is a reviewed change | Agreed by this project on 2026-12-07 (S-59); Active once the coordinating session records it (D-069) |
 
 A consumer builds against a contract only once it is Active, and a
 provider may build its own side of a Proposed one once its approved spec

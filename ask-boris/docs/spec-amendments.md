@@ -1501,3 +1501,23 @@ database as the serving role and real models, and prints each step. It
 writes nothing, refuses outside development and prints no key or
 address. The owner runs it with the development keys.
 
+## S-59: this project agrees to C-015, other repositories
+
+Approved by the owner through the coordinating session on 2026-12-07
+("Yes, ask it"; site P-019). A row added to the "Interfaces" table of
+SPEC.md and of docs/design.md; no requirement changes.
+
+Why: the site shows the owner's other public repositories from this
+project's pin file (site S-2, ADR-0007). C-015 records that interface,
+and under D-069 it becomes Active when this project agrees and its
+approved documents refer to it. What this project provides: the entries
+of kind `other_repository` in `sources/sources.yaml`, each with a public
+repository, its commit and its include patterns. A pin move (OQ-038)
+changes what the site shows, and a private repository is never pinned.
+
+With it, at the same word: four repositories added, README only
+(HTTP-Proxy, Password-Manager, micro-http-server,
+Server-Client-Communication), and every README pin that had moved is
+moved. The index estimate rises to 419 units, so the eval set's
+`prepare.max_units` rises from 600 to 650 (OQ-017).
+

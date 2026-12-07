@@ -14,7 +14,9 @@
 # commit (S-36; OQ-064).
 #
 # The other repositories and which of their files count are the owner's
-# (OQ-017, 2026-12-07). Not indexed: the Tokos repositories, and Fairphone
+# (OQ-017, 2026-12-07; four more on 2026-12-07, site P-019). The site reads
+# these `other_repository` entries to choose what it shows (C-015).
+# Not indexed: the Tokos repositories, and Fairphone
 # material of any kind (root rule 6).
 
 sources:
@@ -34,25 +36,43 @@ sources:
     include: ["ask-boris/evals/synthetic/**/*.md"]
   - kind: other_repository
     repository: bok1c4/cross-shop
-    commit: "1ad3df210f4159a68040f16eeca37c6260f0a49f"
+    commit: "ba472b8bc9ceeac5f01766ca447712511c2e84b8"
     include: ["README.md", "LEARNINGS.md", "docs/**/*.md"]
   - kind: other_repository
     repository: bok1c4/website-scraper
-    commit: "5f5d0671f9b28fc1d571fc550105f00a3e50bd55"
+    commit: "88f15143866b9aa0e7b326b06c260e1526ec5989"
     include: ["README.md"]
   - kind: other_repository
     repository: bok1c4/Message-Queue
-    commit: "94754cb2d87b96319bebd1b71f0488f74817551c"
+    commit: "a18b5c71ad1ad218d14e0e6b2b4422189b6e96dc"
     include: ["README.md"]
   - kind: other_repository
     repository: bok1c4/fp-arena
-    commit: "e6e5cab742c56d06be4262aa42c8af11c029a599"
+    commit: "42d36d18ae040e5a9cab45cdfb36123eeafc709d"
     include: ["README.md", "PORTFOLIO.md"]
   - kind: other_repository
     repository: bok1c4/MindLockr
-    commit: "95a033e5c5de923a07ccdafd18254d266cbd2dd4"
+    commit: "5de41b7e693f44afb7667206a1017178196017e0"
     include: ["README.md"]
   - kind: other_repository
     repository: bok1c4/PGPKeyTypeDetector
     commit: "b9cf9a766f7013221377e252516b69f529ef7ecf"
+    include: ["README.md"]
+  # README only, at the owner's word on 2026-12-07 (site P-019; C-015): their
+  # other files wait until the owner has reviewed them for publication.
+  - kind: other_repository
+    repository: bok1c4/HTTP-Proxy
+    commit: "cc6de848f881477172b8fae0d34c87bcdabbf142"
+    include: ["README.md"]
+  - kind: other_repository
+    repository: bok1c4/Password-Manager
+    commit: "87bda72a6f9e64957aaa833d56354f9a7e4bbbb0"
+    include: ["README.md"]
+  - kind: other_repository
+    repository: bok1c4/micro-http-server
+    commit: "fd0ac915aaa2040cee2db91fc72556408d2ceaa0"
+    include: ["README.md"]
+  - kind: other_repository
+    repository: bok1c4/Server-Client-Communication
+    commit: "cd03448ec2d72232ccefcdc3ec947c33d1393d72"
     include: ["README.md"]

@@ -931,6 +931,7 @@ own.
 | C-005 | Eval run | Consumes | Active (D-069). At `evals/contracts/c-005-eval-run.md` (OQ-031) |
 | C-010 | Eval result | Not a consumer; its results show this project's eval plan | Proposed. At `evals/contracts/c-010-eval-result.md` |
 | C-012 | Published numbers | Not a consumer yet; R-034 may travel this way (OQ-027) | Proposed, no schema |
+| C-015 | Other repositories | Provides, to `site` | Agreed by this project on 2026-12-07 (S-59). The entries of kind `other_repository` in `sources/sources.yaml`, with their commits and include patterns, are the interface; the site reads nothing else in the file. A pin move (OQ-038) changes what the site shows, and a private repository is never pinned |
 
 Nothing is built against a contract until it is Active (root rule 2).
 

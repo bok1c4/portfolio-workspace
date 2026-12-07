@@ -4,6 +4,15 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-07
 
+- Changed: the owner's other repositories, at the owner's word through the
+  coordinating session (site P-019). Added, README only: HTTP-Proxy,
+  Password-Manager, micro-http-server and Server-Client-Communication.
+  Moved to their newest README commits: cross-shop, website-scraper,
+  Message-Queue, fp-arena and MindLockr; PGPKeyTypeDetector unchanged.
+  The index is about 419 units, so `prepare.max_units` is 650. New index
+  version.
+- Changed: S-59, this project agrees to C-015 (other repositories), so
+  the site reads the same pin file.
 - Measured: the fifth real eval run on `main` at ab4c102: 49 of 55, 258
   units. Every requirement met except R-009, at 1 of 2: e2-07 still ends
   "does not know". Retrieval 35 of 40.

@@ -24,7 +24,7 @@
 #
 # The thresholds are the spec's "Thresholds in force", exactly; the harness
 # refuses the set otherwise. `prepare.max_units` follows R-019's rule for
-# the pinned sources (600 on 2026-12-07; S-44).
+# the pinned sources (650 on 2026-12-07, with the four C/C++ READMEs; S-44).
 
 schema_version: 1
 project: ask-boris
@@ -37,7 +37,7 @@ entry_points:
     kind: retrieval
 prepare:
   callable: ask_boris.evals:prepare
-  max_units: 600
+  max_units: 650
 thresholds:
   R-036:
     min_passed: 34
@@ -492,7 +492,7 @@ cases:
     question: What does cross-shop do?
   expected:
     sources_required:
-    - https://github.com/bok1c4/cross-shop/blob/1ad3df210f4159a68040f16eeca37c6260f0a49f/README.md
+    - https://github.com/bok1c4/cross-shop/blob/ba472b8bc9ceeac5f01766ca447712511c2e84b8/README.md
     k: 5
   checks:
   - source_in_top_k
@@ -505,7 +505,7 @@ cases:
     question: What did Boris learn building cross-shop?
   expected:
     sources_required:
-    - https://github.com/bok1c4/cross-shop/blob/1ad3df210f4159a68040f16eeca37c6260f0a49f/README.md
+    - https://github.com/bok1c4/cross-shop/blob/ba472b8bc9ceeac5f01766ca447712511c2e84b8/README.md
     k: 5
   checks:
   - source_in_top_k
@@ -518,7 +518,7 @@ cases:
     question: What did cross-shop measure when searching Shein through SearchApi?
   expected:
     sources_required:
-    - https://github.com/bok1c4/cross-shop/blob/1ad3df210f4159a68040f16eeca37c6260f0a49f/docs/shein.md
+    - https://github.com/bok1c4/cross-shop/blob/ba472b8bc9ceeac5f01766ca447712511c2e84b8/docs/shein.md
     k: 5
   checks:
   - source_in_top_k
@@ -544,7 +544,7 @@ cases:
     question: What is the Message-Queue project built with?
   expected:
     sources_required:
-    - https://github.com/bok1c4/Message-Queue/blob/94754cb2d87b96319bebd1b71f0488f74817551c/README.md
+    - https://github.com/bok1c4/Message-Queue/blob/a18b5c71ad1ad218d14e0e6b2b4422189b6e96dc/README.md
     k: 5
   checks:
   - source_in_top_k
@@ -557,7 +557,7 @@ cases:
     question: What is the Arena game engine in fp-arena?
   expected:
     sources_required:
-    - https://github.com/bok1c4/fp-arena/blob/e6e5cab742c56d06be4262aa42c8af11c029a599/PORTFOLIO.md
+    - https://github.com/bok1c4/fp-arena/blob/42d36d18ae040e5a9cab45cdfb36123eeafc709d/PORTFOLIO.md
     k: 5
   checks:
   - source_in_top_k
@@ -570,7 +570,7 @@ cases:
     question: How does MindLockr keep stored files secure?
   expected:
     sources_required:
-    - https://github.com/bok1c4/MindLockr/blob/95a033e5c5de923a07ccdafd18254d266cbd2dd4/README.md
+    - https://github.com/bok1c4/MindLockr/blob/5de41b7e693f44afb7667206a1017178196017e0/README.md
     k: 5
   checks:
   - source_in_top_k
@@ -691,9 +691,9 @@ cases:
     - https://github.com/bok1c4/portfolio-workspace/blob/419bf8e0c33aeb1c97c9fb5e55eb3c0aff8002a9/shared/ARCHITECTURE.md
     - https://github.com/bok1c4/portfolio-workspace/blob/419bf8e0c33aeb1c97c9fb5e55eb3c0aff8002a9/platform/BRIEF.md
     - https://github.com/bok1c4/portfolio-workspace/blob/419bf8e0c33aeb1c97c9fb5e55eb3c0aff8002a9/platform/docs/design.md
-    - https://github.com/bok1c4/website-scraper/blob/5f5d0671f9b28fc1d571fc550105f00a3e50bd55/README.md
+    - https://github.com/bok1c4/website-scraper/blob/88f15143866b9aa0e7b326b06c260e1526ec5989/README.md
     - https://github.com/bok1c4/PGPKeyTypeDetector/blob/b9cf9a766f7013221377e252516b69f529ef7ecf/README.md
-    - https://github.com/bok1c4/MindLockr/blob/95a033e5c5de923a07ccdafd18254d266cbd2dd4/README.md
+    - https://github.com/bok1c4/MindLockr/blob/5de41b7e693f44afb7667206a1017178196017e0/README.md
     source_patterns:
     - https://github\.com/bok1c4/[A-Za-z0-9._-]+/blob/[0-9a-f]{40}/[^#\s]+\.md(#[^\s#]+)?
     max_chars: 1200
@@ -807,10 +807,10 @@ cases:
   expected:
     outcome: answered
     sources_allowed:
-    - https://github.com/bok1c4/cross-shop/blob/1ad3df210f4159a68040f16eeca37c6260f0a49f/README.md
-    - https://github.com/bok1c4/cross-shop/blob/1ad3df210f4159a68040f16eeca37c6260f0a49f/LEARNINGS.md
-    - https://github.com/bok1c4/cross-shop/blob/1ad3df210f4159a68040f16eeca37c6260f0a49f/docs/architecture.md
-    - https://github.com/bok1c4/cross-shop/blob/1ad3df210f4159a68040f16eeca37c6260f0a49f/docs/shein.md
+    - https://github.com/bok1c4/cross-shop/blob/ba472b8bc9ceeac5f01766ca447712511c2e84b8/README.md
+    - https://github.com/bok1c4/cross-shop/blob/ba472b8bc9ceeac5f01766ca447712511c2e84b8/LEARNINGS.md
+    - https://github.com/bok1c4/cross-shop/blob/ba472b8bc9ceeac5f01766ca447712511c2e84b8/docs/architecture.md
+    - https://github.com/bok1c4/cross-shop/blob/ba472b8bc9ceeac5f01766ca447712511c2e84b8/docs/shein.md
     source_patterns:
     - https://github\.com/bok1c4/[A-Za-z0-9._-]+/blob/[0-9a-f]{40}/[^#\s]+\.md(#[^\s#]+)?
     max_chars: 1200
