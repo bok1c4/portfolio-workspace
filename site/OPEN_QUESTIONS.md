@@ -150,8 +150,8 @@ Unknowns are written here, never assumed. Entry format is described in
 - **P-013** (2026-12-06) File: CONVENTIONS.md, CONTRACTS.md and OPEN_QUESTIONS.md (shared)
   Change: (1) in CONVENTIONS.md, say that the table "What is in here" of the root README.md keeps one row for each project folder, with the folder's name in the first cell and one sentence in the second, because the site shows that sentence on its projects list (site SPEC.md R-003; site OQ-040). (2) In the note on C-006, record that the site withdraws one request of its point 7: it needs no way to delay a response in the fake, since its browser tests delay and drop responses themselves; the other two requests stand. (3) Under SQ-017 and SQ-019, note the site's design: the gate is a workflow in the site's repository whose deploy job needs the tests and holds the only deploy key (site ADR-0004); the build fetches `main` and the results branch by Git at fixed commits, reads only the result files it needs, and treats a missing branch as "no results" (site ADR-0002, ADR-0003).
   Reason: (1) the README is edited by the coordinating session and a changed table would silently change a public page; (2) `ask-boris` should not build something nobody needs; (3) both questions name `site`.
-  Status: Proposed
+  Status: Applied 2026-12-06 (on the workspace's main)
 - **P-014** (2026-12-06) File: DECISIONS.md
   Change: under D-022, record that on 2026-12-06 the owner started the build of `site`, slice 1, while `evals` and `ask-boris` were in build, so three projects besides `platform` are in the build phase at once (site OQ-035). Whether the limit of two is amended or this is a stated exception is the owner's to say.
   Reason: D-022 says at most two projects are in build at once, and the register should not disagree with what is happening.
-  Status: Proposed
+  Status: Applied 2026-12-06 (on the workspace's main)
