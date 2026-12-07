@@ -4,6 +4,14 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-07
 
+- Added: the pin file, `sources/sources.yaml`, and the recorded index
+  version, `sources/index-version` (design tasks T-03 and T-04). This
+  repository is pinned at the commit that added the profile (S-36),
+  without its change logs and open-question files (S-44); the owner's six
+  repositories at their default branches' commits of 2026-12-07, with the
+  files the owner chose (OQ-017). 2,461 passages, an estimate of 382.4
+  units, an update's maximum of 600. `tests/test_pin_file.py` checks the
+  pin file against the owner's list and S-44 without the network.
 - Changed: this repository's change logs (`CHANGELOG.md`) and
   open-question files (`OPEN_QUESTIONS.md`) are not indexed, by spec
   amendment S-44, approved by the owner in chat on 2026-12-07. This
