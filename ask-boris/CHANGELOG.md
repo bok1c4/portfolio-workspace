@@ -4,6 +4,13 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-07
 
+- Added: S-35's rewrite of expected sources, in the keyless version
+  command at the owner's word in chat on 2026-12-07 ("Yes, build it").
+  `write` moves the commit of every link in `evals/eval-set.yaml` to its
+  repository's pin, leaving `citations_match` patterns alone; `check`
+  fails when an expected source is not at its pin or is the link of no
+  passage there, and fails on a repository the pin file does not hold.
+  The owner accepted where the check lives (OQ-069).
 - Changed: the profile, at the owner's word in chat on 2026-12-07: when
   he started at Fairphone (May 2025), his experience and education,
   availability and how he works, his rate (flexible, depending on the
