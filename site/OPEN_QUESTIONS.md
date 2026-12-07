@@ -37,8 +37,8 @@ Unknowns are written here, never assumed. Entry format is described in
 - **OQ-043** (2026-12-07) PGPKeyTypeDetector's README has not had the rewrite the other five got, and has no diagram. Its page shows that README as it is until ask-boris rewrites it and moves its pin.
 - **OQ-047** (2026-12-07) The owner's profile (ask-boris) says "Bachelor's degree in software engineering from Singidunum University". The site repository's content rules say the degree is expected in 2027 and must never be called completed. Which is true now? Not changed by S-2; both texts are public.
 - **OQ-049** (2026-12-07) "The fairphone work should be kept private" (the owner, 2026-12-07). S-2 reads it as: no project card or page about it; the Experience section keeps the employer and the level of description the site's `PROJECT_ARCHITECTURE.md` already allows. Is that the owner's meaning, or should Experience change too?
-- **OQ-050** (2026-12-07) The hero's role line and the CV's headline (S-2, R-002, R-079). Today they say "Software Engineer · Backend-focused Full-Stack" and "open to backend, full-stack, or DevOps roles", while the portfolio is aimed at AI engineer and forward deployed engineer roles. Which roles does the owner apply for, in his own wording? One line, used on both. T-34 waits on it.
 - **OQ-051** (2026-12-07) The fourth card of Selected work (S-2): ask-boris, evals and platform are three; which one other project should a recruiter see first? Candidates with an architecture page: cross-shop, website-scraper, Message-Queue, fp-arena, MindLockr, PGPKeyTypeDetector, the Tokos admin panel.
+- **OQ-052** (2026-12-07) The owner's systems work in C and C++ joins the projects (the owner, 2026-12-07: "everyhting that we have built with cpp include it in as well"; chose the four projects HTTP-Proxy, Password-Manager, micro-http-server and Server-Client-Communication, not the practice repositories). Under S-2 a repository is shown once it is in ask-boris's pin file (R-070, R-074), so nothing in the site's spec changes. Needed first: each README rewritten from its code in the structure of the other five (what it is, how it works with a diagram, design decisions, running it, scaling and next steps), which the owner asked for; then the four added to the pin file (P-019). Two have a one-line README today, and none has a diagram.
 
 ## Resolved
 
@@ -113,6 +113,8 @@ Unknowns are written here, never assumed. Entry format is described in
   Answer: Card only for e-commerce platform, Rootkit and SnapSyncAi, approved with S-2 (R-070). Still open: whether `toy_store` and `rootkit` are added to ask-boris's pin file, which would give them pages.
 - **OQ-045** (raised 2026-12-07, resolved 2026-12-07) Which version of the other repositories the site shows. Proposed in S-2 and ADR-0007: ask-boris's pins. The owner was asked on 2026-12-07 and did not choose.
   Answer: ask-boris's pins, approved with S-2 and ADR-0007 (R-074). A README rewrite shows once its pin moves.
+- **OQ-050** (raised 2026-12-07, resolved 2026-12-07) The hero's role line and the CV's headline (S-2, R-002, R-079). Today they say "Software Engineer · Backend-focused Full-Stack" and "open to backend, full-stack, or DevOps roles", while the portfolio is aimed at AI engineer and forward deployed engineer roles. Which roles does the owner apply for, in his own wording? One line, used on both. T-34 waits on it.
+  Answer: "Software Engineer · AI systems, web and backend", with the line "For AI engineer, forward deployed engineer and full-stack roles · also systems work in C and C++". Chosen by the owner in chat from three drafts, after saying: "we are looking for web developmet role, or ai engineer, or forward deployment or the new hot jobs in tech for software engineering where i am a good fit, also with cpp". Used in the hero (R-002) and as the CV's headline (R-079).
 
 ## Proposed changes to shared/
 
@@ -187,4 +189,8 @@ Unknowns are written here, never assumed. Entry format is described in
 - **P-018** (2026-12-07) File: DECISIONS.md
   Change: record the owner's decisions of 2026-12-07 once S-2 is approved: the site lists every project the owner may show, each with its architecture, in place of the skills tree and "How I work with AI"; the Fairphone work and the crypto store stay private; the Tokos admin panel may be described from the owner's own words, without its repositories or partner.
   Reason: they bind `site` and `ask-boris` (whose profile and sources describe the same projects).
+  Status: Proposed
+- **P-019** (2026-12-07) File: `ask-boris/sources/sources.yaml` (for `ask-boris`)
+  Change: once their READMEs are rewritten and merged, add `bok1c4/HTTP-Proxy`, `bok1c4/Password-Manager`, `bok1c4/micro-http-server` and `bok1c4/Server-Client-Communication` as `other_repository` entries, each with `README.md` and any architecture document it gains, pinned at the merged commit.
+  Reason: the owner wants the systems work on the site and in ask-boris's answers (site OQ-052); under S-2 and ADR-0007 the site shows exactly the pinned repositories.
   Status: Proposed
