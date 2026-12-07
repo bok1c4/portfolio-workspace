@@ -2,6 +2,11 @@
 
 Newest first. Format is described in ../shared/CONVENTIONS.md.
 
+## 2026-12-07
+
+- Changed: proposals P-013 and P-014 marked Applied; the coordinating
+  session applied both on the workspace's main.
+
 ## 2026-12-06
 
 - Changed: STATUS.md: `bok1c4/prtf` pull request 36 is merged and live
