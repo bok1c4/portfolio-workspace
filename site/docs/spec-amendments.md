@@ -1,0 +1,406 @@
+# Spec amendments: site
+
+Changes to the approved SPEC.md, each written here first and applied to
+SPEC.md only after the owner approves it in chat (D-008, D-019). S-1
+(C-006 read at version 0.6) was applied directly on 2026-12-06 and is
+recorded in SPEC.md's header.
+
+## S-2: every project listed, each with its architecture
+
+- Status: Approved 2026-12-07, by the owner in the site session's chat
+  ("Approve S-2"); applied to SPEC.md the same day
+- Asked: 2026-12-07, by the owner in the coordinating session's chat,
+  relayed: "we want to improve our portfolio website instead of having the
+  skills tree and how i work with ai. We want to list the projects that we
+  have built also for each projects section we should be able to see the
+  diagrams and the architecture and etc... How it was built just like for
+  the ai projects that we have done."
+- Given in the site session's chat the same day: "we can mention admin
+  panel and how we have integrated and architecture behind it, the
+  fairphone work should be kept private as well as rust crypto store."
+- Added by the owner the same day in the coordinating session's chat,
+  relayed: "also the homelab section as well, we need portfolio to be
+  clean percise minimalistic but also full of useful infromation."
+- Chosen by the owner in the site session's chat the same day, after a
+  prototype of `/projects/platform` was shown: every project page uses
+  that layout (R-077); the terminal look stays with its decoration
+  trimmed (R-078); the About section stays.
+- Asked by the owner in the site session's chat the same day: "why is
+  the ai portfolio first? We should somehow organize this properly,
+  analyze what would be the best for other recruiters what order it
+  should be and how should we actually structure our portfolio and cv as
+  well?" The site session proposed the order below and the CV's
+  structure; the owner added: "for cv we want to keep 1 page max pdf",
+  and "we should also have the list of projects that we have selected in
+  the projects section".
+- Changes: R-001, R-002, R-003, R-004, R-008, R-016, R-017, R-018,
+  R-025. Adds R-070 to R-079. Design: ADR-0007 and the sections named at the end.
+  Slices 2 and 3 are unchanged.
+
+### What changes for a visitor
+
+The home page becomes, in order: the hero, Selected work, Experience,
+About, Contact. The hero comes first because a visitor first needs to
+know who the owner is and which roles he wants; Selected work then shows
+the proof; Experience shows the production work, the strongest evidence
+while the portfolio's projects are still in build. The separate AI
+portfolio block goes: one sentence of it opens Selected work. The
+sections "Skills" (`#capabilities`), "How I work with AI" (`#ai`) and
+"Home lab" (`#homelab`) are removed. The full list of every project is
+`/projects`. The
+"Work" section (`#work`) becomes **Projects**: every project the owner
+has built and may show, in two groups.
+
+| Group | Projects | Page |
+| --- | --- | --- |
+| Built spec-first in the portfolio workspace | platform, evals, site, ask-boris, odoo-copilot, doc-intake, incident-agent | `/projects/<project>`, as today: status, documents, diagrams, eval results when they exist |
+| Other projects | cross-shop, website-scraper (Insightify), Message-Queue, fp-arena (Arena), MindLockr, PGPKeyTypeDetector | `/projects/<slug>`: the repository's README and its listed documents at the pinned commit, with their diagrams |
+| | Tokos admin panel (freelance, 2024) | `/projects/tokos-admin-panel`: from the owner's profile and the owner's own written answers only |
+| | e-commerce platform (`toy_store`), Rootkit, SnapSyncAi | a card as today, with no architecture page (proposed, OQ-044) |
+
+Left out, at the owner's word: the Fairphone work (it stays only as the
+employer under Experience, as today; OQ-049) and the e-commerce store
+with crypto payments (`rust-store`), whose card is removed.
+
+Each "other project" page shows what its own repository says: the five
+READMEs ask-boris had rewritten on 2026-12-07 each have "What it is",
+"How it works" (with a Mermaid diagram), "Design decisions", "Running it"
+and "Scaling and next steps". The site writes nothing about a project
+that its sources do not say.
+
+### Changed requirements
+
+**R-001: Existing pages stay** (changed)
+
+- Requirement: The site shall keep serving `/`, `/resume` and the CV file
+  at their addresses, and the home page's sections hero, Selected work
+  (`#work`), Experience, About and Contact.
+- Acceptance:
+  - Given the three addresses, when each is requested, then each answers.
+  - Given the home page, when it is read, then those sections are present
+    and `#capabilities`, `#ai` and `#homelab` are not.
+  - Given `/resume` and the CV file, when they are read, then they follow
+    R-079.
+
+**R-002: Home page leads with who the owner is** (changed)
+
+- Requirement: The home page shall open with the hero, which names the
+  owner, the roles he is looking for in one line of his wording,
+  where and how he works, and links to the CV and the contact section;
+  followed by Selected work.
+- Why: the owner's question of 2026-12-07; a recruiter decides in the
+  first seconds whether the role fits, so identity and role come before
+  claims about projects (replaces the AI block first of OQ-013 and
+  OQ-036).
+- Acceptance:
+  - Given the home page, when it is read from the top, then the first
+    section is the hero with the name, the role line, location and work
+    arrangement, and links to the CV and to `#contact`.
+  - Given the hero's role line, when it is deployed, then it is the
+    wording the owner approved (OQ-050).
+  - Given slice 3 is live, when the hero is read, then it also links to
+    `/ask`.
+
+**Selected work** (part of R-003, changed)
+
+- The home page's Selected work section opens with one sentence on the
+  portfolio and shows at most four project cards: ask-boris, evals,
+  platform, and the owner's choice of one other project (OQ-051); each
+  card as R-078 rule 2, with its true phase. Below the cards it lists
+  every other project of R-070, one line each: the name, its
+  one-sentence purpose, and a link to its page, or to its repository for
+  a card-only project. The same list, in full, is `/projects`.
+- Acceptance:
+  - Given the home page, when Selected work is read, then every project
+    of R-070 appears in it exactly once: as one of the four cards or as
+    one line of the list.
+  - Given a line of the list, when it is read, then it holds only the
+    name, one sentence and one link.
+
+**R-003: Projects list** (changed)
+
+- Requirement: The site shall list every project of R-070 at `/projects`
+  and in the home page's Projects section, each with its one-sentence
+  purpose, in the two groups of R-070; a workspace project also with its
+  phase.
+- Acceptance: as before for the seven workspace projects; given an other
+  project, when the list is read, then it shows the project's name, its
+  purpose and a link to its page when it has one.
+
+**R-004: A page for every project** (changed)
+
+- Requirement: The site shall have a page for each workspace project and
+  for each project of R-071 and R-073.
+
+**R-008: A part appears only when it exists** (changed)
+
+- Adds: Given an other project, when its page is read, then it has no
+  status, eval or demo part.
+
+**R-016: Navigation reaches every new page** (changed)
+
+- Adds: the top bar's tabs `skills`, `ai` and `lab` and the keyboard
+  chords `g s`, `g a` and `g l` are removed; so are the shell entries of
+  the removed sections (R-078). Every remaining address, tab and chord
+  works as before.
+
+**R-017: Addresses are fixed** (changed)
+
+- Adds: an other project's page is `/projects/<slug>`, where the slug is
+  the repository's name in lower case (`message-queue`,
+  `pgpkeytypedetector`); its listed documents are
+  `/projects/<slug>/docs/<path, lower case, without ".md">`; the Tokos page
+  is `/projects/tokos-admin-panel`. A slug never equals a workspace
+  project's name; the build fails if it would.
+- The anchors `/#capabilities`, `/#ai` and `/#homelab` stop existing.
+  `/` still answers.
+
+**R-018: The sitemap lists every page** (changed)
+
+- Adds the pages of R-071 and R-073.
+
+**R-025: An accessibility fault blocks the deploy** (changed)
+
+- Adds two page kinds to the check: an other project's page, and the
+  Tokos page.
+
+### New requirements
+
+**R-070: The projects shown**
+
+- Requirement: The projects shown shall be the seven workspace projects;
+  the repositories of kind `other_repository` in ask-boris's pin file
+  (R-074); the Tokos admin panel; and the card-only projects e-commerce
+  platform, Rootkit and SnapSyncAi. No other.
+- Why: the owner's request of 2026-12-07; the owner's word that Fairphone
+  work and the crypto store stay private.
+- Acceptance:
+  - Given the built site, when its projects are listed, then exactly
+    those appear, in the two groups of the table above.
+  - Given the built site, when any page is searched, then no project page
+    or card names `rust-store` or the crypto store, and no project page
+    describes Fairphone work.
+- Verified by: test
+
+**R-071: An architecture page for each other repository**
+
+- Requirement: For each repository of R-074, the site shall have a page
+  that shows the repository's README, whole, at the pinned commit, with
+  links to its other listed documents, each a page of its own.
+- Why: "for each project ... the diagrams and the architecture ... how it
+  was built".
+- Acceptance:
+  - Given a pinned repository, when its page is read, then every heading,
+    list item, table cell and code line of its README at that commit is
+    present in order (as R-010).
+  - Given cross-shop, whose pinned files include `LEARNINGS.md` and
+    `docs/**/*.md`, when its page is read, then each of those files has a
+    page and a link.
+  - Given a README with raw HTML, when its page is read, then it is shown
+    as text (as R-064).
+- Verified by: test
+
+**R-072: Source and version of an other project's page**
+
+- Requirement: An other project's page and each of its document pages
+  shall name the repository and the first seven characters of the pinned
+  commit, and link to the file on GitHub at that commit and to the
+  repository.
+- Verified by: test
+
+**R-073: The Tokos admin panel page**
+
+- Requirement: The site shall have a page for the Tokos admin panel that
+  says only what the owner's profile says and what the owner has written
+  for this page, and a diagram of the parts those two name.
+- Why: the owner's word of 2026-12-07; the clean-room rule (root rule 6).
+- Acceptance:
+  - Given the page, when it is read, then each statement on it is in the
+    profile or in the owner's text recorded in the site repository's
+    `CONTENT_REVIEW.md`.
+  - Given the page, when it is read, then it names no client, partner or
+    person, links no repository of Tokos, and shows no code, data or
+    schema of it.
+  - Given the profile alone, when the page is built, then it shows: an
+    online shop; a CMS and an admin panel in Next.js and TypeScript for
+    products, categories, orders and order history; a notification
+    service in Go that pushes new orders and product changes to the admin
+    panel in real time over WebSockets; PostgreSQL with Prisma and GORM;
+    and a diagram of exactly those parts.
+- Verified by: test, and the owner's review of the text
+
+**R-074: One list of other repositories**
+
+- Requirement: The other repositories and the commit of each shall be the
+  entries of kind `other_repository` in `ask-boris/sources/sources.yaml`
+  at the built workspace commit, with their `include` patterns.
+- Why: the site and ask-boris then show and cite the same text, and a
+  repository changes on the site only when the owner moves its pin
+  (proposed, OQ-045; ADR-0007).
+- Acceptance:
+  - Given the pin file at the built commit, when the site is built, then
+    the other projects are exactly its `other_repository` entries, each
+    at its commit.
+  - Given a pin that moves, when the site next builds, then the page
+    shows the new commit's README.
+  - Given a pinned repository that cannot be fetched, when the site is
+    built, then the build fails and the live site stays as it was.
+- Verified by: test
+
+**R-075: Diagrams of other projects are drawn**
+
+- Requirement: A Mermaid block in an other project's README or document
+  shall be drawn as R-012 draws one; a block that cannot be drawn stays
+  as text.
+- Verified by: test
+
+**R-076: Nothing private on a project page**
+
+- Requirement: No page or card of the site shall show code, data,
+  schemas or internal architecture of Fairphone or of Tokos, or anything
+  about the owner's home equipment or network.
+- Verified by: the owner's review; a test that the strings the owner
+  lists in the site repository's `CONTENT_REVIEW.md` as private appear on
+  no page.
+
+**R-077: A project page leads with the idea and the architecture**
+
+- Requirement: A project's page shall show, in this order, only these
+  parts, each taken whole from the named source, and leave out a part
+  whose source does not exist:
+
+  | Part | Workspace project | Other repository | Tokos |
+  | --- | --- | --- | --- |
+  | Name, one-sentence purpose, phase | README table, STATUS.md (phase; the gate table folded) | profile | profile |
+  | What it is | the brief's "Purpose" | README "What it is" | profile and the owner's text |
+  | Architecture | the design's first diagram shown; its other diagrams behind one toggle | the README's diagrams | the diagram of R-073 |
+  | How it was built | the design's "Summary" | README "How it works" | the owner's text |
+  | Key decisions | each decision record's title and the first full sentence of its "Decision", linked | README "Design decisions" | the owner's text |
+  | Documents | every document of R-009, folded behind one line | the other listed files, folded | none |
+
+  Each part says which document it comes from.
+- Why: the owner's word of 2026-12-07, choosing the prototype of
+  `/projects/platform` shown in chat: a visitor needs the architecture,
+  the idea and how it was built, not the list of every document first.
+- Acceptance:
+  - Given `/projects/platform`, when it is read, then its parts are those
+    six, in that order, and each part's text is present, as written, in
+    the named document.
+  - Given a project with only a brief, when its page is read, then it
+    shows the name, purpose, phase and "What it is", and nothing else.
+  - Given a design with six diagrams, when its page is opened, then one
+    diagram is drawn and the other five are behind one toggle.
+  - Given any project page, when it is opened, then the list of documents
+    is folded.
+- Verified by: test
+
+**R-078: Clean and precise, checked**
+
+- Requirement: The site shall carry only what informs a visitor, by
+  these checkable rules:
+  1. The home page has exactly these sections, in this order: the hero,
+     Selected work, Experience, About, Contact; Selected work shows at
+     most four cards, then one line for each other selected project.
+  2. A project card holds its name, its one-sentence purpose, the phase
+     for a workspace project, and links to its page, repository and demo
+     where they exist. No bullet list and no list of technologies on a
+     card; those are on the project's page.
+  3. A project page holds only the parts of R-077.
+  4. Decoration that carries no information is removed: the decorative
+     prompt lines above sections and headings (for example
+     `boris@prtf:~/workspace$ cat README.md`), the hero's line-number
+     gutter, the fixed status line at the bottom of the window, and the
+     `#` glyph before headings. The colours, the font, the pane borders
+     and their titles stay (the owner's answer of 2026-12-07).
+  5. The shell stays as a way to move around and read the site. It keeps
+     `help`, `ls`, `cat`, `open`, `contact`, `resume`, `cv` and `clear`,
+     and the files `about.md`, `contact.md`, `experience.md`,
+     `resume.txt` and `work/`. It loses `neofetch`, `whoami`, `git`,
+     `uname`, `date`, `echo`, `pwd`, `history`, `theme` and `cd`, and the
+     entries of the removed sections: `skills`, `infra`, `ai`,
+     `skills/`, `infra.md` and `ai-workflow.md`.
+  6. Every diagram and figure on a project page is taken from a source
+     document named on the page; the site draws no diagram and states no
+     number of its own about a project.
+- Why: "clean percise minimalistic but also full of useful infromation"
+  (the owner, 2026-12-07), made checkable.
+- Acceptance: one test per rule, on the built site; rule 4 by reading
+  the built pages for the removed elements.
+- Verified by: test
+
+**R-079: The CV is one page**
+
+- Requirement: `/resume` and its PDF shall fit one A4 page at most and
+  hold, in this order: the name and a headline naming the roles the owner
+  wants (the hero's role line); a summary of two or three lines; Experience
+  with what each role delivered; Selected projects (ask-boris, evals,
+  platform, one line each with its link and its true phase, then one or
+  two others); one compact skills block; Education.
+- Why: "for cv we want to keep 1 page max pdf" (the owner, 2026-12-07);
+  the CV tells the same story as the home page in the same order.
+- Acceptance:
+  - Given the PDF made from `/resume`, when it is opened, then it has
+    exactly one page.
+  - Given `/resume`, when it is read, then its sections are in that
+    order and its headline equals the hero's role line.
+  - Given a project on the CV, when its line is read, then its phase is
+    the phase on its project page.
+  - Given any statement on the CV, when the site repository's
+    `CONTENT_REVIEW.md` is read, then the statement's source is recorded
+    there (the site repository's existing rule).
+- Verified by: test (page count, order, headline); the owner's review
+  of the wording
+
+### What it does to the rest
+
+- **Addresses and citations.** Every existing address keeps answering.
+  Only the two anchors go. ask-boris cites pages of the site by address
+  (C-006, rule C006-10; C-014, which has no file yet) and has no reader
+  for the site's pages yet (ask-boris OQ-017 (c)), so no citation in use
+  breaks. The new pages repeat text ask-boris already indexes from the
+  repositories themselves; C-014 should say ask-boris need not read them
+  (P-017).
+- **Slice 2 (eval pages)** is unchanged: eval parts attach to the seven
+  workspace project pages once results exist, and still wait on a passing
+  ask-boris result (SQ-019). Other projects have no eval part.
+- **Slice 3** is unchanged.
+- **Proposed here, approved with S-2:** card-only for e-commerce platform,
+  Rootkit and SnapSyncAi (OQ-044); ask-boris's pins as the version
+  (OQ-045); the home page order of R-002 and the CV's structure of R-079,
+  proposed by the site session on 2026-12-07.
+
+### Design changes, with S-2
+
+- **ADR-0007** (Proposed): the other repositories are fetched at
+  ask-boris's pins when the site builds.
+- **fetch-workspace** also reads `ask-boris/sources/sources.yaml` from
+  the fetched workspace and fetches each `other_repository` entry with
+  Git at its commit into `.workspace/repos/<name>/`, keeping only files
+  that match its `include` patterns. Public repositories, no key.
+- **lib/workspace** gains `repositories` (the list, slugs, files) and
+  reuses `documents`' rendering for README pages; links between a
+  repository's files are rewritten as R-013 does, to the repository on
+  GitHub when the target is not one of its listed files.
+- **Pages**: `/projects/[project]` serves both kinds; the Tokos page is a
+  data file in the site repository (`data/tokos.ts`), with its Mermaid
+  diagram, recorded in `CONTENT_REVIEW.md`.
+- **Home**: `sections/Work.tsx` becomes the two-group project list from
+  the same data as `/projects`; `sections/Capabilities.tsx`,
+  `sections/AiWorkflow.tsx` and `sections/HomeLab.tsx` are deleted with
+  their data, tabs, chords and shell entries; the decoration of R-078 is
+  removed from the shared components (`Prompt`, `Buffer`'s gutter,
+  `StatusLine`, `SectionHeader`).
+- **Project pages**: `lib/workspace/overview.ts` takes each part of R-077
+  from its document (a section by its heading, the Mermaid blocks of the
+  design, each decision record's first sentence); a prototype of it was
+  shown to the owner on 2026-12-07 and is not merged.
+- **Tests**: a second fixture of two small repositories with a pin file
+  in the fixture workspace; every new requirement's test runs on it.
+- **CV**: `/resume` is rebuilt in the order of R-079 from the same data
+  as the home page; the PDF is regenerated, and a test counts its pages.
+- **Tasks**: T-29 fetch and list the repositories; T-30 the project page
+  layout of R-077 for workspace projects; T-31 repository pages; T-32
+  Tokos page; T-33 home order, navigation and the trimming of R-078; T-34
+  the CV of R-079, once the owner has given the role line (OQ-050); T-35
+  accessibility and the privacy check. One pull request each, in that order, each with its own
+  passing checks.
