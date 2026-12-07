@@ -154,3 +154,10 @@ keys:
     created: 2026-12-03
     used_in_dev_or_test: false
     note: "Value passed through a chat when created on 2026-12-03. Replace before the first production deploy (platform/docs/key-rotation.md)."
+  - name: VERCEL_TOKEN
+    identifier: "prtf-github-actions"
+    provider: vercel
+    environment: production
+    created: 2026-12-07
+    used_in_dev_or_test: false
+    note: "Created and stored by the owner. Lives in the site's repository bok1c4/prtf, not here: one token in that repository's two environments Production and Preview, read only by the deploy and preview jobs of its site.yml. The site's guide has the steps (site/docs/keys.md, site P-015). VERCEL_PROJECT_ID and VERCEL_ORG_ID there are repository variables, identifiers, not keys. Its expiry is the owner's choice when made; an expired token stops the site's deploys."

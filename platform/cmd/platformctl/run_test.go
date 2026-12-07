@@ -242,7 +242,7 @@ func TestR030RecordCommand(t *testing.T) {
 	}
 
 	every := "schema_version: 1\nmonths:\n  \"2026-12\":\n"
-	for _, p := range []string{"cloudflare", "github", "grafana", "neon", "openrouter"} {
+	for _, p := range []string{"cloudflare", "github", "grafana", "neon", "openrouter", "vercel"} {
 		every += "    " + p + ": {usd: 0, entered_on: 2027-01-01}\n"
 	}
 	writeFile(every + "    railway: {usd: 5, usage_usd: 0.4, entered_on: 2027-01-01}\n")
@@ -258,7 +258,7 @@ func TestR030RecordCommand(t *testing.T) {
 			_, _ = w.Write([]byte(`{"env":"prod","month":"2026-12","figures":[{"key":"memory_peak_mb.probe","value":9,"collected_on":"2026-12-28"}]}`))
 		case r.Method == http.MethodPost && r.URL.Path == "/v1/record":
 			_ = json.NewDecoder(r.Body).Decode(&written)
-			_, _ = w.Write([]byte(`{"env":"prod","written":7}`))
+			_, _ = w.Write([]byte(`{"env":"prod","written":8}`))
 		default:
 			w.WriteHeader(http.StatusNotFound)
 		}
@@ -272,7 +272,7 @@ func TestR030RecordCommand(t *testing.T) {
 	if strings.Contains(out+errOut, "store-secret") {
 		t.Fatal("the secret was printed")
 	}
-	if written["month"] != "2026-12" || len(written["monthly"].([]any)) != 6 {
+	if written["month"] != "2026-12" || len(written["monthly"].([]any)) != 7 {
 		t.Fatalf("written %v", written)
 	}
 	if status, _, _ := exec(t, "record", "--root", "../../..", "--write"); status != 2 {
