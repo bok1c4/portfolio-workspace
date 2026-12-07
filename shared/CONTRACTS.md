@@ -162,7 +162,9 @@ Three things follow from that rule:
   lock of built packages depends on it (evals P-010, for `platform`).
 - **C-002** does not list `site` as a consumer since 2026-12-06: the site
   runs no server code and sends no telemetry (D-067; site SPEC.md R-060;
-  site P-009).
+  site P-009). Its file stands at version 1.0 since 2026-12-07: the
+  version line had read `0.2 (draft)` while the contract was Active, and
+  no rule changed with the number (platform pull request 227).
 - **C-011** exists because `platform` owns the databases (D-054; on Neon
   since 2026-12-06, where D-054 first named Supabase) and `ask-boris`
   cannot build its first slice without a database. Providing the
