@@ -285,6 +285,14 @@ jobs:
     permissions:
       contents: read
       actions: read
+    # One eval run per project at a time: a project's `prepare` may hold the
+    # development database's writer connection, and C-011 allows one
+    # (C011-14; asked by ask-boris, 2026-12-07). A run that waits is
+    # replaced by a newer one (GitHub keeps one pending per group), which
+    # ends `cancelled` and fails that run's gate, as for `cloudflare-*`.
+    concurrency:
+      group: evals-dev-${{ matrix.project }}
+      cancel-in-progress: false
     strategy:
       fail-fast: false
       matrix:

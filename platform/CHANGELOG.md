@@ -4,6 +4,16 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-07
 
+- Changed: C-011 to version 1.0, Active, registered at its location. No
+  rule changed; its header and "Pending questions" no longer call settled
+  points pending.
+  Decided: the owner, in the coordinating session on 2026-12-07 ("Yes,
+  approve C-011"), as that session relayed it; `ask-boris` agreed to
+  every rule the same day.
+- Changed: the gate's `evals` job runs one eval set per project at a time
+  (concurrency group `evals-dev-<project>`), so a project's preparation
+  never holds two writer connections to the development database
+  (C011-14; asked by `ask-boris`).
 - Added: the job `database-usage` of `daily.yml` (T-30; R-061): the Neon
   development project's month read through Neon's API every day, with
   development's `NEON_API_KEY`, behind `PLATFORM_DAILY_ENABLED`. The
