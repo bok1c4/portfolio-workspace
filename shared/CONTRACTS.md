@@ -49,6 +49,7 @@ Three things follow from that rule:
 | C-012 | Published numbers: the format of load-test, uptime and cost records and where the site reads them | platform | site | Not yet defined | Proposed | 2026-12-04 |
 | C-013 | Reachability signal: the health address the site checks to learn whether a demo on the home server can be reached, and what it returns | platform | site | Not yet defined | Proposed | 2026-12-04 |
 | C-014 | Site pages as source material: what `ask-boris` may rely on when it reads and cites pages of the site | site | ask-boris | Not yet defined | Proposed | 2026-12-06 |
+| C-015 | Other repositories: which of the owner's other public repositories, at which commits and which of their files, `ask-boris` indexes and the site shows | ask-boris | site | `ask-boris/sources/sources.yaml`, its entries of kind `other_repository` | Proposed | 2026-12-07 |
 
 ## Notes on entries
 
@@ -216,13 +217,36 @@ Three things follow from that rule:
   D-049 as amended). Its version line had read `0.x (draft)` while the
   contract was Active; its own versioning rule makes an Active contract
   `1.0`, and no rule changed with the number (platform pull request 227).
+  Version 1.1 (2026-12-07, platform pull request 235; spec amendment S-12,
+  approved by the owner; agreed by `ask-boris` and `evals`): a labelled
+  call asks its model not to reason, so `max_output_tokens` holds the
+  answer. The medium model had spent the output limit on reasoning and cut
+  off ask-boris's answers (platform OQ-078; ask-boris OQ-077). No argument
+  changed. A call that names a model is sent as asked. The fallback still
+  reasons whatever is sent, so an answer it gives can be cut off; a
+  consumer that needs a whole answer from it leaves room.
 - **C-014** records that `ask-boris` reads and cites pages of the site
   (C-006, rule C006-10) and plans a reader for them (ask-boris OQ-017).
   What the site offers today is fixed addresses, a complete sitemap and
   text readable without scripts (site SPEC.md R-017 to R-019). The entry
   has no file yet: `site` writes it once `ask-boris` says what its reader
   needs, or the two sessions find a note on C-006 enough (site P-010,
-  site OQ-033).
+  site OQ-033). Site amendment S-2 (approved by the owner on 2026-12-07)
+  removes the home page's sections "Skills", "How I work with AI" and
+  "Home lab", so they are no longer source material. The site's pages for
+  the owner's other repositories repeat the READMEs and documents
+  `ask-boris` already indexes from those repositories (C-015), so
+  `ask-boris` need not read those pages as site pages (site P-017).
+- **C-015** records that the site reads `ask-boris`'s pin file to choose
+  which of the owner's other public repositories it shows, at which
+  commits, and which of their files (site S-2, ADR-0007; site P-016). The
+  site reads only the entries of kind `other_repository` and their
+  include patterns, and nothing else in the file. A pin move in
+  `ask-boris` (its OQ-038) therefore also changes what the site shows,
+  and a private repository is never pinned. It becomes Active when
+  `ask-boris` agrees and its approved documents refer to the entry, as
+  `site`'s S-2 already does (D-069). Until then the site builds nothing
+  against it beyond what S-2 describes.
 
 ## Column guide
 
