@@ -1233,7 +1233,7 @@ against them yet.
 | C-001 | Deployment: how a project describes itself so GitOps can deploy it (register wording; stage 1 has no GitOps, see P-002) | Provides | R-001 to R-006, R-026 to R-028, R-035, R-050 |
 | C-002 | Telemetry in: how a service sends metrics, logs and traces | Provides | R-007 to R-014, R-042, R-051 |
 | C-009 | Model access: how a service calls a model through the gateway, including the label and the limits | Provides | R-015 to R-025, R-043 to R-046, R-048, R-053 to R-056 |
-| C-011 | Database access: how a project gets Postgres with vector search in development and in production, who creates its tables, and how it receives its connection details (added 2026-12-06, S-10; a draft, Proposed) | Provides | R-057 to R-062 |
+| C-011 | Database access: how a project gets Postgres with vector search in development and in production, who creates its tables, and how it receives its connection details (added 2026-12-06, S-10; Active since 2026-12-07) | Provides | R-057 to R-062 |
 
 Some requirements fix what a contract must be able to carry before its
 schema exists: a memory budget and an always-on setting (C-001); project,
