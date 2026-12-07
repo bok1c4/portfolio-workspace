@@ -4,6 +4,14 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-07
 
+- Changed: tuning after the second real eval run, approved by the owner
+  in chat on 2026-12-07 ("Take them all"). S-51: the JSON answer is read
+  leniently, the first complete object in the reply, a mark as a number
+  in a string allowed. S-52: the scope rules test the language first and
+  count hiring questions as in scope. S-53: a retrieval case's source is
+  a document, `retrieve` returns each document once, and the 40 E-1 cases
+  expect the document of the section they named; questions and the
+  threshold unchanged. Tests first for each. The index is unchanged.
 - Measured: the second real eval run, gate run 47763828043 on `main` at
   017596f, after S-47 to S-50: 29 of 55 again, 561 units (38 of them
   preparation). The scope rules now pass the rate, ask-boris and Tokos

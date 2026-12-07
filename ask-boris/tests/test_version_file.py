@@ -340,3 +340,22 @@ def test_r019_check_passes_when_the_eval_sets_maximum_meets_the_rule(files, caps
     _run(files, "write")
     assert _run(files, "check") == 0
     capsys.readouterr()
+
+
+# --- S-53: a retrieval case's expected source may be a document ------------------
+
+
+def test_r036_s53_check_passes_for_a_document_a_passage_is_in(files, capsys):
+    document = _link(THIS, "ask-boris/SPEC.md").split("#")[0]
+    files["evalset"].write_text(_eval_set(document, _link(OTHER, "README.md")), encoding="utf-8")
+    _run(files, "write")
+    assert _run(files, "check") == 0
+    capsys.readouterr()
+
+
+def test_r036_s53_check_fails_for_a_document_no_passage_is_in(files, capsys):
+    missing = _link(THIS, "ask-boris/SPEC.md").split("#")[0].replace("SPEC.md", "GONE.md")
+    files["evalset"].write_text(_eval_set(missing, _link(OTHER, "README.md")), encoding="utf-8")
+    _run(files, "write")
+    assert _run(files, "check") == 1
+    assert "GONE.md" in capsys.readouterr().err

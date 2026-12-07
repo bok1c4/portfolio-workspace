@@ -118,3 +118,9 @@ def test_r036_s35_every_expected_source_is_at_its_repositorys_pin():
             link = LINK.match(source)
             assert link, (case["id"], source)
             assert pinned.get(link.group(1)) == link.group(2), (case["id"], source)
+
+
+def test_r036_s53_a_retrieval_case_expects_a_document():
+    for case in _cases("e1"):
+        (source,) = case["expected"]["sources_required"]
+        assert "#" not in source, case["id"]

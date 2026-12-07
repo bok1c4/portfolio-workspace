@@ -177,7 +177,9 @@ def expected_source_problems(text: str, pins: sources.PinFile, links: frozenset[
                     problems.append(f"{where} is of a repository the pin file does not hold")
                 elif link.group(2) != pinned[link.group(1)]:
                     problems.append(f"{where} is not at its repository's pin")
-                elif source not in links:
+                elif source not in links and not (
+                    "#" not in source and source in {link.split("#", 1)[0] for link in links}
+                ):
                     problems.append(f"{where} is the link of no passage at the pin")
     return problems
 

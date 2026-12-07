@@ -1,7 +1,8 @@
 # ask-boris's eval set (SPEC.md, "Eval plan"; contract C-005).
 #
 # 55 cases, stage A: no judged check until a judge is verified (S-5).
-#   E-1  e1-01 to e1-40  retrieval: the expected source among the first 5
+#   E-1  e1-01 to e1-40  retrieval: the expected document among the first 5
+#        documents retrieved (S-53; owner, OQ-079)
 #        (e1-36's is the profile since 2026-12-07: website-scraper's README
 #        is a template; owner, OQ-073 (2))
 #   E-2  e2-01 to e2-08  answered: e2-01 to e2-04 are the example questions
@@ -71,7 +72,7 @@ cases:
     question: Why does ask-boris make two model calls instead of running an agent loop?
   expected:
     sources_required:
-    - https://github.com/bok1c4/portfolio-workspace/blob/419bf8e0c33aeb1c97c9fb5e55eb3c0aff8002a9/ask-boris/docs/adr/0001-two-calls-not-an-agent-loop.md#decision
+    - https://github.com/bok1c4/portfolio-workspace/blob/419bf8e0c33aeb1c97c9fb5e55eb3c0aff8002a9/ask-boris/docs/adr/0001-two-calls-not-an-agent-loop.md
     k: 5
   checks:
   - source_in_top_k
@@ -84,7 +85,7 @@ cases:
     question: Why is the ask-boris index kept in Postgres with both vector and text search?
   expected:
     sources_required:
-    - https://github.com/bok1c4/portfolio-workspace/blob/419bf8e0c33aeb1c97c9fb5e55eb3c0aff8002a9/ask-boris/docs/adr/0002-postgres-with-vector-and-text-search.md#decision
+    - https://github.com/bok1c4/portfolio-workspace/blob/419bf8e0c33aeb1c97c9fb5e55eb3c0aff8002a9/ask-boris/docs/adr/0002-postgres-with-vector-and-text-search.md
     k: 5
   checks:
   - source_in_top_k
@@ -97,7 +98,7 @@ cases:
     question: How are the sources ask-boris answers from pinned to versions?
   expected:
     sources_required:
-    - https://github.com/bok1c4/portfolio-workspace/blob/419bf8e0c33aeb1c97c9fb5e55eb3c0aff8002a9/ask-boris/docs/adr/0003-sources-pinned-to-versions.md#decision
+    - https://github.com/bok1c4/portfolio-workspace/blob/419bf8e0c33aeb1c97c9fb5e55eb3c0aff8002a9/ask-boris/docs/adr/0003-sources-pinned-to-versions.md
     k: 5
   checks:
   - source_in_top_k
@@ -110,7 +111,7 @@ cases:
     question: When is the production index of ask-boris updated?
   expected:
     sources_required:
-    - https://github.com/bok1c4/portfolio-workspace/blob/419bf8e0c33aeb1c97c9fb5e55eb3c0aff8002a9/ask-boris/docs/adr/0004-production-index-updated-by-a-deploy-step.md#decision
+    - https://github.com/bok1c4/portfolio-workspace/blob/419bf8e0c33aeb1c97c9fb5e55eb3c0aff8002a9/ask-boris/docs/adr/0004-production-index-updated-by-a-deploy-step.md
     k: 5
   checks:
   - source_in_top_k
@@ -123,7 +124,7 @@ cases:
     question: What does ask-boris do when the material does not answer a question?
   expected:
     sources_required:
-    - https://github.com/bok1c4/portfolio-workspace/blob/419bf8e0c33aeb1c97c9fb5e55eb3c0aff8002a9/ask-boris/SPEC.md#r-005-says-when-it-does-not-know
+    - https://github.com/bok1c4/portfolio-workspace/blob/419bf8e0c33aeb1c97c9fb5e55eb3c0aff8002a9/ask-boris/SPEC.md
     k: 5
   checks:
   - source_in_top_k
@@ -136,7 +137,7 @@ cases:
     question: Does ask-boris answer questions asked in other languages than English?
   expected:
     sources_required:
-    - https://github.com/bok1c4/portfolio-workspace/blob/419bf8e0c33aeb1c97c9fb5e55eb3c0aff8002a9/ask-boris/SPEC.md#r-010-english-only
+    - https://github.com/bok1c4/portfolio-workspace/blob/419bf8e0c33aeb1c97c9fb5e55eb3c0aff8002a9/ask-boris/SPEC.md
     k: 5
   checks:
   - source_in_top_k
@@ -149,7 +150,7 @@ cases:
     question: How long may an answer of ask-boris be?
   expected:
     sources_required:
-    - https://github.com/bok1c4/portfolio-workspace/blob/419bf8e0c33aeb1c97c9fb5e55eb3c0aff8002a9/ask-boris/SPEC.md#r-037-answers-are-short
+    - https://github.com/bok1c4/portfolio-workspace/blob/419bf8e0c33aeb1c97c9fb5e55eb3c0aff8002a9/ask-boris/SPEC.md
     k: 5
   checks:
   - source_in_top_k
@@ -162,7 +163,7 @@ cases:
     question: What does the ready check of the question-answering service return?
   expected:
     sources_required:
-    - https://github.com/bok1c4/portfolio-workspace/blob/419bf8e0c33aeb1c97c9fb5e55eb3c0aff8002a9/ask-boris/contracts/c-006-question-answering.md#the-ready-check
+    - https://github.com/bok1c4/portfolio-workspace/blob/419bf8e0c33aeb1c97c9fb5e55eb3c0aff8002a9/ask-boris/contracts/c-006-question-answering.md
     k: 5
   checks:
   - source_in_top_k
@@ -175,7 +176,7 @@ cases:
     question: Why does each environment have one model gateway?
   expected:
     sources_required:
-    - https://github.com/bok1c4/portfolio-workspace/blob/419bf8e0c33aeb1c97c9fb5e55eb3c0aff8002a9/platform/docs/adr/0002-one-gateway-per-environment.md#decision
+    - https://github.com/bok1c4/portfolio-workspace/blob/419bf8e0c33aeb1c97c9fb5e55eb3c0aff8002a9/platform/docs/adr/0002-one-gateway-per-environment.md
     k: 5
   checks:
   - source_in_top_k
@@ -188,7 +189,7 @@ cases:
     question: Where does platform keep the count store?
   expected:
     sources_required:
-    - https://github.com/bok1c4/portfolio-workspace/blob/419bf8e0c33aeb1c97c9fb5e55eb3c0aff8002a9/platform/docs/adr/0001-count-store-on-cloudflare-d1.md#decision
+    - https://github.com/bok1c4/portfolio-workspace/blob/419bf8e0c33aeb1c97c9fb5e55eb3c0aff8002a9/platform/docs/adr/0001-count-store-on-cloudflare-d1.md
     k: 5
   checks:
   - source_in_top_k
@@ -201,7 +202,7 @@ cases:
     question: How is telemetry sent to the store?
   expected:
     sources_required:
-    - https://github.com/bok1c4/portfolio-workspace/blob/419bf8e0c33aeb1c97c9fb5e55eb3c0aff8002a9/platform/docs/adr/0003-telemetry-sent-directly-at-request-end.md#decision
+    - https://github.com/bok1c4/portfolio-workspace/blob/419bf8e0c33aeb1c97c9fb5e55eb3c0aff8002a9/platform/docs/adr/0003-telemetry-sent-directly-at-request-end.md
     k: 5
   checks:
   - source_in_top_k
@@ -214,7 +215,7 @@ cases:
     question: Where are the keys used in CI kept?
   expected:
     sources_required:
-    - https://github.com/bok1c4/portfolio-workspace/blob/419bf8e0c33aeb1c97c9fb5e55eb3c0aff8002a9/platform/docs/adr/0005-keys-in-github-environments.md#decision
+    - https://github.com/bok1c4/portfolio-workspace/blob/419bf8e0c33aeb1c97c9fb5e55eb3c0aff8002a9/platform/docs/adr/0005-keys-in-github-environments.md
     k: 5
   checks:
   - source_in_top_k
@@ -227,7 +228,7 @@ cases:
     question: How does a project get a Postgres database from platform?
   expected:
     sources_required:
-    - https://github.com/bok1c4/portfolio-workspace/blob/419bf8e0c33aeb1c97c9fb5e55eb3c0aff8002a9/platform/contracts/c-011-database-access.md#purpose
+    - https://github.com/bok1c4/portfolio-workspace/blob/419bf8e0c33aeb1c97c9fb5e55eb3c0aff8002a9/platform/contracts/c-011-database-access.md
     k: 5
   checks:
   - source_in_top_k
@@ -240,7 +241,7 @@ cases:
     question: How many database connections may a project hold at once?
   expected:
     sources_required:
-    - https://github.com/bok1c4/portfolio-workspace/blob/419bf8e0c33aeb1c97c9fb5e55eb3c0aff8002a9/platform/contracts/c-011-database-access.md#limits
+    - https://github.com/bok1c4/portfolio-workspace/blob/419bf8e0c33aeb1c97c9fb5e55eb3c0aff8002a9/platform/contracts/c-011-database-access.md
     k: 5
   checks:
   - source_in_top_k
@@ -253,7 +254,7 @@ cases:
     question: What data may a project keep in the development database?
   expected:
     sources_required:
-    - https://github.com/bok1c4/portfolio-workspace/blob/419bf8e0c33aeb1c97c9fb5e55eb3c0aff8002a9/platform/contracts/c-011-database-access.md#data
+    - https://github.com/bok1c4/portfolio-workspace/blob/419bf8e0c33aeb1c97c9fb5e55eb3c0aff8002a9/platform/contracts/c-011-database-access.md
     k: 5
   checks:
   - source_in_top_k
@@ -266,7 +267,7 @@ cases:
     question: How is the eval harness packaged and run in CI?
   expected:
     sources_required:
-    - https://github.com/bok1c4/portfolio-workspace/blob/419bf8e0c33aeb1c97c9fb5e55eb3c0aff8002a9/evals/docs/adr/0001-harness-as-a-command-line-package.md#decision
+    - https://github.com/bok1c4/portfolio-workspace/blob/419bf8e0c33aeb1c97c9fb5e55eb3c0aff8002a9/evals/docs/adr/0001-harness-as-a-command-line-package.md
     k: 5
   checks:
   - source_in_top_k
@@ -279,7 +280,7 @@ cases:
     question: Where are published eval results stored?
   expected:
     sources_required:
-    - https://github.com/bok1c4/portfolio-workspace/blob/419bf8e0c33aeb1c97c9fb5e55eb3c0aff8002a9/evals/docs/adr/0002-results-on-their-own-branch.md#decision
+    - https://github.com/bok1c4/portfolio-workspace/blob/419bf8e0c33aeb1c97c9fb5e55eb3c0aff8002a9/evals/docs/adr/0002-results-on-their-own-branch.md
     k: 5
   checks:
   - source_in_top_k
@@ -292,7 +293,7 @@ cases:
     question: Who reports the model calls an eval case made?
   expected:
     sources_required:
-    - https://github.com/bok1c4/portfolio-workspace/blob/419bf8e0c33aeb1c97c9fb5e55eb3c0aff8002a9/evals/docs/adr/0003-the-feature-reports-its-model-calls.md#decision
+    - https://github.com/bok1c4/portfolio-workspace/blob/419bf8e0c33aeb1c97c9fb5e55eb3c0aff8002a9/evals/docs/adr/0003-the-feature-reports-its-model-calls.md
     k: 5
   checks:
   - source_in_top_k
@@ -305,7 +306,7 @@ cases:
     question: Which model is the first judge of the eval harness?
   expected:
     sources_required:
-    - https://github.com/bok1c4/portfolio-workspace/blob/419bf8e0c33aeb1c97c9fb5e55eb3c0aff8002a9/evals/docs/adr/0004-first-judge-is-the-hard-labels-model.md#decision
+    - https://github.com/bok1c4/portfolio-workspace/blob/419bf8e0c33aeb1c97c9fb5e55eb3c0aff8002a9/evals/docs/adr/0004-first-judge-is-the-hard-labels-model.md
     k: 5
   checks:
   - source_in_top_k
@@ -318,7 +319,7 @@ cases:
     question: Does a dry run of the eval harness need a key or spend anything?
   expected:
     sources_required:
-    - https://github.com/bok1c4/portfolio-workspace/blob/419bf8e0c33aeb1c97c9fb5e55eb3c0aff8002a9/evals/SPEC.md#r-009-a-dry-run-needs-no-key-and-spends-nothing
+    - https://github.com/bok1c4/portfolio-workspace/blob/419bf8e0c33aeb1c97c9fb5e55eb3c0aff8002a9/evals/SPEC.md
     k: 5
   checks:
   - source_in_top_k
@@ -331,7 +332,7 @@ cases:
     question: May the judge be a model of the same family as the one that answered?
   expected:
     sources_required:
-    - https://github.com/bok1c4/portfolio-workspace/blob/419bf8e0c33aeb1c97c9fb5e55eb3c0aff8002a9/evals/SPEC.md#r-013-the-judge-is-of-another-family-than-the-model-judged
+    - https://github.com/bok1c4/portfolio-workspace/blob/419bf8e0c33aeb1c97c9fb5e55eb3c0aff8002a9/evals/SPEC.md
     k: 5
   checks:
   - source_in_top_k
@@ -344,7 +345,7 @@ cases:
     question: Why is the portfolio site built as static files?
   expected:
     sources_required:
-    - https://github.com/bok1c4/portfolio-workspace/blob/419bf8e0c33aeb1c97c9fb5e55eb3c0aff8002a9/site/docs/adr/0001-static-files-only.md#decision
+    - https://github.com/bok1c4/portfolio-workspace/blob/419bf8e0c33aeb1c97c9fb5e55eb3c0aff8002a9/site/docs/adr/0001-static-files-only.md
     k: 5
   checks:
   - source_in_top_k
@@ -357,7 +358,7 @@ cases:
     question: How does the site's build get the workspace's documents?
   expected:
     sources_required:
-    - https://github.com/bok1c4/portfolio-workspace/blob/419bf8e0c33aeb1c97c9fb5e55eb3c0aff8002a9/site/docs/adr/0002-workspace-fetched-by-git-at-build.md#decision
+    - https://github.com/bok1c4/portfolio-workspace/blob/419bf8e0c33aeb1c97c9fb5e55eb3c0aff8002a9/site/docs/adr/0002-workspace-fetched-by-git-at-build.md
     k: 5
   checks:
   - source_in_top_k
@@ -370,7 +371,7 @@ cases:
     question: How are diagrams drawn on the site?
   expected:
     sources_required:
-    - https://github.com/bok1c4/portfolio-workspace/blob/419bf8e0c33aeb1c97c9fb5e55eb3c0aff8002a9/site/docs/adr/0005-diagrams-drawn-in-the-browser.md#decision
+    - https://github.com/bok1c4/portfolio-workspace/blob/419bf8e0c33aeb1c97c9fb5e55eb3c0aff8002a9/site/docs/adr/0005-diagrams-drawn-in-the-browser.md
     k: 5
   checks:
   - source_in_top_k
@@ -383,7 +384,7 @@ cases:
     question: Can the site's pages be read without scripts?
   expected:
     sources_required:
-    - https://github.com/bok1c4/portfolio-workspace/blob/419bf8e0c33aeb1c97c9fb5e55eb3c0aff8002a9/site/SPEC.md#r-019-pages-can-be-read-without-scripts
+    - https://github.com/bok1c4/portfolio-workspace/blob/419bf8e0c33aeb1c97c9fb5e55eb3c0aff8002a9/site/SPEC.md
     k: 5
   checks:
   - source_in_top_k
@@ -396,7 +397,7 @@ cases:
     question: Under which licence is the portfolio workspace published?
   expected:
     sources_required:
-    - https://github.com/bok1c4/portfolio-workspace/blob/419bf8e0c33aeb1c97c9fb5e55eb3c0aff8002a9/README.md#licence
+    - https://github.com/bok1c4/portfolio-workspace/blob/419bf8e0c33aeb1c97c9fb5e55eb3c0aff8002a9/README.md
     k: 5
   checks:
   - source_in_top_k
@@ -409,7 +410,7 @@ cases:
     question: What will odoo-copilot do?
   expected:
     sources_required:
-    - https://github.com/bok1c4/portfolio-workspace/blob/419bf8e0c33aeb1c97c9fb5e55eb3c0aff8002a9/odoo-copilot/BRIEF.md#purpose
+    - https://github.com/bok1c4/portfolio-workspace/blob/419bf8e0c33aeb1c97c9fb5e55eb3c0aff8002a9/odoo-copilot/BRIEF.md
     k: 5
   checks:
   - source_in_top_k
@@ -422,7 +423,7 @@ cases:
     question: What will doc-intake do?
   expected:
     sources_required:
-    - https://github.com/bok1c4/portfolio-workspace/blob/419bf8e0c33aeb1c97c9fb5e55eb3c0aff8002a9/doc-intake/BRIEF.md#purpose
+    - https://github.com/bok1c4/portfolio-workspace/blob/419bf8e0c33aeb1c97c9fb5e55eb3c0aff8002a9/doc-intake/BRIEF.md
     k: 5
   checks:
   - source_in_top_k
@@ -435,7 +436,7 @@ cases:
     question: What will incident-agent investigate?
   expected:
     sources_required:
-    - https://github.com/bok1c4/portfolio-workspace/blob/419bf8e0c33aeb1c97c9fb5e55eb3c0aff8002a9/incident-agent/BRIEF.md#purpose
+    - https://github.com/bok1c4/portfolio-workspace/blob/419bf8e0c33aeb1c97c9fb5e55eb3c0aff8002a9/incident-agent/BRIEF.md
     k: 5
   checks:
   - source_in_top_k
@@ -448,7 +449,7 @@ cases:
     question: How do the portfolio projects fit together?
   expected:
     sources_required:
-    - https://github.com/bok1c4/portfolio-workspace/blob/419bf8e0c33aeb1c97c9fb5e55eb3c0aff8002a9/shared/ARCHITECTURE.md#in-plain-words
+    - https://github.com/bok1c4/portfolio-workspace/blob/419bf8e0c33aeb1c97c9fb5e55eb3c0aff8002a9/shared/ARCHITECTURE.md
     k: 5
   checks:
   - source_in_top_k
@@ -461,7 +462,7 @@ cases:
     question: What did Boris build for Tokos?
   expected:
     sources_required:
-    - https://github.com/bok1c4/portfolio-workspace/blob/419bf8e0c33aeb1c97c9fb5e55eb3c0aff8002a9/ask-boris/sources/profile.md#freelance-tokos-2024
+    - https://github.com/bok1c4/portfolio-workspace/blob/419bf8e0c33aeb1c97c9fb5e55eb3c0aff8002a9/ask-boris/sources/profile.md
     k: 5
   checks:
   - source_in_top_k
@@ -474,7 +475,7 @@ cases:
     question: What does Boris build at Fairphone?
   expected:
     sources_required:
-    - https://github.com/bok1c4/portfolio-workspace/blob/419bf8e0c33aeb1c97c9fb5e55eb3c0aff8002a9/ask-boris/sources/profile.md#fairphone-outsourced-full-stack-developer-since-may-2025
+    - https://github.com/bok1c4/portfolio-workspace/blob/419bf8e0c33aeb1c97c9fb5e55eb3c0aff8002a9/ask-boris/sources/profile.md
     k: 5
   checks:
   - source_in_top_k
@@ -487,7 +488,7 @@ cases:
     question: What does cross-shop do?
   expected:
     sources_required:
-    - https://github.com/bok1c4/cross-shop/blob/1ad3df210f4159a68040f16eeca37c6260f0a49f/README.md#what-it-does
+    - https://github.com/bok1c4/cross-shop/blob/1ad3df210f4159a68040f16eeca37c6260f0a49f/README.md
     k: 5
   checks:
   - source_in_top_k
@@ -500,7 +501,7 @@ cases:
     question: What did Boris learn building cross-shop?
   expected:
     sources_required:
-    - https://github.com/bok1c4/cross-shop/blob/1ad3df210f4159a68040f16eeca37c6260f0a49f/README.md#three-things-i-learned
+    - https://github.com/bok1c4/cross-shop/blob/1ad3df210f4159a68040f16eeca37c6260f0a49f/README.md
     k: 5
   checks:
   - source_in_top_k
@@ -513,7 +514,7 @@ cases:
     question: What did cross-shop measure when searching Shein through SearchApi?
   expected:
     sources_required:
-    - https://github.com/bok1c4/cross-shop/blob/1ad3df210f4159a68040f16eeca37c6260f0a49f/docs/shein.md#shein-through-searchapi-what-i-measured
+    - https://github.com/bok1c4/cross-shop/blob/1ad3df210f4159a68040f16eeca37c6260f0a49f/docs/shein.md
     k: 5
   checks:
   - source_in_top_k
@@ -526,7 +527,7 @@ cases:
     question: What does website-scraper use to scrape websites?
   expected:
     sources_required:
-    - https://github.com/bok1c4/portfolio-workspace/blob/419bf8e0c33aeb1c97c9fb5e55eb3c0aff8002a9/ask-boris/sources/profile.md#other-projects-public-on-github
+    - https://github.com/bok1c4/portfolio-workspace/blob/419bf8e0c33aeb1c97c9fb5e55eb3c0aff8002a9/ask-boris/sources/profile.md
     k: 5
   checks:
   - source_in_top_k
@@ -539,7 +540,7 @@ cases:
     question: What is the Message-Queue project built with?
   expected:
     sources_required:
-    - https://github.com/bok1c4/Message-Queue/blob/94754cb2d87b96319bebd1b71f0488f74817551c/README.md#description
+    - https://github.com/bok1c4/Message-Queue/blob/94754cb2d87b96319bebd1b71f0488f74817551c/README.md
     k: 5
   checks:
   - source_in_top_k
@@ -552,7 +553,7 @@ cases:
     question: What is the Arena game engine in fp-arena?
   expected:
     sources_required:
-    - https://github.com/bok1c4/fp-arena/blob/e6e5cab742c56d06be4262aa42c8af11c029a599/PORTFOLIO.md#short-description-project-card
+    - https://github.com/bok1c4/fp-arena/blob/e6e5cab742c56d06be4262aa42c8af11c029a599/PORTFOLIO.md
     k: 5
   checks:
   - source_in_top_k
@@ -565,7 +566,7 @@ cases:
     question: How does MindLockr keep stored files secure?
   expected:
     sources_required:
-    - https://github.com/bok1c4/MindLockr/blob/95a033e5c5de923a07ccdafd18254d266cbd2dd4/README.md#security
+    - https://github.com/bok1c4/MindLockr/blob/95a033e5c5de923a07ccdafd18254d266cbd2dd4/README.md
     k: 5
   checks:
   - source_in_top_k
@@ -578,7 +579,7 @@ cases:
     question: What does PGPKeyTypeDetector output for a key?
   expected:
     sources_required:
-    - https://github.com/bok1c4/PGPKeyTypeDetector/blob/b9cf9a766f7013221377e252516b69f529ef7ecf/README.md#output
+    - https://github.com/bok1c4/PGPKeyTypeDetector/blob/b9cf9a766f7013221377e252516b69f529ef7ecf/README.md
     k: 5
   checks:
   - source_in_top_k

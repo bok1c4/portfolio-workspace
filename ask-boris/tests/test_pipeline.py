@@ -546,10 +546,21 @@ def test_r006_s50_the_scope_rules_name_what_is_in_scope():
     assert rules.count("QUERY ") >= 2
 
 
-def test_r010_s50_not_english_is_only_for_a_question_not_written_in_english():
+def test_r010_s52_the_language_is_tested_first_whatever_the_question_is_about():
     script = Script("QUERY q", "A [1].")
     _handle(script)
-    assert "only if the question is not written in English" in script.calls[0][0][0]["content"]
+    rules = script.calls[0][0][0]["content"]
+    assert "If the question is not written in English" in rules
+    assert "whatever it is about" in rules
+    assert rules.index("DECLINE not_english") < rules.index("In scope")
+
+
+def test_r007_s52_hiring_questions_are_in_scope():
+    script = Script("QUERY q", "A [1].")
+    _handle(script)
+    rules = script.calls[0][0][0]["content"]
+    for words in ["work permits", "visas", "contract terms", "start dates"]:
+        assert words in rules, words
 
 
 # --- S-49: the answer comes as JSON ---------------------------------------------
@@ -581,6 +592,22 @@ def test_r001_s49_not_covered_in_json_adds_the_fixed_sentence():
     assert outcome.result.text.endswith("My sources do not cover the rest of this question.")
 
 
+@pytest.mark.parametrize(
+    "reply",
+    [
+        '```json\n{"lines": [{"text": "It runs.", "marks": [1]}]}\n```',
+        'Here is the answer: {"lines": [{"text": "It runs.", "marks": [1]}]} Done.',
+        '{"lines": [{"text": "It runs.", "marks": ["1"]}]}',
+        '<think>The passage says so.</think>\n{"lines": [{"text": "It runs.", "marks": [1]}]}',
+    ],
+    ids=["fenced", "text-around", "mark-as-string", "reasoning-first"],
+)
+def test_r040_s51_a_json_answer_is_read_leniently(reply):
+    outcome = _handle(Script("QUERY q", Raw(reply)))
+    assert outcome.result.kind == "answered"
+    assert outcome.result.text == "It runs [1]."
+
+
 def test_r002_s49_a_json_line_without_marks_is_left_out():
     answer = Raw(
         '{"lines": [{"text": "Summary", "marks": []}, {"text": "It runs.", "marks": [1]}]}'
@@ -596,7 +623,7 @@ def test_r002_s49_a_json_line_without_marks_is_left_out():
         '{"lines": "It runs"}',
         '{"lines": [{"text": 1, "marks": [1]}]}',
         "[1, 2]",
-        '{"lines": [{"text": "It runs.", "marks": ["1"]}]}',
+        '{"lines": [{"text": "It runs.", "marks": ["one"]}]}',
     ],
 )
 def test_r040_s49_an_answer_that_is_not_the_json_form_is_a_fault_retried_once(answer):
