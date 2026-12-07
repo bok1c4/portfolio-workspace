@@ -624,3 +624,53 @@ def test_r019_an_updates_maximum_is_one_and_a_half_times_the_estimate_rounded_up
 def test_r019_a_maximum_above_750_units_is_refused_until_the_spec_changes():
     with pytest.raises(chunker.MaximumAboveCeiling):
         chunker.update_maximum(500.1)
+
+
+# --- S-48: another repository's passages carry its name ---------------------------
+
+
+def _other(repository: str, text: str) -> list:
+    return chunker.chunk(
+        chunker.Source(
+            kind="other_repository",
+            repository=repository,
+            commit="c" * 40,
+            path="README.md",
+            text=text,
+            synthetic=False,
+        )
+    )
+
+
+def test_r036_s48_a_passage_of_another_repository_starts_its_trail_with_its_name():
+    (passage,) = _other("example-owner/Message-Queue", "## Description\n\nA starter.\n")
+    assert passage.trail == ("Message-Queue", "Description")
+    assert passage.embedded_text.startswith("Message-Queue > Description\n\n")
+    # What a reader sees of the section and the link do not change.
+    assert passage.section == "Description"
+    assert passage.url.endswith("README.md#description")
+
+
+def test_r036_s48_a_title_that_is_already_the_name_is_not_repeated():
+    passages = _other("example-owner/cross-shop", "# cross-shop\n\n## Demo\n\nIt searches.\n")
+    assert passages[-1].trail == ("cross-shop", "Demo")
+
+
+def test_r036_s48_a_file_with_no_heading_still_carries_the_name():
+    (passage,) = _other("example-owner/web-tools", "Only a paragraph.\n")
+    assert passage.trail == ("web-tools",)
+    assert passage.embedded_text.startswith("web-tools\n\n")
+
+
+def test_r036_s48_this_repositorys_passages_keep_their_own_trail():
+    (passage,) = chunker.chunk(
+        chunker.Source(
+            kind="repository",
+            repository="example-owner/portfolio-workspace",
+            commit="c" * 40,
+            path="docs/a.md",
+            text="## Part\n\nText.\n",
+            synthetic=False,
+        )
+    )
+    assert passage.trail == ("Part",)

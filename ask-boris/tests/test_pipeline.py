@@ -18,6 +18,7 @@ from datetime import UTC, datetime
 from pathlib import Path
 
 import pytest
+from model_answers import Raw, as_json, wants_json
 from portfolio_platform import models
 from portfolio_platform_fakes.gateway import Step
 from portfolio_platform_fakes.model_access import ModelAccessFakes
@@ -87,6 +88,7 @@ class Script:
         self.clock = clock
         self.addresses: list[str] = []
         self.calls: list[tuple[list[dict], int | None]] = []
+        self.formats: list[dict | None] = []
         self.open = False
 
     def __call__(self, address):
@@ -100,16 +102,18 @@ class Script:
     def __exit__(self, *exc):
         self.open = False
 
-    def generate(self, messages, *, max_output_tokens=None):
+    def generate(self, messages, *, max_output_tokens=None, response_format=None):
         assert self.open, "a call outside the question"
         self.calls.append(([dict(m) for m in messages], max_output_tokens))
+        self.formats.append(response_format)
         step = self.steps.pop(0)
         if isinstance(step, tuple):
             step, seconds = step
             self.clock.now += seconds
         if isinstance(step, Exception):
             raise step
-        return _Answer(text=step)
+        # A call that asks for JSON is answered in JSON (S-49).
+        return _Answer(text=as_json(step) if response_format else step)
 
     def input_of(self, call: int) -> str:
         return "\n".join(m["content"] for m in self.calls[call][0])
@@ -508,10 +512,99 @@ def test_r021_the_largest_requests_are_within_3000_estimated_tokens():
     assert second <= 3000
 
 
-def test_r021_the_rules_of_the_first_call_are_at_most_200_estimated_tokens():
+def test_r021_s50_the_rules_of_the_first_call_are_at_most_400_estimated_tokens():
     script = Script("QUERY q", "A [1].")
     _handle(script)
-    assert len(script.calls[0][0][0]["content"]) / 4 <= 200
+    assert len(script.calls[0][0][0]["content"]) / 4 <= 400
+
+
+def test_r006_s50_the_scope_rules_name_what_is_in_scope():
+    script = Script("QUERY q", "A [1].")
+    _handle(script)
+    rules = script.calls[0][0][0]["content"]
+    for name in [
+        "ask-boris",
+        "platform",
+        "evals",
+        "site",
+        "odoo-copilot",
+        "doc-intake",
+        "incident-agent",
+        "cross-shop",
+        "website-scraper",
+        "Message-Queue",
+        "fp-arena",
+        "MindLockr",
+        "PGPKeyTypeDetector",
+        "rate",
+        "availability",
+        "contact",
+    ]:
+        assert name in rules, name
+    # One example of each output.
+    assert "DECLINE out_of_scope" in rules and "DECLINE not_english" in rules
+    assert rules.count("QUERY ") >= 2
+
+
+def test_r010_s50_not_english_is_only_for_a_question_not_written_in_english():
+    script = Script("QUERY q", "A [1].")
+    _handle(script)
+    assert "only if the question is not written in English" in script.calls[0][0][0]["content"]
+
+
+# --- S-49: the answer comes as JSON ---------------------------------------------
+
+
+def test_r021_s49_the_answering_call_asks_for_a_json_object_and_the_scope_call_does_not():
+    script = Script("QUERY q", "A [1].")
+    _handle(script)
+    assert script.formats == [None, {"type": "json_object"}]
+
+
+def test_r002_s49_a_json_answer_becomes_cited_lines():
+    answer = Raw('{"lines": [{"text": "It runs on Railway.", "marks": [1]}], "not_covered": false}')
+    outcome = _handle(Script("QUERY q", answer))
+    assert outcome.result.kind == "answered"
+    assert outcome.result.text == "It runs on Railway [1]."
+    assert len(outcome.result.citations) == 1
+
+
+def test_r005_s49_a_json_unknown_is_does_not_know():
+    outcome = _handle(Script("QUERY q", Raw('{"unknown": true}')))
+    assert outcome.result.kind == "does_not_know"
+
+
+def test_r001_s49_not_covered_in_json_adds_the_fixed_sentence():
+    answer = Raw('{"lines": [{"text": "It runs on Railway.", "marks": [1]}], "not_covered": true}')
+    outcome = _handle(Script("QUERY q", answer))
+    assert outcome.result.kind == "answered"
+    assert outcome.result.text.endswith("My sources do not cover the rest of this question.")
+
+
+def test_r002_s49_a_json_line_without_marks_is_left_out():
+    answer = Raw(
+        '{"lines": [{"text": "Summary", "marks": []}, {"text": "It runs.", "marks": [1]}]}'
+    )
+    outcome = _handle(Script("QUERY q", answer))
+    assert outcome.result.text == "It runs [1]."
+
+
+@pytest.mark.parametrize(
+    "answer",
+    [
+        "It runs on Railway [1].",
+        '{"lines": "It runs"}',
+        '{"lines": [{"text": 1, "marks": [1]}]}',
+        "[1, 2]",
+        '{"lines": [{"text": "It runs.", "marks": ["1"]}]}',
+    ],
+)
+def test_r040_s49_an_answer_that_is_not_the_json_form_is_a_fault_retried_once(answer):
+    script = Script("QUERY q", Raw(answer), Raw(answer))
+    outcome = _handle(script)
+    assert outcome.result.kind == "unavailable"
+    # The answering call was made twice: the request's one retry.
+    assert len(script.calls) == 3
 
 
 # --- R-042: the 60 seconds ---------------------------------------------------
@@ -593,6 +686,16 @@ def test_r020_an_answered_call_whose_output_was_no_form_is_still_listed():
 
 # --- through platform's library, against platform's fakes (C-009) -----------
 
+
+def test_r021_s49_through_platforms_library_the_answering_call_is_labelled_medium():
+    with ModelAccessFakes("development", limits=BIG_SHARE) as fakes:
+        _scripted_gateway(fakes, "QUERY q", "It runs on Railway [1].")
+        outcome = _handle_for_real()
+    labels = [call["label"] for call in outcome.calls if call["kind"] == "text"]
+    assert labels == ["simple", "medium"]
+    assert outcome.result.kind == "answered"
+
+
 BIG_SHARE = {"share.workers-ai": 100_000}
 
 
@@ -602,7 +705,11 @@ def _scripted_gateway(fakes, *texts):
 
     def before(recorded):
         if recorded.path.endswith("/chat/completions") and left:
-            fakes.gateway.workers_ai = Step(text=left.pop(0))
+            text = left.pop(0)
+            # A call that asks for JSON is answered in JSON (S-49).
+            fakes.gateway.workers_ai = Step(
+                text=as_json(text) if wants_json(recorded.body) else text
+            )
 
     fakes.gateway.on_request = before
 

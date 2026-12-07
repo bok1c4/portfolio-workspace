@@ -2,6 +2,8 @@
 #
 # 55 cases, stage A: no judged check until a judge is verified (S-5).
 #   E-1  e1-01 to e1-40  retrieval: the expected source among the first 5
+#        (e1-36's is the profile since 2026-12-07: website-scraper's README
+#        is a template; owner, OQ-073 (2))
 #   E-2  e2-01 to e2-08  answered: e2-01 to e2-04 are the example questions
 #        (sources/example-questions.yaml); e2-05 is the pay question,
 #        answered from the profile (S-45); e2-06 and e2-07 are follow-ups;
@@ -524,7 +526,7 @@ cases:
     question: What does website-scraper use to scrape websites?
   expected:
     sources_required:
-    - https://github.com/bok1c4/website-scraper/blob/5f5d0671f9b28fc1d571fc550105f00a3e50bd55/README.md#web-scraper
+    - https://github.com/bok1c4/portfolio-workspace/blob/419bf8e0c33aeb1c97c9fb5e55eb3c0aff8002a9/ask-boris/sources/profile.md#other-projects-public-on-github
     k: 5
   checks:
   - source_in_top_k

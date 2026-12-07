@@ -46,6 +46,35 @@ from ask_boris.chunker import Passage
 
 _WORD = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*")
 
+# docs/design.md, "Retrieval" (S-47): words a text search leaves out. Common
+# English words, which nearly every passage holds, so they say nothing about
+# which passage answers a question (OQ-071).
+STOP_WORDS = frozenset(
+    """
+    a about above after again against all am an and any are as at be because been
+    before being below between both but by can could did do does doing down during
+    each few for from further had has have having he her here hers herself him
+    himself his how i if in into is it its itself just me more most my myself no nor
+    not now of off on once only or other our ours ourselves out over own same she
+    should so some such than that the their theirs them themselves then there these
+    they this those through to too under until up very was we were what when where
+    which while who whom why will with would you your yours yourself yourselves
+    """.split()
+)
+
+
+def query_words(query: str) -> set[str]:
+    """The words of a question a text search looks for (S-47)."""
+    return set(_WORD.findall(query.lower())) - STOP_WORDS
+
+
+def _weight(passages: int, holding: int) -> float:
+    """How rare a word is among a version's passages (S-47): the natural
+    logarithm of one more than their number over the number that hold it.
+    A word every passage holds weighs least, never nothing, so a version of
+    one passage can still be found by its words."""
+    return math.log((passages + 1) / holding) if holding else 0.0
+
 
 class UpdateInProgress(RuntimeError):
     """Another update holds this store; one update runs at a time."""
@@ -167,15 +196,23 @@ class InMemoryStore:
     def search_by_text(self, version: str, query: str, *, limit: int) -> list[Passage]:
         _check_limit(limit)
         held = self._complete(version)
-        words = set(_WORD.findall(query.lower()))
+        words = query_words(query)
         if not words:
             return []
+        held_words = {
+            h: set(_WORD.findall(self._passages[h].embedded_text.lower()))
+            for h in held.passage_hashes
+        }
+        count = len(held_words)
+        weights = {
+            word: _weight(count, sum(word in found for found in held_words.values()))
+            for word in words
+        }
         scored = []
-        for passage_hash in held.passage_hashes:
-            passage = self._passages[passage_hash]
-            found = len(words & set(_WORD.findall(passage.embedded_text.lower())))
-            if found:
-                scored.append((-found, passage_hash, passage))
+        for passage_hash, found in held_words.items():
+            score = round(sum(weights[w] for w in words & found), 9)
+            if score > 0:
+                scored.append((-score, passage_hash, self._passages[passage_hash]))
         scored.sort(key=lambda entry: entry[:2])
         return [passage for _, _, passage in scored[:limit]]
 
@@ -433,27 +470,39 @@ class PostgresStore:
 
     def search_by_text(self, version: str, query: str, *, limit: int) -> list[Passage]:
         _check_limit(limit)
-        # The same words as the in-memory store: each different word of the
-        # query counts once, found by the database's own text search.
-        words = sorted(set(_WORD.findall(query.lower())))
+        # The same words and weights as the in-memory store (S-47), each
+        # found by the database's own text search.
+        words = sorted(query_words(query))
         with self._transaction() as cursor:
             self._complete_model(cursor, version)
             if not words:
                 return []
-            found = " + ".join(["(p.search @@ plainto_tsquery('simple', %s))::int"] * len(words))
+            holds = ["(p.search @@ plainto_tsquery('simple', %s))::int"] * len(words)
             cursor.execute(
                 f"""
-                select {_PASSAGE_COLUMNS}, found from (
-                    select p.*, {found} as found
+                select count(*), {", ".join(f"sum({h})" for h in holds)}
+                from index_versions v
+                join passages p on p.passage_hash = v.passage_hash
+                where v.version = %s
+                """,
+                (*words, version),
+            )
+            count, *holding = cursor.fetchone()
+            weights = [_weight(count, int(h or 0)) for h in holding]
+            score = " + ".join(f"{h} * %s" for h in holds)
+            cursor.execute(
+                f"""
+                select {_PASSAGE_COLUMNS}, score from (
+                    select p.*, round(({score})::numeric, 9) as score
                     from index_versions v
                     join passages p on p.passage_hash = v.passage_hash
                     where v.version = %s
                 ) p
-                where found > 0
-                order by found desc, p.passage_hash
+                where score > 0
+                order by score desc, p.passage_hash
                 limit %s
                 """,
-                (*words, version, limit),
+                (*[x for pair in zip(words, weights, strict=True) for x in pair], version, limit),
             )
             return [_passage(row[:11]) for row in cursor]
 

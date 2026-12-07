@@ -38,7 +38,7 @@ call, no real database, nothing deployed.
 | T-11, telemetry half | Merged (pull request 160) | Every request traced through platform's helper (R-033). Open: OQ-063 |
 | T-12 Start-up checks | Waits on T-03 and T-13 | It reads the passages and the eval set in the image |
 | T-13 Eval set, entry points | The entry points merged (pull request 184); the eval set in review | `ask_boris/evals.py`: `prepare`, `retrieve` and `answer`, on the in-memory store over a made-up fixture only in a dry run (S-37). `evals/eval-set.yaml`: 55 cases, stage A, approved by the owner on 2026-12-07; it passes the harness's dry run, and the version command keeps its expected sources at the pins and its stated maximum at the rule (OQ-069). `sources/example-questions.yaml` (C006-14). The real-run half, on the development database (S-37), in review with T-14's first part. Readings: OQ-067 |
-| T-14 Image, first eval run | First part in review: the eval command named in `platform.yaml` | Merging it starts the first real eval run on `main`, at the owner's word (2026-12-07). Later part, which waits: the Railway image, the program that starts the service, its keys in `platform.yaml`, the deploy step and the production index update (OQ-039, OQ-043) |
+| T-14 Image, first eval run | First part merged (pull request 230): the eval command runs on `main`; the first real run failed on quality (29 of 55; OQ-071 to OQ-076) | Later part, which waits: the Railway image, the program that starts the service, its keys in `platform.yaml`, the deploy step and the production index update (OQ-039, OQ-043) |
 | T-15, T-19 Measuring and tuning | Wait on T-14 | |
 | T-17 Stage B, go-live | Waits on a verified judge, the owner's labels and the deploy step (OQ-043) | |
 | T-18 Reader for the site's pages | Waits on `site` | How pages map to addresses (OQ-017 (c)) |
@@ -68,7 +68,7 @@ owner on 2026-12-06 with S-33 and S-34, answers the site's seven points
 
 - C-011 is Active since 2026-12-07. The Postgres half of T-05 is built; next, the day's numbers of T-11, and a real eval run's preparation on the development database (T-13). `platform` gives the gate's `evals` job a concurrency group per project (C011-14) and marks the contract file 1.0.
 - The owner accepted every recorded reading on 2026-12-07 (OQ-047 to OQ-068, except OQ-050, OQ-052 and OQ-060 (c), which are with `platform` and `evals`). S-46 (a passage weighed as the library weighs it; no answering call above 3,000 estimated tokens) is to be built in the retriever and the pipeline.
-- The first real eval run, when the owner merges the change that names the eval command (T-14, first part); `platform` confirms the eval job's wiring first (its OQ-072). Then S-46 in the retriever and the pipeline, the day's numbers (T-11), and the rest of T-14. Then the start-up checks (T-12).
+- The first real eval run (gate run 47758405107, 2026-12-07) failed on quality: 29 of 55 cases; the wiring worked. Diagnosis: OQ-071 to OQ-076. Tuning in review, approved by the owner: S-47 (text search by rare words), S-48 (another repository's name in its passages), S-49 (the answer as JSON, so labelled `medium`), S-50 (scope rules naming what is in scope), and e1-36 expecting the profile (OQ-073). Merging it starts a run. Open: OQ-076, after the run.
 - What else is left needs T-03 and T-13 (T-12, T-14).
 - `platform` answers proposals P-008 and P-010 (its OQ-064).
 
