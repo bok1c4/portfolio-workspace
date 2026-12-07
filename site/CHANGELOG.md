@@ -4,6 +4,10 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-07
 
+- Changed: T-34 built, the CV on one page in the order of R-079 with
+  the owner's role line (`bok1c4/prtf` pull request 44, open). OQ-047
+  resolved: the degree is expected in 2027 and is shown without dates.
+  Traceability updated for `bok1c4/prtf` pull requests 40 to 44.
 - Decided: amendment S-4, every project in the home page's Work section,
   grouped as AI systems, Web, Backend and infrastructure, Systems (C and
   C++, Go), approved by the owner in chat. OQ-051 resolved.
