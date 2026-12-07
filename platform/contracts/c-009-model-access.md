@@ -6,13 +6,17 @@ and what it gets back.
 - Contract: C-009, "Model access: how a service calls a model through the
   gateway, including the request's label and the limits that apply"
   (../../shared/CONTRACTS.md)
-- Version: 0.6 (draft)
+- Version: 1.0
 - Status in the register: **Active** since 2026-12-05 (D-069 in
   ../../shared/DECISIONS.md: the file exists at the registered location
   and the approved specs of platform, `evals` and `ask-boris` refer to
   it). A change to it is agreed by platform and every consumer whose
-  approved spec refers to it, and versioned by "Versioning" below. The
-  version number and the "(draft)" beside it are unchanged by this note.
+  approved spec refers to it, and versioned by "Versioning" below.
+  Version 1.0 since 2026-12-07: "Versioning" says `1.0` once Active, and
+  the version line had kept `0.x (draft)` by mistake. Version 1.0 is
+  version 0.6 with no rule changed, as agreed by `evals` and `ask-boris`
+  and decided by the owner on 2026-12-07 (below); asked for by the
+  coordinating session at the owner's word ("Yes, do all three").
 - Written: 2026-12-04, task T-05c of ../docs/design.md.
 - Amended: 2026-12-04, version 0.2. The owner's answers to OQ-048 to
   OQ-051 and to OQ-052 (b) and (c) are applied, and the rules they settle
@@ -895,7 +899,7 @@ gateway (T-01, T-16, T-20).
 
 ## Pending questions
 
-No rule is pending since version 0.6. Full text of each question in
+No rule is pending since version 0.6 (now 1.0). Full text of each question in
 ../OPEN_QUESTIONS.md.
 
 Answered by the owner on 2026-12-04 and no longer pending: OQ-048

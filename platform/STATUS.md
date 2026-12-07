@@ -15,8 +15,10 @@
 ## Contracts
 
 C-001, C-002 and C-009 are Active since 2026-12-05, C-011 (database
-access) since 2026-12-07, at version 1.0 (D-069). C-009 is at version 0.5:
-a consumer may read `PLATFORM_ENVIRONMENT` (OQ-073). A change to an Active
+access) since 2026-12-07 (D-069). C-002, C-009 and C-011 are at version 1.0.
+C-009 lets a consumer read `PLATFORM_ENVIRONMENT` (OQ-073), refuses a
+named model with an image (OQ-052 (a)) and allows the owner's published
+material in development (OQ-061 (h)). A change to an Active
 contract is agreed with every consumer whose approved spec refers to it.
 
 ## Built
@@ -61,11 +63,6 @@ contract is agreed with every consumer whose approved spec refers to it.
   keys (checklist Group 10), deploy the production store, turn on the
   monthly and production-store switches, create the production Neon
   project.
-
-## Waits on others
-
-- C-009 version 0.6 (OQ-052 (a) and OQ-061 (h), decided by the owner on
-  2026-12-07): agreement of `ask-boris` and `evals`.
 
 ## Not yet seen
 

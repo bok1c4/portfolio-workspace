@@ -4,10 +4,14 @@ How a service sends metrics, logs and traces to the store.
 
 - Contract: C-002, "Telemetry in: how a service sends metrics, logs and
   traces" (../../shared/CONTRACTS.md)
-- Version: 0.2 (draft)
+- Version: 1.0
 - Status in the register: **Active** since 2026-12-05 (D-069 in
   ../../shared/DECISIONS.md). A change to it is agreed by platform and
   every consumer whose approved spec refers to it.
+  Version 1.0 since 2026-12-07: "Versioning" says `1.0` once Active, and
+  the version line had kept `0.2 (draft)` by mistake. Version 1.0 is
+  version 0.2 with no rule changed; set at the owner's word in chat
+  ("Yes, add and merge").
 - Written: 2026-12-03, task T-05b of ../docs/design.md
 - Amended: 2026-12-04, version 0.2 (a minor version, see "Versioning"):
   C002-13 gains the value `limit_reached.per_question` of
