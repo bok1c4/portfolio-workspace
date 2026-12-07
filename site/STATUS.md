@@ -36,7 +36,9 @@ Waiting before parts of the build:
 - T-29 and T-31 (other repositories): P-016, the register entry for the
   site reading ask-boris's pin file (root rule 2).
 - T-32 (Tokos page beyond the profile): the owner's text (OQ-042).
-- T-33 and T-34 (hero line, CV headline, fourth card): OQ-050, OQ-051.
+- T-33 and T-34: the role line is given (OQ-050); the fourth card waits
+  on OQ-051.
+- The four C and C++ projects: their README rewrites, then P-019.
 - T-30 (project page layout) needs nothing and can start.
 
 ## Next
