@@ -21,6 +21,7 @@ func TestR026DailyWorkflowKeepsItsKeyToOneStep(t *testing.T) {
 	checkScheduled(t, dailyPath, "vars.PLATFORM_DAILY_ENABLED == 'true'", map[string]string{
 		"platformctl railway verify ": "RAILWAY_API_TOKEN",
 		"platformctl purge ":          "COUNT_STORE_SECRET",
+		"platformctl database usage ": "NEON_API_KEY",
 	})
 	// The purge has nothing to delete until the production store exists.
 	w := loadWorkflow(t, dailyPath)
@@ -61,6 +62,14 @@ func loadWorkflow(t *testing.T, path string) workflow {
 		t.Fatal(err)
 	}
 	return w
+}
+
+// environmentOf is the one GitHub environment each key a scheduled job may
+// read lives in.
+var environmentOf = map[string]string{
+	"RAILWAY_API_TOKEN":  "production",
+	"COUNT_STORE_SECRET": "production",
+	"NEON_API_KEY":       "development",
 }
 
 // checkScheduled holds a scheduled workflow to the rules of its header:
@@ -125,8 +134,8 @@ func checkScheduled(t *testing.T, path, switchCond string, keyed map[string]stri
 			if len(s.Env) != 1 || s.Env[secret] != "${{ secrets."+secret+" }}" {
 				t.Errorf("step %q env %v: only %s", s.Run, s.Env, secret)
 			}
-			if j.Environment != "production" {
-				t.Errorf("job %s: these keys are read from production; environment %v", name, j.Environment)
+			if want := environmentOf[secret]; j.Environment != want {
+				t.Errorf("job %s reads %s, which lives in %s; environment %v", name, secret, want, j.Environment)
 			}
 			ran[matched]++
 		}
