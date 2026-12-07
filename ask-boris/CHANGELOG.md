@@ -4,6 +4,11 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-07
 
+- Added: the owner's profile, `sources/profile.md` (OQ-017 (a)). The
+  owner's text as approved on 2026-12-07 and relayed by the coordinating
+  session, unchanged in form; the "[dates]" placeholder after the
+  Fairphone heading dropped at the owner's word. It is indexed only once
+  the pin moves to a commit that holds it (S-36).
 - Added: the Postgres store, the rest of design task T-05, at the owner's
   word in chat on 2026-12-07 ("Yes, build T-05"). `PostgresStore` in
   `ask_boris/store.py` and its migration in `ask_boris/migration.py`, on
