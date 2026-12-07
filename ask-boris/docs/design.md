@@ -43,6 +43,11 @@
   chat (OQ-053): a passage is weighed as platform's library weighs it,
   and no answering call is sent above 3,000 estimated tokens. The
   passage estimate corrected (OQ-047)
+- Amended: 2026-12-07, changes S-47 to S-50 to this design, approved by
+  the owner in chat after the first real eval run ("Take them all";
+  OQ-071, OQ-072 (a), OQ-074, OQ-075 (a)): text search by rare words;
+  another repository's name in its passages' trail; the answer as JSON;
+  the scope rules' budget and content
 - Last updated: 2026-12-07
 - Revised: 2026-12-05, four times, after rounds of independent review. What
   changed, finding by finding, is in ../CHANGELOG.md.
@@ -230,10 +235,15 @@ Details that matter:
   (C-001, one service). A second replica would need this number shared
   between the replicas first. In development, the eval run's cases are
   called one at a time (C-005), so they hold one connection.
-- **Call 1, scope and rewrite.** Input: the rules (at most 200 estimated
-  tokens), the question, and the most recent earlier turns that fit 2,800
-  characters; older turns are left out. That is at most about 1,050
-  estimated tokens. `max_output_tokens` is 100. Output: one line, either
+- **Call 1, scope and rewrite.** Input: the rules (at most 400 estimated
+  tokens; S-50), the question, and the most recent earlier turns that fit
+  2,800 characters; older turns are left out. That is at most about 1,250
+  estimated tokens, under the 1,500 at which platform labels a call
+  `medium` (C009-10), so it stays `simple`. The rules name what is in
+  scope (Boris, his work, rate, availability, location and contact; the
+  portfolio projects and ask-boris by name; his other repositories by
+  name), say that "not English" is only for a question not written in
+  English, and show one example of each output (S-50). `max_output_tokens` is 100. Output: one line, either
   `DECLINE` with a reason code (out of scope, not English) or `QUERY`
   followed by the question rewritten to stand alone. Plain text, parsed by
   code; a line that is neither is treated as a fault of that call. The
@@ -243,7 +253,12 @@ Details that matter:
 - **Retrieval.** One embedding of the rewritten question. The index is
   searched by vector distance and by text search, 20 passages each, only
   among the passages of this build's index version, and the two lists are
-  merged by rank (ADR-0002). Passages are taken in merged order until 6
+  merged by rank (ADR-0002). The text search leaves out common English
+  words (a fixed list) and ranks a passage by the sum, over the other
+  words of the question it holds, of how rare each is among the version's
+  passages: the natural logarithm of one more than their number over the
+  number that hold the word. Ties go by passage hash; both stores rank alike (S-47).
+  Passages are taken in merged order until 6
   are chosen or 2,000 estimated tokens are filled, a passage counted as
   platform's library counts it: its characters as JSON, divided by 4
   (S-46). The question's database
@@ -258,10 +273,15 @@ Details that matter:
   about 2,700 estimated tokens, under the 3,000 of R-021. Before the call
   the pipeline estimates the request as the library will; while it is
   over 3,000, the last passage is left out (S-46).
-  `max_output_tokens` is 400. The rules ask for one of two outputs: the
-  single word `UNKNOWN`; or an answer written one statement to a line,
-  each line ending with one or more marks `[n]`, optionally with one line
-  that reads only `NOT COVERED`.
+  `max_output_tokens` is 400. The call asks for its answer as JSON
+  (`response_format` `json_object`; S-49), which platform labels `medium`
+  (C009-10): either `{"unknown": true}`, or `{"lines": [{"text": ...,
+  "marks": [1, 2]}], "not_covered": false}`. Code turns it into the line
+  form below, one statement to a line with its marks at its end, `NOT
+  COVERED` as its own line when `not_covered` is true, `UNKNOWN` for
+  `unknown`; a line with no marks is left out. So the verification below
+  is unchanged. An answer that is not JSON of that form is a fault of the
+  call (R-040).
 - **Verification, in code, line by line.** The unit is the line, so no
   rule for where a sentence ends is needed. The grammar:
   - *A control line.* A line whose first word or words, after an optional
@@ -722,7 +742,9 @@ one commit writes it, a later one moves the pin (who moves it is OQ-038).
 about 350 estimated tokens is cut again at paragraphs; a table is cut by
 row when its rows are long, each row keeping the table's header, so that a
 row of ../shared/DECISIONS.md is a passage of its own. Each passage keeps
-its heading trail.
+its heading trail. A passage of another repository on the owner's list
+starts its trail with that repository's name, so that a question naming
+the project finds it, whatever the file's own title (S-48).
 
 A paragraph, list item, table row or code block that is longer than a
 passage on its own is cut again: at its line breaks; a line that is still
@@ -1027,6 +1049,10 @@ record):
 | S-44 | This repository's change logs and open-question files are not indexed, so that R-019's ceiling holds | "Data"; R-008, R-017, R-019; T-03 |
 | S-45 | The pay question is the profile's answered case; a personal question the profile does not answer is the "does not know" case (the spec's eval plan) | R-005, R-007; T-13 |
 | S-46 | A passage is weighed as platform's library weighs it, and the answering call is never sent above 3,000 estimated tokens (a change to this design) | "Retrieval", "Call 2"; R-021; T-07, T-08 |
+| S-47 | Text search leaves out common words and ranks by how rare the question's words are (a change to this design) | "Retrieval"; R-036; T-05, T-07 |
+| S-48 | A passage of another repository starts its trail with the repository's name (a change to this design) | "Passages"; R-036; T-04 |
+| S-49 | The answering call returns JSON, which platform labels `medium`; code turns it into the verified line form (a change to this design) | "Call 2"; R-001, R-002, R-021; T-08, T-09 |
+| S-50 | The scope call's rules may use 400 estimated tokens, name what is in scope and show examples, and stay `simple` (a change to this design) | "Call 1"; R-006, R-010, R-021; T-08, T-19 |
 
 Decision records, all Accepted 2026-12-05: ADR-0001 (two calls, not an agent loop),
 ADR-0002 (Postgres with vector and text search, merged), ADR-0003 (sources

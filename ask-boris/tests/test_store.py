@@ -379,3 +379,33 @@ def test_r047_removing_no_version_removes_nothing(new_store):
     store.add_embeddings(MODEL, VECTORS)  # kept by an update that stopped
     store.remove_versions([])
     assert store.text_hashes_without_embedding(MODEL, list(VECTORS)) == set()
+
+
+# --- S-47: text search by rare words ----------------------------------------------
+
+
+def test_r036_s47_a_text_search_leaves_out_common_words(new_store):
+    store = _complete_store(new_store())
+    assert store.search_by_text("v1", "the", limit=5) == []
+    assert store.search_by_text("v1", "What is the service?", limit=5) == [RAILWAY]
+
+
+def test_r036_s47_a_rare_word_outranks_a_word_many_passages_hold(new_store):
+    common_a, common_b, rare = _passages(
+        "A visitor asks a question.", "A visitor waits for an answer.", "The site is on Vercel."
+    )
+    store = new_store()
+    store.add_embeddings(MODEL, {p.text_hash: (1.0, 0.0, 0.0) for p in (common_a, common_b, rare)})
+    store.write_version("v1", MODEL, [common_a, common_b, rare])
+    store.complete_version("v1", units=1.0, at=NOW)
+    found = store.search_by_text("v1", "visitor vercel", limit=5)
+    assert found[0] == rare
+    assert set(found[1:]) == {common_a, common_b}
+
+
+def test_r036_s47_a_word_every_passage_holds_weighs_least(new_store):
+    store = _complete_store(new_store())
+    # Every passage's heading trail holds "Document" and "Part"; "Vercel" is
+    # in one passage only.
+    found = store.search_by_text("v1", "document part vercel", limit=5)
+    assert found[0] == SITE and len(found) == 3

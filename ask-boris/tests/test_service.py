@@ -21,6 +21,7 @@ from datetime import UTC, date, datetime
 
 import pytest
 import uvicorn
+from model_answers import as_json, wants_json
 from portfolio_platform import models
 from portfolio_platform_fakes.gateway import Step
 from portfolio_platform_fakes.model_access import ModelAccessFakes
@@ -537,7 +538,11 @@ def _scripted_gateway(fakes, *texts):
 
     def before(recorded):
         if recorded.path.endswith("/chat/completions") and left:
-            fakes.gateway.workers_ai = Step(text=left.pop(0))
+            text = left.pop(0)
+            # A call that asks for JSON is answered in JSON (S-49).
+            fakes.gateway.workers_ai = Step(
+                text=as_json(text) if wants_json(recorded.body) else text
+            )
 
     fakes.gateway.on_request = before
 

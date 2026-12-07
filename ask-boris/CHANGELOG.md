@@ -4,6 +4,16 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-07
 
+- Changed: tuning after the first real eval run, approved by the owner in
+  chat on 2026-12-07 ("Take them all"). S-47: text search leaves out
+  common English words and weighs the rest by how rare they are, in both
+  stores. S-48: a passage of another repository starts its heading trail
+  with the repository's name. S-49: the answering call asks for a JSON
+  answer, which platform labels `medium`, and code turns it into the
+  verified line form. S-50: the scope call's rules name what is in scope
+  and show an example of each output, within 400 estimated tokens. e1-36
+  now expects the profile's "Other projects" (OQ-073 (2)). The recorded
+  index version follows S-48. Tests first for each.
 - Measured: the first real eval run, gate run 47758405107 on `main` at
   ae8e95b, failed on quality: 29 of 55 cases passed (R-036 22 of 40;
   R-002 and R-037 1 of 8; R-009 0 of 2; R-005, R-007 and R-030 one case

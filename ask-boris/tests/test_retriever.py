@@ -196,11 +196,16 @@ def test_r036_an_identifier_far_from_the_query_by_vector_is_found_by_its_text():
 
 
 def test_r036_two_lists_that_disagree_are_merged_by_rank_alternately():
-    # By vector: A, B, C. By text ("alpha beta gamma" words found): C, B, A.
+    # By vector: A, B, C. By text ("alpha beta gamma", rarer words weighing
+    # more; S-47): C, B, A. D holds none of the words, so none of them is in
+    # every passage, and it is last by vector.
     a = _passage(1, "gamma only here.")
     b = _passage(2, "beta gamma here.")
     c = _passage(3, "alpha beta gamma here.")
-    store = _store({a: (1.0, 0.0, 0.0), b: (0.8, 0.6, 0.0), c: (0.0, 1.0, 0.0)})
+    d = _passage(4, "nothing of that.")
+    store = _store(
+        {a: (1.0, 0.0, 0.0), b: (0.8, 0.6, 0.0), c: (0.0, 1.0, 0.0), d: (-1.0, 0.0, 0.0)}
+    )
     found = _retrieve(store, "alpha beta gamma")
     # A and C are first in one list and third in the other; B is second in
     # both. First-and-third outranks second-and-second, and a tie is broken

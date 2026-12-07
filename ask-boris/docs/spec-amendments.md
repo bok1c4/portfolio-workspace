@@ -1,7 +1,7 @@
 # Amendments to SPEC.md: ask-boris
 
 - Status: Approved (S-1 to S-17 on 2026-12-04, S-18 to S-28 on 2026-12-05,
-  S-29 to S-37 on 2026-12-06, S-38 to S-46 on 2026-12-07)
+  S-29 to S-37 on 2026-12-06, S-38 to S-50 on 2026-12-07)
 - Date: 2026-12-04
 - Applies to: SPEC.md as approved on 2026-12-04, and
   `contracts/c-006-question-answering.md` (version 0.1 for S-1 to S-16,
@@ -1347,3 +1347,35 @@ pipeline leaves out the last passages until the request's own estimate is
 within 3,000. In docs/design.md, "Retrieval" and "Call 2".
 
 Cost: none; for ordinary text nothing changes. Built with T-07 and T-08.
+
+## S-47 to S-50: tuning after the first real eval run
+
+Approved by the owner in chat on 2026-12-07 ("Take them all"), from the
+readings of the first real eval run (OQ-071, OQ-072 (a), OQ-074, OQ-075
+(a)). Changes to docs/design.md only; no requirement changes.
+
+- **S-47** (OQ-071). The text search counted every word of the question
+  alike, so common words decided its order. It now leaves out common
+  English words and ranks a passage by how rare the question's other
+  words are among the version's passages (the natural logarithm of one
+  more than their number over the number holding the word), in both
+  stores alike.
+- **S-48** (OQ-072 (a)). A passage of another repository starts its
+  heading trail with the repository's name, since a README's own title
+  may be missing or differ from the project's name.
+- **S-49** (OQ-075 (a)). The answering call asks for JSON
+  (`response_format` `json_object`), which platform labels `medium`, so it
+  is no longer answered by the smallest model whenever its passages are
+  short. Code turns the JSON into the line form the result builder
+  verifies, which is otherwise unchanged; a line with no marks is left
+  out. Unconfirmed: that a structured answer passes through the gateway to
+  every model of the map (C-009; platform OQ-052 (c)). The next run shows
+  it.
+- **S-50** (OQ-074). The scope call's rules may use 400 estimated tokens
+  instead of 200, name what is in scope, say that "not English" is only
+  for a question not written in English, and show one example of each
+  output. The call's input stays under 1,500 estimated tokens, so it
+  stays `simple` (R-021).
+
+Cost: the answering call costs more at `medium` than at `simple`; the
+spec's arithmetic already assumed `medium` (about 42 units a question).

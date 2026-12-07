@@ -140,9 +140,16 @@ def chunk(source: Source) -> list[Passage]:
     sections = _sections(lines)
     title = next((s.trail[0] for s in sections if s.trail), name)
 
+    # S-48: a passage of another repository starts its trail with that
+    # repository's name, whatever the file's own title.
+    project = source.repository.split("/", 1)[1] if source.kind == "other_repository" else None
+
     passages = []
     for section in sections:
         heading = section.trail[-1] if section.trail else None
+        trail = section.trail
+        if project and trail[:1] != (project,):
+            trail = (project, *trail)
         url = f"{base}#{section.anchor}" if section.anchor else base
         for piece_text, row_label in _pieces(section.blocks, per_item):
             label = heading
@@ -156,7 +163,7 @@ def chunk(source: Source) -> list[Passage]:
                     commit=source.commit,
                     path=source.path,
                     title=title,
-                    trail=section.trail,
+                    trail=trail,
                     section=label,
                     url=url,
                     text=piece_text,
