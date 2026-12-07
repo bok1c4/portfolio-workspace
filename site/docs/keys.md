@@ -70,12 +70,14 @@ Check: both environments list a secret named `VERCEL_TOKEN`.
 
 ### 4. Add the two identifiers
 
-1. Open the project's settings in Vercel: <https://vercel.com/b0kic4s-projects/prtf/settings>.
-   Copy **Project ID** (it begins `prj_`).
+1. Open the project's settings in Vercel: <https://vercel.com/b0kic4s-projects/prtf/settings>
+   (Settings > General). Copy **Project ID**, third box down (it begins
+   `prj_`).
 2. Open <https://github.com/bok1c4/prtf/settings/variables/actions/new>.
    Name `VERCEL_PROJECT_ID`, paste, **Add variable**.
-3. Open the team's settings: <https://vercel.com/teams/b0kic4s-projects/settings>.
-   Copy **Team ID** (it begins `team_`).
+3. Open the team's settings: <https://vercel.com/b0kic4s-projects/~/settings>
+   ("b0kic4's projects", on the Hobby plan). Scroll to **Team ID** and
+   copy it (it begins `team_`).
 4. Open the same GitHub page again. Name `VERCEL_ORG_ID`, paste, **Add
    variable**.
 
