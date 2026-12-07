@@ -290,71 +290,74 @@ if [ "${CONFIRM_PROBE_FREE:-false}" = true ]; then
   done
 fi
 
-# OQ-078: reasoning and a 400-token answer. The medium model and the
-# fallback spent a short output limit on reasoning and answered empty or cut
-# off (confirm run 47765919348; ask-boris's eval run 2). Each call asks for a
-# JSON object of about the size of ask-boris's answer, with max_tokens 400
-# (its R-021), as is and with each way of turning reasoning off: Workers AI's
-# `chat_template_kwargs.enable_thinking` (the model page's schema; default
-# true) and OpenRouter's `reasoning` object (`effort: "none"`, `enabled:
-# false`). Every model of the map gets the switch, to see that it is harmless
-# where it means nothing, and the route is called with it to see that the
-# gateway passes it on. 12 calls, under 100 Workers AI units and 3
-# OpenRouter requests; nothing here can be billed (`:free` ids only).
+# OQ-078, settled: the library sends `chat_template_kwargs.enable_thinking`
+# false on every labelled call (S-12, C-009 1.1), seen working in `confirm`
+# runs 47769283061 and 47770844088. What stays here is one call per label
+# through the route with that body, so a later run shows it still holds.
+#
+# OQ-079: does a temperature of 0 reach each model, and does it make the
+# answer repeat? ask-boris saw 2 of its 8 answer cases change between two
+# eval runs of the same code (gate runs 47776229668, 47782877616). Each model
+# of the map and the fallback is asked the same question three times at
+# temperature 0, the medium model also three times as the library sends it
+# today (no temperature) and three times with a seed, and the route twice.
+# Each line prints a short hash of the answer, so equal hashes mean equal
+# answers. The `reasoning_check` input runs this too, so that no workflow
+# changes. About 26 calls, under 100 Workers AI units and 3 OpenRouter
+# requests; nothing here can be billed (`:free` ids only).
 if [ "${CONFIRM_REASONING:-false}" = true ]; then
   echo
-  echo "# OQ-078: reasoning and a 400-token answer"
+  echo "# OQ-078 and OQ-079: reasoning off, and temperature 0"
   r_route="${CONFIRM_ROUTE:-portfolio}"
   r_prompt='Answer as a JSON object with the keys "answer" (two or three sentences: why is the sky blue?) and "sources" (an empty list). Return only the JSON object.'
-  r_off='{"enable_thinking":false}'
-  # body MODEL [EXTRA-JSON]: the request, with the extra fields merged in.
+  r_kwargs='{"chat_template_kwargs":{"enable_thinking":false}}'
+  # body MODEL EXTRA-JSON: the request, with the extra fields merged in.
   r_body() {
-    jq -cn --arg m "$1" --arg p "$r_prompt" --argjson x "${2:-{\}}" \
+    jq -cn --arg m "$1" --arg p "$r_prompt" --argjson x "$2" \
       '{model:$m,messages:[{role:"user",content:$p}],response_format:{type:"json_object"},max_tokens:400} + $x'
   }
-  # What came back: why it ended, the tokens, how much reasoning was
-  # returned, whether the content parses as JSON, and its first 160 characters.
+  # What came back: why it ended, the tokens, whether the content parses as
+  # JSON, a short hash of the content, and its first 80 characters.
   r_shape() {
-    jq -c '{model, finish: .choices[0].finish_reason, usage,
-      reasoning_chars: ((.choices[0].message.reasoning_content // .choices[0].message.reasoning // "") | length),
+    local hash
+    hash=$(jq -r '.choices[0].message.content // ""' "$last" 2>/dev/null | sha256sum | cut -c1-12)
+    jq -c --arg h "$hash" '{model, finish: .choices[0].finish_reason,
+      tokens: .usage.completion_tokens,
       content_is_json: ((.choices[0].message.content // "") | (try (fromjson | type == "object") catch false)),
-      content: ((.choices[0].message.content // "") | .[0:160])}' "$last" 2>/dev/null | sed 's/^/   shape: /'
+      hash: $h, content: ((.choices[0].message.content // "") | .[0:80])}' "$last" 2>/dev/null | sed 's/^/   shape: /'
   }
-  for model in "workers-ai/$M_MEDIUM" "workers-ai/$M_SIMPLE" "workers-ai/$M_HARD"; do
-    compat "reasoning as is, 400 tokens, $model" "$(r_body "$model")"
-    r_shape
-    compat "enable_thinking false, 400 tokens, $model" \
-      "$(r_body "$model" "{\"chat_template_kwargs\":$r_off}")"
-    r_shape
-  done
-  # Run 47769283061 (2026-12-07) showed that flint refuses any `reasoning`
-  # switch ("Reasoning is mandatory for this endpoint and cannot be
-  # disabled", HTTP 400) and answers a whole JSON object at 400 tokens as is,
-  # and that gemma's switch passes the route. So the library would send only
-  # `chat_template_kwargs`, and the route sends the fallback the same body:
-  # flint must take it. Each call below is that body.
-  r_kwargs="{\"chat_template_kwargs\":$r_off}"
-  compat "enable_thinking false alone, 400 tokens, fallback" \
-    "$(r_body "openrouter/$OPENROUTER_MODEL" "$r_kwargs")"
-  r_shape
-  # Through the route, as the library would call it, for each label and the
-  # fallback tier: the gateway passes the field on, and every model it picks
-  # answers whole.
+  r_meta() { # r_meta LABEL TIER
+    echo "cf-aig-metadata: {\"label\":\"$1\",\"tier\":\"$2\",\"fallback_allowed\":true,\"image\":false}"
+  }
   for label in simple medium hard; do
-    compat "route dynamic/$r_route, label $label, tier primary, enable_thinking false" \
-      "$(r_body "dynamic/$r_route" "$r_kwargs")" \
-      -H "cf-aig-metadata: {\"label\":\"$label\",\"tier\":\"primary\",\"fallback_allowed\":true,\"image\":false}"
+    compat "route, label $label, reasoning off (S-12)" \
+      "$(r_body "dynamic/$r_route" "$r_kwargs")" -H "$(r_meta "$label" primary)"
     r_shape
   done
-  compat "route dynamic/$r_route, label medium, tier fallback, enable_thinking false" \
-    "$(r_body "dynamic/$r_route" "$r_kwargs")" \
-    -H "cf-aig-metadata: {\"label\":\"medium\",\"tier\":\"fallback\",\"fallback_allowed\":true,\"image\":false}"
-  r_shape
-  # The fallback at a small limit, as is: does its mandatory reasoning leave
-  # room for a short answer (the plain call of run 47765919348 had 64)?
-  compat "fallback as is, 64 tokens" \
-    "$(r_body "openrouter/$OPENROUTER_MODEL" '{"max_tokens":64}')"
-  r_shape
+  t0=$(jq -c '. + {temperature:0}' <<<"$r_kwargs")
+  seeded=$(jq -c '. + {temperature:0, seed:7}' <<<"$r_kwargs")
+  for i in 1 2 3; do
+    compat "medium as sent today (no temperature), try $i" \
+      "$(r_body "workers-ai/$M_MEDIUM" "$r_kwargs")"
+    r_shape
+  done
+  for model in "workers-ai/$M_SIMPLE" "workers-ai/$M_MEDIUM" "workers-ai/$M_HARD" "openrouter/$OPENROUTER_MODEL"; do
+    for i in 1 2 3; do
+      compat "temperature 0, $model, try $i" "$(r_body "$model" "$t0")"
+      r_shape
+    done
+  done
+  for model in "workers-ai/$M_SIMPLE" "workers-ai/$M_MEDIUM"; do
+    for i in 1 2 3; do
+      compat "temperature 0 and seed 7, $model, try $i" "$(r_body "$model" "$seeded")"
+      r_shape
+    done
+  done
+  for i in 1 2; do
+    compat "route, label medium, temperature 0, try $i" \
+      "$(r_body "dynamic/$r_route" "$t0")" -H "$(r_meta medium primary)"
+    r_shape
+  done
 fi
 
 # A model that does not exist: what a fault looks like, beside the 410 of a
