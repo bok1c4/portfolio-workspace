@@ -9,6 +9,10 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
   `1.0`, as C-011 is. The text of version 0.6 becomes 1.0 with no rule
   changed. Asked for by the coordinating session at the owner's word
   ("Yes, do all three").
+- Changed: C-002's version line reads 1.0 instead of "0.2 (draft)", for
+  the same reason; the text of version 0.2 becomes 1.0 with no rule
+  changed.
+  Decided: the owner, in chat on 2026-12-07 ("Yes, add and merge").
 - Changed: C-009 version 0.6, agreed by `ask-boris` and `evals` by
   message on 2026-12-07. A named model with an image is refused in both environments
   (C009-7, C009-9; OQ-052 (a), resolved); the library's switch constant

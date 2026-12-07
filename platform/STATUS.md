@@ -15,7 +15,7 @@
 ## Contracts
 
 C-001, C-002 and C-009 are Active since 2026-12-05, C-011 (database
-access) since 2026-12-07 (D-069). C-009 and C-011 are at version 1.0.
+access) since 2026-12-07 (D-069). C-002, C-009 and C-011 are at version 1.0.
 C-009 lets a consumer read `PLATFORM_ENVIRONMENT` (OQ-073), refuses a
 named model with an image (OQ-052 (a)) and allows the owner's published
 material in development (OQ-061 (h)). A change to an Active
