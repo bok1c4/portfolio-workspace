@@ -371,8 +371,9 @@ def test_r054_a_named_model_on_the_list_answers_in_development(fakes):
     (chat,) = fakes.gateway.chat_requests()
     assert chat.body["model"] == NAMED  # not the route
     assert chat.body["messages"] == HELLO
-    # S-12 applies to labelled calls only: a named call goes as asked.
+    # S-12 and S-13 apply to labelled calls only: a named call goes as asked.
     assert "chat_template_kwargs" not in chat.body
+    assert "temperature" not in chat.body
 
 
 def test_r054_a_named_openrouter_model_answers_and_counts_one_request(fakes):

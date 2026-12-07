@@ -6,7 +6,7 @@ and what it gets back.
 - Contract: C-009, "Model access: how a service calls a model through the
   gateway, including the request's label and the limits that apply"
   (../../shared/CONTRACTS.md)
-- Version: 1.1
+- Version: 1.2
 - Status in the register: **Active** since 2026-12-05 (D-069 in
   ../../shared/DECISIONS.md: the file exists at the registered location
   and the approved specs of platform, `evals` and `ask-boris` refer to
@@ -70,6 +70,16 @@ and what it gets back.
   is a fault of its call, retried once). `evals` agreed by message the
   same day ("agreed to C-009 version 1.1"; its only calls name a model,
   and its tests pass against this library).
+- Amended: 2026-12-07, version 1.2. Spec amendment S-13 to R-017,
+  approved by the owner in chat on 2026-12-07 ("Approve, build it";
+  ../OPEN_QUESTIONS.md, OQ-079), asked for by `ask-boris`: a labelled call
+  is sent at temperature 0 (C009-5), and temperature leaves "Out of scope".
+  No argument changes and every conforming consumer still meets it, so the
+  minor number rises. `evals` agreed by message on 2026-12-07 ("agreed to
+  C-009 version 1.2"; its only calls name a model and go out as asked, and
+  its tests pass against this library). `ask-boris` agreed by message the
+  same day ("Agreed to C-009 version 1.2"; its two text calls are simple
+  and medium, both steady at 0, and it never uses the hard label).
 - Written before task T-01 has finished. Every rule that rests on a
   gateway fact not yet tried with a live request says so, as
   "Unconfirmed", with the task that settles it. Every rule that rests on a
@@ -128,9 +138,10 @@ written into the count store (R-018, platform's deploy jobs).
 
 - The wording shown to a visitor when a call is refused. It belongs to the
   consuming project (SPEC, "Out of scope").
-- Streaming answers, an asynchronous form of the calls, and sampling
-  settings such as temperature or a seed. The design gives none of them;
-  they are listed as remaining needs under OQ-009.
+- Streaming answers, an asynchronous form of the calls, and a sampling
+  setting chosen by the consumer, such as its own temperature or a seed.
+  The library fixes temperature 0 for labelled calls (C009-5, version 1.2);
+  the rest are listed as remaining needs under OQ-009.
 - Documents in any form other than images (for example PDF). A consumer
   turns pages into images before it calls the library.
 - The count store's calls, address and secret as something a consumer
@@ -365,6 +376,13 @@ and from nothing else:
   which turns reasoning off for the medium model and is ignored by the
   others. A consumer has no argument for it and need not leave room for
   reasoning. A call that names a model (C009-7) is sent as asked.
+- A labelled call is sent at temperature 0, with no seed (R-017, S-13;
+  OQ-079), so the same request gets the same answer as far as the model
+  allows. In the run of 2026-12-07 the simple and medium models and the
+  fallback gave the same answer three times in three; the hard model,
+  `gpt-oss-120b`, gave three different ones, so its answers may still vary.
+  A consumer has no argument for it. A call that names a model (C009-7) is
+  sent as asked.
 - The fallback, `recursive/flint-v1.1:free`, reasons whatever is sent: it
   refuses any request to turn reasoning off, and spent 33 to 267 of 400
   tokens on it in the runs of 2026-12-07, and all 64 of a 64-token limit.
