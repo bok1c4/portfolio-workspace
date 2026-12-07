@@ -4,6 +4,13 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-07
 
+- Changed: `PLATFORM_DAILY_ENABLED` and `PLATFORM_WEEKLY_ENABLED` set to
+  `true`; the first `daily` run passed on the real accounts (OQ-074).
+  Decided: the owner, in chat on 2026-12-07 ("okay lets go with these
+  three").
+- Added: `scripts/confirm-usage.sh` and the `confirm` job `usage-figures`
+  (T-04): read-only questions to Cloudflare's analytics and GitHub about
+  how usage can be read by a program. Not run yet (OQ-077).
 - Added: the job `database-usage` of `daily.yml` (T-30; R-061): the Neon
   development project's month read through Neon's API every day, with
   development's `NEON_API_KEY`, behind `PLATFORM_DAILY_ENABLED`. The
