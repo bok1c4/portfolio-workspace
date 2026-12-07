@@ -216,6 +216,14 @@ Three things follow from that rule:
   D-049 as amended). Its version line had read `0.x (draft)` while the
   contract was Active; its own versioning rule makes an Active contract
   `1.0`, and no rule changed with the number (platform pull request 227).
+  Version 1.1 (2026-12-07, platform pull request 235; spec amendment S-12,
+  approved by the owner; agreed by `ask-boris` and `evals`): a labelled
+  call asks its model not to reason, so `max_output_tokens` holds the
+  answer. The medium model had spent the output limit on reasoning and cut
+  off ask-boris's answers (platform OQ-078; ask-boris OQ-077). No argument
+  changed. A call that names a model is sent as asked. The fallback still
+  reasons whatever is sent, so an answer it gives can be cut off; a
+  consumer that needs a whole answer from it leaves room.
 - **C-014** records that `ask-boris` reads and cites pages of the site
   (C-006, rule C006-10) and plans a reader for them (ask-boris OQ-017).
   What the site offers today is fixed addresses, a complete sitemap and
