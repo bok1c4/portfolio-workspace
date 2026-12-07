@@ -4,6 +4,11 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-07
 
+- Changed: S-2 (draft): the home page opens with the hero, then Selected
+  work (at most four cards), Experience, About, Contact, replacing the AI
+  block first (R-002); the CV is one A4 page at most in the same order
+  (R-079, the owner: "for cv we want to keep 1 page max pdf"). OQ-046
+  resolved; OQ-050 (role line) and OQ-051 (fourth card) added.
 - Changed: S-2 (draft): the Home lab section goes too; R-077, the project
   page layout the owner chose from a prototype; R-078, "clean, precise,
   minimal" as six checkable rules, with the terminal look kept and its

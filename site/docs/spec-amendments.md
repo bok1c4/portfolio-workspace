@@ -24,16 +24,27 @@ recorded in SPEC.md's header.
   prototype of `/projects/platform` was shown: every project page uses
   that layout (R-077); the terminal look stays with its decoration
   trimmed (R-078); the About section stays.
-- Changes: R-001, R-003, R-004, R-008, R-016, R-017, R-018, R-025. Adds
-  R-070 to R-078. Design: ADR-0007 and the sections named at the end.
+- Asked by the owner in the site session's chat the same day: "why is
+  the ai portfolio first? We should somehow organize this properly,
+  analyze what would be the best for other recruiters what order it
+  should be and how should we actually structure our portfolio and cv as
+  well?" The site session proposed the order below and the CV's
+  structure; the owner added: "for cv we want to keep 1 page max pdf".
+- Changes: R-001, R-002, R-003, R-004, R-008, R-016, R-017, R-018,
+  R-025. Adds R-070 to R-079. Design: ADR-0007 and the sections named at the end.
   Slices 2 and 3 are unchanged.
 
 ### What changes for a visitor
 
-The home page keeps, in order: the AI portfolio block, the hero,
-Projects, Experience, About, Contact. The sections "Skills"
-(`#capabilities`), "How I work with AI" (`#ai`) and "Home lab"
-(`#homelab`) are removed. The
+The home page becomes, in order: the hero, Selected work, Experience,
+About, Contact. The hero comes first because a visitor first needs to
+know who the owner is and which roles he wants; Selected work then shows
+the proof; Experience shows the production work, the strongest evidence
+while the portfolio's projects are still in build. The separate AI
+portfolio block goes: one sentence of it opens Selected work. The
+sections "Skills" (`#capabilities`), "How I work with AI" (`#ai`) and
+"Home lab" (`#homelab`) are removed. The full list of every project is
+`/projects`. The
 "Work" section (`#work`) becomes **Projects**: every project the owner
 has built and may show, in two groups.
 
@@ -59,15 +70,41 @@ that its sources do not say.
 **R-001: Existing pages stay** (changed)
 
 - Requirement: The site shall keep serving `/`, `/resume` and the CV file
-  at their addresses, and the home page's sections introduction, Projects
+  at their addresses, and the home page's sections hero, Selected work
   (`#work`), Experience, About and Contact.
 - Acceptance:
   - Given the three addresses, when each is requested, then each answers.
   - Given the home page, when it is read, then those sections are present
     and `#capabilities`, `#ai` and `#homelab` are not.
-  - Given `/resume` and the CV file, when they are compared with the
-    version before S-2, then they are unchanged, the skills included
-    (proposed, OQ-046).
+  - Given `/resume` and the CV file, when they are read, then they follow
+    R-079.
+
+**R-002: Home page leads with who the owner is** (changed)
+
+- Requirement: The home page shall open with the hero, which names the
+  owner, the roles he is looking for in one line of his wording,
+  where and how he works, and links to the CV and the contact section;
+  followed by Selected work.
+- Why: the owner's question of 2026-12-07; a recruiter decides in the
+  first seconds whether the role fits, so identity and role come before
+  claims about projects (replaces the AI block first of OQ-013 and
+  OQ-036).
+- Acceptance:
+  - Given the home page, when it is read from the top, then the first
+    section is the hero with the name, the role line, location and work
+    arrangement, and links to the CV and to `#contact`.
+  - Given the hero's role line, when it is deployed, then it is the
+    wording the owner approved (OQ-050).
+  - Given slice 3 is live, when the hero is read, then it also links to
+    `/ask`.
+
+**Selected work** (part of R-003, changed)
+
+- The home page's Selected work section opens with one sentence on the
+  portfolio and shows at most four project cards: ask-boris, evals,
+  platform, and the owner's choice of one other project (OQ-051); each
+  card as R-078 rule 2, with its true phase; then a link to `/projects`,
+  which lists every project of R-070.
 
 **R-003: Projects list** (changed)
 
@@ -250,8 +287,9 @@ that its sources do not say.
 
 - Requirement: The site shall carry only what informs a visitor, by
   these checkable rules:
-  1. The home page has exactly these sections, in this order: the AI
-     portfolio block, the hero, Projects, Experience, About, Contact.
+  1. The home page has exactly these sections, in this order: the hero,
+     Selected work, Experience, About, Contact; Selected work shows at
+     most four cards.
   2. A project card holds its name, its one-sentence purpose, the phase
      for a workspace project, and links to its page, repository and demo
      where they exist. No bullet list and no list of technologies on a
@@ -279,6 +317,29 @@ that its sources do not say.
   the built pages for the removed elements.
 - Verified by: test
 
+**R-079: The CV is one page**
+
+- Requirement: `/resume` and its PDF shall fit one A4 page at most and
+  hold, in this order: the name and a headline naming the roles the owner
+  wants (the hero's role line); a summary of two or three lines; Experience
+  with what each role delivered; Selected projects (ask-boris, evals,
+  platform, one line each with its link and its true phase, then one or
+  two others); one compact skills block; Education.
+- Why: "for cv we want to keep 1 page max pdf" (the owner, 2026-12-07);
+  the CV tells the same story as the home page in the same order.
+- Acceptance:
+  - Given the PDF made from `/resume`, when it is opened, then it has
+    exactly one page.
+  - Given `/resume`, when it is read, then its sections are in that
+    order and its headline equals the hero's role line.
+  - Given a project on the CV, when its line is read, then its phase is
+    the phase on its project page.
+  - Given any statement on the CV, when the site repository's
+    `CONTENT_REVIEW.md` is read, then the statement's source is recorded
+    there (the site repository's existing rule).
+- Verified by: test (page count, order, headline); the owner's review
+  of the wording
+
 ### What it does to the rest
 
 - **Addresses and citations.** Every existing address keeps answering.
@@ -294,7 +355,8 @@ that its sources do not say.
 - **Slice 3** is unchanged.
 - **Proposed here, approved with S-2:** card-only for e-commerce platform,
   Rootkit and SnapSyncAi (OQ-044); ask-boris's pins as the version
-  (OQ-045); `/resume` and the CV unchanged, skills included (OQ-046).
+  (OQ-045); the home page order of R-002 and the CV's structure of R-079,
+  proposed by the site session on 2026-12-07.
 
 ### Design changes, with S-2
 
@@ -323,8 +385,11 @@ that its sources do not say.
   shown to the owner on 2026-12-07 and is not merged.
 - **Tests**: a second fixture of two small repositories with a pin file
   in the fixture workspace; every new requirement's test runs on it.
+- **CV**: `/resume` is rebuilt in the order of R-079 from the same data
+  as the home page; the PDF is regenerated, and a test counts its pages.
 - **Tasks**: T-29 fetch and list the repositories; T-30 the project page
   layout of R-077 for workspace projects; T-31 repository pages; T-32
-  Tokos page; T-33 home, navigation and the trimming of R-078; T-34
+  Tokos page; T-33 home order, navigation and the trimming of R-078; T-34
+  the CV of R-079, once the owner has given the role line (OQ-050); T-35
   accessibility and the privacy check. One pull request each, in that order, each with its own
   passing checks.
