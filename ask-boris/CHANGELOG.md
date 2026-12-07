@@ -9,8 +9,12 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
   Password-Manager, micro-http-server and Server-Client-Communication.
   Moved to their newest README commits: cross-shop, website-scraper,
   Message-Queue, fp-arena and MindLockr; PGPKeyTypeDetector unchanged.
-  The index is about 419 units, so `prepare.max_units` is 650. New index
+  The index is about 440 units, so `prepare.max_units` is 700. New index
   version.
+- Changed: the profile's degree line, at the owner's word through the
+  coordinating session (site OQ-047): the Bachelor's degree at Singidunum
+  University is being studied for, with no date, and is not called
+  completed. This repository's pin moves to the commit with the fix.
 - Changed: S-59, this project agrees to C-015 (other repositories), so
   the site reads the same pin file.
 - Measured: the fifth real eval run on `main` at ab4c102: 49 of 55, 258

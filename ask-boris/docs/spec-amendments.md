@@ -1518,6 +1518,9 @@ changes what the site shows, and a private repository is never pinned.
 With it, at the same word: four repositories added, README only
 (HTTP-Proxy, Password-Manager, micro-http-server,
 Server-Client-Communication), and every README pin that had moved is
-moved. The index estimate rises to 419 units, so the eval set's
-`prepare.max_units` rises from 600 to 650 (OQ-017).
+moved. The profile's degree line is corrected at the owner's word (site
+OQ-047), and since the profile is read at this repository's pin, that
+pin moves to the commit with the fix. The index estimate rises to 440
+units, so the eval set's `prepare.max_units` rises from 600 to 700
+(OQ-017).
 

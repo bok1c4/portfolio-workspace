@@ -22,7 +22,7 @@
 sources:
   - kind: repository
     repository: bok1c4/portfolio-workspace
-    commit: "419bf8e0c33aeb1c97c9fb5e55eb3c0aff8002a9"
+    commit: "92286e8ef810aa19a2ae7eb146258094849a2178"
     include: ["**/*.md"]
     exclude:
       - "ask-boris/evals/synthetic/**"
