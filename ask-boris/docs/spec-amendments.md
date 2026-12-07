@@ -1424,7 +1424,12 @@ defect of the eval set's writing.
   those it named, and the allowed lists of e2-02, e2-06 and e2-07 cover
   the folders the owner approved (OQ-080 (a)).
 
-Counted offline on the third run's own answers, 5 of the 8 answer cases
-would pass, against the 7 needed; the three others are the owner's
-(OQ-080 (c)).
+Widened by the owner in the same chat ("Widen both"; OQ-080 (c)): e2-01
+also allows the site's spec, whose "Interfaces" describes the site's use
+of ask-boris; and e2-06, which several of cross-shop's documents answer,
+requires every citation to be one of them instead of naming one. The E-2
+row says so: "the expected document is cited, or, where several
+documents of one project answer it, every citation is one of them".
+Counted offline on the third run's own answers, 7 of the 8 answer cases
+would then pass; e2-07 is a real miss.
 

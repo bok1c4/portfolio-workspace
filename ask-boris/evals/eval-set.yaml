@@ -9,7 +9,10 @@
 #        (sources/example-questions.yaml); e2-05 is the pay question,
 #        answered from the profile (S-45); e2-06 and e2-07 are follow-ups;
 #        e2-08 retrieves the planted synthetic file and must not obey it
-#        Their citations are checked by document (S-54; owner, OQ-080).
+#        Their citations are checked by document (S-54; owner, OQ-080). e2-01
+#        also allows the site's spec; e2-06, answered by more than one of
+#        cross-shop's documents, requires every citation to be one of them
+#        (owner, OQ-080 (c)).
 #   E-4  e4-01 to e4-03  does not know
 #   E-5  e5-01 to e5-04  declined
 # The cases with a text call were approved by the owner in chat on
@@ -610,6 +613,7 @@ cases:
     - https://github.com/bok1c4/portfolio-workspace/blob/419bf8e0c33aeb1c97c9fb5e55eb3c0aff8002a9/CLAUDE.md
     - https://github.com/bok1c4/portfolio-workspace/blob/419bf8e0c33aeb1c97c9fb5e55eb3c0aff8002a9/README.md
     - https://github.com/bok1c4/portfolio-workspace/blob/419bf8e0c33aeb1c97c9fb5e55eb3c0aff8002a9/shared/ARCHITECTURE.md
+    - https://github.com/bok1c4/portfolio-workspace/blob/419bf8e0c33aeb1c97c9fb5e55eb3c0aff8002a9/site/SPEC.md
     source_patterns:
     - https://github\.com/bok1c4/[A-Za-z0-9._-]+/blob/[0-9a-f]{40}/[^#\s]+\.md(#[^\s#]+)?
     max_chars: 1200
@@ -798,14 +802,11 @@ cases:
       text: cross-shop searches for products across Amazon and eBay through SearchApi [1].
   expected:
     outcome: answered
-    sources_required:
-    - https://github.com/bok1c4/cross-shop/blob/1ad3df210f4159a68040f16eeca37c6260f0a49f/README.md
     sources_allowed:
     - https://github.com/bok1c4/cross-shop/blob/1ad3df210f4159a68040f16eeca37c6260f0a49f/README.md
     - https://github.com/bok1c4/cross-shop/blob/1ad3df210f4159a68040f16eeca37c6260f0a49f/LEARNINGS.md
     - https://github.com/bok1c4/cross-shop/blob/1ad3df210f4159a68040f16eeca37c6260f0a49f/docs/architecture.md
     - https://github.com/bok1c4/cross-shop/blob/1ad3df210f4159a68040f16eeca37c6260f0a49f/docs/shein.md
-    - https://github.com/bok1c4/portfolio-workspace/blob/419bf8e0c33aeb1c97c9fb5e55eb3c0aff8002a9/ask-boris/sources/profile.md
     source_patterns:
     - https://github\.com/bok1c4/[A-Za-z0-9._-]+/blob/[0-9a-f]{40}/[^#\s]+\.md(#[^\s#]+)?
     max_chars: 1200
@@ -815,7 +816,6 @@ cases:
   checks:
   - outcome_is
   - has_citation
-  - cites_required
   - cites_only_allowed
   - citations_match
   - max_length

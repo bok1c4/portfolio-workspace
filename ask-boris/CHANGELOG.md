@@ -13,6 +13,10 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
   allowed lists of e2-02, e2-06 and e2-07 now cover the folders the owner
   approved, which a path pattern had cut to their first level (a defect
   of the eval set's writing). Tests first.
+- Changed: widened by the owner in chat on 2026-12-07 ("Widen both";
+  OQ-080 (c)): e2-01 also allows the site's spec, and e2-06 requires every
+  citation to be one of cross-shop's documents instead of naming one. The
+  E-2 row of the eval plan says so.
 - Measured: an eval run nobody asked for, gate run 47767897037 on `main`
   at 5d3d7bc, started by platform's pull request 233, which touched
   `.github/` and so counts as touching every project: 26 of 55, 532
