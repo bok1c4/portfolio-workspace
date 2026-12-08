@@ -1,6 +1,6 @@
 # Brief: doc-intake
 
-- Status: Draft, not approved
+- Status: Approved 2026-12-08
 - Last updated: 2026-12-08
 
 Written by the `doc-intake` project session on 2026-12-08 from the decisions
@@ -12,8 +12,9 @@ Eleven questions blocked it. The owner was asked them in chat on 2026-12-08
 and answered "you can answer them for me", so each is settled here by the
 session's recommendation, recorded in OPEN_QUESTIONS.md. A point that rests
 on such an answer names its question, and "What this brief decides" near the
-end lists them all. They become the owner's decisions with the approval of
-this brief, and not before.
+end lists them all. They became the owner's decisions with the approval of
+this brief: the owner, shown all eleven answers in chat on 2026-12-08, wrote
+"Approve the brief".
 
 ## Purpose
 
@@ -186,7 +187,8 @@ The target date is open for the whole portfolio (SQ-011).
 ## What this brief decides
 
 Settled by the session's recommendation under the owner's words "you can
-answer them for me" (2026-12-08). Approving the brief confirms them.
+answer them for me" (2026-12-08), and confirmed by the owner's approval of
+the brief the same day.
 
 | Question | Answer in short |
 | --- | --- |

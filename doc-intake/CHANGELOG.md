@@ -4,6 +4,9 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-08
 
+- Decided: BRIEF.md approved by the owner in the `doc-intake` session's chat
+  ("Approve the brief"), after being shown the eleven answers the session
+  had given under "you can answer them for me". The approval confirms them.
 - Changed: BRIEF.md rewritten from the decisions in ../shared/DECISIONS.md as
   they stand today (D-001 to D-074): purpose, goals G-1 to G-7, non-goals,
   constraints, what the project depends on, and an order of delivery. Still
@@ -14,11 +17,11 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
   D-053).
 - Decided: OQ-001, OQ-003, OQ-004, OQ-006 to OQ-008 and OQ-012 to OQ-016 are
   settled by the session's recommendations. The owner, asked them in chat,
-  answered "you can answer them for me". They are confirmed only by the
-  approval of the brief, which has not been given.
+  answered "you can answer them for me". They are confirmed by the
+  approval of the brief, recorded above.
 - Added: proposals P-001 to P-003 for `shared/` (D-049, SQ-016, who owns the
   review pages).
-- Changed: STATUS.md, phase Brief; the brief awaits approval.
+- Changed: STATUS.md, phase Brief.
 - Fixed: CLAUDE.md no longer says every contract is Proposed.
 
 ## 2026-12-03

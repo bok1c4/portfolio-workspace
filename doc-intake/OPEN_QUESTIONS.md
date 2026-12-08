@@ -10,7 +10,9 @@ with the date it was given in the `doc-intake` session's chat.
 On 2026-12-08 the owner, asked the questions that blocked the brief, answered
 "you can answer them for me". Those questions are resolved below with the
 session's recommendation as the answer. None of them is the owner's own
-wording, and each stays open to change until the owner approves BRIEF.md.
+wording. The owner was then shown all eleven answers in chat and wrote
+"Approve the brief" (2026-12-08), which confirms them. P-001 to P-003 are
+still for the coordinating session.
 
 ## Open
 
