@@ -21,8 +21,9 @@
   repository's root (ADR-0009, accepted by the owner in chat, "Accept
   ADR-0009"; ../OPEN_QUESTIONS.md, OQ-084; asked for by `ask-boris`, its
   S-67). An optional field keeps every valid file valid with the same
-  meaning, so the version stays 1. Agreed by `evals`, `ask-boris` and
-  `site`: pending.
+  meaning, so the version stays 1. `evals` agreed by message on
+  2026-12-08 ("agreed to the C-001 change (build_paths)"). `ask-boris`
+  and `site`: pending.
 
 ## Purpose
 
