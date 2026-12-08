@@ -4,7 +4,7 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-08
 
-- Added: OQ-080, platform's proposals for two requests of `evals`: `target: none` in C-001 for a project that deploys nothing (spec amendment S-14 to R-003), and a gate job that measures the judge before the other projects' eval runs (design amendment ADR-0008, to be written). Nothing built.
+- Added: OQ-083, platform's proposals for two requests of `evals`: `target: none` in C-001 for a project that deploys nothing (spec amendment S-15 to R-003), and a gate job that measures the judge before the other projects' eval runs (design amendment ADR-0008, to be written). Nothing built.
 
 ## 2026-12-07
 
