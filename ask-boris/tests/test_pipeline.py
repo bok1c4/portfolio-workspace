@@ -18,7 +18,7 @@ from datetime import UTC, datetime
 from pathlib import Path
 
 import pytest
-from model_answers import Raw, as_json, wants_json
+from model_answers import Cut, Raw, as_json, wants_json
 from portfolio_platform import models
 from portfolio_platform_fakes.gateway import Step
 from portfolio_platform_fakes.model_access import ModelAccessFakes
@@ -65,6 +65,7 @@ class _Answer:
     label: str = "simple"
     fell_back: bool = False
     usage: _Usage = None
+    finish_reason: str | None = "stop"
 
     def __post_init__(self):
         self.usage = self.usage or _Usage()
@@ -112,6 +113,12 @@ class Script:
             self.clock.now += seconds
         if isinstance(step, Exception):
             raise step
+        if isinstance(step, Cut):
+            return _Answer(
+                text=str(step),
+                finish_reason="length",
+                usage=_Usage(output_tokens=max_output_tokens),
+            )
         # A call that asks for JSON is answered in JSON (S-49).
         return _Answer(text=as_json(step) if response_format else step)
 
@@ -498,13 +505,12 @@ def test_r021_both_calls_set_their_output_limit():
     assert [limit for _, limit in script.calls] == [100, 400]
 
 
-def test_r021_s62_the_largest_requests_are_within_3000_estimated_tokens():
+def test_r021_the_largest_requests_are_within_3000_estimated_tokens():
     # The largest request R-011 allows: a question of 500 characters and
     # earlier turns of 4,000 characters together. The largest retrieval the
-    # design allows: 8 passages filling 2,000 estimated tokens (S-62), each
-    # with its own title, section and link around its text.
+    # design allows: 6 passages filling 2,000 estimated tokens (S-63).
     turns = [Turn("visitor" if n % 2 == 0 else "assistant", "t" * 666) for n in range(6)]
-    passages = tuple(_passage(n, "p" * 1000) for n in range(1, 9))
+    passages = tuple(_passage(n, "p" * 1290) for n in range(1, 7))
     assert sum(len(p.text) for p in passages) / 4 <= 2000
     script = Script("QUERY " + "w" * 400, "A [1].")
     _handle(script, Retrieval(Retrieved(passages=passages)), question="q" * 500, turns=turns)
@@ -840,3 +846,63 @@ def test_r029_the_pipeline_asks_through_platforms_library_by_default_and_nothing
         "ask_boris.results",
         "ask_boris.store",
     }
+
+
+# --- S-63: a reply cut at the output limit, and lines that answer the question ---
+
+_CUT = (
+    '{"lines": [{"text": "It runs on Railway", "marks": [1]}, '
+    '{"text": "It sleeps when idle", "marks": [2]}, '
+    '{"text": "It wakes on a req'
+)
+
+
+def test_r037_s63_a_reply_cut_at_the_output_limit_keeps_its_complete_lines():
+    script = Script("QUERY q", Cut(_CUT))
+    outcome = _handle(script)
+    assert outcome.result.kind == "answered"
+    assert "It runs on Railway [1]" in outcome.result.text
+    assert "It sleeps when idle [2]" in outcome.result.text
+    assert "wakes" not in outcome.result.text
+    assert len(outcome.result.citations) == 2
+
+
+def test_r020_s63_a_cut_reply_is_not_retried():
+    # At temperature 0 a retry would repeat the same cut (C-009 1.2).
+    script = Script("QUERY q", Cut(_CUT), "never asked")
+    _handle(script)
+    assert len(script.calls) == 2
+
+
+def test_r020_s63_a_cut_reply_with_no_complete_line_is_unavailable_without_a_retry():
+    script = Script("QUERY q", Cut('{"lines": [{"text": "It runs on Rail'), "never asked")
+    outcome = _handle(script)
+    assert outcome.result.kind == "unavailable"
+    assert len(script.calls) == 2
+
+
+def test_r037_s63_a_cut_reply_is_still_cut_to_whole_lines_within_1200_characters():
+    long_lines = ", ".join(
+        f'{{"text": "Line {n} says {"x" * 180}", "marks": [1]}}' for n in range(12)
+    )
+    script = Script("QUERY q", Cut('{"lines": [' + long_lines + ', {"text": "cut'))
+    outcome = _handle(script)
+    assert outcome.result.kind == "answered"
+    assert len(outcome.result.text) <= 1200
+    assert outcome.result.text.rstrip().endswith(".")
+    assert "cut" not in outcome.result.text
+
+
+def test_r040_s63_a_malformed_reply_that_was_not_cut_is_still_retried_once():
+    script = Script("QUERY q", Raw('{"lines": [{"text": "It runs'), Raw('{"lines": [{"text'))
+    outcome = _handle(script)
+    assert outcome.result.kind == "unavailable"
+    assert len(script.calls) == 3
+
+
+def test_r001_s63_the_answering_rules_keep_each_line_to_the_question():
+    script = Script("QUERY q", "A [1].")
+    _handle(script)
+    rules = script.calls[1][0][0]["content"]
+    assert "Each line answers the question." in rules
+    assert "Leave out what the passages say that the question does not ask about." in rules

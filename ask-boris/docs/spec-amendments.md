@@ -1627,3 +1627,46 @@ and 8; e2-05 and e2-06 each get one more passage outside their lists.
 
 The index does not change. No eval case, label, threshold or allowed
 source changes.
+
+## S-63: a cut reply, six passages, and lines that answer the question
+
+Approved by the owner through the coordinating session on 2026-12-08
+("Yes, ask it"), after the eighth real eval run (gate run 47947589812 on
+`main` at fdb2e7f). A change to docs/design.md only ("Retrieval", "Call
+2"). The third part is the rule proposed as S-62's third part, which was
+not approved then and is now.
+
+Why:
+
+- e2-02 ended "unavailable" in the eighth run. With 7 passages its
+  answering reply ran past the 400 output tokens of R-021 and was cut in
+  the middle of its `lines` array. No complete object was found, so the
+  pipeline used the request's one retry (C009-19). At temperature 0 that
+  sent the same request and got the same cut reply. Any answer longer
+  than 400 tokens ends so, for a visitor too: a fault of the service that
+  the eval found.
+- S-62's 8 passages raised every answering call's cost by about 3.5
+  units, made answers longer, and brought in more passages from outside a
+  case's list (e2-01 cited its 8th).
+- e2-03 keeps adding a true, cited line that does not answer its question.
+
+Three parts:
+
+1. A reply cut at the output limit (`finish_reason` `length`) is read up
+   to the cut. The whole line objects before the cut are the answer;
+   verification and R-037's 1,200 characters apply as to any answer. It
+   is not retried. A cut reply with no whole line is "unavailable". Any
+   other reply holding no answer object is still retried once.
+2. Up to 6 passages again, as before S-62. The profile stays free of the
+   per-document cap (S-62's first part).
+3. The answering rules add: "Each line answers the question. Leave out
+   what the passages say that the question does not ask about."
+
+Measured: the eighth run's own cut reply for e2-02, read by part 1 with
+the 7 passages it was given, is an answer of 1,194 characters that
+cites the required `evals/BRIEF.md` and only documents the case allows.
+With 6 passages that brief, which ranked 7th, is not given, so e2-02 is
+expected to fail again. Retrieval returns to the seventh run's state
+with the profile free of the cap: R-036 about 36. Part 3's effect cannot
+be measured without a run. No eval case, label, threshold, allowed source
+or check changes.

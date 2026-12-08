@@ -11,7 +11,7 @@ that is a `LookupError`, which the pipeline shows as "unavailable". It
 records the day against the version, which the store does at most once a
 day (R-047, S-31). The index is searched by vector distance and by text
 search, 20 passages each, within one version, and the two lists are
-merged by rank. Passages are taken in merged order until 8 are chosen or
+merged by rank. Passages are taken in merged order until 6 are chosen or
 2,000 estimated tokens are filled. If the best vector distance is beyond
 the cut-off and the text search found nothing, nothing is returned, and
 the pipeline answers "does not know" without a second call.
@@ -44,8 +44,8 @@ from ask_boris.pipeline import Retrieved
 from ask_boris.store import IndexStore
 
 SEARCH_LIMIT = 20
-# docs/design.md, "Retrieval" (S-62): 6 until S-62; the budget still holds.
-MAX_PASSAGES = 8
+# docs/design.md, "Retrieval" (S-63): 8 under S-62, back to 6.
+MAX_PASSAGES = 6
 # docs/design.md, "Retrieval" (S-55): at most this many passages of one
 # document are chosen, so that one long document cannot fill the budget.
 # The profile is not held to it (S-62): its sections are separate facts the

@@ -17,6 +17,11 @@ class Raw(str):
     """A scripted answer sent exactly as written."""
 
 
+class Cut(str):
+    """A scripted answer sent exactly as written, cut at the call's output
+    limit: the library reports `finish_reason` `length` (S-63)."""
+
+
 def as_json(answer: str) -> str:
     if isinstance(answer, Raw):
         return str(answer)

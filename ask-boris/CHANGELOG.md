@@ -2,6 +2,19 @@
 
 Newest first. Format is described in ../shared/CONVENTIONS.md.
 
+## 2026-12-08
+
+- Measured: the eighth real eval run on `main` at fdb2e7f, after S-62:
+  cases 339 units, preparation 0. R-036 38 of 40 and R-009 2 of 2, met;
+  R-002 and R-037 5 of 8. e2-02 ended "unavailable": its reply was cut at
+  400 output tokens, and the retry repeated the cut. e2-01 cited its 8th
+  passage, outside its list.
+- Changed: S-63, approved by the owner through the coordinating session
+  ("Yes, ask it"). A reply cut at the output limit is read up to the cut
+  and not retried; up to 6 passages again, the profile still free of the
+  per-document cap; the answering rules say each line answers the
+  question. Tests first.
+
 ## 2026-12-07
 
 - Measured: the seventh real eval run on `main` at 276a98d, after S-61:
