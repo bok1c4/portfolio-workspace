@@ -4,6 +4,9 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-08
 
+- Added: T-02, `evals/platform.yaml`: `target: none`, the test command
+  only. The gate runs the harness's tests from it like any project's.
+  `platformctl validate evals` accepts it.
 - Changed: the owner's labels (T-21) are taken up again (OQ-072): the
   owner keeps `ask-boris`'s R-039, so its production deploy waits on a
   verified judge for both judged checks.

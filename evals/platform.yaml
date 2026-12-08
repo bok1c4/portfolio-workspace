@@ -1,0 +1,22 @@
+# evals's project description (contract C-001, schema_version 1; design
+# task T-02).
+#
+# `evals` deploys nothing (D-063): `target: none` (platform's S-15 to its
+# R-003, answering evals P-006 (a)). The gate runs its tests in the tests
+# matrix like any project's, from this folder.
+#
+# What is deliberately not here yet, and why:
+#
+# - `evals`. The harness's own eval set is the measurement of a judge
+#   against the owner's labels (SPEC.md R-015). Its command is design task
+#   T-26, and it waits on the owner's labels (T-21, OQ-072) and on
+#   platform's judge job (P-010 (5)).
+# - `keys`, `memory_budget_mb`, `always_on`, `volumes`, `database`: not
+#   applicable to a project that is never deployed, and refused with
+#   `target: none`.
+schema_version: 1
+project: evals
+# The name the harness's telemetry would carry (C-001); it sends none yet.
+service: harness
+target: none
+tests: sh bin/test.sh

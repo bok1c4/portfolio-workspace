@@ -188,6 +188,13 @@ the pinned packages. No test uses a key or reaches a model. The gate
 runs them on every pull request and push, in its job "tests (evals)",
 since platform's pull request 119.
 
+- T-02, the project description of `evals`: `evals/platform.yaml` with
+  `target: none` (C-001 as amended by platform's S-15, its pull request
+  263) and the test command `sh bin/test.sh`, run from `evals/`. Checked
+  with `platformctl validate evals`. The gate's tests matrix runs the
+  harness's tests from it, and its stand-in job `tests (evals harness)`
+  steps aside. No `evals` line until T-26.
+
 ## Next
 
 The first real run of `ask-boris`'s eval set (T-23), when the owner
@@ -199,18 +206,17 @@ only by picking an offered option does not count. 40 synthetic candidates
 are drafted and none is labelled. Parked on 2026-12-07 and taken up
 again on 2026-12-08, since `ask-boris` may not go to production without
 its judged checks (its R-039, kept by the owner; OQ-072). The first slice of the design (T-01 to T-14, T-18,
-T-24) is built except T-02, which waits on platform.
+T-24) is built, T-02 included since 2026-12-08.
 
 ## Not started, and why
 
-- **T-02, the project description of `evals`.** Waits on `platform`: a
-  description must name a deploy target and `evals` has none (P-006 (a);
-  platform OQ-064). The gate runs the harness's tests all the same, since platform's
-  pull request 119.
+Nothing of the first slice. T-26 (the harness's own `evals` command)
+waits on the owner's labels (T-21, OQ-072) and on P-010 (5).
 
 ## Blocked on
 
 - `ask-boris` and the owner: whether an entry point's callable is held to
   the project's own package (OQ-054). Hardening; it blocks nothing.
-- `platform`: P-006 (a), P-010, P-011, and its side of SQ-019 (all in its
-  OQ-064, none built).
+- `platform`: P-010 (5), the judge's gate job (its ADR-0008, being
+  written); P-011, how a consumer learns the allowed list and the masking
+  call; its side of SQ-019. P-006 (a) is answered (`target: none`).
