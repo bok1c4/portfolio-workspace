@@ -734,7 +734,10 @@ jobs:
   # the project named its writer address only (C011-8, C011-19), never the
   # serving address, which only the service holds. Its model calls are
   # production calls, counted in production's share (OQ-085 (b)). One
-  # release of a project at a time, shared with release.yml's hand start.
+  # release of a project at a time, shared with release.yml's hand start;
+  # and a release that a newer commit on main touching the same project
+  # supersedes is refused just before its keys are read (ADR-0010,
+  # decision 9).
   release:
     needs: [changed, secrets, checks, tests, keys, judge, publish-judge, evals, publish, cloudflare-dev, cloudflare-prod]
     if: >-
@@ -763,6 +766,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          fetch-depth: 0 # release-newest.sh compares this commit with main
       - uses: ./.github/actions/setup-platformctl
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
@@ -775,6 +779,10 @@ jobs:
           export EVALS_VENV
           sh evals/bin/install.sh "$PROJECT"
           echo "EVALS_VENV=$EVALS_VENV" >> "$GITHUB_ENV"
+      - name: Is this the newest release of the project? (no secret here)
+        env:
+          PROJECT: ${{ matrix.project }}
+        run: bash platform/scripts/release-newest.sh "$PROJECT"
       - name: Run the project's release command, with the production keys
         timeout-minutes: 25
         env:

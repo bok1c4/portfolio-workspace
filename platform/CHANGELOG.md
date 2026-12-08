@@ -4,6 +4,14 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-08
 
+- Added: ADR-0010's decision 9, the newest release of a project wins.
+  Just before its keyed step, a release (the gate's job and `release.yml`)
+  runs `scripts/release-newest.sh`, which fetches `main` with no credential
+  and refuses when a newer commit on `main` touches the same project, when
+  its commit is not in `main`'s history, or when `main` cannot be fetched
+  or compared; both jobs now check out the whole history. Raised in the
+  review of pull request 287.
+  Decided: the owner, in chat on 2026-12-08 ("Yes, as a follow-up").
 - Added: the release step of R-083, built to ADR-0010. C-001's optional
   field `release` (schema, `validate` refuses it on Vercel and with target
   none, example `invalid-vercel-release.yaml`, `valid-railway.yaml` names
