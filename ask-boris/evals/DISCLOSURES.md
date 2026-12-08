@@ -17,7 +17,8 @@ version that made it, and the open question that holds the reasoning (OQ-number,
   supported by their sources) and R-008 (undecided points are presented as undecided) are not
   measured**; a stage A result says nothing about them.
 - Nothing is deployed to production in stage A (R-039).
-- The same 55 cases have been run since 2026-12-07. Most changes below were made after reading
+- The same 55 cases were run from 2026-12-07; a 56th, e2-09, was added on 2026-12-08 (see
+  "Cases added"). Most changes below were made after reading
   their results, so the passing runs from 2026-12-08 on measure a feature fitted to these cases. A
   new case or a new question may do worse.
 
@@ -67,6 +68,15 @@ on now?":
 keep the count store?":
 - before: one named document had to be cited;
 - after: every citation must be one of the platform documents the case lists.
+
+## Cases added
+
+**e2-09, 2026-12-08, S-64, first part** (owner: "Yes, add e2-09"). A ninth answer case: "How will
+ask-boris's daily numbers reach the site?", a point the material says is not decided yet.
+- It was added after the runs of 2026-12-07, because stage B gives R-008's judged check to an
+  answer case about an undecided point, and none of the eight was one.
+- In stage A it carries the fixed checks of every answer case. Its judged check and reference
+  points come with S-64's second part.
 
 **Pin moves.** When a source's pinned commit moves, every expected source's commit is rewritten to
 the new pin (S-35). That changes no case's meaning and is not listed item by item.
@@ -138,7 +148,11 @@ Not listed, because none changes what the feature answers:
 
 ## Thresholds
 
-- Unchanged since the owner approved them on 2026-12-04, in the form the harness reads (S-17).
+- Approved by the owner on 2026-12-04, in the form the harness reads (S-17).
+- **2026-12-08, S-64, first part** (owner: "Yes, add e2-09"). R-002 and R-037 moved from at least
+  7 of 8 to **at least 8 of 9**, when e2-09 was added. This is not a relaxation: the share
+  allowed to miss fell from 1 in 8 to 1 in 9. While e2-02 keeps failing, it leaves no miss for
+  any other answer case.
 - The rows for R-001 and R-008 wait for stage B and are not in force.
 - The eval set's `prepare.max_units` is not a threshold: it follows R-019's rule from the size of
   the index. It was 600, then 650 and 700 as the pinned sources grew on 2026-12-07 (site P-019 and
