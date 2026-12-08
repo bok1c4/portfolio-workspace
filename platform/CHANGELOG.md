@@ -4,6 +4,14 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-08
 
+- Added: OQ-085, proposed spec amendment S-16 (new R-083): a project's
+  release command, its production migration and index update, runs once
+  per version after its tests and eval run passed and before it serves, and
+  the version is not deployed unless it succeeded. With it, a proposed
+  optional C-001 field `release` and a question for the owner on whether
+  its model calls may use production's share. Answers OQ-064 (l) and
+  `ask-boris` OQ-043. Drafted at the owner's word ("Yes, start both");
+  nothing is built until the owner approves S-16.
 - Added: the optional C-001 field `build_paths` (ADR-0009; OQ-084), for a
   Railway service built from the repository's root. `platformctl validate`
   accepts it on Railway only, refuses `.` and `..` parts, and checks that

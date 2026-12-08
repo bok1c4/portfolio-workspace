@@ -61,6 +61,9 @@ Nothing of it is built yet. The Odoo demo waits for C-008.
 
 ## Waits on the owner
 
+- S-16 (OQ-085): the release step that writes a project's production data,
+  such as `ask-boris`'s index, before a new version serves; and whether its
+  model calls may use production's share. Needed before `ask-boris` serves.
 - Stage 2's owner steps: the DNS move with Email Routing (T-40), Cloudflare
   Zero Trust onboarding (T-41), and the marked steps of Part C.
 - Merging the pull requests that are open.
