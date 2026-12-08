@@ -74,6 +74,17 @@ Three things follow from that rule:
   platform's chat, "Accept ADR-0009"; workspace pull requests 281 and
   282; asked for by `ask-boris`, its OQ-039). A description without the
   field means what it meant before. `evals`, `ask-boris` and `site`
+  agreed by message on 2026-12-08. Amended a third time on 2026-12-08,
+  still `schema_version: 1`: the optional field `release`, the command
+  that writes the production data a new version needs before it serves,
+  such as a migration and an index update. The gate's `release` job runs
+  it on `main` with the production keys, after the version's tests and
+  eval run passed, and the version is not deployed unless it succeeded.
+  Only for the target `railway` (platform S-16 and R-083, approved by the
+  owner in platform's chat, "Approve S-16, option 1"; platform ADR-0010,
+  accepted there, "Accept ADR-0010"; workspace pull requests 286, 287 and
+  288; asked for by `ask-boris`, its OQ-043). A description without the
+  field means what it meant before. `evals`, `ask-boris` and `site`
   agreed by message on 2026-12-08.
 - **C-005** does not list `platform` as a consumer. The deploy gate reads only
   whether an eval run passed or failed (owner, platform OQ-023).
