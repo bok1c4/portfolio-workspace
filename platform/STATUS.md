@@ -6,7 +6,7 @@
 | Gate | State |
 | --- | --- |
 | Brief | Approved 2026-12-03; goal G-12, databases, added 2026-12-06 (OQ-067); G-6 names the memory figures since 2026-12-07 (OQ-029); stage 2 (G-8 to G-11) brought forward 2026-12-08 (OQ-080) |
-| Spec | Approved 2026-12-03; amended S-1 to S-9 (2026-12-03 and 04), S-10 (R-057 to R-062, databases, 2026-12-06) and S-11 (R-039, `production_pending_providers`, 2026-12-06); S-14 (R-063 to R-082, stage 2, 2026-12-08; OQ-081) |
+| Spec | Approved 2026-12-03; amended S-1 to S-9 (2026-12-03 and 04), S-10 (R-057 to R-062, databases, 2026-12-06) and S-11 (R-039, `production_pending_providers`, 2026-12-06); S-14 (R-063 to R-082, stage 2, 2026-12-08; OQ-081); S-15 (R-003, target `none`, 2026-12-08; OQ-083); S-16 (R-083, the release step, 2026-12-08; OQ-085) |
 | Design document | `docs/design.md` approved 2026-12-03, count-store sections 2026-12-04 (ADR-0006); `docs/design-databases.md` approved 2026-12-06 (OQ-070); ADR-0007, the publish job that writes `eval-results`, accepted 2026-12-06 (OQ-075); `docs/design-stage-2.md` approved 2026-12-08 (OQ-082) |
 | Code | Most of stage 1 is built and merged; see "Built" below. Not built: `platformctl collect` and its weekly job (T-19), the weekly checks (T-20), the runbook (T-22), the review (T-23), the Vercel deploy step (no project targets Vercel) |
 | Eval set and published result | None of its own (D-018). The gate's keyed eval step and the publish job are built; no project names an eval command yet, so neither has run for real |
@@ -61,9 +61,10 @@ Nothing of it is built yet. The Odoo demo waits for C-008.
 
 ## Waits on the owner
 
-- S-16 (OQ-085): the release step that writes a project's production data,
-  such as `ask-boris`'s index, before a new version serves; and whether its
-  model calls may use production's share. Needed before `ask-boris` serves.
+- ADR-0010 (OQ-085): the design of R-083's release step, which writes a
+  project's production data, such as `ask-boris`'s index, before a new
+  version serves (S-16 approved 2026-12-08). Needed before `ask-boris`
+  serves.
 - Stage 2's owner steps: the DNS move with Email Routing (T-40), Cloudflare
   Zero Trust onboarding (T-41), and the marked steps of Part C.
 - Merging the pull requests that are open.

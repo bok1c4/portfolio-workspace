@@ -4,6 +4,19 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-08
 
+- Added: ADR-0010, Proposed: the design of R-083. A gate job
+  `release (<project>)` in `production` runs a project's release command
+  after its eval run and the key check passed, with the production keys and
+  its writer address; `gate` fails when a touched project names `release`
+  and the job did not succeed, so Railway holds the version back; a hand
+  start `release.yml` for a first deploy; `changed` counts `build_paths`;
+  C-001 gains the optional field `release`. For the owner's acceptance.
+- Changed: SPEC.md, amendment S-16: new requirement R-083, a project's
+  release command runs once per version after its tests and eval run
+  passed and before it serves, and the version is not deployed unless it
+  succeeded; its model calls count in production's share, each project
+  capping its own run (OQ-085 (b), option 1). Traceability row added.
+  Decided: the owner, in chat on 2026-12-08 ("Approve S-16, option 1").
 - Added: OQ-085, proposed spec amendment S-16 (new R-083): a project's
   release command, its production migration and index update, runs once
   per version after its tests and eval run passed and before it serves, and

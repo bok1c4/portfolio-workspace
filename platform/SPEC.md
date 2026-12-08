@@ -26,7 +26,11 @@
   C-013) and "Out of scope" (OQ-080, OQ-081), approved by the owner in
   chat ("Approve S-14"); 2026-12-08,
   change S-15 to R-003: the target `none`, for a project that deploys
-  nothing (OQ-083), approved by the owner in chat ("Approve both")
+  nothing (OQ-083), approved by the owner in chat ("Approve both");
+  2026-12-08, change S-16: the new requirement R-083, a release command
+  before a new version serves, with its model calls counted in
+  production's share (OQ-085), approved by the owner in chat ("Approve
+  S-16, option 1")
 
 This spec covers the minimal platform, goals G-1 to G-4 of BRIEF.md, and
 goal G-12, databases (added 2026-12-06, S-10), and stage 2's goals G-8,
@@ -306,6 +310,46 @@ own requirements when their turn comes. See "Out of scope".
     deploy runs, then the deploy fails and names the missing key, never its
     value.
 - Verified by: test
+
+### R-083: A release command runs before a new version serves
+
+- Requirement: The system shall run a project's release command, when its
+  description names one, once for each version to be deployed to
+  production: after that version's test run and eval run passed, before it
+  serves, and outside the serving process. It shall not deploy the version
+  unless the release command succeeded for it (added 2026-12-08, S-16).
+- Why: G-1. A project whose production data must match its code
+  (`ask-boris`'s index, its ADR-0004) would otherwise serve a version with
+  no data for it, with the previous version gone (OQ-085; `ask-boris`
+  OQ-043).
+- Acceptance:
+  - Given a project whose description names a release command, when a
+    change that redeploys its service is merged into `main` and its tests
+    and eval run passed, then the release command runs once for that
+    version with the production keys, and only after it succeeded can the
+    version serve.
+  - Given the release command failed, did not finish, or did not run for
+    any reason, skipped included, when the deploy would start, then nothing
+    is deployed, the previous version keeps serving, and the run names the
+    release command as failed or missing.
+  - Given a change only to paths outside the project's folder that its
+    service is built from (its build paths, C-001, or platform's library),
+    when it is merged, then the release command runs as for a change to the
+    project's folder.
+  - Given the release command runs, then it receives the production keys it
+    needs (the model library's, telemetry's, and the project's database
+    writer address, C011-8, C011-19), and the serving service is never given
+    the writer address.
+  - Given a project's first production deploy, when the owner starts the
+    release command by hand for the version on `main`, then it runs with the
+    same keys and rules, and its run is recorded.
+  - Given a project whose description names no release command, then its
+    deploy is as before.
+- Verified by: test
+- Note: the release command's model calls are production calls. They count
+  in production's share and against the daily cap of R-023, and each
+  project caps its own run (owner, OQ-085 (b), option 1).
+- Depends on: C-001 (the field `release`, agreed by its consumers).
 
 **Telemetry in (G-2)**
 
@@ -1716,6 +1760,7 @@ No test exists yet: nothing may be written before the design is approved.
 | R-004 Test gate | Tests named `TestR004...` in `internal/changed`, `cmd/platformctl` and `internal/gateworkflow`; the `tests` and `gate` jobs of `gate.yml` | Partly: tests pass and the workflow awaits merge; blocking a merge needs branch protection (after the repository is public), blocking a deploy needs Railway |
 | R-005 Eval gate | Tests named `TestR005...` in `cmd/platformctl`; the `evals` job of `gate.yml` | Partly: `platformctl run evals` is tested; the job is switched off until keys and the `evals` harness exist |
 | R-006 Keys reach a service only through its environment | `TestR006RequiredKeyMissingOnHostIsNamed` in `internal/keyrecord`; `TestR006CountStoreJobs` in `internal/gateworkflow`; cases `r006_...` in `scripts/deploy-count-store_test.sh` | Partly: missing key names tested against a stand-in for the host; real hosts after T-03. The count store deploy's keys, and its refusal to run without one, tested with stubs; not run on GitHub |
+| R-083 A release command runs before a new version serves | None yet: the design (ADR-0010) comes first | Not built (S-16, 2026-12-08) |
 | R-007 Metrics | `test_r007_...` (Python), `TestR007...` (Go) | Partly: tested against a fake receiver; the 5 minute criterion needs the real store |
 | R-008 Logs | `test_r008_...` (Python), `TestR008...` (Go) | Partly: as R-007 |
 | R-009 Application traces | `test_r009_...` (Python), `TestR009...` (Go) | Partly: as R-007 |
