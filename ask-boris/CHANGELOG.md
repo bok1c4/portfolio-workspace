@@ -2,6 +2,14 @@
 
 Newest first. Format is described in ../shared/CONVENTIONS.md.
 
+## 2026-12-08
+
+- Added: the start-up checks (design task T-12). In production the service
+  refuses to start when its eval set holds no judged check for R-001
+  (R-039) or a passage in its image is synthetic (R-017), and any
+  environment that is neither development nor production is refused.
+  Tests first.
+
 ## 2026-12-07
 
 - Measured: the seventh real eval run on `main` at 276a98d, after S-61:

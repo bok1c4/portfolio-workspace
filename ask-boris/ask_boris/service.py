@@ -37,9 +37,9 @@ Building the application reads no store and calls nothing (R-024).
 `setup_telemetry` is called once when the process starts; it contacts
 nothing either.
 
-Not here, because their tasks wait on the database (T-11, T-12, T-14):
-the day's numbers, the start-up checks, and the program that reads the
-settings and starts the server. `server_options` holds what that program
+Not here: the day's numbers (T-11), and the program that reads the
+settings, runs the start-up checks of `ask_boris.startup` (T-12) and
+starts the server (T-14). `server_options` holds what that program
 must start the server with.
 """
 
