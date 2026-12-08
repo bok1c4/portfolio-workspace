@@ -1797,3 +1797,90 @@ it needs the service's root folder to be the repository's root, which
 platform's plan sets today to this folder. That is asked of platform
 (OQ-039, P-010 (p)).
 
+
+## S-68: the production index update is the release command
+
+Approved by the owner in chat on 2026-12-08: "Approve as drafted". Changes
+docs/design.md and ADR-0004 only; no requirement changes. The requirements
+the command meets already exist: R-017, R-018, R-019, R-024 (its exception
+for the update, S-18), R-041 and R-047.
+
+Why: platform answered OQ-043 with its R-083 and ADR-0010 (workspace pull
+requests 286 and 287). A gate job, `release (ask-boris)`, runs in the
+`production` environment once per version, after this project's eval run
+passed and before Railway deploys it. If the job fails or is skipped,
+`gate` fails and the previous version keeps serving. The owner chose
+platform's option 1: the update's model calls count in production's
+share, and this project caps its own run. That is ADR-0004's preferred
+option 1, so the decision stands. What changes is that the command runs
+from this folder on platform's runner, not from the image, and this
+project builds it (T-21).
+
+1. **The command.** `python -m ask_boris.release`, a new module of this
+   package, named in `platform.yaml` as `release: sh scripts/release.sh`.
+   That script refuses when `EVALS_VENV` is not set and otherwise runs the
+   module from that environment, which platform's job builds with
+   `evals/bin/install.sh ask-boris`, as for the eval run. In this order,
+   stopping at the first failure:
+   1. Settings: it reads `PLATFORM_ENVIRONMENT` and `DATABASE_WRITER_URL`
+      and nothing else of its own. It refuses any environment other than
+      `production`: in development the update is the eval set's
+      preparation. It never reads `DATABASE_URL`. Model calls go through
+      platform's library, which reads its own settings.
+   2. Sources: the pin file and the pinned sources from GitHub, without a
+      key, as production reads them, so no synthetic source (R-017).
+   3. Version: the computed index version against `sources/index-version`;
+      if they differ it stops before any model call or database connection
+      (R-018).
+   4. Maximum: the embedding rate from `platform/config/models.yaml` at the
+      same commit, and the maximum by R-019's rule: 600 units on
+      2026-12-07, never more than 750.
+   5. Migration, as the writer role. It may run again and only adds
+      (C011-18), so the version still serving keeps working if a later
+      step fails.
+   6. Update: the index updater with synthetic passages refused. It embeds
+      only what is missing, completes the version, then removes old
+      versions under the same lock (R-019, R-047). An already complete
+      version makes no call and removes nothing.
+   7. Report: one line per step (the version, the passages, the texts
+      embedded, the units used, the versions removed). Never a setting's
+      value, an address or a passage's text: platform keeps the job's
+      output for 14 days.
+
+   Exit status 0 when the version is complete, nothing to do included; 1
+   when the update failed (its maximum, a refused call, a model or database
+   fault); 2 when it did not start (a setting, an invalid source, a
+   different version). On a refusal or at its maximum it stops and does not
+   call again (C-009, rule C009-18). A run that is cut off keeps what it
+   committed, and the next release continues. No telemetry setup of its
+   own: R-033 is per request, and the release is not one.
+2. **Where it runs.** On every merge that redeploys the service (this
+   folder, its `build_paths`, `platform/lib/` or `.github/`): platform's
+   job on `main`, after the eval run passed. When the sources did not
+   change the version is already complete and it makes no model call. For
+   the first deploy: platform's hand-started `release.yml`, at the owner's
+   word, before the Railway service is created; that run embeds everything,
+   an estimate of about 382 units, within the maximum of 600. Not in the
+   image: the image keeps its own version check at build (R-018), and both
+   check against the same recorded file at the same commit.
+3. **When `release:` goes into `platform.yaml`.** With the go-live change,
+   not before. Once named, every push to `main` that touches this project
+   runs it, and until production's database and keys exist the release
+   fails, and `gate` on `main` with it. So it goes in after platform's field
+   is on `main` (pull request 287), the command exists, and the go-live keys
+   are in place, in the same change as the `keys` names, at the owner's
+   word.
+4. **Tests, written before the code (T-21).** `tests/test_release.py`, on
+   the in-memory store and a fake of the library: a different recorded
+   version stops before any call or connection (R-018); any environment
+   but production is refused and no synthetic source is read (R-017); the
+   maximum follows R-019's rule, and reaching it fails with the version
+   incomplete and what was embedded kept (R-019); old versions are removed
+   only after a completed update (R-047); the writer key is read and the
+   serving key never, and a missing key is named without a value (R-024);
+   an index already at the version makes no call (R-018). With the
+   `release:` line, a test in `tests/test_description.py` that the command
+   runs a script that exists (R-025).
+
+Cost: drafting and building make no model call. The first real release
+uses about 382 production units, at go-live.

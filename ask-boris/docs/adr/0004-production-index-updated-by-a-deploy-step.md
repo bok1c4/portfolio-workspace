@@ -1,6 +1,13 @@
 # ADR-0004: The production index is updated by a step of the deploy
 
-- Status: Accepted
+- Status: Accepted. Amended 2026-12-08 by S-68, approved by the owner in
+  chat ("Approve as drafted"): `platform` chose option 1, a release job of
+  its gate (its R-083 and ADR-0010), with production's share (its OQ-085
+  (b), option 1). The command runs from this folder on that job's runner,
+  not from the image, and is `python -m ask_boris.release` (docs/design.md,
+  "The release command"; T-21). The cap is R-019's rule, 600 units on
+  2026-12-07 and never more than 750, not "500 units today". OQ-043 is
+  resolved.
 - Date: 2026-12-05
 - Related: R-015, R-018, R-019, R-024, R-041, D-041, D-045, D-048, D-055, D-060, C-011, OQ-024, OQ-043
 
