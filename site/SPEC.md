@@ -1585,7 +1585,7 @@ site built from them is live.
 | R-027 Uptime published | Test | Not written; waits on OQ-032 |
 | R-028 An eval page for every project with results | Test | Written; bok1c4/prtf#47, bok1c4/prtf#48, merged |
 | R-029 The history is complete | Test | Written; bok1c4/prtf#48, merged |
-| R-030 Did not finish: a reason and no score | Test | Written; bok1c4/prtf#48, bok1c4/prtf#49, merged; see OQ-055; S-9's test in bok1c4/prtf#53, open |
+| R-030 Did not finish: a reason and no score | Test | Written; bok1c4/prtf#48, bok1c4/prtf#49, merged; changed by S-9, its test in bok1c4/prtf#54, open |
 | R-031 The last run that passed is marked | Test | Written; bok1c4/prtf#48, merged |
 | R-032 A page for every result | Test | Written; bok1c4/prtf#49, merged |
 | R-033 Scores beside their thresholds | Test | Written; bok1c4/prtf#49, merged |
