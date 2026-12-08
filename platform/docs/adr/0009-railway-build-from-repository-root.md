@@ -1,10 +1,10 @@
 # ADR-0009: A Railway service may be built from the repository's root
 
-- Status: Proposed 2026-12-08, for the owner's approval, with the change
-  to C-001 it needs. Asked for by `ask-boris` through the coordinating
-  session at the owner's word ("Yes, send it"; ask-boris OQ-039, P-010
-  (p), S-67; platform OQ-064 (p), OQ-084). Nothing of it is built until
-  the owner accepts it.
+- Status: Accepted 2026-12-08 by the owner in chat ("Accept ADR-0009"),
+  as an amendment of the design, with the change to C-001 it needs, which
+  takes effect once C-001's consumers agree. Asked for by `ask-boris`
+  through the coordinating session at the owner's word ("Yes, send it";
+  ask-boris OQ-039, P-010 (p), S-67; platform OQ-064 (p), OQ-084).
 - Date: 2026-12-08
 - Amends: the design's "Which service deploys" (a service's watch paths
   are its project's folder and `platform/lib/`) and what `platformctl
