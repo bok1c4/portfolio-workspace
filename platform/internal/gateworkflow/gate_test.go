@@ -265,19 +265,31 @@ func TestR006CountStoreJobs(t *testing.T) {
 			if j == nil {
 				t.Fatalf("job %s is missing", c.job)
 			}
-			for _, want := range []string{
-				"success()", pushToMain,
-				"vars." + c.own + " == 'true'",
-				"needs.changed.outputs.store == 'true'",
-			} {
+			// cloudflare-prod hangs below `judge` (through `evals`), which is
+			// skipped until `evals` names its command, so it names each need
+			// instead of `success()` (see TestR006NoJobBelowTheJudgeUsesSuccess).
+			start := "success()"
+			if c.job == "cloudflare-prod" {
+				start = "!cancelled()"
+			}
+			wants := []string{start, pushToMain, "vars." + c.own + " == 'true'", "needs.changed.outputs.store == 'true'"}
+			if c.job == "cloudflare-prod" {
+				for _, n := range c.needs {
+					wants = append(wants, "needs."+n+".result == 'success'")
+				}
+			}
+			for _, want := range wants {
 				if !strings.Contains(j.If, want) {
 					t.Errorf("if %q lacks %q", j.If, want)
 				}
 			}
-			for _, bad := range []string{"always()", "cancelled()", "failure()", "pull_request", c.other, "||"} {
+			for _, bad := range []string{"always()", "failure()", "pull_request", c.other, "||", "skipped"} {
 				if strings.Contains(j.If, bad) {
 					t.Errorf("if %q contains %q", j.If, bad)
 				}
+			}
+			if c.job == "cloudflare-dev" && strings.Contains(j.If, "cancelled()") {
+				t.Errorf("if %q contains cancelled()", j.If)
 			}
 			for _, n := range c.needs {
 				if !slices.Contains(needs(j), n) {
@@ -356,6 +368,41 @@ func TestR006CountStoreJobs(t *testing.T) {
 				t.Errorf("setup-platformctl at step %d, the script at %d: want it before", setup, keyed)
 			}
 		})
+	}
+}
+
+// TestR006NoJobBelowTheJudgeUsesSuccess guards against the fault seen on
+// 2026-12-09 (gate run 48184285805): GitHub's `success()` is false when any
+// job further up the chain was skipped, and `judge` is skipped until `evals`
+// names its command (ADR-0008), so a job below it gated on `success()` is
+// always skipped. Every such job names the results it needs instead.
+func TestR006NoJobBelowTheJudgeUsesSuccess(t *testing.T) {
+	w := load(t)
+	var below func(name string, seen map[string]bool) bool
+	below = func(name string, seen map[string]bool) bool {
+		if seen[name] {
+			return false
+		}
+		seen[name] = true
+		for _, n := range needs(w.Jobs[name]) {
+			if n == "judge" || below(n, seen) {
+				return true
+			}
+		}
+		return false
+	}
+	found := 0
+	for name, j := range w.Jobs {
+		if !below(name, map[string]bool{}) {
+			continue
+		}
+		found++
+		if strings.Contains(strings.ReplaceAll(j.If, "!cancelled()", ""), "success()") {
+			t.Errorf("job %s hangs below judge and its if uses success(): %q", name, j.If)
+		}
+	}
+	if found == 0 {
+		t.Fatal("no job hangs below judge; the check checks nothing")
 	}
 }
 

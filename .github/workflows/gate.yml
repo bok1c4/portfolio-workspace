@@ -879,13 +879,26 @@ jobs:
 
   # Production: needs every check the production `deploy` job needs (key
   # scan, platform's checks, tests, `keys`, evals) and `cloudflare-dev`, all
-  # succeeded; `success()` skips it if any of them failed, was cancelled or
+  # succeeded; its condition skips it if any of them failed, was cancelled or
   # was skipped. It cannot run until the production CLOUDFLARE_EDIT_TOKEN
   # may deploy Workers, which is changed only at go-live (design, "Key
   # changes this design needs", item 3).
   cloudflare-prod:
     needs: [changed, secrets, checks, tests, keys, evals, cloudflare-dev]
-    if: success() && github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.PLATFORM_STORE_PROD_ENABLED == 'true' && needs.changed.outputs.store == 'true'
+    # Each need is named, not `success()`: GitHub's `success()` is false when
+    # any job further up the chain was skipped, and `evals` hangs below
+    # `judge`, which is skipped until `evals` names its command (ADR-0008).
+    # With `success()` this job was skipped on the first push after the
+    # switch was turned on (gate run 48184285805, 2026-12-09).
+    if: >-
+      ${{ !cancelled()
+      && github.event_name == 'push' && github.ref == 'refs/heads/main'
+      && vars.PLATFORM_STORE_PROD_ENABLED == 'true'
+      && needs.changed.outputs.store == 'true'
+      && needs.changed.result == 'success' && needs.secrets.result == 'success'
+      && needs.checks.result == 'success' && needs.tests.result == 'success'
+      && needs.keys.result == 'success' && needs.evals.result == 'success'
+      && needs.cloudflare-dev.result == 'success' }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     environment: production

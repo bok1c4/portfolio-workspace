@@ -45,6 +45,10 @@ go-live on 2026-12-09 at the owner's word, after the production
 Workers Scripts Edit. From then on `cloudflare-prod` deploys `counts-prod`
 on every push to `main` that touches the count store, after `cloudflare-dev`
 passed on the same commit.
+The first such push (2026-12-09) skipped it: its condition used
+`success()`, which GitHub makes false when any job further up the chain was
+skipped, and `evals` hangs below the skipped `judge`. The condition now names
+each job it needs.
 
 ## Schema versions
 
