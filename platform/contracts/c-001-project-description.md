@@ -32,7 +32,10 @@
   ADR-0010"; ../OPEN_QUESTIONS.md, OQ-085; asked for by `ask-boris`, its
   OQ-043). An optional field keeps every valid file valid with the same
   meaning, so the version stays 1. Takes effect once `evals`,
-  `ask-boris` and `site` agree.
+  `ask-boris` and `site` agree. `evals` agreed by message on 2026-12-08
+  ("Evals agrees to the C-001 change adding the optional `release`
+  field"); a project with target `none` is refused the field, so its own
+  description is unaffected.
 
 ## Purpose
 
