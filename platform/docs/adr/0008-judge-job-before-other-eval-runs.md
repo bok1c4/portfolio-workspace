@@ -1,9 +1,9 @@
 # ADR-0008: The judge is measured before the other projects' eval runs
 
-- Status: Proposed 2026-12-08, for the owner's approval. Written at the
-  owner's word in chat ("Approve both", which approved spec amendment S-15
-  and asked for this record; ../../OPEN_QUESTIONS.md, OQ-083). Nothing of
-  it is built until the owner accepts it.
+- Status: Accepted 2026-12-08 by the owner in chat ("Accept ADR-0008"),
+  as an amendment of the design. Written at the owner's word in chat
+  ("Approve both", which approved spec amendment S-15 and asked for this
+  record; ../../OPEN_QUESTIONS.md, OQ-083).
 - Date: 2026-12-08
 - Amends: ADR-0007's decision 1 ("one per project of the `evals` matrix"),
   which gains a second publish path for the kind `judge_agreement`; the
