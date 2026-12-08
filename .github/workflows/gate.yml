@@ -111,13 +111,11 @@ jobs:
           echo "eval_projects=$eval_projects" >> "$GITHUB_OUTPUT"
           # The touched projects whose description names a release command
           # (R-083, ADR-0010): the `release` matrix, and what `gate` checks
-          # on a push to main. Asked of each description with no key.
-          release_projects=$(
-            for project in $(echo "$projects" | jq -r '.[]'); do
-              has=$(platformctl run release "$project" --has-command) || exit 1
-              if [ "$has" = true ]; then echo "$project"; fi
-            done | jq -R . | jq -sc .
-          ) || { echo "changed: cannot ask the descriptions for a release command" >&2; exit 1; }
+          # on a push to main. Asked of each description with no key. The
+          # script fails closed, and a failed assignment ends this step
+          # (bash -e): an empty list given by mistake would let `gate` pass
+          # a version that was never released.
+          release_projects=$(bash platform/scripts/release-projects.sh "$projects")
           echo "release: $release_projects"
           echo "release_projects=$release_projects" >> "$GITHUB_OUTPUT"
           # Does the change touch the count store (the `cloudflare-*` jobs)?

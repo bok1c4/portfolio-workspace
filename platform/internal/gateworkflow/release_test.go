@@ -141,15 +141,107 @@ func TestR083ReleaseJobRunsAfterTheEvalRunWithProductionKeys(t *testing.T) {
 
 // TestR083ChangedListsTheProjectsToRelease proves ADR-0010 (decision 2): the
 // `changed` job gives `release_projects`, asked of each touched description
-// with `run release --has-command` and no key.
+// by release-projects.sh (`run release --has-command`) with no key.
 func TestR083ChangedListsTheProjectsToRelease(t *testing.T) {
 	w := load(t)
 	c := w.Jobs["changed"]
 	if c == nil || !strings.Contains(c.raw, "release_projects: ${{ steps.list.outputs.release_projects }}") {
 		t.Fatal("changed has no output release_projects")
 	}
-	if !strings.Contains(c.raw, `platformctl run release "$project" --has-command`) || secretRefs(c.raw) != 0 {
+	if !strings.Contains(c.raw, `bash platform/scripts/release-projects.sh "$projects"`) || secretRefs(c.raw) != 0 {
 		t.Error("changed does not ask each description, or reads a secret")
+	}
+}
+
+// fakeReleaseAsker writes a platformctl whose `run release P --has-command`
+// answers true for alpha, false for beta, fails for broken, and prints
+// something else for odd.
+func fakeReleaseAsker(t *testing.T) string {
+	t.Helper()
+	bin := t.TempDir()
+	fake := `#!/bin/sh
+case "$3" in
+alpha) echo true ;;
+beta) echo false ;;
+odd) echo maybe ;;
+*) echo "broken: description is missing (R-001)"; exit 1 ;;
+esac
+`
+	if err := os.WriteFile(bin+"/platformctl", []byte(fake), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	return bin
+}
+
+// TestR083ReleaseListFailsClosed proves R-083's second criterion for the
+// list `gate` checks (ADR-0010, decision 2): platform/scripts/
+// release-projects.sh lists the projects that name a release command, and
+// when any description cannot be asked, or answers anything but true or
+// false, or the input is not an array of names, it prints nothing and
+// fails. Found in review on 2026-12-08: the first version built the list in
+// a pipeline, which under GitHub's `bash -e` (no pipefail) printed `[]` and
+// passed when a description could not be asked.
+func TestR083ReleaseListFailsClosed(t *testing.T) {
+	bin := fakeReleaseAsker(t)
+	for _, c := range []struct {
+		in, out string
+		ok      bool
+	}{
+		{`["alpha","beta"]`, `["alpha"]`, true},
+		{`["beta"]`, `[]`, true},
+		{`[]`, `[]`, true},
+		{`["alpha","broken"]`, ``, false},
+		{`["broken","alpha"]`, ``, false},
+		{`["odd"]`, ``, false},
+		{`not json`, ``, false},
+		{`{"alpha":1}`, ``, false},
+		{`[1]`, ``, false},
+	} {
+		cmd := exec.Command("bash", "../../scripts/release-projects.sh", c.in)
+		cmd.Env = []string{"PATH=" + bin + ":" + os.Getenv("PATH")}
+		var stdout strings.Builder
+		cmd.Stdout = &stdout
+		err := cmd.Run()
+		if (err == nil) != c.ok || strings.TrimSpace(stdout.String()) != c.out {
+			t.Errorf("%s: ok=%v, stdout %q; want ok=%v, stdout %q", c.in, err == nil, stdout.String(), c.ok, c.out)
+		}
+	}
+}
+
+// TestR083ChangedStepEndsWhenTheListFails proves the same through the
+// `changed` step's own line, run as GitHub runs a step with no shell named
+// (`bash -e`, no pipefail): when the list cannot be built, the step ends
+// there and never writes release_projects.
+func TestR083ChangedStepEndsWhenTheListFails(t *testing.T) {
+	w := load(t)
+	const line = `release_projects=$(bash platform/scripts/release-projects.sh "$projects")`
+	var run string
+	for _, s := range w.Jobs["changed"].Steps {
+		if strings.Contains(s.Run, "release_projects=") {
+			run = s.Run
+		}
+	}
+	if !strings.Contains(run, line+"\n") {
+		t.Fatalf("the changed step does not build the list with %q", line)
+	}
+	for _, l := range strings.Split(run, "\n") {
+		if strings.Contains(l, "release_projects=$(") && strings.TrimSpace(l) != line {
+			t.Errorf("the list is built some other way too: %q", l)
+		}
+	}
+	bin := fakeReleaseAsker(t)
+	for _, c := range []struct {
+		projects string
+		ok       bool
+	}{{`["alpha","beta"]`, true}, {`["alpha","broken"]`, false}} {
+		cmd := exec.Command("bash", "-e", "-c", line+`; echo "release_projects=$release_projects"`)
+		cmd.Dir = "../../.."
+		cmd.Env = []string{"PATH=" + bin + ":" + os.Getenv("PATH"), "projects=" + c.projects}
+		out, err := cmd.CombinedOutput()
+		wrote := strings.Contains(string(out), "release_projects=")
+		if (err == nil) != c.ok || wrote != c.ok {
+			t.Errorf("%s: ok=%v, wrote=%v, want %v\n%s", c.projects, err == nil, wrote, c.ok, out)
+		}
 	}
 }
 
