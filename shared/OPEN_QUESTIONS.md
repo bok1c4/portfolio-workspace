@@ -41,13 +41,14 @@ Undecided, not here.
   Partly answered (2026-12-03). It is a single node. What the machine is, and how it is set up and administered, are not described in this repository (the owner's rule, applied here on 2026-12-08); what the cluster may use is a requirement of platform's spec (platform OQ-080 (e)).
 
   Answered by the owner on 2026-12-03: the move to stage 2 happens when
-  `odoo-copilot` starts (D-024).
+  `odoo-copilot` starts (D-024). Amended on 2026-12-08: before
+  `odoo-copilot` is built, from 2026-12-09 (D-024).
   Approved by the owner on 2026-12-03 (D-034 to D-036), researched from the tools' own pages:
   - Reached from the internet: Cloudflare Tunnel, run inside the cluster. It only makes outbound connections, so no port is opened at home. On the free plan it requires the whole domain's DNS to move to Cloudflare, with the site's records pointing on to Vercel.
   - When it is off: the site checks a health address through the tunnel and shows the demo as offline with a recorded demo in its place.
 
-  Still open after the approval: the owner's confirmation of the DNS move to
-  Cloudflare before it is carried out; and the measured fit (SQ-014).
+  The DNS move was confirmed by the owner on 2026-12-08 (D-035; platform
+  OQ-080 (a), R-073). Still open: the measured fit (SQ-014).
 - **SQ-009** (2026-12-03) With a budget of 0 to 5 USD (D-020), which model providers have usable free tiers, and what per-visitor rate limit and daily cap protect the public demos? Feeds D-003.
   Partly answered by the owner on 2026-12-03: only free models, behind a gateway that routes by prompt complexity (D-003). Which providers, which gateway, and the limits are being researched.
   Approved by the owner on 2026-12-03 (D-025 to D-028), researched from the providers' own pages:
