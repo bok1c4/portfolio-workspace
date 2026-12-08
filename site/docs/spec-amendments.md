@@ -664,5 +664,5 @@ shows (R-019). Task T-36, built in `bok1c4/prtf` pull request 46.
     the run's page is read, then that sentence is shown as written, and
     no score is.
 - Verified by: test. `tests/build/run-page.test.ts` in the site's
-  repository checks the first two; a test for the third is added once
-  this amendment is approved.
+  repository checks all three; the third since `bok1c4/prtf` pull
+  request 53.
