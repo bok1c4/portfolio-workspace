@@ -4,6 +4,16 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-08
 
+- Added: `build_paths` in `platform.yaml` (contract C-001; platform
+  ADR-0009, which this project agreed to): `platform/lib/python/**`,
+  `platform/config/**` and `evals/harness/requirements.lock`.
+  - `platformctl railway plan` now gives this service the root folder
+    `/`, the Dockerfile `ask-boris/Dockerfile`, and watch paths
+    `ask-boris/**` plus those three. `platformctl validate ask-boris`
+    passes.
+  - A test holds `build_paths` equal to what the Dockerfile copies from
+    outside this folder.
+  - OQ-039 is resolved.
 - Added: the Dockerfile (design task T-14, its later part; S-67, approved
   by the owner in chat, "Yes, write it"). It is built with the
   repository's root as build context, so platform's library comes from the

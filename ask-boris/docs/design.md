@@ -781,7 +781,7 @@ Not fully met by this design, said plainly:
 | C-006 Question answering | Provides, to `site` | The HTTP layer implements version 0.6 as written: the ready check says only that the service is awake and reads no database (S-29); a question sent while the index lacks this build's version or the database cannot be reached is "unavailable"; every response of both requests, whatever its status, is readable by the site's one origin, `https://bok1c4.com` (S-33). The fake service for the site's tests is task T-16 | Active since 2026-12-06 (D-069), when the site's spec agreed to version 0.5 and to the browser calling directly (site OQ-016; D-067). Version 0.6 waits on the site's agreement, and the fake's form on `site` (OQ-045) |
 | C-009 Model access | Consumes | `models.question`, `Question.generate`, `models.embed`, `address_from_headers`; platform's fakes in tests | Active (D-069), version 0.6 since 2026-12-07, agreed by this project. Seen on Railway only for IPv4 (platform OQ-063). C009-29 lets development and eval runs send synthetic data or material the owner has published (D-049 as amended) |
 | C-002 Telemetry in | Consumes | `telemetry.setup` at start, the request wrapper around each request | Active (D-069) |
-| C-001 Deployment | Consumes | `ask-boris/platform.yaml`: service `api`, target `railway`, 256 MB, the two commands, the key names | Active (D-069). The image is built with the repository's root as build context (S-67); platform's Railway plan still sets the root folder to this folder (OQ-039) |
+| C-001 Deployment | Consumes | `ask-boris/platform.yaml`: service `api`, target `railway`, 256 MB, the two commands, the key names | Active (D-069). The image is built with the repository's root as build context (S-67); the description lists `build_paths`, so platform's Railway plan gives the root folder `/`, the Dockerfile `ask-boris/Dockerfile` and those paths as watch paths (C-001; platform ADR-0009) |
 | C-011 Database access | Consumes | The Postgres store; four tables for the index and one for the day's numbers; a read role for the serving process and a separate writer role for the updater and the migration | Active since 2026-12-07 (version 1.0, agreed by this project; S-38 to S-43 meet it). The Postgres store (T-05) is built to it; the store's tests use its throwaway database (C011-21) |
 | C-005 Eval run | Consumes | `evals/eval-set.yaml`; three entry points written `ask_boris.evals:answer`, `ask_boris.evals:retrieve` and `ask_boris.evals:prepare`; the thresholds of SPEC.md. The eval command is `sh ../evals/bin/run-evals.sh evals/eval-set.yaml`, and the same with `--dry` for a dry run | Active (D-069). These spellings are the approved `evals` design's (OQ-042, resolved). The eval job gets no Python and none of the needed variables today, so stage A cannot run in CI until `platform` changes it (evals P-010; P-010 here) |
 | C-010 Eval result | Not a consumer | The harness publishes; this project supplies cases and outputs | |
@@ -1016,8 +1016,9 @@ including a hostile one; only the eval set shows what real models do
   repository's root as build context so that it installs
   `platform/lib/python` from the same commit (C-009, rule C009-1; S-67).
   On Railway that means the service's root folder is the repository's root
-  and its Dockerfile path is `ask-boris/Dockerfile`, which platform's plan
-  has to say (OQ-039). The build installs every package from a lock with
+  and its Dockerfile path is `ask-boris/Dockerfile`. Platform's plan says
+  so because `platform.yaml` lists the paths outside this folder the image
+  is built from, `build_paths` (C-001; platform ADR-0009). The build installs every package from a lock with
   hashes, checks the recorded index version against its own computation
   (R-018), and writes the pinned passages, as production reads them
   (R-017). Git is used in the build only, to check that each pin is on its
@@ -1098,7 +1099,7 @@ start once this design is approved.
 | T-11 | Telemetry and the day's numbers, with the view | R-022, R-024, R-026, R-033, R-034, R-043, R-044 | T-10; C-011 for the table |
 | T-12 | Start-up checks | R-017, R-039 | T-05 |
 | T-13 | Eval set in stage A, entry points, example questions, the synthetic source; expected sources at the pin (S-35); the dry run passes | R-016, R-029, R-032, R-035, R-036 | The harness's dry run (`evals` design); T-08 |
-| T-14 | Image and deploy description; first eval run in development | R-023, R-025, R-035, R-039 | C-011 in development; the `evals` harness; the eval job (P-010); OQ-039 |
+| T-14 | Image and deploy description; first eval run in development | R-023, R-025, R-035, R-039 | C-011 in development; the `evals` harness; the eval job (P-010); `build_paths` in C-001 (OQ-039, resolved) |
 | T-15 | Measure in development and on Railway: units per question and per update, time, memory, wake, connection time; set the starting values again | R-021, R-022, R-023, R-043 | T-14. Ends in a change to the spec the owner approves (OQ-033) |
 | T-16 | The fake service for the site's tests of C-006: each of the seven results and the answer of the ready check, on the standard library, with a delay for either (S-34) | R-046 | T-02. Handed to the site once C-006 is Active and its form is agreed (OQ-045) |
 | T-17 | Go-live on the fixed checks (S-66): the start-up check no longer refuses stage A; the test of the disclosure; the Railway service; the first production deploy | R-039 | The deploy step (OQ-043); the Dockerfile (OQ-039); the owner's word |
@@ -1124,7 +1125,7 @@ Full text in ../OPEN_QUESTIONS.md.
 | OQ-032 | The service's address and the site's origins | T-10 in production |
 | OQ-033 | Every starting value is unmeasured | T-15 |
 | OQ-038 | Who moves the pin of this repository's documents, and how often | T-03 |
-| OQ-039 | How a Railway build of this folder is given `platform/lib/python` | T-14 |
+| OQ-039 | How a Railway build of this folder is given `platform/lib/python`: resolved, S-67 and C-001's `build_paths` | T-14 |
 | OQ-041 | Whether the day's numbers may be kept in the database, and platform's data register | T-11 |
 | OQ-042 | The spellings of the eval command and of an entry point come from the `evals` design draft, which is not approved | T-13 |
 | OQ-043 | Which deploy step updates the production index, that it cannot be skipped, and whether production's share may be used for it | Go-live |

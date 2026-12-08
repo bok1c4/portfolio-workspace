@@ -5,11 +5,14 @@ the command that runs the tests and the command that runs the eval set."
 R-023: "the description states a budget".
 """
 
+import os
 from pathlib import Path
 
 import yaml
 
 PROJECT_DIR = Path(__file__).resolve().parent.parent
+# The test command runs a copy of this folder and names the repository.
+REPOSITORY = Path(os.environ.get("ASK_BORIS_REPOSITORY") or PROJECT_DIR.parent)
 
 
 def _description() -> dict:
@@ -45,3 +48,29 @@ def test_r025_description_names_the_eval_command_and_it_runs_this_eval_set():
 def test_r023_description_states_the_memory_budget():
     # SPEC.md R-023: starting value 256 MB (amendment S-10).
     assert _description()["memory_budget_mb"] == 256
+
+
+def _copied_from_outside_this_folder() -> set[str]:
+    """What the Dockerfile copies from the build context (the repository's
+    root, S-67), outside this folder: each source of a `COPY` that does not
+    copy from another stage."""
+    paths = set()
+    for line in (PROJECT_DIR / "Dockerfile").read_text(encoding="utf-8").splitlines():
+        parts = line.split()
+        if not parts or parts[0] != "COPY" or parts[1].startswith("--from="):
+            continue
+        source = parts[1]
+        if source != PROJECT_DIR.name and not source.startswith(PROJECT_DIR.name + "/"):
+            paths.add(source)
+    return paths
+
+
+def test_r029_build_paths_are_exactly_what_the_image_is_built_from_outside_this_folder():
+    # Contract C-001, `build_paths` (platform ADR-0009): with it the Railway
+    # service is built from the repository's root, so platform's library is
+    # installed from the same commit (C-009, rule C009-1; S-67), and a change
+    # to any path listed redeploys the service.
+    copied = _copied_from_outside_this_folder()
+    expected = {p + "/**" if (REPOSITORY / p).is_dir() else p for p in copied}
+    assert "platform/lib/python/**" in expected
+    assert set(_description()["build_paths"]) == expected
