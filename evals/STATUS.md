@@ -132,8 +132,9 @@ written first:
   On `main` in CI the workflow must say this is a measurement of `evals`
   (`EVALS_PROJECT=evals`, `EVALS_KIND=judge_agreement`), and every end
   leaves one result, a refused label set too (status 3). Not yet:
-  choosing a stale pair by itself (T-26), the owner's labels (T-21), and a
-  gate job that sets `EVALS_KIND=judge_agreement` (P-010 (5)).
+  choosing a stale pair by itself (T-26) and the owner's labels (T-21).
+  The gate job that sets `EVALS_KIND=judge_agreement` is on `main`
+  (P-010 (5), platform ADR-0008).
 
 - Amendment S-22, the dry run's variable (OQ-071; C005-16): a dry run
   sets `EVALS_DRY_RUN` to `1` before it imports or calls the project's
@@ -188,6 +189,13 @@ the pinned packages. No test uses a key or reaches a model. The gate
 runs them on every pull request and push, in its job "tests (evals)",
 since platform's pull request 119.
 
+- T-02, the project description of `evals`: `evals/platform.yaml` with
+  `target: none` (C-001 as amended by platform's S-15, its pull request
+  263) and the test command `sh bin/test.sh`, run from `evals/`. Checked
+  with `platformctl validate evals`. The gate's tests matrix runs the
+  harness's tests from it, and its stand-in job `tests (evals harness)`
+  steps aside. No `evals` line until T-26.
+
 ## Next
 
 The first real run of `ask-boris`'s eval set (T-23), when the owner
@@ -200,18 +208,22 @@ are drafted and none is labelled. Parked again on 2026-12-08: the owner
 chose to drop `ask-boris`'s need for judged checks before production
 ("drop the requirement"; its R-039, to be amended by `ask-boris`), so
 the labels wait with no date (OQ-072). The first slice of the design (T-01 to T-14, T-18,
-T-24) is built except T-02, which waits on platform.
+T-24) is built, T-02 included since 2026-12-08.
 
 ## Not started, and why
 
-- **T-02, the project description of `evals`.** Waits on `platform`: a
-  description must name a deploy target and `evals` has none (P-006 (a);
-  platform OQ-064). The gate runs the harness's tests all the same, since platform's
-  pull request 119.
+Nothing of the first slice. T-26 (the harness's own `evals` command)
+waits on the owner's labels (T-21, OQ-072); platform's judge job is on
+`main`.
 
 ## Blocked on
 
 - `ask-boris` and the owner: whether an entry point's callable is held to
   the project's own package (OQ-054). Hardening; it blocks nothing.
-- `platform`: P-006 (a), P-010, P-011, and its side of SQ-019 (all in its
-  OQ-064, none built).
+- `platform`: P-011, how a consumer learns the allowed list and the
+  masking call; its side of SQ-019. P-006 (a) is answered (`target:
+  none`), and P-010 (5) is built: the job `judge (evals)` and its
+  `publish (judge)` run before every other project's eval job (platform
+  ADR-0008, accepted). That job does nothing until `evals/platform.yaml`
+  names an `evals` command, which is T-26 and waits on the owner's labels
+  (OQ-072), not on platform.

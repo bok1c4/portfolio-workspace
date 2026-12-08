@@ -4,6 +4,11 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-08
 
+- Added: T-02, `evals/platform.yaml`: `target: none`, the test command
+  only. The gate runs the harness's tests from it like any project's.
+  `platformctl validate evals` accepts it.
+- Changed: STATUS and P-010 say platform's judge job (P-010 (5), its
+  ADR-0008) is on `main`; T-26 now waits only on the owner's labels.
 - Changed: OQ-072 is open again. The owner did not label the cases
   ("i approve all of them" was not recorded: R-017) and chose to drop
   `ask-boris`'s R-039 ("drop the requirement"), so T-21 is off its path
