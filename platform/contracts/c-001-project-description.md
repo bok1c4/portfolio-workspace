@@ -36,6 +36,9 @@
   ("Evals agrees to the C-001 change adding the optional `release`
   field"); a project with target `none` is refused the field, so its own
   description is unaffected.
+  `site` agreed the same day ("agreed to the C-001 change (release)"); it
+  has no description in this repository and deploys from its own, so
+  nothing changes for it.
 
 ## Purpose
 
