@@ -14,8 +14,8 @@
   both"; ../OPEN_QUESTIONS.md, OQ-083; asked for by `evals`, its P-006
   (a)). Every valid file stays valid with the same meaning, so the version
   stays 1 ("Versioning"). `evals` agreed by message on 2026-12-08
-  ("agreed to the C-001 change (target none)"). `ask-boris` and `site`:
-  pending.
+  ("agreed to the C-001 change (target none)"), and `ask-boris` and
+  `site` the same day in the same words; nothing changes for either.
 
 ## Purpose
 
