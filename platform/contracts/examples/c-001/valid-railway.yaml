@@ -1,12 +1,13 @@
 # Shows: a complete, valid description of a service deployed to Railway.
 # Expected: accepted by the SCHEMA and by the TOOL (platformctl validate).
-# Illustrates: R-001, R-003 (Railway), R-004, R-005, R-006, R-028.
+# Illustrates: R-001, R-003 (Railway), R-004, R-005, R-006, R-028, R-083.
 schema_version: 1
 project: sample-api
 service: sample-api
 target: railway
 tests: make test
 evals: make evals
+release: make release
 memory_budget_mb: 64
 keys:
   - SAMPLE_GATEWAY_TOKEN

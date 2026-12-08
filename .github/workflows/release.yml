@@ -1,0 +1,100 @@
+# The release, started by hand (R-083, ADR-0010, decision 6): a project's
+# release command, such as `ask-boris`'s production migration and index
+# update, run on main's head commit with the production keys, for a
+# service's first deploy, before the owner creates the service on Railway.
+# The gate's `release` job does the same on every push to main that touches
+# the project; this workflow is for a version whose push did not.
+#
+# Rules this file keeps (the gate's, design "Public repository"):
+#   1. Started by hand only (`workflow_dispatch`), and only at the owner's
+#      word, since it reads production keys. Never on a pull request.
+#   2. Only from main: the `production` environment admits no other branch,
+#      and the job checks the ref as well.
+#   3. It refuses a commit whose `gate` check did not pass, so a version
+#      whose tests or eval run failed is never released. A `gate` that
+#      failed only because its own `release` job failed is re-run instead
+#      (Re-run failed jobs), which releases it there.
+#   4. The input reaches the shell through `env:` only; `platformctl run`
+#      refuses a project name that is not a plain folder name.
+#   5. One release of a project at a time: the concurrency group is the
+#      gate's `release` job's.
+
+name: release
+
+on:
+  workflow_dispatch:
+    inputs:
+      project:
+        description: The project to release (its folder name; its description must name `release`)
+        type: string
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  release:
+    if: github.ref == 'refs/heads/main'
+    name: release (${{ inputs.project }}, by hand)
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    environment: production
+    permissions:
+      contents: read
+      checks: read
+    concurrency:
+      group: release-prod-${{ inputs.project }}
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup-platformctl
+      - name: Does the project name a release command? (no secret here)
+        env:
+          PROJECT: ${{ inputs.project }}
+        run: |
+          has=$(platformctl run release "$PROJECT" --has-command)
+          if [ "$has" != true ]; then
+            echo "release: $PROJECT names no release command (R-083)" >&2
+            exit 1
+          fi
+      - name: Did this commit's gate pass? (no secret here)
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          SHA: ${{ github.sha }}
+        run: |
+          conclusion=$(gh api "repos/$REPO/commits/$SHA/check-runs?check_name=gate" \
+            --jq '[.check_runs[] | select(.name == "gate")] | sort_by(.completed_at) | last | .conclusion // "none"')
+          echo "gate on $SHA: $conclusion"
+          if [ "$conclusion" != success ]; then
+            echo "release: the gate did not pass on this commit; nothing is released (R-083)" >&2
+            exit 1
+          fi
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Install the harness and the project, as for the eval run (no secret here)
+        env:
+          PROJECT: ${{ inputs.project }}
+        run: |
+          EVALS_VENV="$RUNNER_TEMP/evals-venv"
+          export EVALS_VENV
+          sh evals/bin/install.sh "$PROJECT"
+          echo "EVALS_VENV=$EVALS_VENV" >> "$GITHUB_ENV"
+      - name: Run the project's release command, with the production keys
+        timeout-minutes: 25
+        env:
+          PROJECT: ${{ inputs.project }}
+          PLATFORM_ENVIRONMENT: production
+          PLATFORM_GATEWAY_URL: https://gateway.ai.cloudflare.com/v1/45269997070c24d696e17209fea4b432/portfolio-prod
+          PLATFORM_COUNT_STORE_URL: https://counts-prod.bok1c4.workers.dev
+          CLOUDFLARE_GATEWAY_TOKEN: ${{ secrets.CLOUDFLARE_GATEWAY_TOKEN }}
+          COUNT_STORE_SECRET: ${{ secrets.COUNT_STORE_SECRET }}
+          DATABASE_WRITER_URL: ${{ inputs.project == 'ask-boris' && secrets.ASK_BORIS_DATABASE_WRITER_URL_PROD || '' }}
+          OTEL_EXPORTER_OTLP_ENDPOINT: https://otlp-gateway-prod-eu-central-0.grafana.net/otlp
+          OTEL_EXPORTER_OTLP_PROTOCOL: http/protobuf
+          GRAFANA_INSTANCE_ID: "1950583"
+          GRAFANA_OTLP_TOKEN: ${{ secrets.GRAFANA_OTLP_TOKEN }}
+        run: bash platform/scripts/release-step.sh "$PROJECT"

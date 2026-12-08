@@ -43,6 +43,12 @@
       "minLength": 1,
       "pattern": "\\S"
     },
+    "release": {
+      "description": "Command that writes the production data a new version needs before it serves, such as a migration and an index update (R-083, ADR-0010). Run by the gate's `release` job on `main`, from the project's folder, with the production keys and the project's database writer address, after the version's tests and eval run passed; the version is not deployed unless it succeeded. Only with the target `railway`, which `platformctl validate` checks, not this schema.",
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S"
+    },
     "memory_budget_mb": {
       "description": "Upper limit, in megabytes, on the memory the service may use (D-041). Required when `target` is `railway` (R-028); budgets of all Railway descriptions together are at most 512 MB (R-035). Both rules are checked by `platformctl validate`, not by this schema.",
       "type": "integer",

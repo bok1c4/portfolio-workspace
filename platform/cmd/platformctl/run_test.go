@@ -141,6 +141,31 @@ func TestR005HasCommandSaysWhetherAnEvalSetIsNamed(t *testing.T) {
 	}
 }
 
+// TestR083RunRelease proves R-083 for `platformctl run release`: it runs the
+// project's release command from its folder and exits with its status; it
+// says whether one is named without running it; and it refuses a project
+// that names none, so a release is never taken as done when nothing ran.
+func TestR083RunRelease(t *testing.T) {
+	root := t.TempDir()
+	runDesc(t, root, "alpha", "true", "")
+	writeDesc(t, root, "alpha", "schema_version: 1\nproject: alpha\nservice: alpha\ntarget: railway\nmemory_budget_mb: 32\ntests: 'true'\nrelease: 'pwd; exit 4'\n")
+	runDesc(t, root, "beta", "true", "")
+	status, out, _ := runCmd(t, "release", root, "alpha")
+	if status != 4 || !strings.HasSuffix(strings.TrimSpace(out), string(filepath.Separator)+"alpha") {
+		t.Errorf("alpha: status %d, out %q; want 4 and the project's folder", status, out)
+	}
+	for _, c := range []struct{ project, want string }{{"alpha", "true"}, {"beta", "false"}} {
+		status, out, _ := exec(t, "run", "release", c.project, "--has-command", "--root", root, "--schema", schemaFile)
+		if status != 0 || strings.TrimSpace(out) != c.want {
+			t.Errorf("%s --has-command: status %d, output %q, want 0 and %q", c.project, status, out, c.want)
+		}
+	}
+	status, out, _ = runCmd(t, "release", root, "beta")
+	if status != 1 || !strings.Contains(out, "names no release command") {
+		t.Errorf("beta: status %d, out %q; want 1 and the refusal", status, out)
+	}
+}
+
 // TestR061DatabaseUsageCommand proves the command around the reading: it
 // takes the key from NEON_API_KEY, never prints it, and exits 0 within
 // every limit and 1 with a warning or a failed reading.

@@ -237,6 +237,7 @@ How it works:
   | `keys` (`platformctl keys check`) | no | yes | `production` environment |
   | `evals` (the project's eval set; installs with no key, then one keyed step, OQ-072) | no | yes | `development` environment |
   | `publish` (one result per eval run to the branch `eval-results`; the one job that may write repository contents, ADR-0007) | no | yes, also after a failed eval job | none; the workflow's token only |
+  | `release` (a touched project's release command before its version serves, R-083, ADR-0010; `gate` fails on a push to main when it did not succeed) | no | yes, after `evals`, `publish`, `keys` and the count stores | `production` environment |
   | `deploy` (Vercel projects only) | no | yes, needs all of the above | `production` environment |
   | `cloudflare-dev` (count store tables, Worker, limits, gateway route; platform only) | no | yes, when `platform/store/`, `platform/config/` or `platform/gateway/` changed; needs `secrets`, `checks`, `tests` | `development` environment |
   | `cloudflare-prod` (the same for production) | no | yes, needs `cloudflare-dev` and `keys` | `production` environment |

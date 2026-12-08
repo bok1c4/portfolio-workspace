@@ -2,6 +2,7 @@ package changed
 
 import (
 	"reflect"
+	"slices"
 	"testing"
 )
 
@@ -83,5 +84,36 @@ func TestR004AllReturnsEveryProjectSorted(t *testing.T) {
 	}
 	if projects[0] != "platform" {
 		t.Fatalf("All reordered its input: %v", projects)
+	}
+}
+
+// TestR083BuildPathsTouchTheirProject proves R-004, R-005 and R-083 for a
+// service built from the repository's root (ADR-0009, ADR-0010): a change
+// under one of its build paths touches that project and no other, a file
+// build path matches only itself, and a lookalike folder does not match.
+func TestR083BuildPathsTouchTheirProject(t *testing.T) {
+	projects := []string{"alpha", "beta", "platform"}
+	build := map[string][]string{
+		"alpha": {"platform/config/**", "tools/lock.txt"},
+		"gone":  {"platform/config/**"},
+	}
+	for _, c := range []struct {
+		path string
+		want []string
+	}{
+		{"platform/config/models.yaml", []string{"alpha", "platform"}},
+		{"platform/config/deep/x.yaml", []string{"alpha", "platform"}},
+		{"tools/lock.txt", []string{"alpha"}},
+		{"tools/lock.txt.bak", []string{}},
+		{"platform/configs/x.yaml", []string{"platform"}},
+		{"beta/a.go", []string{"beta"}},
+	} {
+		got := ProjectsWithBuildPaths([]string{c.path}, projects, build)
+		if !slices.Equal(got, c.want) {
+			t.Errorf("%s: got %v, want %v", c.path, got, c.want)
+		}
+	}
+	if got := Projects([]string{"platform/config/models.yaml"}, projects); !slices.Equal(got, []string{"platform"}) {
+		t.Errorf("without build paths: got %v", got)
 	}
 }

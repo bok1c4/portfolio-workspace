@@ -16,7 +16,7 @@
 #      `eval-results` (ADR-0007, accepted by the owner on 2026-12-06;
 #      ADR-0008, accepted on 2026-12-08). No other job asks for more.
 #   3. No job that can run on a pull request names an environment or reads a
-#      secret. Only `keys`, `judge`, `evals`, `deploy`, `cloudflare-dev` and
+#      secret. Only `keys`, `judge`, `evals`, `release`, `deploy`, `cloudflare-dev` and
 #      `cloudflare-prod` do, and each is limited to a push to main by its
 #      own `if:`. `publish` and `publish-judge` read no secret and name no
 #      environment; their only credential is the workflow's token, and they
@@ -32,7 +32,10 @@
 # > Variables). A job runs only when its variable is the text `true`; unset
 # or anything else skips it, and a skipped job passes `gate`. Turning one on
 # is the owner's decision (platform/docs/key-rotation.md).
-#   PLATFORM_DEPLOY_ENABLED      `keys`, `judge`, `evals`, `deploy`
+#   PLATFORM_DEPLOY_ENABLED      `keys`, `judge`, `evals`, `release`,
+#                                `deploy`. Off, a push that touches a
+#                                project naming `release` fails `gate`
+#                                (R-083), so Railway deploys nothing of it.
 #   PLATFORM_STORE_DEV_ENABLED   `cloudflare-dev`: the development count
 #                                store (tables, Worker, secret, limits,
 #                                gateway route). Needs
@@ -73,6 +76,7 @@ jobs:
     outputs:
       projects: ${{ steps.list.outputs.projects }}
       eval_projects: ${{ steps.list.outputs.eval_projects }}
+      release_projects: ${{ steps.list.outputs.release_projects }}
       store: ${{ steps.list.outputs.store }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -105,6 +109,15 @@ jobs:
           # the judge measurement of the `judge` job (ADR-0008).
           eval_projects=$(echo "$projects" | jq -c 'map(select(. != "evals"))')
           echo "eval_projects=$eval_projects" >> "$GITHUB_OUTPUT"
+          # The touched projects whose description names a release command
+          # (R-083, ADR-0010): the `release` matrix, and what `gate` checks
+          # on a push to main. Asked of each description with no key. The
+          # script fails closed, and a failed assignment ends this step
+          # (bash -e): an empty list given by mistake would let `gate` pass
+          # a version that was never released.
+          release_projects=$(bash platform/scripts/release-projects.sh "$projects")
+          echo "release: $release_projects"
+          echo "release_projects=$release_projects" >> "$GITHUB_OUTPUT"
           # Does the change touch the count store (the `cloudflare-*` jobs)?
           # The paths come from the deploy script. A first push, with no
           # `before`, counts as touching it; an error fails the job.
@@ -704,11 +717,85 @@ jobs:
           TOKEN: ${{ github.token }}
         run: bash platform/scripts/push-eval-results.sh eval-results
 
+  # The release (R-083, ADR-0010): a touched project's release command, such
+  # as `ask-boris`'s production migration and index update, run once for the
+  # version on main with the production keys, after its eval run passed and
+  # before Railway may deploy it. Railway deploys a commit only once this
+  # workflow's checks pass ("Wait for CI", OQ-063), and `gate` fails when a
+  # project in `release_projects` was not released, whatever the reason, so
+  # a version whose release failed, was cut off or was skipped is never
+  # deployed and the previous one keeps serving.
+  #
+  # It runs after the key check (no production key marked used, R-041), the
+  # project's eval run and its publication, and the count stores (a store
+  # changed on the same commit is deployed before the release calls it).
+  # The install holds no key. One step holds the production keys, written
+  # out by name: the library's variables (C-009), telemetry (C-002), and for
+  # the project named its writer address only (C011-8, C011-19), never the
+  # serving address, which only the service holds. Its model calls are
+  # production calls, counted in production's share (OQ-085 (b)). One
+  # release of a project at a time, shared with release.yml's hand start.
+  release:
+    needs: [changed, secrets, checks, tests, keys, judge, publish-judge, evals, publish, cloudflare-dev, cloudflare-prod]
+    if: >-
+      ${{ !cancelled()
+      && github.event_name == 'push' && github.ref == 'refs/heads/main'
+      && vars.PLATFORM_DEPLOY_ENABLED == 'true'
+      && needs.changed.result == 'success' && needs.secrets.result == 'success'
+      && needs.checks.result == 'success' && needs.tests.result == 'success'
+      && needs.keys.result == 'success'
+      && needs.evals.result == 'success' && needs.publish.result == 'success'
+      && (needs.cloudflare-dev.result == 'success' || needs.cloudflare-dev.result == 'skipped')
+      && (needs.cloudflare-prod.result == 'success' || needs.cloudflare-prod.result == 'skipped')
+      && needs.changed.outputs.release_projects != '[]' }}
+    name: release (${{ matrix.project }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    environment: production
+    concurrency:
+      group: release-prod-${{ matrix.project }}
+      cancel-in-progress: false
+    strategy:
+      fail-fast: false
+      matrix:
+        project: ${{ fromJSON(needs.changed.outputs.release_projects) }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup-platformctl
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Install the harness and the project, as for the eval run (no secret here)
+        env:
+          PROJECT: ${{ matrix.project }}
+        run: |
+          EVALS_VENV="$RUNNER_TEMP/evals-venv"
+          export EVALS_VENV
+          sh evals/bin/install.sh "$PROJECT"
+          echo "EVALS_VENV=$EVALS_VENV" >> "$GITHUB_ENV"
+      - name: Run the project's release command, with the production keys
+        timeout-minutes: 25
+        env:
+          PROJECT: ${{ matrix.project }}
+          PLATFORM_ENVIRONMENT: production
+          PLATFORM_GATEWAY_URL: https://gateway.ai.cloudflare.com/v1/45269997070c24d696e17209fea4b432/portfolio-prod
+          PLATFORM_COUNT_STORE_URL: https://counts-prod.bok1c4.workers.dev
+          CLOUDFLARE_GATEWAY_TOKEN: ${{ secrets.CLOUDFLARE_GATEWAY_TOKEN }}
+          COUNT_STORE_SECRET: ${{ secrets.COUNT_STORE_SECRET }}
+          DATABASE_WRITER_URL: ${{ matrix.project == 'ask-boris' && secrets.ASK_BORIS_DATABASE_WRITER_URL_PROD || '' }}
+          OTEL_EXPORTER_OTLP_ENDPOINT: https://otlp-gateway-prod-eu-central-0.grafana.net/otlp
+          OTEL_EXPORTER_OTLP_PROTOCOL: http/protobuf
+          GRAFANA_INSTANCE_ID: "1950583"
+          GRAFANA_OTLP_TOKEN: ${{ secrets.GRAFANA_OTLP_TOKEN }}
+        run: bash platform/scripts/release-step.sh "$PROJECT"
+
   # Vercel projects only (R-002, R-003). It needs every other job, so a failed
   # or unfinished job blocks it. Railway deploys are not made here: Railway
   # deploys from main itself and waits for this workflow's checks.
   deploy:
-    needs: [changed, secrets, checks, tests, keys, judge, publish-judge, evals, publish]
+    needs: [changed, secrets, checks, tests, keys, judge, publish-judge, evals, publish, release]
     if: >-
       ${{ !cancelled()
       && github.event_name == 'push' && github.ref == 'refs/heads/main'
@@ -820,13 +907,35 @@ jobs:
 
   # The one check that branch protection requires. It runs even when a job
   # before it failed or was cancelled, and fails unless every one of them
-  # succeeded or was skipped.
+  # succeeded or was skipped. On a push to main it also fails when a touched
+  # project names a release command and `release` did not succeed, skipped
+  # included (R-083, ADR-0010), so Railway holds that version back.
   gate:
     if: always()
-    needs: [changed, secrets, checks, tests, keys, judge, publish-judge, evals, publish, deploy, cloudflare-dev, cloudflare-prod]
+    needs: [changed, secrets, checks, tests, keys, judge, publish-judge, evals, publish, release, deploy, cloudflare-dev, cloudflare-prod]
     runs-on: ubuntu-latest
     timeout-minutes: 2
     steps:
+      - name: A touched project that names a release command was released (R-083)
+        env:
+          EVENT: ${{ github.event_name }}
+          REF: ${{ github.ref }}
+          RELEASE_PROJECTS: ${{ needs.changed.outputs.release_projects }}
+          RELEASE: ${{ needs.release.result }}
+        run: |
+          if [ "$EVENT" != push ] || [ "$REF" != refs/heads/main ]; then
+            echo "not a push to main: nothing is deployed, so no release is needed"
+            exit 0
+          fi
+          if [ "$RELEASE_PROJECTS" = '[]' ]; then
+            echo "no touched project names a release command"
+            exit 0
+          fi
+          if [ "$RELEASE" != success ]; then
+            echo "gate: the release of $RELEASE_PROJECTS ended '$RELEASE'; this version must not be deployed (R-083)" >&2
+            exit 1
+          fi
+          echo "released: $RELEASE_PROJECTS"
       - name: Every job succeeded or was skipped
         env:
           NEEDS: ${{ toJSON(needs) }}

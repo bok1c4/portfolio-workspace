@@ -21,6 +21,7 @@ rule 6). Demo data is synthetic.
 | `contracts/examples/c-001/invalid-none-memory-budget.yaml` | yes | Written by hand as a deliberately invalid example of C-001; every name and value is invented |
 | `contracts/examples/c-001/invalid-unsupported-target.yaml` | yes | Written by hand as a deliberately invalid example of C-001; every name and value is invented |
 | `contracts/examples/c-001/invalid-vercel-build-paths.yaml` | yes | Written by hand as a deliberately invalid example of C-001; every name and value is invented |
+| `contracts/examples/c-001/invalid-vercel-release.yaml` | yes | Written by hand as a deliberately invalid example of C-001; every name and value is invented |
 | `contracts/examples/c-001/invalid-watch-paths.yaml` | yes | Written by hand as a deliberately invalid example of C-001; every name and value is invented |
 | `contracts/examples/c-001/valid-no-evals.yaml` | yes | Written by hand as a valid example of C-001; every name and value is invented |
 | `contracts/examples/c-001/valid-none.yaml` | yes | Written by hand as a valid example of C-001; every name and value is invented |

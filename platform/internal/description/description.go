@@ -68,6 +68,7 @@ type Description struct {
 	Target         string   `json:"target"`
 	Tests          string   `json:"tests"`
 	Evals          string   `json:"evals"`
+	Release        string   `json:"release"`
 	MemoryBudgetMB *int     `json:"memory_budget_mb"`
 	Keys           []string `json:"keys"`
 	AlwaysOn       bool     `json:"always_on"`
@@ -262,6 +263,9 @@ func CheckRules(path string, d *Description) []Problem {
 		if len(d.BuildPaths) > 0 {
 			add("R-003", "build_paths is not applicable to Vercel (ADR-0009)")
 		}
+		if d.Release != "" {
+			add("R-083", "release is not applicable to Vercel: the release job runs before a Railway version serves (ADR-0010)")
+		}
 		// memory_budget_mb is accepted and ignored on Vercel (S-5).
 	case TargetNone:
 		// Nothing is deployed, so nothing a deployed service asks for has a
@@ -284,6 +288,9 @@ func CheckRules(path string, d *Description) []Problem {
 		}
 		if len(d.BuildPaths) > 0 {
 			add("R-003", "build_paths is not applicable to a project with target none, which deploys nothing")
+		}
+		if d.Release != "" {
+			add("R-083", "release is not applicable to a project with target none, which deploys nothing (ADR-0010)")
 		}
 	}
 	return out

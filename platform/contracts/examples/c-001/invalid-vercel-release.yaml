@@ -1,0 +1,11 @@
+# Shows: a Vercel description with `release`, which only a Railway service
+# uses: the gate runs it before a new Railway version serves (ADR-0010).
+# Expected: accepted by the SCHEMA; rejected by the TOOL (platformctl
+# validate): "release is not applicable to Vercel".
+# Illustrates: R-083, ADR-0010.
+schema_version: 1
+project: sample-web
+service: sample-web
+target: vercel
+tests: npm test
+release: sh scripts/release.sh

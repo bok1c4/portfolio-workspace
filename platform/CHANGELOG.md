@@ -4,6 +4,26 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-08
 
+- Added: the release step of R-083, built to ADR-0010. C-001's optional
+  field `release` (schema, `validate` refuses it on Vercel and with target
+  none, example `invalid-vercel-release.yaml`, `valid-railway.yaml` names
+  one); `platformctl run release`, which refuses a project that names none;
+  `changed` counts a project's `build_paths` as its own paths and the
+  `changed` job gives `release_projects`; the gate job `release
+  (<project>)` in `production` after `keys`, `evals`, `publish` and the
+  count stores, with the production keys and the writer address only, run
+  through `scripts/release-step.sh`; `gate` and `deploy` need it, and on a
+  push to main `gate` fails when a touched project names `release` and the
+  job did not succeed; the hand start `release.yml`, which refuses a commit
+  whose `gate` did not pass. The workflow check holds both files to the
+  gate's rules and runs the gate's release check on each outcome. The list of
+  projects to release is built by `scripts/release-projects.sh`, which
+  fails closed; found in review by the coordinating session: the first
+  version built it in a pipeline that, under GitHub's `bash -e` without
+  pipefail, gave `[]` and passed when a description could not be asked. Not yet
+  run on GitHub; no project names `release` yet. The field takes effect
+  once `evals`, `ask-boris` and `site` agree.
+  Decided: the owner, in chat on 2026-12-08 ("Accept ADR-0010").
 - Changed: ADR-0010 accepted: the release job of R-083 (OQ-085). The
   C-001 field `release` takes effect once `evals`, `ask-boris` and `site`
   agree.
