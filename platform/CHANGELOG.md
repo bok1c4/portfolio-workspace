@@ -2,6 +2,22 @@
 
 Newest first. Format is described in ../shared/CONVENTIONS.md.
 
+## 2026-12-09
+
+- Changed: the go-live rotation, the rest. At the owner's word the old
+  production keys were deleted at Cloudflare (`portfolio-prod-gateway`,
+  `portfolio-prod-edit`, `portfolio-prod-d1`), OpenRouter (`portfolio-prod`)
+  and Railway (`portfolio-platform`), with the unused development
+  `portfolio-dev-d1` and its GitHub secret; the key record marks the
+  development `CLOUDFLARE_D1_TOKEN` replaced with no successor. The two old
+  Grafana tokens are left for the owner, whose policy page would not load
+  during Grafana's outage. The development keys are not rotated: the
+  handbook's go-live list says so, with the one risk named (the development
+  Cloudflare edit token covers the whole account).
+  Decided: the owner, in chat on 2026-12-09 ("you can delete the unused old
+  ones you have my permission"; "we don't need the development ...";
+  "skip").
+
 ## 2026-12-08
 
 - Changed: the go-live rotation, production set. The owner made six new

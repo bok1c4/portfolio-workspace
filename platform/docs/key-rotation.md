@@ -34,25 +34,34 @@ production deploy.
 Tick each line when its old key is deleted at the provider and the new one
 is stored and recorded.
 
+Amended by the owner on 2026-12-09 ("we don't need the development those
+are used for development who gives a crap about them"; "skip"): the
+development keys are **not** rotated at go-live. They reach development
+resources only, with one exception the owner was told of and accepted:
+Cloudflare tokens cover the whole account, so the development edit token
+`portfolio-dev-edit` can also change production's count store, Worker and
+gateway. The development rows below are marked "not rotated"; only the
+unused development D1 token was deleted.
+
 | Done | Key | Environment | Why it must be replaced |
 | --- | --- | --- | --- |
-| [ ] | `CLOUDFLARE_GATEWAY_TOKEN` | development | value passed through a chat and was pasted into a file for a moment (never committed); also narrow it to "AI Gateway Run" only and test that a direct call to Workers AI is refused (OQ-027c) |
-| [ ] | `CLOUDFLARE_D1_TOKEN` | development | value passed through a chat; it is no longer needed, so delete it, its GitHub secret too, and do not make a new one (ADR-0006). Nothing reads it: `confirm` uses the edit token for D1 since 2026-12-08 |
-| [ ] | `CLOUDFLARE_EDIT_TOKEN` | development | value passed through a chat |
-| [ ] | OpenRouter key `portfolio-dev` | development | value passed through a chat |
-| [ ] | `GRAFANA_OTLP_TOKEN` | development | value passed through a chat |
-| [ ] | `COUNT_STORE_SECRET` | development | made by a session, not by the owner; the value was piped into the GitHub secret unseen, but it is replaced with the rest so that every secret in use at go-live was made by the owner |
-| [ ] | `ASK_BORIS_DATABASE_URL_DEV` | development | made before go-live; replaced with the writer's address by one run of the setup script with `--rotate` (see "Neon" below) |
-| [ ] | `ASK_BORIS_DATABASE_WRITER_URL_DEV` | development | as above, in the same run |
-| [ ] | `NEON_API_KEY` | development | made before go-live, in a session's browser tab (the value was copied by the owner and not read by the session) |
-| [ ] | `CLOUDFLARE_GATEWAY_TOKEN` | production | value passed through a chat; narrow to "AI Gateway Run" only |
-| [ ] | `CLOUDFLARE_D1_TOKEN` | production | value passed through a chat; no longer needed, delete it and its GitHub secret, and do not make a new one |
-| [ ] | `CLOUDFLARE_EDIT_TOKEN` | production | value passed through a chat; the new one also needs "Workers Scripts Edit" so `cloudflare-prod` can deploy |
-| [ ] | OpenRouter key `portfolio-prod` | production | value passed through a chat |
-| [ ] | `GRAFANA_OTLP_TOKEN` | production | value passed through a chat |
-| [ ] | `GRAFANA_READ_TOKEN` | production | value passed through a chat |
-| [ ] | `RAILWAY_API_TOKEN` | production | value passed through a chat |
-| [ ] | `COUNT_STORE_SECRET` | production | does not exist yet; made for the first time at go-live, by the owner |
+| not rotated (owner, 2026-12-09) | `CLOUDFLARE_GATEWAY_TOKEN` | development | value passed through a chat and was pasted into a file for a moment (never committed); also narrow it to "AI Gateway Run" only and test that a direct call to Workers AI is refused (OQ-027c) |
+| [x] 2026-12-08 | `CLOUDFLARE_D1_TOKEN` | development | value passed through a chat; it is no longer needed, so delete it, its GitHub secret too, and do not make a new one (ADR-0006). Nothing reads it: `confirm` uses the edit token for D1 since 2026-12-08 |
+| not rotated (owner, 2026-12-09) | `CLOUDFLARE_EDIT_TOKEN` | development | value passed through a chat |
+| not rotated (owner, 2026-12-09) | OpenRouter key `portfolio-dev` | development | value passed through a chat |
+| not rotated (owner, 2026-12-09) | `GRAFANA_OTLP_TOKEN` | development | value passed through a chat |
+| not rotated (owner, 2026-12-09) | `COUNT_STORE_SECRET` | development | made by a session, not by the owner; the value was piped into the GitHub secret unseen, but it is replaced with the rest so that every secret in use at go-live was made by the owner |
+| not rotated (owner, 2026-12-09) | `ASK_BORIS_DATABASE_URL_DEV` | development | made before go-live; replaced with the writer's address by one run of the setup script with `--rotate` (see "Neon" below) |
+| not rotated (owner, 2026-12-09) | `ASK_BORIS_DATABASE_WRITER_URL_DEV` | development | as above, in the same run |
+| not rotated (owner, 2026-12-09) | `NEON_API_KEY` | development | made before go-live, in a session's browser tab (the value was copied by the owner and not read by the session) |
+| [x] 2026-12-08 | `CLOUDFLARE_GATEWAY_TOKEN` | production | value passed through a chat; narrow to "AI Gateway Run" only |
+| [x] 2026-12-08 | `CLOUDFLARE_D1_TOKEN` | production | value passed through a chat; no longer needed, delete it and its GitHub secret, and do not make a new one |
+| [x] 2026-12-08 | `CLOUDFLARE_EDIT_TOKEN` | production | value passed through a chat; the new one also needs "Workers Scripts Edit" so `cloudflare-prod` can deploy |
+| [x] 2026-12-08 | OpenRouter key `portfolio-prod` | production | value passed through a chat |
+| new in use 2026-12-08; old to delete | `GRAFANA_OTLP_TOKEN` | production | value passed through a chat |
+| new in use 2026-12-08; old to delete | `GRAFANA_READ_TOKEN` | production | value passed through a chat |
+| [x] 2026-12-08 | `RAILWAY_API_TOKEN` | production | value passed through a chat |
+| [x] 2026-12-08 | `COUNT_STORE_SECRET` | production | does not exist yet; made for the first time at go-live, by the owner |
 | [ ] | `VERCEL_TOKEN` | production | made before go-live (2026-12-07); kept in the site's repository `bok1c4/prtf`, in both of its environments `Production` and `Preview`; steps in the site's guide, `site/docs/keys.md` |
 | [ ] | Neon production keys | production | do not exist yet; made for the first time at go-live with the production Neon project (`docs/owner-checklist.md`, Group 11) |
 
