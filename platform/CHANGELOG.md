@@ -29,7 +29,9 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
   exists; no cost; development keys on the cluster until go-live; nothing
   about the home server published. Glossary, "Environment" (the cluster
   is development until go-live), scope, interfaces and out of scope
-  changed with it.
+  changed with it. At the coordinating session's review, before merge,
+  R-069 and R-082 were narrowed: the capacity check records only "fits"
+  or "short", never the figures measured on the home server.
   Decided: the owner, in chat on 2026-12-08 ("Approve S-14").
 - Changed: the brief brings stage 2 forward (OQ-080). The home server's
   cluster is set up from 2026-12-09, before `odoo-copilot` is built

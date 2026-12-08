@@ -257,7 +257,7 @@ Unknowns are written here, never assumed. Entry format is described in
 - **P-023** (2026-12-08) File: OPEN_QUESTIONS.md
   Change: consider trimming SQ-008 and SQ-014 to capacity needs, as platform's brief now does: they still give the home server's memory, disk and graphics, and SQ-008, D-034 and D-035 its operating system and how it is administered. Platform's brief no longer names them.
   Reason: the coordinating session's rule of 2026-12-08 that the public repository says no more about the machine than D-002 does; platform OQ-080.
-  Status: Proposed
+  Status: Applied 2026-12-08 by the coordinating session (workspace pull request 258), which trimmed SQ-008, SQ-014, D-034 and D-035
 - **P-024** (2026-12-08) File: CONTRACTS.md
   Change: give C-013, reachability signal, its location, `platform/contracts/c-013-reachability.md`, once task T-36 writes version 0.1, and put it to `site` as consumer. It stays Proposed until the approved specs of platform (R-074, S-14) and `site` refer to it (D-069).
   Reason: platform's S-14 and its stage 2 design (OQ-082) build the health address the site checks (D-036).

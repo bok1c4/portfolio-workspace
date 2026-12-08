@@ -1124,8 +1124,8 @@ are built only once it exists (rule 2, D-069).
   - Given the declared state, when the gate runs, then it adds up the
     memory limits and fails if the sum is above 10 GiB.
   - Given the setup, when it begins, then free memory and disk are checked
-    against these values and the result is recorded, as numbers for the
-    cluster, not as a description of the machine.
+    against these values, and only whether each fits is recorded ("fits"
+    or "short"), never the figures measured.
   - Given the running cluster, when each week passes, then its highest
     memory use and its disk use are recorded beside the limits.
 - Verified by: test (the sum), check during setup, monitoring
@@ -1618,6 +1618,10 @@ no new account (R-075).
     files for addresses of private networks fails the run if it finds one.
   - Given the health address and every published number, when they are
     read, then none names the machine, its parts or its addresses.
+  - Given the capacity check of R-069, when its result is written
+    anywhere, then it says only "fits" or "short"; the free memory and
+    disk measured on the home server appear in no file, commit or pull
+    request.
 - Verified by: test, review
 
 ## Interfaces

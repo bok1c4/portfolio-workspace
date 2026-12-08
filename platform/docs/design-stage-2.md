@@ -83,7 +83,7 @@ Decided by the owner on 2026-12-08 as proposed, all nine (OQ-082).
 
 | | Memory limits |
 | --- | --- |
-| System allowance (k3s itself and its bundled workloads) | 1.5 GiB, a starting figure measured during setup (T-42) and corrected in `cluster.yaml` |
+| System allowance (k3s itself and its bundled workloads) | 1.5 GiB, a starting figure, corrected in `cluster.yaml` from the cluster's own use measured at T-50 (T-53) |
 | Argo CD | 1 GiB |
 | Sealed Secrets, cloudflared, Alloy, health, probe | 0.6 GiB |
 | Reserved for Odoo with Postgres, and for Chaos Mesh | 3.5 GiB |
@@ -290,7 +290,7 @@ the owner runs it.
 
 | Task | What | Proves | Who |
 | --- | --- | --- | --- |
-| T-43 | Check free memory and disk against `cluster.yaml` and record the two numbers, nothing else (R-069). Stop if either is short | R-069 | session |
+| T-43 | Check free memory and disk against `cluster.yaml` and record only whether each fits: "fits" or "short" (R-069). The measured figures stay in the chat, never in a file, commit or pull request (R-082). Stop if either is short | R-069, R-082 | session |
 | T-44 | Install k3s at the pinned version with the flags of `bootstrap/k3s.md`; make the cluster's admin file readable by the owner's user; check one node, ready | R-063 | **Owner** runs the install command; session checks |
 | T-45 | Install Argo CD from `bootstrap/argocd/` and apply `bootstrap/root.yaml`; wait for every Application to be synced and healthy, except those waiting for keys | R-064 | session |
 | T-46 | Fetch the sealing key's public half into `sealed-secrets-cert.pem` (pull request); check that key renewal is off, as T-33's chart values set it | R-066 | session |
@@ -316,7 +316,7 @@ once C-008 exists.
 | R-066 | Sealed Secrets; the key scans of R-040 already run on every pull request |
 | R-067 | Backup by the owner, T-47; restore in drill T-51; key record T-39 |
 | R-068 | `bootstrap/` and the owner steps marked here; drill T-51 |
-| R-069 | `cluster.yaml`, the sum in the check, T-43, weekly figures from Alloy |
+| R-069 | `cluster.yaml`, the sum in the check, T-43 (fits or short only), weekly figures of the cluster's own use from Alloy |
 | R-070 | Alloy, T-50; kubelet log flags; R-038 in the monthly record |
 | R-071, R-072 | cloudflared with routes in the repository and a final 404 rule; no Service that opens a port; T-49 |
 | R-073 | The DNS move, T-40 |
