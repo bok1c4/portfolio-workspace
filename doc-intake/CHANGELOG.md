@@ -2,6 +2,20 @@
 
 Newest first. Format is described in ../shared/CONVENTIONS.md.
 
+## 2026-12-08
+
+- Changed: BRIEF.md rewritten from the decisions in ../shared/DECISIONS.md as
+  they stand today (D-001 to D-074): purpose, goals G-1 to G-7, non-goals,
+  constraints, what the project depends on, and an order of delivery. Still
+  a draft. Points that are the session's recommendation are marked Proposed.
+- Added: open questions OQ-012 to OQ-021, each with a recommendation; the
+  ones that block the brief are listed in it.
+- Changed: OQ-009 and OQ-010 resolved from decisions the owner has already
+  made (models: D-003, D-027, D-042, D-043, D-050 to D-053; language: D-001,
+  D-053).
+- Changed: STATUS.md, phase Brief.
+- Fixed: CLAUDE.md no longer says every contract is Proposed.
+
 ## 2026-12-03
 
 - Added: repository initialized with CLAUDE.md, BRIEF.md (draft), STATUS.md,
