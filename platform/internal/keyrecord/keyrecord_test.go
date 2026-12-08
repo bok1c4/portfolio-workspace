@@ -89,9 +89,12 @@ func TestR039CommittedRecordPasses(t *testing.T) {
 	// 9 development keys since 2026-12-06: the two database addresses of
 	// ask-boris on Neon and Neon's API key, whose production keys are made
 	// at go-live (S-11). 8 production keys since 2026-12-07: the site's
-	// VERCEL_TOKEN, kept in the site's own repository (site P-015).
-	if dev != 9 || prod != 8 {
-		t.Errorf("committed record lists %d development and %d production keys, want 9 and 8", dev, prod)
+	// VERCEL_TOKEN, kept in the site's own repository (site P-015). 15 since
+	// the go-live rotation of 2026-12-08: the seven old ones kept as
+	// replaced history, six new ones and the first production
+	// COUNT_STORE_SECRET; CLOUDFLARE_D1_TOKEN has no successor.
+	if dev != 9 || prod != 15 {
+		t.Errorf("committed record lists %d development and %d production keys, want 9 and 15", dev, prod)
 	}
 	if strings.Join(r.ProductionPendingProviders, ",") != "neon" {
 		t.Errorf("production_pending_providers = %v, want neon", r.ProductionPendingProviders)
@@ -430,10 +433,11 @@ func TestR039ProviderIDIsKnownAndChecked(t *testing.T) {
 	}
 }
 
-// TestR039CommittedRecordHoldsTheDevelopmentGatewayProviderID: the id seen in
-// the `confirm` run of 2026-12-04 is recorded for the development gateway
-// token; the production gateway token's id has not been read, so it has none.
-func TestR039CommittedRecordHoldsTheDevelopmentGatewayProviderID(t *testing.T) {
+// TestR039CommittedRecordHoldsTheGatewayProviderIDs: the id seen in the
+// `confirm` run of 2026-12-04 is recorded for the development gateway token,
+// and the one read by the production-token-id job on 2026-12-08 for the
+// production token made at go-live.
+func TestR039CommittedRecordHoldsTheGatewayProviderIDs(t *testing.T) {
 	raw, err := os.ReadFile(recordPath)
 	if err != nil {
 		t.Fatal(err)
@@ -448,7 +452,7 @@ func TestR039CommittedRecordHoldsTheDevelopmentGatewayProviderID(t *testing.T) {
 			got[k.Environment] = k.ProviderID
 		}
 	}
-	if got[Development] != "d64d636d84520dc1b6ce36d646114a22" || got[Production] != "" || len(got) != 2 {
+	if got[Development] != "d64d636d84520dc1b6ce36d646114a22" || got[Production] != "da4f800d3d64081fdaf700495784cfd3" || len(got) != 2 {
 		t.Errorf("gateway token provider ids = %v", got)
 	}
 }

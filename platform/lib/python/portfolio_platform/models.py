@@ -178,11 +178,12 @@ KEY_CHECK_SECONDS = 2.0
 # It is an identifier, not the key, and not secret. A test compares this with
 # the record, so the two cannot drift apart. An environment with no entry has
 # no known id, and a call there fails closed with ModelFault before anything is
-# sent: the production gateway token's id has not been read yet (it is read
-# with the `confirm` workflow after the token is created at go-live,
-# platform/docs/key-rotation.md, and written into the record and here).
+# sent. The production id was read with the `confirm` workflow's
+# production-token-id job on 2026-12-08, after the token was made at go-live
+# (platform/docs/key-rotation.md).
 GATEWAY_TOKEN_IDENTIFIERS = {
     "development": "d64d636d84520dc1b6ce36d646114a22",
+    "production": "da4f800d3d64081fdaf700495784cfd3",
 }
 
 # Cloudflare's token-verify call, which returns a token's identifier (seen in

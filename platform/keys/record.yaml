@@ -104,13 +104,14 @@ keys:
     created: 2026-12-06
     used_in_dev_or_test: true
     note: "Neon API key scoped to the project portfolio-dev, for `platformctl database usage` (R-061). Created by the platform session in the owner's browser at the owner's word; the value was copied and stored by the owner and never read by a session."
-  # production
+  # production (the keys made on 2026-12-03 are replaced; kept as history)
   - name: CLOUDFLARE_GATEWAY_TOKEN
     identifier: "portfolio-prod-gateway"
     provider: cloudflare
     environment: production
     created: 2026-12-03
     used_in_dev_or_test: false
+    replaced: 2026-12-08
     note: "Value passed through a chat when created on 2026-12-03. Replace before the first production deploy (platform/docs/key-rotation.md)."
   - name: CLOUDFLARE_D1_TOKEN
     identifier: "portfolio-prod-d1"
@@ -118,6 +119,7 @@ keys:
     environment: production
     created: 2026-12-03
     used_in_dev_or_test: false
+    replaced: 2026-12-08
     note: "Value passed through a chat when created on 2026-12-03. Replace before the first production deploy (platform/docs/key-rotation.md)."
   - name: CLOUDFLARE_EDIT_TOKEN
     identifier: "portfolio-prod-edit"
@@ -125,6 +127,7 @@ keys:
     environment: production
     created: 2026-12-03
     used_in_dev_or_test: false
+    replaced: 2026-12-08
     note: "Value passed through a chat when created on 2026-12-03. Replace before the first production deploy (platform/docs/key-rotation.md)."
   - name: OPENROUTER_KEY
     identifier: "portfolio-prod"
@@ -132,6 +135,7 @@ keys:
     environment: production
     created: 2026-12-03
     used_in_dev_or_test: false
+    replaced: 2026-12-08
     note: "Value passed through a chat when created on 2026-12-03. Replace before the first production deploy (platform/docs/key-rotation.md)."
   - name: GRAFANA_OTLP_TOKEN
     identifier: "portfolio-prod-otlp"
@@ -139,6 +143,7 @@ keys:
     environment: production
     created: 2026-12-03
     used_in_dev_or_test: false
+    replaced: 2026-12-08
     note: "Value passed through a chat when created on 2026-12-03. Replace before the first production deploy (platform/docs/key-rotation.md)."
   - name: GRAFANA_READ_TOKEN
     identifier: "portfolio-read"
@@ -146,6 +151,7 @@ keys:
     environment: production
     created: 2026-12-03
     used_in_dev_or_test: false
+    replaced: 2026-12-08
     note: "Value passed through a chat when created on 2026-12-03. Replace before the first production deploy (platform/docs/key-rotation.md)."
   - name: RAILWAY_API_TOKEN
     identifier: "portfolio-platform"
@@ -153,6 +159,7 @@ keys:
     environment: production
     created: 2026-12-03
     used_in_dev_or_test: false
+    replaced: 2026-12-08
     note: "Value passed through a chat when created on 2026-12-03. Replace before the first production deploy (platform/docs/key-rotation.md)."
   - name: VERCEL_TOKEN
     identifier: "prtf-github-actions"
@@ -161,3 +168,56 @@ keys:
     created: 2026-12-07
     used_in_dev_or_test: false
     note: "Created and stored by the owner. Lives in the site's repository bok1c4/prtf, not here: one token in that repository's two environments Production and Preview, read only by the deploy and preview jobs of its site.yml. The site's guide has the steps (site/docs/keys.md, site P-015). VERCEL_PROJECT_ID and VERCEL_ORG_ID there are repository variables, identifiers, not keys. Its expiry is the owner's choice when made; an expired token stops the site's deploys."
+  # production keys made at go-live, 2026-12-08 (docs/key-rotation.md). Each
+  # was created at its provider by the owner from a form the platform
+  # session filled in, and pasted by the owner straight into its place; no
+  # value passed through a chat or a file. CLOUDFLARE_D1_TOKEN has no
+  # successor (ADR-0006).
+  - name: CLOUDFLARE_GATEWAY_TOKEN
+    identifier: "portfolio-prod-gateway-2"
+    provider_id: "da4f800d3d64081fdaf700495784cfd3"
+    provider: cloudflare
+    environment: production
+    created: 2026-12-08
+    used_in_dev_or_test: false
+    note: "AI Gateway Run only (OQ-027 (c)). Its id was read with the confirm workflow's production-token-id job, run 48178823368."
+  - name: CLOUDFLARE_EDIT_TOKEN
+    identifier: "portfolio-prod-edit-2"
+    provider: cloudflare
+    environment: production
+    created: 2026-12-08
+    used_in_dev_or_test: false
+    note: "AI Gateway Edit, D1 Edit and Workers Scripts Edit, so cloudflare-prod can deploy the production count store."
+  - name: OPENROUTER_KEY
+    identifier: "portfolio-prod-2"
+    provider: openrouter
+    environment: production
+    created: 2026-12-08
+    used_in_dev_or_test: false
+    note: "Credit limit 1 USD. Stored only in the portfolio-prod gateway's Provider Keys, alias default."
+  - name: GRAFANA_OTLP_TOKEN
+    identifier: "portfolio-prod-otlp-2"
+    provider: grafana
+    environment: production
+    created: 2026-12-08
+    used_in_dev_or_test: false
+  - name: GRAFANA_READ_TOKEN
+    identifier: "portfolio-read-2"
+    provider: grafana
+    environment: production
+    created: 2026-12-08
+    used_in_dev_or_test: false
+  - name: RAILWAY_API_TOKEN
+    identifier: "portfolio-platform-2"
+    provider: railway
+    environment: production
+    created: 2026-12-08
+    used_in_dev_or_test: false
+    note: "Workspace token. Seen working by the confirm workflow's railway job, run 48178823368."
+  - name: COUNT_STORE_SECRET
+    identifier: "counts-prod-secret"
+    provider: cloudflare
+    environment: production
+    created: 2026-12-08
+    used_in_dev_or_test: false
+    note: "Made by the owner with openssl in their own terminal and pasted straight into the GitHub production environment. The cloudflare-prod job copies it into the Worker."

@@ -426,7 +426,10 @@ def test_r039_the_token_identifiers_are_the_key_records():
         and "provider_id" in e
     }
     assert live == models.GATEWAY_TOKEN_IDENTIFIERS
-    assert live == {"development": "d64d636d84520dc1b6ce36d646114a22"}
+    assert live == {
+        "development": "d64d636d84520dc1b6ce36d646114a22",
+        "production": "da4f800d3d64081fdaf700495784cfd3",
+    }
     assert all(re.fullmatch(r"[0-9a-f]{32}", v) for v in models.GATEWAY_TOKEN_IDENTIFIERS.values())
 
 
