@@ -4,6 +4,8 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-08
 
+- Decided: amendment S-9 approved by the owner in chat ("Approve S-9");
+  OQ-055 resolved.
 - Proposed: amendment S-9, from OQ-055: R-030 forbids a score for a run
   that did not finish, and the result's own `reason_detail` is shown as
   written, as built in `bok1c4/prtf` pull request 49.

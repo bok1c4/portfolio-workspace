@@ -26,6 +26,9 @@
   R-081, a project's disclosures beside its eval results
 - Amended: 2026-12-08, amendment S-8, approved by the owner in chat:
   R-077's first part also holds the link to a project's eval results
+- Amended: 2026-12-08, amendment S-9, approved by the owner in chat:
+  R-030, a run that did not finish shows no score, and its own reason as
+  written
 
 Drafted by the `site` project session on 2026-12-06 from BRIEF.md, from
 ../shared/DECISIONS.md and ../shared/CONTRACTS.md as they stand on that day,
@@ -643,6 +646,8 @@ slice 2, R-042 to R-058 to slice 3.
     says "did not finish" followed by the reason's text (C010-10).
 - Verified by: test
 
+
+- **Changed by S-9 (approved 2026-12-08).** Where this differs, docs/spec-amendments.md, S-9, takes precedence: no score (no number of cases passed, no requirement's count against its threshold), and the result's own `reason_detail` shown as written on the run's page.
 ### R-031: The last run that passed is marked
 
 - Requirement: A project's eval page shall mark the run named by

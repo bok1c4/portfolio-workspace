@@ -632,7 +632,8 @@ shows (R-019). Task T-36, built in `bok1c4/prtf` pull request 46.
 
 ## S-9: a run that did not finish shows no score, and its own reason as written
 
-- Status: Proposed 2026-12-08, from OQ-055.
+- Status: Approved 2026-12-08, by the owner in the site session's chat
+  ("Approve S-9"), from OQ-055.
 - Why: R-030 says a run that did not finish is shown "with no count of
   cases", and its acceptance that neither page "shows a number of cases".
   C010-10 lets such a result carry `reason_detail`, a sentence `evals`
