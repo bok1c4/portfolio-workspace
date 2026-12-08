@@ -50,6 +50,7 @@ Three things follow from that rule:
 | C-013 | Reachability signal: the health address the site checks to learn whether a demo on the home server can be reached, and what it returns | platform | site | Not yet defined | Proposed | 2026-12-04 |
 | C-014 | Site pages as source material: what `ask-boris` may rely on when it reads and cites pages of the site | site | ask-boris | Not yet defined | Proposed | 2026-12-06 |
 | C-015 | Other repositories: which of the owner's other public repositories, at which commits and which of their files, `ask-boris` indexes and the site shows | ask-boris | site | `ask-boris/sources/sources.yaml`, its entries of kind `other_repository` | Active | 2026-12-07 |
+| C-016 | Eval disclosures: what a project changed or relaxed in its evals, shown beside its published results | each project that publishes eval results, first ask-boris | site | `<project>/evals/DISCLOSURES.md` on `main`, Markdown | Proposed | 2026-12-08 |
 
 ## Notes on entries
 
@@ -257,6 +258,21 @@ Three things follow from that rule:
   coordinating session on 2026-12-07 ("Yes, ask it") and merged with
   workspace pull request 248, and its SPEC.md and design list the entry
   among their interfaces.
+- **C-016** records where a project keeps its eval disclosures and that
+  the site shows them (site S-7, R-081; site P-021). The file is
+  `<project>/evals/DISCLOSURES.md` on `main`, in Markdown, written by the
+  project alone. It lists every relaxation of the project's eval checks,
+  every case changed after a failed run, the settings that make a run
+  repeatable, and every change to the feature made after reading its eval
+  cases, each with its date and the amendment or contract version that
+  made it. The site shows the file whole on the project's eval page,
+  before the history, and links it from every run page before the
+  scores; where no file exists, it says nothing about disclosures.
+  Why: the owner's standing rule that every relaxation and every change
+  made after a failed run is disclosed, so a reader can judge the
+  numbers; C-010 carries no such field. It becomes Active when its first
+  provider, `ask-boris`, agrees and its documents refer to the file
+  (D-069); `site` has agreed through S-7.
 
 ## Column guide
 

@@ -562,3 +562,41 @@ repository, no page. Once pinned, each gets its page by R-071.
 diagram's own drawing moves into a modal dialog and back, so no page
 holds two copies. Without scripts nothing is drawn and the source text
 shows (R-019). Task T-36, built in `bok1c4/prtf` pull request 46.
+
+## S-7: a project's disclosures stand beside its eval results
+
+- Status: Approved 2026-12-08, by the owner in the site session's chat
+  ("Approve S-7"), after choosing the approach there from three options:
+  the project keeps its disclosures in a file of its own, and the site
+  shows that file.
+- Why: the owner's standing rule, relayed by the coordinating session on
+  2026-12-08: every relaxation of an eval and every change made after a
+  failed run is disclosed, so a reader can judge the numbers. For
+  `ask-boris` these are: retrieval and citations checked by document, not
+  by passage (S-53, S-54); answer cases e2-01, e2-04, e2-06 and e2-08
+  widened after failed runs; the model's reasoning off and temperature 0
+  for labelled calls (C-009 1.1 and 1.2); and seven retrieval or
+  answering changes made after reading the same 55 cases (S-47, S-53,
+  S-55, S-57, S-61, S-62, S-63). The site's spec has no requirement for
+  them, and C-010 carries no such field.
+- Adds: R-081. Depends on P-021 (the file's path as an interface between
+  each project and the site, root rule 2).
+
+**R-081: Disclosures beside the results**
+
+- Requirement: When `<project>/evals/DISCLOSURES.md` exists in the
+  workspace at the built commit, the project's eval page shall show it
+  whole, before the history, with a link to its source; and every run page
+  of that project shall link to it before its scores. When the file does
+  not exist, neither page says anything about disclosures.
+- Why: as above. The text is the project's own, because only the project
+  knows what it changed and when; the site writes none of it.
+- Acceptance:
+  - Given a project whose `evals/DISCLOSURES.md` exists, when its eval
+    page is read, then every heading, list item and paragraph of the file
+    is present, in order, before the first run of the history.
+  - Given the same project, when any of its run pages is read, then a
+    link to the disclosures stands before the first score.
+  - Given a project without the file, when its eval page is read, then it
+    has no disclosures heading and no text about disclosures.
+- Verified by: test
