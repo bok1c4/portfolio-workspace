@@ -281,11 +281,11 @@ def test_r036_s55_at_most_two_passages_of_one_document_are_chosen():
     assert set(paths) == {"docs/big.md", *(p.path for p in others)}
 
 
-def test_r021_s62_at_most_eight_passages_are_chosen():
+def test_r021_s63_at_most_six_passages_are_chosen():
     found = _retrieve(_store(_many(10, 200)), "kubernetes")
-    assert retriever.MAX_PASSAGES == 8
-    assert len(found.passages) == 8
-    assert [p.text[:10] for p in found.passages] == [f"Passage {n:02d}" for n in range(8)]
+    assert retriever.MAX_PASSAGES == 6
+    assert len(found.passages) == 6
+    assert [p.text[:10] for p in found.passages] == [f"Passage {n:02d}" for n in range(6)]
 
 
 def test_r036_s62_the_profile_is_not_held_to_the_per_document_cap():
@@ -307,8 +307,9 @@ def test_r036_s62_the_profile_is_not_held_to_the_per_document_cap():
     found = _retrieve(_store(vectors), "kubernetes")
     kinds = [p.kind for p in found.passages]
     assert kinds.count("profile") == len(profile) == 5
-    # The places left still go to the other documents.
-    assert {p.path for p in found.passages if p.kind != "profile"} == {p.path for p in others}
+    # The place left still goes to another document (6 passages, S-63).
+    assert len(found.passages) == 6
+    assert {p.path for p in found.passages if p.kind != "profile"} <= {p.path for p in others}
 
 
 def test_r021_passages_are_taken_until_2000_estimated_tokens_are_filled():
