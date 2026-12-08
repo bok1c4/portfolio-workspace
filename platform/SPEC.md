@@ -2,7 +2,7 @@
 
 - Status: Approved 2026-12-03
 - Brief: approved 2026-12-03
-- Last updated: 2026-12-07
+- Last updated: 2026-12-08
 - Amended: 2026-12-03, changes S-1 to S-3 to R-013, R-014, R-015 and R-056
   (OQ-035), S-4 to R-051 (OQ-038), S-5 to R-003 (OQ-037) and S-6 to R-039
   (OQ-039), each approved by the owner in chat; 2026-12-04, change S-7 to
@@ -20,10 +20,15 @@
   change S-12 to R-017: a labelled request asks its model not to reason
   (OQ-078), approved by the owner in chat ("Approve, build it"); 2026-12-07,
   change S-13 to R-017: a labelled request is sent at temperature 0
-  (OQ-079), approved by the owner in chat ("Approve, build it")
+  (OQ-079), approved by the owner in chat ("Approve, build it"); 2026-12-08,
+  change S-14: stage 2's goals G-8, G-9 and G-11 brought into scope with
+  the new requirements R-063 to R-082, the glossary, "Interfaces" (C-008,
+  C-013) and "Out of scope" (OQ-080, OQ-081), approved by the owner in
+  chat ("Approve S-14")
 
 This spec covers the minimal platform, goals G-1 to G-4 of BRIEF.md, and
-goal G-12, databases (added 2026-12-06, S-10). It
+goal G-12, databases (added 2026-12-06, S-10), and stage 2's goals G-8,
+G-9 and G-11, on the home server (added 2026-12-08, S-14). It
 says what the platform does, never how. A technology is named only where a
 decision in ../shared/DECISIONS.md fixes it, and that decision is cited.
 
@@ -53,6 +58,14 @@ In scope, from the brief's first slice of delivery:
 - **G-12 Databases.** A project that needs Postgres with vector search gets
   a database in development and one in production, at a cost of 0, and
   receives its connection details as keys (added 2026-12-06, S-10).
+- **G-8 Cluster.** A single-node k3s cluster on the home server, deployed
+  by GitOps from this repository, reached only through a tunnel, within a
+  stated capacity (added 2026-12-08, S-14).
+- **G-9 Odoo demo.** The Odoo demo from the definition `odoo-copilot` owns,
+  with a database per project; a sample service proves the path until
+  then. The Odoo requirements wait for C-008 (added 2026-12-08, S-14).
+- **G-11 Offline signal.** A health address the site checks, and the
+  server's reachability measured (added 2026-12-08, S-14).
 
 Constraints passed on to the design unchanged: any service this project
 writes is in Go (D-001), and the gateway may have to be the open-source
@@ -65,8 +78,8 @@ repository (D-037; owner, OQ-018). Where R-001 to R-006 say "a project",
 they mean a project in this repository; for `site` only the duty in the
 note to R-003 applies.
 
-Left out: goals G-5 to G-11, which are later slices and get their own
-requirements when their turn comes. See "Out of scope".
+Left out: goals G-5 to G-7 and G-10, which are later slices and get their
+own requirements when their turn comes. See "Out of scope".
 
 ## Actors
 
@@ -95,7 +108,10 @@ requirements when their turn comes. See "Out of scope".
   and eval runs passed.
 - **Environment.** One of two, each with its own set of keys. Production is
   what is deployed and serves visitors. Development is the owner's machine
-  and CI and eval runs; it is never deployed (owner, OQ-016).
+  and CI and eval runs; it is never deployed (owner, OQ-016), with one
+  exception: the cluster is in development until go-live and holds
+  development keys, and moves to production in the go-live rotation
+  (owner, 2026-12-08; amended S-14).
 - **Key.** Any secret that grants access to a provider: API key, token,
   password, signing secret.
 - **Telemetry.** Metrics, logs, application traces and LLM traces.
@@ -156,6 +172,20 @@ requirements when their turn comes. See "Out of scope".
 - **Serving role.** The database role a project's deployed service holds:
   it can do with the project's tables only what the writer role has
   allowed it (R-058; added 2026-12-06, S-10).
+- **Home server.** The one machine the cluster runs on (D-002). This
+  repository states only what the cluster needs from it.
+- **Cluster.** The single-node k3s cluster on the home server (D-002).
+- **Declared state.** What the repository's `main` branch says should run
+  on the cluster.
+- **Tunnel.** The Cloudflare Tunnel run inside the cluster, through which
+  the cluster's public addresses are reached (D-035).
+- **Public address.** A host name under the domain (D-039) that leads
+  through the tunnel to one service on the cluster.
+- **Sealed secret.** A key stored in the repository in a form that only
+  the cluster can turn back into the key (D-030).
+- **Sealing key.** The cluster's key that does that.
+- **Health address.** The public address the site checks to learn
+  whether a demo on the cluster can be reached (D-036, C-013). Added 2026-12-08, S-14.
 
 ## Functional requirements
 
@@ -979,6 +1009,313 @@ model of R-024; a project has two roles, not three; backups are out of
 scope, so a project must be able to rebuild what it keeps or accept its
 loss.
 
+Added 2026-12-08, S-14, for stage 2 (OQ-080, OQ-081). Nothing below
+describes the home server itself; what the cluster needs from it is
+stated as capacity (brief, non-goals). R-077 to R-079 depend on C-008 and
+are built only once it exists (rule 2, D-069).
+
+### R-063: One cluster that recovers on its own
+
+- Requirement: The system shall run a single-node k3s cluster on the home
+  server (D-002) that, after the server restarts for any reason, returns
+  to its declared state without anyone acting.
+- Why: G-8. The server is meant to run all the time, best effort, and no
+  one is at hand when it restarts (owner, 2026-12-08).
+- Acceptance:
+  - Given the cluster at its declared state, when the server is restarted,
+    then within 10 minutes of the server being up (starting value) every
+    workload is running and the health address reports ready.
+  - Given the cluster, when its nodes are listed, then there is one, and
+    it is ready.
+- Verified by: drill, once during setup and after any change to how the
+  cluster starts; recorded in CHANGELOG.md
+
+### R-064: What runs is what `main` says
+
+- Requirement: The system shall apply to the cluster what the repository's
+  `main` branch declares, by Argo CD running on the cluster (D-030): a
+  merged change is applied, a change made on the cluster by hand is
+  undone, and a thing removed from the declaration is removed from the
+  cluster. The only steps outside this are the bootstrap steps the design
+  lists.
+- Why: G-8, "a change reaches the cluster only by being merged, and
+  nothing is changed on the cluster by hand".
+- Acceptance:
+  - Given a change merged to `main` that touches the declared state, when
+    10 minutes pass (starting value), then the cluster runs it, with no
+    command run by anyone.
+  - Given a workload changed by hand on the cluster, when 10 minutes pass,
+    then it is back to its declared state.
+  - Given a workload removed from the declared state, when 10 minutes
+    pass, then it no longer runs.
+  - Given a commit on any branch other than `main`, then nothing of it
+    reaches the cluster.
+- Verified by: test on the cluster
+
+### R-065: The declared state is checked before it is merged
+
+- Requirement: The system shall check every change to the declared state
+  in the gate before it can be merged (D-033): that it can be applied,
+  that every workload states its memory request and limit, and that every
+  image is named by a fixed version, never a moving tag.
+- Why: G-8 and R-064: what is merged is applied with no one watching, so
+  it is checked first. R-069 needs every limit stated.
+- Acceptance:
+  - Given a pull request whose declared state cannot be applied, or that
+    has a workload with no memory limit, or an image named `latest` or
+    with no tag, when the gate runs, then it fails and names the file and
+    the reason, and the pull request cannot be merged.
+  - Given a pull request that changes nothing under the declared state,
+    when the gate runs, then this check is skipped and does not fail.
+- Verified by: test
+
+### R-066: Keys are sealed in the repository
+
+- Requirement: The system shall keep every key the cluster uses in the
+  repository only as a sealed secret (D-030), so that no key appears in
+  any file in readable form (R-040).
+- Why: G-8, "its secrets are kept sealed in the repository".
+- Acceptance:
+  - Given the repository, when the key scans of R-040 run, then they find
+    no key, sealed secrets included.
+  - Given a sealed secret, when it is applied to a cluster that does not
+    hold the sealing key, then it is not turned into a key.
+- Verified by: test
+
+### R-067: The sealing key is backed up, and a restore works
+
+- Requirement: The system shall have the sealing key backed up outside the
+  cluster and outside the repository, kept by the owner (D-030), and a
+  restore from that backup shall have been shown to work.
+- Why: G-8. Without the key, every sealed secret must be made again by
+  the owner.
+- Acceptance:
+  - Given the backup, when it is restored to a newly installed cluster,
+    then the sealed secrets of the repository become keys again.
+  - Given the key record (R-041), when it is read, then it names where the
+    backup is kept, as a place the owner knows, never the key.
+- Verified by: drill, once during setup (R-068); recorded in CHANGELOG.md
+
+### R-068: The cluster can be rebuilt from the repository
+
+- Requirement: The system shall let a cluster that is wiped be rebuilt to
+  its declared state from the repository, the sealing key's backup and
+  the owner steps the design lists, and nothing else.
+- Why: G-8, "documented well enough that another engineer can follow the
+  decisions"; nothing on the cluster is backed up except the sealing key.
+- Acceptance:
+  - Given a wiped cluster, when the written steps are followed, then the
+    cluster reaches its declared state, its sealed secrets work, and the
+    health address reports ready; the time taken is recorded.
+  - Given the steps, when they are read, then each step that needs the
+    owner's own hands is marked as such.
+- Verified by: drill, once during setup; recorded in CHANGELOG.md
+
+### R-069: The cluster stays within its capacity
+
+- Requirement: The system shall keep the sum of the memory limits of every
+  workload on the cluster, its own system workloads included, at or below
+  10 GiB, and the cluster's data on disk at or below 100 GiB (starting
+  values, owner, 2026-12-08). Before the cluster is installed, the home
+  server shall have at least that much memory and disk free.
+- Why: G-8. The cluster shares the home server with the system that runs
+  it, and the brief states capacity as requirements (SQ-014).
+- Acceptance:
+  - Given the declared state, when the gate runs, then it adds up the
+    memory limits and fails if the sum is above 10 GiB.
+  - Given the setup, when it begins, then free memory and disk are checked
+    against these values and the result is recorded, as numbers for the
+    cluster, not as a description of the machine.
+  - Given the running cluster, when each week passes, then its highest
+    memory use and its disk use are recorded beside the limits.
+- Verified by: test (the sum), check during setup, monitoring
+
+### R-070: The cluster's telemetry goes to the one store
+
+- Requirement: The system shall send the cluster's metrics, its workloads'
+  logs and its services' traces to the same store as stage 1, through
+  Grafana Alloy on the cluster (D-029), each labelled with its source as
+  R-012 requires, and keep no telemetry store on the cluster.
+- Why: G-8, "it sends metrics, logs and traces to the same telemetry store
+  as stage 1"; the brief's non-goal of a second store.
+- Acceptance:
+  - Given the running cluster, when the store is queried, then the node's
+    and every workload's memory and CPU use, and every workload's logs,
+    are there within 5 minutes (starting value), labelled with the
+    cluster and the workload.
+  - Given the store cannot be reached, when a workload serves a request,
+    then the request is not failed for it (as R-014).
+  - Given a month that includes the cluster, when its usage is recorded,
+    then it is within R-038's ceilings, which are measured against the
+    free plan, not a trial.
+  - Given the cluster, when the logs kept on the node are measured, then
+    they take at most 2 GiB (starting value).
+- Verified by: test, monitoring
+
+### R-071: Reached only through the tunnel
+
+- Requirement: The system shall make the cluster's public addresses
+  reachable from the internet only through the tunnel, run inside the
+  cluster (D-035), so that no port is opened on the home network for the
+  cluster.
+- Why: G-8, "reached from the internet through a Cloudflare Tunnel ...
+  which opens no port on the home network".
+- Acceptance:
+  - Given the tunnel running, when a public address is requested over
+    HTTPS from outside the home network, then the service behind it
+    answers.
+  - Given the tunnel stopped, when the same address is requested, then it
+    does not reach the service: there is no other way in.
+- Verified by: test
+
+### R-072: Only declared public addresses, and nothing for administration
+
+- Requirement: The system shall publish through the tunnel only the public
+  addresses the repository declares, each leading to one named service.
+  The cluster's API, Argo CD's interface and the home server's own login
+  shall never be reachable from the internet (D-035).
+- Why: G-8. A demo is public; the means to change the cluster is not.
+- Acceptance:
+  - Given the tunnel's configuration as running, when it is compared with
+    the repository, then they list the same addresses and services.
+  - Given the internet, when the cluster's API or Argo CD's interface is
+    requested by any public address, then neither answers.
+- Verified by: test
+
+### R-073: The DNS move keeps the site and the mail working
+
+- Requirement: The system shall have the domain's DNS on Cloudflare
+  (D-035), moved by the owner at the registrar, with every record the
+  domain had before the move still in force after it, and the domain's
+  mail still delivered (owner, 2026-12-08).
+- Why: G-8, "the domain's DNS moves to Cloudflare ... with the site kept up
+  during the move".
+- Acceptance:
+  - Given the records read before the move, when the records are read
+    after it, then every one of them is there, with the same values for
+    the site, plus the tunnel's addresses.
+  - Given the move, when it is complete, then the site's address and its
+    `www` address answer as before, and the site's own uptime check
+    (D-032) records no outage caused by the move.
+  - Given a test message sent to the domain's mail address after the move,
+    then it arrives where it arrived before.
+- Verified by: check by the owner and platform, once; recorded in
+  CHANGELOG.md
+
+### R-074: A health address for the site
+
+- Requirement: The system shall serve a health address through the tunnel
+  that says, for each demo on the cluster, whether it can be used, in the
+  form C-013 states, so the site can show a demo as offline with a
+  recorded demo in its place (D-036).
+- Why: G-11.
+- Acceptance:
+  - Given the server on and a demo ready, when the health address is
+    requested, then it answers within 2 seconds (starting value) that the
+    demo is ready.
+  - Given the server on and a demo not ready, then it answers that the
+    demo is not ready.
+  - Given the server off or the tunnel down, when the health address is
+    requested, then the request fails or times out within 5 seconds
+    (starting value); C-013 says the site treats that as offline.
+  - Given the answer, when it is read, then it holds only the fields
+    C-013 names: nothing about the home server, its load or its address.
+  - Given the site's pages, when they request the health address from a
+    visitor's browser, then the answer is allowed to be read there
+    (proposed here; to be agreed with `site` in C-013).
+- Verified by: test
+
+### R-075: Reachability is measured, and the owner is told
+
+- Requirement: The system shall check the health address from outside the
+  home network every 15 minutes (starting value), keep each result, and
+  tell the owner when two checks in a row find it unreachable.
+- Why: G-11 and G-6: the server is best effort, so how often it is
+  reachable is measured rather than promised, and the result is published
+  as its uptime when G-6 is built.
+- Acceptance:
+  - Given a month, when its results are read, then the share of checks
+    that found the health address reachable is computed.
+  - Given two failed checks in a row, then the owner is told the same
+    hour, by a means that needs no new account.
+  - Given the check, when it runs, then it does not wake or keep awake any
+    Railway service (R-026).
+- Verified by: test, monitoring
+
+### R-076: A sample service proves the path
+
+- Requirement: Until the Odoo demo runs, the system shall run a sample
+  service on the cluster that takes the whole path: declared in the
+  repository, its image built by the gate from a commit on `main` whose
+  tests passed, applied by R-064, reached at a public address through the
+  tunnel, and sending telemetry to the store.
+- Why: G-9, "until then a sample service proves the path from a merged
+  change to a visitor".
+- Acceptance:
+  - Given a change to the sample service merged to `main`, when its gate
+    has passed, then within 30 minutes (starting value) its public address
+    serves the new version, with no command run by anyone.
+  - Given a request to it, when the store is queried, then its trace is
+    there, labelled with the service and the cluster.
+  - Given a change whose tests fail, then no image is built from it and
+    the cluster keeps the earlier version.
+- Verified by: test
+
+### R-077: The Odoo demo from its definition
+
+- Depends on: C-008, which has no file yet.
+- Requirement: The system shall run one Odoo instance on the cluster at
+  the version, with the modules and the seed data that C-008 states, and
+  shall run its reset job as C-008 states (D-015).
+- Why: G-9.
+- Acceptance:
+  - Given C-008, when the running instance is read, then its version and
+    modules are the ones C-008 states.
+  - Given the reset job, when it runs, then each database is back to its
+    seeded state.
+  - Given a change to C-008 merged to `main`, then the cluster follows it
+    by R-064.
+- Verified by: test
+
+### R-078: One Odoo database per project
+
+- Depends on: C-008.
+- Requirement: The system shall give `odoo-copilot` and `doc-intake` each
+  their own database in the Odoo instance (D-004), so that what one
+  creates is never seen by the other.
+- Why: G-9, "so doc-intake drafts stay out of odoo-copilot's evals".
+- Acceptance:
+  - Given a record created in one project's database, when the other's is
+    searched, then the record is not there.
+- Verified by: test
+
+### R-079: The Odoo data is rebuilt, not backed up, and its manager is never public
+
+- Depends on: C-008.
+- Requirement: The system shall keep the Odoo instance's data on the
+  cluster only, with no backup, and rebuild it from its definition when it
+  is lost. Odoo's database manager and anything C-008 does not name shall
+  not be reachable through the tunnel.
+- Why: G-9 and the brief's non-goal "backups of the Odoo demo's data".
+- Acceptance:
+  - Given the Odoo data deleted, when the reset job runs, then the
+    databases are back in their seeded state.
+  - Given the internet, when Odoo's database manager is requested at any
+    public address, then it does not answer.
+- Verified by: test
+
+Starting values and points proposed with S-14, approved with it on
+2026-12-08. Starting values: 10 minutes for R-063 and R-064; 10 GiB and 100 GiB for
+R-069 (the owner's choice); 5 minutes and 2 GiB for R-070; 2 and 5
+seconds for R-074; every 15 minutes and two failures for R-075; 30
+minutes for R-076.
+
+Proposed here: the cluster checks its own declared state in the gate
+(R-065); the gate scans for private network addresses (R-082); the
+health address can be read from a visitor's browser (R-074), to be
+agreed with `site`; the owner is told of an outage by a means that needs
+no new account (R-075).
+
 ## Quality requirements
 
 ### R-032: Total monthly cost
@@ -1068,6 +1405,19 @@ loss.
 - Note: the plan's limits are 10,000 series, 50 GB and 50 GB (Grafana's
   pricing page, read 2026-12-03). The provider does not say what happens
   above them, so our ceiling is set at half.
+
+### R-080: Stage 2 costs nothing
+
+- Requirement: Everything stage 2 uses from a provider, Cloudflare's tunnel
+  and DNS, the store, the place images are kept, shall cost 0 USD in any
+  month (D-020). The home server's electricity is not counted (owner,
+  2026-12-08).
+- Why: G-4 and the brief's constraint "stage 2 adds no paid service".
+- Acceptance: the record of R-030 lists each provider stage 2 uses, at
+  0.00 USD. A provider that asks for a card before it gives its free plan
+  is put to the owner before it is used, and no card is entered by a
+  session.
+- Verified by: monitoring
 
 ## Safety and data requirements
 
@@ -1240,6 +1590,36 @@ loss.
     reversed by trying every address).
 - Verified by: test
 
+### R-081: The cluster's keys
+
+- Requirement: The cluster shall hold development keys until go-live and
+  production keys after it, each listed in the key record (R-041) with
+  the environment it belongs to; its keys are replaced in the go-live
+  rotation with the rest (R-041; owner, 2026-12-08).
+- Why: G-8 and R-039.
+- Acceptance:
+  - Given the key record, when it is read before go-live, then every key
+    the cluster holds is listed as development.
+  - Given the go-live rotation, when it is done, then every key the
+    cluster holds is a new production key, and its development keys no
+    longer work there.
+- Verified by: test, and the rotation's own checklist
+
+### R-082: Nothing about the home server is published
+
+- Requirement: Nothing the system writes to the repository, to the store's
+  published numbers, or to any public address shall give the home
+  server's hardware, its network addresses on the home network, or how it
+  is administered.
+- Why: the brief's non-goal "describing the home server in this
+  repository, which is public".
+- Acceptance:
+  - Given a pull request, when the gate runs, then a scan of the changed
+    files for addresses of private networks fails the run if it finds one.
+  - Given the health address and every published number, when they are
+    read, then none names the machine, its parts or its addresses.
+- Verified by: test, review
+
 ## Interfaces
 
 No schema is given here. Each schema will live at the location the register
@@ -1252,6 +1632,8 @@ against them yet.
 | C-002 | Telemetry in: how a service sends metrics, logs and traces | Provides | R-007 to R-014, R-042, R-051 |
 | C-009 | Model access: how a service calls a model through the gateway, including the label and the limits | Provides | R-015 to R-025, R-043 to R-046, R-048, R-053 to R-056 |
 | C-011 | Database access: how a project gets Postgres with vector search in development and in production, who creates its tables, and how it receives its connection details (added 2026-12-06, S-10; Active since 2026-12-07) | Provides | R-057 to R-062 |
+| C-013 | Reachability signal: the health address the site checks, and what it returns (added 2026-12-08, S-14; no file yet, platform drafts it) | Provides | R-074, R-075 |
+| C-008 | Odoo demo definition: version, modules, seed data and reset job, owned by `odoo-copilot` (added 2026-12-08, S-14; no file yet) | Consumes | R-077 to R-079 |
 
 Some requirements fix what a contract must be able to carry before its
 schema exists: a memory budget and an always-on setting (C-001); project,
@@ -1261,7 +1643,7 @@ the answering model and the distinct "no capacity" and "limit reached"
 results (C-009). P-006 asks the coordinating session to record these.
 
 Not in this spec: C-003 (telemetry out) and C-004 (fault injection), which
-platform also provides, belong to G-5 and G-7. C-008 belongs to G-9.
+platform also provides, belong to G-5 and G-7. C-008 is consumed for G-9 (R-077 to R-079, S-14).
 Platform is not a consumer of C-005: the gate reads only whether an eval
 run passed (owner, OQ-023).
 
@@ -1281,8 +1663,7 @@ Later slices of the brief, each to be specified before it is built:
   history; memory figures too, once the brief is amended (OQ-029). This spec measures cost (R-029, R-030); it
   does not publish it.
 - G-7 Fault switch (C-004).
-- G-8 Cluster, G-9 Odoo demo, G-10 Cluster faults, G-11 Offline signal:
-  stage 2, started when `odoo-copilot` starts (D-024).
+- G-10 Cluster faults (C-004), specified when `incident-agent` needs it.
 
 Also excluded:
 
@@ -1290,8 +1671,12 @@ Also excluded:
   accounts, model hosting and moving the domain's DNS.
 - Of databases (R-057 to R-062; amended 2026-12-06, S-10): backups and
   recovery of a project's data; a project's own tables, queries and
-  migrations; a database for anything on the laptop (stage 2); any
-  database engine other than Postgres.
+  migrations; any database engine other than Postgres. Odoo's databases
+  on the cluster are R-078 (amended 2026-12-08, S-14).
+- Of stage 2 (S-14): other projects' backends on the cluster (SQ-016);
+  the recorded demo the site shows when a demo is offline (`site`); load
+  testing the cluster (G-6); the home server's own setup below the
+  cluster, beyond the capacity check of R-069.
 - The deploy gate of `site`, written in the site's own repository by the
   `site` session (owner, OQ-018).
 - Rolling back a deploy automatically. The brief asks for a gate before a
@@ -1372,6 +1757,26 @@ No test exists yet: nothing may be written before the design is approved.
 | R-060 A real database for a project's tests, without a key | `scripts/test-database.sh`, used by platform's own test command | Tests written and passing: Postgres 18 with `vector` 0.8.7 from an image named by digest, removed when the command ends. No other project uses it yet |
 | R-061 The databases cost nothing, and their use is measured | `TestR061...` in `internal/neonusage` and `cmd/platformctl` (`platformctl database usage`), on recorded answers of Neon's API | Partly: the reading, the pace warning, the half-of-a-limit warning and the size guard are tested offline. Read once against Neon on 2026-12-06 with the development key (`confirm` run 47713194709), within every limit; the daily job is built and off until the owner turns daily checks on; the two figures in the monthly record are not built |
 | R-062 A database does not keep a service awake | Not yet written | Not started |
+| R-063 One cluster that recovers on its own | Not yet written | Not started |
+| R-064 What runs is what `main` says | Not yet written | Not started |
+| R-065 The declared state is checked before it is merged | Not yet written | Not started |
+| R-066 Keys are sealed in the repository | Not yet written | Not started |
+| R-067 The sealing key is backed up, and a restore works | Not yet written | Not started |
+| R-068 The cluster can be rebuilt from the repository | Not yet written | Not started |
+| R-069 The cluster stays within its capacity | Not yet written | Not started |
+| R-070 The cluster's telemetry goes to the one store | Not yet written | Not started |
+| R-071 Reached only through the tunnel | Not yet written | Not started |
+| R-072 Only declared public addresses, and nothing for administration | Not yet written | Not started |
+| R-073 The DNS move keeps the site and the mail working | Not yet written | Not started |
+| R-074 A health address for the site | Not yet written | Not started |
+| R-075 Reachability is measured, and the owner is told | Not yet written | Not started |
+| R-076 A sample service proves the path | Not yet written | Not started |
+| R-077 The Odoo demo from its definition | Not yet written | Not started |
+| R-078 One Odoo database per project | Not yet written | Not started |
+| R-079 The Odoo data is rebuilt, not backed up, and its manager is never public | Not yet written | Not started |
+| R-080 Stage 2 costs nothing | Not yet written | Not started |
+| R-081 The cluster's keys | Not yet written | Not started |
+| R-082 Nothing about the home server is published | Not yet written | Not started |
 
 ## Open questions
 
