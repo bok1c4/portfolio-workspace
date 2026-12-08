@@ -14,7 +14,7 @@ from datetime import UTC, date, datetime, timedelta
 import postgres_database
 import pytest
 
-from ask_boris import chunker
+from ask_boris import chunker, day_numbers
 from ask_boris.chunker import Source
 from ask_boris.store import InMemoryStore, PostgresStore
 
@@ -409,3 +409,59 @@ def test_r036_s47_a_word_every_passage_holds_weighs_least(new_store):
     # in one passage only.
     found = store.search_by_text("v1", "document part vercel", limit=5)
     assert found[0] == SITE and len(found) == 3
+
+
+# --- T-11: the day's numbers (R-034; S-32, S-41) -------------------------------------
+
+
+def _question(day, kind="answered", *, calls=2, units=10.0, fallback=0, seconds=4.0, start=None):
+    return day_numbers.Question(
+        day=day,
+        kind=kind,
+        counted_calls=calls,
+        units=units,
+        fallback_answers=fallback,
+        time_range=day_numbers.time_range(seconds),
+        start_range=None if start is None else day_numbers.time_range(start),
+    )
+
+
+def _today():
+    return datetime.now(UTC).date()
+
+
+def test_r034_questions_add_to_their_days_row_by_kind(new_store):
+    today = _today()
+    store = new_store()
+    store.add_question(_question(today, seconds=4.0))
+    store.add_question(_question(today, units=5.0, fallback=1, seconds=12.0, start=20.0))
+    store.add_question(_question(today, "declined", calls=1, units=1.0, seconds=1.0))
+    rows = {(r.day, r.kind): r for r in store.day_rows()}
+    answered = rows[(today, "answered")]
+    assert answered.count == 2 and answered.counted_calls == 4
+    assert answered.units == pytest.approx(15.0) and answered.fallback_answers == 1
+    assert answered.time_ranges[day_numbers.time_range(4.0)] == 1
+    assert answered.time_ranges[day_numbers.time_range(12.0)] == 1
+    assert sum(answered.time_ranges) == 2
+    assert answered.start_ranges[day_numbers.time_range(20.0)] == 1
+    assert sum(answered.start_ranges) == 1
+    assert rows[(today, "declined")].count == 1
+
+
+def test_r034_s41_every_day_from_the_first_row_on_is_given_every_kind_with_zeros(new_store):
+    today = _today()
+    first = today - timedelta(days=2)
+    store = new_store()
+    store.add_question(_question(first))
+    rows = store.day_rows()
+    assert sorted({r.day for r in rows}) == [first, first + timedelta(days=1), today]
+    for day in (first, first + timedelta(days=1), today):
+        kinds = sorted(r.kind for r in rows if r.day == day)
+        assert kinds == sorted(day_numbers.WRITTEN_KINDS)
+    quiet = [r for r in rows if r.day == first + timedelta(days=1)]
+    assert all(r.count == 0 and sum(r.time_ranges) == 0 and r.units == 0 for r in quiet)
+
+
+def test_r034_s41_with_no_row_no_day_is_given(new_store):
+    # A lost table shows as numbers starting later, never as days of zeros.
+    assert new_store().day_rows() == []

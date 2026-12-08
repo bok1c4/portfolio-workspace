@@ -124,10 +124,16 @@ class Retrieved:
 
 @dataclass
 class Outcome:
-    """One question's result, and every call that was answered while handling it."""
+    """One question's result, and every call that was answered while handling it.
+
+    `database_failed` says the result is "unavailable" because the database
+    could not be reached at retrieval: such a question is not written to the
+    day's numbers, only counted in telemetry (R-034).
+    """
 
     result: Result
     calls: list[dict] = field(default_factory=list)
+    database_failed: bool = False
 
 
 class _Stop(Exception):
@@ -166,6 +172,7 @@ def handle(
     started: float | None = None,
     clock: Callable[[], float] = time.monotonic,
     open_question: Callable[[str], object] = models.question,
+    calls: list[dict] | None = None,
 ) -> Outcome:
     """Handle one question that has passed the checks on a request.
 
@@ -174,9 +181,13 @@ def handle(
     called before the first call was answered (S-30). `suggestion` is the example question
     a declined result shows. `now` is the time of the request, for the
     hour a limit starts again. `started` is the reading of `clock` when the
-    request arrived; the 60 seconds run from there.
+    request arrived; the 60 seconds run from there. `calls`, when given, is
+    the list each answered call is added to as it is answered, so that the
+    HTTP layer knows them at a forced response (T-11; S-23).
     """
     run = _Run(clock, clock() if started is None else started)
+    if calls is not None:
+        run.calls = calls
 
     try:
         with open_question(visitor_address) as asking:
@@ -188,7 +199,7 @@ def handle(
     except models.ModelAccessError:
         # The question could not be opened: no address the library accepts.
         result = results.unavailable()
-    return Outcome(result, run.calls)
+    return Outcome(result, run.calls, run.database_failed)
 
 
 def _steps(run, asking, question, earlier_turns, retrieve, suggestion) -> Result:
@@ -213,7 +224,13 @@ def _steps(run, asking, question, earlier_turns, retrieve, suggestion) -> Result
             return retrieve(searched)
         except models.ModelAccessError:
             raise
-        except Exception:  # noqa: BLE001 - no index of this version, or the database failed (R-040)
+        except LookupError:
+            # The database answered: it holds no complete index of this
+            # build's version (R-040). Written to the day's numbers.
+            raise _Stop(results.unavailable()) from None
+        except Exception:  # noqa: BLE001 - the database could not be reached (R-040)
+            # Not written to the day's numbers: telemetry only (R-034).
+            run.database_failed = True
             raise _Stop(results.unavailable()) from None
 
     found = run.attempt(search)
@@ -244,6 +261,7 @@ class _Run:
         self._started = started
         self._retried = False
         self.calls: list[dict] = []
+        self.database_failed = False
 
     def _may_start_a_call(self) -> bool:
         return TOTAL_SECONDS - (self._clock() - self._started) >= CALL_NEEDS_SECONDS

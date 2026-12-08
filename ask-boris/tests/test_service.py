@@ -17,6 +17,7 @@ import gc
 import json
 import logging
 import threading
+import time
 from datetime import UTC, date, datetime
 
 import pytest
@@ -29,7 +30,7 @@ from portfolio_platform_fakes.model_access import ModelAccessFakes
 from ask_boris import chunker, request, results, service
 from ask_boris.chunker import Source
 from ask_boris.pipeline import Outcome
-from ask_boris.store import InMemoryStore
+from ask_boris.store import InMemoryStore, StoreUnreachable
 
 NOW = datetime(2026, 12, 6, 12, 0, tzinfo=UTC)
 MODEL = models.EMBEDDING_MODEL
@@ -70,33 +71,40 @@ def _store(complete: bool = True, vector=(1.0, 0.0)) -> InMemoryStore:
 class Handling:
     """Stands in for the pipeline: records what it was asked, returns one result."""
 
-    def __init__(self, result=None, error: Exception | None = None, wait=None):
+    def __init__(self, result=None, error: Exception | None = None, wait=None, calls=(), **outcome):
         self.result = result or results.does_not_know()
         self.error = error
         self.wait = wait
+        # The calls it answers with, listed as the pipeline lists them (T-11).
+        self.calls = list(calls)
+        self.outcome = outcome
         self.asked: list[tuple[request.Question, str, float]] = []
         self.ended = threading.Event()
 
     def __call__(self, asked, address, started):
         self.asked.append((asked, address, started))
+        listed = service.ANSWERED_CALLS.get()
         try:
+            listed.extend(self.calls)
             if self.wait is not None:
                 self.wait.wait(10)
             if self.error:
                 raise self.error
-            return Outcome(self.result)
+            return Outcome(self.result, listed, **self.outcome)
         finally:
             self.ended.set()
 
 
 class Answer:
-    def __init__(self, messages, received: int):
+    def __init__(self, messages, received: int, sent_at=()):
         (start,) = [m for m in messages if m["type"] == "http.response.start"]
         self.bodies = [m for m in messages if m["type"] == "http.response.body"]
         self.status = start["status"]
         self.headers = {k.decode().lower(): v.decode() for k, v in start["headers"]}
         self.body = b"".join(m.get("body", b"") for m in self.bodies)
         self.received = received  # how many parts of the request body were read
+        # When the response's last part was sent, by the monotonic clock.
+        self.sent_at = sent_at[-1] if sent_at else None
 
     @property
     def json(self):
@@ -117,7 +125,7 @@ def _call(
         {"type": "http.request", "body": chunk, "more_body": n < len(chunks) - 1}
         for n, chunk in enumerate(chunks)
     ]
-    sent, received = [], 0
+    sent, received, sent_at = [], 0, []
 
     async def receive():
         nonlocal received
@@ -128,6 +136,7 @@ def _call(
 
     async def send(message):
         sent.append(message)
+        sent_at.append(time.monotonic())
         if late is not None and message["type"] == "http.response.body":
             if not message.get("more_body"):
                 late.wait.set()
@@ -154,7 +163,7 @@ def _call(
             await asyncio.sleep(0.05)
 
     asyncio.run(asyncio.wait_for(run(), timeout=20))
-    return Answer(sent, received)
+    return Answer(sent, received, sent_at)
 
 
 def _app(handling=None, store=None, **changes):
@@ -646,3 +655,120 @@ def test_r026_r044_neither_the_text_nor_the_address_is_logged(caplog, capfd):
     for marker in ("marker-of-the-question", "marker-of-a-turn", ADDRESS):
         assert marker not in caplog.text
         assert marker not in printed
+
+
+# --- T-11: the day's numbers (R-034; S-32, S-39, S-23) ---------------------------------
+
+TEXT_CALL = {
+    "kind": "text",
+    "provider": "workers-ai",
+    "fell_back": False,
+    "allowance_amount": 6.0,
+    "allowance_measure": "workers_ai.unit",
+}
+
+
+def _written(store):
+    with store.opened() as opened:
+        return {(r.day, r.kind): r for r in opened.day_rows() if r.count}
+
+
+def test_r034_a_question_with_an_answered_call_is_added_to_its_day():
+    store = _store()
+    _ask(_app(Handling(results.does_not_know(), calls=[TEXT_CALL]), store=store))
+    rows = _written(store)
+    row = rows[(NOW.date(), "does_not_know")]
+    assert row.count == 1 and row.counted_calls == 1 and row.units == 6.0
+    assert sum(row.time_ranges) == 1
+
+
+def test_r034_s32_a_question_with_no_answered_call_adds_nothing():
+    store = _store()
+    _ask(_app(Handling(results.unavailable()), store=store))
+    assert _written(store) == {}
+
+
+def test_r034_s23_a_refused_request_adds_nothing():
+    store = _store()
+    handling = Handling(calls=[TEXT_CALL])
+    _ask(_app(handling, store=store), headers=_headers(Origin="https://other.example"))
+    assert _written(store) == {}
+
+
+def test_r034_a_question_the_database_failed_is_not_written():
+    store = _store()
+    handling = Handling(results.unavailable(), calls=[TEXT_CALL], database_failed=True)
+    _ask(_app(handling, store=store))
+    assert _written(store) == {}
+
+
+def test_r034_s39_a_forced_response_counts_unavailable_with_the_calls_known_then():
+    store = _store()
+    handling = Handling(results.does_not_know(), wait=threading.Event(), calls=[TEXT_CALL])
+    answer = _ask(_app(handling, store=store, answer_within=0.05), late=handling)
+    assert answer.json["result"] == "unavailable"
+    row = _written(store)[(NOW.date(), "unavailable")]
+    assert row.count == 1 and row.counted_calls == 1
+
+
+class _SlowStore:
+    """A store whose write of the day's counts takes longer than allowed."""
+
+    def __init__(self, inner, seconds):
+        self.inner, self.seconds = inner, seconds
+
+    def __getattr__(self, name):
+        return getattr(self.inner, name)
+
+    def opened(self):
+        return self
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *exc):
+        return False
+
+    def add_question(self, question):
+        time.sleep(self.seconds)
+        raise AssertionError("not reached in the test's time")
+
+
+def test_r034_s39_a_slow_write_is_given_up_and_the_response_is_not_held_back():
+    slow = _SlowStore(_store(), seconds=2.0)
+    handling = Handling(results.does_not_know(), calls=[TEXT_CALL])
+    app = _app(handling, store=slow, write_within=0.1)
+    started = time.monotonic()
+    answer = _ask(app)
+    assert answer.status == 200
+    # Sent while the write was still running (it takes 2 seconds).
+    assert answer.sent_at - started < 1.5
+
+
+class _FailingStore(_SlowStore):
+    def add_question(self, question):
+        raise StoreUnreachable("the database cannot be reached")
+
+
+def test_r034_a_failed_write_is_given_up_and_the_result_still_sent():
+    handling = Handling(results.does_not_know(), calls=[TEXT_CALL])
+    app = _app(handling, store=_FailingStore(_store(), 0))
+    answer = _ask(app)
+    assert answer.status == 200 and answer.json["result"] == "does_not_know"
+
+
+def test_r043_the_start_time_is_added_with_the_first_question_written_after_a_ready_check():
+    store = _store()
+    clock = iter([100.0 + n for n in range(100)]).__next__
+    app = _app(
+        Handling(results.does_not_know(), calls=[TEXT_CALL]),
+        store=store,
+        clock=clock,
+        process_started=95.0,
+    )
+    _call(app, "GET", READY, headers=_headers())
+    _ask(app)
+    _ask(app)
+    row = _written(store)[(NOW.date(), "does_not_know")]
+    assert row.count == 2
+    assert sum(row.start_ranges) == 1
