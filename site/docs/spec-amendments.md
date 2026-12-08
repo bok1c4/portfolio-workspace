@@ -521,9 +521,10 @@ repository, no page. Once pinned, each gets its page by R-071.
 
 ## S-7: a project's disclosures stand beside its eval results
 
-- Status: Proposed 2026-12-08. The owner chose the approach in the site
-  session's chat from three options: the project keeps its disclosures in
-  a file of its own, and the site shows that file.
+- Status: Approved 2026-12-08, by the owner in the site session's chat
+  ("Approve S-7"), after choosing the approach there from three options:
+  the project keeps its disclosures in a file of its own, and the site
+  shows that file.
 - Why: the owner's standing rule, relayed by the coordinating session on
   2026-12-08: every relaxation of an eval and every change made after a
   failed run is disclosed, so a reader can judge the numbers. For

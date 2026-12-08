@@ -20,6 +20,8 @@
   aimed at systems and networking roles; a new role line (R-002, R-079),
   systems projects first on the CV (R-079) and in Work (S-4), and the
   C and C++ repositories as cards before they are pinned (R-070)
+- Amended: 2026-12-08, amendment S-7, approved by the owner in chat:
+  R-081, a project's disclosures beside its eval results
 
 Drafted by the `site` project session on 2026-12-06 from BRIEF.md, from
 ../shared/DECISIONS.md and ../shared/CONTRACTS.md as they stand on that day,
@@ -801,6 +803,19 @@ slice 2, R-042 to R-058 to slice 3.
     then it is shown as text and is not a link. The value is the result
     file's own and nothing checks it when a result is published (evals
     OQ-069), so it is text from outside (R-064).
+- Verified by: test
+
+### R-081: Disclosures beside the results
+
+- Requirement: When `<project>/evals/DISCLOSURES.md` exists in the
+  workspace at the built commit, the project's eval page shall show it
+  whole, before the history, with a link to its source; and every run page
+  of that project shall link to it before its scores. When the file does
+  not exist, neither page says anything about disclosures.
+- Why: the owner's standing rule: every relaxation of an eval and every
+  change made after a failed run is disclosed, so a reader can judge the
+  numbers (S-7). The text is the project's own.
+- Acceptance: as listed under S-7 in docs/spec-amendments.md.
 - Verified by: test
 
 ### R-069: Older results are left to their files
@@ -1587,6 +1602,7 @@ site built from them is live.
 | R-067 Requests only where the privacy note says | Test | In part: scripts come from the site; bok1c4/prtf#32, merged |
 | R-068 Pages only from the named sources | Test | Written; bok1c4/prtf#28, merged |
 | R-069 Older results are left to their files | Test | Written; bok1c4/prtf#51, merged |
+| R-081 Disclosures beside the results | Test | Not written |
 | R-070 The projects shown | Test | In part; bok1c4/prtf#42, merged; the crypto store off the CV in bok1c4/prtf#44, merged; other repositories wait on C-015 |
 | R-071 An architecture page for each other repository | Test | Not written |
 | R-072 Source and version of an other project's page | Test | Not written |
