@@ -811,5 +811,7 @@ def test_r039_a_production_call_with_no_known_token_id_sends_nothing_and_holds_n
         assert f.usage() == {}  # the store saw no reserve
 
 
-def test_r039_the_shipped_library_has_no_production_id_yet():
-    assert set(models.GATEWAY_TOKEN_IDENTIFIERS) == {"development"}
+def test_r039_the_shipped_library_holds_both_gateway_token_ids():
+    """Since go-live (2026-12-08) the library knows the production gateway
+    token's id as well as the development one's."""
+    assert set(models.GATEWAY_TOKEN_IDENTIFIERS) == {"development", "production"}

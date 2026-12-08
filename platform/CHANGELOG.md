@@ -4,6 +4,23 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-08
 
+- Changed: the go-live rotation, production set. The owner made six new
+  production keys and the first production `COUNT_STORE_SECRET`, from forms
+  the platform session filled in, and pasted each straight into the GitHub
+  `production` environment (the OpenRouter key into the `portfolio-prod`
+  gateway): `portfolio-prod-gateway-2` (AI Gateway Run only),
+  `portfolio-prod-edit-2` (now with Workers Scripts Edit),
+  `portfolio-prod-2`, `portfolio-prod-otlp-2`, `portfolio-read-2`,
+  `portfolio-platform-2`. The production `CLOUDFLARE_D1_TOKEN` secret is
+  deleted with no successor. `confirm` run 48178823368 read the new
+  gateway token's id (active) and saw the new Railway token answer. The key
+  record lists the new keys and marks the old ones replaced; the library's
+  `GATEWAY_TOKEN_IDENTIFIERS` gains the production id, so production model
+  calls no longer fail closed for want of it. Still to do: deleting the
+  old production keys at the providers, the development set, and the
+  production count store deploy.
+  Decided: the owner, in chat on 2026-12-08 ("start the key rotation
+  walk-through"; "Yes, run it" for the confirm run).
 - Added: ADR-0010's decision 9, the newest release of a project wins.
   Just before its keyed step, a release (the gate's job and `release.yml`)
   runs `scripts/release-newest.sh`, which fetches `main` with no credential
