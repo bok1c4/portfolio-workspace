@@ -4,6 +4,10 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-08
 
+- Changed: OQ-072 is open again. The owner did not label the cases
+  ("i approve all of them" was not recorded: R-017) and chose to drop
+  `ask-boris`'s R-039 ("drop the requirement"), so T-21 is off its path
+  and waits with no date.
 - Changed: the owner's labels (T-21) are taken up again (OQ-072): the
   owner keeps `ask-boris`'s R-039, so its production deploy waits on a
   verified judge for both judged checks.
