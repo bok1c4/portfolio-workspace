@@ -65,6 +65,10 @@ class UpdateReport:
 
     version: str
     units_used: float = 0.0
+    # How many texts were embedded, and which old versions were removed
+    # (R-047): what the release command reports (S-68).
+    embedded: int = 0
+    removed: tuple[str, ...] = ()
     # Every call made, as platform's library reported it, in the form the
     # eval harness asks of a preparation step (contract C-005, C005-6).
     calls: list[dict] = field(default_factory=list)
@@ -118,6 +122,7 @@ def update_index(
             answer = embed(batch_texts)
             index.add_embeddings(model, dict(zip(batch, answer.vectors, strict=True)))
             report.calls.append(_call_record(answer))
+            report.embedded += len(batch)
             used = answer.usage.allowance_amount
             if used is None:
                 # The library could not learn the usage: count our own
@@ -132,6 +137,7 @@ def update_index(
         old = _versions_to_remove(index.versions(), just_completed=version, now=now)
         if old:
             index.remove_versions(old)
+            report.removed = tuple(old)
     return report
 
 

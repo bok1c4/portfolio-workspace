@@ -4,6 +4,21 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-08
 
+- Added: the release command (design task T-21; S-68),
+  `python -m ask_boris.release` and `scripts/release.sh`, which platform's
+  release job runs before a version serves (platform R-083, ADR-0010).
+  - It refuses any environment but production, reads only
+    `PLATFORM_ENVIRONMENT` and `DATABASE_WRITER_URL`, and checks the
+    recorded index version before any call or connection.
+  - It runs the migration and the update with R-019's maximum. Then it
+    reports the version, the texts embedded, the units and the versions
+    removed, never a key or an address. Exit status 0, 1 or 2.
+  - The update's report now counts the texts embedded and names the
+    versions removed.
+  - 21 test cases in `tests/test_release.py` and two in `tests/test_updater.py`,
+    on the in-memory store and a scripted embedding call. It has not run
+    against a real database or model. The `release:` line in
+    `platform.yaml` comes with the go-live change.
 - Changed: design amendment S-68, approved by the owner in chat ("Approve
   as drafted"): the production index update is this project's release
   command, `python -m ask_boris.release`, run by platform's release job

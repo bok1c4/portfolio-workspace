@@ -513,3 +513,26 @@ def test_r019_through_platforms_library_a_spent_share_stops_the_update_with_its_
 
 def test_r029_the_updater_embeds_through_platforms_library_by_default():
     assert updater.update_index.__kwdefaults__["embed"] is models.embed
+
+
+# --- what the report says (the release command's report, S-68) -------------------
+
+
+def test_r019_the_report_counts_the_texts_embedded():
+    store, embed = InMemoryStore(), ScriptedEmbed()
+    report = _update(store, _passages(3), embed)
+    assert report.embedded == len(embed.texts) == 3
+    again = _update(store, _passages(3), ScriptedEmbed())
+    assert again.embedded == 0
+
+
+def test_r047_the_report_names_the_versions_removed():
+    store = InMemoryStore()
+    old = NOW - timedelta(days=10)
+    first = [
+        _update(store, _passages(1, start=n), ScriptedEmbed(), now=old + timedelta(minutes=n))
+        for n in range(6)
+    ]
+    report = _update(store, _passages(1, start=100), ScriptedEmbed())
+    assert sorted(report.removed) == sorted(r.version for r in first[:2])
+    assert _update(store, _passages(1, start=100), ScriptedEmbed()).removed == ()
