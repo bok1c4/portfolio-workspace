@@ -132,8 +132,9 @@ written first:
   On `main` in CI the workflow must say this is a measurement of `evals`
   (`EVALS_PROJECT=evals`, `EVALS_KIND=judge_agreement`), and every end
   leaves one result, a refused label set too (status 3). Not yet:
-  choosing a stale pair by itself (T-26), the owner's labels (T-21), and a
-  gate job that sets `EVALS_KIND=judge_agreement` (P-010 (5)).
+  choosing a stale pair by itself (T-26) and the owner's labels (T-21).
+  The gate job that sets `EVALS_KIND=judge_agreement` is on `main`
+  (P-010 (5), platform ADR-0008).
 
 - Amendment S-22, the dry run's variable (OQ-071; C005-16): a dry run
   sets `EVALS_DRY_RUN` to `1` before it imports or calls the project's
@@ -203,20 +204,26 @@ for the two judged checks (T-21), which the owner gives in their own
 words: under D-072 a pull request that adds a label quotes, for each
 label, where and in what words the owner gave it, and an answer given
 only by picking an offered option does not count. 40 synthetic candidates
-are drafted and none is labelled. Parked on 2026-12-07 and taken up
-again on 2026-12-08, since `ask-boris` may not go to production without
-its judged checks (its R-039, kept by the owner; OQ-072). The first slice of the design (T-01 to T-14, T-18,
+are drafted and none is labelled. Parked again on 2026-12-08: the owner
+chose to drop `ask-boris`'s need for judged checks before production
+("drop the requirement"; its R-039, to be amended by `ask-boris`), so
+the labels wait with no date (OQ-072). The first slice of the design (T-01 to T-14, T-18,
 T-24) is built, T-02 included since 2026-12-08.
 
 ## Not started, and why
 
 Nothing of the first slice. T-26 (the harness's own `evals` command)
-waits on the owner's labels (T-21, OQ-072) and on P-010 (5).
+waits on the owner's labels (T-21, OQ-072); platform's judge job is on
+`main`.
 
 ## Blocked on
 
 - `ask-boris` and the owner: whether an entry point's callable is held to
   the project's own package (OQ-054). Hardening; it blocks nothing.
-- `platform`: P-010 (5), the judge's gate job (its ADR-0008, being
-  written); P-011, how a consumer learns the allowed list and the masking
-  call; its side of SQ-019. P-006 (a) is answered (`target: none`).
+- `platform`: P-011, how a consumer learns the allowed list and the
+  masking call; its side of SQ-019. P-006 (a) is answered (`target:
+  none`), and P-010 (5) is built: the job `judge (evals)` and its
+  `publish (judge)` run before every other project's eval job (platform
+  ADR-0008, accepted). That job does nothing until `evals/platform.yaml`
+  names an `evals` command, which is T-26 and waits on the owner's labels
+  (OQ-072), not on platform.
