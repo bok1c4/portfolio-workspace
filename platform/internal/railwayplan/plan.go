@@ -18,11 +18,18 @@ import (
 // change to the shared library redeploys it.
 const SharedLibWatchPath = "platform/lib/**"
 
+// RepositoryRoot is the root folder of a service built from the repository's
+// root (ADR-0009). Railway may report it as "/" or as nothing.
+const RepositoryRoot = "/"
+
 // Plan is what to set on Railway for one service.
 type Plan struct {
-	Project        string   `json:"project"`
-	Service        string   `json:"service"`
-	RootFolder     string   `json:"root_folder"`
+	Project    string `json:"project"`
+	Service    string `json:"service"`
+	RootFolder string `json:"root_folder"`
+	// DockerfilePath is set only when platform knows it: for a description
+	// with `build_paths` (ADR-0009). Otherwise the owner sets it by hand.
+	DockerfilePath string   `json:"dockerfile_path,omitempty"`
 	WatchPaths     []string `json:"watch_paths"`
 	Branch         string   `json:"branch"`
 	Sleeping       bool     `json:"sleeping"`
@@ -42,7 +49,7 @@ func Build(descs []description.Loaded) []Plan {
 		if d == nil || d.Target != description.TargetRailway || d.MemoryBudgetMB == nil {
 			continue
 		}
-		plans = append(plans, Plan{
+		p := Plan{
 			Project:        d.Project,
 			Service:        d.Service,
 			RootFolder:     d.Project,
@@ -51,7 +58,16 @@ func Build(descs []description.Loaded) []Plan {
 			Sleeping:       true,
 			WaitForCI:      true,
 			MemoryBudgetMB: *d.MemoryBudgetMB,
-		})
+		}
+		// ADR-0009: built from the repository's root, from the project's
+		// Dockerfile, redeployed by a change to the project or to a path its
+		// image is built from, and to nothing else.
+		if len(d.BuildPaths) > 0 {
+			p.RootFolder = RepositoryRoot
+			p.DockerfilePath = d.Project + "/" + description.DockerfileName
+			p.WatchPaths = append([]string{d.Project + "/**"}, d.BuildPaths...)
+		}
+		plans = append(plans, p)
 	}
 	sort.SliceStable(plans, func(i, j int) bool { return plans[i].Project < plans[j].Project })
 	return plans
@@ -84,6 +100,9 @@ func Text(plans []Plan) string {
 		fmt.Fprintf(&b, "%s\n", p.Project)
 		fmt.Fprintf(&b, "  service name:   %s\n", p.Service)
 		fmt.Fprintf(&b, "  root folder:    %s\n", p.RootFolder)
+		if p.DockerfilePath != "" {
+			fmt.Fprintf(&b, "  dockerfile:     %s\n", p.DockerfilePath)
+		}
 		fmt.Fprintf(&b, "  watch paths:    %s\n", strings.Join(p.WatchPaths, "\n                  "))
 		fmt.Fprintf(&b, "  branch:         %s\n", p.Branch)
 		fmt.Fprintf(&b, "  sleeping:       %s\n", onOff(p.Sleeping))

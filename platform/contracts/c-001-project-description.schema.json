@@ -73,6 +73,17 @@
         "pattern": "^/"
       }
     },
+    "build_paths": {
+      "description": "Repository paths, besides the project's own folder, that the service's image is built from, for example `platform/lib/python/**` or `evals/harness/requirements.lock` (ADR-0009). Present, the image is built with the repository's root as context from `<project>/Dockerfile`, and the Railway service's root folder is the repository's root and its watch paths the project's folder and these. Absent, the project's folder is the root folder. Only with the target `railway`; `platformctl validate` checks that each path and the Dockerfile exist.",
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "pattern": "^[A-Za-z0-9._-]+(/[A-Za-z0-9._-]+)*(/\\*\\*)?$"
+      }
+    },
     "database": {
       "description": "Whether the service asks for a database on its host. Exists only so the request can be refused: `true` on Railway is refused by `platformctl validate` (R-027). Absent means false. A database kept elsewhere (for example Supabase) is not declared here.",
       "type": "boolean"

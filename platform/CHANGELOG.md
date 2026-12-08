@@ -4,6 +4,17 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-08
 
+- Added: the optional C-001 field `build_paths` (ADR-0009; OQ-084), for a
+  Railway service built from the repository's root. `platformctl validate`
+  accepts it on Railway only, refuses `.` and `..` parts, and checks that
+  each path and `<project>/Dockerfile` exist; `railway plan` gives such a
+  service root folder `/`, Dockerfile path `<project>/Dockerfile` and watch
+  paths its folder and `build_paths`; `railway verify` reads Railway's
+  `dockerfilePath` and compares it where the plan knows it. Examples
+  `invalid-vercel-build-paths.yaml` and `invalid-build-paths-absolute.yaml`.
+  `schema_version` stays 1; the change takes effect once `evals`,
+  `ask-boris` and `site` agree.
+  Decided: the owner, in chat on 2026-12-08 ("Accept ADR-0009").
 - Added: OQ-084 and ADR-0009, accepted: a Railway service may be built from the repository's root, declared by a new optional C-001 field `build_paths`, for `ask-boris`'s image (its S-67).
   Decided: the owner, in chat on 2026-12-08 ("Accept ADR-0009").
 - Added: the gate's jobs `judge (evals)` and `publish (judge)`, built to

@@ -16,6 +16,13 @@
   stays 1 ("Versioning"). `evals` agreed by message on 2026-12-08
   ("agreed to the C-001 change (target none)"), and `ask-boris` and
   `site` the same day in the same words; nothing changes for either.
+- Amended 2026-12-08, still `schema_version: 1`: the optional field
+  `build_paths`, for a Railway service whose image is built from the
+  repository's root (ADR-0009, accepted by the owner in chat, "Accept
+  ADR-0009"; ../OPEN_QUESTIONS.md, OQ-084; asked for by `ask-boris`, its
+  S-67). An optional field keeps every valid file valid with the same
+  meaning, so the version stays 1. Agreed by `evals`, `ask-boris` and
+  `site`: pending.
 
 ## Purpose
 
@@ -54,6 +61,7 @@ fields are refused (`additionalProperties: false`).
 | `keys` | list of unique strings, each `^[A-Z][A-Z0-9_]*$`, up to 64 characters | no (absent means none) | Names of the keys the service needs from its environment, as the variable names it reads. Never values | R-006 |
 | `always_on` | boolean | no (absent means `false`) | Asks for a service that never sleeps. Exists only so it can be refused on Railway | R-050, R-026 |
 | `volumes` | list of unique strings, each starting with `/` | no (absent means none) | Mount paths of stored volumes asked for. Exists only so they can be refused on Railway | R-027 |
+| `build_paths` | list of unique paths inside the repository, each like `platform/lib/python/**` or a file, at least one | no | Repository paths, besides the project's folder, that the image is built from. Present: the image is built with the repository's root as context from `<project>/Dockerfile`; the Railway service's root folder is `/`, its Dockerfile path `<project>/Dockerfile`, its watch paths the project's folder and these (ADR-0009). Railway only | R-001 |
 | `database` | boolean | no (absent means `false`) | Asks for a database on the host. Exists only so it can be refused on Railway. A database kept elsewhere, for example Supabase, is not declared here | R-027 |
 
 Booleans are written `true` or `false`. Spellings like `yes` or `on` are
@@ -104,6 +112,7 @@ unsupported (R-003); supported: railway, vercel".
 | Railway: `database` not `true` | tool | names the rule (nothing stateful on Railway) | R-027 |
 | Railway: `volumes` empty or absent | tool | names the rule (nothing stateful on Railway) | R-027 |
 | Sum of Railway budgets in the repository at most 512 MB | tool | shows the sum | R-035 |
+| `build_paths`: Railway only; no `.` or `..` part; each path and `<project>/Dockerfile` exist | schema (form) and tool | names the path or the Dockerfile, or the field as not applicable | R-001, R-003 (ADR-0009) |
 | Every key in `keys` is present on the host | tool (`platformctl keys check`, T-07) | names the missing key, never a value | R-006 |
 
 The examples under `examples/c-001/` each say in their first comment

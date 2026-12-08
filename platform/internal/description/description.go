@@ -73,7 +73,12 @@ type Description struct {
 	AlwaysOn       bool     `json:"always_on"`
 	Volumes        []string `json:"volumes"`
 	Database       bool     `json:"database"`
+	BuildPaths     []string `json:"build_paths"`
 }
+
+// DockerfileName is the Dockerfile a description with `build_paths` is built
+// from, in its project's folder (ADR-0009).
+const DockerfileName = "Dockerfile"
 
 // Schema is the compiled C-001 schema.
 type Schema struct {
@@ -236,6 +241,14 @@ func CheckRules(path string, d *Description) []Problem {
 		if d.MemoryBudgetMB == nil {
 			add("R-028", "memory_budget_mb is missing: every Railway service states a memory budget")
 		}
+		for _, p := range d.BuildPaths {
+			for _, part := range strings.Split(p, "/") {
+				if part == "." || part == ".." {
+					add("R-001", fmt.Sprintf("build_paths entry %q leaves the repository or names it twice: no `.` or `..` parts (ADR-0009)", p))
+					break
+				}
+			}
+		}
 	case TargetVercel:
 		if d.AlwaysOn {
 			add("R-003", "always_on: true is not applicable to Vercel")
@@ -245,6 +258,9 @@ func CheckRules(path string, d *Description) []Problem {
 		}
 		if d.Database {
 			add("R-003", "database: true is not applicable to Vercel")
+		}
+		if len(d.BuildPaths) > 0 {
+			add("R-003", "build_paths is not applicable to Vercel (ADR-0009)")
 		}
 		// memory_budget_mb is accepted and ignored on Vercel (S-5).
 	case TargetNone:
@@ -265,6 +281,9 @@ func CheckRules(path string, d *Description) []Problem {
 		}
 		if len(d.Keys) > 0 {
 			add("R-003", "keys is not applicable to a project with target none: no service of it runs on a host")
+		}
+		if len(d.BuildPaths) > 0 {
+			add("R-003", "build_paths is not applicable to a project with target none, which deploys nothing")
 		}
 	}
 	return out
@@ -401,6 +420,7 @@ func Check(s *Schema, o Options) (Result, error) {
 				Message: fmt.Sprintf("project `%s` must equal its folder name `%s`", d.Project, it.folder)})
 		}
 		it.problems = append(it.problems, CheckRules(it.display, d)...)
+		it.problems = append(it.problems, checkBuildPaths(root, it.display, d)...)
 	}
 
 	// R-035: the sum covers every Railway description that can be read.
@@ -454,6 +474,32 @@ func Check(s *Schema, o Options) (Result, error) {
 		return a.Path < b.Path
 	})
 	return res, nil
+}
+
+// checkBuildPaths checks, for a Railway description with `build_paths`, that
+// each path and the project's Dockerfile exist in the repository (R-001,
+// ADR-0009). A path ending in `/**` names the folder before it.
+func checkBuildPaths(root, path string, d *Description) []Problem {
+	if d.Target != TargetRailway || len(d.BuildPaths) == 0 {
+		return nil
+	}
+	var out []Problem
+	for _, p := range d.BuildPaths {
+		rel := strings.TrimSuffix(p, "/**")
+		if strings.Contains(rel, "..") {
+			continue // reported by CheckRules
+		}
+		if _, err := os.Stat(filepath.Join(root, filepath.FromSlash(rel))); err != nil {
+			out = append(out, Problem{Path: path, Rule: "R-001",
+				Message: fmt.Sprintf("build_paths entry %q names nothing in the repository", p)})
+		}
+	}
+	dockerfile := d.Project + "/" + DockerfileName
+	if _, err := os.Stat(filepath.Join(root, d.Project, DockerfileName)); err != nil {
+		out = append(out, Problem{Path: path, Rule: "R-001",
+			Message: fmt.Sprintf("build_paths is set but %s does not exist: the image is built from it (ADR-0009)", dockerfile)})
+	}
+	return out
 }
 
 // FindRoot walks up from start to the nearest folder that holds .git (a

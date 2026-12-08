@@ -271,7 +271,11 @@ How it works:
 - **Which service deploys.** Each Railway service's watch paths are its
   project's folder and `platform/lib/`, printed from the description by
   `platformctl railway plan` and compared by the daily verification, so a
-  change to one project redeploys only that project.
+  change to one project redeploys only that project. A service whose image
+  is built from the repository's root names the paths it is built from in
+  `build_paths`; its root folder is then `/`, its Dockerfile path
+  `<project>/Dockerfile`, and its watch paths its folder and those paths
+  (ADR-0009, accepted 2026-12-08).
 - **Keys in CI (R-006, R-039).** The repository has two GitHub
   environments, `development` and `production` (ADR-0005), both usable only
   by workflows running on `main`. Each holds its own set of secrets under

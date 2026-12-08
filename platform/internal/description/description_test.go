@@ -344,6 +344,74 @@ func TestR003S15FalseAndEmptyAreAcceptedWithTargetNone(t *testing.T) {
 	}
 }
 
+// rootBuild writes a Railway description with build_paths and, unless
+// told not to, the files the paths and the Dockerfile name.
+func rootBuild(t *testing.T, root string, paths []string, withFiles bool) {
+	t.Helper()
+	lines := []string{"build_paths:"}
+	for _, p := range paths {
+		lines = append(lines, "  - "+p)
+	}
+	write(t, root, "alpha/platform.yaml", railwayYAML("alpha", 64, lines...))
+	if withFiles {
+		write(t, root, "alpha/Dockerfile", "FROM scratch\n")
+		write(t, root, "platform/lib/python/x.py", "\n")
+		write(t, root, "evals/harness/requirements.lock", "\n")
+	}
+}
+
+// TestR001BuildPathsThatExistAreAccepted proves ADR-0009: a Railway
+// description with build_paths, whose paths and Dockerfile exist, is valid.
+func TestR001BuildPathsThatExistAreAccepted(t *testing.T) {
+	root := t.TempDir()
+	rootBuild(t, root, []string{"platform/lib/python/**", "evals/harness/requirements.lock"}, true)
+	if res := check(t, root, Options{}); len(res.Problems) != 0 {
+		t.Fatalf("got %v", lines(res.Problems))
+	}
+}
+
+// TestR001BuildPathsMustExist proves ADR-0009: a path that names nothing,
+// and a missing Dockerfile, are each reported.
+func TestR001BuildPathsMustExist(t *testing.T) {
+	root := t.TempDir()
+	rootBuild(t, root, []string{"platform/lib/python/**", "nowhere/**"}, false)
+	res := check(t, root, Options{})
+	if !hasProblem(res.Problems, "R-001", "nowhere/**", "names nothing") ||
+		!hasProblem(res.Problems, "R-001", "alpha/Dockerfile does not exist") {
+		t.Fatalf("got %v", lines(res.Problems))
+	}
+}
+
+// TestR001BuildPathsStayInTheRepository proves ADR-0009: `..` is refused by
+// the tool, and a leading `/` or a `**` that is not last by the schema.
+func TestR001BuildPathsStayInTheRepository(t *testing.T) {
+	root := t.TempDir()
+	rootBuild(t, root, []string{"platform/../../etc/**"}, true)
+	if res := check(t, root, Options{}); !hasProblem(res.Problems, "R-001", "no `.` or `..` parts") {
+		t.Fatalf("got %v", lines(res.Problems))
+	}
+	for _, bad := range []string{"/platform/lib/**", "platform/**/lib", "platform/*"} {
+		root := t.TempDir()
+		rootBuild(t, root, []string{bad}, true)
+		if res := check(t, root, Options{}); !hasProblem(res.Problems, "R-001", "build_paths") {
+			t.Errorf("%q: got %v", bad, lines(res.Problems))
+		}
+	}
+}
+
+// TestR003BuildPathsOnlyOnRailway proves ADR-0009 with R-003: the field is
+// not applicable to Vercel and refused with the target none.
+func TestR003BuildPathsOnlyOnRailway(t *testing.T) {
+	root := t.TempDir()
+	write(t, root, "alpha/platform.yaml", vercelYAML("alpha", "build_paths: [platform/lib/python/**]"))
+	write(t, root, "beta/platform.yaml", noneYAML("beta", "build_paths: [platform/lib/python/**]"))
+	res := check(t, root, Options{})
+	if !hasProblem(res.Problems, "R-003", "build_paths is not applicable to Vercel") ||
+		!hasProblem(res.Problems, "R-003", "build_paths is not applicable to a project with target none") {
+		t.Fatalf("got %v", lines(res.Problems))
+	}
+}
+
 // TestR003VercelRefusesAlwaysOn proves R-003 (S-5): always_on true on Vercel
 // is refused as not applicable to Vercel.
 func TestR003VercelRefusesAlwaysOn(t *testing.T) {
