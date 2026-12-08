@@ -2,6 +2,13 @@
 
 Newest first. Format is described in ../shared/CONVENTIONS.md.
 
+## 2026-12-08
+
+- Proposed: amendment S-7, R-081, a project's disclosures beside its eval
+  results, from a file the project keeps (`<project>/evals/DISCLOSURES.md`,
+  P-021). The owner chose the approach in chat. Slice 2 (T-18 to T-22)
+  started at the owner's request relayed by the coordinating session.
+
 ## 2026-12-07
 
 - Decided: amendment S-5 approved by the owner in chat ("Approve S-5"):
