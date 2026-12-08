@@ -65,6 +65,15 @@ Three things follow from that rule:
   and evaluated in the gate and never deployed, such as `evals` (platform
   S-15 to R-003, approved by the owner in platform's chat, "Approve
   both"; workspace pull request 263). `evals`, `ask-boris` and `site`
+  agreed by message on 2026-12-08. Amended again on 2026-12-08,
+  still `schema_version: 1`: the optional field `build_paths`, for a
+  Railway service whose image is built from the repository's root, from
+  the project's own Dockerfile; it lists the repository paths besides the
+  project's folder that the image is built from, and they become the
+  service's watch paths (platform ADR-0009, accepted by the owner in
+  platform's chat, "Accept ADR-0009"; workspace pull requests 281 and
+  282; asked for by `ask-boris`, its OQ-039). A description without the
+  field means what it meant before. `evals`, `ask-boris` and `site`
   agreed by message on 2026-12-08.
 - **C-005** does not list `platform` as a consumer. The deploy gate reads only
   whether an eval run passed or failed (owner, platform OQ-023).
