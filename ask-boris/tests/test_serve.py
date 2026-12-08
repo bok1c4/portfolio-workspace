@@ -2,9 +2,10 @@
 the image (design task T-14, its later part; docs/design.md, "Deployment
 and operations": "Start", "The server", "In the image").
 
-SPEC.md R-039 and R-017 (the start-up checks, T-12, run before anything
-is served), R-024 (nothing is contacted at start), R-027 and R-044 (the
-server's options), and R-018 (the passages are the pinned ones).
+SPEC.md R-017 (the start-up checks, T-12, run before anything is served),
+R-039 (production on the fixed checks: the eval set is not read, S-66),
+R-024 (nothing is contacted at start), R-027 and R-044 (the server's
+options), and R-018 (the passages are the pinned ones).
 
 The server itself is never started here: `serve.main` is given a stand-in
 for it. Nothing leaves the machine and no real key is used.
@@ -24,14 +25,6 @@ cases:
     requirements: [R-002]
     entry_point: answer
     checks: [outcome_is]
-"""
-
-STAGE_B = """\
-cases:
-  - id: e3-01
-    requirements: [R-001]
-    entry_point: answer
-    checks: [outcome_is, supported_by_sources]
 """
 
 # A made-up address in a range reserved for documentation: never reached.
@@ -54,7 +47,6 @@ def _passages(*, synthetic=False):
 @pytest.fixture
 def folder(tmp_path):
     """The project's folder as the image holds it."""
-    (tmp_path / "evals").mkdir()
     (tmp_path / "sources").mkdir()
     (tmp_path / "sources" / "index-version").write_text("v-recorded\n", encoding="utf-8")
     image.write(_passages(), tmp_path / image.PASSAGES)
@@ -71,8 +63,10 @@ class Server:
         self.runs.append((app, options))
 
 
-def _start(folder, eval_set=STAGE_B, **environ):
-    (folder / "evals" / "eval-set.yaml").write_text(eval_set, encoding="utf-8")
+def _start(folder, eval_set=None, **environ):
+    if eval_set is not None:
+        (folder / "evals").mkdir(exist_ok=True)
+        (folder / "evals" / "eval-set.yaml").write_text(eval_set, encoding="utf-8")
     environ = {"PLATFORM_ENVIRONMENT": "production", "DATABASE_URL": KEY, "PORT": "8123"} | environ
     environ = {k: v for k, v in environ.items() if v is not None}
     server = Server()
@@ -91,13 +85,22 @@ def no_connection(monkeypatch):
     monkeypatch.setattr(psycopg, "connect", refuse)
 
 
-# --- R-039 and R-017: the start-up checks run before anything is served -------------
+# --- R-039: production on the fixed checks (S-66) -----------------------------------
 
 
-def test_r039_production_with_an_eval_set_in_stage_a_does_not_serve(folder, capsys):
+def test_r039_production_with_an_eval_set_in_stage_a_serves(folder):
     code, server = _start(folder, eval_set=STAGE_A)
-    assert code == 2 and server.runs == []
-    assert "R-039" in capsys.readouterr().err
+    assert code == 0 and len(server.runs) == 1
+
+
+def test_r039_production_serves_with_no_eval_set_in_the_image(folder):
+    # The image no longer carries the eval set (docs/design.md, "In the image").
+    code, server = _start(folder)
+    assert code == 0 and len(server.runs) == 1
+    assert "EVAL_SET" not in vars(serve)
+
+
+# --- R-017: the start-up checks run before anything is served ------------------------
 
 
 def test_r017_production_with_a_synthetic_passage_in_the_image_does_not_serve(folder, capsys):
@@ -107,28 +110,28 @@ def test_r017_production_with_a_synthetic_passage_in_the_image_does_not_serve(fo
     assert "R-017" in capsys.readouterr().err
 
 
-def test_r039_an_environment_that_is_neither_does_not_serve(folder):
+def test_r017_an_environment_that_is_neither_does_not_serve(folder):
     code, server = _start(folder, PLATFORM_ENVIRONMENT="prod")
     assert code == 2 and server.runs == []
 
 
-def test_r039_without_the_images_passages_it_does_not_serve(folder, capsys):
+def test_r017_without_the_images_passages_it_does_not_serve(folder, capsys):
     (folder / image.PASSAGES).unlink()
     code, server = _start(folder)
     assert code == 2 and server.runs == []
     assert image.PASSAGES.name in capsys.readouterr().err
 
 
-def test_r039_production_in_stage_b_serves(folder):
+def test_r017_production_without_a_synthetic_passage_serves(folder):
     code, server = _start(folder)
     assert code == 0
     (run,) = server.runs
     assert run[0] is not None
 
 
-def test_r039_r017_development_serves_in_stage_a_with_synthetic_passages(folder):
+def test_r017_development_serves_with_synthetic_passages(folder):
     image.write([*_passages(), *_passages(synthetic=True)], folder / image.PASSAGES)
-    code, server = _start(folder, eval_set=STAGE_A, PLATFORM_ENVIRONMENT="development")
+    code, server = _start(folder, PLATFORM_ENVIRONMENT="development")
     assert code == 0 and len(server.runs) == 1
 
 
@@ -158,7 +161,7 @@ def test_r024_without_the_serving_key_it_does_not_serve_and_names_the_key(folder
 
 
 def test_r044_no_key_is_printed_whatever_happens(folder, capsys):
-    _start(folder, eval_set=STAGE_A)
+    _start(folder, PLATFORM_ENVIRONMENT="prod")
     _start(folder)
     printed = capsys.readouterr()
     assert "not-a-real-password" not in printed.out + printed.err

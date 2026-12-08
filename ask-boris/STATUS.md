@@ -6,9 +6,9 @@
 | Gate | State |
 | --- | --- |
 | Brief | Approved 2026-12-04 |
-| Spec | Approved 2026-12-04; amended the same day, S-1 to S-17, on 2026-12-05, S-18 to S-24 and S-26, S-27, on 2026-12-06, S-29 to S-34, and on 2026-12-07, S-39, S-44, S-45 and the later ones in docs/spec-amendments.md, to S-63 and S-65 (C-015 agreed in S-59; retrieval and answering after the sixth to eighth runs in S-61 to S-63; C-016 agreed in S-65) |
+| Spec | Approved 2026-12-04; amended the same day, S-1 to S-17, on 2026-12-05, S-18 to S-24 and S-26, S-27, on 2026-12-06, S-29 to S-34, and on 2026-12-07, S-39, S-44, S-45 and the later ones in docs/spec-amendments.md, to S-63, S-65 and S-66 (C-015 agreed in S-59; retrieval and answering after the sixth to eighth runs in S-61 to S-63; C-016 agreed in S-65; go-live on the fixed checks in S-66) |
 | Design document | Approved 2026-12-05; amended the same day, S-25 and S-28, on 2026-12-06 with S-29 to S-37, and on 2026-12-07 with S-38 to S-43, to meet C-011 version 0.2, and S-44 and S-46 |
-| Code | In progress: T-01 to T-10, T-11 (telemetry half), T-13, T-14 (first part) and T-16 merged; T-11, T-12 and T-14's start program in review; the rest waits on the owner's material, on C-011 and on the eval set |
+| Code | In progress: T-01 to T-13, T-14 (first part, the start program and the image's passages) and T-16 merged; T-12 changed for S-66 in review (pull request 277); the rest waits on the owner's material, on C-011 and on the eval set |
 | Eval set and published result | None |
 | Live deployment | None |
 
@@ -34,13 +34,13 @@ call, no real database, nothing deployed.
 | T-10 HTTP layer, the rest | Merged (pull requests 126, 139) | `ask_boris/service.py`, on Starlette, with `requirements.lock` for it and Uvicorn: both requests of C-006, the checks in order, the 64 KiB limit (S-26), the address, the response at second 55 (S-39; 58 until 2026-12-07), a ready check that uses no database (S-29). Not in it, waiting on the database: the day's numbers and telemetry (T-11), the start-up checks (T-12), the program that reads the settings and starts the server (T-14). Open: OQ-060 |
 | T-03 Pin file and sources | Merged: the reader (pull request 173), the profile (212, 219), the pin file (214) and later pin moves (248) | `ask_boris/sources.py`: the pin file's form and the source reader with its three checks. `sources/sources.yaml`: this repository at a commit that holds the profile and the planted synthetic file (the one move outside OQ-038's rule the owner allowed on 2026-12-07), the profile, the planted file for development only, and the owner's six repositories with the files the owner chose (OQ-017), without change logs and open-question files (S-44). 2,512 passages, an estimate of 387.4 units, a maximum of 600. The site's pages wait on T-18. Readings: OQ-064 |
 | T-05 Postgres half | Merged | `PostgresStore` in `ask_boris/store.py` and its migration in `ask_boris/migration.py`, on psycopg 3: the same tests as the in-memory store, run against the throwaway Postgres of C-011, rule C011-21, which the test command now starts (S-43); the serving role's rights (S-42); at most five connections at once (S-38); a connection only inside `opened()`, which a retrieval and an update each use once. Readings: OQ-068. Not in it: where the migration and the store are called for a real eval run and the deploy (T-13, T-14) |
-| The day's numbers of T-11 | In review | `ask_boris/day_numbers.py`, the `daily_numbers` table and its view `daily_numbers_by_day` in the migration, `add_question` and `day_rows` on both stores, and the write in the HTTP layer: within 5 seconds, never holding the response back (S-32, S-38, S-39, S-41). Readings: OQ-083. Open: OQ-041, OQ-027 |
+| The day's numbers of T-11 | Merged (pull request 259) | `ask_boris/day_numbers.py`, the `daily_numbers` table and its view `daily_numbers_by_day` in the migration, `add_question` and `day_rows` on both stores, and the write in the HTTP layer: within 5 seconds, never holding the response back (S-32, S-38, S-39, S-41). Readings: OQ-083. Open: OQ-041, OQ-027 |
 | T-11, telemetry half | Merged (pull request 160) | Every request traced through platform's helper (R-033). Open: OQ-063 |
-| T-12 Start-up checks | In review | `ask_boris/startup.py`: in production, refuses to start when the eval set holds no judged check for R-001 (R-039) or a passage in the image is synthetic (R-017); refuses an environment that is neither. It reads only what it is given; the start program that reads the image and calls it is T-14 |
+| T-12 Start-up checks | Merged (pull request 259); changed for S-66 in review (pull request 277) | `ask_boris/startup.py`: in production, refuses to start when a passage in the image is synthetic (R-017); refuses an environment that is neither. Since S-66 it no longer reads the eval set (R-039). It reads only what it is given; the start program that reads the image and calls it is T-14 |
 | T-13 Eval set, entry points | Merged: the entry points (pull request 184) and the eval set; real runs on `main` since 2026-12-07 | `ask_boris/evals.py`: `prepare`, `retrieve` and `answer`, on the in-memory store over a made-up fixture only in a dry run (S-37). `evals/eval-set.yaml`: 55 cases, stage A, approved by the owner on 2026-12-07; it passes the harness's dry run, and the version command keeps its expected sources at the pins and its stated maximum at the rule (OQ-069). `sources/example-questions.yaml` (C006-14). The real-run half, on the development database (S-37), in review with T-14's first part. Readings: OQ-067 |
-| T-14 Image, first eval run | First part merged (pull request 230); the start program and the image's passages in review: the eval command runs on `main`; the first real run failed on quality (29 of 55; OQ-071 to OQ-076) | Later part, which waits: the Railway image, the program that starts the service, its keys in `platform.yaml`, the deploy step and the production index update (OQ-039, OQ-043). In review: `ask_boris.serve`, which reads its settings, runs the start-up checks and starts the server with no access log and no trust in proxy headers, and `ask_boris.image`, which writes the pinned passages the image holds (`build/passages.json`). Still waiting: the Dockerfile (OQ-039), the key names in `platform.yaml` (after the Railway service, R-039), the deploy step and the production index update (OQ-043) |
+| T-14 Image, first eval run | First part merged (pull request 230); the start program and the image's passages merged (pull request 259): the eval command runs on `main`; the first real run failed on quality (29 of 55; OQ-071 to OQ-076) | Later part, which waits: the Railway image, the program that starts the service, its keys in `platform.yaml`, the deploy step and the production index update (OQ-039, OQ-043). Merged: `ask_boris.serve`, which reads its settings, runs the start-up checks and starts the server with no access log and no trust in proxy headers, and `ask_boris.image`, which writes the pinned passages the image holds (`build/passages.json`). Still waiting: the Dockerfile (OQ-039), the key names in `platform.yaml` (after the Railway service, which is created at the owner's word, R-039), the deploy step and the production index update (OQ-043) |
 | T-15, T-19 Measuring and tuning | Wait on T-14 | |
-| T-17 Go-live on the fixed checks | Waits on the owner's approval of S-66 (OQ-085, proposed), then the deploy step (OQ-043) and the Dockerfile (OQ-039) | Until S-66 is approved, R-039 as written keeps production waiting on stage B |
+| T-17 Go-live on the fixed checks | In review: the start-up check no longer refuses stage A, and a test holds the disclosure (pull request 277). Waits on the deploy step (OQ-043), the Dockerfile (OQ-039) and the owner's word | S-66, approved 2026-12-08 (OQ-085) |
 | T-20 Stage B, judged checks | Waits on a verified judge and the owner's labels (evals OQ-072) | S-64's second part, parked. After S-66 it no longer holds back going live |
 | T-18 Reader for the site's pages | Waits on `site` | How pages map to addresses (OQ-017 (c)) |
 
@@ -55,9 +55,8 @@ fails loudly once the eval command is added. The eval command comes with
 T-13 and T-14, the key names with T-14.
 
 Also to know: `platformctl railway plan` now lists a service for
-`ask-boris`. It is not to be created before the eval set has reached stage
-B (SPEC.md R-039). Under S-66 (proposed, OQ-085) that changes: once S-66 is
-approved, it is created at the owner's word.
+`ask-boris`. Since S-66 (SPEC.md R-039, OQ-085) it no longer waits on
+stage B: it is created at the owner's word.
 
 SPEC.md is approved, with amendments S-1 to S-34: 47 requirements. The
 design was approved on 2026-12-05 and amended the same day (S-25, S-28).
@@ -91,10 +90,9 @@ For the build:
   is at version 0.6 since 2026-12-07, which lets development send material
   the owner has published (C009-29; this project agreed). The
   harness behind C-005 has a dry run; a real run is not built yet.
-- Going live waits on a verified judge: the owner's labelled answers, and a
-  judge model allowed by `platform` and verified by `evals` (OQ-035).
-  **Proposed, S-66 (OQ-085):** go live on the fixed checks instead. The
-  disclosures would say that no judge measures R-001 or R-008. This waits on
-  the owner's approval.
+- Going live no longer waits on a judge (S-66, OQ-085, reversing OQ-035).
+  It goes live on the fixed checks, and `evals/DISCLOSURES.md` says that no
+  judge measures R-001 or R-008. Stage B follows once a judge is verified
+  (T-20).
 - Nothing is measured; every starting value is to be set again after the
   first runs (OQ-033).

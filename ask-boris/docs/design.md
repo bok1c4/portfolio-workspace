@@ -83,8 +83,8 @@
 - Amended: 2026-12-08, change S-65, approved by the owner through the
   coordinating session ("Yes, approve S-65 and merge 268"): this project
   agrees to C-016, eval disclosures ("Interfaces to other projects")
-- Proposed, not approved: change S-66, go-live on the fixed checks. It
-  touches "Start", "In the image", "Railway settings", "Going live", the
+- Amended: 2026-12-08, with spec amendment S-66, approved by the owner in
+  chat ("Approve as drafted"): go-live on the fixed checks. It touches "Start", "In the image", "Railway settings", "Going live", the
   first risk, the row of R-039 and the tasks T-17 and T-20
 - Last updated: 2026-12-08
 - Revised: 2026-12-05, four times, after rounds of independent review. What
@@ -752,7 +752,7 @@ limit before each call (C-009, rule C009-25), which is why both calls set
 | R-036 Retrieval finds the source | Retriever (ADR-0002); the `retrieve` entry point | T-07, T-13 |
 | R-037 Answers are short | Rules of call 2; whole lines left out beyond the limit | T-09 |
 | R-038 A request from elsewhere is refused before any model call | HTTP layer: `Origin` and content type checked first; no database write either | T-10 |
-| R-039 Production on the fixed checks, with what they do not measure disclosed (S-66, proposed) | Before S-66: the service refuses to start in production when the eval set in its image holds no judged check. After S-66: that refusal is removed. A test reads the eval set and `evals/DISCLOSURES.md` together and holds the disclosure while no judged check counts | T-12, T-14, T-17 |
+| R-039 Production on the fixed checks, with what they do not measure disclosed | The start-up check no longer looks at the eval set (S-66). A test reads the eval set and `evals/DISCLOSURES.md` together and holds the disclosure while no judged check counts | T-12, T-14, T-17 |
 | R-040 Failures are told apart | Result wording for every other failure, including an index that lacks the build's version (S-20) | T-02, T-08 |
 | R-041 Removed sources leave the index | A removed source is not in the new version's list; the serving process reads only its version | T-06 |
 | R-042 A question ends within 60 seconds | HTTP layer's wait; the pipeline's deadline. What follows a forced response is bounded by S-19 | T-08, T-10 |
@@ -942,9 +942,9 @@ A change to either is a change to what the eval set measures, so it goes
 through the gate like code.
 
 **In the image.** Code, the passages with their hashes and the index
-version (no embeddings) and the example questions. Before S-66 (proposed)
-it also held the eval set, for the start-up check of R-039; after S-66 that
-check is gone and the eval set is left out. No key, no embedding, no database content.
+version (no embeddings) and the example questions. Until S-66 it also held
+the eval set, for the start-up check of R-039; that check is gone, so the
+eval set is left out. No key, no embedding, no database content.
 
 ## Test strategy
 
@@ -1019,9 +1019,8 @@ including a hostile one; only the eval set shows what real models do
 - **Start.** Read settings. Refuse to start in production when any
   passage in the image is synthetic (R-017), and refuse an environment
   that is neither development nor production. Then serve. Nothing is
-  contacted. Until S-66 (proposed) is approved and built, the service also
-  refuses production when the eval set in the image holds no judged check
-  for R-001. S-66 removes that refusal (R-039).
+  contacted. Until S-66 the service also refused production when the eval
+  set held no judged check for R-001; that refusal is removed (R-039).
 - **Ready.** `GET /v1/ready` answers 200 with `{"ready": true}` from the
   running process alone. It calls no model and opens no database
   connection (S-29).
@@ -1029,8 +1028,8 @@ including a hostile one; only the eval set shows what real models do
   setting can put the service to sleep (R-024). The page's ready check
   wakes it.
 - **Railway settings.** Typed by the owner from `platformctl railway
-  plan`, as for the sample service. The service is created only after
-  S-66 is approved, and at the owner's word (R-039).
+  plan`, as for the sample service. The service is created at the owner's
+  word (R-039, S-66).
 - **Going live** needs, beyond this design: C-011 with a production
   database; the production keys on the host; the deploy step that updates
   the index; the site's "Ask" page; and an eval run on `main` that met
@@ -1091,7 +1090,7 @@ start once this design is approved.
 | T-14 | Image and deploy description; first eval run in development | R-023, R-025, R-035, R-039 | C-011 in development; the `evals` harness; the eval job (P-010); OQ-039 |
 | T-15 | Measure in development and on Railway: units per question and per update, time, memory, wake, connection time; set the starting values again | R-021, R-022, R-023, R-043 | T-14. Ends in a change to the spec the owner approves (OQ-033) |
 | T-16 | The fake service for the site's tests of C-006: each of the seven results and the answer of the ready check, on the standard library, with a delay for either (S-34) | R-046 | T-02. Handed to the site once C-006 is Active and its form is agreed (OQ-045) |
-| T-17 | Go-live on the fixed checks (S-66): the start-up check no longer refuses stage A; the test of the disclosure; the Railway service; the first production deploy | R-039 | The owner's approval of S-66; the deploy step (OQ-043); the Dockerfile (OQ-039); the owner's word |
+| T-17 | Go-live on the fixed checks (S-66): the start-up check no longer refuses stage A; the test of the disclosure; the Railway service; the first production deploy | R-039 | The deploy step (OQ-043); the Dockerfile (OQ-039); the owner's word |
 | T-18 | Reader for the site's pages | R-004, R-017 | OQ-017 (c); the site's page addresses (site OQ-019) |
 | T-19 | Write the rules of both calls so that real models produce the line grammar; measure in development how often a line is dropped, per form; adjust the rules, never the grammar's guarantee | R-001, R-006, R-009 | T-14 |
 | T-20 | Stage B: judged checks on four cases (S-64's second part) | R-001, R-008 | A verified judge; the owner's labels (evals OQ-072); the owner's approval of the spec change (S-17) |

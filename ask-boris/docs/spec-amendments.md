@@ -1690,16 +1690,18 @@ each with its date and the amendment or contract version that made it.
 Each such change adds its line in the pull request that makes it.
 
 
-## S-66 (proposed, not approved): ask-boris goes live on the fixed checks
+## S-66: ask-boris goes live on the fixed checks
 
-**Proposed, awaiting the owner's approval.** Drafted on 2026-12-08 at the
-coordinating session's request ("Yes, ask it"). The owner's decision on
+Approved by the owner in chat on 2026-12-08: "Approve as drafted", in reply
+to "Approve S-66 and its four recommendations?". The approval covers the
+wording below and the four recommendations of OQ-085. Drafted on
+2026-12-08 at the coordinating session's request ("Yes, ask it"). The owner's decision on
 direction was given in the `evals` session on 2026-12-08: "drop the
 requirement", in reply to the option "change ask-boris's R-039 so it can go
 live with fixed checks only, without the judge". This reverses the owner's
 answer to OQ-035 (2026-12-04) and their "Keep R-039" of 2026-12-08. The
 wording below is a draft, and the owner approves or changes it. The
-reasoning and the questions are in OQ-085.
+reasoning and the answers are in OQ-085.
 
 Why: no judge is verified, and none can be until the owner labels answers
 case by case (evals OQ-072, open again). R-039 kept `ask-boris` out of
@@ -1741,8 +1743,8 @@ to say plainly what those do not measure.
 
 ### The code that follows the approval
 
-Nothing is built before the owner approves this amendment. After approval,
-tests come first:
+Built after the approval, in the same pull request (workspace pull request
+277), tests first:
 
 - **`ask_boris/startup.py` (T-12):**
   - the production refusal "the eval set holds no judged check for R-001
@@ -1770,6 +1772,7 @@ tests come first:
 - **C-006.** Its version stays `0.x` until the service is first deployed
   (R-039). That still holds under the new wording.
 - **The eval set.** No case and no threshold changes.
-- **The brief.** See OQ-085, question 4.
+- **The brief.** G-5 stays as written and is met in part until stage B
+  (OQ-085, question 4).
 - **Outside this folder.** D-068 says `ask-boris` is not deployed before a
   verified judged check. It is the coordinating session's to change (P-012).
