@@ -80,6 +80,9 @@
   ask it"): a reply cut at the output limit is read up to the cut and not
   retried; 6 passages again; each line of an answer answers the question
   ("Retrieval", "Call 2")
+- Amended: 2026-12-08, change S-65, approved by the owner through the
+  coordinating session ("Yes, approve S-65 and merge 268"): this project
+  agrees to C-016, eval disclosures ("Interfaces to other projects")
 - Last updated: 2026-12-08
 - Revised: 2026-12-05, four times, after rounds of independent review. What
   changed, finding by finding, is in ../CHANGELOG.md.
@@ -778,6 +781,7 @@ Not fully met by this design, said plainly:
 | C-010 Eval result | Not a consumer | The harness publishes; this project supplies cases and outputs | |
 | C-012 Published numbers | Not a consumer yet | The day's numbers are kept in the database; how they reach the site is open | No schema (OQ-027) |
 | C-015 Other repositories | Provides, to `site` | `sources/sources.yaml` as the pin file already is (ADR-0003): each entry of kind `other_repository` names a public repository, its commit and its include patterns. The site reads those entries and nothing else, so the file's other entries and fields may change without the site. `tests/test_pin_file.py` holds the list of repositories and patterns, so a change to them is a reviewed change | Agreed by this project on 2026-12-07 (S-59); Active once the coordinating session records it (D-069) |
+| C-016 Eval disclosures | Provides, to `site` | `evals/DISCLOSURES.md`, plain Markdown, which the site shows whole (site R-081). A relaxation, a case changed after a failed run, or a post-reading change to the feature adds its line in the same pull request | Agreed by this project on 2026-12-08 (S-65); Active once the coordinating session records it (D-069) |
 
 A consumer builds against a contract only once it is Active, and a
 provider may build its own side of a Proposed one once its approved spec

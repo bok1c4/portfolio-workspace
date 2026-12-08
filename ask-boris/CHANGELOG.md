@@ -4,6 +4,9 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-08
 
+- Changed: S-65, approved by the owner through the coordinating session
+  ("Yes, approve S-65 and merge 268"): this project agrees to C-016, eval
+  disclosures, in the "Interfaces" tables of SPEC.md and docs/design.md.
 - Added: `evals/DISCLOSURES.md`, at the owner's word through the
   coordinating session ("Yes, do that"): every relaxation of a check,
   every case changed after a failed run, the settings that make a run
