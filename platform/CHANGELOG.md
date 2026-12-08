@@ -4,6 +4,10 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-08
 
+- Changed: ADR-0010 accepted: the release job of R-083 (OQ-085). The
+  C-001 field `release` takes effect once `evals`, `ask-boris` and `site`
+  agree.
+  Decided: the owner, in chat on 2026-12-08 ("Accept ADR-0010").
 - Added: ADR-0010, Proposed: the design of R-083. A gate job
   `release (<project>)` in `production` runs a project's release command
   after its eval run and the key check passed, with the production keys and

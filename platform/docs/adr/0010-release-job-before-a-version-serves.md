@@ -1,8 +1,8 @@
 # ADR-0010: A release job in the gate runs before a new version serves
 
-- Status: Proposed. Written at the owner's word in chat ("Approve S-16,
-  option 1", 2026-12-08), which approved R-083; for the owner's acceptance
-  as an amendment of the design.
+- Status: Accepted 2026-12-08 by the owner in chat ("Accept ADR-0010"),
+  as an amendment of the design. Written at the owner's word in chat
+  ("Approve S-16, option 1", 2026-12-08), which approved R-083.
 - Date: 2026-12-08
 - Amends: the list of jobs in `gate.yml`'s header and the design's job
   table ("Deploy"); `platformctl changed`, which also counts a project's
@@ -139,4 +139,5 @@ Railway deploys it (R-004, R-005), and under R-083 it would run no release.
 - Estimate: one pull request of about 250 lines with tests (the field,
   `changed`, the job, `release.yml`, `release-step.sh`, the checks); its
   merge touches `.github/`, so it starts `ask-boris`'s eval run (about 275
-  units). Built after the owner accepts this record.
+  units). The C-001 field takes effect once `evals`, `ask-boris` and
+  `site` agree.
