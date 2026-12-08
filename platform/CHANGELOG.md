@@ -4,6 +4,7 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-08
 
+- Added: ADR-0008, Proposed: a job `judge (evals)` and its `publish (judge)` run the `evals` project's judge measurement before every other project's eval job on the same commit (evals P-010 (5); OQ-083). Written at the owner's word ("Approve both"); nothing built until it is accepted.
 - Added: the design for stage 2, `docs/design-stage-2.md` (OQ-082): k3s
   without its ingress and load balancer; Argo CD managing itself and
   everything else from `platform/cluster/`; sealed secrets with the
