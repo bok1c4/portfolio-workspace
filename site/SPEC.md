@@ -1602,7 +1602,7 @@ site built from them is live.
 | R-067 Requests only where the privacy note says | Test | In part: scripts come from the site; bok1c4/prtf#32, merged |
 | R-068 Pages only from the named sources | Test | Written; bok1c4/prtf#28, merged |
 | R-069 Older results are left to their files | Test | Written; bok1c4/prtf#51, merged |
-| R-081 Disclosures beside the results | Test | Written; bok1c4/prtf#52, open |
+| R-081 Disclosures beside the results | Test | Written; bok1c4/prtf#52, merged |
 | R-070 The projects shown | Test | In part; bok1c4/prtf#42, merged; the crypto store off the CV in bok1c4/prtf#44, merged; other repositories wait on C-015 |
 | R-071 An architecture page for each other repository | Test | Not written |
 | R-072 Source and version of an other project's page | Test | Not written |
