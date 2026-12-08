@@ -50,7 +50,8 @@ Check STATUS.md before starting work.
 ## Cross-project decisions that bind this project
 
 Accepted by the owner on 2026-12-03. Full text in ../shared/DECISIONS.md; interfaces
-in ../shared/CONTRACTS.md (all currently Proposed).
+in ../shared/CONTRACTS.md, which gives each one's status. The fuller list is in
+BRIEF.md.
 
 - One Odoo instance, with a separate database per project (D-004).
 - Writes to Odoo only through odoo-copilot's MCP server, never directly
