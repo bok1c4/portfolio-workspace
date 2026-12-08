@@ -662,5 +662,6 @@ shows (R-019). Task T-36, built in `bok1c4/prtf` pull request 46.
   - Given a result whose `reason_detail` says "after 6 of 20 cases", when
     the run's page is read, then that sentence is shown as written, and
     no score is.
-- Verified by: test (`tests/build/run-page.test.ts` in the site's
-  repository checks all three).
+- Verified by: test. `tests/build/run-page.test.ts` in the site's
+  repository checks the first two; a test for the third is added once
+  this amendment is approved.
