@@ -1,0 +1,12 @@
+# Shows: a `build_paths` entry written from the file system's root.
+# Expected: rejected by the SCHEMA (each entry is a path inside the
+# repository, with no leading `/`).
+# Illustrates: R-001, ADR-0009.
+schema_version: 1
+project: sample-api
+service: sample-api
+target: railway
+tests: make test
+memory_budget_mb: 64
+build_paths:
+  - /platform/lib/python/**

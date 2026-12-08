@@ -1,0 +1,12 @@
+# Shows: a Vercel description with `build_paths`, which only a Railway
+# service built from the repository's root uses (ADR-0009).
+# Expected: accepted by the SCHEMA; rejected by the TOOL (platformctl
+# validate): "build_paths is not applicable to Vercel".
+# Illustrates: R-003, ADR-0009.
+schema_version: 1
+project: sample-web
+service: sample-web
+target: vercel
+tests: npm test
+build_paths:
+  - platform/lib/python/**

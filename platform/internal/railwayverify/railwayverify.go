@@ -42,7 +42,10 @@ type Service struct {
 	Sleeping      bool
 	WatchPatterns []string
 	RootDirectory string
-	Image         string // set when the service runs an image, not a repository
+	// DockerfilePath is the Dockerfile Railway builds from, relative to the
+	// root folder; empty when Railway reports none.
+	DockerfilePath string
+	Image          string // set when the service runs an image, not a repository
 }
 
 // Trigger is a deploy trigger of the environment.
@@ -123,6 +126,9 @@ func Compare(plans []railwayplan.Plan, acc Account) Result {
 		}
 		if norm(s.RootDirectory) != norm(p.RootFolder) {
 			add(s.Name, fmt.Sprintf("root folder is %q, the plan says %q", norm(s.RootDirectory), p.RootFolder), "R-001")
+		}
+		if p.DockerfilePath != "" && norm(s.DockerfilePath) != norm(p.DockerfilePath) {
+			add(s.Name, fmt.Sprintf("Dockerfile path is %q, the plan says %q", norm(s.DockerfilePath), p.DockerfilePath), "R-001")
 		}
 		if !sameSet(s.WatchPatterns, p.WatchPaths) {
 			add(s.Name, fmt.Sprintf("watch paths are %v, the plan says %v", s.WatchPatterns, p.WatchPaths), "R-001")
@@ -212,12 +218,13 @@ func (c Client) Read(ctx context.Context) (Account, error) {
 				SleepApplication *bool    `json:"sleepApplication"`
 				WatchPatterns    []string `json:"watchPatterns"`
 				RootDirectory    *string  `json:"rootDirectory"`
+				DockerfilePath   *string  `json:"dockerfilePath"`
 				Source           *struct {
 					Image *string `json:"image"`
 				} `json:"source"`
 			} `json:"serviceInstance"`
 		}
-		q := fmt.Sprintf(`{ serviceInstance(environmentId: %q, serviceId: %q) { sleepApplication watchPatterns rootDirectory source { image } } }`, c.Environment, e.Node.ID)
+		q := fmt.Sprintf(`{ serviceInstance(environmentId: %q, serviceId: %q) { sleepApplication watchPatterns rootDirectory dockerfilePath source { image } } }`, c.Environment, e.Node.ID)
 		if err := c.query(ctx, "serviceInstance", q, &si); err != nil {
 			return Account{}, err
 		}
@@ -229,6 +236,9 @@ func (c Client) Read(ctx context.Context) (Account, error) {
 			s.WatchPatterns = i.WatchPatterns
 			if i.RootDirectory != nil {
 				s.RootDirectory = *i.RootDirectory
+			}
+			if i.DockerfilePath != nil {
+				s.DockerfilePath = *i.DockerfilePath
 			}
 			if i.Source != nil && i.Source.Image != nil {
 				s.Image = *i.Source.Image

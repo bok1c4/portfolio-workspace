@@ -100,7 +100,7 @@ func TestR026EachDifferenceIsNamedWithItsRule(t *testing.T) {
 func fakeRailway(t *testing.T, override map[string]string) *httptest.Server {
 	answers := map[string]string{
 		"project(":         `{"data":{"project":{"workspaceId":"ws-1","services":{"edges":[{"node":{"id":"s1","name":"probe"}}]},"volumes":{"edges":[]}}}}`,
-		"serviceInstance(": `{"data":{"serviceInstance":{"sleepApplication":true,"watchPatterns":["/platform/**","/platform/lib/**"],"rootDirectory":"/platform","source":{"image":null}}}}`,
+		"serviceInstance(": `{"data":{"serviceInstance":{"sleepApplication":true,"watchPatterns":["/platform/**","/platform/lib/**"],"rootDirectory":"/platform","dockerfilePath":"examples/probe/Dockerfile","source":{"image":null}}}}`,
 		"environment(":     `{"data":{"environment":{"deploymentTriggers":{"edges":[{"node":{"branch":"main","checkSuites":true,"serviceId":"s1"}}]}}}}`,
 		"workspace(":       `{"data":{"workspace":{"customer":{"usageLimit":{"softLimit":5,"hardLimit":10}}}}}`,
 	}
@@ -145,6 +145,10 @@ func TestR026ReadsTheRecordedAnswers(t *testing.T) {
 	}
 	if r := Compare([]railwayplan.Plan{probePlan}, acc); len(r.Problems) > 0 {
 		t.Fatalf("want no problem, got %s", joined(r.Problems))
+	} // Read back on 2026-12-05 (OQ-063 (h)); the probe's is set by hand and
+	// not in its plan, so only the reading is checked here (ADR-0009).
+	if len(acc.Services) != 1 || acc.Services[0].DockerfilePath != "examples/probe/Dockerfile" {
+		t.Errorf("Dockerfile path not read: %+v", acc.Services)
 	}
 }
 
@@ -168,5 +172,39 @@ func TestR026IdsMustBeRailwayIds(t *testing.T) {
 	_, err := Client{API: "http://127.0.0.1:1", Token: "t", Project: `x") { a } #`, Environment: envID}.Read(context.Background())
 	if !errors.Is(err, ErrRead) {
 		t.Fatalf("got %v", err)
+	}
+}
+
+// TestR001ARootBuildIsComparedWithItsDockerfile proves ADR-0009 for the
+// verification: a service built from the repository's root passes whether
+// Railway reports the root folder as "/" or as nothing, and fails when its
+// Dockerfile path or root folder differs from the plan.
+func TestR001ARootBuildIsComparedWithItsDockerfile(t *testing.T) {
+	plan := railwayplan.Plan{
+		Project: "ask-boris", Service: "api", RootFolder: railwayplan.RepositoryRoot,
+		DockerfilePath: "ask-boris/Dockerfile",
+		WatchPaths:     []string{"ask-boris/**", "platform/lib/python/**", "platform/config/**", "evals/harness/requirements.lock"},
+		Branch:         "main", Sleeping: true, WaitForCI: true, MemoryBudgetMB: 256,
+	}
+	account := func(root, dockerfile string) Account {
+		a := goodAccount()
+		a.Services = append(a.Services, Service{ID: "s2", Name: "api", Sleeping: true, RootDirectory: root,
+			DockerfilePath: dockerfile,
+			WatchPatterns:  []string{"/ask-boris/**", "/platform/lib/python/**", "/platform/config/**", "/evals/harness/requirements.lock"}})
+		a.Triggers = append(a.Triggers, Trigger{ServiceID: "s2", Branch: "main", CheckSuites: true})
+		return a
+	}
+	for _, root := range []string{"/", ""} {
+		if ps := Compare([]railwayplan.Plan{probePlan, plan}, account(root, "ask-boris/Dockerfile")).Problems; len(ps) != 0 {
+			t.Errorf("root %q: want no problem, got %s", root, joined(ps))
+		}
+	}
+	got := joined(Compare([]railwayplan.Plan{probePlan, plan}, account("/", "Dockerfile")).Problems)
+	if !strings.Contains(got, "api: Dockerfile path is \"Dockerfile\", the plan says \"ask-boris/Dockerfile\"") {
+		t.Errorf("a wrong Dockerfile path is not reported:\n%s", got)
+	}
+	got = joined(Compare([]railwayplan.Plan{probePlan, plan}, account("/ask-boris", "ask-boris/Dockerfile")).Problems)
+	if !strings.Contains(got, "api: root folder is \"ask-boris\"") {
+		t.Errorf("a project root folder for a root build is not reported:\n%s", got)
 	}
 }

@@ -94,3 +94,28 @@ func TestR026PlanJSONHasSleepingTrue(t *testing.T) {
 		t.Errorf("no plans must be [], got %q", empty)
 	}
 }
+
+// TestR001APlanForARootBuild proves ADR-0009: a description with
+// `build_paths` is built from the repository's root, from the project's
+// Dockerfile, and watched at its folder and those paths only.
+func TestR001APlanForARootBuild(t *testing.T) {
+	l := loaded("ask-boris", "railway", ptr(256))
+	l.Desc.BuildPaths = []string{"platform/lib/python/**", "platform/config/**", "evals/harness/requirements.lock"}
+	p := Build([]description.Loaded{l})[0]
+	if p.RootFolder != RepositoryRoot || p.DockerfilePath != "ask-boris/Dockerfile" {
+		t.Fatalf("root %q, Dockerfile %q", p.RootFolder, p.DockerfilePath)
+	}
+	want := []string{"ask-boris/**", "platform/lib/python/**", "platform/config/**", "evals/harness/requirements.lock"}
+	if !reflect.DeepEqual(p.WatchPaths, want) {
+		t.Fatalf("watch paths %v, want %v", p.WatchPaths, want)
+	}
+	text := Text([]Plan{p})
+	for _, frag := range []string{"root folder:    /\n", "dockerfile:     ask-boris/Dockerfile", "evals/harness/requirements.lock"} {
+		if !strings.Contains(text, frag) {
+			t.Errorf("text lacks %q:\n%s", frag, text)
+		}
+	}
+	if plain := Text(Build([]description.Loaded{loaded("alpha", "railway", ptr(64))})); strings.Contains(plain, "dockerfile:") {
+		t.Errorf("a plan without build_paths prints a Dockerfile:\n%s", plain)
+	}
+}
