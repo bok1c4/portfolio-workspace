@@ -2,8 +2,18 @@
   "format_version": 1,
   "document": "index",
   "project": "ask-boris",
-  "last_passed": "20261208T151950Z-ce41c93",
+  "last_passed": "20261208T160527Z-65be6b9",
   "runs": [
+    {
+      "id": "20261208T160527Z-65be6b9",
+      "file": "runs/20261208T160527Z-65be6b9.json",
+      "kind": "eval",
+      "ran_at": "2026-12-08T16:05:27Z",
+      "commit": "65be6b9cb51531e24a025123667206859b5d96af",
+      "verdict": "passed",
+      "cases": 55,
+      "passed": 49
+    },
     {
       "id": "20261208T151950Z-ce41c93",
       "file": "runs/20261208T151950Z-ce41c93.json",
