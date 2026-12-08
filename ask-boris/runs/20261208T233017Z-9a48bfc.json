@@ -1,0 +1,22 @@
+{
+  "format_version": 1,
+  "document": "result",
+  "id": "20261208T233017Z-9a48bfc",
+  "project": "ask-boris",
+  "kind": "eval",
+  "commit": "9a48bfc6c74a3d6a51840387093cbcf6515b4120",
+  "ran_at": "2026-12-08T23:30:17Z",
+  "harness_version": "0.1.0",
+  "verdict": "did_not_finish",
+  "ci_run_url": "https://github.com/bok1c4/portfolio-workspace/actions/runs/48186357822",
+  "reason": "limit_reached",
+  "reason_detail": "The day's free allowance ran out during the run.",
+  "usage": {
+    "workers_ai_units": 0.0,
+    "openrouter_requests": 0,
+    "estimated": false,
+    "limit_workers_ai_units": 1000,
+    "limit_openrouter_requests": 5,
+    "preparation_workers_ai_units": 0.0
+  }
+}
