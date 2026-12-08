@@ -4,6 +4,23 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-08
 
+- Added: the start program and the image's passages (design task T-14,
+  its later part). `python -m ask_boris.serve` reads its settings, runs
+  the start-up checks and starts the server with no access log and no
+  trust in proxy headers, contacting nothing first;
+  `python -m ask_boris.image` writes the pinned passages the image holds.
+  The Dockerfile waits on OQ-039. Tests first.
+- Added: the day's numbers (design task T-11). A question for which a
+  model call was answered adds to its day's row of its kind, on a short
+  connection of its own within 5 seconds, never holding the response
+  back; the view `daily_numbers_by_day` gives every day from the first
+  row on with zeros. The service adds its own start time to the first
+  row it writes. Readings for the owner: OQ-083. Tests first.
+- Added: the start-up checks (design task T-12). In production the service
+  refuses to start when its eval set holds no judged check for R-001
+  (R-039) or a passage in its image is synthetic (R-017), and any
+  environment that is neither development nor production is refused.
+  Tests first.
 - Measured: the eighth real eval run on `main` at fdb2e7f, after S-62:
   cases 339 units, preparation 0. R-036 38 of 40 and R-009 2 of 2, met;
   R-002 and R-037 5 of 8. e2-02 ended "unavailable": its reply was cut at

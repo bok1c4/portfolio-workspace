@@ -1,12 +1,14 @@
 # Brief: platform
 
 - Status: Approved 2026-12-03
-- Last updated: 2026-12-07
+- Last updated: 2026-12-08
 - Amended: 2026-12-03, one constraint shortened with the owner's approval
   in chat (OQ-043); 2026-12-06, goal G-12 added, approved by the owner
   in chat ("Approve G-12"; OQ-067, OQ-025); 2026-12-07, G-6 names the
   memory figures, approved by the owner in chat ("Go with recommended
-  options"; OQ-029)
+  options"; OQ-029); 2026-12-08, stage 2 brought forward: goals G-8 to
+  G-11, four non-goals, the budget and hosting constraints and the order
+  of delivery, approved by the owner in chat ("Approve brief"; OQ-080)
 
 Drafted by the coordinating session at the owner's request from the decisions
 in ../shared/DECISIONS.md, and approved by the owner in chat on 2026-12-03.
@@ -54,16 +56,35 @@ platform" that `ask-boris` and `evals` need first (D-022).
   receives its connection details as keys named in its description (D-054,
   C-011).
 
-Stage 2, on the laptop, started when `odoo-copilot` starts (D-024).
+Stage 2, on the owner's home server (D-002). It is set up from 2026-12-09,
+before `odoo-copilot` is built, so that the cluster is ready when the Odoo
+definition exists (D-024 as amended on 2026-12-08, P-022).
 
-- **G-8 Cluster.** A single-node k3s cluster on the laptop, deployed by
-  GitOps, reachable from the internet without opening the home network
-  (D-030, D-034, D-035).
-- **G-9 Odoo demo.** The cluster runs the Odoo demo from the definition
-  `odoo-copilot` owns (D-015, C-008).
-- **G-10 Cluster faults.** Faults can be injected at cluster level (D-031).
-- **G-11 Offline signal.** The site can tell whether the laptop is reachable,
-  so it can show a demo as offline (D-036).
+- **G-8 Cluster.** A single-node k3s cluster on the home server.
+  What runs on it is what this repository says: a change reaches the
+  cluster only by being merged, and nothing is changed on the cluster by
+  hand (GitOps, D-030). Its secrets are kept sealed in the repository, and
+  the key that unseals them is backed up outside the cluster (D-030). It
+  sends metrics, logs and traces to the same telemetry store as stage 1
+  (D-029). It is reached from the internet through a Cloudflare Tunnel run
+  inside the cluster, which opens no port on the home network (D-035). For
+  that, the domain's DNS moves to Cloudflare, confirmed by the owner on
+  2026-12-08 and carried out by the owner, with the site kept up during
+  the move.
+- **G-9 Odoo demo.** The cluster runs the one shared Odoo demo instance from
+  the definition `odoo-copilot` owns (D-015, C-008), with a separate
+  database for each project that uses it, `odoo-copilot` and `doc-intake`
+  (D-004). It is built once C-008 exists. Until then a sample service
+  proves the path from a merged change to a visitor.
+- **G-10 Cluster faults.** Faults from `incident-agent`'s catalogue can be
+  injected at cluster level and are recorded, without the agent seeing
+  which one (D-013, D-031, C-004). Built when `incident-agent` needs it.
+- **G-11 Offline signal.** The home server is meant to run all the time, on
+  a best-effort basis (owner, 2026-12-08). The site can tell whether its
+  demos can be reached, through a health address behind the tunnel, and
+  shows a demo as offline with a recorded demo in its place when they
+  cannot (D-036, C-013). The site itself stays on stage 1 hosting and is
+  up when the home server is not (D-002).
 
 For every goal: documented well enough that another engineer can follow the
 decisions.
@@ -83,15 +104,26 @@ decisions.
   nothing repairs automatically (D-014).
 - User accounts or sign-in for demo visitors. Visitors are limited by rate,
   not identified.
-- Moving the domain's DNS. That is a separate step the owner confirms
-  (D-035).
+- Carrying out the move of the domain's DNS. The owner confirmed it on
+  2026-12-08 as part of stage 2 (D-035) and makes it at the registrar;
+  `platform` only states the records that must exist before and after,
+  the site's and the domain's mail.
+- Backups of the Odoo demo's data. It is synthetic and is rebuilt from its
+  definition (C-008). The key that unseals the cluster's secrets is the
+  one thing backed up (D-030).
+- Hosting other projects' backends on the cluster, until the question of
+  where they run is decided (SQ-016).
+- Describing the home server in this repository, which is public. What the
+  cluster needs from it is stated as capacity requirements in the spec.
 
 ## Constraints
 
-- Budget: 0 to 5 USD a month in total (D-020).
-- Hosting: Vercel, Railway, Supabase and GitHub Actions in stage 1; the
-  laptop in stage 2 (D-002). The laptop has about 14.5 GB of usable memory
-  and one disk (SQ-008, SQ-014).
+- Budget: 0 to 5 USD a month in total (D-020). Stage 2 adds no paid
+  service. The home server's electricity is not counted, as the domain's
+  yearly fee is not (owner, 2026-12-08; OQ-015).
+- Hosting: Vercel, Railway, Neon and GitHub Actions in stage 1; the home
+  server in stage 2 (D-002). How much memory and disk the cluster may use
+  is stated in the spec (SQ-014).
 - Railway: services sleep when idle, a spending cap is set, nothing stateful
   runs there, and each service has a measured memory budget (D-041).
 - Free tiers change without notice. The model for each label and every
@@ -112,7 +144,9 @@ decisions.
 1. G-1 to G-4: the minimal platform, so `ask-boris` and `evals` can deploy,
    call a model and be observed.
 2. G-5 to G-7: published numbers, read access and the fault switch.
-3. G-8 to G-11: the laptop cluster, when `odoo-copilot` starts.
+3. G-8 and G-11, the cluster with its tunnel and offline signal, from
+   2026-12-09 with a sample service; it does not wait for G-5 to G-7.
+   G-9 once C-008 exists; G-10 when `incident-agent` needs it.
 
 ## Open questions
 
@@ -137,13 +171,14 @@ Full text in ../shared/DECISIONS.md; interfaces in ../shared/CONTRACTS.md
 - Has no AI feature, so the evals rule does not apply. Publishes load-test
   results, uptime and cost instead (D-018).
 - Hosting is staged (D-002) within a budget of 0 to 5 USD a month (D-020),
-  and the laptop cluster is set up when odoo-copilot starts (D-024).
+  and the home server's cluster is set up from 2026-12-09, before
+  odoo-copilot is built (D-024, amendment proposed as P-022).
 - Models are free ones behind Cloudflare AI Gateway, chosen by a label set
   in a shared client library (D-003, D-025 to D-028). Workers AI comes
   first, then OpenRouter's free models, with a starting model for each label
   (D-042, D-043).
 - Tools: Grafana Cloud with OpenTelemetry, Argo CD with Sealed Secrets,
   Chaos Mesh, k6, UptimeRobot, GitHub Actions (D-029 to D-033).
-- Laptop: Ubuntu Server 26.04 LTS, reached through a Cloudflare Tunnel, with
-  an offline state on the site (D-034 to D-036).
+- Home server: reached through a Cloudflare Tunnel (D-035), with no open
+  port, and an offline state on the site (D-036).
 - Railway is used under four rules (D-041).
