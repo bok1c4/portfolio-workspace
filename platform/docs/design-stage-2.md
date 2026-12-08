@@ -3,12 +3,12 @@
 - Status: Approved 2026-12-08 by the owner in chat ("Approve design"),
   with the nine decisions of "What the owner decides" as proposed. It is
   an addition to design.md, kept in this file, as design-databases.md is.
-- Spec: R-063 to R-082 of ../SPEC.md (amendment S-14, approved 2026-12-08)
+- Spec: R-063 to R-082 of ../SPEC.md (amendment S-15, approved 2026-12-08)
 - Contracts: C-013, reachability signal, provided here, no file yet
   (written by task T-36); C-008, Odoo demo definition, consumed, no file
   yet (odoo-copilot's)
-- Written: 2026-12-08, after the owner approved S-14 in chat
-- Open points: ../OPEN_QUESTIONS.md, OQ-080 to OQ-082
+- Written: 2026-12-08, after the owner approved S-15 in chat
+- Open points: ../OPEN_QUESTIONS.md, OQ-081 to OQ-083
 
 This file says how the cluster is built and run. Like every file in this
 repository it says nothing about the home server itself: no hardware, no
@@ -47,7 +47,7 @@ Cloudflare and Grafana.
 
 ## What the owner decides
 
-Decided by the owner on 2026-12-08 as proposed, all nine (OQ-082).
+Decided by the owner on 2026-12-08 as proposed, all nine (OQ-083).
 
 | | Decision | Decided, as proposed |
 | --- | --- | --- |
@@ -352,6 +352,6 @@ once C-008 exists.
 
 ## Open questions
 
-OQ-082 in ../OPEN_QUESTIONS.md: the nine decisions above, until approved;
+OQ-083 in ../OPEN_QUESTIONS.md: the nine decisions above, until approved;
 whether the drills of T-51 run on the first day or after the Odoo demo;
 C-013's form, to be agreed with `site`.

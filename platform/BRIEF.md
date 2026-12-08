@@ -8,7 +8,7 @@
   memory figures, approved by the owner in chat ("Go with recommended
   options"; OQ-029); 2026-12-08, stage 2 brought forward: goals G-8 to
   G-11, four non-goals, the budget and hosting constraints and the order
-  of delivery, approved by the owner in chat ("Approve brief"; OQ-080)
+  of delivery, approved by the owner in chat ("Approve brief"; OQ-081)
 
 Drafted by the coordinating session at the owner's request from the decisions
 in ../shared/DECISIONS.md, and approved by the owner in chat on 2026-12-03.
