@@ -412,6 +412,41 @@ func TestR003BuildPathsOnlyOnRailway(t *testing.T) {
 	}
 }
 
+// TestR083ReleaseIsAcceptedOnRailway proves R-083 (ADR-0010): a Railway
+// description may name a release command, and the description carries it.
+func TestR083ReleaseIsAcceptedOnRailway(t *testing.T) {
+	root := t.TempDir()
+	write(t, root, "alpha/platform.yaml", railwayYAML("alpha", 8)+"release: sh scripts/release.sh\n")
+	res := check(t, root, Options{})
+	if len(res.Problems) != 0 || len(res.Descriptions) != 1 || res.Descriptions[0].Desc.Release != "sh scripts/release.sh" {
+		t.Fatalf("got %v", lines(res.Problems))
+	}
+}
+
+// TestR083ReleaseOnlyOnRailway proves R-083 (ADR-0010): `release` is refused
+// on Vercel and with target none, naming the field.
+func TestR083ReleaseOnlyOnRailway(t *testing.T) {
+	root := t.TempDir()
+	write(t, root, "alpha/platform.yaml", vercelYAML("alpha", "release: sh scripts/release.sh"))
+	write(t, root, "beta/platform.yaml", noneYAML("beta", "release: sh scripts/release.sh"))
+	res := check(t, root, Options{})
+	if !hasProblem(res.Problems, "R-083", "release is not applicable to Vercel") ||
+		!hasProblem(res.Problems, "R-083", "release is not applicable to a project with target none") {
+		t.Fatalf("got %v", lines(res.Problems))
+	}
+}
+
+// TestR083BlankReleaseIsRefused proves R-083 with the schema: a blank
+// release command is not taken for "no release".
+func TestR083BlankReleaseIsRefused(t *testing.T) {
+	root := t.TempDir()
+	write(t, root, "alpha/platform.yaml", railwayYAML("alpha", 8)+"release: '  '\n")
+	res := check(t, root, Options{})
+	if !hasProblem(res.Problems, "R-001", "release") {
+		t.Fatalf("got %v", lines(res.Problems))
+	}
+}
+
 // TestR003VercelRefusesAlwaysOn proves R-003 (S-5): always_on true on Vercel
 // is refused as not applicable to Vercel.
 func TestR003VercelRefusesAlwaysOn(t *testing.T) {

@@ -4,6 +4,22 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-08
 
+- Added: the release step of R-083, built to ADR-0010. C-001's optional
+  field `release` (schema, `validate` refuses it on Vercel and with target
+  none, example `invalid-vercel-release.yaml`, `valid-railway.yaml` names
+  one); `platformctl run release`, which refuses a project that names none;
+  `changed` counts a project's `build_paths` as its own paths and the
+  `changed` job gives `release_projects`; the gate job `release
+  (<project>)` in `production` after `keys`, `evals`, `publish` and the
+  count stores, with the production keys and the writer address only, run
+  through `scripts/release-step.sh`; `gate` and `deploy` need it, and on a
+  push to main `gate` fails when a touched project names `release` and the
+  job did not succeed; the hand start `release.yml`, which refuses a commit
+  whose `gate` did not pass. The workflow check holds both files to the
+  gate's rules and runs the gate's release check on each outcome. Not yet
+  run on GitHub; no project names `release` yet. The field takes effect
+  once `evals`, `ask-boris` and `site` agree.
+  Decided: the owner, in chat on 2026-12-08 ("Accept ADR-0010").
 - Changed: the `confirm` workflow no longer reads `CLOUDFLARE_D1_TOKEN`,
   so both D1 tokens can be deleted at go-live without a replacement
   (ADR-0006; docs/key-rotation.md). `confirm.sh`'s D1 checks and

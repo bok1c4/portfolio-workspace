@@ -14,13 +14,16 @@ import (
 func init() {
 	register("run tests", func(a []string, o, e io.Writer) int { return runProjectCommand("tests", a, o, e) })
 	register("run evals", func(a []string, o, e io.Writer) int { return runProjectCommand("evals", a, o, e) })
+	register("run release", func(a []string, o, e io.Writer) int { return runProjectCommand("release", a, o, e) })
 }
 
-// runProjectCommand implements `platformctl run tests|evals PROJECT`: it runs
+// runProjectCommand implements `platformctl run tests|evals|release PROJECT`: it runs
 // the command the project's description gives, with `sh -c` in the project's
 // folder, streams its output and exits with its status (R-004, R-005). The
 // gate reads nothing but that status (OQ-023). A project with no eval set has
-// nothing to run and does not block (R-005, D-018).
+// nothing to run and does not block (R-005, D-018). A project with no
+// release command is refused by `run release`: the release job and its hand
+// start run only for a project that names one (R-083, ADR-0010).
 func runProjectCommand(what string, args []string, stdout, stderr io.Writer) int {
 	name := "run " + what
 	fs := flag.NewFlagSet(name, flag.ContinueOnError)
@@ -67,8 +70,11 @@ func runProjectCommand(what string, args []string, stdout, stderr io.Writer) int
 	}
 	d := res.Descriptions[0].Desc
 	command := d.Tests
-	if what == "evals" {
+	switch what {
+	case "evals":
 		command = d.Evals
+	case "release":
+		command = d.Release
 	}
 	if *hasOnly {
 		fmt.Fprintln(stdout, command != "")
@@ -79,6 +85,10 @@ func runProjectCommand(what string, args []string, stdout, stderr io.Writer) int
 			fmt.Fprintf(stdout, "%s has no eval set; nothing to run (R-005)\n", d.Project)
 			return exitOK
 		}
+	}
+	if what == "release" && command == "" {
+		fmt.Fprintf(stdout, "%s/%s: names no release command; nothing is run (R-083)\n", d.Project, description.FileName)
+		return exitProblems
 	}
 	abs, err := filepath.Abs(root)
 	if err != nil {

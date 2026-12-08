@@ -25,6 +25,14 @@
   2026-12-08 ("agreed to the C-001 change (build_paths)"), and `site`
   the same day in the same words, and `ask-boris` too, which adds the
   field to its own description once its Dockerfile is on `main`.
+- Amended 2026-12-08, still `schema_version: 1`: the optional field
+  `release`, the command the gate runs on `main` with the production keys
+  before a new version serves (spec amendment S-16, R-083, approved by the
+  owner in chat, "Approve S-16, option 1"; ADR-0010, accepted, "Accept
+  ADR-0010"; ../OPEN_QUESTIONS.md, OQ-085; asked for by `ask-boris`, its
+  OQ-043). An optional field keeps every valid file valid with the same
+  meaning, so the version stays 1. Takes effect once `evals`,
+  `ask-boris` and `site` agree.
 
 ## Purpose
 
@@ -59,6 +67,7 @@ fields are refused (`additionalProperties: false`).
 | `target` | `railway`, `vercel` or `none` | yes | Hosting target the service is deployed to; `none` for a project that is tested and evaluated in the gate and never deployed (S-15) | R-003 |
 | `tests` | non-blank string | yes | Command that runs the project's tests. Exit status 0 is a pass | R-004 |
 | `evals` | non-blank string | no | Command that runs the project's eval set through the evals harness. Only its exit status is read (OQ-023). Absent when the project has no AI feature (D-018); the eval job is then skipped | R-005 |
+| `release` | non-blank string | no | Command that writes the production data a new version needs before it serves (a migration, an index update). The gate's `release` job runs it on `main`, from the project's folder, after the version's tests and eval run passed, in the environment the eval run has (`EVALS_VENV`, from `evals/bin/install.sh <project>`), with the production library variables, telemetry and the project's `DATABASE_WRITER_URL`; never the serving `DATABASE_URL`. Only its exit status is read; the version is not deployed unless it is 0. Railway only | R-083 (ADR-0010) |
 | `memory_budget_mb` | integer, at least 1 | Railway: yes (checked by the tool). Vercel: no. None: refused (checked by the tool) | Upper limit on the memory the service may use, in MB. Railway budgets together are at most 512 MB | R-028, R-035 |
 | `keys` | list of unique strings, each `^[A-Z][A-Z0-9_]*$`, up to 64 characters | no (absent means none) | Names of the keys the service needs from its environment, as the variable names it reads. Never values | R-006 |
 | `always_on` | boolean | no (absent means `false`) | Asks for a service that never sleeps. Exists only so it can be refused on Railway | R-050, R-026 |
@@ -115,6 +124,7 @@ unsupported (R-003); supported: railway, vercel".
 | Railway: `volumes` empty or absent | tool | names the rule (nothing stateful on Railway) | R-027 |
 | Sum of Railway budgets in the repository at most 512 MB | tool | shows the sum | R-035 |
 | `build_paths`: Railway only; no `.` or `..` part; each path and `<project>/Dockerfile` exist | schema (form) and tool | names the path or the Dockerfile, or the field as not applicable | R-001, R-003 (ADR-0009) |
+| `release`: Railway only | tool | names the field as not applicable to Vercel or to a project that deploys nothing | R-083 (ADR-0010) |
 | Every key in `keys` is present on the host | tool (`platformctl keys check`, T-07) | names the missing key, never a value | R-006 |
 
 The examples under `examples/c-001/` each say in their first comment
@@ -167,8 +177,8 @@ whether the schema or the tool rejects them.
 
 ## Open points
 
-- The working directory of `tests` and `evals` is set here as the project's
-  folder. The design does not state it.
+- The working directory of `tests`, `evals` and `release` is set here as the
+  project's folder. The design does not state it.
 - Decided by the owner on 2026-12-03 (OQ-037, spec amendment S-5 to
   R-003): on Vercel the tool refuses `always_on: true`, any entry in
   `volumes` and `database: true` as not applicable, and ignores a memory

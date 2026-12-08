@@ -13,6 +13,7 @@ import (
 
 	"github.com/bok1c4/portfolio-workspace/platform/internal/changed"
 	"github.com/bok1c4/portfolio-workspace/platform/internal/description"
+	"gopkg.in/yaml.v3"
 )
 
 func init() { register("changed", runChanged) }
@@ -49,6 +50,33 @@ func projectFolders(root string) ([]string, error) {
 	return out, nil
 }
 
+// buildPaths reads each project's `build_paths` (C-001, ADR-0009), so that a
+// change under one touches that project (ADR-0010). Only that field is read,
+// without the schema: whether a description is valid is the `checks` job's
+// question. A description that cannot be read is named on stderr and counts
+// with no build paths; its own folder still touches it, and `checks` fails.
+func buildPaths(root string, projects []string, stderr io.Writer) map[string][]string {
+	out := map[string][]string{}
+	for _, project := range projects {
+		raw, err := os.ReadFile(filepath.Join(root, project, description.FileName))
+		if err != nil {
+			fmt.Fprintf(stderr, "platformctl changed: %s: cannot read the description: %v\n", project, err)
+			continue
+		}
+		var d struct {
+			BuildPaths []string `yaml:"build_paths"`
+		}
+		if err := yaml.Unmarshal(raw, &d); err != nil {
+			fmt.Fprintf(stderr, "platformctl changed: %s: cannot read build_paths: %v\n", project, err)
+			continue
+		}
+		if len(d.BuildPaths) > 0 {
+			out[project] = d.BuildPaths
+		}
+	}
+	return out
+}
+
 // isAllZeros reports whether ref is the null commit id git and GitHub use for
 // "nothing before", as in the first push of a branch.
 func isAllZeros(ref string) bool {
@@ -80,7 +108,8 @@ func gitChangedPaths(root, base, head string) ([]string, error) {
 }
 
 // runChanged implements `platformctl changed`: the projects a change touches
-// (R-004), one per line or as a JSON array for a workflow matrix. A base of
+// (R-004), one per line or as a JSON array for a workflow matrix. A change
+// under a project's `build_paths` touches it too (ADR-0010). A base of
 // all zeros, as on the first push of a branch, counts every project as touched.
 func runChanged(args []string, stdout, stderr io.Writer) int {
 	fs := flag.NewFlagSet("changed", flag.ContinueOnError)
@@ -125,7 +154,7 @@ func runChanged(args []string, stdout, stderr io.Writer) int {
 		if err != nil {
 			return fail(exitUsage, err)
 		}
-		touched = changed.Projects(paths, projects)
+		touched = changed.ProjectsWithBuildPaths(paths, projects, buildPaths(root, projects, stderr))
 	}
 	if asJSON {
 		if touched == nil {

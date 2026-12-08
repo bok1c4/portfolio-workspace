@@ -42,6 +42,15 @@ func isShared(path string) bool {
 // repository root. A path under <project>/ touches that project; a shared
 // path touches every project; any other path touches none.
 func Projects(paths, projects []string) []string {
+	return ProjectsWithBuildPaths(paths, projects, nil)
+}
+
+// ProjectsWithBuildPaths is Projects, where a path that matches one of a
+// project's build paths (C-001 `build_paths`, ADR-0009) also touches that
+// project: Railway redeploys its service on such a change, so its tests,
+// eval run and release must run for it (R-004, R-005, R-083; ADR-0010).
+// A build path is a file, or a folder followed by `/**`.
+func ProjectsWithBuildPaths(paths, projects []string, buildPaths map[string][]string) []string {
 	known := map[string]bool{}
 	for _, p := range projects {
 		known[p] = true
@@ -55,8 +64,27 @@ func Projects(paths, projects []string) []string {
 		if i := strings.IndexByte(path, '/'); i > 0 && known[path[:i]] {
 			hit[path[:i]] = true
 		}
+		for project, patterns := range buildPaths {
+			if !known[project] {
+				continue
+			}
+			for _, pattern := range patterns {
+				if matchesBuildPath(path, pattern) {
+					hit[project] = true
+				}
+			}
+		}
 	}
 	return sortedKeys(hit)
+}
+
+// matchesBuildPath reports whether path is the file pattern names, or lies
+// under the folder of a pattern that ends in `/**`.
+func matchesBuildPath(path, pattern string) bool {
+	if dir, ok := strings.CutSuffix(pattern, "/**"); ok {
+		return strings.HasPrefix(path, dir+"/")
+	}
+	return path == pattern
 }
 
 // All returns every project, sorted and without duplicates. The input is not

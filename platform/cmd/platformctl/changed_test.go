@@ -154,3 +154,27 @@ func TestR004ChangedNeedsBaseAndHead(t *testing.T) {
 		t.Fatalf("status %d, err %q", status, errs)
 	}
 }
+
+// TestR083ChangedCountsBuildPaths proves R-004, R-005 and R-083 for a
+// service built from the repository's root (ADR-0009, ADR-0010): a change
+// under a project's build path touches that project, which Railway
+// redeploys, and not the others.
+func TestR083ChangedCountsBuildPaths(t *testing.T) {
+	root, _ := changedRepo(t)
+	writeRel(t, root, "tools/config/a.yaml", "x")
+	writeDesc(t, root, "alpha", railway("alpha", "")+"build_paths:\n  - tools/config/**\n")
+	writeRel(t, root, "alpha/Dockerfile", "FROM scratch\n")
+	gitIn(t, root, "add", "-A")
+	gitIn(t, root, "commit", "-q", "-m", "build paths")
+	base := gitIn(t, root, "rev-parse", "HEAD")
+	head := commitChange(t, root, "tools/config/b.yaml")
+	status, out, _ := exec(t, "changed", "--root", root, "--base", base, "--head", head)
+	if status != 0 || out != "alpha\n" {
+		t.Fatalf("status %d, out %q", status, out)
+	}
+	next := commitChange(t, root, "tools/other.yaml")
+	status, out, _ = exec(t, "changed", "--root", root, "--base", head, "--head", next)
+	if status != 0 || out != "" {
+		t.Fatalf("outside the build paths: status %d, out %q", status, out)
+	}
+}
