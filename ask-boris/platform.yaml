@@ -26,3 +26,13 @@ target: railway
 memory_budget_mb: 256
 tests: sh scripts/test.sh
 evals: sh ../evals/bin/run-evals.sh evals/eval-set.yaml
+# The image is built with the repository's root as build context, from
+# ask-boris/Dockerfile, so that platform's library is installed from the
+# same commit (C-009, rule C009-1; docs/design.md, "Image", S-67). These are
+# the paths outside this folder it is built from; platform's Railway plan
+# then gives the root folder /, that Dockerfile, and these paths with this
+# folder as watch paths (C-001, `build_paths`; platform ADR-0009).
+build_paths:
+  - platform/lib/python/**
+  - platform/config/**
+  - evals/harness/requirements.lock
