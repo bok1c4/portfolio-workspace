@@ -4,6 +4,11 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-08
 
+- Decided: amendment S-8 approved by the owner in chat ("Approve S-8");
+  OQ-056 resolved.
+- Proposed: amendment S-8, from OQ-056: R-077's first part also holds the
+  link to a project's eval results when it has any, as built in
+  `bok1c4/prtf` pull request 48.
 - Decided: amendment S-7 approved by the owner in chat ("Approve S-7").
 - Proposed: amendment S-7, R-081, a project's disclosures beside its eval
   results, from a file the project keeps (`<project>/evals/DISCLOSURES.md`,

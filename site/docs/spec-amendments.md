@@ -600,3 +600,32 @@ shows (R-019). Task T-36, built in `bok1c4/prtf` pull request 46.
   - Given a project without the file, when its eval page is read, then it
     has no disclosures heading and no text about disclosures.
 - Verified by: test
+
+## S-8: the eval link stands in a project page's first part
+
+- Status: Approved 2026-12-08, by the owner in the site session's chat
+  ("Approve S-8"), from OQ-056. The coordinating session had no objection.
+- Why: R-028 asks a project's page to link to its eval page, and R-008 has
+  that part appear only when the project has a list of results. R-077, from
+  S-2, lists a project page's parts and allows no other (R-078 rule 3), and
+  has no eval part, so as written the two contradict each other. The site
+  already puts the link in the first part, beside the phase
+  (`bok1c4/prtf` pull request 48, merged 2026-12-08); this amendment says
+  so in R-077, so the spec matches what is built.
+- Changes: R-077's table, its first row. Nothing else; R-008 and R-028 hold
+  as written.
+
+**R-077, first row of the table** (changed):
+
+| Part | Workspace project | Other repository | Tokos |
+| --- | --- | --- | --- |
+| Name, one-sentence purpose, phase, and a link to its eval results when the project has a list of results (R-008, R-028) | README table, STATUS.md (phase; the gate table folded); the results root (C-010) | profile | profile |
+
+- Acceptance (added to R-077):
+  - Given a project with a list of results, when its page is read, then
+    the first part links to `/projects/<project>/evals`, and the page has
+    no other part than the six of R-077.
+  - Given a project without one, when its page is read, then the first
+    part has no such link (R-008).
+- Verified by: test (`tests/build/eval-history.test.ts` already checks
+  both in the site's repository).
