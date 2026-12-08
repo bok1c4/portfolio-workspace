@@ -13,8 +13,8 @@ start-up checks read that file (T-12), and nothing is contacted at
 start. No key is read; GitHub is read as the source reader reads it. No
 embedding is written: the index's embeddings live in the database.
 
-The Dockerfile that runs this waits on how a Railway build is given
-`platform/lib/python` (OPEN_QUESTIONS.md, OQ-039).
+The Dockerfile (`Dockerfile`, S-67) runs this after checking the recorded
+version, with the repository's root as build context.
 """
 
 import argparse

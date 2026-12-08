@@ -1775,3 +1775,25 @@ Built after the approval, in the same pull request (workspace pull request
   (OQ-085, question 4).
 - **Outside this folder.** D-068 says `ask-boris` is not deployed before a
   verified judged check. It is the coordinating session's to change (P-012).
+
+## S-67: the image is built from the repository's root
+
+Approved by the owner in chat on 2026-12-08: "Yes, write it", in reply to
+"Write the Dockerfile with the repository root as build context?". Changes
+docs/design.md only ("Image", the row of C-001); no requirement changes.
+
+Why: the service must install `platform/lib/python` at the same commit
+(C-009, rule C009-1), and that folder lies outside `ask-boris/`. Two ways
+were put to the owner:
+
+- (a) the build context is the repository's root, with the Dockerfile in
+  this folder, as platform's own probe is built from `platform/`;
+- (b) the build context stays this folder, and the library is installed
+  from GitHub at the commit being built, which relies on a Railway build
+  variable and on the network during the build.
+
+The owner chose (a). The Dockerfile is `ask-boris/Dockerfile`. On Railway
+it needs the service's root folder to be the repository's root, which
+platform's plan sets today to this folder. That is asked of platform
+(OQ-039, P-010 (p)).
+

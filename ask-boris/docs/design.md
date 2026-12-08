@@ -86,6 +86,9 @@
 - Amended: 2026-12-08, with spec amendment S-66, approved by the owner in
   chat ("Approve as drafted"): go-live on the fixed checks. It touches "Start", "In the image", "Railway settings", "Going live", the
   first risk, the row of R-039 and the tasks T-17 and T-20
+- Amended: 2026-12-08, change S-67, approved by the owner in chat ("Yes,
+  write it"): the image is built with the repository's root as build
+  context ("Image", the row of C-001)
 - Last updated: 2026-12-08
 - Revised: 2026-12-05, four times, after rounds of independent review. What
   changed, finding by finding, is in ../CHANGELOG.md.
@@ -778,7 +781,7 @@ Not fully met by this design, said plainly:
 | C-006 Question answering | Provides, to `site` | The HTTP layer implements version 0.6 as written: the ready check says only that the service is awake and reads no database (S-29); a question sent while the index lacks this build's version or the database cannot be reached is "unavailable"; every response of both requests, whatever its status, is readable by the site's one origin, `https://bok1c4.com` (S-33). The fake service for the site's tests is task T-16 | Active since 2026-12-06 (D-069), when the site's spec agreed to version 0.5 and to the browser calling directly (site OQ-016; D-067). Version 0.6 waits on the site's agreement, and the fake's form on `site` (OQ-045) |
 | C-009 Model access | Consumes | `models.question`, `Question.generate`, `models.embed`, `address_from_headers`; platform's fakes in tests | Active (D-069), version 0.6 since 2026-12-07, agreed by this project. Seen on Railway only for IPv4 (platform OQ-063). C009-29 lets development and eval runs send synthetic data or material the owner has published (D-049 as amended) |
 | C-002 Telemetry in | Consumes | `telemetry.setup` at start, the request wrapper around each request | Active (D-069) |
-| C-001 Deployment | Consumes | `ask-boris/platform.yaml`: service `api`, target `railway`, 256 MB, the two commands, the key names | Active (D-069). How a Railway build reaches `platform/lib/python` from this folder is not settled (OQ-039) |
+| C-001 Deployment | Consumes | `ask-boris/platform.yaml`: service `api`, target `railway`, 256 MB, the two commands, the key names | Active (D-069). The image is built with the repository's root as build context (S-67); platform's Railway plan still sets the root folder to this folder (OQ-039) |
 | C-011 Database access | Consumes | The Postgres store; four tables for the index and one for the day's numbers; a read role for the serving process and a separate writer role for the updater and the migration | Active since 2026-12-07 (version 1.0, agreed by this project; S-38 to S-43 meet it). The Postgres store (T-05) is built to it; the store's tests use its throwaway database (C011-21) |
 | C-005 Eval run | Consumes | `evals/eval-set.yaml`; three entry points written `ask_boris.evals:answer`, `ask_boris.evals:retrieve` and `ask_boris.evals:prepare`; the thresholds of SPEC.md. The eval command is `sh ../evals/bin/run-evals.sh evals/eval-set.yaml`, and the same with `--dry` for a dry run | Active (D-069). These spellings are the approved `evals` design's (OQ-042, resolved). The eval job gets no Python and none of the needed variables today, so stage A cannot run in CI until `platform` changes it (evals P-010; P-010 here) |
 | C-010 Eval result | Not a consumer | The harness publishes; this project supplies cases and outputs | |
@@ -1009,10 +1012,18 @@ including a hostile one; only the eval set shows what real models do
   P-010). If the update runs as Railway's pre-deploy command, the writer
   key is a variable of the same service and the serving process could read
   it; that is one reason ADR-0004 prefers a job of the workflow.
-- **Image.** One Dockerfile in this folder. It needs `platform/lib/python`,
-  which lies outside this folder; how a Railway build is given it is
-  platform's to settle (C-009, rule C009-1; OQ-039). The build fetches the
-  pinned sources, cuts them into passages and computes the index version.
+- **Image.** One Dockerfile in this folder, `Dockerfile`, built with the
+  repository's root as build context so that it installs
+  `platform/lib/python` from the same commit (C-009, rule C009-1; S-67).
+  On Railway that means the service's root folder is the repository's root
+  and its Dockerfile path is `ask-boris/Dockerfile`, which platform's plan
+  has to say (OQ-039). The build installs every package from a lock with
+  hashes, checks the recorded index version against its own computation
+  (R-018), and writes the pinned passages, as production reads them
+  (R-017). Git is used in the build only, to check that each pin is on its
+  default branch. The final image holds the installed packages, the
+  passages and the recorded version, runs as an unprivileged user and
+  starts `python -m ask_boris.serve`.
 - **The server** runs with its access log off and without trusting proxy
   headers, so no address is written or taken from a header a visitor can
   set (R-027, R-044).

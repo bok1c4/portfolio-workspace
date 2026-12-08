@@ -11,7 +11,7 @@
 #
 # - `keys`. They are the names the deployed service reads on its host
 #   (C-001), and no Railway service exists for this project: it is created
-#   only when the eval set has reached stage B (SPEC.md R-039). The eval
+#   at the owner's word (SPEC.md R-039, S-66). The eval
 #   run's keys are not the service's: DATABASE_WRITER_URL is never given
 #   to a deployed service (C011-8, C011-19). The names are added with the
 #   image and deploy description (design task T-14, its later part).
