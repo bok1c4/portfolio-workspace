@@ -58,6 +58,8 @@ keys:
     environment: development
     created: 2026-12-03
     used_in_dev_or_test: true
+    replaced: 2026-12-08
+    note: "Deleted at Cloudflare and from the GitHub development environment on 2026-12-08, at the owner's word; no successor (ADR-0006)."
   - name: CLOUDFLARE_EDIT_TOKEN
     identifier: "portfolio-dev-edit"
     provider: cloudflare

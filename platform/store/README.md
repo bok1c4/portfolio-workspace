@@ -39,6 +39,13 @@ Addresses: `https://counts-dev.bok1c4.workers.dev` and
 `https://counts-prod.bok1c4.workers.dev`. Every call is refused without the
 environment's `COUNT_STORE_SECRET`.
 
+Production's switch, `PLATFORM_STORE_PROD_ENABLED`, was turned on at
+go-live on 2026-12-09 at the owner's word, after the production
+`COUNT_STORE_SECRET` was made and the production edit token was given
+Workers Scripts Edit. From then on `cloudflare-prod` deploys `counts-prod`
+on every push to `main` that touches the count store, after `cloudflare-dev`
+passed on the same commit.
+
 ## Schema versions
 
 `schema.sql` declares its version (`-- schema_version: N`), the Worker's
