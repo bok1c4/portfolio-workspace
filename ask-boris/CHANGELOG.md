@@ -4,6 +4,20 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-08
 
+- Added: the Dockerfile (design task T-14, its later part; S-67, approved
+  by the owner in chat, "Yes, write it"). It is built with the
+  repository's root as build context, so platform's library comes from the
+  same commit.
+  - The build installs from the locks with hashes, checks the recorded
+    index version and writes the pinned passages.
+  - The final image holds no eval set and no git, runs as an unprivileged
+    user, and starts `python -m ask_boris.serve`.
+  - Built and started locally in production mode: the ready check
+    answered.
+  - On Railway it needs platform's plan to set the root folder to the
+    repository's root (OQ-039).
+- Fixed: `platform.yaml` no longer says the Railway service waits on stage
+  B (S-66).
 - Changed: S-66, approved by the owner in chat ("Approve as drafted"),
   after their "drop the requirement" in the `evals` session (OQ-085).
   `ask-boris` may go live on its fixed checks.
