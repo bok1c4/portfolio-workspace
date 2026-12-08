@@ -4,6 +4,14 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-09
 
+- Fixed: `cloudflare-prod` never ran. Its condition used `success()`, which
+  GitHub makes false when any job further up the chain was skipped, and
+  `evals` hangs below `judge`, skipped until `evals` names its command
+  (ADR-0008); the first push after the switch was turned on skipped it (gate
+  run 48184285805). The condition now names each need and asks that it
+  succeeded; a new workflow check fails any job below `judge` that uses
+  `success()`. This change touches `platform/store/`, so its merge runs the
+  first production count store deploy.
 - Changed: `PLATFORM_STORE_PROD_ENABLED` set to `true`, so the first
   production count store deploy (`cloudflare-prod`, Worker `counts-prod`,
   its tables, limits and gateway route) runs on the merge of this change,
