@@ -5,7 +5,7 @@
 
 | Gate | State |
 | --- | --- |
-| Brief | Draft, not approved; brought up to date with the shared decisions on 2026-12-08, 11 questions open for the owner |
+| Brief | Draft, complete, awaiting the owner's approval |
 | Spec | Not started (blocked on approved brief) |
 | Design document | Not started (blocked on approved spec) |
 | Code | None (blocked on approved design document) |
@@ -14,19 +14,19 @@
 
 ## Now
 
-The brief is being made ready for approval. Its open points are put to the
-owner in the `doc-intake` session, and each answer is recorded in
-OPEN_QUESTIONS.md.
+The brief is complete and waits for the owner's approval. Its eleven blocking
+questions are settled by the session's recommendations, under the owner's
+words "you can answer them for me" (2026-12-08); the approval confirms them.
 
 ## Next
 
-Answers to the questions listed under "Blocking this brief" in BRIEF.md,
-then the owner's approval of the brief. The spec starts only after that.
+The spec, only after the brief is approved.
 
 ## Blocked on
 
-- The owner's answers to OQ-001, OQ-003, OQ-004, OQ-006 to OQ-008 and OQ-012
-  to OQ-016.
+- The owner's approval of BRIEF.md.
+- P-001 to P-003 in OPEN_QUESTIONS.md, for the coordinating session. P-001
+  changes how D-049 is read and needs the owner's word there.
 - For the last step of delivery: `odoo-copilot`'s C-007 and C-008, which
   have no file yet, and the Odoo demo on the stage 2 cluster.
 - For the build: D-022, which puts this project after `odoo-copilot`.

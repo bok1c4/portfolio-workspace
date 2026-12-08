@@ -8,10 +8,12 @@ in ../shared/DECISIONS.md as they stood that day (D-001 to D-074). It says why
 the project exists and within what limits. What it must do, point by point,
 belongs to SPEC.md, which is not started.
 
-A point marked **Proposed** is this session's recommendation and is not the
-owner's decision until the question named beside it is answered in
-OPEN_QUESTIONS.md. The brief is not ready for approval while a question in the
-list "Blocking this brief" at the end is open.
+Eleven questions blocked it. The owner was asked them in chat on 2026-12-08
+and answered "you can answer them for me", so each is settled here by the
+session's recommendation, recorded in OPEN_QUESTIONS.md. A point that rests
+on such an answer names its question, and "What this brief decides" near the
+end lists them all. They become the owner's decisions with the approval of
+this brief, and not before.
 
 ## Purpose
 
@@ -32,23 +34,24 @@ together by a contract.
 
 - **G-1 Documents to structured data.** A document comes in as a PDF or a
   scanned image and comes out as named fields with values, each one traceable
-  to the document it came from. **Proposed** (OQ-003): the first version
-  reads one document type, supplier invoices, in English.
+  to the document it came from. The first version
+  reads one document type, supplier invoices, in English (OQ-003).
 - **G-2 A human review queue.** Every extraction waits in a queue until a
   person has seen it next to the document, corrected any field, and accepted
   or rejected it. Nothing leaves the queue toward Odoo without that step.
-  **Proposed** (OQ-008): in the public demo the visitor is the reviewer.
+  In the public demo the visitor is the reviewer, on a fixed set of synthetic
+  documents (OQ-008, OQ-012).
 - **G-3 Draft Odoo records.** An accepted extraction becomes a draft record
   in this project's own database of the shared Odoo demo (D-004), created
-  only through `odoo-copilot`'s MCP server (D-016, C-007). **Proposed**
-  (OQ-004): one draft vendor bill with its lines, for a vendor that already
-  exists in the demo data.
+  only through `odoo-copilot`'s MCP server (D-016, C-007). The record is one
+  draft vendor bill with its lines, for a vendor that already exists in the
+  demo data (OQ-004).
 - **G-4 Measured accuracy.** It ships with its own eval set, kept in this
   folder (D-038): documents whose correct values are known. The shared
   harness runs it (D-010, C-005), and a result under the threshold blocks the
-  deploy (D-033). **Proposed** (OQ-006, OQ-007): the documents are generated
-  from known records, so the correct values exist by construction, and each
-  field is scored by comparison with them, without a judge model.
+  deploy (D-033). The documents are generated from known records, so the
+  correct values exist by construction, and each field is scored by
+  comparison with them, without a judge model (OQ-006, OQ-007).
 - **G-5 Published as measured.** Every eval result from `main` is published
   on the site with its history, good or bad (D-060), with the project's eval
   disclosures beside it (C-016).
@@ -61,8 +64,8 @@ together by a contract.
 
 ## Non-goals
 
-**Proposed** as a whole (OQ-001), except the lines that cite a decision,
-which already hold.
+The list as a whole answers OQ-001. The lines that cite a decision held
+already.
 
 - Anything in Odoo beyond a draft. It does not confirm, post, pay or delete a
   record, and it does not change one that already exists.
@@ -111,8 +114,13 @@ From shared decisions. These hold today and are not proposals.
   approved spec and nowhere else (D-066).
 - **Stored text.** In production no prompt or answer text is stored
   anywhere (D-049). A review queue has to hold what was extracted until a
-  person has reviewed it, so how D-049 applies here needs the owner's word
-  (OQ-013).
+  person has reviewed it. This brief reads D-049 as protecting what a
+  visitor sends: text extracted from this project's own synthetic documents
+  may be kept in the queue and in Odoo, and a visitor's corrections are kept
+  only as long as the review item lives, never in logs or telemetry
+  (OQ-013). That reading changes a shared decision's wording, so it is also
+  proposed to `shared/` (P-001) and holds only once the owner accepts it
+  there.
 - **Language.** Python for the service, because it calls models and the
   model library exists only in Python (D-053). D-001 (Go) covers services
   outside the AI layer, and this project plans none.
@@ -120,8 +128,11 @@ From shared decisions. These hold today and are not proposals.
   backend services; a Railway service sleeps when idle, keeps nothing
   stateful, and has a stated memory budget that is measured and published
   (D-002, D-041). The Odoo demo runs on the stage 2 cluster, which can be
-  offline; a demo that depends on it then shows as offline (D-036). Where
-  this project's backend runs is open across projects (SQ-016, OQ-015).
+  offline; a demo that depends on it then shows as offline (D-036). This
+  project's backend runs on Railway, so that only the step into Odoo depends
+  on the cluster (OQ-015; proposed as this project's side of SQ-016, P-002).
+- **Its own pages.** The review queue's pages are this project's own app on
+  Vercel; the site links to it and shows its eval page (OQ-014, P-003).
 - **Data.** If it keeps data, it does so in Postgres that `platform` owns, as
   a consumer of C-011 (D-054).
 - **Budget.** The project adds no cost: everything it uses is free or inside
@@ -156,12 +167,12 @@ From shared decisions. These hold today and are not proposals.
 | `odoo-copilot` | Draft record creation through its MCP server (C-007) | Proposed, no file; `odoo-copilot`'s brief is not approved |
 | `odoo-copilot` | The demo definition, which must hold what this project's drafts need: modules and seed data (C-008) | Proposed, no file (OQ-020) |
 | `evals` | Running this project's eval set and a result the site can publish (C-005, C-010) | Contracts Active; C-005 knows the output kinds `answer` and `retrieval`, so scoring extracted fields is a contract change to ask for at spec time (OQ-021) |
-| `site` | A way from the site to the demo, and the eval page | Eval pages exist for any project; demos of this project are left to a later slice of the site's spec (OQ-014) |
+| `site` | A way from the site to the demo, and the eval page | Eval pages exist for any project; demos of this project are left to a later slice of the site's spec (P-003) |
 
 ## Order of delivery
 
-**Proposed** (OQ-016). Each step is useful on its own, and only the last one
-waits for `odoo-copilot`.
+Each step is useful on its own, and only the last one waits for
+`odoo-copilot` (OQ-016). D-022 still decides when the build may start.
 
 1. **Measured in development.** Documents are read into structured data and
    the eval set runs and publishes a result. Needs C-005 and C-009 only.
@@ -172,25 +183,29 @@ waits for `odoo-copilot`.
 
 The target date is open for the whole portfolio (SQ-011).
 
+## What this brief decides
+
+Settled by the session's recommendation under the owner's words "you can
+answer them for me" (2026-12-08). Approving the brief confirms them.
+
+| Question | Answer in short |
+| --- | --- |
+| OQ-001 | The non-goals listed above |
+| OQ-003 | One document type first: supplier invoices, in English, as PDFs and scans |
+| OQ-004 | One draft vendor bill with lines per accepted invoice; the vendor must already exist |
+| OQ-006 | Documents are generated from invented records; the record is the ground truth |
+| OQ-007 | Fields correct, documents fully correct, and problems correctly flagged; scored by fixed rules, published as eval results |
+| OQ-008 | The visitor is the reviewer and may correct any field, accept or reject |
+| OQ-012 | No uploads; a fixed synthetic set |
+| OQ-013 | D-049 protects what a visitor sends; extracted synthetic text may be kept (needs P-001) |
+| OQ-014 | This project owns its review pages; the site links to them (P-003) |
+| OQ-015 | The backend runs on Railway (P-002) |
+| OQ-016 | Three steps: measured in development, review queue live, drafts in Odoo |
+
 ## Open questions
 
-See OPEN_QUESTIONS.md.
-
-Blocking this brief (each needs the owner's answer):
-
-- OQ-001: the non-goals.
-- OQ-003: which document types are in scope.
-- OQ-004: which Odoo records are drafted.
-- OQ-006: where the synthetic documents and their correct values come from.
-- OQ-007: how accuracy is defined and where it is published.
-- OQ-008: who the reviewer is in the public demo, and what they can change.
-- OQ-012: whether a visitor may upload a document.
-- OQ-013: how D-049 applies to the review queue.
-- OQ-014: who owns the review queue's pages, this project or `site`.
-- OQ-015: where the backend runs (SQ-016).
-- OQ-016: the order of delivery.
-
-Not blocking the brief; for the spec or the design:
+See OPEN_QUESTIONS.md. None blocks this brief. Open for the spec or the
+design:
 
 - OQ-017: whether the reviewer's acceptance and `odoo-copilot`'s approval of
   the write are one step.
@@ -199,6 +214,9 @@ Not blocking the brief; for the spec or the design:
 - OQ-020: what C-007 and C-008 must carry for this project.
 - OQ-021: what C-005 must gain to score extracted fields.
 - OQ-011: the full list of what this project needs from `platform`.
+
+Three answers reach beyond this folder and are proposed to `shared/`: P-001
+(D-049), P-002 (SQ-016) and P-003 (who owns the review pages).
 
 ## Cross-project decisions that bind this project
 
