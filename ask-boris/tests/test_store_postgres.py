@@ -18,7 +18,7 @@ import postgres_database
 import psycopg
 import pytest
 
-from ask_boris import chunker, store
+from ask_boris import chunker, day_numbers, store
 from ask_boris.chunker import Source
 from ask_boris.store import PostgresStore, StoreUnreachable, UpdateInProgress
 
@@ -92,12 +92,17 @@ def test_r024_s42_the_serving_role_has_exactly_the_rights_of_the_design(database
             ("passages", "SELECT"),
             ("index_versions", "SELECT"),
             ("index_state", "SELECT"),
+            # T-11: add one question's counts to the day's row.
+            ("daily_numbers", "SELECT"),
+            ("daily_numbers", "INSERT"),
+            ("daily_numbers", "UPDATE"),
         ]
     )
     columns = _admin(
         database,
         "select table_name, column_name from information_schema.column_privileges "
-        "where grantee = %s and table_schema = %s and privilege_type <> 'SELECT'",
+        "where grantee = %s and table_schema = %s and privilege_type <> 'SELECT' "
+        "and table_name <> 'daily_numbers'",
         (postgres_database.SERVING, postgres_database.SCHEMA),
     )
     assert columns == [("index_state", "last_used")]
@@ -233,3 +238,47 @@ def test_r018_an_update_holds_the_store_alone(database):
     with PostgresStore(database.writer).opened() as again:
         with again.exclusive():
             pass
+
+
+# --- T-11: the day's numbers and their view (R-034; S-41, S-42) ---------------------
+
+
+def _one_question(day):
+    return day_numbers.Question(
+        day=day,
+        kind="answered",
+        counted_calls=2,
+        units=9.0,
+        fallback_answers=0,
+        time_range=3,
+        start_range=None,
+    )
+
+
+def test_r034_s42_the_serving_role_adds_a_question_to_the_days_row(database):
+    PostgresStore(database.writer).migrate()
+    today = datetime.now(UTC).date()
+    with PostgresStore(database.serving).opened() as serving:
+        serving.add_question(_one_question(today))
+        serving.add_question(_one_question(today))
+    with PostgresStore(database.writer).opened() as writer:
+        (row,) = [r for r in writer.day_rows() if r.kind == "answered"]
+    assert row.count == 2 and row.time_ranges[3] == 2
+
+
+def test_r034_s42_the_serving_role_cannot_read_the_view(database):
+    # The view is for whatever publishes the numbers (OQ-027), not the service.
+    PostgresStore(database.writer).migrate()
+    with PostgresStore(database.serving).opened() as serving, pytest.raises(psycopg.Error):
+        serving._fetch("select * from daily_numbers_by_day")
+
+
+def test_r034_the_migration_runs_again_and_keeps_the_days_rows(database):
+    store_ = PostgresStore(database.writer)
+    store_.migrate()
+    today = datetime.now(UTC).date()
+    with store_.opened() as writer:
+        writer.add_question(_one_question(today))
+    store_.migrate()
+    with store_.opened() as writer:
+        assert sum(r.count for r in writer.day_rows()) == 1

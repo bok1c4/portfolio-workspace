@@ -10,9 +10,13 @@ platform's (C011-4). Every statement may run again on a database it was
 already applied to, and nothing here takes away what a version still
 serving uses (C011-18): a later change only adds.
 
-The day's numbers (`daily_numbers` and its view) are added with design task
-T-11.
+The day's numbers (`daily_numbers` and its view) are design task T-11
+(docs/design.md, "The day's numbers"; S-41). The serving role adds to
+the table; the view is read by whatever publishes the numbers (OQ-027),
+never by the service.
 """
+
+from ask_boris.day_numbers import RANGES, WRITTEN_KINDS
 
 SCHEMA = "ask_boris"
 SERVING_ROLE = "ask_boris_serving"
@@ -80,7 +84,49 @@ STATEMENTS = (
         primary key (version, passage_hash)
     )
     """,
+    # T-11: one row per day and kind of result, holding counts, units and
+    # the number of questions in each time range; no text, no address,
+    # nothing about one visitor (R-034).
+    """
+    create table if not exists daily_numbers (
+        day date not null,
+        kind text not null,
+        count integer not null,
+        counted_calls integer not null,
+        units double precision not null,
+        fallback_answers integer not null,
+        time_ranges integer[] not null,
+        start_ranges integer[] not null,
+        primary key (day, kind)
+    )
+    """,
+    # S-41: every day from the day of the first row to today (UTC), every
+    # kind, with zeros where nothing was written. A lost table therefore
+    # shows as numbers starting later, never as days of zeros.
+    f"""
+    create or replace view daily_numbers_by_day as
+    select
+        span.day,
+        kinds.kind,
+        coalesce(n.count, 0) as count,
+        coalesce(n.counted_calls, 0) as counted_calls,
+        coalesce(n.units, 0) as units,
+        coalesce(n.fallback_answers, 0) as fallback_answers,
+        coalesce(n.time_ranges, array_fill(0, array[{RANGES}])) as time_ranges,
+        coalesce(n.start_ranges, array_fill(0, array[{RANGES}])) as start_ranges
+    from (
+        select generate_series(
+            min(day), (now() at time zone 'utc')::date, interval '1 day'
+        )::date as day
+        from daily_numbers
+    ) as span
+    cross join (values {", ".join(f"('{kind}')" for kind in WRITTEN_KINDS)}) as kinds (kind)
+    left join daily_numbers as n on n.day = span.day and n.kind = kinds.kind
+    """,
     # S-42: what the serving role may do, and nothing more (C011-6).
     f"grant select on embeddings, passages, index_versions, index_state to {SERVING_ROLE}",
     f"grant update (last_used) on index_state to {SERVING_ROLE}",
+    # T-11: add one question's counts to the day's row; adding reads the row
+    # it adds to. Nothing on the view.
+    f"grant select, insert, update on daily_numbers to {SERVING_ROLE}",
 )
