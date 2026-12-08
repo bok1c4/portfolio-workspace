@@ -5,6 +5,15 @@
   "last_passed": "20261208T162028Z-cb01945",
   "runs": [
     {
+      "id": "20261208T164151Z-29fbac6",
+      "file": "runs/20261208T164151Z-29fbac6.json",
+      "kind": "eval",
+      "ran_at": "2026-12-08T16:41:51Z",
+      "commit": "29fbac6b7ee9b7725f2ab19d7c5626975437e293",
+      "verdict": "did_not_finish",
+      "reason": "no_capacity"
+    },
+    {
       "id": "20261208T162028Z-cb01945",
       "file": "runs/20261208T162028Z-cb01945.json",
       "kind": "eval",
