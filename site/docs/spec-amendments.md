@@ -603,8 +603,8 @@ shows (R-019). Task T-36, built in `bok1c4/prtf` pull request 46.
 
 ## S-8: the eval link stands in a project page's first part
 
-- Status: Proposed 2026-12-08, from OQ-056. The coordinating session has no
-  objection (2026-12-08).
+- Status: Approved 2026-12-08, by the owner in the site session's chat
+  ("Approve S-8"), from OQ-056. The coordinating session had no objection.
 - Why: R-028 asks a project's page to link to its eval page, and R-008 has
   that part appear only when the project has a list of results. R-077, from
   S-2, lists a project page's parts and allows no other (R-078 rule 3), and

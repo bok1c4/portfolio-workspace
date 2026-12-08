@@ -24,6 +24,8 @@
   R-080, a diagram opens full-window, to zoom and drag
 - Amended: 2026-12-08, amendment S-7, approved by the owner in chat:
   R-081, a project's disclosures beside its eval results
+- Amended: 2026-12-08, amendment S-8, approved by the owner in chat:
+  R-077's first part also holds the link to a project's eval results
 
 Drafted by the `site` project session on 2026-12-06 from BRIEF.md, from
 ../shared/DECISIONS.md and ../shared/CONTRACTS.md as they stand on that day,
@@ -1203,6 +1205,9 @@ Requirements R-070 to R-079, from docs/spec-amendments.md, S-2: every project th
   - Given any project page, when it is opened, then the list of documents
     is folded.
 - Verified by: test
+
+
+- **Changed by S-8 (approved 2026-12-08).** Where this differs, docs/spec-amendments.md, S-8, takes precedence: the first part is "Name, one-sentence purpose, phase, and a link to its eval results when the project has a list of results (R-008, R-028)".
 
 ### R-078: Clean and precise, checked
 
