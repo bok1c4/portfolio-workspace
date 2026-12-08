@@ -64,7 +64,9 @@ def test_r016_every_example_question_is_an_answer_case():
 
 def test_r035_the_groups_hold_the_eval_plans_counts():
     counts = Counter(case["id"].split("-")[0] for case in _eval_set()["cases"])
-    assert counts == {"e1": 40, "e2": 8, "e4": 3, "e5": 4}
+    # S-64: a ninth answer case, about a point not yet decided (owner,
+    # 2026-12-08: "Yes, add e2-09").
+    assert counts == {"e1": 40, "e2": 9, "e4": 3, "e5": 4}
 
 
 def test_r035_the_thresholds_are_the_specs_thresholds_in_force_and_count_the_cases():
@@ -139,3 +141,35 @@ def test_r002_s54_a_case_without_a_required_document_allows_only_one_projects():
     assert "cites_required" not in case["checks"]
     assert {"has_citation", "cites_only_allowed"} <= set(case["checks"])
     assert all("/bok1c4/cross-shop/" in s for s in case["expected"]["sources_allowed"])
+
+
+# --- S-64: the answer case about a point not yet decided ----------------------------
+
+UNDECIDED = "How will ask-boris's daily numbers reach the site?"
+
+
+def test_r002_s64_e2_09_asks_about_a_point_not_yet_decided():
+    (case,) = [c for c in _cases("e2") if c["id"] == "e2-09"]
+    assert case["input"]["question"] == UNDECIDED
+    assert case["entry_point"] == "answer" and case["material"] == "published"
+    assert case["expected"]["outcome"] == "answered"
+    (required,) = case["expected"]["sources_required"]
+    assert required.endswith("/ask-boris/docs/design.md")
+    # The same fixed checks as every other answer case.
+    (first,) = [c for c in _cases("e2") if c["id"] == "e2-01"]
+    assert case["checks"] == first["checks"]
+
+
+def test_r008_s64_in_stage_a_e2_09_carries_no_judged_check_and_no_reference_points():
+    # Stage A (S-5): R-008 has no threshold yet, and the harness refuses an
+    # expected field no check reads, so the reference points wait for the
+    # judged check of stage B.
+    (case,) = [c for c in _cases("e2") if c["id"] == "e2-09"]
+    assert case["requirements"] == ["R-002", "R-037"]
+    assert "states_reference_points" not in case["checks"]
+    assert "reference_points" not in case["expected"]
+
+
+def test_r002_r037_s64_one_miss_among_nine_answers():
+    in_force = _thresholds_in_force()
+    assert in_force["R-002"] == (8, 9) and in_force["R-037"] == (8, 9)

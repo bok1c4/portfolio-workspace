@@ -4,6 +4,13 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-08
 
+- Changed: S-64, its first part, approved by the owner through the
+  coordinating session ("Yes, add e2-09"). A ninth answer case, e2-09,
+  asks how ask-boris's daily numbers will reach the site, a point not yet
+  decided; R-002 and R-037 must pass at least 8 of 9 (one miss, as
+  before). In stage A it carries the fixed checks only; its judged check
+  for R-008 and its reference points come with S-64's second part, once a
+  judge is verified. Tests first.
 - Measured: the eighth real eval run on `main` at fdb2e7f, after S-62:
   cases 339 units, preparation 0. R-036 38 of 40 and R-009 2 of 2, met;
   R-002 and R-037 5 of 8. e2-02 ended "unavailable": its reply was cut at

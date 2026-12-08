@@ -19,8 +19,9 @@ SPEC = (Path(__file__).resolve().parent.parent / "SPEC.md").read_text(encoding="
 # Approved by the owner on 2026-12-04, amendments S-1, S-6, S-13 and S-17.
 IN_FORCE = {
     "R-036": (40, 34),
-    "R-002": (8, 7),
-    "R-037": (8, 7),
+    # S-64: nine answer cases, one miss (owner, 2026-12-08, "Yes, add e2-09").
+    "R-002": (9, 8),
+    "R-037": (9, 8),
     "R-009": (2, 2),
     "R-007": (2, 2),
     "R-005": (3, 3),

@@ -1670,3 +1670,37 @@ expected to fail again. Retrieval returns to the seventh run's state
 with the profile free of the cap: R-036 about 36. Part 3's effect cannot
 be measured without a run. No eval case, label, threshold, allowed source
 or check changes.
+
+## S-64, first part: a ninth answer case, about a point not yet decided
+
+Approved by the owner through the coordinating session on 2026-12-08:
+"Yes, add e2-09", in reply to "Should ask-boris add e2-09 as a ninth
+answer case (option a), with the drafted wording?". Changes the eval
+plan: the E-2 row and its count, the thresholds in force of R-002 and
+R-037, the text on one miss among the answers, and the cost of a run.
+
+Why: the plan's stage B gives the judged check of R-008 to "the E-3 case
+about an undecided point", one of the E-2 cases (S-5, S-17). None of the
+eight answer cases approved on 2026-12-07 asks about a point not yet
+decided. Of the two ways offered, adding a ninth case or replacing one,
+the owner chose to add one, so no approved case is lost.
+
+- E-2 holds 9 cases. e2-09 asks "How will ask-boris's daily numbers reach
+  the site?". The indexed material says the numbers are kept in the
+  database and that the path to the site is open (docs/design.md, the
+  C-012 row and "The day's numbers"; R-034, "Depends on OQ-027"; C-012,
+  Proposed). It requires `ask-boris/docs/design.md` and allows only the
+  documents that speak of it.
+- R-002 and R-037 must pass at least 8 of 9, not 7 of 8, keeping "one miss
+  among the answers". This is a threshold change, not a relaxation: the
+  share allowed to miss falls from 1 in 8 to 1 in 9.
+- Stage A: e2-09 carries the fixed checks of every answer case and names
+  R-002 and R-037 only. Its judged check and its two reference points,
+  "ask-boris keeps its daily numbers in its own database." and "How the
+  numbers reach the site is not decided yet.", are the second part of
+  S-64, which moves the rows of R-001 and R-008 into the thresholds in
+  force once a judge is verified, and which the owner approves then. The
+  harness refuses an expected field no check reads, so the reference
+  points cannot be written into the case before its judged check.
+- The run estimate grows by one whole-feature case, about 42 units.
+

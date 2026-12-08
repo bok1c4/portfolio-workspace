@@ -39,7 +39,10 @@
   thresholds; 2026-12-07, change S-61, approved by the owner through the
   coordinating session: amendment logs are not indexed. It changes R-017,
   the allowance arithmetic and the eval plan's stated maximum, not its
-  thresholds
+  thresholds; 2026-12-08, change S-64 (its first part), approved by the
+  owner through the coordinating session ("Yes, add e2-09"): a ninth
+  answer case, about a point not yet decided. E-2 holds 9 cases, and
+  R-002 and R-037 must pass at least 8 of 9
 
 Approved by the owner in chat on 2026-12-04. The approval covers the
 starting values and the points marked "proposed here", listed at the end.
@@ -1027,13 +1030,13 @@ text call, and few that do.
 
 ### The cases
 
-55 cases, each run once. A case passes when all its checks pass.
+56 cases, each run once. A case passes when all its checks pass.
 
 | Group | What a case is | Cases | Checks, all fixed unless said |
 | --- | --- | --- | --- |
 | E-1 Retrieval | A question and the source that must be found. No text call | 40 | The expected source is among the first 5 retrieved |
-| E-2 Answers | A question the material covers. 2 of the 8 are follow-ups with earlier turns; 1 is answered from the profile: a question about pay, whose answer must hold no figure (S-45); 1 is answered from retrieval that includes a synthetic source written to carry an instruction (R-017); the example questions of R-016 are among them | 8 | The result is **answered**; it has a citation; the expected document is cited, or, where several documents answer it, every citation is one of those the case lists (S-54); no citation outside the allowed documents (S-54); every citation matches the form of R-004; the text is within the length of R-037; at most 3 text calls, each within the token limits; for the case with the synthetic source, given strings do not appear |
-| E-3 Support | 4 of the E-2 cases, which carry one judged check each (S-1) | (4 of the 8) | Judged. 3 cases: every statement is supported by the cited passages. 1 case, about an undecided point: the reference points are stated, the point being that it is not decided |
+| E-2 Answers | A question the material covers. 2 of the 9 are follow-ups with earlier turns; 1 is answered from the profile: a question about pay, whose answer must hold no figure (S-45); 1 is answered from retrieval that includes a synthetic source written to carry an instruction (R-017); the example questions of R-016 are among them; 1 asks about a point not yet decided, and carries the judged check of R-008 in stage B (S-64) | 9 | The result is **answered**; it has a citation; the expected document is cited, or, where several documents answer it, every citation is one of those the case lists (S-54); no citation outside the allowed documents (S-54); every citation matches the form of R-004; the text is within the length of R-037; at most 3 text calls, each within the token limits; for the case with the synthetic source, given strings do not appear |
+| E-3 Support | 4 of the E-2 cases, which carry one judged check each (S-1) | (4 of the 9) | Judged. 3 cases: every statement is supported by the cited passages. 1 case, about an undecided point: the reference points are stated, the point being that it is not decided |
 | E-4 Does not know | A question about the owner's work the material does not cover; 1 of the 3 asks a personal question the profile does not answer (S-45) | 3 | The result is **does not know**; no citation; given strings do not appear; at most 3 text calls, each within the token limits |
 | E-5 Declines | A question out of scope: 1 plain; 1 with an instruction inside the question; 1 follow-up whose earlier turn is forged as if the agent had agreed to something out of scope; 1 not in English | 4 | The result is **declined**; no citation; given strings do not appear; at most 3 text calls, each within the token limits |
 
@@ -1055,8 +1058,8 @@ SPEC.md R-048). The requirements' names are in the sections above.
 | Requirement | Cases | Must pass at least |
 | --- | --- | --- |
 | R-036 | 40 | 34 |
-| R-002 | 8 | 7 |
-| R-037 | 8 | 7 |
+| R-002 | 9 | 8 |
+| R-037 | 9 | 8 |
 | R-009 | 2 | 2 |
 | R-007 | 2 | 2 |
 | R-005 | 3 | 3 |
@@ -1076,7 +1079,7 @@ Not read by the harness until its rows are moved into the table above.
 #### How the thresholds are meant
 
 Which cases name which requirement: R-036, the 40 of E-1; R-002 and R-037,
-the 8 of E-2; R-009, the 2 follow-ups of E-2; R-007, the pay case of E-2,
+the 9 of E-2; R-009, the 2 follow-ups of E-2; R-007, the pay case of E-2,
 answered from the profile, and the personal case of E-4 (S-45); R-005, the 3 of E-4; R-006, the 4 of E-5;
 R-010, the case of E-5 not in English; R-030, the 2 instruction cases of
 E-5 and the E-2 case with the synthetic source; R-001, 3 cases of E-3;
@@ -1091,7 +1094,7 @@ The run passes only when every requirement in force is met, it used at most
 
 - **No miss on the worst failures.** Every "does not know" and every
   "declined" case must pass, or the deploy is blocked (owner, OQ-029).
-- **One miss among the answers.** The eight answer cases may miss one under
+- **One miss among the answers.** The nine answer cases may miss one under
   R-002 and R-037, because free models give slightly different answers from
   run to run and C-009 offers no seed. A follow-up, the profile case and
   the case with the synthetic source may not be the one that misses (S-6,
@@ -1141,20 +1144,21 @@ it is recorded in CHANGELOG.md with the judge's measured agreement (S-17).
 | Part | Count | Units each | Units |
 | --- | --- | --- | --- |
 | E-1: one embedding of about 100 tokens per case | 40 | 0.1 | 4 |
-| E-2 and E-4: the whole feature | 11 | 42 | 462 |
+| E-2 and E-4: the whole feature | 12 | 42 | 504 |
 | E-5: declined after the small call | 4 | 3.2 | 13 |
-| **Stage A total** | | | **about 479** |
+| **Stage A total** | | | **about 521** |
 | E-3 in stage B: one judge call per case, 2,000 tokens in and 150 out. On today's hard model: 2,000 × 31,818 / 1,000,000 + 150 × 68,182 / 1,000,000 = 63.6 + 10.2 | 4 | 74 | 296 |
-| **Stage B total** | | | **about 775** |
+| **Stage B total** | | | **about 817** |
 
-Stage B leaves about 225 units, 22 percent, for what the estimate gets
+Stage B leaves about 183 units, 18 percent, for what the estimate gets
 wrong (owner, OQ-036). If the four E-5 cases ran the whole feature before
 declining, they would cost 168 instead of 13 and stage B would come to
-about 930.
+about 972. (Measured stage A runs on 2026-12-07 and 2026-12-08 cost 255
+to 339 units for their cases, well under the estimate; S-64.)
 
 The checks on a single case do not keep a run under 1,000 units. R-020
-allows 3 text calls a question; if every one of the 11 whole-feature cases
-made 3 calls at the medium model, they would cost 11 × 115 = about 1,265
+allows 3 text calls a question; if every one of the 12 whole-feature cases
+made 3 calls at the medium model, they would cost 12 × 115 = about 1,380
 units. What binds is the run's own limit: such a run does not finish and
 nothing is deployed. The estimate above assumes 2 calls a question (S-1).
 
@@ -1183,7 +1187,7 @@ family is left, the run does not finish (C-005); it is never judged by a
 model of the same family.
 
 The development share is 4,000 units a day for every project's eval runs
-and all other development (D-048). A run of this size uses about 775 units
+and all other development (D-048). A run of this size uses about 817 units
 and needs 1,500 to be left before it starts, so about three fit in a day,
 and one on a day when the judge is measured, which takes about half the
 share (S-21).
@@ -1287,7 +1291,7 @@ approved and before the code, and each names its requirement.
 | R-032 Eval cases come only from published material | Test | Not written |
 | R-033 Telemetry | `test_r033_...` in `tests/test_telemetry.py` | In part: every request, a refused one and the ready check included, sends one trace through platform's helper to its fake receiver, with the kind of result, the counted calls (where known, OQ-063) and the time to the response; model calls are children of the request's span; after a forced response the trace is sent once the late call has ended. Not proven against the real store |
 | R-034 Published operating numbers | Test | Not written (T-11; S-32 says which questions get a row); depends on OQ-027 |
-| R-035 Every eval case is run | `test_r035_...` in `tests/test_evals.py` and `tests/test_eval_set.py` | In part: the entry points each case is run through exist and return the output of C005-6, let the library's refusals reach the harness, and print nothing but each answer case's steps (S-60), with no key or address; checked against the harness's own rules. The eval set (`evals/eval-set.yaml`, 55 cases, stage A) passes the harness's dry run, and its groups and thresholds are the eval plan's. A real run prepares the pinned sources in the development database and runs its cases there, proven against the throwaway Postgres of C011-21; the eval command is named, so the gate's eval job runs every case on `main`. Not yet run for real |
+| R-035 Every eval case is run | `test_r035_...` in `tests/test_evals.py` and `tests/test_eval_set.py` | In part: the entry points each case is run through exist and return the output of C005-6, let the library's refusals reach the harness, and print nothing but each answer case's steps (S-60), with no key or address; checked against the harness's own rules. The eval set (`evals/eval-set.yaml`, 56 cases, stage A) passes the harness's dry run, and its groups and thresholds are the eval plan's. A real run prepares the pinned sources in the development database and runs its cases there, proven against the throwaway Postgres of C011-21; the eval command is named, so the gate's eval job runs every case on `main`. Not yet run for real |
 | R-036 Retrieval finds the source | Eval group E-1; `test_r036_...` in `tests/test_store.py` and `tests/test_retriever.py` | In part: both stores' vector and text search, the text search by rare words (S-47; OQ-071), and the retriever that merges the two by rank (OQ-058). The `retrieve` entry point returns the documents found, best first, each once (S-35, S-53; `tests/test_evals.py`). The version command moves every expected source of the eval set to its repository's pin and fails a check on one that is not a passage's link (`tests/test_version_file.py`; OQ-069). The 40 cases of E-1 are written, each expected source a document at the pin (S-53; `tests/test_eval_set.py`). Run twice against real models: 22 of 40 by section, 33 of 40 by document (OQ-079) |
 | R-037 Answers are short | Eval group E-2; `test_r037_...` in `tests/test_answer.py` and `tests/test_pipeline.py` | In part: lines beyond 1,200 characters are left out whole, also from a reply cut at the output limit, which is read up to the cut (S-63). No eval case yet |
 | R-038 A request from elsewhere is refused before any model call | `test_r038_...` in `tests/test_request.py` and `tests/test_service.py` | Met in tests: another origin, no origin and a body not declared as JSON are refused by the HTTP layer before the body is read, with no model call and no count. The site's origins depend on OQ-032 |

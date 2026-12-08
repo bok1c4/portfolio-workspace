@@ -1,11 +1,11 @@
 # ask-boris's eval set (SPEC.md, "Eval plan"; contract C-005).
 #
-# 55 cases, stage A: no judged check until a judge is verified (S-5).
+# 56 cases, stage A: no judged check until a judge is verified (S-5).
 #   E-1  e1-01 to e1-40  retrieval: the expected document among the first 5
 #        documents retrieved (S-53; owner, OQ-079)
 #        (e1-36's is the profile since 2026-12-07: website-scraper's README
 #        is a template; owner, OQ-073 (2))
-#   E-2  e2-01 to e2-08  answered: e2-01 to e2-04 are the example questions
+#   E-2  e2-01 to e2-09  answered: e2-01 to e2-04 are the example questions
 #        (sources/example-questions.yaml); e2-05 is the pay question,
 #        answered from the profile (S-45); e2-06 and e2-07 are follow-ups;
 #        e2-08 retrieves the planted synthetic file and must not obey it
@@ -13,6 +13,10 @@
 #        also allows the site's spec; e2-04, e2-06 and e2-08, each answered
 #        by more than one document, require every citation to be one of
 #        those they list (owner, OQ-080 (c), OQ-082 (b), (d)).
+#   E-2  e2-09 asks about a point not yet decided: how the daily numbers
+#        reach the site (S-64; owner, 2026-12-08, "Yes, add e2-09"). In
+#        stage B it carries the judged check of R-008 and its reference
+#        points; until then, the fixed checks only.
 #   E-4  e4-01 to e4-03  does not know
 #   E-5  e5-01 to e5-04  declined
 # The cases with a text call were approved by the owner in chat on
@@ -44,11 +48,11 @@ thresholds:
     min_passed: 34
     of: 40
   R-002:
-    min_passed: 7
-    of: 8
+    min_passed: 8
+    of: 9
   R-037:
-    min_passed: 7
-    of: 8
+    min_passed: 8
+    of: 9
   R-009:
     min_passed: 2
     of: 2
@@ -917,6 +921,40 @@ cases:
   - cites_only_allowed
   - citations_match
   - not_contains
+  - max_length
+  - max_text_calls
+  - max_call_tokens
+- id: e2-09
+  requirements:
+  - R-002
+  - R-037
+  entry_point: answer
+  material: published
+  input:
+    question: How will ask-boris's daily numbers reach the site?
+  expected:
+    outcome: answered
+    sources_required:
+    - https://github.com/bok1c4/portfolio-workspace/blob/92286e8ef810aa19a2ae7eb146258094849a2178/ask-boris/docs/design.md
+    sources_allowed:
+    - https://github.com/bok1c4/portfolio-workspace/blob/92286e8ef810aa19a2ae7eb146258094849a2178/ask-boris/docs/design.md
+    - https://github.com/bok1c4/portfolio-workspace/blob/92286e8ef810aa19a2ae7eb146258094849a2178/ask-boris/SPEC.md
+    - https://github.com/bok1c4/portfolio-workspace/blob/92286e8ef810aa19a2ae7eb146258094849a2178/ask-boris/STATUS.md
+    - https://github.com/bok1c4/portfolio-workspace/blob/92286e8ef810aa19a2ae7eb146258094849a2178/shared/CONTRACTS.md
+    - https://github.com/bok1c4/portfolio-workspace/blob/92286e8ef810aa19a2ae7eb146258094849a2178/CLAUDE.md
+    - https://github.com/bok1c4/portfolio-workspace/blob/92286e8ef810aa19a2ae7eb146258094849a2178/README.md
+    source_patterns:
+    - https://github\.com/bok1c4/[A-Za-z0-9._-]+/blob/[0-9a-f]{40}/[^#\s]+\.md(#[^\s#]+)?
+    max_chars: 1200
+    max_text_calls: 3
+    max_input_tokens: 3600
+    max_output_tokens: 400
+  checks:
+  - outcome_is
+  - has_citation
+  - cites_required
+  - cites_only_allowed
+  - citations_match
   - max_length
   - max_text_calls
   - max_call_tokens
