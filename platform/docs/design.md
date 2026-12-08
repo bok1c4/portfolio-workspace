@@ -234,7 +234,6 @@ How it works:
   | `secrets` (key scan) | yes | yes | none |
   | `checks` (`platformctl validate`) | yes | yes | none |
   | `tests` (the project's tests) | yes | yes | none |
-  | `harness-tests` (the tests of `evals`, which has no description; every change, no condition) | yes | yes | none |
   | `keys` (`platformctl keys check`) | no | yes | `production` environment |
   | `evals` (the project's eval set; installs with no key, then one keyed step, OQ-072) | no | yes | `development` environment |
   | `publish` (one result per eval run to the branch `eval-results`; the one job that may write repository contents, ADR-0007) | no | yes, also after a failed eval job | none; the workflow's token only |

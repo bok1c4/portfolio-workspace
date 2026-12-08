@@ -13,6 +13,10 @@
 #      (OQ-016), so that job enters the `production` environment, is given
 #      that one key and nothing else, and sends read-only queries. It deploys
 #      nothing and changes nothing on Railway.
+#      The job `production-token-id`, also off unless asked for and asked
+#      for only at the owner's word, is the second exception: it is given
+#      the production gateway token alone and makes one read-only call that
+#      returns the token's id, for the key rotation.
 #   4. The log is public. The script prints statuses and the first 400
 #      characters of each answer, never a key; GitHub also masks any secret
 #      that appears in a log.
@@ -84,6 +88,11 @@ on:
         type: boolean
         required: false
         default: false
+      production_token_id:
+        description: Also read the production gateway token's id, with that token alone (key rotation; ask the owner first)
+        type: boolean
+        required: false
+        default: false
 
 permissions:
   contents: read
@@ -105,7 +114,6 @@ jobs:
       - name: Ask each provider, with the development keys
         env:
           CLOUDFLARE_GATEWAY_TOKEN: ${{ secrets.CLOUDFLARE_GATEWAY_TOKEN }}
-          CLOUDFLARE_D1_TOKEN: ${{ secrets.CLOUDFLARE_D1_TOKEN }}
           CLOUDFLARE_EDIT_TOKEN: ${{ secrets.CLOUDFLARE_EDIT_TOKEN }}
           GRAFANA_OTLP_TOKEN: ${{ secrets.GRAFANA_OTLP_TOKEN }}
           # Passed through the environment, never written into the script
@@ -173,8 +181,9 @@ jobs:
 
   # T-03: what Railway's API lets the repository's key read (sleeping, watch
   # paths, volumes, the usage alert and hard limit, usage). Off unless asked
-  # for. The only job of this file that enters `production`, because the
-  # Railway key exists nowhere else (OQ-016); it is given that key alone.
+  # for. It enters `production`, because the Railway key exists nowhere
+  # else (OQ-016); it is given that key alone. The job `production-token-id`
+  # below is the only other one that does.
   # Every request is a GraphQL `query`; the script holds no mutation.
   railway:
     if: github.ref == 'refs/heads/main' && inputs.railway_check
@@ -211,8 +220,8 @@ jobs:
         run: platformctl database usage --project still-queen-56991891
 
   # T-04: how Cloudflare's and GitHub's usage figures can be read by a
-  # program. Off unless asked for. Development's two Cloudflare tokens that
-  # are not the gateway's, and the workflow's own token, which may read
+  # program. Off unless asked for. Development's Cloudflare edit token (the
+  # D1 token is retired at go-live, ADR-0006), and the workflow's own token, which may read
   # actions; every request only reads.
   usage-figures:
     if: github.ref == 'refs/heads/main' && inputs.usage_figures
@@ -229,6 +238,26 @@ jobs:
       - name: Ask Cloudflare's analytics and GitHub, with the development keys
         env:
           CLOUDFLARE_EDIT_TOKEN: ${{ secrets.CLOUDFLARE_EDIT_TOKEN }}
-          CLOUDFLARE_D1_TOKEN: ${{ secrets.CLOUDFLARE_D1_TOKEN }}
           GH_TOKEN: ${{ github.token }}
         run: bash platform/scripts/confirm-usage.sh
+
+  # The key rotation (docs/key-rotation.md, "Everything to replace at
+  # go-live"): the id Cloudflare gives the production gateway token, for the
+  # key record's `provider_id` and the library's GATEWAY_TOKEN_IDENTIFIERS;
+  # until the library holds it, production model calls fail closed. Off
+  # unless asked for, and asked for only at the owner's word, since it reads
+  # a production key. It is given that one key alone and makes one
+  # read-only call.
+  production-token-id:
+    if: github.ref == 'refs/heads/main' && inputs.production_token_id
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    environment: production
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Read the production gateway token's id
+        env:
+          CLOUDFLARE_GATEWAY_TOKEN: ${{ secrets.CLOUDFLARE_GATEWAY_TOKEN }}
+        run: bash platform/scripts/confirm-token-id.sh
