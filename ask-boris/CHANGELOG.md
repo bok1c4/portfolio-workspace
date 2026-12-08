@@ -4,6 +4,18 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-08
 
+- Changed: design amendment S-68, approved by the owner in chat ("Approve
+  as drafted"): the production index update is this project's release
+  command, `python -m ask_boris.release`, run by platform's release job
+  (platform R-083, ADR-0010), not by a command of the image.
+  - docs/design.md gains "The release command" (task T-21); "Where it
+    runs", "Description", "Going live", the risks and the rows of R-018,
+    R-019, R-024, R-041 and R-047 follow.
+  - ADR-0004 notes the amendment, and its cap now reads R-019's rule (600
+    units on 2026-12-07, at most 750) instead of 500.
+  - OQ-043 is resolved. The `release:` line comes with the go-live change.
+  - No requirement changes; SPEC.md's Traceability rows of R-018, R-019 and
+    R-047 name T-21.
 - Added: `build_paths` in `platform.yaml` (contract C-001; platform
   ADR-0009, which this project agreed to): `platform/lib/python/**`,
   `platform/config/**` and `evals/harness/requirements.lock`.

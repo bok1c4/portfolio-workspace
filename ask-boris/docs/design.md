@@ -89,6 +89,12 @@
 - Amended: 2026-12-08, change S-67, approved by the owner in chat ("Yes,
   write it"): the image is built with the repository's root as build
   context ("Image", the row of C-001)
+- Amended: 2026-12-08, change S-68, approved by the owner in chat
+  ("Approve as drafted"): the production index update is this project's
+  release command, run by platform's release job (platform R-083,
+  ADR-0010). It touches "Where it runs", the new "The release command",
+  "Description", "Going live", the rows of R-018, R-019, R-024, R-041 and
+  R-047, the tasks T-17 and T-21, and OQ-043
 - Last updated: 2026-12-08
 - Revised: 2026-12-05, four times, after rounds of independent review. What
   changed, finding by finding, is in ../CHANGELOG.md.
@@ -568,18 +574,64 @@ Where it runs:
 - **In production**, as a step of the deploy that runs after the eval run
   passed and before the new version serves, with production's keys and the
   database's writer role, outside the serving process (ADR-0004; S-18).
-  Which step that is belongs to `platform`: a job of its gate workflow, or
-  Railway's pre-deploy command. If the step **fails**, the new version
-  does not go live. If the step is **skipped**, it would: platform has
-  seen that Railway's "Wait for CI" does not hold a deploy back for a
-  skipped job (platform OQ-063). The new version would then answer every
-  question "unavailable" and the old one would be gone. So the step must be one that
-  cannot be skipped when this project changed; that is part of what is
-  asked of `platform` (OQ-043, P-010).
+  The step is platform's release job, `release (ask-boris)` (platform
+  R-083, ADR-0010; S-68): a job of the gate workflow on `main`, in the
+  `production` environment, after this project's eval run passed, which
+  runs this project's release command (below). If the job **fails**, or
+  is **skipped** for any reason, the gate fails and Railway's "Wait for
+  CI" holds the version back, so the previous version keeps serving with
+  its own index version. For a service's first deploy, the owner starts
+  the same command by hand with platform's `release.yml`, before the
+  service is created. Its model calls count in production's share, and
+  the command caps its own run (platform OQ-085 (b), option 1).
 - **Never in the serving process.** A start reads settings, makes two
   checks on what is in the image, and serves. It connects to nothing
   (R-024). Whether the index holds this build's version is checked inside
   a question, at retrieval (S-30).
+
+#### The release command
+
+`python -m ask_boris.release` (S-68; T-21). `platform.yaml` names it as
+`release: sh scripts/release.sh`; the script refuses when `EVALS_VENV` is
+not set and otherwise runs the module from that environment, which
+platform's job builds with `evals/bin/install.sh ask-boris`, as for the
+eval run. It runs from this folder on platform's runner, not from the
+image: the image keeps its own version check at build (R-018), and both
+check against the same recorded file at the same commit.
+
+In this order, stopping at the first failure:
+
+1. **Settings.** It reads `PLATFORM_ENVIRONMENT` and `DATABASE_WRITER_URL`
+   and nothing else of its own, and refuses any environment other than
+   `production`: in development the update is the eval set's preparation.
+   It never reads `DATABASE_URL`, the serving role's key. Model calls go
+   through platform's library, which reads its own settings.
+2. **Sources.** The pin file and the pinned sources from GitHub, without a
+   key, as production reads them: no synthetic source (R-017).
+3. **Version.** The computed index version against `sources/index-version`.
+   If they differ it stops before any model call or database connection
+   (R-018).
+4. **Maximum.** The embedding rate from `platform/config/models.yaml` at
+   the same commit, and the maximum by R-019's rule.
+5. **Migration**, as the writer role. It may run again and only adds
+   (C011-18), so the version still serving keeps working if a later step
+   fails.
+6. **Update.** The index updater, with synthetic passages refused: it
+   embeds only what is missing, completes the version, then removes old
+   versions under the same lock (R-019, R-047). An already complete
+   version makes no call and removes nothing.
+7. **Report.** One line per step: the version, the passages, the texts
+   embedded, the units used, the versions removed. Never a setting's
+   value, an address or a passage's text: platform keeps the job's output
+   for 14 days.
+
+Exit status: 0 when the version is complete, nothing to do included; 1
+when the update failed (its maximum, a refused call, a model or database
+fault); 2 when it did not start (a setting, an invalid source, a different
+version). On a refusal or at its maximum it stops and does not call again
+(C-009, rule C009-18). A run that is cut off keeps what it committed, and
+the next release continues. It sets up no telemetry of its own: R-033 is
+per request, and the release is not one.
 
 ### An eval run
 
@@ -734,13 +786,13 @@ limit before each call (C-009, rule C009-25), which is why both calls set
 | R-015 Ready check | HTTP layer; answered by the running process alone: no model call, no database (S-29) | T-10 |
 | R-016 Example questions | `sources/example-questions.yaml`, in the form C006-14 gives: one key, `questions`, a list of 3 to 6 strings of at most 500 characters; a test compares it with the eval set | T-13 |
 | R-017 What is indexed | Source reader reads only the pin file, with its three checks; synthetic sources only in development. Partly met: the site kind has no reader yet | T-03, T-12, T-18 |
-| R-018 The index states its version | The version computed from the non-synthetic passages and recorded in the commit; four checks against that file; the serving process reads only its own version | T-04, T-05, T-06 |
-| R-019 An update embeds only what changed | Index updater: embeddings keyed by text and model. The update's maximum is S-21's rule | T-04, T-06 |
+| R-018 The index states its version | The version computed from the non-synthetic passages and recorded in the commit; four checks against that file, the production one in the release command (S-68); the serving process reads only its own version | T-04, T-05, T-06, T-21 |
+| R-019 An update embeds only what changed | Index updater: embeddings keyed by text and model. The update's maximum is S-21's rule, in development and in the release command (S-68) | T-04, T-06, T-21 |
 | R-020 Counted calls per question | Pipeline: two calls, one retry for the request | T-08 |
 | R-021 Size of a model call | Token budgets in retriever and pipeline; `max_output_tokens` on both calls | T-07, T-08, T-15 |
 | R-022 Answer time | Measured from telemetry and the day's numbers | T-11, T-15 |
 | R-023 Memory | One process, few libraries. Not measured | T-14, T-15 |
-| R-024 Sleeps when idle | No timer, no background task, nothing contacted at start; the database connection lives inside one step; telemetry sent with the request. The deploy step and the late call are the exceptions of S-18 and S-19 | T-05, T-10, T-11 |
+| R-024 Sleeps when idle | No timer, no background task, nothing contacted at start; the database connection lives inside one step; telemetry sent with the request. The deploy step and the late call are the exceptions of S-18 and S-19; the deploy step is the release command, run outside the service by platform's release job (S-68) | T-05, T-10, T-11, T-21 |
 | R-025 The gate | `platform.yaml` names the test and eval commands | T-01, T-14 |
 | R-026 No question or answer text is kept in production | Nothing writes text: no table has a column for it, logs carry only kinds and counts | T-10, T-11 |
 | R-027 The visitor's address | `address_from_headers(headers, "railway")`; the server trusts no proxy header | T-10 |
@@ -757,13 +809,13 @@ limit before each call (C-009, rule C009-25), which is why both calls set
 | R-038 A request from elsewhere is refused before any model call | HTTP layer: `Origin` and content type checked first; no database write either | T-10 |
 | R-039 Production on the fixed checks, with what they do not measure disclosed | The start-up check no longer looks at the eval set (S-66). A test reads the eval set and `evals/DISCLOSURES.md` together and holds the disclosure while no judged check counts | T-12, T-14, T-17 |
 | R-040 Failures are told apart | Result wording for every other failure, including an index that lacks the build's version (S-20) | T-02, T-08 |
-| R-041 Removed sources leave the index | A removed source is not in the new version's list; the serving process reads only its version | T-06 |
+| R-041 Removed sources leave the index | A removed source is not in the new version's list; the serving process reads only its version | T-06, T-21 |
 | R-042 A question ends within 60 seconds | HTTP layer's wait; the pipeline's deadline. What follows a forced response is bounded by S-19 | T-08, T-10 |
 | R-043 Wake time | The service times its own start; the full wake is measured from outside (OQ-044) | T-11, T-15 |
 | R-044 The visitor's address is kept nowhere | Passed only to `models.question`; access log off; header name given to the telemetry helper to drop | T-10, T-11 |
 | R-045 No model is named in production | No call passes `model=` | T-08 |
 | R-046 A fake of the service for the site | A program of its own, on Python's standard library only, that returns each of the seven results from a written list of question texts, and the answer of the ready check; the deployed service holds no such way. Started with `--ready-delay N` or `--question-delay N`, it answers that request no sooner than N seconds after it arrived (S-34). Its form is to be agreed with `site` (OQ-045) | T-16 |
-| R-047 Old index versions are removed | The updater removes them after a successful update, under its lock; a question's retrieval records the day it used its version (S-31) | T-05, T-06, T-07 |
+| R-047 Old index versions are removed | The updater removes them after a successful update, under its lock, in production by the release command (S-68); a question's retrieval records the day it used its version (S-31) | T-05, T-06, T-07, T-21 |
 
 Not fully met by this design, said plainly:
 
@@ -982,7 +1034,13 @@ including a hostile one; only the eval set shows what real models do
   service's 32 the sum is 288 of 512), the test command, the eval command,
   and the key names: `CLOUDFLARE_GATEWAY_TOKEN`, `COUNT_STORE_SECRET`,
   `OTEL_EXPORTER_OTLP_HEADERS`, and the database's read-role connection
-  key, whose name C-011 is to give.
+  key, whose name C-011 is to give. Also `release: sh scripts/release.sh`
+  (C-001's field `release`, platform ADR-0010; S-68), added with the
+  go-live change and not before: once named, every push to `main` that
+  touches this project runs the release, which fails until production's
+  database and keys exist, and `gate` on `main` with it. It goes in with
+  the key names, after platform's field is on `main` and the command
+  exists, at the owner's word.
 - **Settings**, not keys: `PLATFORM_ENVIRONMENT`, the gateway and count
   store addresses, the telemetry address, and the site's origin,
   `https://bok1c4.com` (C-006 version 0.6, rule C006-2). The service's own
@@ -1009,9 +1067,8 @@ including a hostile one; only the eval set shows what real models do
   them with this table.
   The updater and the migration use a writer role that the
   serving process does not hold. Asked of `platform` with C-011 (P-008,
-  P-010). If the update runs as Railway's pre-deploy command, the writer
-  key is a variable of the same service and the serving process could read
-  it; that is one reason ADR-0004 prefers a job of the workflow.
+  P-010). Only platform's release job is given the writer key, as
+  `DATABASE_WRITER_URL` (C011-8, C011-19; S-68); the service never is.
 - **Image.** One Dockerfile in this folder, `Dockerfile`, built with the
   repository's root as build context so that it installs
   `platform/lib/python` from the same commit (C-009, rule C009-1; S-67).
@@ -1043,15 +1100,17 @@ including a hostile one; only the eval set shows what real models do
   plan`, as for the sample service. The service is created at the owner's
   word (R-039, S-66).
 - **Going live** needs, beyond this design: C-011 with a production
-  database; the production keys on the host; the deploy step that updates
-  the index; the site's "Ask" page; and an eval run on `main` that met
+  database; the production keys on the host; the release command (T-21)
+  named in the description, and platform's release job that runs it
+  (S-68); the site's "Ask" page; and an eval run on `main` that met
   every threshold in force. Under S-66 that run may be in stage A. A
   verified judge and the move to stage B (SPEC.md, S-17) follow when they
   can and no longer hold back going live (T-20).
 - **When something is wrong.** A failed eval run on `main`, or a failed
   index update, leaves the last deployed version serving with its own
-  version of the index, which an update never touches (D-060). A skipped
-  update does not: see "Updating the index".
+  version of the index, which an update never touches (D-060). So does a
+  skipped update, since platform's gate then fails and Railway holds the
+  version back (S-68; see "Updating the index").
 
 ## Risks
 
@@ -1062,12 +1121,12 @@ including a hostile one; only the eval set shows what real models do
 | Free models change without notice (C-009) | Quality moves with no commit | Found at the next eval run; no scheduled run exists (D-061) |
 | The label rules or the model map change | Cost per question changes | Token budgets are ours and stay; "What a question costs" gives the totals if call 1 becomes medium |
 | The index update fails or is cut short in a deploy | The new version does not go live | Nothing is lost: what was embedded is kept, the old version keeps serving. Started again by a new deploy, not by the service |
-| The index update is skipped, not failed | The new version goes live with no index and answers every question "unavailable"; the old version is gone | Not solved here: the step must be one that cannot be skipped when this project changed (OQ-043) |
+| The index update is skipped, not failed | The new version goes live with no index and answers every question "unavailable"; the old version is gone | Platform's gate fails when the release job did not succeed, skipped included, so Railway holds the version back (platform R-083, ADR-0010; S-68). Unconfirmed until it runs at go-live |
 | The corpus grows past the cap | An eval run does not finish, or a deploy step fails | The cap is one and a half times the estimate, and a test fails in the pull request that moves the pin. Above 750 the owner decides |
 | A day on which the judge is measured (about 2,000 units, `evals`) | Only one eval run of this project fits | Nothing here; the harness cannot check the remaining share before a run until `platform` exposes it (evals R-021) |
 | A rollback past the kept versions | The service answers every question "unavailable" | The way back is a commit that reverts; its version is written by the deploy step, at the cost of its embeddings |
 | The fixed "not covered" sentence in a judged case | The judge may score the answer as not supported | No exclusion is built: judged cases are questions the material covers fully, so the sentence appearing there is itself a fault worth failing |
-| Production's share is used by index updates | Fewer questions answered that day | Small for an ordinary change, about 320 units of 6,000 the first time, capped at 500 a run (estimates). Whether this use is allowed is open (OQ-043) |
+| Production's share is used by index updates | Fewer questions answered that day | Nothing for a change that leaves the sources alone, about 382 units of 6,000 the first time (estimate, 2026-12-07), capped by R-019's rule at 600, never more than 750. Allowed by the owner (platform OQ-085 (b), option 1; S-68) |
 | A model call is still running when the 60 seconds end | One connection stays open for up to about 45 seconds after the response, and a counted call is spent on a result nobody sees | No call starts with under 28 seconds left (S-39); no retry; nothing else is done after the response, as S-19 bounds it. A time limit in platform's library would remove the case |
 | Dropping every line with a doubtful mark | A good answer shown shorter, or as "does not know" | Chosen on purpose over showing an uncited statement. The answer cases of the eval set show how often it happens |
 | A Python service is slower to wake and heavier than the measured Go sample | R-043 or R-023 missed | Few imports, one process, nothing contacted at start. Measured in T-15 before go-live; the budget is a starting value |
@@ -1102,10 +1161,11 @@ start once this design is approved.
 | T-14 | Image and deploy description; first eval run in development | R-023, R-025, R-035, R-039 | C-011 in development; the `evals` harness; the eval job (P-010); `build_paths` in C-001 (OQ-039, resolved) |
 | T-15 | Measure in development and on Railway: units per question and per update, time, memory, wake, connection time; set the starting values again | R-021, R-022, R-023, R-043 | T-14. Ends in a change to the spec the owner approves (OQ-033) |
 | T-16 | The fake service for the site's tests of C-006: each of the seven results and the answer of the ready check, on the standard library, with a delay for either (S-34) | R-046 | T-02. Handed to the site once C-006 is Active and its form is agreed (OQ-045) |
-| T-17 | Go-live on the fixed checks (S-66): the start-up check no longer refuses stage A; the test of the disclosure; the Railway service; the first production deploy | R-039 | The deploy step (OQ-043); the Dockerfile (OQ-039); the owner's word |
+| T-17 | Go-live on the fixed checks (S-66): the start-up check no longer refuses stage A; the test of the disclosure; the Railway service; the first production deploy | R-039 | T-21 and platform's release job (S-68); the Dockerfile (OQ-039); the owner's word |
 | T-18 | Reader for the site's pages | R-004, R-017 | OQ-017 (c); the site's page addresses (site OQ-019) |
 | T-19 | Write the rules of both calls so that real models produce the line grammar; measure in development how often a line is dropped, per form; adjust the rules, never the grammar's guarantee | R-001, R-006, R-009 | T-14 |
 | T-20 | Stage B: judged checks on four cases (S-64's second part) | R-001, R-008 | A verified judge; the owner's labels (evals OQ-072); the owner's approval of the spec change (S-17) |
+| T-21 | The release command (S-68): `ask_boris.release` and `scripts/release.sh`, which update the production index before a version serves; the `release:` line in `platform.yaml` comes with the go-live change | R-017, R-018, R-019, R-024, R-041, R-047 | T-06; platform's field `release` in C-001 (workspace pull request 287) for the line in the description |
 
 Order: T-01, T-02, T-04, T-09, T-16 and the in-memory half of T-05 need
 nothing from another project and can start once this design is approved
@@ -1128,7 +1188,7 @@ Full text in ../OPEN_QUESTIONS.md.
 | OQ-039 | How a Railway build of this folder is given `platform/lib/python`: resolved, S-67 and C-001's `build_paths` | T-14 |
 | OQ-041 | Whether the day's numbers may be kept in the database, and platform's data register | T-11 |
 | OQ-042 | The spellings of the eval command and of an entry point come from the `evals` design draft, which is not approved | T-13 |
-| OQ-043 | Which deploy step updates the production index, that it cannot be skipped, and whether production's share may be used for it | Go-live |
+| OQ-043 | Which deploy step updates the production index: resolved, platform's release job (R-083, ADR-0010) runs this project's release command, with production's share (S-68) | T-21 |
 | OQ-044 | Where the full wake time is measured | T-15 |
 | OQ-045 | The form of the fake service, which `site` must agree to | Handing over T-16 |
 
