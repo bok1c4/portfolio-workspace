@@ -62,6 +62,18 @@ func vercelYAML(project string, extra ...string) string {
 	return strings.Join(lines, "\n") + "\n"
 }
 
+func noneYAML(project string, extra ...string) string {
+	lines := []string{
+		"schema_version: 1",
+		"project: " + project,
+		"service: " + project,
+		"target: none",
+		"tests: sh bin/test.sh",
+	}
+	lines = append(lines, extra...)
+	return strings.Join(lines, "\n") + "\n"
+}
+
 func itoa(n int) string {
 	if n == 0 {
 		return "0"
@@ -279,6 +291,55 @@ func TestR003UnsupportedTargetIsReported(t *testing.T) {
 	write(t, root, "alpha/platform.yaml", strings.Replace(railwayYAML("alpha", 8), "target: railway", "target: sample-cloud", 1))
 	res := check(t, root, Options{})
 	if !hasProblem(res.Problems, "R-003", "target", "sample-cloud", "unsupported", "railway", "vercel") {
+		t.Fatalf("got %v", lines(res.Problems))
+	}
+}
+
+// TestR003S15TargetNoneIsAccepted proves R-003 as amended by S-15: a
+// project that deploys nothing, with tests and an eval command, is valid.
+func TestR003S15TargetNoneIsAccepted(t *testing.T) {
+	root := t.TempDir()
+	write(t, root, "alpha/platform.yaml", noneYAML("alpha", "evals: sh bin/run-evals.sh set.yaml"))
+	res := check(t, root, Options{})
+	if len(res.Problems) != 0 || len(res.Descriptions) != 1 || res.Descriptions[0].Desc.Target != TargetNone {
+		t.Fatalf("got %v", lines(res.Problems))
+	}
+}
+
+// TestR003S15TargetNoneRefusesWhatOnlyADeployedServiceHas proves S-15: each
+// field that only a deployed service uses is refused with target none, and
+// every one is reported.
+func TestR003S15TargetNoneRefusesWhatOnlyADeployedServiceHas(t *testing.T) {
+	cases := map[string]string{
+		"always_on":        "always_on: true",
+		"volumes":          "volumes: [/data]",
+		"database":         "database: true",
+		"memory_budget_mb": "memory_budget_mb: 64",
+		"keys":             "keys: [SOME_KEY]",
+	}
+	for field, line := range cases {
+		t.Run(field, func(t *testing.T) {
+			root := t.TempDir()
+			write(t, root, "alpha/platform.yaml", noneYAML("alpha", line))
+			res := check(t, root, Options{})
+			if !hasProblem(res.Problems, "R-003", field, "target none") {
+				t.Fatalf("got %v", lines(res.Problems))
+			}
+		})
+	}
+	root := t.TempDir()
+	write(t, root, "alpha/platform.yaml", noneYAML("alpha", "always_on: true", "memory_budget_mb: 64"))
+	if res := check(t, root, Options{}); len(res.Problems) != 2 {
+		t.Fatalf("both problems must be reported, got %v", lines(res.Problems))
+	}
+}
+
+// TestR003S15FalseAndEmptyAreAcceptedWithTargetNone: absent, false and empty
+// mean "asks for nothing" and pass.
+func TestR003S15FalseAndEmptyAreAcceptedWithTargetNone(t *testing.T) {
+	root := t.TempDir()
+	write(t, root, "alpha/platform.yaml", noneYAML("alpha", "always_on: false", "database: false", "volumes: []", "keys: []"))
+	if res := check(t, root, Options{}); len(res.Problems) != 0 {
 		t.Fatalf("got %v", lines(res.Problems))
 	}
 }

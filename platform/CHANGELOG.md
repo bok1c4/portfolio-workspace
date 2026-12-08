@@ -6,6 +6,18 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 - Added: ADR-0008, accepted: a job `judge (evals)` and its `publish (judge)` run the `evals` project's judge measurement before every other project's eval job on the same commit (evals P-010 (5); OQ-083).
   Decided: the owner, in chat on 2026-12-08 ("Accept ADR-0008").
+- Changed: the target `none` in C-001, for a project that is tested and
+  evaluated in the gate and never deployed (spec amendment S-15 to R-003;
+  OQ-083; `evals` P-006 (a)). The schema accepts it; `platformctl validate`
+  refuses with it `always_on`, `volumes`, `database`, a memory budget and
+  keys; `railway plan` and the deploy leave it out, as they leave out
+  every target but Railway. Examples `valid-none.yaml` and
+  `invalid-none-memory-budget.yaml`. The gate's `tests (evals)` job is
+  renamed `tests (evals harness)` and stands aside once
+  `evals/platform.yaml` exists. `schema_version` stays 1; agreed by
+  `evals`, `ask-boris` and `site` by message on 2026-12-08.
+  Decided: the owner, in chat on 2026-12-08 ("Approve both").
+- Added: OQ-083, platform's proposals for two requests of `evals`: `target: none` in C-001 for a project that deploys nothing (spec amendment S-15 to R-003), and a gate job that measures the judge before the other projects' eval runs (design amendment ADR-0008, to be written). Nothing built.
 - Added: the design for stage 2, `docs/design-stage-2.md` (OQ-082): k3s
   without its ingress and load balancer; Argo CD managing itself and
   everything else from `platform/cluster/`; sealed secrets with the
