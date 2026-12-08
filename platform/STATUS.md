@@ -1,13 +1,13 @@
 # Status: platform
 
-- Last updated: 2026-12-07
+- Last updated: 2026-12-08
 - Phase: Build
 
 | Gate | State |
 | --- | --- |
-| Brief | Approved 2026-12-03; goal G-12, databases, added 2026-12-06 (OQ-067); G-6 names the memory figures since 2026-12-07 (OQ-029) |
-| Spec | Approved 2026-12-03; amended S-1 to S-9 (2026-12-03 and 04), S-10 (R-057 to R-062, databases, 2026-12-06) and S-11 (R-039, `production_pending_providers`, 2026-12-06) |
-| Design document | `docs/design.md` approved 2026-12-03, count-store sections 2026-12-04 (ADR-0006); `docs/design-databases.md` approved 2026-12-06 (OQ-070); ADR-0007, the publish job that writes `eval-results`, accepted 2026-12-06 (OQ-075) |
+| Brief | Approved 2026-12-03; goal G-12, databases, added 2026-12-06 (OQ-067); G-6 names the memory figures since 2026-12-07 (OQ-029); stage 2 (G-8 to G-11) brought forward 2026-12-08 (OQ-080) |
+| Spec | Approved 2026-12-03; amended S-1 to S-9 (2026-12-03 and 04), S-10 (R-057 to R-062, databases, 2026-12-06) and S-11 (R-039, `production_pending_providers`, 2026-12-06); S-14 (R-063 to R-082, stage 2, 2026-12-08; OQ-081) |
+| Design document | `docs/design.md` approved 2026-12-03, count-store sections 2026-12-04 (ADR-0006); `docs/design-databases.md` approved 2026-12-06 (OQ-070); ADR-0007, the publish job that writes `eval-results`, accepted 2026-12-06 (OQ-075); `docs/design-stage-2.md` approved 2026-12-08 (OQ-082) |
 | Code | Most of stage 1 is built and merged; see "Built" below. Not built: `platformctl collect` and its weekly job (T-19), the weekly checks (T-20), the runbook (T-22), the review (T-23), the Vercel deploy step (no project targets Vercel) |
 | Eval set and published result | None of its own (D-018). The gate's keyed eval step and the publish job are built; no project names an eval command yet, so neither has run for real |
 | Live deployment | The sample service `probe` on Railway since 2026-12-04 (EU West), `https://probe-production-f23fc0bd.up.railway.app`; no key, no model. The development count store `counts-dev` and gateway `portfolio-dev`. The Neon development project `portfolio-dev` (Frankfurt). Nothing in production serves visitors |
@@ -52,8 +52,17 @@ contract is agreed with every consumer whose approved spec refers to it.
 | `PLATFORM_MONTHLY_ENABLED` | off until go-live |
 | `PLATFORM_STORE_PROD_ENABLED` | off until go-live |
 
+## Stage 2
+
+Brief, spec (S-14) and design (`docs/design-stage-2.md`) approved on
+2026-12-08. Next: Part A of the design's tasks (T-33 to T-39) in the
+repository, then the setup on the home server from 2026-12-09 (Part C).
+Nothing of it is built yet. The Odoo demo waits for C-008.
+
 ## Waits on the owner
 
+- Stage 2's owner steps: the DNS move with Email Routing (T-40), Cloudflare
+  Zero Trust onboarding (T-41), and the marked steps of Part C.
 - Merging the pull requests that are open.
 - Whether Grafana's usage is read by a program at go-live, with the rotated
   read token; read by hand on 2026-12-07 instead (OQ-077).
