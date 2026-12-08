@@ -1,6 +1,6 @@
 # Status: ask-boris
 
-- Last updated: 2026-12-07
+- Last updated: 2026-12-08
 - Phase: Build
 
 | Gate | State |
@@ -34,7 +34,7 @@ call, no real database, nothing deployed.
 | T-10 HTTP layer, the rest | Merged (pull requests 126, 139) | `ask_boris/service.py`, on Starlette, with `requirements.lock` for it and Uvicorn: both requests of C-006, the checks in order, the 64 KiB limit (S-26), the address, the response at second 55 (S-39; 58 until 2026-12-07), a ready check that uses no database (S-29). Not in it, waiting on the database: the day's numbers and telemetry (T-11), the start-up checks (T-12), the program that reads the settings and starts the server (T-14). Open: OQ-060 |
 | T-03 Pin file and sources | The reader (pull request 173), the profile (212, 219) and the pin file (214) merged; the pin's move to the profile's additions in review | `ask_boris/sources.py`: the pin file's form and the source reader with its three checks. `sources/sources.yaml`: this repository at a commit that holds the profile and the planted synthetic file (the one move outside OQ-038's rule the owner allowed on 2026-12-07), the profile, the planted file for development only, and the owner's six repositories with the files the owner chose (OQ-017), without change logs and open-question files (S-44). 2,512 passages, an estimate of 387.4 units, a maximum of 600. The site's pages wait on T-18. Readings: OQ-064 |
 | T-05 Postgres half | In review (branch `feat/ask-boris-postgres-store`, on top of the S-38 to S-43 pull request) | `PostgresStore` in `ask_boris/store.py` and its migration in `ask_boris/migration.py`, on psycopg 3: the same tests as the in-memory store, run against the throwaway Postgres of C-011, rule C011-21, which the test command now starts (S-43); the serving role's rights (S-42); at most five connections at once (S-38); a connection only inside `opened()`, which a retrieval and an update each use once. Readings: OQ-068. Not in it: where the migration and the store are called for a real eval run and the deploy (T-13, T-14) |
-| The day's numbers of T-11 | Waits on T-05 | Its table, view and write, with S-32, S-38, S-39 and S-41 |
+| The day's numbers of T-11 | In review | `ask_boris/day_numbers.py`, the `daily_numbers` table and its view `daily_numbers_by_day` in the migration, `add_question` and `day_rows` on both stores, and the write in the HTTP layer: within 5 seconds, never holding the response back (S-32, S-38, S-39, S-41). Readings: OQ-083. Open: OQ-041, OQ-027 |
 | T-11, telemetry half | Merged (pull request 160) | Every request traced through platform's helper (R-033). Open: OQ-063 |
 | T-12 Start-up checks | Waits on T-03 and T-13 | It reads the passages and the eval set in the image |
 | T-13 Eval set, entry points | The entry points merged (pull request 184); the eval set in review | `ask_boris/evals.py`: `prepare`, `retrieve` and `answer`, on the in-memory store over a made-up fixture only in a dry run (S-37). `evals/eval-set.yaml`: 55 cases, stage A, approved by the owner on 2026-12-07; it passes the harness's dry run, and the version command keeps its expected sources at the pins and its stated maximum at the rule (OQ-069). `sources/example-questions.yaml` (C006-14). The real-run half, on the development database (S-37), in review with T-14's first part. Readings: OQ-067 |

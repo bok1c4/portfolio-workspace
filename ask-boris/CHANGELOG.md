@@ -2,6 +2,15 @@
 
 Newest first. Format is described in ../shared/CONVENTIONS.md.
 
+## 2026-12-08
+
+- Added: the day's numbers (design task T-11). A question for which a
+  model call was answered adds to its day's row of its kind, on a short
+  connection of its own within 5 seconds, never holding the response
+  back; the view `daily_numbers_by_day` gives every day from the first
+  row on with zeros. The service adds its own start time to the first
+  row it writes. Readings for the owner: OQ-083. Tests first.
+
 ## 2026-12-07
 
 - Measured: the seventh real eval run on `main` at 276a98d, after S-61:

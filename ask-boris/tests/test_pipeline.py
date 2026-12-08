@@ -840,3 +840,31 @@ def test_r029_the_pipeline_asks_through_platforms_library_by_default_and_nothing
         "ask_boris.results",
         "ask_boris.store",
     }
+
+
+# --- T-11: what the day's numbers need of a question (R-034; S-32) --------------------
+
+
+def test_r034_a_database_that_fails_at_retrieval_is_marked_so_its_question_is_not_written():
+    outcome = _handle(Script("QUERY q", "never asked"), Retrieval(ConnectionError("lost")))
+    assert outcome.result.kind == "unavailable"
+    assert outcome.database_failed is True
+
+
+def test_r034_an_ordinary_outcome_is_not_marked():
+    assert _handle(Script("QUERY q", "A [1].")).database_failed is False
+
+
+def test_r034_the_calls_are_listed_as_they_are_answered_in_a_list_given_to_it():
+    # So that a response forced at second 55 can count the calls known then.
+    calls: list[dict] = []
+    outcome = _handle(Script("QUERY q", "A [1]."), calls=calls)
+    assert outcome.calls is calls
+    assert [call["kind"] for call in calls] == ["text", "embedding", "text"]
+
+
+def test_r034_an_index_without_this_builds_version_is_unavailable_but_still_written():
+    # The database answered, so the question's numbers can be written.
+    outcome = _handle(Script("QUERY q", "never asked"), Retrieval(LookupError("no version")))
+    assert outcome.result.kind == "unavailable"
+    assert outcome.database_failed is False

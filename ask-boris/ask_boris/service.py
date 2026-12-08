@@ -37,15 +37,28 @@ Building the application reads no store and calls nothing (R-024).
 `setup_telemetry` is called once when the process starts; it contacts
 nothing either.
 
-Not here, because their tasks wait on the database (T-11, T-12, T-14):
-the day's numbers, the start-up checks, and the program that reads the
-settings and starts the server. `server_options` holds what that program
-must start the server with.
+The day's numbers (T-11; R-034, S-32, S-39): once a question's result is
+in hand, and before the response, a question for which at least one
+model call was answered is added to its day's row, on a short connection
+of its own, within 5 seconds. A write that fails or takes longer is
+given up and noted in telemetry; the response is not held back. A
+question whose database could not be reached at retrieval is not
+written. After a response forced at second 55 the question is written as
+"unavailable" with the calls answered by then, which the pipeline lists
+as they are answered. The service times its own start, from the process
+start it is told to its first ready check, and adds that time to the
+first row it writes.
+
+Not here, because their tasks are still to come (T-12, T-14): the
+start-up checks, and the program that reads the settings and starts the
+server. `server_options` holds what that program must start the server
+with.
 """
 
 import asyncio
 import contextlib
 import contextvars
+import dataclasses
 import functools
 import time
 from collections.abc import Callable
@@ -60,7 +73,7 @@ from starlette.requests import Request
 from starlette.responses import JSONResponse
 from starlette.routing import Route
 
-from ask_boris import pipeline, request, results, retriever
+from ask_boris import day_numbers, pipeline, request, results, retriever
 from ask_boris.pipeline import Outcome
 from ask_boris.results import Result
 from ask_boris.store import IndexStore
@@ -70,6 +83,13 @@ MAX_BODY_BYTES = 65_536
 # docs/design.md, "The 60 seconds": the result is in hand at second 55, so
 # that the write of the day's counts has 5 seconds (S-39; C-011, C011-13).
 ANSWER_WITHIN_SECONDS = 55.0
+# S-39; C-011, rule C011-13: the write of the day's counts, its connection
+# included.
+WRITE_WITHIN_SECONDS = 5.0
+# The calls of the question being handled, added to as each is answered
+# (T-11). Set by the HTTP layer for each question; the worker thread runs
+# in a copy of its context, so both see the same list.
+ANSWERED_CALLS: contextvars.ContextVar[list[dict]] = contextvars.ContextVar("answered_calls")
 # The host whose header carries the visitor's address (C-009, rule C009-22),
 # and that header, which the telemetry helper drops and masks (C002-15).
 HOST = "railway"
@@ -121,15 +141,20 @@ def create_app(
     *,
     handle: Callable[[request.Question, str, float], Outcome] | None = None,
     answer_within: float = ANSWER_WITHIN_SECONDS,
+    write_within: float = WRITE_WITHIN_SECONDS,
     clock: Callable[[], float] = time.monotonic,
     now: Callable[[], datetime] = lambda: datetime.now(UTC),
+    process_started: float | None = None,
 ) -> Starlette:
     """The application a server runs.
 
     `handle` takes a checked question, the visitor's address and the
     clock's reading when the request arrived, and returns the pipeline's
     outcome. Left out, it is the pipeline with the retriever, on `store`.
+    `process_started` is the clock's reading when the process started, for
+    the start time of the day's numbers; left out, none is kept.
     """
+    start = {"seconds": None, "timed": process_started is None}
     if handle is None:
         retrieve = retriever.retriever(
             store, settings.index_version, cutoff=settings.cutoff, now=now
@@ -145,11 +170,17 @@ def create_app(
                 now=now(),
                 started=started,
                 clock=clock,
+                calls=ANSWERED_CALLS.get(),
             )
 
     async def ready(incoming: Request) -> JSONResponse:
         # Awake is all it says. Anyone can send it in any number, so it
         # opens no database connection (S-29).
+        if not start["timed"]:
+            # The first ready check answered: the process's start time,
+            # kept until a question writes a row (T-11; R-043).
+            start["timed"] = True
+            start["seconds"] = clock() - process_started
         _note(incoming, result="ready", counted_calls=0)
         return JSONResponse({"ready": True})
 
@@ -170,6 +201,8 @@ def create_app(
             return _answer(incoming, results.unavailable(), calls=0, seconds=clock() - started)
 
         loop = asyncio.get_running_loop()
+        answered: list[dict] = []
+        ANSWERED_CALLS.set(answered)
         # The worker thread runs in this request's context, so that the model
         # calls' spans are children of the request's span (C002-12).
         in_context = functools.partial(
@@ -184,12 +217,41 @@ def create_app(
             # but its telemetry, which waits for it.
             handling.add_done_callback(_discard)
             _note(incoming, late=handling)
+            # Counted with the calls answered by now (S-23).
+            await add_to_day(incoming, results.unavailable(), list(answered), started)
             return _answer(incoming, results.unavailable(), calls=None, seconds=clock() - started)
         try:
             outcome = handling.result()
         except Exception:  # noqa: BLE001 - shown as "unavailable", its text nowhere (R-040)
+            await add_to_day(incoming, results.unavailable(), list(answered), started)
             return _answer(incoming, results.unavailable(), calls=None, seconds=clock() - started)
+        if not outcome.database_failed:
+            await add_to_day(incoming, outcome.result, outcome.calls, started)
         return _answer(incoming, outcome.result, calls=_counted(outcome), seconds=clock() - started)
+
+    async def add_to_day(incoming: Request, result: Result, calls, started: float) -> None:
+        """Add the question to its day's row within `write_within` seconds,
+        or give the write up; never fail the response (R-034, S-39)."""
+        added = day_numbers.question(now().date(), result.kind, calls, seconds=clock() - started)
+        if added is None:
+            return
+        if start["seconds"] is not None:
+            added = dataclasses.replace(added, start_range=day_numbers.time_range(start["seconds"]))
+            start["seconds"] = None
+
+        def write() -> None:
+            with store.opened() as opened:
+                opened.add_question(added)
+
+        writing = asyncio.get_running_loop().run_in_executor(None, write)
+        await asyncio.wait({writing}, timeout=write_within)
+        if not writing.done():
+            writing.add_done_callback(_discard)
+            _note(incoming, day_numbers="given_up")
+        elif writing.exception() is not None:
+            _note(incoming, day_numbers="failed")
+        else:
+            _note(incoming, day_numbers="written")
 
     application = Starlette(
         routes=[
