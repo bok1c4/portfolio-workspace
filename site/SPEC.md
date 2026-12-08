@@ -1580,13 +1580,13 @@ site built from them is live.
 | R-060 No server code | Test | Written; bok1c4/prtf#25, merged |
 | R-061 Narrow screens | Test | Written; bok1c4/prtf#34, merged |
 | R-062 Keyboard | Test | Written, slice 1 part; bok1c4/prtf#34, merged |
-| R-063 A build stays short | Test | Written; T-22, pull request to come |
+| R-063 A build stays short | Test | Written; bok1c4/prtf#51, open; see OQ-057 |
 | R-064 Text from outside is never run | Test | Written, documents part; bok1c4/prtf#29, merged; results part, bok1c4/prtf#49, open |
 | R-065 No question or answer text leaves the page | Test against the fake | Not written |
 | R-066 The site holds no key | Test | Written; bok1c4/prtf#38, merged |
 | R-067 Requests only where the privacy note says | Test | In part: scripts come from the site; bok1c4/prtf#32, merged |
 | R-068 Pages only from the named sources | Test | Written; bok1c4/prtf#28, merged |
-| R-069 Older results are left to their files | Test | Written; T-22, pull request to come |
+| R-069 Older results are left to their files | Test | Written; bok1c4/prtf#51, open |
 | R-070 The projects shown | Test | In part; bok1c4/prtf#42, merged; the crypto store off the CV in bok1c4/prtf#44, merged; other repositories wait on C-015 |
 | R-071 An architecture page for each other repository | Test | Not written |
 | R-072 Source and version of an other project's page | Test | Not written |
