@@ -4,6 +4,11 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-09
 
+- Changed: `PLATFORM_STORE_PROD_ENABLED` set to `true`, so the first
+  production count store deploy (`cloudflare-prod`, Worker `counts-prod`,
+  its tables, limits and gateway route) runs on the merge of this change,
+  which touches `platform/store/`. Its daily `purge` reads production too.
+  Decided: the owner, in chat on 2026-12-09 ("Yes, set it up").
 - Changed: the go-live rotation, the rest. At the owner's word the old
   production keys were deleted at Cloudflare (`portfolio-prod-gateway`,
   `portfolio-prod-edit`, `portfolio-prod-d1`), OpenRouter (`portfolio-prod`)
