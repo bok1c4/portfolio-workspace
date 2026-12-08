@@ -1,0 +1,12 @@
+# Shows: a project with `target: none` that asks for a memory budget, which
+# only a deployed service has.
+# Expected: accepted by the SCHEMA; rejected by the TOOL (platformctl
+# validate): "memory_budget_mb is not applicable to a project with target
+# none, which deploys nothing".
+# Illustrates: R-003 as amended by S-15.
+schema_version: 1
+project: sample-harness
+service: sample-harness
+target: none
+tests: sh bin/test.sh
+memory_budget_mb: 64

@@ -2,7 +2,7 @@
 
 - Status: Approved 2026-12-03
 - Brief: approved 2026-12-03
-- Last updated: 2026-12-07
+- Last updated: 2026-12-08
 - Amended: 2026-12-03, changes S-1 to S-3 to R-013, R-014, R-015 and R-056
   (OQ-035), S-4 to R-051 (OQ-038), S-5 to R-003 (OQ-037) and S-6 to R-039
   (OQ-039), each approved by the owner in chat; 2026-12-04, change S-7 to
@@ -20,7 +20,9 @@
   change S-12 to R-017: a labelled request asks its model not to reason
   (OQ-078), approved by the owner in chat ("Approve, build it"); 2026-12-07,
   change S-13 to R-017: a labelled request is sent at temperature 0
-  (OQ-079), approved by the owner in chat ("Approve, build it")
+  (OQ-079), approved by the owner in chat ("Approve, build it"); 2026-12-08,
+  change S-15 to R-003: the target `none`, for a project that deploys
+  nothing (OQ-083), approved by the owner in chat ("Approve both")
 
 This spec covers the minimal platform, goals G-1 to G-4 of BRIEF.md, and
 goal G-12, databases (added 2026-12-06, S-10). It
@@ -192,8 +194,11 @@ requirements when their turn comes. See "Out of scope".
 ### R-003: Hosting target
 
 - Requirement: The system shall deploy a project to the hosting target its
-  description names, which is Vercel or Railway (D-002, D-033).
-- Why: G-1.
+  description names, which is Vercel or Railway (D-002, D-033), or none for
+  a project that deploys nothing, which is tested and evaluated in the gate
+  and never deployed (D-063; S-15).
+- Why: G-1. `evals` runs no service but has tests and an eval set of its
+  own (D-063; OQ-083).
 - Acceptance:
   - Given a description naming Vercel, when the deploy succeeds, then the
     project serves requests from Vercel.
@@ -208,6 +213,12 @@ requirements when their turn comes. See "Out of scope".
   - Given a description naming Vercel that states a memory budget, when the
     deploy runs, then the budget is ignored and is not counted in R-035
     (amended 2026-12-03, S-5).
+  - Given a description with the target none, when the gate runs, then its
+    tests and its eval set are run as for any project and nothing is
+    deployed; and given such a description that asks for an always-on
+    service, a stored volume, a database, a memory budget or keys, the
+    description is refused and the run names the setting as not applicable
+    (added 2026-12-08, S-15).
 - Verified by: test
 
 - Note: `site`'s code is in another repository (D-037). Its gate is written
@@ -1312,7 +1323,7 @@ No test exists yet: nothing may be written before the design is approved.
 | --- | --- | --- |
 | R-001 One project description | Tests named `TestR001...` in `internal/description` and `cmd/platformctl` | Partly: description checks tested; deploying from it not yet built |
 | R-002 Deploy from Git | Workflow `gate.yml` runs on pull requests and on pushes to `main` | Partly: the workflow is written and awaits merge; deploying from `main` needs Railway set up (T-18) and the Vercel step |
-| R-003 Hosting target | Tests named `TestR003...` in `internal/description` | Partly: unsupported target and the Vercel rules tested; serving from each host not yet built |
+| R-003 Hosting target | Tests named `TestR003...` in `internal/description` | Partly: unsupported target and the Vercel rules tested; serving from each host not yet built; S-15: `TestR003S15...` in `internal/description` and the examples `valid-none.yaml`, `invalid-none-memory-budget.yaml` |
 | R-004 Test gate | Tests named `TestR004...` in `internal/changed`, `cmd/platformctl` and `internal/gateworkflow`; the `tests` and `gate` jobs of `gate.yml` | Partly: tests pass and the workflow awaits merge; blocking a merge needs branch protection (after the repository is public), blocking a deploy needs Railway |
 | R-005 Eval gate | Tests named `TestR005...` in `cmd/platformctl`; the `evals` job of `gate.yml` | Partly: `platformctl run evals` is tested; the job is switched off until keys and the `evals` harness exist |
 | R-006 Keys reach a service only through its environment | `TestR006RequiredKeyMissingOnHostIsNamed` in `internal/keyrecord`; `TestR006CountStoreJobs` in `internal/gateworkflow`; cases `r006_...` in `scripts/deploy-count-store_test.sh` | Partly: missing key names tested against a stand-in for the host; real hosts after T-03. The count store deploy's keys, and its refusal to run without one, tested with stubs; not run on GitHub |

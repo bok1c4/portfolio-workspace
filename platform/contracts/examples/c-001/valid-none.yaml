@@ -1,0 +1,11 @@
+# Shows: a project that is tested and evaluated in the gate and never
+# deployed, such as `evals` (D-063): `target: none`, a test command and an
+# eval command, and nothing a deployed service would ask for.
+# Expected: accepted by the SCHEMA and by the TOOL (platformctl validate).
+# Illustrates: R-003 as amended by S-15.
+schema_version: 1
+project: sample-harness
+service: sample-harness
+target: none
+tests: sh bin/test.sh
+evals: sh bin/run-evals.sh eval-set.yaml

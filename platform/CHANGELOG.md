@@ -4,6 +4,17 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-08
 
+- Changed: the target `none` in C-001, for a project that is tested and
+  evaluated in the gate and never deployed (spec amendment S-15 to R-003;
+  OQ-083; `evals` P-006 (a)). The schema accepts it; `platformctl validate`
+  refuses with it `always_on`, `volumes`, `database`, a memory budget and
+  keys; `railway plan` and the deploy leave it out, as they leave out
+  every target but Railway. Examples `valid-none.yaml` and
+  `invalid-none-memory-budget.yaml`. The gate's `tests (evals)` job is
+  renamed `tests (evals harness)` and stands aside once
+  `evals/platform.yaml` exists. `schema_version` stays 1; the change takes
+  effect once `evals`, `ask-boris` and `site` agree.
+  Decided: the owner, in chat on 2026-12-08 ("Approve both").
 - Added: OQ-083, platform's proposals for two requests of `evals`: `target: none` in C-001 for a project that deploys nothing (spec amendment S-15 to R-003), and a gate job that measures the judge before the other projects' eval runs (design amendment ADR-0008, to be written). Nothing built.
 
 ## 2026-12-07
