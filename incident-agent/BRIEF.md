@@ -14,8 +14,8 @@ that block approval are listed under "Open questions" at the end.
 
 ## Purpose
 
-`incident-agent` is an agent that investigates faults injected on the
-platform. Given a symptom, it reads metrics, logs and traces with read-only
+`incident-agent` is an agent that investigates faults injected into a
+target application on the platform. Given a symptom, it reads metrics, logs and traces with read-only
 access and reports a root-cause hypothesis and a suggested fix (D-014).
 
 It exists for two reasons. It shows, with published numbers, how well an
@@ -42,19 +42,32 @@ logs and traces every project sends are what the agent reasons over.
 - **G-5 Measured.** It ships with its own eval set, kept in this folder
   (D-038) and run by the shared harness (D-010, C-005). A result under the
   threshold blocks a deploy (D-033). How an investigation is scored is
-  open (OQ-009), and so is how an eval run comes by a fault to investigate
-  (OQ-014).
+  open (OQ-009). The gate's eval run investigates recorded episodes: a
+  fault is injected into the target once, the telemetry of that window is
+  exported and kept with the eval set, and the agent reads the recording
+  through the same read-only query interface as the live store (owner,
+  OQ-014). Runs can then be repeated, do not expire and do not depend on
+  the cluster being up.
 - **G-6 Published as measured.** Every eval result from a run on `main` is
   published on the site with its history, good or bad (D-060, C-010), with
   its disclosures beside it (C-016).
-- **G-7 Live.** It runs live on the internet (root `CLAUDE.md`). What that
-  means for this project, and whether a visitor can start an investigation,
-  is open (OQ-013).
+- **G-7 Live, as something to read.** A visitor reads and starts nothing
+  (owner, OQ-013). The site shows the fault catalogue, the scores and
+  every published investigation in full: the symptom, the agent's steps,
+  its report, and the hidden label beside it. This is what "runs live"
+  means for this project, a stated meaning of the kind D-063 gives
+  `evals`. A scheduled investigation of a freshly injected fault on the
+  cluster may be added later.
 - **G-8 Explained.** Its documents let another engineer follow what was
   decided and why, including what was tried and did not work.
+- **G-9 A target to break.** Faults are injected only into a small
+  synthetic application of a few services that exists for this purpose,
+  with synthetic traffic so that it sends telemetry. No fault is ever
+  injected into another project's demo. This project owns the target's
+  definition; `platform` runs it and injects into it (owner, OQ-012).
 
-Which system the faults are injected into is open (OQ-012). So is the order
-of delivery between application-level and cluster-level faults (OQ-016).
+The order of delivery between application-level and cluster-level faults is
+open (OQ-016).
 
 ## Non-goals
 
@@ -75,9 +88,12 @@ Decided:
 - Client or employer code, data, schemas or incidents. Every fault is
   injected and every piece of demo data is synthetic.
 
+- An investigation or a fault started by a visitor (owner, OQ-013).
+- Faults in another project's demo (owner, OQ-012).
+
 Proposed, waiting on the owner (OQ-001): real incidents and on-call use;
 detecting that something is wrong; investigating systems outside this
-workspace; faults started by a visitor.
+workspace.
 
 ## Constraints
 
@@ -92,8 +108,8 @@ From shared decisions:
   token for the telemetry store (D-029). It holds no key that can change
   anything.
 - **Fourteen days.** The telemetry store keeps data for 14 days (D-029).
-  Anything an investigation or an eval case needs for longer must be kept
-  by other means (OQ-014).
+  Recorded episodes are therefore kept with the eval set, as synthetic
+  data of the target (owner, OQ-014).
 - **Telemetry is sent at request time only**, so that services can sleep
   (D-029). A service nobody calls sends nothing to investigate.
 - **Free models only, through platform's library.** Every model call goes
@@ -103,20 +119,18 @@ From shared decisions:
   therefore written in Python (D-053); any other backend service is
   written in Go (D-001).
 - **Allowances.** One eval run may use at most 1,000 Workers AI units and
-  5 OpenRouter requests (D-061). If a visitor can ask for anything, a
-  visitor has 10 questions a day shared across all demos, and one question
-  may cause at most 6 counted model calls (D-047, D-048). An investigation
-  takes several model calls; whether it fits either limit is not measured
-  (OQ-019).
+  5 OpenRouter requests (D-061). If a visitor starts nothing (G-7), so the
+  per-visitor limit of D-047 does not apply. An investigation takes several
+  model calls; how many cases fit one eval run is not measured (OQ-019).
 - **No stored text in production.** No prompt or answer text is stored in
   production; development and eval runs may store it (D-049). A published
-  investigation is therefore the output of an eval run, unless the owner
-  decides otherwise (OQ-013).
+  investigation is therefore the output of an eval run (owner, OQ-013).
 - **Budget.** The whole workspace runs within the budget of D-020 and
   D-044. This project adds no paid service.
 - **Hosting.** Whatever this project deploys goes through `platform`
   (C-001) and reports through the shared telemetry (C-002). Where the
-  agent runs is open and follows from OQ-013.
+  target runs, and whether the agent itself is deployed at all before
+  scheduled investigations exist, is for the spec and `platform`.
 - **Contracts.** C-003 (telemetry out) and C-004 (fault injection) are
   Proposed and have no file yet. Nothing is built against them until they
   are Active (D-069); this project states what it needs from them when it
@@ -142,11 +156,10 @@ recommendation; the answers are recorded in OPEN_QUESTIONS.md):
 - OQ-001: the non-goals proposed above.
 - OQ-008: what starts an investigation, and what the agent is handed.
 - OQ-009: what a report holds and how an investigation is scored.
-- OQ-012: which system the faults are injected into, and who owns it.
-- OQ-013: what "live" means here, and whether a visitor can start anything.
-- OQ-014: whether an eval run investigates a fault injected during the run
-  or a recorded one.
 - OQ-016: the order of delivery.
+
+Answered by the owner on 2026-12-08: OQ-012, OQ-013, OQ-014. They bind
+other projects and are proposed for ../shared/ as P-001 to P-003.
 
 Do not block the brief; they belong to the spec: OQ-004, OQ-005, OQ-017 to
 OQ-019.

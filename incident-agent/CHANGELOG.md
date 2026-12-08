@@ -4,6 +4,11 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-08
 
+- Decided: by the owner in chat ("go with recommended"), OQ-012 to OQ-014:
+  faults go only into a synthetic target application this project
+  defines; a visitor reads and starts nothing; the gate's eval run
+  investigates recorded episodes. BRIEF.md says so; proposed for
+  ../shared/ as P-001 to P-003.
 - Changed: BRIEF.md rewritten as a full draft from the decisions in
   ../shared/DECISIONS.md as they stand today: telemetry in Grafana Cloud
   read with a read-only token (D-029), the two levels of fault injection
