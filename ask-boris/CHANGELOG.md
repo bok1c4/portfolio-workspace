@@ -4,6 +4,12 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-08
 
+- Added: the start program and the image's passages (design task T-14,
+  its later part). `python -m ask_boris.serve` reads its settings, runs
+  the start-up checks and starts the server with no access log and no
+  trust in proxy headers, contacting nothing first;
+  `python -m ask_boris.image` writes the pinned passages the image holds.
+  The Dockerfile waits on OQ-039. Tests first.
 - Added: the day's numbers (design task T-11). A question for which a
   model call was answered adds to its day's row of its kind, on a short
   connection of its own within 5 seconds, never holding the response
