@@ -4,6 +4,8 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-08
 
+- Added: ADR-0008, accepted: a job `judge (evals)` and its `publish (judge)` run the `evals` project's judge measurement before every other project's eval job on the same commit (evals P-010 (5); OQ-083).
+  Decided: the owner, in chat on 2026-12-08 ("Accept ADR-0008").
 - Changed: the target `none` in C-001, for a project that is tested and
   evaluated in the gate and never deployed (spec amendment S-15 to R-003;
   OQ-083; `evals` P-006 (a)). The schema accepts it; `platformctl validate`
