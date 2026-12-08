@@ -1694,13 +1694,12 @@ Each such change adds its line in the pull request that makes it.
 
 Approved by the owner in chat on 2026-12-08: "Approve as drafted", in reply
 to "Approve S-66 and its four recommendations?". The approval covers the
-wording below and the four recommendations of OQ-085. Drafted on
-2026-12-08 at the coordinating session's request ("Yes, ask it"). The owner's decision on
-direction was given in the `evals` session on 2026-12-08: "drop the
+wording below and the four recommendations of OQ-085. It was written at
+the coordinating session's request ("Yes, ask it") after the owner's
+decision on direction in the `evals` session on 2026-12-08: "drop the
 requirement", in reply to the option "change ask-boris's R-039 so it can go
 live with fixed checks only, without the judge". This reverses the owner's
 answer to OQ-035 (2026-12-04) and their "Keep R-039" of 2026-12-08. The
-wording below is a draft, and the owner approves or changes it. The
 reasoning and the answers are in OQ-085.
 
 Why: no judge is verified, and none can be until the owner labels answers
