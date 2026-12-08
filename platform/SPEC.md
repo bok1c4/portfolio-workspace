@@ -21,14 +21,14 @@
   (OQ-078), approved by the owner in chat ("Approve, build it"); 2026-12-07,
   change S-13 to R-017: a labelled request is sent at temperature 0
   (OQ-079), approved by the owner in chat ("Approve, build it"); 2026-12-08,
-  change S-15: stage 2's goals G-8, G-9 and G-11 brought into scope with
+  change S-14: stage 2's goals G-8, G-9 and G-11 brought into scope with
   the new requirements R-063 to R-082, the glossary, "Interfaces" (C-008,
-  C-013) and "Out of scope" (OQ-081, OQ-082), approved by the owner in
-  chat ("Approve S-14", said of this amendment under its draft number S-14, renumbered S-15 because PR 260 took S-14)
+  C-013) and "Out of scope" (OQ-080, OQ-081), approved by the owner in
+  chat ("Approve S-14")
 
 This spec covers the minimal platform, goals G-1 to G-4 of BRIEF.md, and
 goal G-12, databases (added 2026-12-06, S-10), and stage 2's goals G-8,
-G-9 and G-11, on the home server (added 2026-12-08, S-15). It
+G-9 and G-11, on the home server (added 2026-12-08, S-14). It
 says what the platform does, never how. A technology is named only where a
 decision in ../shared/DECISIONS.md fixes it, and that decision is cited.
 
@@ -60,12 +60,12 @@ In scope, from the brief's first slice of delivery:
   receives its connection details as keys (added 2026-12-06, S-10).
 - **G-8 Cluster.** A single-node k3s cluster on the home server, deployed
   by GitOps from this repository, reached only through a tunnel, within a
-  stated capacity (added 2026-12-08, S-15).
+  stated capacity (added 2026-12-08, S-14).
 - **G-9 Odoo demo.** The Odoo demo from the definition `odoo-copilot` owns,
   with a database per project; a sample service proves the path until
-  then. The Odoo requirements wait for C-008 (added 2026-12-08, S-15).
+  then. The Odoo requirements wait for C-008 (added 2026-12-08, S-14).
 - **G-11 Offline signal.** A health address the site checks, and the
-  server's reachability measured (added 2026-12-08, S-15).
+  server's reachability measured (added 2026-12-08, S-14).
 
 Constraints passed on to the design unchanged: any service this project
 writes is in Go (D-001), and the gateway may have to be the open-source
@@ -111,7 +111,7 @@ own requirements when their turn comes. See "Out of scope".
   and CI and eval runs; it is never deployed (owner, OQ-016), with one
   exception: the cluster is in development until go-live and holds
   development keys, and moves to production in the go-live rotation
-  (owner, 2026-12-08; amended S-15).
+  (owner, 2026-12-08; amended S-14).
 - **Key.** Any secret that grants access to a provider: API key, token,
   password, signing secret.
 - **Telemetry.** Metrics, logs, application traces and LLM traces.
@@ -185,7 +185,7 @@ own requirements when their turn comes. See "Out of scope".
   the cluster can turn back into the key (D-030).
 - **Sealing key.** The cluster's key that does that.
 - **Health address.** The public address the site checks to learn
-  whether a demo on the cluster can be reached (D-036, C-013). Added 2026-12-08, S-15.
+  whether a demo on the cluster can be reached (D-036, C-013). Added 2026-12-08, S-14.
 
 ## Functional requirements
 
@@ -1009,7 +1009,7 @@ model of R-024; a project has two roles, not three; backups are out of
 scope, so a project must be able to rebuild what it keeps or accept its
 loss.
 
-Added 2026-12-08, S-15, for stage 2 (OQ-081, OQ-082). Nothing below
+Added 2026-12-08, S-14, for stage 2 (OQ-080, OQ-081). Nothing below
 describes the home server itself; what the cluster needs from it is
 stated as capacity (brief, non-goals). R-077 to R-079 depend on C-008 and
 are built only once it exists (rule 2, D-069).
@@ -1304,7 +1304,7 @@ are built only once it exists (rule 2, D-069).
     public address, then it does not answer.
 - Verified by: test
 
-Starting values and points proposed with S-15, approved with it on
+Starting values and points proposed with S-14, approved with it on
 2026-12-08. Starting values: 10 minutes for R-063 and R-064; 10 GiB and 100 GiB for
 R-069 (the owner's choice); 5 minutes and 2 GiB for R-070; 2 and 5
 seconds for R-074; every 15 minutes and two failures for R-075; 30
@@ -1632,8 +1632,8 @@ against them yet.
 | C-002 | Telemetry in: how a service sends metrics, logs and traces | Provides | R-007 to R-014, R-042, R-051 |
 | C-009 | Model access: how a service calls a model through the gateway, including the label and the limits | Provides | R-015 to R-025, R-043 to R-046, R-048, R-053 to R-056 |
 | C-011 | Database access: how a project gets Postgres with vector search in development and in production, who creates its tables, and how it receives its connection details (added 2026-12-06, S-10; Active since 2026-12-07) | Provides | R-057 to R-062 |
-| C-013 | Reachability signal: the health address the site checks, and what it returns (added 2026-12-08, S-15; no file yet, platform drafts it) | Provides | R-074, R-075 |
-| C-008 | Odoo demo definition: version, modules, seed data and reset job, owned by `odoo-copilot` (added 2026-12-08, S-15; no file yet) | Consumes | R-077 to R-079 |
+| C-013 | Reachability signal: the health address the site checks, and what it returns (added 2026-12-08, S-14; no file yet, platform drafts it) | Provides | R-074, R-075 |
+| C-008 | Odoo demo definition: version, modules, seed data and reset job, owned by `odoo-copilot` (added 2026-12-08, S-14; no file yet) | Consumes | R-077 to R-079 |
 
 Some requirements fix what a contract must be able to carry before its
 schema exists: a memory budget and an always-on setting (C-001); project,
@@ -1643,7 +1643,7 @@ the answering model and the distinct "no capacity" and "limit reached"
 results (C-009). P-006 asks the coordinating session to record these.
 
 Not in this spec: C-003 (telemetry out) and C-004 (fault injection), which
-platform also provides, belong to G-5 and G-7. C-008 is consumed for G-9 (R-077 to R-079, S-15).
+platform also provides, belong to G-5 and G-7. C-008 is consumed for G-9 (R-077 to R-079, S-14).
 Platform is not a consumer of C-005: the gate reads only whether an eval
 run passed (owner, OQ-023).
 
@@ -1672,8 +1672,8 @@ Also excluded:
 - Of databases (R-057 to R-062; amended 2026-12-06, S-10): backups and
   recovery of a project's data; a project's own tables, queries and
   migrations; any database engine other than Postgres. Odoo's databases
-  on the cluster are R-078 (amended 2026-12-08, S-15).
-- Of stage 2 (S-15): other projects' backends on the cluster (SQ-016);
+  on the cluster are R-078 (amended 2026-12-08, S-14).
+- Of stage 2 (S-14): other projects' backends on the cluster (SQ-016);
   the recorded demo the site shows when a demo is offline (`site`); load
   testing the cluster (G-6); the home server's own setup below the
   cluster, beyond the capacity check of R-069.

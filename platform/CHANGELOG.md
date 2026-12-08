@@ -4,7 +4,7 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-08
 
-- Added: the design for stage 2, `docs/design-stage-2.md` (OQ-083): k3s
+- Added: the design for stage 2, `docs/design-stage-2.md` (OQ-082): k3s
   without its ingress and load balancer; Argo CD managing itself and
   everything else from `platform/cluster/`; sealed secrets with the
   sealing key backed up by the owner and its renewal off; a locally
@@ -16,8 +16,8 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
   and on the home server, with the owner's own steps marked.
   Decided: the owner, in chat on 2026-12-08 ("Approve design"), with the
   nine decisions as proposed.
-- Changed: spec amendment S-15 brings stage 2's goals G-8, G-9 and G-11
-  into scope with R-063 to R-082 (OQ-082): one cluster that recovers on
+- Changed: spec amendment S-14 brings stage 2's goals G-8, G-9 and G-11
+  into scope with R-063 to R-082 (OQ-081): one cluster that recovers on
   its own; what runs is what `main` says, checked in the gate before it
   is merged; keys sealed in the repository, the sealing key backed up and
   a restore and a rebuild shown once; capacity of 10 GiB of memory limits
@@ -30,8 +30,8 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
   about the home server published. Glossary, "Environment" (the cluster
   is development until go-live), scope, interfaces and out of scope
   changed with it.
-  Decided: the owner, in chat on 2026-12-08 ("Approve S-14", the draft number; renumbered S-15 because workspace PR 260 uses S-14).
-- Changed: the brief brings stage 2 forward (OQ-081). The home server's
+  Decided: the owner, in chat on 2026-12-08 ("Approve S-14").
+- Changed: the brief brings stage 2 forward (OQ-080). The home server's
   cluster is set up from 2026-12-09, before `odoo-copilot` is built
   (D-024 to be amended, P-022). G-8 to G-11 reworded: GitOps with sealed
   secrets and the key backed up, telemetry to the stage 1 store, the
