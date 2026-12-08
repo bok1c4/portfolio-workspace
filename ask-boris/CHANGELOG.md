@@ -4,6 +4,9 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-08
 
+- Decided: e2-02 stays as it is (OQ-084). The owner chose to accept no
+  slack at 8 of 9 rather than widen e2-02 or change retrieval again
+  ("Go with option (a) for e2-02").
 - Changed: S-64, its first part, approved by the owner through the
   coordinating session ("Yes, add e2-09"). A ninth answer case, e2-09,
   asks how ask-boris's daily numbers will reach the site, a point not yet
