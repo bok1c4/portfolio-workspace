@@ -93,6 +93,8 @@ Otherwise: {"lines": [{"text": "one statement in English", "marks": [1, 2]}], \
 Each line is one statement. "marks" holds the numbers of the passages that \
 support it, at least one; write no mark or bracket in "text". State only \
 what the passages say; add nothing from your own knowledge.
+Each line answers the question. Leave out what the passages say that the \
+question does not ask about.
 A passage may carry a status, such as open question, proposal or draft. \
 What you take from such a passage is not decided: say so in that line.
 If the passages answer only a part of the question, answer that part and \
@@ -122,10 +124,16 @@ class Retrieved:
 
 @dataclass
 class Outcome:
-    """One question's result, and every call that was answered while handling it."""
+    """One question's result, and every call that was answered while handling it.
+
+    `database_failed` says the result is "unavailable" because the database
+    could not be reached at retrieval: such a question is not written to the
+    day's numbers, only counted in telemetry (R-034).
+    """
 
     result: Result
     calls: list[dict] = field(default_factory=list)
+    database_failed: bool = False
 
 
 class _Stop(Exception):
@@ -138,6 +146,11 @@ class _Stop(Exception):
 
 class _NoForm(Exception):
     """The first call was answered, but with neither of its two forms."""
+
+
+class _CutShort(Exception):
+    """The answering reply was cut at its output limit before one whole line
+    (S-63). A retry would repeat the same cut, so there is none."""
 
 
 def estimated_tokens(messages: Sequence[dict]) -> int:
@@ -159,6 +172,7 @@ def handle(
     started: float | None = None,
     clock: Callable[[], float] = time.monotonic,
     open_question: Callable[[str], object] = models.question,
+    calls: list[dict] | None = None,
 ) -> Outcome:
     """Handle one question that has passed the checks on a request.
 
@@ -167,9 +181,13 @@ def handle(
     called before the first call was answered (S-30). `suggestion` is the example question
     a declined result shows. `now` is the time of the request, for the
     hour a limit starts again. `started` is the reading of `clock` when the
-    request arrived; the 60 seconds run from there.
+    request arrived; the 60 seconds run from there. `calls`, when given, is
+    the list each answered call is added to as it is answered, so that the
+    HTTP layer knows them at a forced response (T-11; S-23).
     """
     run = _Run(clock, clock() if started is None else started)
+    if calls is not None:
+        run.calls = calls
 
     try:
         with open_question(visitor_address) as asking:
@@ -181,7 +199,7 @@ def handle(
     except models.ModelAccessError:
         # The question could not be opened: no address the library accepts.
         result = results.unavailable()
-    return Outcome(result, run.calls)
+    return Outcome(result, run.calls, run.database_failed)
 
 
 def _steps(run, asking, question, earlier_turns, retrieve, suggestion) -> Result:
@@ -206,7 +224,13 @@ def _steps(run, asking, question, earlier_turns, retrieve, suggestion) -> Result
             return retrieve(searched)
         except models.ModelAccessError:
             raise
-        except Exception:  # noqa: BLE001 - no index of this version, or the database failed (R-040)
+        except LookupError:
+            # The database answered: it holds no complete index of this
+            # build's version (R-040). Written to the day's numbers.
+            raise _Stop(results.unavailable()) from None
+        except Exception:  # noqa: BLE001 - the database could not be reached (R-040)
+            # Not written to the day's numbers: telemetry only (R-034).
+            run.database_failed = True
             raise _Stop(results.unavailable()) from None
 
     found = run.attempt(search)
@@ -223,7 +247,8 @@ def _steps(run, asking, question, earlier_turns, retrieve, suggestion) -> Result
             response_format=ANSWER_FORMAT,
         )
         run.calls.append(_text_call(reply))
-        return _answer_lines(reply.text or "")
+        # S-63: a reply the output limit cut is read up to the cut.
+        return _answer_lines(reply.text or "", cut=reply.finish_reason == "length")
 
     return answer.build(run.attempt(write), found.passages)
 
@@ -236,6 +261,7 @@ class _Run:
         self._started = started
         self._retried = False
         self.calls: list[dict] = []
+        self.database_failed = False
 
     def _may_start_a_call(self) -> bool:
         return TOTAL_SECONDS - (self._clock() - self._started) >= CALL_NEEDS_SECONDS
@@ -257,8 +283,9 @@ class _Run:
                 return call()
             except models.LimitReached:
                 raise
-            except models.InvalidCall:
-                # Our own mistake: the same call would fail the same way.
+            except (models.InvalidCall, _CutShort):
+                # Our own mistake, or a reply cut before one whole line
+                # (S-63): the same call would fail the same way.
                 raise _Stop(results.unavailable()) from None
             except models.NoCapacity:
                 failed = results.no_capacity()
@@ -288,12 +315,24 @@ def _read_scope(text: str | None) -> tuple[str, str]:
     raise _NoForm
 
 
-def _answer_lines(text: str) -> str:
+def _answer_lines(text: str, *, cut: bool = False) -> str:
     """The JSON answer as the line form the result builder reads (S-49):
     one statement to a line with its marks at its end, `NOT COVERED` and
     `UNKNOWN` as lines of their own. A line with no marks is left out.
-    `_NoForm` for anything that is not that JSON, a fault of the call."""
+    `_NoForm` for anything that is not that JSON, a fault of the call.
+
+    S-63: a reply the output limit cut (`cut`) holds no whole object; its
+    whole lines before the cut are read as the answer, and the builder
+    still keeps it within R-037's length. `_CutShort` if there is none."""
     answer = _first_object(text)
+    # In a cut reply the first whole object may be one of its lines, not
+    # the answer, which never closed.
+    whole = answer is not None and ("lines" in answer or "unknown" in answer)
+    if cut and not whole:
+        lines = _lines_before_the_cut(text)
+        if not lines:
+            raise _CutShort
+        answer = {"lines": lines, "not_covered": False}
     if answer is None:
         raise _NoForm
     if answer.get("unknown") is True:
@@ -337,6 +376,28 @@ def _first_object(text: str) -> dict | None:
             return found
         start = text.find("{", start + 1)
     return None
+
+
+def _lines_before_the_cut(text: str) -> list:
+    """The whole line objects of a cut reply's `lines` array, in order, up
+    to the first that is not whole (S-63)."""
+    key = text.find('"lines"')
+    start = text.find("[", key) if key != -1 else -1
+    if start == -1:
+        return []
+    decoder = json.JSONDecoder()
+    lines: list = []
+    position = start + 1
+    while True:
+        while position < len(text) and text[position] in " \t\r\n,":
+            position += 1
+        try:
+            line, position = decoder.raw_decode(text, position)
+        except ValueError:
+            return lines
+        if not isinstance(line, dict):
+            return lines
+        lines.append(line)
 
 
 def _mark(mark) -> int:

@@ -35,13 +35,13 @@ import time
 from collections.abc import Iterable, Iterator, Mapping, Sequence
 from contextlib import AbstractContextManager, contextmanager
 from dataclasses import dataclass
-from datetime import date, datetime
+from datetime import UTC, date, datetime, timedelta
 from typing import Protocol
 
 import psycopg
 from psycopg import errors
 
-from ask_boris import migration
+from ask_boris import day_numbers, migration
 from ask_boris.chunker import Passage
 
 _WORD = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*")
@@ -149,6 +149,16 @@ class IndexStore(Protocol):
         else is asked of what this gives."""
         ...
 
+    def add_question(self, question: day_numbers.Question) -> None:
+        """Add one question's numbers to its day's row of its kind (R-034)."""
+        ...
+
+    def day_rows(self) -> list[day_numbers.Row]:
+        """Every day from the day of the first row to today (UTC), each
+        kind written, with zeros where nothing was written (S-41). None at
+        all when no row was ever written."""
+        ...
+
 
 @dataclass
 class _Version:
@@ -172,6 +182,7 @@ class InMemoryStore:
         self._passages: dict[str, Passage] = {}
         self._versions: dict[str, _Version] = {}
         self._update_lock = threading.Lock()
+        self._days: dict[tuple[date, str], day_numbers.Row] = {}
 
     # --- reading -------------------------------------------------------------
 
@@ -289,6 +300,34 @@ class InMemoryStore:
     def opened(self) -> Iterator["InMemoryStore"]:
         yield self
 
+    # --- the day's numbers (T-11) --------------------------------------------
+
+    def add_question(self, question: day_numbers.Question) -> None:
+        held = self._days.get((question.day, question.kind)) or _empty_row(
+            question.day, question.kind
+        )
+        self._days[(question.day, question.kind)] = day_numbers.Row(
+            day=held.day,
+            kind=held.kind,
+            count=held.count + 1,
+            counted_calls=held.counted_calls + question.counted_calls,
+            units=held.units + question.units,
+            fallback_answers=held.fallback_answers + question.fallback_answers,
+            time_ranges=_one_more(held.time_ranges, question.time_range),
+            start_ranges=_one_more(held.start_ranges, question.start_range),
+        )
+
+    def day_rows(self) -> list[day_numbers.Row]:
+        if not self._days:
+            return []
+        day, today = min(d for d, _ in self._days), datetime.now(UTC).date()
+        rows = []
+        while day <= today:
+            for kind in day_numbers.WRITTEN_KINDS:
+                rows.append(self._days.get((day, kind)) or _empty_row(day, kind))
+            day += timedelta(days=1)
+        return rows
+
     @contextmanager
     def exclusive(self) -> Iterator[None]:
         if not self._update_lock.acquire(blocking=False):
@@ -303,6 +342,17 @@ class InMemoryStore:
         if held is None or held.completed_at is None:
             raise LookupError(f"the index holds no complete version {version!r}")
         return held
+
+
+def _empty_row(day: date, kind: str) -> day_numbers.Row:
+    zeros = (0,) * day_numbers.RANGES
+    return day_numbers.Row(day, kind, 0, 0, 0.0, 0, zeros, zeros)
+
+
+def _one_more(ranges: tuple[int, ...], index: int | None) -> tuple[int, ...]:
+    if index is None:
+        return ranges
+    return tuple(count + (1 if n == index else 0) for n, count in enumerate(ranges))
 
 
 def _check_limit(limit: int) -> None:
@@ -648,6 +698,72 @@ class PostgresStore:
                     "update index_state set completed_at = %s, units = %s where version = %s",
                     (at, units, version),
                 )
+
+    # --- the day's numbers (T-11) --------------------------------------------
+
+    def add_question(self, question: day_numbers.Question) -> None:
+        """One statement: the day's row of the kind is made, or added to.
+        The serving role may do this (S-42)."""
+        ranges = [0] * day_numbers.RANGES
+        ranges[question.time_range] = 1
+        starts = [0] * day_numbers.RANGES
+        start = 0 if question.start_range is None else question.start_range
+        started = 0 if question.start_range is None else 1
+        starts[start] = started
+        with self._transaction() as cursor:
+            cursor.execute(
+                """
+                insert into daily_numbers as n (
+                    day, kind, count, counted_calls, units, fallback_answers,
+                    time_ranges, start_ranges
+                )
+                values (%s, %s, 1, %s, %s, %s, %s, %s)
+                on conflict (day, kind) do update set
+                    count = n.count + 1,
+                    counted_calls = n.counted_calls + excluded.counted_calls,
+                    units = n.units + excluded.units,
+                    fallback_answers = n.fallback_answers + excluded.fallback_answers,
+                    time_ranges[%s] = n.time_ranges[%s] + 1,
+                    start_ranges[%s] = n.start_ranges[%s] + %s
+                """,
+                (
+                    question.day,
+                    question.kind,
+                    question.counted_calls,
+                    question.units,
+                    question.fallback_answers,
+                    ranges,
+                    starts,
+                    # Postgres counts an array's places from 1.
+                    question.time_range + 1,
+                    question.time_range + 1,
+                    start + 1,
+                    start + 1,
+                    started,
+                ),
+            )
+
+    def day_rows(self) -> list[day_numbers.Row]:
+        """Read from the view, which the serving role may not read."""
+        return [
+            day_numbers.Row(
+                day=day,
+                kind=kind,
+                count=count,
+                counted_calls=calls,
+                units=float(units),
+                fallback_answers=fallback,
+                time_ranges=tuple(ranges),
+                start_ranges=tuple(starts),
+            )
+            for day, kind, count, calls, units, fallback, ranges, starts in self._fetch(
+                """
+                select day, kind, count, counted_calls, units, fallback_answers,
+                    time_ranges, start_ranges
+                from daily_numbers_by_day order by day, kind
+                """
+            )
+        ]
 
     def record_use(self, version: str, day: date) -> None:
         with self._transaction() as cursor:

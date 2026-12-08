@@ -20,6 +20,8 @@
   aimed at systems and networking roles; a new role line (R-002, R-079),
   systems projects first on the CV (R-079) and in Work (S-4), and the
   C and C++ repositories as cards before they are pinned (R-070)
+- Amended: 2026-12-08, amendment S-6, approved by the owner in chat:
+  R-080, a diagram opens full-window, to zoom and drag
 - Amended: 2026-12-08, amendment S-7, approved by the owner in chat:
   R-081, a project's disclosures beside its eval results
 
@@ -805,19 +807,6 @@ slice 2, R-042 to R-058 to slice 3.
     OQ-069), so it is text from outside (R-064).
 - Verified by: test
 
-### R-081: Disclosures beside the results
-
-- Requirement: When `<project>/evals/DISCLOSURES.md` exists in the
-  workspace at the built commit, the project's eval page shall show it
-  whole, before the history, with a link to its source; and every run page
-  of that project shall link to it before its scores. When the file does
-  not exist, neither page says anything about disclosures.
-- Why: the owner's standing rule: every relaxation of an eval and every
-  change made after a failed run is disclosed, so a reader can judge the
-  numbers (S-7). The text is the project's own.
-- Acceptance: as listed under S-7 in docs/spec-amendments.md.
-- Verified by: test
-
 ### R-069: Older results are left to their files
 
 - Requirement: For a project with more than 200 runs, the site shall make
@@ -1274,6 +1263,30 @@ Requirements R-070 to R-079, from docs/spec-amendments.md, S-2: every project th
 - Verified by: test (page count, order, headline); the owner's review
   of the wording
 
+### R-080: A diagram opens full-window
+
+- Requirement: Every drawn diagram shall open, by a click or from the
+  keyboard, in a view that fills the window, where it can be zoomed in
+  and out, moved by dragging, and fitted to the window, and which closes
+  back to the page.
+- Why: the owner's request of 2026-12-08; a large diagram is unreadable
+  at the width of the text column (S-6).
+- Acceptance: as listed under S-6 in docs/spec-amendments.md.
+- Verified by: test
+
+### R-081: Disclosures beside the results
+
+- Requirement: When `<project>/evals/DISCLOSURES.md` exists in the
+  workspace at the built commit, the project's eval page shall show it
+  whole, before the history, with a link to its source; and every run page
+  of that project shall link to it before its scores. When the file does
+  not exist, neither page says anything about disclosures.
+- Why: the owner's standing rule: every relaxation of an eval and every
+  change made after a failed run is disclosed, so a reader can judge the
+  numbers (S-7). The text is the project's own.
+- Acceptance: as listed under S-7 in docs/spec-amendments.md.
+- Verified by: test
+
 ## Quality requirements
 
 ### R-059: The site costs nothing
@@ -1534,7 +1547,7 @@ site built from them is live.
 | Requirement | Test or eval case | Status |
 | --- | --- | --- |
 | R-001 Existing pages stay | Test | Written; Tests in bok1c4/prtf#25, bok1c4/prtf#35, merged; changed for S-2 and S-4 in bok1c4/prtf#42, merged |
-| R-002 Home page leads with the AI work | Test; owner's review | Written; bok1c4/prtf#35, bok1c4/prtf#42, merged; the role line in bok1c4/prtf#44, merged |
+| R-002 Home page leads with the AI work | Test; owner's review | Written; bok1c4/prtf#35, bok1c4/prtf#42, merged; the role line in bok1c4/prtf#44, merged, changed by S-5 in bok1c4/prtf#45, merged |
 | R-003 Projects list | Test | Written; bok1c4/prtf#28, bok1c4/prtf#30, bok1c4/prtf#42, merged |
 | R-004 A page for every project | Test | Written; bok1c4/prtf#30, merged |
 | R-005 The phase shown is the phase recorded | Test | Written; bok1c4/prtf#28, bok1c4/prtf#30, merged |
@@ -1602,7 +1615,6 @@ site built from them is live.
 | R-067 Requests only where the privacy note says | Test | In part: scripts come from the site; bok1c4/prtf#32, merged |
 | R-068 Pages only from the named sources | Test | Written; bok1c4/prtf#28, merged |
 | R-069 Older results are left to their files | Test | Written; bok1c4/prtf#51, merged |
-| R-081 Disclosures beside the results | Test | Written; bok1c4/prtf#52, merged |
 | R-070 The projects shown | Test | In part; bok1c4/prtf#42, merged; the crypto store off the CV in bok1c4/prtf#44, merged; other repositories wait on C-015 |
 | R-071 An architecture page for each other repository | Test | Not written |
 | R-072 Source and version of an other project's page | Test | Not written |
@@ -1612,7 +1624,9 @@ site built from them is live.
 | R-076 Nothing private on a project page | Test | In part; the private-name check on every built page, bok1c4/prtf#43, merged |
 | R-077 A project page leads with the idea and the architecture | Test | Written; bok1c4/prtf#40, merged |
 | R-078 Clean and precise, checked | Test | In part; rules 1 to 3 in bok1c4/prtf#40, bok1c4/prtf#42, merged; rules 4 to 6 not written |
-| R-079 The CV is one page | Test | Written; bok1c4/prtf#44, merged |
+| R-079 The CV is one page | Test | Written; bok1c4/prtf#44, merged; S-5 in bok1c4/prtf#45, merged |
+| R-080 A diagram opens full-window | Test | Written; bok1c4/prtf#46, merged |
+| R-081 Disclosures beside the results | Test | Written; bok1c4/prtf#52, merged |
 
 ## Proposed here
 

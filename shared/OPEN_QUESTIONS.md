@@ -37,24 +37,18 @@ Undecided, not here.
   - Grafana Cloud free plan: 10,000 active series, 50 GB of logs and 50 GB of traces a month, 14 days kept; what happens above a limit is not stated. It recommends a collector for production and offers write-only tokens.
   - GitHub free plan, private repository: no deployment environments and no secret scanning (see D-057).
   - Cloudflare: the D1 free plan allows 5 million rows read and 100,000 written a day; Workers KV allows 1,000 writes a day.
-- **SQ-008** (2026-12-03) Stage 2 of D-002 runs on the owner's old laptop. What are its memory, disk and operating system, and do k3s and Odoo fit? How is it reached from the internet without opening the home network, and what do visitors see when it is off? What triggers the move to stage 2?
-  Partly answered (2026-12-03, stated by the owner in chat; trimmed on 2026-12-03 to what the designs need, at the owner's instruction, platform OQ-043):
-  - Memory: about 14.5 GB usable.
-  - Disk: one 512 GB solid-state disk, 415 GB free.
-  - Graphics: no separate graphics card.
-  - It is a single node.
+- **SQ-008** (2026-12-03) Stage 2 of D-002 runs on the owner's old laptop, used as a home server. Do k3s and Odoo fit? How is it reached from the internet without opening the home network, and what do visitors see when it is off? What triggers the move to stage 2?
+  Partly answered (2026-12-03). It is a single node. What the machine is, and how it is set up and administered, are not described in this repository (the owner's rule, applied here on 2026-12-08); what the cluster may use is a requirement of platform's spec (platform OQ-080 (e)).
 
   Answered by the owner on 2026-12-03: the move to stage 2 happens when
-  `odoo-copilot` starts (D-024).
+  `odoo-copilot` starts (D-024). Amended on 2026-12-08: before
+  `odoo-copilot` is built, from 2026-12-09 (D-024).
   Approved by the owner on 2026-12-03 (D-034 to D-036), researched from the tools' own pages:
-  - Operating system: Ubuntu Server 26.04 LTS, with automatic security updates.
-  - Running as a server: set up to keep running unattended, with a fixed address on its own network, because a changed address is reported to break a single-node cluster.
   - Reached from the internet: Cloudflare Tunnel, run inside the cluster. It only makes outbound connections, so no port is opened at home. On the free plan it requires the whole domain's DNS to move to Cloudflare, with the site's records pointing on to Vercel.
   - When it is off: the site checks a health address through the tunnel and shows the demo as offline with a recorded demo in its place.
-  - Administration: over a private network, with keys only.
 
-  Still open after the approval: the owner's confirmation of the DNS move to
-  Cloudflare before it is carried out; and the measured fit (SQ-014).
+  The DNS move was confirmed by the owner on 2026-12-08 (D-035; platform
+  OQ-080 (a), R-073). Still open: the measured fit (SQ-014).
 - **SQ-009** (2026-12-03) With a budget of 0 to 5 USD (D-020), which model providers have usable free tiers, and what per-visitor rate limit and daily cap protect the public demos? Feeds D-003.
   Partly answered by the owner on 2026-12-03: only free models, behind a gateway that routes by prompt complexity (D-003). Which providers, which gateway, and the limits are being researched.
   Approved by the owner on 2026-12-03 (D-025 to D-028), researched from the providers' own pages:
@@ -97,8 +91,8 @@ Undecided, not here.
 
 - **SQ-011** (2026-12-03) What is the target date, and which two or three projects form a presentable portfolio on their own if work stops early?
   Partly answered by the owner on 2026-12-03: `site`, `ask-boris` and `evals` form the presentable set (D-023). The target date is still open.
-- **SQ-014** (2026-12-03) How much memory and disk do the stage 2 workloads need together (k3s, GitOps, the Odoo demo with its databases, telemetry, fault injection), and do they fit the laptop's 14.5 GB of usable memory with a stated headroom? Is the single disk acceptable for telemetry, which writes continuously? If a local model is used (D-003), it would run on CPU only, since there is no separate graphics card: is that acceptable, and how much memory may it take?
-  Partly answered (2026-12-03, estimate from published figures, not measured): about 6 to 7 GB in total. Operating system and tunnel 1.0, k3s 1.6, Argo CD 1.0, Odoo with two workers 1.0, PostgreSQL 1.0, Chaos Mesh 0.85, Alloy 0.3. That leaves about 7.5 GB free. Telemetry is acceptable on the single disk if kept to 7 to 15 days locally. Still open: measuring it. No local model is planned (D-027).
+- **SQ-014** (2026-12-03) How much memory and disk do the stage 2 workloads need together (k3s, GitOps, the Odoo demo with its databases, telemetry, fault injection), and do they fit what the cluster may use, with a stated headroom? Is local disk acceptable for telemetry, which writes continuously?
+  Partly answered (2026-12-03, estimate from published figures, not measured): about 6 to 7 GB of memory in total. Operating system and tunnel 1.0, k3s 1.6, Argo CD 1.0, Odoo with two workers 1.0, PostgreSQL 1.0, Chaos Mesh 0.85, Alloy 0.3. Telemetry is acceptable on local disk if kept to 7 to 15 days locally. Still open: measuring it against the budget platform's spec states (platform OQ-080 (e)). No local model is planned (D-027).
 - **SQ-016** (2026-12-03) Where do the `odoo-copilot` and `doc-intake` backends run: on Railway, where they add to the memory budget of D-041, or on the laptop, where they are offline whenever it is? D-002 says only that backend services "may move onto the cluster" in stage 2.
 - **SQ-017** (2026-12-03) For the `site` project, raised by `platform` (P-009): the site's deploy gate is written in the site's own repository by its own session, and must block a deploy on a failed or missing test or eval run, as `platform/SPEC.md` R-004 and R-005 say. The site needs no notice about recorded questions, because production stores no prompt text (D-049). Open until the site's spec takes it in.
   Note (2026-12-04): `site/BRIEF.md` takes this in as goal G-9. It stays open until the site's spec has the requirement (site OQ-018).

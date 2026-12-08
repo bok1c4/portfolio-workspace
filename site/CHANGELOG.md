@@ -17,6 +17,11 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
   OQ-055 (R-030 and a result's `reason_detail`) and OQ-056 (the eval link
   under R-077) added for review; OQ-057, the output's size at 1,000
   results a project.
+- Decided: amendment S-6, R-080, a diagram opens full-window to zoom and
+  drag, approved by the owner in chat, after the coordinating session
+  relayed the owner's report that large diagrams are too small to read.
+  Built as T-36 in `bok1c4/prtf` pull request 46, merged.
+- Changed: S-5 built in `bok1c4/prtf` pull request 45, merged.
 
 ## 2026-12-07
 

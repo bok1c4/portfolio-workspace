@@ -2,6 +2,76 @@
 
 Newest first. Format is described in ../shared/CONVENTIONS.md.
 
+## 2026-12-08
+
+- Added: the gate's jobs `judge (evals)` and `publish (judge)`, built to
+  ADR-0008: the `evals` project's judge measurement
+  (`EVALS_KIND=judge_agreement`, the harness installed alone, no database,
+  its own concurrency group) and its publication with `--kind
+  judge_agreement` run before the other projects' eval jobs; `changed`
+  gives `eval_projects`, the projects without `evals`, which the `evals`
+  and `publish` matrices take; the `evals` matrix needs both and runs when
+  each succeeded or was skipped; `gate` and `deploy` need both. The
+  workflow check holds both jobs to the eval and publish jobs' rules and
+  checks the order. `judge` is skipped until `evals` has a description that
+  names an `evals` command (its T-02 and T-26). Not yet run on GitHub.
+- Added: ADR-0008, accepted: a job `judge (evals)` and its `publish (judge)` run the `evals` project's judge measurement before every other project's eval job on the same commit (evals P-010 (5); OQ-083).
+  Decided: the owner, in chat on 2026-12-08 ("Accept ADR-0008").
+- Changed: the target `none` in C-001, for a project that is tested and
+  evaluated in the gate and never deployed (spec amendment S-15 to R-003;
+  OQ-083; `evals` P-006 (a)). The schema accepts it; `platformctl validate`
+  refuses with it `always_on`, `volumes`, `database`, a memory budget and
+  keys; `railway plan` and the deploy leave it out, as they leave out
+  every target but Railway. Examples `valid-none.yaml` and
+  `invalid-none-memory-budget.yaml`. The gate's `tests (evals)` job is
+  renamed `tests (evals harness)` and stands aside once
+  `evals/platform.yaml` exists. `schema_version` stays 1; agreed by
+  `evals`, `ask-boris` and `site` by message on 2026-12-08.
+  Decided: the owner, in chat on 2026-12-08 ("Approve both").
+- Added: OQ-083, platform's proposals for two requests of `evals`: `target: none` in C-001 for a project that deploys nothing (spec amendment S-15 to R-003), and a gate job that measures the judge before the other projects' eval runs (design amendment ADR-0008, to be written). Nothing built.
+- Added: the design for stage 2, `docs/design-stage-2.md` (OQ-082): k3s
+  without its ingress and load balancer; Argo CD managing itself and
+  everything else from `platform/cluster/`; sealed secrets with the
+  sealing key backed up by the owner and its renewal off; a locally
+  managed tunnel with its routes in the repository, at
+  `health.bok1c4.com` and `probe.bok1c4.com`; Alloy with a metrics
+  allow-list; images in GitHub's registry named by their source folder's
+  tree hash; reachability as a scheduled workflow; Email Routing for the
+  domain's mail. Tasks T-33 to T-53: in the repository, on dashboards
+  and on the home server, with the owner's own steps marked.
+  Decided: the owner, in chat on 2026-12-08 ("Approve design"), with the
+  nine decisions as proposed.
+- Changed: spec amendment S-14 brings stage 2's goals G-8, G-9 and G-11
+  into scope with R-063 to R-082 (OQ-081): one cluster that recovers on
+  its own; what runs is what `main` says, checked in the gate before it
+  is merged; keys sealed in the repository, the sealing key backed up and
+  a restore and a rebuild shown once; capacity of 10 GiB of memory limits
+  and 100 GiB of disk; telemetry to the one store; reached only through
+  the tunnel, with nothing for administration published; the DNS move
+  keeping the site and the mail; a health address for the site (C-013)
+  and reachability checked every 15 minutes; a sample service end to
+  end; the Odoo demo, a database per project and no backup, once C-008
+  exists; no cost; development keys on the cluster until go-live; nothing
+  about the home server published. Glossary, "Environment" (the cluster
+  is development until go-live), scope, interfaces and out of scope
+  changed with it. At the coordinating session's review, before merge,
+  R-069 and R-082 were narrowed: the capacity check records only "fits"
+  or "short", never the figures measured on the home server.
+  Decided: the owner, in chat on 2026-12-08 ("Approve S-14").
+- Changed: the brief brings stage 2 forward (OQ-080). The home server's
+  cluster is set up from 2026-12-09, before `odoo-copilot` is built
+  (D-024 to be amended, P-022). G-8 to G-11 reworded: GitOps with sealed
+  secrets and the key backed up, telemetry to the stage 1 store, the
+  tunnel with the domain's DNS moved to Cloudflare by the owner, one Odoo
+  instance with a database per project once C-008 exists, cluster faults
+  when `incident-agent` needs them, a server meant to run all the time
+  with the offline state for outages. New non-goals: carrying out the DNS
+  move, backups of the Odoo data, other projects' backends on the
+  cluster (SQ-016), describing the home server. Electricity is outside
+  the budget. The memory figure leaves the brief; capacity becomes a
+  requirement of the spec.
+  Decided: the owner, in chat on 2026-12-08 ("Approve brief").
+
 ## 2026-12-07
 
 - Changed: a labelled model call is sent at temperature 0 (spec amendment

@@ -187,6 +187,7 @@ projects deploy onto, and the contracts do not change between stages.
 Free-tier limits were checked on 2026-12-03 (SQ-007); whether the workloads
 fit is still open. Telemetry is stored in Grafana Cloud in both stages
 (D-029). Model calls go through Cloudflare AI Gateway (D-025). The laptop is
-reached through a Cloudflare Tunnel (D-035), and the cluster is set up when
-`odoo-copilot` starts (D-024). Where the `odoo-copilot` and `doc-intake`
+reached through a Cloudflare Tunnel (D-035), and the cluster is set up from
+2026-12-09, before `odoo-copilot` is built (D-024; platform S-14 and
+`platform/docs/design-stage-2.md`). Where the `odoo-copilot` and `doc-intake`
 backends run is open (SQ-016).

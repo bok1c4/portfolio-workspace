@@ -1,4 +1,8 @@
-# Portfolio workspace
+# portfolio-workspace
+
+Seven projects built spec-first: a shared platform, an eval harness, the portfolio site and AI agents. Every decision is public.
+
+`ai-systems` · `Python` `Go` `PostgreSQL` · [bok1c4.com](https://bok1c4.com/projects)
 
 Seven projects that together form a public AI engineering portfolio: a shared
 platform, a shared eval harness, a public site, and four AI applications that

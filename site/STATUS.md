@@ -1,6 +1,6 @@
 # Status: site
 
-- Last updated: 2026-12-07
+- Last updated: 2026-12-08
 - Phase: Build
 
 | Gate | State |
@@ -45,6 +45,10 @@ first and every project in Work by category (42); the private-name
 check on every built page (43); all merged and live. T-34, the CV on
 one page with the owner's role line and the degree without dates: pull
 request 44, merged.
+
+Done on 2026-12-08 in `bok1c4/prtf`, merged and deployed: S-5, the site
+and the CV aimed at systems and networking roles (pull request 45); S-6,
+diagrams open full-window, to zoom and drag (pull request 46, task T-36).
 
 ## Next
 

@@ -10,16 +10,17 @@
 #      `pull_request_target`, and never `workflow_run`, which run with
 #      secrets on code a stranger controls.
 #   2. The workflow token is read-only (`permissions: contents: read`).
-#      Two jobs set their own: `evals` reads actions as well, to learn its
-#      own start time; `publish` may also write repository contents, only
-#      to push the branch `eval-results` (ADR-0007, accepted by the owner
-#      on 2026-12-06). No other job asks for more.
+#      Four jobs set their own: `evals` and `judge` read actions as well,
+#      to learn their own start time; `publish` and `publish-judge` may
+#      also write repository contents, only to push the branch
+#      `eval-results` (ADR-0007, accepted by the owner on 2026-12-06;
+#      ADR-0008, accepted on 2026-12-08). No other job asks for more.
 #   3. No job that can run on a pull request names an environment or reads a
-#      secret. Only `keys`, `evals`, `deploy`, `cloudflare-dev` and
+#      secret. Only `keys`, `judge`, `evals`, `deploy`, `cloudflare-dev` and
 #      `cloudflare-prod` do, and each is limited to a push to main by its
-#      own `if:`. `publish` reads no secret and names no environment; its
-#      only credential is the workflow's token, and it too runs only on a
-#      push to main. GitHub gives a pull request from a fork no secrets in any
+#      own `if:`. `publish` and `publish-judge` read no secret and name no
+#      environment; their only credential is the workflow's token, and they
+#      too run only on a push to main. GitHub gives a pull request from a fork no secrets in any
 #      case, and the environments are restricted to main.
 #   4. Every third-party action is pinned to a full commit SHA, with its
 #      version in a comment.
@@ -31,7 +32,7 @@
 # > Variables). A job runs only when its variable is the text `true`; unset
 # or anything else skips it, and a skipped job passes `gate`. Turning one on
 # is the owner's decision (platform/docs/key-rotation.md).
-#   PLATFORM_DEPLOY_ENABLED      `keys`, `evals`, `deploy`
+#   PLATFORM_DEPLOY_ENABLED      `keys`, `judge`, `evals`, `deploy`
 #   PLATFORM_STORE_DEV_ENABLED   `cloudflare-dev`: the development count
 #                                store (tables, Worker, secret, limits,
 #                                gateway route). Needs
@@ -71,6 +72,7 @@ jobs:
     timeout-minutes: 5
     outputs:
       projects: ${{ steps.list.outputs.projects }}
+      eval_projects: ${{ steps.list.outputs.eval_projects }}
       store: ${{ steps.list.outputs.store }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -99,6 +101,10 @@ jobs:
           projects=$(platformctl changed --base "$base" --head "$head" --json)
           echo "touched: $projects"
           echo "projects=$projects" >> "$GITHUB_OUTPUT"
+          # The `evals` and `publish` matrices leave `evals` out: its run is
+          # the judge measurement of the `judge` job (ADR-0008).
+          eval_projects=$(echo "$projects" | jq -c 'map(select(. != "evals"))')
+          echo "eval_projects=$eval_projects" >> "$GITHUB_OUTPUT"
           # Does the change touch the count store (the `cloudflare-*` jobs)?
           # The paths come from the deploy script. A first push, with no
           # `before`, counts as touching it; an error fails the job.
@@ -206,19 +212,33 @@ jobs:
   # that need it would be skipped with it, and the command takes well under
   # a minute. No key: it installs the harness's pinned packages from the
   # public index, hash-checked, and runs on platform's fakes.
+  # Once `evals` has its own description (`target: none`, S-15; its task
+  # T-02) the `tests` matrix runs its tests like any project's, and this job
+  # only says so; it is then removed with the judge job (ADR-0008).
   harness-tests:
-    name: tests (evals)
+    name: tests (evals harness)
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      - name: Does evals have its own description?
+        id: described
+        run: |
+          if [ -f evals/platform.yaml ]; then
+            echo "evals has evals/platform.yaml; its tests run in the tests matrix"
+            echo "described=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "described=false" >> "$GITHUB_OUTPUT"
+          fi
       # The same Python as the `tests` job; the command needs 3.11 or newer.
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        if: steps.described.outputs.described != 'true'
         with:
           python-version: "3.12"
       - name: Run the tests of evals
+        if: steps.described.outputs.described != 'true'
         run: sh evals/bin/test.sh
 
   # ---------------------------------------------------------------------
@@ -251,6 +271,218 @@ jobs:
       - name: Check the key record and the keys
         run: platformctl keys check
 
+  # ADR-0008: the `evals` project's own run is a judge measurement
+  # (EVALS_KIND=judge_agreement), and it and its publication come before
+  # every other project's eval job on the same commit, which reads the
+  # measurement from its checkout of `eval-results` (evals P-004 (c), P-010
+  # (5)). The eval job's steps, for the project `evals` only, with no
+  # database; skipped unless `changed` lists `evals`, and a no-op unless its
+  # description names an `evals` command.
+  judge:
+    needs: [changed, secrets, checks, tests, harness-tests]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.PLATFORM_DEPLOY_ENABLED == 'true' && contains(fromJSON(needs.changed.outputs.projects), 'evals')
+    name: judge (evals)
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    environment: development
+    permissions:
+      contents: read
+      actions: read
+    # One measurement at a time: two would spend the same day's units on the
+    # same stale pair. A run that waits is replaced by a newer one (GitHub
+    # keeps one pending per group), which ends `cancelled` and fails that
+    # run's gate, as for the eval job.
+    concurrency:
+      group: evals-dev-evals
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup-platformctl
+      - name: Does the project name an eval command?
+        id: has
+        env:
+          PROJECT: evals
+        run: |
+          has=$(platformctl run evals "$PROJECT" --has-command)
+          echo "eval command named: $has"
+          echo "command=$has" >> "$GITHUB_OUTPUT"
+          if [ "$has" != true ]; then
+            # Prints that there is nothing to run (R-005, D-018).
+            platformctl run evals "$PROJECT"
+          fi
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        if: steps.has.outputs.command == 'true'
+        with:
+          python-version: "3.12"
+      # `evals` is the harness itself, which has no package at the
+      # project's top: the harness is installed alone, as the publish job does.
+      - name: Install the harness (no secret here)
+        if: steps.has.outputs.command == 'true'
+        run: |
+          EVALS_VENV="$RUNNER_TEMP/evals-venv"
+          export EVALS_VENV
+          sh evals/bin/install.sh
+          echo "EVALS_VENV=$EVALS_VENV" >> "$GITHUB_ENV"
+      - name: Note who the run is and when this attempt started (no secret here)
+        if: steps.has.outputs.command == 'true'
+        env:
+          PROJECT: evals
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          RUN_ID: ${{ github.run_id }}
+          ATTEMPT: ${{ github.run_attempt }}
+        run: |
+          ran_at=$(gh api "repos/$REPO/actions/runs/$RUN_ID/attempts/$ATTEMPT/jobs" --paginate \
+            --jq ".jobs[] | select(.name == \"judge (evals)\") | .started_at" | head -n 1)
+          case $ran_at in
+            [0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]T[0-9][0-9]:[0-9][0-9]:[0-9][0-9]Z) ;;
+            *) echo "cannot read this job's start time from GitHub" >&2; exit 1 ;;
+          esac
+          mkdir -p "$RUNNER_TEMP/evals-result"
+          {
+            echo "EVALS_PROJECT=$PROJECT"
+            echo "EVALS_KIND=judge_agreement"
+            echo "EVALS_RAN_AT=$ran_at"
+            echo "EVALS_RESULT_DIR=$RUNNER_TEMP/evals-result"
+          } >> "$GITHUB_ENV"
+      - name: Check out the published results, read-only (no credential)
+        if: steps.has.outputs.command == 'true'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: eval-results
+          path: eval-results
+          persist-credentials: false
+      - name: Name the checkout of the published results
+        if: steps.has.outputs.command == 'true'
+        run: echo "EVALS_RESULTS_ROOT=$GITHUB_WORKSPACE/eval-results" >> "$GITHUB_ENV"
+      - name: Run the project's eval set, with the development keys
+        if: steps.has.outputs.command == 'true'
+        timeout-minutes: 28
+        env:
+          PROJECT: evals
+          PLATFORM_ENVIRONMENT: development
+          PLATFORM_GATEWAY_URL: https://gateway.ai.cloudflare.com/v1/45269997070c24d696e17209fea4b432/portfolio-dev
+          PLATFORM_COUNT_STORE_URL: https://counts-dev.bok1c4.workers.dev
+          CLOUDFLARE_GATEWAY_TOKEN: ${{ secrets.CLOUDFLARE_GATEWAY_TOKEN }}
+          COUNT_STORE_SECRET: ${{ secrets.COUNT_STORE_SECRET }}
+          # Telemetry to the Grafana Cloud stack (C-002; owner's checklist,
+          # Group 4). The endpoint and instance ID are not secret; the
+          # script builds the header from them and the write token.
+          OTEL_EXPORTER_OTLP_ENDPOINT: https://otlp-gateway-prod-eu-central-0.grafana.net/otlp
+          OTEL_EXPORTER_OTLP_PROTOCOL: http/protobuf
+          GRAFANA_INSTANCE_ID: "1950583"
+          GRAFANA_OTLP_TOKEN: ${{ secrets.GRAFANA_OTLP_TOKEN }}
+        run: bash platform/scripts/eval-step.sh "$PROJECT"
+      - name: Keep the command's output folder
+        if: always() && steps.has.outputs.command == 'true'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: evals-result-evals-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/evals-result
+          if-no-files-found: ignore
+          retention-days: 14
+
+  # ADR-0008: ADR-0007's publish job for the judge measurement, with the
+  # kind `judge_agreement`; who the run was comes from GitHub's record of the
+  # job `judge (evals)`.
+  publish-judge:
+    needs: [changed, judge]
+    if: ${{ always() && github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.PLATFORM_DEPLOY_ENABLED == 'true' && needs.changed.result == 'success' && needs.judge.result != 'skipped' && contains(fromJSON(needs.changed.outputs.projects), 'evals') }}
+    name: publish (judge)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup-platformctl
+      - name: Does the project name an eval command?
+        id: has
+        env:
+          PROJECT: evals
+        run: |
+          has=$(platformctl run evals "$PROJECT" --has-command)
+          echo "eval command named: $has"
+          echo "command=$has" >> "$GITHUB_OUTPUT"
+      - name: Who the run was, from GitHub's record of the eval job
+        id: who
+        if: steps.has.outputs.command == 'true'
+        env:
+          PROJECT: evals
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          RUN_ID: ${{ github.run_id }}
+          ATTEMPT: ${{ github.run_attempt }}
+        run: |
+          job=$(gh api "repos/$REPO/actions/runs/$RUN_ID/attempts/$ATTEMPT/jobs" --paginate \
+            --jq ".jobs[] | select(.name == \"judge (evals)\") | {started_at, steps: [.steps[] | select(.name == \"Run the project's eval set, with the development keys\") | .conclusion]}" | head -n 1)
+          ran_at=$(echo "$job" | jq -r '.started_at // empty')
+          case $ran_at in
+            [0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]T[0-9][0-9]:[0-9][0-9]:[0-9][0-9]Z) ;;
+            *)
+              echo "the eval job of $PROJECT never started; nothing to publish"
+              echo "started=false" >> "$GITHUB_OUTPUT"
+              exit 0
+              ;;
+          esac
+          step=$(echo "$job" | jq -r '.steps[0] // "none"')
+          echo "eval job started $ran_at; its eval step: $step"
+          {
+            echo "started=true"
+            echo "ran_at=$ran_at"
+            if [ "$step" = success ]; then echo "failed=false"; else echo "failed=true"; fi
+          } >> "$GITHUB_OUTPUT"
+      - name: Check out the published results (no credential kept)
+        if: steps.who.outputs.started == 'true'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: eval-results
+          path: eval-results
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        if: steps.who.outputs.started == 'true'
+        with:
+          python-version: "3.12"
+      - name: Install the harness, without the project (no secret here)
+        if: steps.who.outputs.started == 'true'
+        run: |
+          EVALS_VENV="$RUNNER_TEMP/evals-venv"
+          export EVALS_VENV
+          sh evals/bin/install.sh
+          echo "EVALS_VENV=$EVALS_VENV" >> "$GITHUB_ENV"
+      - name: Fetch the eval job's output folder
+        if: steps.who.outputs.started == 'true'
+        continue-on-error: true
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: evals-result-evals-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/job-output
+      - name: Publish the result (no token here)
+        id: publish
+        if: steps.who.outputs.started == 'true'
+        env:
+          PROJECT: evals
+          RAN_AT: ${{ steps.who.outputs.ran_at }}
+          FAILED: ${{ steps.who.outputs.failed }}
+        run: |
+          git -C eval-results config user.name "github-actions[bot]"
+          git -C eval-results config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          set -- "$RUNNER_TEMP/job-output/result.json" --results "$GITHUB_WORKSPACE/eval-results" \
+            --project "$PROJECT" --kind judge_agreement --commit "$GITHUB_SHA" --ran-at "$RAN_AT"
+          if [ "$FAILED" = true ]; then set -- "$@" --command-failed; fi
+          "$EVALS_VENV/bin/python" -m portfolio_evals publish "$@"
+      - name: Push the result to eval-results (the token is here only, with git alone)
+        if: always() && steps.who.outputs.started == 'true'
+        env:
+          TOKEN: ${{ github.token }}
+        run: bash platform/scripts/push-eval-results.sh eval-results
+
   # The project's eval set, run once on the merged commit, with development
   # keys (R-005). The harness's exit status is the whole result (OQ-023).
   #
@@ -276,8 +508,19 @@ jobs:
   #   5. Keep the command's output folder as an artifact.
   # The job's time limit leaves the command its 25 minutes after the install.
   evals:
-    needs: [changed, secrets, checks, tests, harness-tests]
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.PLATFORM_DEPLOY_ENABLED == 'true' && needs.changed.outputs.projects != '[]'
+    needs: [changed, secrets, checks, tests, harness-tests, judge, publish-judge]
+    # After the judge measurement and its publication (ADR-0008), which may
+    # be skipped; never after one that failed, was cut off or was cancelled.
+    if: >-
+      ${{ !cancelled()
+      && github.event_name == 'push' && github.ref == 'refs/heads/main'
+      && vars.PLATFORM_DEPLOY_ENABLED == 'true'
+      && needs.changed.result == 'success' && needs.secrets.result == 'success'
+      && needs.checks.result == 'success' && needs.tests.result == 'success'
+      && needs.harness-tests.result == 'success'
+      && (needs.judge.result == 'success' || needs.judge.result == 'skipped')
+      && (needs.publish-judge.result == 'success' || needs.publish-judge.result == 'skipped')
+      && needs.changed.outputs.eval_projects != '[]' }}
     name: evals (${{ matrix.project }})
     runs-on: ubuntu-latest
     timeout-minutes: 40
@@ -296,7 +539,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        project: ${{ fromJSON(needs.changed.outputs.projects) }}
+        project: ${{ fromJSON(needs.changed.outputs.eval_projects) }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -401,7 +644,7 @@ jobs:
   # names no eval command, and not when the eval job never started.
   publish:
     needs: [changed, evals]
-    if: ${{ always() && github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.PLATFORM_DEPLOY_ENABLED == 'true' && needs.changed.result == 'success' && needs.changed.outputs.projects != '[]' }}
+    if: ${{ always() && github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.PLATFORM_DEPLOY_ENABLED == 'true' && needs.changed.result == 'success' && needs.changed.outputs.eval_projects != '[]' }}
     name: publish (${{ matrix.project }})
     runs-on: ubuntu-latest
     timeout-minutes: 15
@@ -411,7 +654,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        project: ${{ fromJSON(needs.changed.outputs.projects) }}
+        project: ${{ fromJSON(needs.changed.outputs.eval_projects) }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -503,7 +746,7 @@ jobs:
   # or unfinished job blocks it. Railway deploys are not made here: Railway
   # deploys from main itself and waits for this workflow's checks.
   deploy:
-    needs: [changed, secrets, checks, tests, harness-tests, keys, evals, publish]
+    needs: [changed, secrets, checks, tests, harness-tests, keys, judge, publish-judge, evals, publish]
     if: >-
       ${{ !cancelled()
       && github.event_name == 'push' && github.ref == 'refs/heads/main'
@@ -618,7 +861,7 @@ jobs:
   # succeeded or was skipped.
   gate:
     if: always()
-    needs: [changed, secrets, checks, tests, harness-tests, keys, evals, publish, deploy, cloudflare-dev, cloudflare-prod]
+    needs: [changed, secrets, checks, tests, harness-tests, keys, judge, publish-judge, evals, publish, deploy, cloudflare-dev, cloudflare-prod]
     runs-on: ubuntu-latest
     timeout-minutes: 2
     steps:

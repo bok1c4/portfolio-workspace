@@ -39,6 +39,9 @@ const MaxRailwayMemoryMB = 512
 const (
 	TargetRailway = "railway"
 	TargetVercel  = "vercel"
+	// TargetNone is a project that is tested and evaluated and never
+	// deployed (R-003 as amended by S-15; D-063).
+	TargetNone = "none"
 )
 
 // Problem is one thing wrong with a description.
@@ -244,6 +247,25 @@ func CheckRules(path string, d *Description) []Problem {
 			add("R-003", "database: true is not applicable to Vercel")
 		}
 		// memory_budget_mb is accepted and ignored on Vercel (S-5).
+	case TargetNone:
+		// Nothing is deployed, so nothing a deployed service asks for has a
+		// meaning; each is refused rather than ignored, so that a
+		// description cannot ask for something it will not get (S-15).
+		if d.AlwaysOn {
+			add("R-003", "always_on: true is not applicable to a project with target none, which deploys nothing")
+		}
+		if len(d.Volumes) > 0 {
+			add("R-003", "volumes is not applicable to a project with target none, which deploys nothing")
+		}
+		if d.Database {
+			add("R-003", "database: true is not applicable to a project with target none, which deploys nothing")
+		}
+		if d.MemoryBudgetMB != nil {
+			add("R-003", "memory_budget_mb is not applicable to a project with target none, which deploys nothing")
+		}
+		if len(d.Keys) > 0 {
+			add("R-003", "keys is not applicable to a project with target none: no service of it runs on a host")
+		}
 	}
 	return out
 }
