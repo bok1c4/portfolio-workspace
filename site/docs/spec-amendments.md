@@ -518,3 +518,85 @@ repository, no page. Once pinned, each gets its page by R-071.
   headings are in the order above, and the first category holds those
   four repositories, each linking its repository.
 - Verified by: test
+
+## S-6: diagrams open full-window, to zoom and drag
+
+- Status: Approved 2026-12-08, by the owner in the site session's chat:
+  "the users should be able to click on the diagrams and to open like a
+  dialog you understand like a separate window where users can zoom drag
+  and etc...". Raised by the owner in the coordinating session the same
+  day: "some diagrams are not really visible on the porfolio properly
+  ... when they are big diagrams they are small in viewports."
+- Found: drawn diagrams are shrunk to the text column. On the real build
+  of 2026-12-08, 33 of the 42 diagrams had text of 4 to 10 px on a
+  1440 px desktop, and all 42 had text of 1.5 to 4 px on a 375 px
+  phone (the pages of platform, evals, ask-boris, site, `/system` and
+  Tokos, and their design documents).
+- Adds: R-080. Changes nothing else; R-012 and R-019 hold as written.
+
+**R-080: A diagram opens full-window**
+
+- Requirement: Every drawn diagram shall open, by a click or from the
+  keyboard, in a view that fills the window, where it can be zoomed in
+  and out, moved by dragging, and fitted to the window, and which closes
+  back to the page.
+- Why: the owner's request above; a large diagram is unreadable at the
+  width of the text column.
+- Acceptance:
+  - Given a page with a drawn diagram, when the diagram is clicked, or
+    focused and Enter is pressed, then a view filling the window shows
+    it, fitted to the window.
+  - Given the open view, when zoom in or zoom out is used (a button, the
+    wheel, a pinch, or a key), then the diagram's scale changes; when it
+    is dragged, then it moves by the distance dragged; when Fit is used,
+    then it returns to the fitted scale.
+  - Given the open view, when Escape or Close is used, then the view
+    closes, the diagram is back on the page, and the focus is on it.
+  - Given the open view, when the accessibility check of R-025 runs,
+    then it finds no fault.
+  - Given a 360 px wide window, when the view opens, then the diagram
+    fits the width of the window.
+- Verified by: test
+
+**Design**: the viewer is the site's own code, with no new library: the
+diagram's own drawing moves into a modal dialog and back, so no page
+holds two copies. Without scripts nothing is drawn and the source text
+shows (R-019). Task T-36, built in `bok1c4/prtf` pull request 46.
+
+## S-7: a project's disclosures stand beside its eval results
+
+- Status: Approved 2026-12-08, by the owner in the site session's chat
+  ("Approve S-7"), after choosing the approach there from three options:
+  the project keeps its disclosures in a file of its own, and the site
+  shows that file.
+- Why: the owner's standing rule, relayed by the coordinating session on
+  2026-12-08: every relaxation of an eval and every change made after a
+  failed run is disclosed, so a reader can judge the numbers. For
+  `ask-boris` these are: retrieval and citations checked by document, not
+  by passage (S-53, S-54); answer cases e2-01, e2-04, e2-06 and e2-08
+  widened after failed runs; the model's reasoning off and temperature 0
+  for labelled calls (C-009 1.1 and 1.2); and seven retrieval or
+  answering changes made after reading the same 55 cases (S-47, S-53,
+  S-55, S-57, S-61, S-62, S-63). The site's spec has no requirement for
+  them, and C-010 carries no such field.
+- Adds: R-081. Depends on P-021 (the file's path as an interface between
+  each project and the site, root rule 2).
+
+**R-081: Disclosures beside the results**
+
+- Requirement: When `<project>/evals/DISCLOSURES.md` exists in the
+  workspace at the built commit, the project's eval page shall show it
+  whole, before the history, with a link to its source; and every run page
+  of that project shall link to it before its scores. When the file does
+  not exist, neither page says anything about disclosures.
+- Why: as above. The text is the project's own, because only the project
+  knows what it changed and when; the site writes none of it.
+- Acceptance:
+  - Given a project whose `evals/DISCLOSURES.md` exists, when its eval
+    page is read, then every heading, list item and paragraph of the file
+    is present, in order, before the first run of the history.
+  - Given the same project, when any of its run pages is read, then a
+    link to the disclosures stands before the first score.
+  - Given a project without the file, when its eval page is read, then it
+    has no disclosures heading and no text about disclosures.
+- Verified by: test

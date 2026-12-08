@@ -42,7 +42,10 @@
   thresholds; 2026-12-08, change S-64 (its first part), approved by the
   owner through the coordinating session ("Yes, add e2-09"): a ninth
   answer case, about a point not yet decided. E-2 holds 9 cases, and
-  R-002 and R-037 must pass at least 8 of 9
+  R-002 and R-037 must pass at least 8 of 9;
+  2026-12-08, change S-65, approved by the owner through the
+  coordinating session: this project agrees to C-016, eval disclosures. It
+  adds a row to "Interfaces" and changes no requirement
 
 Approved by the owner in chat on 2026-12-04. The approval covers the
 starting values and the points marked "proposed here", listed at the end.
@@ -940,6 +943,7 @@ own.
 | C-010 | Eval result | Not a consumer; its results show this project's eval plan | Proposed. At `evals/contracts/c-010-eval-result.md` |
 | C-012 | Published numbers | Not a consumer yet; R-034 may travel this way (OQ-027) | Proposed, no schema |
 | C-015 | Other repositories | Provides, to `site` | Agreed by this project on 2026-12-07 (S-59). The entries of kind `other_repository` in `sources/sources.yaml`, with their commits and include patterns, are the interface; the site reads nothing else in the file. A pin move (OQ-038) changes what the site shows, and a private repository is never pinned |
+| C-016 | Eval disclosures | Provides, to `site` | Agreed by this project on 2026-12-08 (S-65). `evals/DISCLOSURES.md` on `main`: every relaxation of a check, every case changed after a failed run, and every change to the feature made after reading the eval cases, each with its date and the amendment or contract version that made it. Each such change adds its line in the pull request that makes it |
 
 Nothing is built against a contract until it is Active (root rule 2).
 

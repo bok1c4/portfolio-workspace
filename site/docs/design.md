@@ -2,7 +2,7 @@
 
 - Status: Approved 2026-12-06
 - Spec: approved 2026-12-06
-- Last updated: 2026-12-07
+- Last updated: 2026-12-08
 - Amended: 2026-12-06, after the approval, with ADR-0006, which supersedes
   ADR-0004: the `preview` environment requires the owner's approval for
   every run (owner, OQ-041). Changed: the `preview` row under "Workflows"
@@ -12,6 +12,9 @@
   owner: the design changes, tasks T-29 to T-35, are listed under
   "Design changes, with S-2" in docs/spec-amendments.md and take
   precedence over this document where they differ
+- Amended: 2026-12-08, with spec amendment S-6, approved by the owner: the
+  diagram viewer (R-080, task T-36), described under S-6 in
+  docs/spec-amendments.md
 
 Drafted by the `site` project session on 2026-12-06 from SPEC.md (R-001 to
 R-069), from a read of the site's repository `bok1c4/prtf` at its commit

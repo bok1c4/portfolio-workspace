@@ -1,6 +1,6 @@
 # Status: site
 
-- Last updated: 2026-12-07
+- Last updated: 2026-12-08
 - Phase: Build
 
 | Gate | State |
@@ -46,6 +46,10 @@ check on every built page (43); all merged and live. T-34, the CV on
 one page with the owner's role line and the degree without dates: pull
 request 44, merged.
 
+Done on 2026-12-08 in `bok1c4/prtf`, merged and deployed: S-5, the site
+and the CV aimed at systems and networking roles (pull request 45); S-6,
+diagrams open full-window, to zoom and drag (pull request 46, task T-36).
+
 ## Next
 
 - Done on 2026-12-07: the owner's setup (`docs/keys.md`) and T-04 with the
@@ -61,6 +65,11 @@ request 44, merged.
 - T-17: uptime, blocked on OQ-032.
 - Slice 2 (eval pages): the results branch `eval-results` exists now and
   the live build already reads its commit; the pages are not built yet.
+
+Done on 2026-12-08: slice 2, the eval pages (T-18 to T-22, `bok1c4/prtf`
+pull requests 47 to 51), merged and live. Waiting: S-7 (disclosures) for
+the owner's approval and `ask-boris/evals/DISCLOSURES.md` from ask-boris
+(P-021).
 
 ## How work lands in `bok1c4/prtf`
 

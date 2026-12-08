@@ -11,6 +11,17 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
   before). In stage A it carries the fixed checks only; its judged check
   for R-008 and its reference points come with S-64's second part, once a
   judge is verified. Tests first.
+- Changed: S-65, approved by the owner through the coordinating session
+  ("Yes, approve S-65 and merge 268"): this project agrees to C-016, eval
+  disclosures, in the "Interfaces" tables of SPEC.md and docs/design.md.
+- Added: `evals/DISCLOSURES.md`, at the owner's word through the
+  coordinating session ("Yes, do that"): every relaxation of a check,
+  every case changed after a failed run, the settings that make a run
+  repeatable, every change to the feature made after reading these eval
+  cases (S-47 to S-57, S-61 to S-63), the thresholds' history and the
+  published runs. The site shows it on the eval page (site R-081; C-016,
+  Proposed). Each future such change adds its line in the same pull
+  request.
 - Added: the start program and the image's passages (design task T-14,
   its later part). `python -m ask_boris.serve` reads its settings, runs
   the start-up checks and starts the server with no access log and no

@@ -1704,3 +1704,21 @@ the owner chose to add one, so no approved case is lost.
   points cannot be written into the case before its judged check.
 - The run estimate grows by one whole-feature case, about 42 units.
 
+## S-65: this project agrees to C-016, eval disclosures
+
+Approved by the owner through the coordinating session on 2026-12-08:
+"Yes, approve S-65 and merge 268", in reply to "Shall I tell ask-boris
+you approve S-65, and merge PR 268 now?". A row added to the
+"Interfaces" table of SPEC.md and of docs/design.md; no requirement
+changes.
+
+Why: the site shows each project's `evals/DISCLOSURES.md` whole on its
+eval page and links it from every run page (site S-7, R-081). C-016
+records that interface (workspace pull request 268), and under D-069 it
+becomes Active when this project agrees and its approved documents refer
+to it. What this project provides: `evals/DISCLOSURES.md` on `main`,
+listing every relaxation of a check, every case changed after a failed
+run, and every change to the feature made after reading the eval cases,
+each with its date and the amendment or contract version that made it.
+Each such change adds its line in the pull request that makes it.
+

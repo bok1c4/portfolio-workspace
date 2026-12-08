@@ -49,7 +49,8 @@ Three things follow from that rule:
 | C-012 | Published numbers: the format of load-test, uptime and cost records and where the site reads them | platform | site | Not yet defined | Proposed | 2026-12-04 |
 | C-013 | Reachability signal: the health address the site checks to learn whether a demo on the home server can be reached, and what it returns | platform | site | Not yet defined | Proposed | 2026-12-04 |
 | C-014 | Site pages as source material: what `ask-boris` may rely on when it reads and cites pages of the site | site | ask-boris | Not yet defined | Proposed | 2026-12-06 |
-| C-015 | Other repositories: which of the owner's other public repositories, at which commits and which of their files, `ask-boris` indexes and the site shows | ask-boris | site | `ask-boris/sources/sources.yaml`, its entries of kind `other_repository` | Proposed | 2026-12-07 |
+| C-015 | Other repositories: which of the owner's other public repositories, at which commits and which of their files, `ask-boris` indexes and the site shows | ask-boris | site | `ask-boris/sources/sources.yaml`, its entries of kind `other_repository` | Active | 2026-12-07 |
+| C-016 | Eval disclosures: what a project changed or relaxed in its evals, shown beside its published results | each project that publishes eval results, first ask-boris | site | `<project>/evals/DISCLOSURES.md` on `main`, Markdown | Proposed | 2026-12-08 |
 
 ## Notes on entries
 
@@ -59,7 +60,12 @@ Three things follow from that rule:
   the gate duty applies: its deploy is blocked by a failed or missing test
   run (platform SPEC.md, note to R-003; SQ-017). `site` writes no project
   description: it runs no server code and only the gate duty applies to it
-  (site SPEC.md R-024, R-060; site P-009).
+  (site SPEC.md R-024, R-060; site P-009). Amended 2026-12-08, still
+  `schema_version: 1`: the target `none`, for a project that is tested
+  and evaluated in the gate and never deployed, such as `evals` (platform
+  S-15 to R-003, approved by the owner in platform's chat, "Approve
+  both"; workspace pull request 263). `evals`, `ask-boris` and `site`
+  agreed by message on 2026-12-08.
 - **C-005** does not list `platform` as a consumer. The deploy gate reads only
   whether an eval run passed or failed (owner, platform OQ-023).
 - **C-005 and C-010** were one entry until 2026-12-04. They are split because
@@ -190,8 +196,9 @@ Three things follow from that rule:
   belongs to a later slice of both projects. Whether a project's own
   operating numbers travel the same way is open (ask-boris OQ-027, site
   OQ-022).
-- **C-013** is the interface behind D-036. It is needed only when stage 2
-  starts (D-024).
+- **C-013** is the interface behind D-036. It is needed once stage 2 is
+  set up, from 2026-12-09 (D-024 as amended; platform T-36 drafts it, and
+  its P-024 asks for its registration).
 - **What the schemas must be able to carry**, because `platform/SPEC.md`
   already requires it:
   - C-001: the hosting target, a memory budget, and no always-on option for
@@ -246,7 +253,26 @@ Three things follow from that rule:
   and a private repository is never pinned. It becomes Active when
   `ask-boris` agrees and its approved documents refer to the entry, as
   `site`'s S-2 already does (D-069). Until then the site builds nothing
-  against it beyond what S-2 describes.
+  against it beyond what S-2 describes. Active since 2026-12-08:
+  `ask-boris` agreed in its S-59, approved by the owner through the
+  coordinating session on 2026-12-07 ("Yes, ask it") and merged with
+  workspace pull request 248, and its SPEC.md and design list the entry
+  among their interfaces.
+- **C-016** records where a project keeps its eval disclosures and that
+  the site shows them (site S-7, R-081; site P-021). The file is
+  `<project>/evals/DISCLOSURES.md` on `main`, in Markdown, written by the
+  project alone. It lists every relaxation of the project's eval checks,
+  every case changed after a failed run, the settings that make a run
+  repeatable, and every change to the feature made after reading its eval
+  cases, each with its date and the amendment or contract version that
+  made it. The site shows the file whole on the project's eval page,
+  before the history, and links it from every run page before the
+  scores; where no file exists, it says nothing about disclosures.
+  Why: the owner's standing rule that every relaxation and every change
+  made after a failed run is disclosed, so a reader can judge the
+  numbers; C-010 carries no such field. It becomes Active when its first
+  provider, `ask-boris`, agrees and its documents refer to the file
+  (D-069); `site` has agreed through S-7.
 
 ## Column guide
 

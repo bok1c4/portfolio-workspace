@@ -20,6 +20,10 @@
   aimed at systems and networking roles; a new role line (R-002, R-079),
   systems projects first on the CV (R-079) and in Work (S-4), and the
   C and C++ repositories as cards before they are pinned (R-070)
+- Amended: 2026-12-08, amendment S-6, approved by the owner in chat:
+  R-080, a diagram opens full-window, to zoom and drag
+- Amended: 2026-12-08, amendment S-7, approved by the owner in chat:
+  R-081, a project's disclosures beside its eval results
 
 Drafted by the `site` project session on 2026-12-06 from BRIEF.md, from
 ../shared/DECISIONS.md and ../shared/CONTRACTS.md as they stand on that day,
@@ -1259,6 +1263,30 @@ Requirements R-070 to R-079, from docs/spec-amendments.md, S-2: every project th
 - Verified by: test (page count, order, headline); the owner's review
   of the wording
 
+### R-080: A diagram opens full-window
+
+- Requirement: Every drawn diagram shall open, by a click or from the
+  keyboard, in a view that fills the window, where it can be zoomed in
+  and out, moved by dragging, and fitted to the window, and which closes
+  back to the page.
+- Why: the owner's request of 2026-12-08; a large diagram is unreadable
+  at the width of the text column (S-6).
+- Acceptance: as listed under S-6 in docs/spec-amendments.md.
+- Verified by: test
+
+### R-081: Disclosures beside the results
+
+- Requirement: When `<project>/evals/DISCLOSURES.md` exists in the
+  workspace at the built commit, the project's eval page shall show it
+  whole, before the history, with a link to its source; and every run page
+  of that project shall link to it before its scores. When the file does
+  not exist, neither page says anything about disclosures.
+- Why: the owner's standing rule: every relaxation of an eval and every
+  change made after a failed run is disclosed, so a reader can judge the
+  numbers (S-7). The text is the project's own.
+- Acceptance: as listed under S-7 in docs/spec-amendments.md.
+- Verified by: test
+
 ## Quality requirements
 
 ### R-059: The site costs nothing
@@ -1519,7 +1547,7 @@ site built from them is live.
 | Requirement | Test or eval case | Status |
 | --- | --- | --- |
 | R-001 Existing pages stay | Test | Written; Tests in bok1c4/prtf#25, bok1c4/prtf#35, merged; changed for S-2 and S-4 in bok1c4/prtf#42, merged |
-| R-002 Home page leads with the AI work | Test; owner's review | Written; bok1c4/prtf#35, bok1c4/prtf#42, merged; the role line in bok1c4/prtf#44, merged |
+| R-002 Home page leads with the AI work | Test; owner's review | Written; bok1c4/prtf#35, bok1c4/prtf#42, merged; the role line in bok1c4/prtf#44, merged, changed by S-5 in bok1c4/prtf#45, merged |
 | R-003 Projects list | Test | Written; bok1c4/prtf#28, bok1c4/prtf#30, bok1c4/prtf#42, merged |
 | R-004 A page for every project | Test | Written; bok1c4/prtf#30, merged |
 | R-005 The phase shown is the phase recorded | Test | Written; bok1c4/prtf#28, bok1c4/prtf#30, merged |
@@ -1545,20 +1573,20 @@ site built from them is live.
 | R-025 Accessibility gate | Test | Written; bok1c4/prtf#34, merged |
 | R-026 Page scores published | Test | Written; bok1c4/prtf#39, merged |
 | R-027 Uptime published | Test | Not written; waits on OQ-032 |
-| R-028 An eval page for every project with results | Test | Not written |
-| R-029 The history is complete | Test | Not written |
-| R-030 Did not finish: a reason and no score | Test | Not written |
-| R-031 The last run that passed is marked | Test | Not written |
-| R-032 A page for every result | Test | Not written |
-| R-033 Scores beside their thresholds | Test | Not written |
-| R-034 Cases in full | Test | Not written |
-| R-035 A judge's agreement beside its scores | Test | Not written |
-| R-036 Judge measurements | Test | Not written |
-| R-037 Usage with its marks | Test | Not written |
-| R-038 A result in a newer format | Test | Not written |
-| R-039 A result file that cannot be read | Test | Not written |
-| R-040 A list that cannot be read | Test | Not written |
-| R-041 From a result to its evidence | Test | Not written |
+| R-028 An eval page for every project with results | Test | Written; bok1c4/prtf#47, bok1c4/prtf#48, merged |
+| R-029 The history is complete | Test | Written; bok1c4/prtf#48, merged |
+| R-030 Did not finish: a reason and no score | Test | Written; bok1c4/prtf#48, bok1c4/prtf#49, merged; see OQ-055 |
+| R-031 The last run that passed is marked | Test | Written; bok1c4/prtf#48, merged |
+| R-032 A page for every result | Test | Written; bok1c4/prtf#49, merged |
+| R-033 Scores beside their thresholds | Test | Written; bok1c4/prtf#49, merged |
+| R-034 Cases in full | Test | Written; bok1c4/prtf#49, merged |
+| R-035 A judge's agreement beside its scores | Test | Written; bok1c4/prtf#50, merged |
+| R-036 Judge measurements | Test | Written; bok1c4/prtf#50, merged |
+| R-037 Usage with its marks | Test | Written; bok1c4/prtf#49, merged |
+| R-038 A result in a newer format | Test | Written; bok1c4/prtf#47, bok1c4/prtf#48, bok1c4/prtf#49, merged |
+| R-039 A result file that cannot be read | Test | Written; bok1c4/prtf#47, bok1c4/prtf#48, bok1c4/prtf#49, merged |
+| R-040 A list that cannot be read | Test | Written; bok1c4/prtf#47, bok1c4/prtf#48, merged |
+| R-041 From a result to its evidence | Test | Written; bok1c4/prtf#49, merged |
 | R-042 The "Ask" page | Test | Not written |
 | R-043 What a visitor should know before asking | Test | Not written |
 | R-044 Example questions | Test | Not written |
@@ -1580,13 +1608,13 @@ site built from them is live.
 | R-060 No server code | Test | Written; bok1c4/prtf#25, merged |
 | R-061 Narrow screens | Test | Written; bok1c4/prtf#34, merged |
 | R-062 Keyboard | Test | Written, slice 1 part; bok1c4/prtf#34, merged |
-| R-063 A build stays short | Test | Not written |
-| R-064 Text from outside is never run | Test | Written, documents part; bok1c4/prtf#29, merged |
+| R-063 A build stays short | Test | Written; bok1c4/prtf#51, merged; see OQ-057 |
+| R-064 Text from outside is never run | Test | Written, documents part; bok1c4/prtf#29, merged; results part, bok1c4/prtf#49, merged |
 | R-065 No question or answer text leaves the page | Test against the fake | Not written |
 | R-066 The site holds no key | Test | Written; bok1c4/prtf#38, merged |
 | R-067 Requests only where the privacy note says | Test | In part: scripts come from the site; bok1c4/prtf#32, merged |
 | R-068 Pages only from the named sources | Test | Written; bok1c4/prtf#28, merged |
-| R-069 Older results are left to their files | Test | Not written |
+| R-069 Older results are left to their files | Test | Written; bok1c4/prtf#51, merged |
 | R-070 The projects shown | Test | In part; bok1c4/prtf#42, merged; the crypto store off the CV in bok1c4/prtf#44, merged; other repositories wait on C-015 |
 | R-071 An architecture page for each other repository | Test | Not written |
 | R-072 Source and version of an other project's page | Test | Not written |
@@ -1596,7 +1624,9 @@ site built from them is live.
 | R-076 Nothing private on a project page | Test | In part; the private-name check on every built page, bok1c4/prtf#43, merged |
 | R-077 A project page leads with the idea and the architecture | Test | Written; bok1c4/prtf#40, merged |
 | R-078 Clean and precise, checked | Test | In part; rules 1 to 3 in bok1c4/prtf#40, bok1c4/prtf#42, merged; rules 4 to 6 not written |
-| R-079 The CV is one page | Test | Written; bok1c4/prtf#44, merged |
+| R-079 The CV is one page | Test | Written; bok1c4/prtf#44, merged; S-5 in bok1c4/prtf#45, merged |
+| R-080 A diagram opens full-window | Test | Written; bok1c4/prtf#46, merged |
+| R-081 Disclosures beside the results | Test | Written; bok1c4/prtf#52, merged |
 
 ## Proposed here
 
