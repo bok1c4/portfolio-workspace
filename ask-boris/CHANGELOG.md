@@ -4,6 +4,14 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-08
 
+- Changed: the README pins of HTTP-Proxy, Password-Manager,
+  micro-http-server and Server-Client-Communication move to each
+  repository's newest commit, at the owner's word (P-019). The READMEs
+  gained a shared header: a one-line description, tags and a link to the
+  site. The index version is written again: 2,639 passages, four of them
+  new, about 411 units in all; `prepare.max_units` stays 650. No expected
+  source of the eval set is in these repositories, so the eval set is
+  unchanged.
 - Added: the release command (design task T-21; S-68),
   `python -m ask_boris.release` and `scripts/release.sh`, which platform's
   release job runs before a version serves (platform R-083, ADR-0010).

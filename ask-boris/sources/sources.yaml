@@ -61,19 +61,21 @@ sources:
     include: ["README.md"]
   # README only, at the owner's word on 2026-12-07 (site P-019; C-015): their
   # other files wait until the owner has reviewed them for publication.
+  # Moved on 2026-12-08, at the owner's word, to the commit that adds each
+  # README's shared header.
   - kind: other_repository
     repository: bok1c4/HTTP-Proxy
-    commit: "cc6de848f881477172b8fae0d34c87bcdabbf142"
+    commit: "eb7b59fc2119212a1ea21ae9223a455686412012"
     include: ["README.md"]
   - kind: other_repository
     repository: bok1c4/Password-Manager
-    commit: "87bda72a6f9e64957aaa833d56354f9a7e4bbbb0"
+    commit: "f9955dc5baa040b6e6bcf232893235fc38326ed5"
     include: ["README.md"]
   - kind: other_repository
     repository: bok1c4/micro-http-server
-    commit: "fd0ac915aaa2040cee2db91fc72556408d2ceaa0"
+    commit: "2a0a78f8529e93561ea1836018d3c970f88aed56"
     include: ["README.md"]
   - kind: other_repository
     repository: bok1c4/Server-Client-Communication
-    commit: "cd03448ec2d72232ccefcdc3ec947c33d1393d72"
+    commit: "efe86e84bb15ff303805787de142bb89c2f503bd"
     include: ["README.md"]
