@@ -2,6 +2,12 @@
 
 Newest first. Format is described in ../shared/CONVENTIONS.md.
 
+## 2026-12-08
+
+- Changed: the owner's labels (T-21) are taken up again (OQ-072): the
+  owner keeps `ask-boris`'s R-039, so its production deploy waits on a
+  verified judge for both judged checks.
+
 ## 2026-12-07
 
 - Added: OQ-073. The candidate judge's answers vary even at temperature 0
