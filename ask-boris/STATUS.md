@@ -40,7 +40,8 @@ call, no real database, nothing deployed.
 | T-13 Eval set, entry points | Merged: the entry points (pull request 184) and the eval set; real runs on `main` since 2026-12-07 | `ask_boris/evals.py`: `prepare`, `retrieve` and `answer`, on the in-memory store over a made-up fixture only in a dry run (S-37). `evals/eval-set.yaml`: 55 cases, stage A, approved by the owner on 2026-12-07; it passes the harness's dry run, and the version command keeps its expected sources at the pins and its stated maximum at the rule (OQ-069). `sources/example-questions.yaml` (C006-14). The real-run half, on the development database (S-37), in review with T-14's first part. Readings: OQ-067 |
 | T-14 Image, first eval run | First part merged (pull request 230); the start program and the image's passages in review: the eval command runs on `main`; the first real run failed on quality (29 of 55; OQ-071 to OQ-076) | Later part, which waits: the Railway image, the program that starts the service, its keys in `platform.yaml`, the deploy step and the production index update (OQ-039, OQ-043). In review: `ask_boris.serve`, which reads its settings, runs the start-up checks and starts the server with no access log and no trust in proxy headers, and `ask_boris.image`, which writes the pinned passages the image holds (`build/passages.json`). Still waiting: the Dockerfile (OQ-039), the key names in `platform.yaml` (after the Railway service, R-039), the deploy step and the production index update (OQ-043) |
 | T-15, T-19 Measuring and tuning | Wait on T-14 | |
-| T-17 Stage B, go-live | Waits on a verified judge, the owner's labels and the deploy step (OQ-043) | |
+| T-17 Go-live on the fixed checks | Waits on the owner's approval of S-66 (OQ-085, proposed), then the deploy step (OQ-043) and the Dockerfile (OQ-039) | Until S-66 is approved, R-039 as written keeps production waiting on stage B |
+| T-20 Stage B, judged checks | Waits on a verified judge and the owner's labels (evals OQ-072) | S-64's second part, parked. After S-66 it no longer holds back going live |
 | T-18 Reader for the site's pages | Waits on `site` | How pages map to addresses (OQ-017 (c)) |
 
 Found while doing T-01, not in the design: the gate's `evals` and `keys`
@@ -55,7 +56,8 @@ T-13 and T-14, the key names with T-14.
 
 Also to know: `platformctl railway plan` now lists a service for
 `ask-boris`. It is not to be created before the eval set has reached stage
-B (SPEC.md R-039).
+B (SPEC.md R-039). Under S-66 (proposed, OQ-085) that changes: once S-66 is
+approved, it is created at the owner's word.
 
 SPEC.md is approved, with amendments S-1 to S-34: 47 requirements. The
 design was approved on 2026-12-05 and amended the same day (S-25, S-28).
@@ -91,5 +93,8 @@ For the build:
   harness behind C-005 has a dry run; a real run is not built yet.
 - Going live waits on a verified judge: the owner's labelled answers, and a
   judge model allowed by `platform` and verified by `evals` (OQ-035).
+  **Proposed, S-66 (OQ-085):** go live on the fixed checks instead. The
+  disclosures would say that no judge measures R-001 or R-008. This waits on
+  the owner's approval.
 - Nothing is measured; every starting value is to be set again after the
   first runs (OQ-033).

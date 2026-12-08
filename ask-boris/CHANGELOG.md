@@ -4,6 +4,21 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-08
 
+- Proposed: S-66, not approved (OQ-085). After the owner's "drop the
+  requirement" (in the `evals` session), `ask-boris` would go live on its
+  fixed checks.
+  - R-039 is reworded, and the eval plan's "Before a judge exists" is
+    brought in line.
+  - The start-up check's R-039 refusal is removed after approval (T-12,
+    T-17).
+  - Stage B becomes T-20, after go-live.
+  - `evals/DISCLOSURES.md` gains "Relaxations of what gates production",
+    saying that no judge measures R-001 or R-008.
+  - Proposed change P-012 is for D-068.
+  - Four questions for the owner, among them what happens to e2-09 (pull
+    request 262).
+  - No case, threshold or code changes.
+
 - Changed: S-65, approved by the owner through the coordinating session
   ("Yes, approve S-65 and merge 268"): this project agrees to C-016, eval
   disclosures, in the "Interfaces" tables of SPEC.md and docs/design.md.

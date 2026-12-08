@@ -2,7 +2,7 @@
 
 - Status: Approved 2026-12-04
 - Brief: approved 2026-12-04
-- Last updated: 2026-12-07
+- Last updated: 2026-12-08
 - Amended: 2026-12-04, changes S-1 to S-16 after an independent review,
   approved by the owner in chat. They add R-037 to R-045 and change R-001,
   R-003 to R-005, R-009, R-014, R-017, R-019 to R-023, R-026 to R-029,
@@ -41,7 +41,9 @@
   the allowance arithmetic and the eval plan's stated maximum, not its
   thresholds; 2026-12-08, change S-65, approved by the owner through the
   coordinating session: this project agrees to C-016, eval disclosures. It
-  adds a row to "Interfaces" and changes no requirement
+  adds a row to "Interfaces" and changes no requirement. **Proposed, not
+  approved:** change S-66, which lets production go live on the fixed
+  checks. It changes R-039 and the eval plan's "Before a judge exists"
 
 Approved by the owner in chat on 2026-12-04. The approval covers the
 starting values and the points marked "proposed here", listed at the end.
@@ -819,19 +821,32 @@ own.
     the command's exit status is a failure.
 - Verified by: test
 
-### R-039: No production deploy without the judged checks
+### R-039: Production on the fixed checks, with what they do not measure disclosed
 
-- Requirement: The system shall not be deployed to production while its
-  eval set holds no judged check for R-001.
+**Proposed in S-66, not approved.** The text that stands until the owner
+approves it is in docs/spec-amendments.md, S-5: "The system shall not be
+deployed to production while its eval set holds no judged check for R-001."
+
+- Requirement: A version whose eval run met every threshold in force
+  (R-025) may be deployed to production in stage A, on the fixed checks
+  alone. While no judged check counts, the eval set's disclosures
+  (`evals/DISCLOSURES.md`, C-016) shall say that no judge measures R-001 or
+  R-008.
 - Why: "Grounded" is the project's main claim (brief, "Who asks, and what a
-  good answer is"). It is not shown to visitors unmeasured (owner, OQ-035).
-  Added 2026-12-04 (S-5).
+  good answer is"). The fixed checks show that an answer cites real sources
+  from the expected documents. They do not show that those sources support
+  what the answer says, or that an undecided point is presented as
+  undecided. The owner chose to go live without waiting for a verified
+  judge and to say so plainly (owner, OQ-085, reversing OQ-035). Added
+  2026-12-04 (S-5); changed 2026-12-08 (S-66).
 - Acceptance:
-  - Given an eval set in stage A, when the gate runs on `main`, then
-    nothing of this project is deployed to production, whatever the run's
-    result.
+  - Given an eval set in stage A whose run passed, when the gate runs on
+    `main`, then the deploy goes ahead.
   - Given an eval set in stage B whose run passed, when the gate runs, then
     the deploy goes ahead.
+  - Given an eval set in which no case names R-001 with a judged check,
+    when `evals/DISCLOSURES.md` is read, then it says that no judge
+    measures R-001 or R-008.
 - Verified by: test
 
 ### R-033: Telemetry
@@ -1125,14 +1140,17 @@ So the eval set has two stages (S-5):
   fixed checks of E-2 and name neither R-001 nor R-008. Those two
   requirements have no threshold in stage A and are **not proven**: a stage
   A result says nothing about whether answers are supported by their
-  sources. STATUS.md says which stage the eval set is in.
-- **Stage B, from then on.** The four cases carry their judged check and
-  name R-001 or R-008, with the thresholds above.
+  sources, or whether an undecided point is presented as undecided.
+  STATUS.md and `evals/DISCLOSURES.md` say which stage the eval set is in.
+- **Stage B, once a judge is verified.** The four cases carry their judged
+  check and name R-001 or R-008, with the thresholds above.
 
-Stage A is for development only: nothing is deployed to production in it
-(R-039; owner, OQ-035). Going live therefore waits on the owner's labelled
-answers and on a judge model being allowed by `platform` and verified by
-`evals` (evals OQ-016).
+Production may be deployed in stage A, on the fixed checks alone, once a
+run has met every threshold in force (R-025, R-039; owner, OQ-085, which
+reverses OQ-035; S-66). The disclosures then say that no judge measures
+R-001 or R-008. Stage B no longer gates going live. It waits on the owner's
+labelled answers and on a judge model being allowed by `platform` and
+verified by `evals` (evals OQ-016, OQ-072).
 
 Moving from stage A to stage B moves the rows for R-001 and R-008 into the
 table in force. That is a change to this spec, which the owner approves
@@ -1256,14 +1274,14 @@ approved and before the code, and each names its requirement.
 
 | Requirement | Test or eval case | Status |
 | --- | --- | --- |
-| R-001 Answers from the source material | Eval group E-3 (stage B); `test_r001_...` in `tests/test_answer.py` and `tests/test_pipeline.py` | In part: the third criterion, a marked gap, is proven by tests with scripted output. The answering call is sent only the retrieved passages, numbered. The first two criteria wait for the eval set (T-13, T-17) |
+| R-001 Answers from the source material | Eval group E-3 (stage B; until then no judge measures it, and after S-66 that does not hold back production); `test_r001_...` in `tests/test_answer.py` and `tests/test_pipeline.py` | In part: the third criterion, a marked gap, is proven by tests with scripted output. The answering call is sent only the retrieved passages, numbered. The first two criteria wait for the eval set (T-13, T-17) |
 | R-002 Every answer is cited | Eval group E-2; `test_r002_...` in `tests/test_answer.py` | In part: every line shown ends with a real mark, and nothing kept means "does not know". No eval case yet |
 | R-003 Citations are real | `test_r003_...` in `tests/test_answer.py` | Met by the result builder: a mark for a passage that was not sent drops its line, and citations are built from the passages sent |
 | R-004 A citation opens its source | `test_r004_...` in `tests/test_chunker.py` and `tests/test_answer.py` | In part: a repository passage's link, title and section, and the citation built from them. The site's pages have no reader (T-18) |
 | R-005 Says when it does not know | Eval group E-4; `test_r005_...` in `tests/test_answer.py` and `tests/test_pipeline.py` | In part: `UNKNOWN`, or nothing kept, gives "does not know"; so does a retrieval that finds nothing, with no second call. The retriever returns nothing when the best distance is beyond the cut-off and no word is found (`tests/test_retriever.py`); the cut-off has no value yet (OQ-033); no eval case yet |
 | R-006 Declines what is not about the owner's work | Eval group E-5; `test_r006_...` in `tests/test_pipeline.py` | In part: a first call that writes `DECLINE out_of_scope` gives "declined" with the example question, and nothing else is done. Whether a model sorts questions rightly is the eval's; no eval case yet |
 | R-007 Personal and hiring questions only from the profile | Eval groups E-2, E-4; `test_r007_...` in `tests/test_answer.py` and `tests/test_sources.py` | In part: "does not know" points to the contact page, and a profile passage is cited as the profile; the reader reads the profile once, as its own kind, at the pin (S-36). The profile itself waits on the owner (OQ-017); no eval case yet |
-| R-008 Undecided things are presented as undecided | Eval group E-3 (stage B); `test_r008_...` in `tests/test_chunker.py`; `test_r008_...` in `tests/test_pipeline.py` | In part: passages carry their status mark, the mark is sent with the passage and the rules of the answering call say what to do with it. The eval case is T-17 |
+| R-008 Undecided things are presented as undecided | Eval group E-3 (stage B; until then no judge measures it, and after S-66 that does not hold back production); `test_r008_...` in `tests/test_chunker.py`; `test_r008_...` in `tests/test_pipeline.py` | In part: passages carry their status mark, the mark is sent with the passage and the rules of the answering call say what to do with it. The eval case is T-17 |
 | R-009 Follow-up questions | Eval group E-2; `test_r009_...` in `tests/test_pipeline.py` | In part: earlier turns go to the first call, the most recent that fit 2,800 characters, and its rewrite is what is searched and answered; without turns nothing of another request is used. The count of a follow-up is T-10; no eval case yet |
 | R-010 English only | Eval group E-5; `test_r010_...` in `tests/test_results.py`; `test_r010_...` in `tests/test_pipeline.py` | In part: the wording is English, and a first call that writes `DECLINE not_english` gives the decline for another language. Whether a model tells the language is the eval's; no eval case yet |
 | R-011 Bounded input | `test_r011_...` in `tests/test_request.py` and `tests/test_service.py` | In part: a request over a limit, an empty question and a request not in the form of C006-5 are refused, naming the limit; a body larger than 64 KiB is refused before it is read as JSON (S-26); the HTTP layer makes these checks before any model call or count, proven through platform's fakes. Not proven against a deployed service |
@@ -1294,7 +1312,7 @@ approved and before the code, and each names its requirement.
 | R-036 Retrieval finds the source | Eval group E-1; `test_r036_...` in `tests/test_store.py` and `tests/test_retriever.py` | In part: both stores' vector and text search, the text search by rare words (S-47; OQ-071), and the retriever that merges the two by rank (OQ-058). The `retrieve` entry point returns the documents found, best first, each once (S-35, S-53; `tests/test_evals.py`). The version command moves every expected source of the eval set to its repository's pin and fails a check on one that is not a passage's link (`tests/test_version_file.py`; OQ-069). The 40 cases of E-1 are written, each expected source a document at the pin (S-53; `tests/test_eval_set.py`). Run twice against real models: 22 of 40 by section, 33 of 40 by document (OQ-079) |
 | R-037 Answers are short | Eval group E-2; `test_r037_...` in `tests/test_answer.py` and `tests/test_pipeline.py` | In part: lines beyond 1,200 characters are left out whole, also from a reply cut at the output limit, which is read up to the cut (S-63). No eval case yet |
 | R-038 A request from elsewhere is refused before any model call | `test_r038_...` in `tests/test_request.py` and `tests/test_service.py` | Met in tests: another origin, no origin and a body not declared as JSON are refused by the HTTP layer before the body is read, with no model call and no count. The site's origins depend on OQ-032 |
-| R-039 No production deploy without the judged checks | `test_r039_...` in `tests/test_startup.py` and `tests/test_serve.py` | In part: the service refuses to start in production unless its eval set holds a case that names R-001 with a judged check, and refuses an environment that is neither development nor production (T-12). This folder's eval set, in stage A, is refused. The start program (`ask_boris.serve`, T-14) runs the check before it serves; the gate's side waits on the deploy step (OQ-043) |
+| R-039 Production on the fixed checks, with what they do not measure disclosed (S-66, proposed) | `test_r039_...` in `tests/test_startup.py` and `tests/test_serve.py`; after S-66, a `test_r039_...` that reads the eval set and `evals/DISCLOSURES.md` together | Built to the text before S-66: the service refuses to start in production unless its eval set holds a case that names R-001 with a judged check (T-12), and the start program runs that check (T-14). After S-66 is approved, that refusal is removed (T-17) and a test holds the disclosure. The gate's side waits on the deploy step (OQ-043) |
 | R-040 Failures are told apart | `test_r040_...` in `tests/test_results.py`, `tests/test_pipeline.py`, `tests/test_retriever.py` and `tests/test_service.py` | In part: the result takes no detail of a failure; a fault is retried once for the whole request; an index without this build's version or a database that cannot be reached is "unavailable" at retrieval, with the first call made and counted and no further call; no store is used before a model call was answered, and none for a question that is declined or refused by a limit (S-30). Proven on the in-memory store; an error the pipeline does not turn into a result is "unavailable" at the HTTP layer, its text shown and logged nowhere (`tests/test_service.py`). The Postgres store is T-05 |
 | R-041 Removed sources leave the index | `test_r041_...` in `tests/test_store.py` | In part: on both stores, a source left out of a version cannot be found in it, and the older version is untouched. The updater is T-06 |
 | R-042 A question ends within 60 seconds | `test_r042_...` in `tests/test_pipeline.py` and `tests/test_service.py` | In part: with less than 28 seconds of the 60 left no call, embedding or retry is started, and the result is "unavailable", or "no capacity" when the call that would have been retried ended so. The HTTP layer responds "unavailable" at second 55 of the request at the latest, leaving 5 seconds for the day's counts (S-39) and discards what ends later (`tests/test_service.py`) |
@@ -1314,8 +1332,8 @@ service), OQ-022 (the answer appears all at once), OQ-027 in part (which
 numbers), OQ-029 (no miss allowed on "does not know" and "declined"),
 OQ-030 (the owner labels answers for the judge), and from the review:
 OQ-026 (embedded instructions, S-6), OQ-034 (one shared daily share is
-accepted for now), OQ-035 (no production deploy before the judged checks)
-and OQ-036 (four judge calls a run).
+accepted for now), OQ-035 (no production deploy before the judged checks;
+reversed by OQ-085, which S-66 writes in once approved) and OQ-036 (four judge calls a run).
 
 These remain open and affect requirements:
 

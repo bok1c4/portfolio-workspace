@@ -1689,3 +1689,87 @@ run, and every change to the feature made after reading the eval cases,
 each with its date and the amendment or contract version that made it.
 Each such change adds its line in the pull request that makes it.
 
+
+## S-66 (proposed, not approved): ask-boris goes live on the fixed checks
+
+**Proposed, awaiting the owner's approval.** Drafted on 2026-12-08 at the
+coordinating session's request ("Yes, ask it"). The owner's decision on
+direction was given in the `evals` session on 2026-12-08: "drop the
+requirement", in reply to the option "change ask-boris's R-039 so it can go
+live with fixed checks only, without the judge". This reverses the owner's
+answer to OQ-035 (2026-12-04) and their "Keep R-039" of 2026-12-08. The
+wording below is a draft, and the owner approves or changes it. The
+reasoning and the questions are in OQ-085.
+
+Why: no judge is verified, and none can be until the owner labels answers
+case by case (evals OQ-072, open again). R-039 kept `ask-boris` out of
+production until then. The owner chose to go live on the fixed checks and
+to say plainly what those do not measure.
+
+### What changes
+
+1. **R-039** is reworded. It is renamed "Production on the fixed checks,
+   with what they do not measure disclosed", in place of "No production
+   deploy without the judged checks":
+   - a version whose eval run passed every threshold in force (R-025) may
+     go to production in stage A;
+   - while no judged check counts, `evals/DISCLOSURES.md` (C-016) says that
+     no judge measures R-001 or R-008;
+   - the requirement is proven by a test that reads the eval set and the
+     disclosures together.
+2. **"Before a judge exists"** in the eval plan:
+   - Stage A is no longer for development only.
+   - Stage B is kept as the step taken once a judge is verified and the
+     owner approves the move (S-17). It no longer gates going live.
+   - The stage A note names R-008 beside R-001 as not proven.
+3. **The thresholds that gate production** are the nine rows in force
+   today: R-036 34 of 40, R-002 and R-037 7 of 8, R-009 2 of 2, R-007 2 of
+   2, R-005 3 of 3, R-006 4 of 4, R-010 1 of 1, R-030 3 of 3. To these
+   R-025 adds a finished run within 1,000 units and 5 fallback requests.
+   - No threshold changes.
+   - The four runs from 2026-12-08 01:28 to 02:15 met all of them.
+4. **The Traceability rows** for R-001, R-008 and R-039 are updated. So is
+   the list of answered questions, where OQ-085 is noted beside OQ-035.
+5. **docs/design.md**, rewritten for S-66:
+   - the "Start" step;
+   - the image's contents;
+   - "Railway settings" and "Going live";
+   - the first risk;
+   - the traceability row for R-039;
+   - the rows of T-12 and T-17. T-17 becomes go-live in stage A. Stage B
+     becomes a new task, T-20, which waits on a verified judge.
+
+### The code that follows the approval
+
+Nothing is built before the owner approves this amendment. After approval,
+tests come first:
+
+- **`ask_boris/startup.py` (T-12):**
+  - the production refusal "the eval set holds no judged check for R-001
+    (R-039)" is removed;
+  - so are `_judges_r001` and `JUDGED_CHECKS`;
+  - `check` keeps the environment check and the synthetic-passage refusal
+    (R-017);
+  - it no longer takes the eval set.
+- **`ask_boris/serve.py` (T-14):** no longer reads the eval set from the
+  image. The image no longer carries it.
+- **Tests:**
+  - the `test_r039_...` tests in `tests/test_startup.py` and
+    `tests/test_serve.py` that hold the refusal are replaced. The new tests
+    assert that a stage A eval set starts in production;
+  - the environment and synthetic-passage tests keep their meaning under
+    R-017;
+  - a new `test_r039_...` checks that while no case names R-001 with a
+    judged check, `evals/DISCLOSURES.md` says that no judge measures R-001
+    or R-008.
+
+### What does not change
+
+- **C-005.** Rule C005-8 already allows it: "A project that wants to deploy
+  before a judge is verified uses fixed checks only."
+- **C-006.** Its version stays `0.x` until the service is first deployed
+  (R-039). That still holds under the new wording.
+- **The eval set.** No case and no threshold changes.
+- **The brief.** See OQ-085, question 4.
+- **Outside this folder.** D-068 says `ask-boris` is not deployed before a
+  verified judged check. It is the coordinating session's to change (P-012).
