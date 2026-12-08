@@ -16,7 +16,9 @@ version that made it, and the open question that holds the reasoning (OQ-number,
 - **Stage A** (SPEC.md, "Before a judge exists"). No judged check runs yet. **R-001 (answers are
   supported by their sources) and R-008 (undecided points are presented as undecided) are not
   measured**; a stage A result says nothing about them.
-- Nothing is deployed to production in stage A (R-039).
+- Until S-66, nothing was to be deployed to production in stage A (R-039). Since S-66,
+  production may go live in stage A on the fixed checks alone. See "Relaxations of what gates
+  production".
 - The same 55 cases have been run since 2026-12-07. Most changes below were made after reading
   their results, so the passing runs from 2026-12-08 on measure a feature fitted to these cases. A
   new case or a new question may do worse.
@@ -30,6 +32,20 @@ version that made it, and the open question that holds the reasoning (OQ-number,
   section:
   - the required document must be cited, in any of its sections;
   - no citation may fall outside the allowed documents.
+
+## Relaxations of what gates production
+
+- **2026-12-08, S-66** (OQ-085; owner: "drop the requirement", then "Approve as drafted").
+  - What changes: `ask-boris` may go to production on its fixed checks alone. Until now, R-039
+    kept it out of production until a judged check of R-001 ran with a verified judge.
+  - **No judge measures R-001 or R-008.** R-001 is that answers are supported by their sources.
+    R-008 is that undecided points are presented as undecided.
+  - What the fixed checks do show: an answer cites real sources from the documents its case
+    expects, within the allowed ones.
+  - What they do not show: whether a cited passage supports the line that cites it, or whether
+    an undecided point is said to be undecided.
+  - Stage B, which judges both, comes later, once a judge is verified. It no longer holds back
+    going live.
 
 ## Cases changed after failed runs
 
