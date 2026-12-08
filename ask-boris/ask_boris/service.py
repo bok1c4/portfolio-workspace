@@ -49,10 +49,9 @@ as they are answered. The service times its own start, from the process
 start it is told to its first ready check, and adds that time to the
 first row it writes.
 
-Not here, because their tasks are still to come (T-12, T-14): the
-start-up checks, and the program that reads the settings and starts the
-server. `server_options` holds what that program must start the server
-with.
+The program that reads the settings, runs the start-up checks of
+`ask_boris.startup` (T-12) and starts the server is `ask_boris.serve`
+(T-14). `server_options` holds what it must start the server with.
 """
 
 import asyncio

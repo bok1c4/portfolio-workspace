@@ -10,6 +10,11 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
   back; the view `daily_numbers_by_day` gives every day from the first
   row on with zeros. The service adds its own start time to the first
   row it writes. Readings for the owner: OQ-083. Tests first.
+- Added: the start-up checks (design task T-12). In production the service
+  refuses to start when its eval set holds no judged check for R-001
+  (R-039) or a passage in its image is synthetic (R-017), and any
+  environment that is neither development nor production is refused.
+  Tests first.
 
 ## 2026-12-07
 
