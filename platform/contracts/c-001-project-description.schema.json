@@ -27,9 +27,9 @@
       "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$"
     },
     "target": {
-      "description": "Hosting target the service is deployed to (R-003, D-002, D-033). Any other value is an unsupported target; `platformctl validate` reports it as unsupported.",
+      "description": "Hosting target the service is deployed to (R-003, D-002, D-033), or `none` for a project that is tested and evaluated in the gate and never deployed, such as `evals` (R-003 as amended by S-15, D-063). Any other value is an unsupported target; `platformctl validate` reports it as unsupported.",
       "type": "string",
-      "enum": ["railway", "vercel"]
+      "enum": ["railway", "vercel", "none"]
     },
     "tests": {
       "description": "Command that runs the project's tests (R-004). Run by CI from the project's folder; a zero exit status is a pass, anything else a failure.",

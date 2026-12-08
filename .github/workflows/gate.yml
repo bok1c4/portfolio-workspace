@@ -206,19 +206,33 @@ jobs:
   # that need it would be skipped with it, and the command takes well under
   # a minute. No key: it installs the harness's pinned packages from the
   # public index, hash-checked, and runs on platform's fakes.
+  # Once `evals` has its own description (`target: none`, S-15; its task
+  # T-02) the `tests` matrix runs its tests like any project's, and this job
+  # only says so; it is then removed with the judge job (ADR-0008).
   harness-tests:
-    name: tests (evals)
+    name: tests (evals harness)
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      - name: Does evals have its own description?
+        id: described
+        run: |
+          if [ -f evals/platform.yaml ]; then
+            echo "evals has evals/platform.yaml; its tests run in the tests matrix"
+            echo "described=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "described=false" >> "$GITHUB_OUTPUT"
+          fi
       # The same Python as the `tests` job; the command needs 3.11 or newer.
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        if: steps.described.outputs.described != 'true'
         with:
           python-version: "3.12"
       - name: Run the tests of evals
+        if: steps.described.outputs.described != 'true'
         run: sh evals/bin/test.sh
 
   # ---------------------------------------------------------------------
