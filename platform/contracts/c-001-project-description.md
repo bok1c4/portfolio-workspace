@@ -39,6 +39,9 @@
   `site` agreed the same day ("agreed to the C-001 change (release)"); it
   has no description in this repository and deploys from its own, so
   nothing changes for it.
+  `ask-boris` agreed the same day ("ask-boris agrees to the optional
+  C-001 field `release`"); it names its command once that command exists.
+  With all three, the change takes effect.
 
 ## Purpose
 
