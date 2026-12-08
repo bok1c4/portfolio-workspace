@@ -8,6 +8,11 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
   results, from a file the project keeps (`<project>/evals/DISCLOSURES.md`,
   P-021). The owner chose the approach in chat. Slice 2 (T-18 to T-22)
   started at the owner's request relayed by the coordinating session.
+- Changed: slice 2 built in `bok1c4/prtf` pull requests 47 (T-18, results
+  read and checked), 48 (T-19, history), 49 (T-20, run pages) and 50
+  (T-21, judges), stacked in that order, all open; T-22 to follow.
+  OQ-055 (R-030 and a result's `reason_detail`) and OQ-056 (the eval link
+  under R-077) added for review.
 
 ## 2026-12-07
 
