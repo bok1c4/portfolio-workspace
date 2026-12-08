@@ -4,6 +4,8 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-08
 
+- Added: OQ-084 and ADR-0009, accepted: a Railway service may be built from the repository's root, declared by a new optional C-001 field `build_paths`, for `ask-boris`'s image (its S-67).
+  Decided: the owner, in chat on 2026-12-08 ("Accept ADR-0009").
 - Added: the gate's jobs `judge (evals)` and `publish (judge)`, built to
   ADR-0008: the `evals` project's judge measurement
   (`EVALS_KIND=judge_agreement`, the harness installed alone, no database,
