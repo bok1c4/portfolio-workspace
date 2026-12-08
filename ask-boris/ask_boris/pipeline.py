@@ -93,6 +93,8 @@ Otherwise: {"lines": [{"text": "one statement in English", "marks": [1, 2]}], \
 Each line is one statement. "marks" holds the numbers of the passages that \
 support it, at least one; write no mark or bracket in "text". State only \
 what the passages say; add nothing from your own knowledge.
+Each line answers the question. Leave out what the passages say that the \
+question does not ask about.
 A passage may carry a status, such as open question, proposal or draft. \
 What you take from such a passage is not decided: say so in that line.
 If the passages answer only a part of the question, answer that part and \
@@ -144,6 +146,11 @@ class _Stop(Exception):
 
 class _NoForm(Exception):
     """The first call was answered, but with neither of its two forms."""
+
+
+class _CutShort(Exception):
+    """The answering reply was cut at its output limit before one whole line
+    (S-63). A retry would repeat the same cut, so there is none."""
 
 
 def estimated_tokens(messages: Sequence[dict]) -> int:
@@ -240,7 +247,8 @@ def _steps(run, asking, question, earlier_turns, retrieve, suggestion) -> Result
             response_format=ANSWER_FORMAT,
         )
         run.calls.append(_text_call(reply))
-        return _answer_lines(reply.text or "")
+        # S-63: a reply the output limit cut is read up to the cut.
+        return _answer_lines(reply.text or "", cut=reply.finish_reason == "length")
 
     return answer.build(run.attempt(write), found.passages)
 
@@ -275,8 +283,9 @@ class _Run:
                 return call()
             except models.LimitReached:
                 raise
-            except models.InvalidCall:
-                # Our own mistake: the same call would fail the same way.
+            except (models.InvalidCall, _CutShort):
+                # Our own mistake, or a reply cut before one whole line
+                # (S-63): the same call would fail the same way.
                 raise _Stop(results.unavailable()) from None
             except models.NoCapacity:
                 failed = results.no_capacity()
@@ -306,12 +315,24 @@ def _read_scope(text: str | None) -> tuple[str, str]:
     raise _NoForm
 
 
-def _answer_lines(text: str) -> str:
+def _answer_lines(text: str, *, cut: bool = False) -> str:
     """The JSON answer as the line form the result builder reads (S-49):
     one statement to a line with its marks at its end, `NOT COVERED` and
     `UNKNOWN` as lines of their own. A line with no marks is left out.
-    `_NoForm` for anything that is not that JSON, a fault of the call."""
+    `_NoForm` for anything that is not that JSON, a fault of the call.
+
+    S-63: a reply the output limit cut (`cut`) holds no whole object; its
+    whole lines before the cut are read as the answer, and the builder
+    still keeps it within R-037's length. `_CutShort` if there is none."""
     answer = _first_object(text)
+    # In a cut reply the first whole object may be one of its lines, not
+    # the answer, which never closed.
+    whole = answer is not None and ("lines" in answer or "unknown" in answer)
+    if cut and not whole:
+        lines = _lines_before_the_cut(text)
+        if not lines:
+            raise _CutShort
+        answer = {"lines": lines, "not_covered": False}
     if answer is None:
         raise _NoForm
     if answer.get("unknown") is True:
@@ -355,6 +376,28 @@ def _first_object(text: str) -> dict | None:
             return found
         start = text.find("{", start + 1)
     return None
+
+
+def _lines_before_the_cut(text: str) -> list:
+    """The whole line objects of a cut reply's `lines` array, in order, up
+    to the first that is not whole (S-63)."""
+    key = text.find('"lines"')
+    start = text.find("[", key) if key != -1 else -1
+    if start == -1:
+        return []
+    decoder = json.JSONDecoder()
+    lines: list = []
+    position = start + 1
+    while True:
+        while position < len(text) and text[position] in " \t\r\n,":
+            position += 1
+        try:
+            line, position = decoder.raw_decode(text, position)
+        except ValueError:
+            return lines
+        if not isinstance(line, dict):
+            return lines
+        lines.append(line)
 
 
 def _mark(mark) -> int:

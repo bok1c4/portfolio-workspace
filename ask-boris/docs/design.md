@@ -75,7 +75,12 @@
   through the coordinating session after the seventh real eval run
   ("yes", to parts 1 and 2): the profile is not held to the per-document
   cap; up to 8 passages within the same budget ("Retrieval")
-- Last updated: 2026-12-07
+- Amended: 2026-12-08, change S-63 to this design, approved by the owner
+  through the coordinating session after the eighth real eval run ("Yes,
+  ask it"): a reply cut at the output limit is read up to the cut and not
+  retried; 6 passages again; each line of an answer answers the question
+  ("Retrieval", "Call 2")
+- Last updated: 2026-12-08
 - Revised: 2026-12-05, four times, after rounds of independent review. What
   changed, finding by finding, is in ../CHANGELOG.md.
 - Rests on amendments S-18 to S-24 to the spec and to C-006, which the
@@ -218,7 +223,7 @@ sequenceDiagram
         R->>D: is this build's index version complete? (S-30)
         R->>D: vector search and text search, this version only
         D-->>R: passages
-        R-->>P: up to 8 passages, with status marks
+        R-->>P: up to 6 passages, with status marks
         alt nothing relevant retrieved
             P-->>H: does not know
         else
@@ -294,8 +299,8 @@ Details that matter:
   number that hold the word. Ties go by passage hash; both stores rank alike (S-47).
   Passages are taken in merged order, at most 2 of one document (S-55)
   except the profile, whose sections are separate facts the owner wrote
-  to be answered from (S-62), until 8
-  are chosen or 2,000 estimated tokens are filled, a passage counted as
+  to be answered from (S-62), until 6
+  are chosen (8 under S-62; back to 6 with S-63) or 2,000 estimated tokens are filled, a passage counted as
   platform's library counts it: its characters as JSON, divided by 4
   (S-46). The question's database
   connection is closed at the end of this step. For the eval entry point
@@ -321,6 +326,14 @@ Details that matter:
   JSON object in it, whatever stands around it (a code fence, text before
   or after), and a mark written as a number in a string counts as that
   number. A reply holding no such object is a fault of the call (R-040).
+  A reply the output limit cut (`finish_reason` `length`) is read up to
+  the cut instead: the whole line objects of its `lines` array before the
+  cut are the answer, and verification and R-037's 1,200 characters apply
+  to them as to any answer. Such a reply is not retried, since at
+  temperature 0 a retry repeats the same cut; one with no whole line is
+  "unavailable" (S-63). The rules also say that each line answers the
+  question, and that what the passages say that the question does not
+  ask about is left out (S-63).
 - **Verification, in code, line by line.** The unit is the line, so no
   rule for where a sentence ends is needed. The grammar:
   - *A control line.* A line whose first word or words, after an optional
@@ -1144,6 +1157,7 @@ record):
 | S-60 | The `answer` entry point prints each answer case's steps to the eval job's log (a change to this design) | "An eval run"; R-035, R-044; T-13 |
 | S-61 | The merged order's constant is 5; amendment logs are not indexed; a header of metadata alone joins the section after it (a change to this design and to R-017) | "Retrieval", "Data", "Passages"; R-017, R-019, R-036; T-03, T-04, T-07 |
 | S-62 | The profile is not held to the per-document cap; up to 8 passages within the same 2,000 estimated tokens (a change to this design) | "Retrieval"; R-021, R-036; T-07 |
+| S-63 | A reply cut at the output limit is read up to the cut and not retried; 6 passages again; each line of an answer answers the question (a change to this design) | "Retrieval", "Call 2"; R-001, R-020, R-021, R-037, R-040; T-07, T-08 |
 
 Decision records, all Accepted 2026-12-05: ADR-0001 (two calls, not an agent loop),
 ADR-0002 (Postgres with vector and text search, merged), ADR-0003 (sources
