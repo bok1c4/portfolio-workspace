@@ -23,7 +23,8 @@
   S-67). An optional field keeps every valid file valid with the same
   meaning, so the version stays 1. `evals` agreed by message on
   2026-12-08 ("agreed to the C-001 change (build_paths)"), and `site`
-  the same day in the same words. `ask-boris`: pending.
+  the same day in the same words, and `ask-boris` too, which adds the
+  field to its own description once its Dockerfile is on `main`.
 
 ## Purpose
 
