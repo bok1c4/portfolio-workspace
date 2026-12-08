@@ -28,7 +28,7 @@ GQL="https://api.cloudflare.com/client/v4/graphql"
 for tool in curl jq; do
 	command -v "$tool" >/dev/null || { echo "confirm-usage: $tool is not installed" >&2; exit 2; }
 done
-for name in CLOUDFLARE_EDIT_TOKEN CLOUDFLARE_D1_TOKEN GH_TOKEN GITHUB_REPOSITORY; do
+for name in CLOUDFLARE_EDIT_TOKEN GH_TOKEN GITHUB_REPOSITORY; do
 	if [ -z "${!name:-}" ]; then
 		echo "confirm-usage: $name is not set" >&2
 		exit 2
@@ -38,7 +38,7 @@ done
 umask 077
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
-for name in CLOUDFLARE_EDIT_TOKEN CLOUDFLARE_D1_TOKEN; do
+for name in CLOUDFLARE_EDIT_TOKEN; do
 	printf 'Authorization: Bearer %s\n' "${!name}" >"$work/$name"
 done
 printf 'Authorization: Bearer %s\n' "$GH_TOKEN" >"$work/github"
@@ -61,7 +61,7 @@ ask() {
 echo "# T-04: Cloudflare's GraphQL analytics"
 
 # Which account datasets exist, by name only.
-for token in CLOUDFLARE_EDIT_TOKEN CLOUDFLARE_D1_TOKEN; do
+for token in CLOUDFLARE_EDIT_TOKEN; do
 	ask "account datasets whose name speaks of AI, D1, Workers or the gateway" "$token" \
 		'{ __type(name: "account") { fields { name } } }'
 	jq -r '.data.__type.fields[]?.name' "$work/answer" 2>/dev/null |
@@ -69,7 +69,7 @@ for token in CLOUDFLARE_EDIT_TOKEN CLOUDFLARE_D1_TOKEN; do
 	echo
 done
 
-for token in CLOUDFLARE_EDIT_TOKEN CLOUDFLARE_D1_TOKEN; do
+for token in CLOUDFLARE_EDIT_TOKEN; do
 	ask "Workers AI: units by day" "$token" \
 		"{ viewer { accounts(filter: {accountTag: \"$ACCOUNT\"}) { aiInferenceAdaptiveGroups(limit: 10, filter: {date_geq: \"$since\", date_leq: \"$today\"}) { sum { totalNeurons } dimensions { date } } } } }"
 	ask "D1: rows read and written by day, development store" "$token" \

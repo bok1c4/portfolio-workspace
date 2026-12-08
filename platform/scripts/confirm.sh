@@ -40,7 +40,7 @@ for tool in curl jq; do
   command -v "$tool" >/dev/null || { echo "confirm: $tool is not installed" >&2; exit 2; }
 done
 missing=0
-for name in CLOUDFLARE_GATEWAY_TOKEN CLOUDFLARE_D1_TOKEN CLOUDFLARE_EDIT_TOKEN GRAFANA_OTLP_TOKEN; do
+for name in CLOUDFLARE_GATEWAY_TOKEN CLOUDFLARE_EDIT_TOKEN GRAFANA_OTLP_TOKEN; do
   if [ -z "${!name:-}" ]; then
     echo "confirm: $name is not set" >&2
     missing=1
@@ -77,7 +77,7 @@ chat='{"messages":[{"role":"user","content":"Reply with the single word: ok"}],"
 
 echo "# T-01: gateway"
 
-for name in CLOUDFLARE_GATEWAY_TOKEN CLOUDFLARE_D1_TOKEN CLOUDFLARE_EDIT_TOKEN; do
+for name in CLOUDFLARE_GATEWAY_TOKEN CLOUDFLARE_EDIT_TOKEN; do
   # The answer carries the token's id, which is not secret: a lookup of a
   # key's identifier (R-039).
   call "token verify, $name" "$CF_API/user/tokens/verify" \
@@ -367,6 +367,8 @@ compat "a model name that does not exist" \
 
 echo
 echo "# T-02: count store (D1 over the REST API)"
+# With the edit token, which holds D1 Edit. The D1 tokens are retired at
+# go-live (ADR-0006; docs/key-rotation.md), so nothing here reads them.
 
 d1() { # d1 NAME DATABASE TOKEN SQL
   call "$1" "$CF_API/accounts/$ACCOUNT/d1/database/$2/query" \
@@ -374,22 +376,22 @@ d1() { # d1 NAME DATABASE TOKEN SQL
     -d "$(jq -cn --arg sql "$4" '{sql:$sql}')"
 }
 
-d1 "select 1 on counts-dev" "$D1_DEV" "$CLOUDFLARE_D1_TOKEN" "select 1 as one"
-d1 "create the scratch table" "$D1_DEV" "$CLOUDFLARE_D1_TOKEN" \
+d1 "select 1 on counts-dev" "$D1_DEV" "$CLOUDFLARE_EDIT_TOKEN" "select 1 as one"
+d1 "create the scratch table" "$D1_DEV" "$CLOUDFLARE_EDIT_TOKEN" \
   "create table if not exists confirm_scratch (k text primary key, n integer not null)"
-d1 "start the scratch counter at 0" "$D1_DEV" "$CLOUDFLARE_D1_TOKEN" \
+d1 "start the scratch counter at 0" "$D1_DEV" "$CLOUDFLARE_EDIT_TOKEN" \
   "insert into confirm_scratch (k, n) values ('c', 0) on conflict (k) do update set n = 0"
 # The conditional add in one statement (R-022): adds only while under 2, and
 # says through `returning` whether it did. Sent three times: two rows back,
 # then none.
 for i in 1 2 3; do
-  d1 "conditional add, attempt $i of 3 (limit 2)" "$D1_DEV" "$CLOUDFLARE_D1_TOKEN" \
+  d1 "conditional add, attempt $i of 3 (limit 2)" "$D1_DEV" "$CLOUDFLARE_EDIT_TOKEN" \
     "update confirm_scratch set n = n + 1 where k = 'c' and n < 2 returning n"
 done
-d1 "drop the scratch table" "$D1_DEV" "$CLOUDFLARE_D1_TOKEN" "drop table confirm_scratch"
+d1 "drop the scratch table" "$D1_DEV" "$CLOUDFLARE_EDIT_TOKEN" "drop table confirm_scratch"
 # Scope: nothing is written or read, the statement touches no table.
-d1 "select 1 on counts-prod with the DEVELOPMENT token (scope)" "$D1_PROD" \
-  "$CLOUDFLARE_D1_TOKEN" "select 1 as one"
+d1 "select 1 on counts-prod with the DEVELOPMENT edit token (scope)" "$D1_PROD" \
+  "$CLOUDFLARE_EDIT_TOKEN" "select 1 as one"
 d1 "select 1 on counts-dev with the gateway Run token (must be refused)" "$D1_DEV" \
   "$CLOUDFLARE_GATEWAY_TOKEN" "select 1 as one"
 
