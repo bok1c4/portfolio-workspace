@@ -101,10 +101,13 @@ func TestR040TriggersArePullRequestAndPushOnly(t *testing.T) {
 	if len(w.Permissions) != 1 || w.Permissions["contents"] != "read" {
 		t.Fatalf("workflow permissions = %v, want contents: read only", w.Permissions)
 	}
-	// ADR-0007: two jobs set their own permissions, and only these.
+	// ADR-0007 and ADR-0008: four jobs set their own permissions, and only
+	// these.
 	allowed := map[string]map[string]string{
-		"evals":   {"contents": "read", "actions": "read"},
-		"publish": {"contents": "write", "actions": "read"},
+		"evals":         {"contents": "read", "actions": "read"},
+		"publish":       {"contents": "write", "actions": "read"},
+		"judge":         {"contents": "read", "actions": "read"},
+		"publish-judge": {"contents": "write", "actions": "read"},
 	}
 	for name, j := range w.Jobs {
 		if j.Permissions == nil {
@@ -113,7 +116,7 @@ func TestR040TriggersArePullRequestAndPushOnly(t *testing.T) {
 		want, ok := allowed[name]
 		got, isMap := j.Permissions.(map[string]any)
 		if !ok || !isMap || len(got) != len(want) {
-			t.Errorf("job %s sets permissions %v; only evals and publish may, as ADR-0007 says", name, j.Permissions)
+			t.Errorf("job %s sets permissions %v; only the eval, judge and publish jobs may, as ADR-0007 and ADR-0008 say", name, j.Permissions)
 			continue
 		}
 		for k, v := range want {
@@ -130,10 +133,25 @@ func TestR040TriggersArePullRequestAndPushOnly(t *testing.T) {
 // exactly two steps, one that reads this run's jobs through gh and one
 // that runs the push script; and gate and deploy need it.
 func TestR040PublishJobHoldsOnlyTheTokenWhereADR0007Says(t *testing.T) {
+	checkPublishJob(t, "publish", "evals ($PROJECT)", "--kind eval --commit")
+}
+
+// TestR040JudgePublishJobHoldsOnlyTheTokenWhereADR0008Says proves the same
+// for the judge measurement's publish job (ADR-0008, decision 4): the kind
+// judge_agreement, who the run was read from the job `judge (evals)`.
+func TestR040JudgePublishJobHoldsOnlyTheTokenWhereADR0008Says(t *testing.T) {
+	checkPublishJob(t, "publish-judge", "judge (evals)", "--kind judge_agreement --commit")
+}
+
+func checkPublishJob(t *testing.T, name, evalJob, kind string) {
+	t.Helper()
 	w := load(t)
-	j := w.Jobs["publish"]
+	j := w.Jobs[name]
 	if j == nil {
-		t.Fatal("job publish is missing")
+		t.Fatalf("job %s is missing", name)
+	}
+	if !strings.Contains(j.raw, "select(.name == \\\""+evalJob+"\\\")") || !strings.Contains(j.raw, kind) {
+		t.Errorf("%s does not read who the run was from %q or does not publish with %q", name, evalJob, kind)
 	}
 	if !strings.Contains(j.If, pushToMain) || !strings.Contains(j.If, "always()") {
 		t.Errorf("if %q: want always() and a push to main", j.If)
@@ -175,9 +193,9 @@ func TestR040PublishJobHoldsOnlyTheTokenWhereADR0007Says(t *testing.T) {
 	if tokened != 2 {
 		t.Errorf("the token reaches %d steps, want 2", tokened)
 	}
-	for _, name := range []string{"deploy", "gate"} {
-		if !slices.Contains(needs(w.Jobs[name]), "publish") {
-			t.Errorf("%s does not need publish", name)
+	for _, other := range []string{"deploy", "gate"} {
+		if !slices.Contains(needs(w.Jobs[other]), name) {
+			t.Errorf("%s does not need %s", other, name)
 		}
 	}
 	raw, err := os.ReadFile("../../scripts/push-eval-results.sh")
@@ -444,10 +462,31 @@ func TestR004HarnessTestsRunOnEveryChange(t *testing.T) {
 // reads secrets, and each of them is written out by name, a project's
 // database addresses only for that project; Python is 3.12.
 func TestR005EvalJobKeepsKeysToOneStep(t *testing.T) {
+	checkEvalJob(t, "evals", "${{ matrix.project }}", "evals-dev-${{ matrix.project }}", map[string]string{
+		"DATABASE_URL":        "${{ matrix.project == 'ask-boris' && secrets.ASK_BORIS_DATABASE_URL_DEV || '' }}",
+		"DATABASE_WRITER_URL": "${{ matrix.project == 'ask-boris' && secrets.ASK_BORIS_DATABASE_WRITER_URL_DEV || '' }}",
+	}, 5)
+}
+
+// TestR005JudgeJobKeepsKeysToOneStep proves the same for the judge
+// measurement (ADR-0008, decision 3): the project `evals`, its own
+// concurrency group, and no database.
+func TestR005JudgeJobKeepsKeysToOneStep(t *testing.T) {
+	checkEvalJob(t, "judge", "evals", "evals-dev-evals", nil, 3)
+}
+
+// secretRefs counts the secrets a job's text names, not the job `secrets`
+// that a condition may name as `needs.secrets`.
+func secretRefs(raw string) int {
+	return strings.Count(raw, "secrets.") - strings.Count(raw, "needs.secrets.")
+}
+
+func checkEvalJob(t *testing.T, name, project, group string, database map[string]string, secrets int) {
+	t.Helper()
 	w := load(t)
-	j := w.Jobs["evals"]
+	j := w.Jobs[name]
 	if j == nil {
-		t.Fatal("job evals is missing")
+		t.Fatalf("job %s is missing", name)
 	}
 	if !strings.Contains(j.If, pushToMain) || j.Environment != "development" {
 		t.Errorf("if %q, environment %v: want a push to main in development", j.If, j.Environment)
@@ -460,8 +499,8 @@ func TestR005EvalJobKeepsKeysToOneStep(t *testing.T) {
 	}
 	// C011-14: one writer connection per database, so one eval run per
 	// project at a time, and never a run cancelled to make room.
-	if j.Concurrency["group"] != "evals-dev-${{ matrix.project }}" || j.Concurrency["cancel-in-progress"] != false {
-		t.Errorf("concurrency = %v, want group evals-dev-${{ matrix.project }}, cancel-in-progress false", j.Concurrency)
+	if j.Concurrency["group"] != group || j.Concurrency["cancel-in-progress"] != false {
+		t.Errorf("concurrency = %v, want group %s, cancel-in-progress false", j.Concurrency, group)
 	}
 	const whenNamed = "steps.has.outputs.command == 'true'"
 	asked, keyed, installed := -1, -1, -1
@@ -503,13 +542,14 @@ func TestR005EvalJobKeepsKeysToOneStep(t *testing.T) {
 		}
 		keyed = i
 		want := map[string]string{
-			"PROJECT":                  "${{ matrix.project }}",
+			"PROJECT":                  project,
 			"PLATFORM_ENVIRONMENT":     "development",
 			"CLOUDFLARE_GATEWAY_TOKEN": "${{ secrets.CLOUDFLARE_GATEWAY_TOKEN }}",
 			"COUNT_STORE_SECRET":       "${{ secrets.COUNT_STORE_SECRET }}",
-			"DATABASE_URL":             "${{ matrix.project == 'ask-boris' && secrets.ASK_BORIS_DATABASE_URL_DEV || '' }}",
-			"DATABASE_WRITER_URL":      "${{ matrix.project == 'ask-boris' && secrets.ASK_BORIS_DATABASE_WRITER_URL_DEV || '' }}",
 			"GRAFANA_OTLP_TOKEN":       "${{ secrets.GRAFANA_OTLP_TOKEN }}",
+		}
+		for k, v := range database {
+			want[k] = v
 		}
 		for k, v := range want {
 			if s.Env[k] != v {
@@ -540,8 +580,8 @@ func TestR005EvalJobKeepsKeysToOneStep(t *testing.T) {
 	if asked < 0 || installed < 0 || keyed < 0 || !(asked < installed && installed < keyed) {
 		t.Errorf("want ask (%d), then install (%d), then the keyed step (%d)", asked, installed, keyed)
 	}
-	if strings.Count(j.raw, "secrets.") != 5 {
-		t.Errorf("the job names %d secrets, want 5", strings.Count(j.raw, "secrets."))
+	if secretRefs(j.raw) != secrets {
+		t.Errorf("the job names %d secrets, want %d", secretRefs(j.raw), secrets)
 	}
 }
 
@@ -580,5 +620,68 @@ func TestR042EvalStepBuildsTheHeaderAndDropsTheToken(t *testing.T) {
 	out = run("GRAFANA_INSTANCE_ID=1950583")
 	if !strings.Contains(out, "headers=\n") || !strings.Contains(out, "endpoint=\n") || !strings.Contains(out, "sends no telemetry") {
 		t.Errorf("without a token no header and no endpoint:\n%s", out)
+	}
+}
+
+// TestR005JudgeComesBeforeTheOtherEvalJobs proves ADR-0008's order
+// (decisions 2, 5 and 6; evals P-004 (c), P-010 (5)): the judge job runs only
+// when `changed` lists `evals`; its publish only when it was not skipped; the
+// `evals` and `publish` matrices take the projects without `evals` and the
+// `evals` matrix waits for both, running when each succeeded or was skipped
+// and not otherwise; gate and deploy need both; and the judge job installs
+// the harness alone.
+func TestR005JudgeComesBeforeTheOtherEvalJobs(t *testing.T) {
+	w := load(t)
+	judge, pj, ev, pub, ch := w.Jobs["judge"], w.Jobs["publish-judge"], w.Jobs["evals"], w.Jobs["publish"], w.Jobs["changed"]
+	if judge == nil || pj == nil || ev == nil || pub == nil || ch == nil {
+		t.Fatal("a job is missing")
+	}
+	if !strings.Contains(judge.If, "contains(fromJSON(needs.changed.outputs.projects), 'evals')") {
+		t.Errorf("judge if %q: want it only when changed lists evals", judge.If)
+	}
+	if !slices.Contains(needs(pj), "judge") || !strings.Contains(pj.If, "needs.judge.result != 'skipped'") {
+		t.Errorf("publish-judge needs %v, if %q: want it after judge, not after a skipped one", needs(pj), pj.If)
+	}
+	for _, n := range []string{"judge", "publish-judge"} {
+		if !slices.Contains(needs(ev), n) {
+			t.Errorf("evals does not need %s", n)
+		}
+		ok := "(needs." + n + ".result == 'success' || needs." + n + ".result == 'skipped')"
+		if !strings.Contains(ev.If, ok) {
+			t.Errorf("evals if does not run only after %s succeeded or was skipped: %q", n, ev.If)
+		}
+		for _, other := range []string{"deploy", "gate"} {
+			if !slices.Contains(needs(w.Jobs[other]), n) {
+				t.Errorf("%s does not need %s", other, n)
+			}
+		}
+	}
+	if !strings.Contains(ev.If, "!cancelled()") {
+		t.Errorf("evals if %q: a skipped judge would skip it without !cancelled()", ev.If)
+	}
+	for _, need := range []string{"changed", "secrets", "checks", "tests", "harness-tests"} {
+		if !strings.Contains(ev.If, "needs."+need+".result == 'success'") {
+			t.Errorf("evals if %q: with !cancelled() it must ask that %s succeeded", ev.If, need)
+		}
+	}
+	for name, j := range map[string]*job{"evals": ev, "publish": pub} {
+		if !strings.Contains(j.raw, "fromJSON(needs.changed.outputs.eval_projects)") ||
+			strings.Contains(j.raw, "fromJSON(needs.changed.outputs.projects)") {
+			t.Errorf("the %s matrix does not take the projects without evals", name)
+		}
+	}
+	if !strings.Contains(ch.raw, `map(select(. != "evals"))`) || !strings.Contains(ch.raw, "eval_projects") {
+		t.Error("changed does not give the projects without evals")
+	}
+	for _, s := range judge.Steps {
+		if strings.Contains(s.Run, "install.sh") && s.Run != "" && strings.Contains(s.Run, "PROJECT") {
+			t.Errorf("the judge job installs a project, not the harness alone: %q", s.Run)
+		}
+		if strings.Contains(s.Run, "EVALS_KIND=") && !strings.Contains(s.Run, "EVALS_KIND=judge_agreement") {
+			t.Errorf("the judge job's kind is not judge_agreement: %q", s.Run)
+		}
+	}
+	if !strings.Contains(judge.raw, "EVALS_KIND=judge_agreement") {
+		t.Error("the judge job never sets EVALS_KIND=judge_agreement")
 	}
 }

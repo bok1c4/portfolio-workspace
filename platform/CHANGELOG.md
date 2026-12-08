@@ -4,6 +4,17 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-08
 
+- Added: the gate's jobs `judge (evals)` and `publish (judge)`, built to
+  ADR-0008: the `evals` project's judge measurement
+  (`EVALS_KIND=judge_agreement`, the harness installed alone, no database,
+  its own concurrency group) and its publication with `--kind
+  judge_agreement` run before the other projects' eval jobs; `changed`
+  gives `eval_projects`, the projects without `evals`, which the `evals`
+  and `publish` matrices take; the `evals` matrix needs both and runs when
+  each succeeded or was skipped; `gate` and `deploy` need both. The
+  workflow check holds both jobs to the eval and publish jobs' rules and
+  checks the order. `judge` is skipped until `evals` has a description that
+  names an `evals` command (its T-02 and T-26). Not yet run on GitHub.
 - Added: ADR-0008, accepted: a job `judge (evals)` and its `publish (judge)` run the `evals` project's judge measurement before every other project's eval job on the same commit (evals P-010 (5); OQ-083).
   Decided: the owner, in chat on 2026-12-08 ("Accept ADR-0008").
 - Changed: the target `none` in C-001, for a project that is tested and
