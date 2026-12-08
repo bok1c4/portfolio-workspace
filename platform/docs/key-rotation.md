@@ -37,7 +37,7 @@ is stored and recorded.
 | Done | Key | Environment | Why it must be replaced |
 | --- | --- | --- | --- |
 | [ ] | `CLOUDFLARE_GATEWAY_TOKEN` | development | value passed through a chat and was pasted into a file for a moment (never committed); also narrow it to "AI Gateway Run" only and test that a direct call to Workers AI is refused (OQ-027c) |
-| [ ] | `CLOUDFLARE_D1_TOKEN` | development | value passed through a chat; it is no longer needed, so delete it and do not make a new one (ADR-0006) |
+| [ ] | `CLOUDFLARE_D1_TOKEN` | development | value passed through a chat; it is no longer needed, so delete it, its GitHub secret too, and do not make a new one (ADR-0006). Nothing reads it: `confirm` uses the edit token for D1 since 2026-12-08 |
 | [ ] | `CLOUDFLARE_EDIT_TOKEN` | development | value passed through a chat |
 | [ ] | OpenRouter key `portfolio-dev` | development | value passed through a chat |
 | [ ] | `GRAFANA_OTLP_TOKEN` | development | value passed through a chat |
@@ -46,7 +46,7 @@ is stored and recorded.
 | [ ] | `ASK_BORIS_DATABASE_WRITER_URL_DEV` | development | as above, in the same run |
 | [ ] | `NEON_API_KEY` | development | made before go-live, in a session's browser tab (the value was copied by the owner and not read by the session) |
 | [ ] | `CLOUDFLARE_GATEWAY_TOKEN` | production | value passed through a chat; narrow to "AI Gateway Run" only |
-| [ ] | `CLOUDFLARE_D1_TOKEN` | production | value passed through a chat; no longer needed, delete and do not make a new one |
+| [ ] | `CLOUDFLARE_D1_TOKEN` | production | value passed through a chat; no longer needed, delete it and its GitHub secret, and do not make a new one |
 | [ ] | `CLOUDFLARE_EDIT_TOKEN` | production | value passed through a chat; the new one also needs "Workers Scripts Edit" so `cloudflare-prod` can deploy |
 | [ ] | OpenRouter key `portfolio-prod` | production | value passed through a chat |
 | [ ] | `GRAFANA_OTLP_TOKEN` | production | value passed through a chat |
@@ -65,7 +65,9 @@ After the last line is ticked:
       access policies, Railway tokens, Neon API keys, Vercel tokens) list no
       key made before go-live, and Neon's roles have the passwords of the
       last `--rotate` run.
-- [ ] The new gateway tokens' ids are read with the `confirm` workflow and
+- [ ] The new gateway tokens' ids are read with the `confirm` workflow
+      (development: its usual run; production: the input
+      `production_token_id`, at the owner's word) and
       written as `provider_id` into `platform/keys/record.yaml` and into
       `GATEWAY_TOKEN_IDENTIFIERS` in the library (the production token's id
       has not been read yet; until it is, production model calls fail

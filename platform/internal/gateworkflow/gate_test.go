@@ -219,7 +219,7 @@ func TestR040NoKeyInAPullRequestJob(t *testing.T) {
 			t.Errorf("job %s reads a secret or names an environment, but its if (%q) does not limit it to a push to main", name, j.If)
 		}
 	}
-	for _, name := range []string{"changed", "secrets", "checks", "tests", "harness-tests", "gate"} {
+	for _, name := range []string{"changed", "secrets", "checks", "tests", "gate"} {
 		j := w.Jobs[name]
 		if j == nil {
 			t.Fatalf("job %s is missing", name)
@@ -255,9 +255,9 @@ func TestR006CountStoreJobs(t *testing.T) {
 		needs                []string
 	}{
 		{"cloudflare-dev", "development", "PLATFORM_STORE_DEV_ENABLED", "PLATFORM_STORE_PROD_ENABLED",
-			[]string{"changed", "secrets", "checks", "tests", "harness-tests"}},
+			[]string{"changed", "secrets", "checks", "tests"}},
 		{"cloudflare-prod", "production", "PLATFORM_STORE_PROD_ENABLED", "PLATFORM_STORE_DEV_ENABLED",
-			[]string{"changed", "secrets", "checks", "tests", "harness-tests", "keys", "evals", "cloudflare-dev"}},
+			[]string{"changed", "secrets", "checks", "tests", "keys", "evals", "cloudflare-dev"}},
 	}
 	for _, c := range cases {
 		t.Run(c.job, func(t *testing.T) {
@@ -406,51 +406,37 @@ func TestR004GateNeedsEveryJob(t *testing.T) {
 	if d == nil {
 		t.Fatal("deploy job missing")
 	}
-	for _, n := range []string{"changed", "secrets", "checks", "tests", "harness-tests", "keys", "evals"} {
+	for _, n := range []string{"changed", "secrets", "checks", "tests", "keys", "evals"} {
 		if !slices.Contains(needs(d), n) {
 			t.Errorf("deploy does not need %s", n)
 		}
 	}
 }
 
-// TestR004HarnessTestsRunOnEveryChange proves R-004 and R-005 for the tests
-// of `evals`, the harness an eval run goes through: the job runs the
-// project's own test command on every pull request and push, with no
-// condition that could skip it (and, with it, the jobs that need it), no
-// key, and before any eval run or deploy.
-func TestR004HarnessTestsRunOnEveryChange(t *testing.T) {
+// TestR004EvalsTestsRunInTheTestsMatrix proves R-004 and R-005 for the tests
+// of `evals`, the harness an eval run goes through (ADR-0008, item 7): `evals`
+// has its own description with a test command, so the `tests` matrix runs
+// them like any project's, and the stand-in job `tests (evals harness)` is
+// gone. No job runs the harness's test command by itself.
+func TestR004EvalsTestsRunInTheTestsMatrix(t *testing.T) {
 	w := load(t)
-	j := w.Jobs["harness-tests"]
-	if j == nil {
-		t.Fatal("job harness-tests is missing")
+	if w.Jobs["harness-tests"] != nil {
+		t.Error("job harness-tests is still there; evals has its own description")
 	}
-	if j.If != "" || j.Needs != nil {
-		t.Errorf("if %q, needs %v: the job must run on every change", j.If, j.Needs)
-	}
-	if j.TimeoutMinutes <= 0 || j.TimeoutMinutes > 20 {
-		t.Errorf("timeout-minutes = %d", j.TimeoutMinutes)
-	}
-	ran := false
-	for _, s := range j.Steps {
-		if strings.HasPrefix(s.Uses, "actions/checkout@") && s.With["persist-credentials"] != false {
-			t.Errorf("checkout without persist-credentials: false")
-		}
-		if strings.HasPrefix(s.Uses, "actions/setup-python@") && s.With["python-version"] != "3.12" {
-			t.Errorf("python-version = %v, want 3.12", s.With["python-version"])
-		}
-		if len(s.Env) > 0 {
-			t.Errorf("a step is given env %v; the tests need none", s.Env)
-		}
-		if s.Run == "sh evals/bin/test.sh" {
-			ran = true
+	for name, j := range w.Jobs {
+		for _, s := range j.Steps {
+			if strings.Contains(s.Run, "evals/bin/test.sh") {
+				t.Errorf("job %s runs evals/bin/test.sh itself; the tests matrix runs it", name)
+			}
 		}
 	}
-	if !ran {
-		t.Error("no step runs sh evals/bin/test.sh")
+	raw, err := os.ReadFile("../../../evals/platform.yaml")
+	if err != nil {
+		t.Fatalf("evals has no description: %v", err)
 	}
-	for _, name := range []string{"evals", "deploy", "cloudflare-dev", "cloudflare-prod", "gate"} {
-		if !slices.Contains(needs(w.Jobs[name]), "harness-tests") {
-			t.Errorf("%s does not need harness-tests", name)
+	for _, want := range []string{"project: evals", "target: none", "tests: "} {
+		if !strings.Contains(string(raw), want) {
+			t.Errorf("evals/platform.yaml has no %q", want)
 		}
 	}
 }
@@ -659,7 +645,7 @@ func TestR005JudgeComesBeforeTheOtherEvalJobs(t *testing.T) {
 	if !strings.Contains(ev.If, "!cancelled()") {
 		t.Errorf("evals if %q: a skipped judge would skip it without !cancelled()", ev.If)
 	}
-	for _, need := range []string{"changed", "secrets", "checks", "tests", "harness-tests"} {
+	for _, need := range []string{"changed", "secrets", "checks", "tests"} {
 		if !strings.Contains(ev.If, "needs."+need+".result == 'success'") {
 			t.Errorf("evals if %q: with !cancelled() it must ask that %s succeeded", ev.If, need)
 		}

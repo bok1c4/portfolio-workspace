@@ -4,6 +4,22 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-08
 
+- Changed: the `confirm` workflow no longer reads `CLOUDFLARE_D1_TOKEN`,
+  so both D1 tokens can be deleted at go-live without a replacement
+  (ADR-0006; docs/key-rotation.md). `confirm.sh`'s D1 checks and
+  `confirm-usage.sh`'s analytics questions use the edit token, which holds
+  D1 Edit. Added the input `production_token_id` and its job
+  `production-token-id` (`scripts/confirm-token-id.sh`): one read-only
+  token-verify call with the production gateway token alone, printing the
+  token's id for the key record and the library. It reads a production key,
+  so it is started only at the owner's word. Not yet run on GitHub.
+  Decided: the owner, in chat on 2026-12-08 ("Yes, start both"), on the
+  go-live walk-through.
+- Removed: the gate's stand-in job `tests (evals harness)`, as ADR-0008
+  item 7 says, now that `evals/platform.yaml` is on `main` and the `tests`
+  matrix runs `evals`' tests. Its row in the design's job table goes too;
+  the workflow check now holds that no job runs the harness's tests by
+  itself.
 - Added: the optional C-001 field `build_paths` (ADR-0009; OQ-084), for a
   Railway service built from the repository's root. `platformctl validate`
   accepts it on Railway only, refuses `.` and `..` parts, and checks that
