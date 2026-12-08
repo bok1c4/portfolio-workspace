@@ -1545,20 +1545,20 @@ site built from them is live.
 | R-025 Accessibility gate | Test | Written; bok1c4/prtf#34, merged |
 | R-026 Page scores published | Test | Written; bok1c4/prtf#39, merged |
 | R-027 Uptime published | Test | Not written; waits on OQ-032 |
-| R-028 An eval page for every project with results | Test | Written; bok1c4/prtf#47, bok1c4/prtf#48, open |
-| R-029 The history is complete | Test | Written; bok1c4/prtf#48, open |
-| R-030 Did not finish: a reason and no score | Test | Written; bok1c4/prtf#48, bok1c4/prtf#49, open; see OQ-055 |
-| R-031 The last run that passed is marked | Test | Written; bok1c4/prtf#48, open |
-| R-032 A page for every result | Test | Written; bok1c4/prtf#49, open |
-| R-033 Scores beside their thresholds | Test | Written; bok1c4/prtf#49, open |
-| R-034 Cases in full | Test | Written; bok1c4/prtf#49, open |
-| R-035 A judge's agreement beside its scores | Test | Written; bok1c4/prtf#50, open |
-| R-036 Judge measurements | Test | Written; bok1c4/prtf#50, open |
-| R-037 Usage with its marks | Test | Written; bok1c4/prtf#49, open |
-| R-038 A result in a newer format | Test | Written; bok1c4/prtf#47, bok1c4/prtf#48, bok1c4/prtf#49, open |
-| R-039 A result file that cannot be read | Test | Written; bok1c4/prtf#47, bok1c4/prtf#48, bok1c4/prtf#49, open |
-| R-040 A list that cannot be read | Test | Written; bok1c4/prtf#47, bok1c4/prtf#48, open |
-| R-041 From a result to its evidence | Test | Written; bok1c4/prtf#49, open |
+| R-028 An eval page for every project with results | Test | Written; bok1c4/prtf#47, bok1c4/prtf#48, merged |
+| R-029 The history is complete | Test | Written; bok1c4/prtf#48, merged |
+| R-030 Did not finish: a reason and no score | Test | Written; bok1c4/prtf#48, bok1c4/prtf#49, merged; see OQ-055 |
+| R-031 The last run that passed is marked | Test | Written; bok1c4/prtf#48, merged |
+| R-032 A page for every result | Test | Written; bok1c4/prtf#49, merged |
+| R-033 Scores beside their thresholds | Test | Written; bok1c4/prtf#49, merged |
+| R-034 Cases in full | Test | Written; bok1c4/prtf#49, merged |
+| R-035 A judge's agreement beside its scores | Test | Written; bok1c4/prtf#50, merged |
+| R-036 Judge measurements | Test | Written; bok1c4/prtf#50, merged |
+| R-037 Usage with its marks | Test | Written; bok1c4/prtf#49, merged |
+| R-038 A result in a newer format | Test | Written; bok1c4/prtf#47, bok1c4/prtf#48, bok1c4/prtf#49, merged |
+| R-039 A result file that cannot be read | Test | Written; bok1c4/prtf#47, bok1c4/prtf#48, bok1c4/prtf#49, merged |
+| R-040 A list that cannot be read | Test | Written; bok1c4/prtf#47, bok1c4/prtf#48, merged |
+| R-041 From a result to its evidence | Test | Written; bok1c4/prtf#49, merged |
 | R-042 The "Ask" page | Test | Not written |
 | R-043 What a visitor should know before asking | Test | Not written |
 | R-044 Example questions | Test | Not written |
@@ -1580,13 +1580,13 @@ site built from them is live.
 | R-060 No server code | Test | Written; bok1c4/prtf#25, merged |
 | R-061 Narrow screens | Test | Written; bok1c4/prtf#34, merged |
 | R-062 Keyboard | Test | Written, slice 1 part; bok1c4/prtf#34, merged |
-| R-063 A build stays short | Test | Written; bok1c4/prtf#51, open; see OQ-057 |
-| R-064 Text from outside is never run | Test | Written, documents part; bok1c4/prtf#29, merged; results part, bok1c4/prtf#49, open |
+| R-063 A build stays short | Test | Written; bok1c4/prtf#51, merged; see OQ-057 |
+| R-064 Text from outside is never run | Test | Written, documents part; bok1c4/prtf#29, merged; results part, bok1c4/prtf#49, merged |
 | R-065 No question or answer text leaves the page | Test against the fake | Not written |
 | R-066 The site holds no key | Test | Written; bok1c4/prtf#38, merged |
 | R-067 Requests only where the privacy note says | Test | In part: scripts come from the site; bok1c4/prtf#32, merged |
 | R-068 Pages only from the named sources | Test | Written; bok1c4/prtf#28, merged |
-| R-069 Older results are left to their files | Test | Written; bok1c4/prtf#51, open |
+| R-069 Older results are left to their files | Test | Written; bok1c4/prtf#51, merged |
 | R-070 The projects shown | Test | In part; bok1c4/prtf#42, merged; the crypto store off the CV in bok1c4/prtf#44, merged; other repositories wait on C-015 |
 | R-071 An architecture page for each other repository | Test | Not written |
 | R-072 Source and version of an other project's page | Test | Not written |

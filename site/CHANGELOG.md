@@ -10,8 +10,9 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
   started at the owner's request relayed by the coordinating session.
 - Changed: slice 2 built in `bok1c4/prtf` pull requests 47 (T-18, results
   read and checked), 48 (T-19, history), 49 (T-20, run pages) and 50
-  (T-21, judges) and 51 (T-22, older results and the size test), stacked
-  in that order, all open.
+  (T-21, judges) and 51 (T-22, older results and the size test), merged
+  in that order on 2026-12-08 at the owner's word, each after its own
+  checks passed, and deployed; ask-boris's eval page is live.
   OQ-055 (R-030 and a result's `reason_detail`) and OQ-056 (the eval link
   under R-077) added for review; OQ-057, the output's size at 1,000
   results a project.
