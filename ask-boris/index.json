@@ -5,6 +5,16 @@
   "last_passed": "20261208T202420Z-f12aa5c",
   "runs": [
     {
+      "id": "20261208T203242Z-d5053ca",
+      "file": "runs/20261208T203242Z-d5053ca.json",
+      "kind": "eval",
+      "ran_at": "2026-12-08T20:32:42Z",
+      "commit": "d5053ca2af5a9480bd1fe33a4de7c8da7c7dc8de",
+      "verdict": "failed",
+      "cases": 55,
+      "passed": 48
+    },
+    {
       "id": "20261208T202420Z-f12aa5c",
       "file": "runs/20261208T202420Z-f12aa5c.json",
       "kind": "eval",
