@@ -3,6 +3,9 @@
 - Status: Accepted 2026-12-08 by the owner in chat ("Accept ADR-0010"),
   as an amendment of the design. Written at the owner's word in chat
   ("Approve S-16, option 1", 2026-12-08), which approved R-083.
+  Amended 2026-12-08 at the owner's word in chat ("Yes, as a follow-up"):
+  decision 9, the newest release of a project wins, raised in the review
+  of pull request 287.
 - Date: 2026-12-08
 - Amends: the list of jobs in `gate.yml`'s header and the design's job
   table ("Deploy"); `platformctl changed`, which also counts a project's
@@ -102,6 +105,24 @@ Railway deploys it (R-004, R-005), and under R-083 it would run no release.
    rules. `internal/changed` tests `build_paths`; `internal/description`
    tests the field.
 
+9. **The newest release wins** (amended 2026-12-08). Just before its keyed
+   step, a release, in the gate or by hand, fetches `main` with no
+   credential and asks whether a commit after its own on `main` touches
+   the same project (`platformctl changed` from its commit to `main`'s
+   head). If one does, it refuses and fails: that newer commit's release
+   writes what the newer version needs, and Railway should not deploy the
+   older one, whose `gate` then fails. If `main` moved on without touching
+   the project, or its commit is still the head, it goes on. Its commit
+   must be in `main`'s history; otherwise it refuses. With decision 3's
+   concurrency group, a release that passed this check and a newer one
+   never run at once, and the newer runs after. Why not "only `main`'s
+   head": a later push that does not touch the project would then strand
+   the change, since Railway redeploys the service for neither commit.
+   Raised in review: without it an older commit's release could run after
+   a newer one's and remove data the newer version serves. `ask-boris`'s
+   own retention (its R-047) already prevents that for it; this makes it
+   hold for any project.
+
 ## Alternatives considered
 
 - **Railway's pre-deploy command.** It would need the writer key in the
@@ -135,7 +156,9 @@ Railway deploys it (R-004, R-005), and under R-083 it would run no release.
 - Unconfirmed until it runs: that Railway deploys a version only after
   the whole gate, release included, has passed; and, with two pushes close
   together, that Railway does not deploy the older one after the newer.
-  The first run is watched by hand at go-live.
+  The first run is watched by hand at go-live. Decision 9 means an older
+  commit whose release was superseded shows a failed `gate` on `main`;
+  its message says so.
 - Estimate: one pull request of about 250 lines with tests (the field,
   `changed`, the job, `release.yml`, `release-step.sh`, the checks); its
   merge touches `.github/`, so it starts `ask-boris`'s eval run (about 275
