@@ -629,3 +629,40 @@ shows (R-019). Task T-36, built in `bok1c4/prtf` pull request 46.
     part has no such link (R-008).
 - Verified by: test (`tests/build/eval-history.test.ts` already checks
   both in the site's repository).
+
+## S-9: a run that did not finish shows no score, and its own reason as written
+
+- Status: Approved 2026-12-08, by the owner in the site session's chat
+  ("Approve S-9"), from OQ-055.
+- Why: R-030 says a run that did not finish is shown "with no count of
+  cases", and its acceptance that neither page "shows a number of cases".
+  C010-10 lets such a result carry `reason_detail`, a sentence `evals`
+  writes, and the contract's own example says "The development share of
+  the daily allowance was spent after 6 of 20 cases." That is how far the
+  run got, not a score. What C010-16 forbids is a total for a run that did
+  not finish. Read literally, R-030 would have the site leave out the
+  provider's explanation of why the run stopped. The run page shows the
+  sentence (`bok1c4/prtf` pull request 49, merged 2026-12-08), and its
+  test checks that no score appears.
+- Changes: R-030's requirement and its first acceptance criterion; adds one
+  criterion. Nothing else.
+
+**R-030** (changed):
+
+- Requirement: A run whose verdict is `did_not_finish` shall be shown with
+  its reason in words and with no score, anywhere on the site: no number
+  of cases passed, and no requirement's count against its threshold. The
+  result's own `reason_detail` (C010-10) is shown as written on the run's
+  page, even when it says how far the run got.
+- Acceptance:
+  - Given a run with the reason `limit_reached`, when the history and the
+    run's page are read, then both say that the day's free allowance ran
+    out during the run, and neither shows a score.
+  - Given a reason the site does not know, when the run is shown, then it
+    says "did not finish" followed by the reason's text (C010-10).
+  - Given a result whose `reason_detail` says "after 6 of 20 cases", when
+    the run's page is read, then that sentence is shown as written, and
+    no score is.
+- Verified by: test. `tests/build/run-page.test.ts` in the site's
+  repository checks all three; the third since `bok1c4/prtf` pull
+  request 54.
