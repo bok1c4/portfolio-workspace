@@ -66,6 +66,11 @@ diagrams open full-window, to zoom and drag (pull request 46, task T-36).
 - Slice 2 (eval pages): the results branch `eval-results` exists now and
   the live build already reads its commit; the pages are not built yet.
 
+Done on 2026-12-08: slice 2, the eval pages (T-18 to T-22, `bok1c4/prtf`
+pull requests 47 to 51), merged and live. Waiting: S-7 (disclosures) for
+the owner's approval and `ask-boris/evals/DISCLOSURES.md` from ask-boris
+(P-021).
+
 ## How work lands in `bok1c4/prtf`
 
 Each pull request is merged on its own, in order, only once its own

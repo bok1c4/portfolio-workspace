@@ -4,6 +4,19 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-08
 
+- Decided: amendment S-7 approved by the owner in chat ("Approve S-7").
+- Proposed: amendment S-7, R-081, a project's disclosures beside its eval
+  results, from a file the project keeps (`<project>/evals/DISCLOSURES.md`,
+  P-021). The owner chose the approach in chat. Slice 2 (T-18 to T-22)
+  started at the owner's request relayed by the coordinating session.
+- Changed: slice 2 built in `bok1c4/prtf` pull requests 47 (T-18, results
+  read and checked), 48 (T-19, history), 49 (T-20, run pages) and 50
+  (T-21, judges) and 51 (T-22, older results and the size test), merged
+  in that order on 2026-12-08 at the owner's word, each after its own
+  checks passed, and deployed; ask-boris's eval page is live.
+  OQ-055 (R-030 and a result's `reason_detail`) and OQ-056 (the eval link
+  under R-077) added for review; OQ-057, the output's size at 1,000
+  results a project.
 - Decided: amendment S-6, R-080, a diagram opens full-window to zoom and
   drag, approved by the owner in chat, after the coordinating session
   relayed the owner's report that large diagrams are too small to read.
