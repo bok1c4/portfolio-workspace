@@ -561,4 +561,4 @@ repository, no page. Once pinned, each gets its page by R-071.
 **Design**: the viewer is the site's own code, with no new library: the
 diagram's own drawing moves into a modal dialog and back, so no page
 holds two copies. Without scripts nothing is drawn and the source text
-shows (R-019). Task T-36.
+shows (R-019). Task T-36, built in `bok1c4/prtf` pull request 46.

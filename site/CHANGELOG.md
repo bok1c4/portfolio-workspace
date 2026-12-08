@@ -7,8 +7,8 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 - Decided: amendment S-6, R-080, a diagram opens full-window to zoom and
   drag, approved by the owner in chat, after the coordinating session
   relayed the owner's report that large diagrams are too small to read.
-  Built as T-36 in `bok1c4/prtf` pull request 46, open.
-- Changed: S-5 built in `bok1c4/prtf` pull request 45, open.
+  Built as T-36 in `bok1c4/prtf` pull request 46, merged.
+- Changed: S-5 built in `bok1c4/prtf` pull request 45, merged.
 
 ## 2026-12-07
 
