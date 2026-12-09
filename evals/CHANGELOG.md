@@ -4,6 +4,12 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-09
 
+- Built: C-005 amendment S-27 in the harness. A project's folder is also
+  found by its `SPEC.md` with descriptions one folder down; every such
+  description must name the project; an eval set inside a part is refused
+  and told it belongs beside `SPEC.md`; a description two folders down
+  makes no project. Tested in `tests_on_fakes/test_evalset_file.py`
+  (R-002). A project may now split its description (platform OQ-095).
 - Changed: C-005, amendment S-27, for platform's ADR-0011 (one
   `platform.yaml` per part of a project). C005-1: a project's folder may
   also be the one holding `SPEC.md` with the descriptions one folder
