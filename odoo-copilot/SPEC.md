@@ -3,6 +3,8 @@
 - Status: Approved 2026-12-09
 - Brief: approved 2026-12-09
 - Last updated: 2026-12-09
+- Amended: 2026-12-09, S-1 and S-2 (docs/spec-amendments.md), approved by
+  the owner ("Yes to all three")
 
 Written by the `odoo-copilot` project session on 2026-12-09 from the approved
 BRIEF.md, the answers in OPEN_QUESTIONS.md, and the answers of `platform`,
@@ -874,12 +876,18 @@ what the setup guide describes (G-5).
   - `validation_error`, with Odoo's message;
   - `not_approved`;
   - `duplicate_key`;
-  - `timeout` (R-096).
+  - `timeout` (R-096);
+  - `odoo_unreachable`, when Odoo cannot be reached now, including during a
+    reset (S-1);
+  - `invalid_request`, when the request breaks C-007's shapes. Nothing
+    reaches Odoo (S-1).
 - Why: `doc-intake`'s check of this draft, point 1.
 - Acceptance:
   - Given a request naming a vendor not in `doc-intake`'s database, when it
     arrives, then it is refused with `vendor_unknown`, and no record is
     created or changed.
+  - Given a request with 51 lines, when it arrives, then it is refused with
+    `invalid_request`, and Odoo is not called (S-1).
 - Verified by: test
 
 #### R-092: What `doc-intake`'s database is seeded with
@@ -1280,12 +1288,14 @@ These come from `platform`'s answer to OQ-030. Each cites it.
 
 #### R-133: Images are pinned
 
-- Requirement: The eval command and C-008 shall name every image by digest,
-  never by tag alone.
+- Requirement: The eval command and C-008 shall name an image from another
+  party by digest, never by tag alone. An image built from this repository
+  shall be named by the tree tag of its sources (`platform` R-076; S-2).
 - Why: platform's answer to OQ-030, 2026-12-09; platform R-065.
 - Acceptance:
-  - Given the files that name images, when they are read, then every image
-    has a digest.
+  - Given the files that name images, when they are read, then every other
+    party's image has a digest, and every image of this repository has a
+    tree tag.
 - Verified by: test
 
 #### R-134: Nothing listens beyond the runner

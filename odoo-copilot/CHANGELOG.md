@@ -4,6 +4,10 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-09
 
+- Decided: spec amendments S-1 (R-091 gains `odoo_unreachable` and
+  `invalid_request`) and S-2 (R-133: this repository's images by tree tag)
+  approved, and the backend's address `copilot.bok1c4.com` confirmed, by the
+  owner ("Yes to all three"). SPEC.md and C-007 follow.
 - Changed: C-007 to version 0.2 after `doc-intake`'s check.
 - Added: `docs/spec-amendments.md` with S-1 (two refusal codes for R-091)
   and S-2 (this repository's images by tree tag, R-133), both proposed to

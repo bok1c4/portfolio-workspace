@@ -5,7 +5,7 @@ is changed (D-019). Newest last.
 
 ## S-1: Two more refusal codes for C-007 (R-091)
 
-- Status: Proposed 2026-12-09, not approved
+- Status: Approved 2026-12-09 by the owner ("Yes to all three", in this project's chat on 2026-12-09), applied to SPEC.md
 - Raised by: `doc-intake`'s checks of C-007, versions 0.1 and 0.2, relayed
   by the coordinating session.
 - Change: R-091's list of codes gains:
@@ -22,7 +22,7 @@ is changed (D-019). Newest last.
 
 ## S-2: This repository's images by tree tag (R-133)
 
-- Status: Proposed 2026-12-09, not approved
+- Status: Approved 2026-12-09 by the owner ("Yes to all three", in this project's chat on 2026-12-09), applied to SPEC.md
 - Raised by: `platform` stage 2's check of C-008, version 0.1, relayed by the
   coordinating session.
 - Change: R-133 becomes: "The eval command and C-008 shall name an image

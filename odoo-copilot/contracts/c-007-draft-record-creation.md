@@ -83,7 +83,9 @@ Odoo can be reached.
   call one tool and end. No session is kept between calls, and none is
   needed. The address is `https://<backend address>/mcp`,
   where the backend address is the one public address of `odoo-copilot` on
-  the cluster. It is set in C-008, and **pending** its spelling there.
+  the cluster: `copilot.bok1c4.com`, confirmed by the owner on 2026-12-09
+  ("Yes to all three"). So the address is
+  `https://copilot.bok1c4.com/mcp`.
 - **C007-2** Every request carries `Authorization: Bearer <key>`. A request
   without a key, or with a key the server does not know, is refused before
   any tool runs (R-044).
@@ -191,8 +193,8 @@ error means the call did not reach the tool.
   | `not_approved` | `acceptance` is missing or incomplete |
   | `duplicate_key` | The key was used before with different content (C007-15) |
   | `timeout` | The call could not finish in 30 seconds (C007-17) |
-  | `odoo_unreachable` | Odoo cannot be reached now, including during a reset of the intake database. **Not in force** until amendment S-1 to SPEC.md R-091 is approved by the owner; pending (d) |
-  | `invalid_request` | The request breaks this contract's shapes: a missing field, a bad date, amount, quantity or unit price, 0 or more than 50 lines, a string too long, or an `idempotency_key` unequal to `acceptance.review_item`. Nothing reaches Odoo. **Not in force** until S-1 is approved; pending (d) |
+  | `odoo_unreachable` | Odoo cannot be reached now, including during a reset of the intake database (S-1) |
+  | `invalid_request` | The request breaks this contract's shapes: a missing field, a bad date, amount, quantity or unit price, 0 or more than 50 lines, a string too long, or an `idempotency_key` unequal to `acceptance.review_item`. Nothing reaches Odoo (S-1) |
 
 - **C007-15** A request whose `idempotency_key` the server has seen, with
   the same content, gets the first result again, with `"created": false`.
@@ -270,12 +272,11 @@ The names, VAT numbers and amounts above are invented.
 
 ## Pending questions
 
-- (a) The backend's public address, which C-008 spells (C007-1).
+- (a) Settled: the backend's public address is `copilot.bok1c4.com`
+  (C007-1).
 - (b) The fake's location and start command (C007-20).
 - (c) Which currencies. `doc-intake` expects two, and the contract carries
   any number. The seed holds what its data file lists (R-092; C-008,
   C008-9a).
-- (d) `odoo_unreachable` and `invalid_request` (C007-14) are beyond the
-  approved spec. Amendment S-1, adding them to R-091's list, is put to the
-  owner with this contract (../docs/spec-amendments.md). Until the owner
-  approves it, they are not in force and R-091's list is what is built.
+- (d) Settled: `odoo_unreachable` and `invalid_request` are in R-091 by
+  amendment S-1, approved by the owner on 2026-12-09.
