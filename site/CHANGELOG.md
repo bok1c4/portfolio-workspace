@@ -4,6 +4,9 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-09
 
+- Checked: T-28, the first monthly cost check (R-059): no charge, no limit
+  reached, at most 10 deploys a day. Found the timer (R-020) broken since
+  T-29; fixed in `bok1c4/prtf` pull request 65, open.
 - Decided: amendment S-15 approved by the owner in chat ("Approve S-15"),
   with the proposed wording; OQ-063 resolved. Built in `bok1c4/prtf` pull
   request 64, merged at the owner's word ("Merge #64") after its own checks
