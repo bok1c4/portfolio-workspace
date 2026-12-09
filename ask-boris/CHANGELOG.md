@@ -6,8 +6,8 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 - Changed: three points from the coordinating session's review of T-22.
   - The release command reports a failed question log purge by its kind
-    and still completes, instead of failing a complete version. This is
-    design amendment S-74, for the owner.
+    and still completes, instead of failing a complete version: design
+    amendment S-74, approved by the owner ("Approve S-74").
   - A write given up at 5 seconds may still finish afterwards; a comment
     in `ask_boris/service.py` says so, because telemetry then
     under-counts it.
