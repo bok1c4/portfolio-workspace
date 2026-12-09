@@ -43,6 +43,7 @@ call, no real database, nothing deployed.
 | T-17 Go-live on the fixed checks | Merged (pull request 277): the start-up check no longer refuses stage A, and a test holds the disclosure (pull request 277). Waits on T-21 and platform's release job (S-68; OQ-043 resolved) and the owner's word | S-66, approved 2026-12-08 (OQ-085) |
 | T-20 Stage B, judged checks | Waits on a verified judge and the owner's labels (evals OQ-072) | S-64's second part, parked. After S-66 it no longer holds back going live |
 | T-21 The release command | Built (`ask_boris/release.py`, `scripts/release.sh`, tests in `tests/test_release.py`). The `release:` line and the key names are in `platform.yaml` in review (the go-live pull request), now that the service `api`, production's database and keys exist (platform's record, pull request 303); not run in production. The merge runs the first release | `python -m ask_boris.release`, run by platform's release job (its R-083, ADR-0010) before a version serves. The first release runs on that merge, not by hand with `release.yml` (S-69, approved 2026-12-09) |
+| T-22 The question log | Designed (S-71 and S-72, approved 2026-12-09); not built | The table, the serving role's rights and the purge (13-day rule); the write with the day's counts; the purge in the release command; `QUESTION_LOG`; `ask_boris.question_log` with `list`, `delete` and `purge`. Tests first. Switched on only once platform's daily purge runs, the site's pages are live, and at the owner's word |
 | T-18 Reader for the site's pages | Waits on `site` | How pages map to addresses (OQ-017 (c)) |
 
 Found while doing T-01, not in the design: the gate's `evals` and `keys`
@@ -59,12 +60,13 @@ Also to know: `platformctl railway plan` now lists a service for
 `ask-boris`. Since S-66 (SPEC.md R-039, OQ-085) it no longer waits on
 stage B: it is created at the owner's word.
 
-SPEC.md is approved, with amendments S-1 to S-34: 47 requirements. The
+SPEC.md is approved, with amendments S-1 to S-72: 48 requirements (R-048, the question log, added by S-70 and amended by S-71 and S-72 on 2026-12-09). The
 design was approved on 2026-12-05 and amended the same day (S-25, S-28).
 Contract C-006 is Active since 2026-12-06, when the site's spec was
 approved and agreed to version 0.5 (D-069). It is at version 1.0 since
 2026-12-09, the first production deploy: approved by the owner and agreed
-by the site (its S-14), with the measured wake time in C006-4.
+by the site (its S-14), with the measured wake time in C006-4. Version 1.1, the same day, adds what the question log keeps
+(C006-12) and what the page says first (C006-15), with S-70.
 
 ## Next
 
@@ -85,7 +87,8 @@ For the build:
 - The visitor's address is read on Railway since 2026-12-04; not seen for
   IPv6 (OQ-020).
 - C-006 is Active since 2026-12-06 (D-069), at version 1.0 since
-  2026-12-09. The site's origin is `https://bok1c4.com`; the service is
+  2026-12-09 and 1.1 the same day (the question log, S-70; the log stays
+  off until the site's page says what is kept). The site's origin is `https://bok1c4.com`; the service is
   reached at its Railway address, and whether the owner's domain goes in
   front is open (OQ-032).
   C-001, C-002, C-005 and C-009 are Active since 2026-12-05 (D-069); C-009
