@@ -2,6 +2,12 @@
 
 Newest first. Format is described in ../shared/CONVENTIONS.md.
 
+## 2026-12-10
+
+- Checked: T-43 for 8 GiB, read-only on the home server: memory "short"
+  as the machine runs today, disk "fits" (OQ-091). Nothing installed;
+  T-44 waits for the owner.
+
 ## 2026-12-09
 
 - Added: OQ-095 and ADR-0011: a project with two services keeps one
