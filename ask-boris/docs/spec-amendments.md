@@ -1922,10 +1922,11 @@ owner through the coordinating session ("Also we need like a log of what
 messages we have sent and answers should we have that? I guess? Send this
 to the other session make the decision"); this project recommended option
 (e) of the coordinating session's list (OQ-086). It changes R-026 and adds
-R-048. It needs, outside this spec: D-049 amended by the coordinating
-session with the owner; C-006 version 1.1, which the site must agree to;
-the site's R-043 and its page; and BRIEF.md, whose non-goal and constraint
-on stored text change with it.
+R-048. BRIEF.md changes with it ("Out of scope", "Constraints",
+"Cross-project decisions"), approved by the owner in chat with C-006 1.1
+("Approve both"). It needs, outside this project: D-049 amended by the
+coordinating session with the owner; C-006 version 1.1, which the site
+must agree to; and the site's R-043 and its page.
 
 Why: on 2026-12-09 the first live answer carried a claim its sources do
 not support. It passed every fixed check, and only a person reading it

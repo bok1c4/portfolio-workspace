@@ -12,7 +12,9 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
   - for 14 days, read only by the owner;
   - never an address, a hash or an earlier turn's text;
   - off until the site's page says what is kept.
-  Not built; it waits on D-049, C-006 1.1, the site's page and the brief.
+  BRIEF.md changes with it, approved with C-006 1.1 ("Approve both").
+  Not built; it waits on D-049, the site's agreement to C-006 1.1 and the
+  site's page.
 - Changed: C-006 is at version 1.0, with the first production deploy, as
   its "Versioning" said. Approved by the owner in chat ("Approve C-006
   1.0") and agreed by the site (its amendment S-14, approved by the owner).
