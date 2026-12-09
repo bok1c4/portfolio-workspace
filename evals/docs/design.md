@@ -1,8 +1,8 @@
 # Design: evals
 
 - Status: Approved 2026-12-05
-- Spec: approved 2026-12-04, amended 2026-12-04, 2026-12-05 and 2026-12-06
-- Last updated: 2026-12-06
+- Spec: approved 2026-12-04, amended 2026-12-04, 2026-12-05, 2026-12-06 and 2026-12-09
+- Last updated: 2026-12-09 (S-25)
 
 How the harness of SPEC.md is built. Approved by the owner in chat on
 2026-12-05. Nothing here is built yet; no code and no test exists. A point
@@ -112,12 +112,15 @@ flowchart TB
 | `runner` | Preparation, then each case once, in order; passes only the input; holds the deadline | R-005 to R-008, R-012, R-022, R-023, R-045 |
 | `checks.fixed` | The eleven fixed checks of C005-7, pure functions of case and output | R-010 |
 | `checks.judged` | Builds the judge's request from instructions, case and output; one call per judged check; reads pass or fail | R-011, R-040, R-044 |
-| `judges` | The family of every model; the candidate judges; which of them are verified, read from published measurements; the choice for a case among the verified ones | R-013, R-014, R-032, R-047 |
+| `judges` | The family of every model; the candidate judges; which of them are verified, read from published measurements; the choice for a case among the verified ones. Since S-25 a pair is verified by its two newest finished measurements, on different UTC dates, with the same model, instructions and label set digest, each at 90 percent or better with at most one owner-labelled miss; the lower agreement is shown. On a changed label set the earlier pair holds until two exist on the new set | R-013, R-014, R-032, R-047 |
 | `allowance` | Adds up units and fallback requests from the feature's reported calls and the judge's answers; the two limits; what is left of the day | R-020, R-021, R-046 |
 | `verdict` | Case, requirement and run verdicts; the exit status | R-018, R-019, R-024 |
 | `result` | Writes a C-010 result for every end of a run and validates it against the schema before it leaves | R-027 to R-031, R-036, R-042 |
 | `publish` | Adds a result file to the results place, never overwriting or removing one, and rebuilds the project's list from the files there. First it holds the file to what the workflow says it must be, and it writes the result of a job that left none | R-027, R-030, R-033, R-034, R-035, R-037, R-049 |
-| `measure` | Loads a label set, refuses a bad one, scores one judge on one check, reports agreement | R-015, R-016, R-017, R-041, R-046 |
+| `measure` | Loads a label set, refuses a bad one, scores one judge on one check, reports agreement. Since S-25 it gives the constructed and owner-labelled agreement apart, names each case's origin, and on a pair's second measurement lists the cases scored differently from the first, read from the first's published result | R-015, R-016, R-017, R-041, R-046 |
+| `labels` | Since S-25 also R-017's counts of owner-labelled cases and fails, and the owner's audit, checked against the draw | R-016, R-017 |
+| `labels.construction` | New with S-25, pure: the five checks of `by-construction/1`, the seeded choice of what to change, and the draw of the 5 audited cases. It reads `labels/methods.md` and refuses a method or version with no approval line under it | R-016, R-017 |
+| `bin/construct-labels` | New with S-25: a tool a session runs to write a draft label set from source cases and a seed. It writes constructed cases only, never an owner label or an audit verdict. Its output goes through the same checks as any set, so the tool itself is not trusted | R-016 |
 | `telemetry` | One unit of work per case through platform's helper; never changes a verdict | R-038 |
 | `docs/guide.md` and `examples/` | How to add an eval set, with a complete example that a test dry-runs | R-009, R-039 |
 
@@ -137,7 +140,8 @@ evals/
 │   ├── judges.yaml           candidate judges, in order of preference
 │   └── families.yaml         model to family, for every model platform names
 ├── judge/instructions/       one file per judged check, each with a version
-├── labels/<check>/           the owner's labelled cases, one set per check
+├── labels/<check>/           labelled cases, one set per check
+├── labels/methods.md         approved construction methods (S-25)
 ├── examples/evalset/         the guide's complete example
 ├── contracts/                C-005, C-010
 └── docs/
@@ -268,6 +272,34 @@ surprised by them:
 - **Doing nothing when nothing is stale** is R-015's since amendment S-15.
   The `evals` command of this project is wired last (T-26), when its judge
   is allowed and its labels exist.
+
+#### Two measurements and constructed labels (S-25)
+
+Since S-23 a judge is verified by two finished measurements (R-032), and a
+label set may hold constructed cases (R-016). So what is stale changes
+(T-26):
+
+- A pair is stale when, for the current judge model, instructions and
+  label set, it lacks two finished measurements on different UTC dates.
+- The `evals` job measures a stale pair at most once per UTC date. So the
+  second measurement is made by the first `evals` job on a later date.
+- What R-015 already says stays: an unfinished attempt is not repeated by
+  itself unless it stopped for a passing reason.
+
+If no merge touches `evals/` after the first measurement on a changed set,
+nothing starts the second, and the earlier pair stands without end. That
+is OQ-075.
+
+Two measurements double the cost: about 6,000 to 8,000 units for both
+checks, spread over four days at one pair a run and once a date.
+
+R-015's added record goes into the `judge_agreement` result: `labels`
+(origin counts, method, seed), `agreement_constructed` and
+`agreement_owner_labelled`, each case's `labelled_by` with its kind or the
+owner's quote, and `unstable_cases`. These are additions to C-010, so its
+version is kept, but `site` must agree before they are built (needs site).
+OQ-074 (a), whether a project's own result says its judge was verified
+partly on constructed cases, is decided with them.
 
 ### Publishing a result
 
@@ -554,6 +586,20 @@ change C-005, which is Active; `ask-boris` has agreed to both.
   decides a label, and never changes one without the owner saying so. The
   owner sees every recorded label again in the pull request before it is
   merged.
+  Since S-25 a set can also hold constructed cases. The file gains a
+  set-level `construction` block (`method`, such as `by-construction/1`,
+  and `seed`, a whole number) and a set-level `audit` list of
+  `{case, score, given, on}`, where `given` is where and in what words the
+  owner gave the verdict, as for an owner label. A constructed case has
+  `labelled_by: construction`, its `score`, its `kind`, `from` (the source
+  case's id, except for `extractive`) and the words changed: `span` and
+  `new_span`, or `sentence` and `sentence_source`, or `name` and
+  `new_name`, or `removed` and `reference_point`. An owner label stays as
+  it was. A session drafts constructed cases with `bin/construct-labels`
+  and never decides an owner label or an audit verdict.
+- **Construction methods**, `labels/methods.md`: each method's exact text,
+  with the owner's approval of that text under it (D-072). A changed text
+  is a new version.
 - **Judging instructions**, one text file per check, with a version.
 - **Results**, on the branch `eval-results`, public, never changed
   (C010-4). They hold case text, which is synthetic or published.
@@ -682,6 +728,10 @@ Operating it:
 | Platform's library is installed from another project's folder for the first time | The eval job may fail on packaging | Task T-03 tries it first, before anything is built on it (platform OQ-062 (k)) |
 | The thresholds table and requirement headings are read from Markdown | A spec that drifts from the conventions is refused | Refusal is the safe side; the error names the heading it looked for |
 | Free models change without notice | Scores move with no commit | Each result names the models; no scheduled run exists to notice sooner (owner, OQ-019) |
+| Someone tries seeds until the changes or the audit draw are easy (S-25) | Easy constructed cases, an easy audit | Any change to a constructed case changes the draw and needs new verdicts. Every set change goes through a pull request. The owner-labelled agreement is shown apart |
+| `removed_point`: the answer still states the point in other words (S-25) | A constructed fail that is really a pass | The source is owner-labelled. The audit can catch it. The construction is checked only for the words removed |
+| Planted errors are easier than real ones (S-25) | A judge looks better than it is | The owner-labelled agreement is shown apart. At most one owner-labelled miss is allowed (R-032) |
+| Two measurements double the cost (S-25) | About 6,000 to 8,000 units for both checks | Spread over four days: one pair a run, once a date |
 | History grows without limit | The site's build slows down | A result is a few hundred kilobytes at most for `ask-boris`'s 55 cases (estimate); the list is one small file. Measured after the first runs (OQ-034) |
 
 ## Task breakdown
@@ -706,14 +756,15 @@ does not start until that is settled.
 | T-13 | `telemetry` | R-038 | T-07; C-002, Active (D-069); OQ-032 |
 | T-14 | `config/families.yaml` and its test against platform's configuration | R-047 | T-03; OQ-040, the fallback model's maker |
 | T-15 | `checks.judged`: instructions, the request, the structured answer | R-011, R-012, R-040, R-044 | T-07 |
-| T-16 | `judges`: verified judges from the results place, choice by family; the test of `judges.yaml` against platform's allowed list | R-013, R-014, R-032 | T-14, T-15; C-010 (it reads published measurements); C-009 (named models) |
-| T-17 | `measure` for a named check and judge, and label set rules | R-015, R-016, R-017, R-046 | T-15; C-009 (named models); C-010 (the measurement's result) |
+| T-16 | `judges`: verified judges from the results place, choice by family; the test of `judges.yaml` against platform's allowed list. Extended by S-25: two measurements, UTC dates, the lower shown, the earlier pair on a label set change | R-013, R-014, R-032 | T-14, T-15; C-010 (it reads published measurements); C-009 (named models) |
+| T-17 | `measure` for a named check and judge, and label set rules. Extended by S-25: the label set rules of S-23, `labels.construction`, the audit, the split record | R-015, R-016, R-017, R-046 | T-15; C-009 (named models); C-010 (the measurement's result; the S-25 additions need `site`) |
 | T-18 | `publish`: place a file, rebuild the list, never overwrite or remove, make one commit; do nothing outside a publish job | R-033, R-034, R-035, R-037 | T-11 |
 | T-24 | `run` and `measure` take project, kind, commit and the attempt's start time from the workflow and write them into the result; `publish` holds a file to them, names it from them, and writes a result for a refused file | R-049 | T-11, T-18 |
 | T-25 | The usage file, and the result `publish` writes for a job that left none | R-020, R-027, R-030 | T-09, T-24 |
-| T-26 | The `evals` command of this project: measure the first stale, measurable pair, or nothing; the record of an unfinished attempt | R-015 | T-02, T-16, T-17, T-21; a judge on the allowed list (P-011) |
+| T-26 | The `evals` command of this project: measure the first stale, measurable pair, or nothing; the record of an unfinished attempt. Changed by S-25: stale until two measurements on different UTC dates; at most one measurement per pair per UTC date | R-015 | T-02, T-16, T-17, T-21; a judge on the allowed list (P-011); `site`'s agreement to the C-010 additions |
+| T-27 | `bin/construct-labels` (S-25) | R-016 | T-17; an approved method in `labels/methods.md` |
 | T-20 | `allowance.remaining()` for real | R-021 | Platform OQ-061 (b) |
-| T-21 | Draft label candidates for the two judged checks; the owner labels them in chat and the labels are recorded as given | R-016, R-017 | The owner |
+| T-21 | Label sets for the two judged checks. Changed by S-25: `ask-boris` supplies real cases (published material, or the owner's own rewrite of a logged question, D-049); the session builds the sets with T-27; the owner gives about 11 verdicts per check in chat, 6 real cases and the 5 drawn | R-016, R-017 | The owner; T-27; `ask-boris`'s real cases |
 | T-22 | First real measurement of the judge | R-015, R-041 | T-17, T-18, T-21, T-24, T-26; a judge on the allowed list (P-011); the gate changes (P-010) |
 | T-23 | First real run of `ask-boris`'s eval set and first published result | R-027, R-033 | T-01 to T-14, T-18, T-24; P-010; `ask-boris`'s eval set and entry points |
 
@@ -723,6 +774,10 @@ each model that answered (C010-11), T-13 because R-038 holds for every
 run, and T-24 because nothing may be published before `publish` holds a
 result to the job that produced it (R-049). `ask-boris`'s stage A needs exactly that slice, plus
 P-010.
+
+Order of the judge's work after S-25: the method's approval and S-25; T-17
+and T-16; T-27; `site`'s agreement to the C-010 additions; T-26; T-21;
+then T-22, the first measurement, at the owner's word.
 
 ## Amendments made with this design
 
@@ -744,6 +799,7 @@ are made in SPEC.md, C-005, C-010 and its schema; CHANGELOG.md lists them.
 | S-20 | Approved after the design, 2026-12-06 (OQ-063). A project's eval job that ended with status zero and left no result gets a `no_result` result and its publish fails; a measurement keeps the exemption of R-015 | R-027; C010-10; design, "What a failed job leaves" |
 | S-22 | Approved after the design, 2026-12-06 (OQ-071), agreed by `ask-boris` and approved by the owner in chat. A dry run sets `EVALS_DRY_RUN` to `1` while it calls the project's code and puts back what was there; a real run removes it before calling anything | R-009, R-025; C005-16 |
 | S-21 | Approved after the design, 2026-12-06 (OQ-068), wording approved by the owner in chat. Design only, no change to the spec: a run stops reporting telemetry once ending units of work has cost it more than 15 seconds | R-038, R-023; design, "Telemetry" |
+| S-25 | Approved after the design, 2026-12-09, by the owner in chat ("Approve S-25"). Design only, building S-23: the label set file's constructed cases and audit; `labels.construction`, `bin/construct-labels`; two measurements in `judges` and what is stale; the C-010 additions, which need `site`; T-16, T-17, T-21 and T-26 changed, T-27 added; OQ-075 | R-014 to R-017, R-032; design, "Measuring a judge", "Data", "Risks", "Task breakdown" |
 
 Withdrawn before approval: ending a run when the calls a feature reported
 differ from the calls the library made (ADR-0003, OQ-045).
