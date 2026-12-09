@@ -554,6 +554,9 @@ Before the setup on the home server (Part B):
 
 On the home server (Part C), the steps that need the owner's hands:
 
+- [ ] **Before T-44**: room freed on the home server for the cluster, as
+      decided on 2026-12-09 (OQ-091); the cluster can download its images;
+      and T-43 run again, answering "fits" for 8 GiB.
 - [ ] **T-44, install k3s** (about 10 minutes): the steps of
       `cluster/bootstrap/k3s.md`.
 - [ ] **T-47, back up the sealing key** (about 5 minutes), after Sealed

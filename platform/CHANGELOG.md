@@ -4,6 +4,24 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-09
 
+- Changed: the brief gains goal G-13, a project's service on the cluster
+  when the owner decides so for that project; the first is
+  `odoo-copilot`'s backend, with its audit log and index in the cluster's
+  Postgres (OQ-090). The non-goal on other projects' backends now needs
+  the owner's decision per project; the non-goal on backups covers a
+  project's data on the cluster, which a rebuild loses.
+  Decided: the owner, in chat on 2026-12-09 ("Approve G-13").
+- Changed: spec amendment S-17. R-069's memory limit is 8 GiB, not 10
+  GiB: the home server's capacity check answered "short" for 10 GiB, and
+  the owner chose to lower the limit and to free room on the home server
+  for the cluster (OQ-091). R-067: the key record says only that the
+  sealing key's backup exists and its date (OQ-089).
+  Decided: the owner, in chat on 2026-12-09 (the recommended option, to
+  lower the limit to 8 GiB; "Date only").
+- Confirmed: S-14's capacity check records only "fits" or "short", never
+  the figures measured on the home server (narrowed at the coordinating
+  session's review on 2026-12-08).
+  Decided: the owner, in chat on 2026-12-09 ("Yes, fine").
 - Added: stage 2's tasks T-38 and T-39 (docs/design-stage-2.md). The
   `reachability` workflow asks `health.bok1c4.com` every 15 minutes, and
   again 2 minutes later if needed, and fails only when both fail (R-075);
