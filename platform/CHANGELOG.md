@@ -4,6 +4,14 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-09
 
+- Added: the Neon production project `portfolio-prod` (id
+  `billowing-night-14234532`): Frankfurt, Postgres 18, database
+  `portfolio`, Postgres only, compute fixed at 0.25 CU, made like
+  `portfolio-dev` by the platform session in the owner's browser. Its roles
+  and keys are made by the setup script when the Railway service `api` is
+  created, so the serving address goes straight to Railway.
+  Decided: the owner, in chat on 2026-12-09 ("setup neon production and
+  everything else that we need").
 - Changed: the owner deleted the old Grafana tokens `portfolio-prod-otlp` and
   `portfolio-read` (in chat, "deleted."), the last keys of 2026-12-03 left at
   a provider; the handbook's two Grafana rows are ticked. Not read back by
