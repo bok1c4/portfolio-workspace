@@ -429,6 +429,28 @@ guide, `site/docs/keys.md`: one token, pasted into both environments
 `Production` and `Preview` of `bok1c4/prtf`. When it is replaced, set
 `created` on its line in `platform/keys/record.yaml` to today.
 
+### The cluster (stage 2: tunnel credentials, Grafana on the cluster, the sealing key)
+
+The cluster holds development keys until go-live (R-081), as sealed
+secrets in `platform/cluster/apps/` (design-stage-2.md, "A key on the
+cluster"). At go-live:
+
+1. **Grafana**: seal the production write token's endpoint and
+   authorization as `alloy-grafana` in place of the development ones, and
+   set `PLATFORM_ENVIRONMENT` to `production` in `apps/alloy`, `apps/health`
+   and `apps/probe`, in one pull request.
+2. **Tunnel**: `cloudflared tunnel create` a new tunnel, seal its
+   credentials, change the tunnel ID in `apps/cloudflared/config.yaml`,
+   route the public names to it, merge, and when the new tunnel answers,
+   `cloudflared tunnel delete` the old one.
+3. **Sealing key**: let the controller make a new key (delete the active
+   key's secret in `kube-system` and restart the controller), reseal every
+   sealed secret with the new public half (`sealed-secrets-cert.pem`,
+   committed), back the new key up, and delete the old backup.
+
+Each value is typed by the owner into `kubeseal`; a session sees only the
+sealed output.
+
 ### After any of the above
 
 1. In `platform/keys/record.yaml`, set that key's `created` to today. Change

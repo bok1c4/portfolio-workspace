@@ -4,6 +4,20 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-09
 
+- Added: stage 2's tasks T-38 and T-39 (docs/design-stage-2.md). The
+  `reachability` workflow asks `health.bok1c4.com` every 15 minutes, and
+  again 2 minutes later if needed, and fails only when both fail (R-075);
+  it is off behind `PLATFORM_REACHABILITY_ENABLED` until the tunnel works
+  (T-52). The owner's checklist gains Group 13, stage 2, with the owner's
+  own steps of Parts B and C (the design called it Group 11, which the
+  Neon databases had taken). key-rotation.md gains the cluster's section
+  for go-live. Not done yet: the month's reachability in the monthly
+  record (R-030), and the cluster's keys in the key record, which are
+  listed when the owner creates them at T-47 and T-48. At the coordinating
+  session's review: the checklist says the key record records only that
+  the sealing key's backup exists and its date (OQ-089, a spec change to
+  R-067 proposed); OQ-088 asks how the cluster will wait for a project's
+  eval run before deploying it.
 - Added: the first part of stage 2's build, Part A of
   `docs/design-stage-2.md` (T-33 to T-37). `cluster/`, the cluster's
   declared state: `cluster.yaml` (capacity, public addresses, images),
