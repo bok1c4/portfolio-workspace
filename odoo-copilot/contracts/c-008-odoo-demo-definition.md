@@ -85,7 +85,7 @@ it from `main` by GitOps (platform R-064, R-077).
   - **Pinning:** an image from another party is named by digest. An image
     built from this repository is named by the tree tag of its sources
     (`platform` R-076), as the cluster's check requires (R-133, as amended
-    by S-2, pending the owner).
+    by S-2, approved by the owner on 2026-12-09).
   - Whether the official `odoo` image publishes a 20.0 build is
     **pending** (a). If not, `odoo-copilot` builds its own from Odoo's
     published 20.0 sources, listed in `platform`'s images like `health`.
@@ -269,7 +269,7 @@ OQ-090).
 | Network | Odoo, Postgres, the gateway, the count store, the collector (R-122) | The same |
 | Keys | the gateway token and count-store secret under their existing names in `platform`'s key record (R-125), `ODOO_API_KEY_OC`, `ODOO_API_KEY_DI`, `OC_APP_WRITER_PASSWORD`, and the C-007 key's check value | the gateway token, the count-store secret, `OC_APP_WRITER_PASSWORD`, `ODOO_API_KEY_OC` |
 | Namespace | `odoo-copilot` | `odoo-copilot` |
-| Public address | One. `platform` proposes `copilot.bok1c4.com`, one level under the domain for the free certificate; **pending** the owner (e) | None |
+| Public address | One: `copilot.bok1c4.com`, one level under the domain for the free certificate, confirmed by the owner on 2026-12-09 ("Yes to all three") | None |
 | Network note | The two Cloudflare destinations (gateway, count store) are a design point, since a NetworkPolicy cannot name hosts | The same |
 | Port | 8080, HTTP: `/mcp` (C-007), the chat API, `/ready` (R-127) | None |
 | Cluster rights | Create reset Jobs in its own namespace only (R-122) | None |
@@ -293,10 +293,10 @@ OQ-090).
 - (c) `doc-intake`'s data file of vendors, taxes and currencies (C008-9).
 - (d) The source folders of the reset job and the backend (C008-10,
   appendix).
-- (e) The backend's public address, which C-007's C007-1 also uses:
-  `copilot.bok1c4.com`, for the owner to confirm.
+- (e) Settled: the backend's public address is `copilot.bok1c4.com`, as
+  C-007's C007-1 also says.
 - (f) Odoo 20.0's health address (C008-16).
 - (g) How a reset gives the backend's Odoo user its API access again
   (C008-14). Proposed in the design, ADR-0004.
-- (h) SPEC.md R-133 says "every image by digest". C008-1's tree tag for
-  this repository's images needs amendment S-2, put to the owner.
+- (h) Settled: R-133 names this repository's images by tree tag, by
+  amendment S-2, approved by the owner on 2026-12-09.
