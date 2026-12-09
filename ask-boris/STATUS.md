@@ -62,9 +62,9 @@ stage B: it is created at the owner's word.
 SPEC.md is approved, with amendments S-1 to S-34: 47 requirements. The
 design was approved on 2026-12-05 and amended the same day (S-25, S-28).
 Contract C-006 is Active since 2026-12-06, when the site's spec was
-approved and agreed to version 0.5 (D-069). Version 0.6, approved by the
-owner on 2026-12-06 with S-33 and S-34, answers the site's seven points
-(OQ-062) and waits on the site's agreement.
+approved and agreed to version 0.5 (D-069). It is at version 1.0 since
+2026-12-09, the first production deploy: approved by the owner and agreed
+by the site (its S-14), with the measured wake time in C006-4.
 
 ## Next
 
@@ -84,9 +84,10 @@ For the build:
   project has used the development database yet.
 - The visitor's address is read on Railway since 2026-12-04; not seen for
   IPv6 (OQ-020).
-- C-006 is Active since 2026-12-06 (D-069); version 0.6 waits on the
-  site's agreement. The site's origin is `https://bok1c4.com`; the
-  service's public address is open (OQ-032).
+- C-006 is Active since 2026-12-06 (D-069), at version 1.0 since
+  2026-12-09. The site's origin is `https://bok1c4.com`; the service is
+  reached at its Railway address, and whether the owner's domain goes in
+  front is open (OQ-032).
   C-001, C-002, C-005 and C-009 are Active since 2026-12-05 (D-069); C-009
   is at version 0.6 since 2026-12-07, which lets development send material
   the owner has published (C009-29; this project agreed). The

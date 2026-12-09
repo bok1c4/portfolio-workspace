@@ -4,6 +4,12 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-09
 
+- Changed: C-006 is at version 1.0, with the first production deploy, as
+  its "Versioning" said. Approved by the owner in chat ("Approve C-006
+  1.0") and agreed by the site (its amendment S-14, approved by the owner).
+  No rule changes its meaning. C006-4 gives the measured wake time; `{base}`
+  is the site's configuration, today the Railway address; "Open points"
+  keeps only the owner's domain (OQ-032) and a visitor on IPv6 (OQ-020).
 - Measured (T-15, at the owner's word): in production, with Railway's
   limits of 0.5 vCPU and 500 MB, a sleeping service answered the ready
   check in 3.79 seconds, twice, against 0.16 to 0.18 seconds awake. One
