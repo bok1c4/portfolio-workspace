@@ -4,6 +4,17 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-09
 
+- Changed: SPEC.md, amendment S-26: where the harness failed. When the
+  harness itself fails with an unexpected error, the command names,
+  innermost first, the module, function and line of each frame it passed
+  through, and of each error it was raised during or from, at most 30
+  frames, never the error's text or a file path; its last line still names
+  the error's kind (R-024, with a note on R-042). The wording of where the
+  kind goes was fixed after the coordinating session's review; the owner
+  approved the fix in chat ("yes"). Raised by gate run 48365224517, where
+  `ask-boris`'s run ended "the harness failed (JSONDecodeError)" after a
+  capacity refusal and the kind alone could not say where. Not built.
+  Decided: the owner, in chat on 2026-12-09 ("Approve S-26").
 - Changed: SPEC.md, amendment S-23 (OQ-072 (a), OQ-073): labels by
   construction. R-016 accepts a label made by a construction method the
   owner approved, on a case whose construction the harness checks, as well
