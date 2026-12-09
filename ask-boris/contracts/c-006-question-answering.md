@@ -5,7 +5,7 @@ what it gets back.
 
 - Contract: C-006, "Question answering: a question in, an answer with
   citations out" (../../shared/CONTRACTS.md)
-- Version: 1.0
+- Version: 1.1
 - Status in the register: **Active since 2026-12-06 (D-069)**, when the
   site's spec was approved and agreed to version 0.5. This file is the
   schema the register's "Schema location" column points to (P-006 in
@@ -51,6 +51,13 @@ what it gets back.
   said it would. No rule changes its meaning: a page that met version 0.6
   meets 1.0. C006-4 gives the measured wake time, and "The interface at a
   glance", "Versioning" and "Open points" say what is settled.
+- Amended: 2026-12-09, version 1.1, with spec amendment S-70, approved by
+  the owner in chat ("Approve both") and agreed by `site` (its amendment
+  S-16, approved by the owner, workspace pull request 331): the question
+  log. C006-12 says what the service keeps, and the new C006-15 says what
+  the page must tell a visitor first. A minor version: no request, field,
+  result or status changes. The log stays off until the site says its page
+  does what C006-15 asks.
 
 ## Purpose
 
@@ -72,7 +79,7 @@ requirements of ../SPEC.md it carries.
 ## Requirements carried
 
 From ../SPEC.md: R-002, R-004 to R-006, R-009 to R-016, R-026, R-027,
-R-030, R-031, R-037, R-038, R-040, R-042, R-044.
+R-030, R-031, R-037, R-038, R-040, R-042, R-044, R-048.
 
 ## Out of scope
 
@@ -300,9 +307,14 @@ network failure) is not a result; the page shows it as "cannot be reached".
 
 ### Text and privacy
 
-**C006-12. Nothing is stored.** (R-026; D-049)
-- The service stores no text of a question, a turn or an answer, in
-  production, anywhere.
+**C006-12. What is kept.** (R-026, R-048; D-049)
+- The service keeps, in production and for 14 days, each question as
+  typed, its rewritten form, the result and its text, the cited links and
+  the hour. It keeps no address, no hash of one, no earlier turn's text
+  and nothing that identifies the visitor. Only the owner reads it.
+- It keeps none of this until it is switched on, which happens only after
+  `site` says its page does what C006-15 asks. Until then it stores no
+  text of a question, a turn or an answer, anywhere.
 - The site MUST NOT send question, turn or answer text to any log,
   analytics event or error report (site BRIEF.md, "No stored text").
 
@@ -320,6 +332,18 @@ them wakes nothing. The file is `ask-boris/sources/example-questions.yaml`.
 It holds one key, `questions`: a list of 3 to 6 questions, each a string
 of at most 500 characters, in the order the page may show them.
 
+### What the page says
+
+**C006-15. The page says what is kept.** (R-048)
+Before a visitor's first question, the page MUST say:
+- that questions and answers are kept for 14 days so that the owner can
+  check the answers, and may be read with an AI assistant's help;
+- that no address is kept;
+- not to include personal details;
+- how to ask for one to be deleted, through the contact page.
+
+`ask-boris` switches the log on only after `site` says its page does this.
+
 ## Conformance
 
 `ask-boris`'s checks are tests in its `tests/` folder (`test_results.py`,
@@ -335,10 +359,12 @@ against the fake.
 | A request over a limit of C006-5, or with an unknown field, is `invalid_request` and reaches no model | C006-5 | ask-boris |
 | Every response of both requests, whatever its status, and the answer to the browser's preliminary request, lets the site's origin read it; a browser request from any other origin cannot read the answer; a question from such an origin, with no origin, or not declared as JSON is `invalid_request` and reaches no model | C006-2 | ask-boris |
 | The ready check reaches no model, changes no count and opens no database connection; a question sent while the index lacks the service's version is `unavailable` | C006-4 | ask-boris |
-| A marker phrase sent as a question and as a turn is found in nothing the service stored or sent to telemetry | C006-12 | ask-boris |
+| A marker phrase sent as a question and as a turn is found in nothing the service stored or sent to telemetry while the log is off; with it on, the question's phrase is only in the log and the turn's in nothing | C006-12 | ask-boris |
+| A log entry holds exactly the fields of C006-12, never the address or a hash of it, and is gone after 14 days | C006-12 | ask-boris |
 | The page shows each of the seven results, and "cannot be reached", as what it is, built against a fake service that returns each | C006-8, C006-9 | site |
 | The page keeps no turn after a reload and sends no text to analytics | C006-6, C006-12 | site |
 | The page sends nothing on a timer and does not resend on its own | C006-4, C006-11 | site |
+| Before the first question, the page says what C006-15 asks | C006-15 | site |
 
 The fake the site builds against is `python -m ask_boris.fake_service`
 (R-046). It needs only Python's standard library. `--list` prints which

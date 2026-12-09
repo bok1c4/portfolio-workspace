@@ -64,7 +64,8 @@ design was approved on 2026-12-05 and amended the same day (S-25, S-28).
 Contract C-006 is Active since 2026-12-06, when the site's spec was
 approved and agreed to version 0.5 (D-069). It is at version 1.0 since
 2026-12-09, the first production deploy: approved by the owner and agreed
-by the site (its S-14), with the measured wake time in C006-4.
+by the site (its S-14), with the measured wake time in C006-4. Version 1.1, the same day, adds what the question log keeps
+(C006-12) and what the page says first (C006-15), with S-70.
 
 ## Next
 
@@ -85,7 +86,8 @@ For the build:
 - The visitor's address is read on Railway since 2026-12-04; not seen for
   IPv6 (OQ-020).
 - C-006 is Active since 2026-12-06 (D-069), at version 1.0 since
-  2026-12-09. The site's origin is `https://bok1c4.com`; the service is
+  2026-12-09 and 1.1 the same day (the question log, S-70; the log stays
+  off until the site's page says what is kept). The site's origin is `https://bok1c4.com`; the service is
   reached at its Railway address, and whether the owner's domain goes in
   front is open (OQ-032).
   C-001, C-002, C-005 and C-009 are Active since 2026-12-05 (D-069); C-009

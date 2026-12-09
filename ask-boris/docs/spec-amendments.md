@@ -1925,8 +1925,10 @@ to the other session make the decision"); this project recommended option
 R-048. BRIEF.md changes with it ("Out of scope", "Constraints",
 "Cross-project decisions"), approved by the owner in chat with C-006 1.1
 ("Approve both"). It needs, outside this project: D-049 amended by the
-coordinating session with the owner; C-006 version 1.1, which the site
-must agree to; and the site's R-043 and its page.
+coordinating session with the owner; C-006 version 1.1, agreed by the
+site on 2026-12-09 (its S-16, approved by the owner, workspace pull
+request 331) and applied with this amendment; and the site's pages, which
+the site builds.
 
 Why: on 2026-12-09 the first live answer carried a claim its sources do
 not support. It passed every fixed check, and only a person reading it

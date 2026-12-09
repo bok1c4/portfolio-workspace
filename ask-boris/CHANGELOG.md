@@ -13,8 +13,11 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
   - never an address, a hash or an earlier turn's text;
   - off until the site's page says what is kept.
   BRIEF.md changes with it, approved with C-006 1.1 ("Approve both").
-  Not built; it waits on D-049, the site's agreement to C-006 1.1 and the
-  site's page.
+  Not built; it waits on D-049 and the site's pages.
+- Changed: C-006 is at version 1.1, approved by the owner ("Approve both")
+  and agreed by the site (its S-16). C006-12 says what the question log
+  keeps, and the new C006-15 says what the page tells a visitor first. A
+  minor version; the log stays off until the site says its page is live.
 - Changed: C-006 is at version 1.0, with the first production deploy, as
   its "Versioning" said. Approved by the owner in chat ("Approve C-006
   1.0") and agreed by the site (its amendment S-14, approved by the owner).
