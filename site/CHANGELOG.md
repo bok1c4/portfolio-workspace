@@ -4,6 +4,8 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-09
 
+- Noted: `ask-boris`'s production address, from `platform` at the owner's
+  word, the build setting slice 3 needs (docs/design.md, "The Ask page").
 - Changed: SnapSyncAi and Insightify's frontend stay private, at the owner's
   word ("lets both stay private", relayed); P-022 is `toy_store` alone, and
   the site needs no change (OQ-059).
