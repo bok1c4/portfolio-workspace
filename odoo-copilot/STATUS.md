@@ -31,8 +31,9 @@ Groundwork done for the spec, recorded in OPEN_QUESTIONS.md:
 
 ## Next
 
-- **Write the files of C-007 and C-008,** as the spec's Interfaces table
-  says, and agree them with `doc-intake` and `platform`.
+- **Agree C-007 and C-008 at version 0.1** (drafted on 2026-12-09 in
+  `contracts/`) with `doc-intake` and `platform`. Their pending points are
+  listed in each file.
 - **Write `docs/design.md`.** It is approved by the owner before any code.
 - **Other projects' approvals the spec depends on:**
   - `evals`' S-24 (OQ-027);
