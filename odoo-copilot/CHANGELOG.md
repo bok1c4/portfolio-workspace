@@ -4,9 +4,13 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-09
 
-- Added: task T-02. Configured JSON-2 transport with sanitized error codes
-  and tests for R-042 and R-114. The key-free version and health probe passed
-  on Odoo 20.0. Credentialed probes and the lifetime boundary are pending.
+- Added: task T-02. The JSON-2 client `odoo_copilot.odoo`, with its codes
+  listed and traced; `odoo_copilot.marker`, which finds the reset marker by
+  its external id `__odoo_copilot__.reset_marker`; tests for answers the fake
+  never gives (5xx, a 200 that is not JSON, redirects, names not in Odoo's
+  form); the fake now leaves archived records out of searches, as Odoo does.
+  The key-free health probe passed on Odoo 20.0. The probes that need keys
+  are pending. OQ-039 raised.
 
 - Added: task T-01. The package `odoo_copilot` with `config` (R-042), the
   project description `platform.yaml` (target `none`), `pyproject.toml`,

@@ -1,4 +1,10 @@
-"""T-02 probes for an owner-provisioned, disposable Odoo 20.0 (R-042, R-114)."""
+"""T-02 probes for an owner-provisioned, disposable Odoo 20.0 (R-042, R-114).
+
+They are skipped unless their variables are set, so the gate's tests job
+does not run them yet: a result from them is one-time evidence, recorded in
+STATUS.md with the image's digest. Which task makes them run in CI is
+OQ-039.
+"""
 
 import json
 import os
@@ -7,6 +13,7 @@ from urllib.parse import urlsplit
 
 import pytest
 
+from odoo_copilot import marker
 from odoo_copilot.config import load
 from odoo_copilot.odoo import OdooClient, OdooError
 
@@ -46,17 +53,16 @@ def test_r042_odoo20_web_health(health_url):
 
 
 def test_r114_least_privilege_user_can_read_archived_marker(live_url):
+    """The backend's path, as odoo_copilot.marker takes it: the marker's
+    external id in ir.model.data, then the archived contact by that id.
+    Nothing is given from outside but the configuration."""
     client = OdooClient(load(os.environ).odoo)
-    marker_id = int(os.environ["ODOO_T02_MARKER_ID"])
-    domain = [["id", "=", marker_id]]
-    assert client.call("res.partner", "search", domain=domain) == []
-    assert client.call(
-        "res.partner",
-        "search_read",
-        domain=domain,
-        context={"active_test": False},
-        fields=["active", "ref"],
-    ) == [{"id": marker_id, "active": False, "ref": "resetting"}]
+    marker_id = marker.find(client)
+    assert marker_id is not None, "no __odoo_copilot__.reset_marker in this database"
+    assert marker.read(client) == marker.RESETTING
+    # Archived: out of the agent's searches.
+    assert client.call("res.partner", "search", domain=[["id", "=", marker_id]]) == []
+    # Least rights: Odoo's system parameters stay closed (ADR-0005).
     with pytest.raises(OdooError, match="^access_denied$"):
         client.call("ir.config_parameter", "search", domain=[], limit=1)
 

@@ -1,4 +1,30 @@
-"""The backend's JSON-2 transport for Odoo 20.0 (R-042, R-114)."""
+"""The backend's JSON-2 transport for Odoo 20.0 (R-042, R-114).
+
+Nothing else in the package talks to Odoo (docs/design.md, module `odoo`).
+A call has a 20-second timeout, follows no redirect, and fails with an
+:class:`OdooError` that carries only a code, never Odoo's message, address
+or key (R-115).
+
+The codes, and where each is defined:
+
+- ``timeout``: no answer within 20 seconds. R-091, with R-096.
+- ``odoo_unreachable``: no connection, or a 5xx answer. R-091 (S-1).
+- ``invalid_request``: a model or method name not in Odoo's form, arguments
+  that are not JSON, or a 400 or 422 answer. R-091 (S-1).
+- ``validation_error``: Odoo's ``UserError`` or ``ValidationError``. R-091.
+- ``authentication_failed``: a 401 answer, or ``AccessDenied``; the key is
+  wrong, revoked or expired. This module.
+- ``access_denied``: a 403 answer, or ``AccessError``; the user lacks the
+  right (R-114). This module.
+- ``not_found``: a 404 answer, or ``MissingError``. This module.
+- ``invalid_response``: a 200 answer that is not JSON, a 3xx, or another
+  answer the client does not expect. This module.
+
+The last four are internal to the backend: the design's module table says
+only that errors are "mapped to codes". Each caller maps them to what it
+publishes. C-007's tools (task T-10) may refuse with R-091's codes only, so
+T-10 maps these four onto them, with its tests.
+"""
 
 import json
 import re
