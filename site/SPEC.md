@@ -46,6 +46,12 @@
 - Amended: 2026-12-09, amendment S-15, approved by the owner in chat:
   the hero says an agent answers questions about the owner's work, with a
   link to `/ask`, and ask-boris's card links to `/ask` (R-002, R-078 rule 2)
+- Amended: 2026-12-09, amendment S-16, approved by the owner in chat:
+  the site reads C-006 at version 1.1; `/privacy`, the "Ask" page and the
+  hero's line say what ask-boris's question log keeps (R-022, R-043)
+- Amended: 2026-12-09, amendment S-17, approved by the owner in chat:
+  five CVs, the AI and forward deployed one at `/resume`, each one A4 page
+  and offered as a PDF; the hero follows it (R-079, R-002, R-018)
 
 Drafted by the `site` project session on 2026-12-06 from BRIEF.md, from
 ../shared/DECISIONS.md and ../shared/CONTRACTS.md as they stand on that day,
@@ -204,6 +210,7 @@ slice 2, R-042 to R-058 to slice 3.
 - **Changed by S-4 (approved 2026-12-07).** Where this differs, docs/spec-amendments.md, S-4, takes precedence: every project in Work, grouped by category; the home page order is the hero, Work, Experience, About, Contact.
 
 - **Changed by S-15 (approved 2026-12-09).** Where this differs, docs/spec-amendments.md, S-15, takes precedence: the hero holds, before its buttons, the owner's approved line saying an agent answers questions about his work, and a link to `/ask` among its buttons; the home page sends nothing to the service.
+- **Changed by S-16 (approved 2026-12-09).** The hero's line no longer ends "and nothing is kept"; docs/spec-amendments.md, S-16, gives its text.
 
 ### R-003: Projects list
 
@@ -526,14 +533,20 @@ slice 2, R-042 to R-058 to slice 3.
 ### R-022: A privacy note
 
 - Requirement: The site shall have a page at `/privacy` that says what the
-  site counts about a visit, that questions and answers are not stored, and
-  that a conversation lives only in the visitor's browser.
+  site counts about a visit; that a conversation lives only in the
+  visitor's browser; and, as C-006 rules C006-12 and C006-15 give it, what
+  the service keeps of a question, for how long, why, that no address is
+  kept, and how to have a question deleted.
 - Why: The owner chose to keep the hosting's page-view counts with a note
-  (OQ-024). D-049 and D-059 are promises a visitor should be able to read.
+  (OQ-024). D-049, as amended, and D-059 are promises a visitor should be
+  able to read. Changed by S-16 (approved 2026-12-09).
 - Acceptance:
   - Given `/privacy`, when it is read, then it names the page-view counts
-    and who collects them, and states the two facts about questions and
-    conversations.
+    and who collects them, says the conversation lives only in the
+    visitor's browser, and holds the text on questions to ask-boris that
+    docs/spec-amendments.md, S-16, gives.
+  - Given any page, when it is read, then none says questions or answers
+    are not kept or not stored.
   - Given any page, when its footer is read, then it links to `/privacy`.
 - Verified by: test
 
@@ -869,9 +882,10 @@ slice 2, R-042 to R-058 to slice 3.
 ### R-043: The page says what a visitor should know before asking
 
 - Requirement: The "Ask" page shall state the daily limit, that answers
-  are in English, that the conversation is not kept, and link to the eval
-  results of `ask-boris`.
-- Why: D-059; BRIEF.md G-6.
+  are in English, what is kept as C-006 rule C006-15 gives it, and link to
+  the eval results of `ask-boris`.
+- Why: D-059; BRIEF.md G-6; C006-15. Changed by S-16 (approved
+  2026-12-09).
 - Acceptance:
   - Given `/ask`, when it is read before any question, then it says: 10
     questions a day, shared with every demo on the site; a follow-up counts
@@ -881,6 +895,9 @@ slice 2, R-042 to R-058 to slice 3.
     English and only about the owner's work.
   - Given the same page, when it is read, then it links to
     `/projects/ask-boris/evals` and to `/privacy`.
+  - Given the same page, when it is read before any question, then it
+    holds the text on what is kept that docs/spec-amendments.md, S-16,
+    gives, and no sentence saying that nothing is kept.
 - Verified by: test
 
 ### R-044: Example questions
@@ -1304,6 +1321,8 @@ Requirements R-070 to R-079, from docs/spec-amendments.md, S-2: every project th
 - Verified by: test (page count, order, headline); the owner's review
   of the wording
 
+- **Changed by S-17 (approved 2026-12-09).** Where this differs, docs/spec-amendments.md, S-17, takes precedence: five CVs, the owner's accepted text of 2026-12-09, each one A4 page and offered as a PDF from `/resume`, which shows the AI and forward deployed one; sections headline, where and how, Summary, Skills, Experience, Projects, Education, Languages; no Fairphone fact beyond today's `data/experience.ts`; the workspace counts recounted at build.
+
 ### R-080: A diagram opens full-window
 
 - Requirement: Every drawn diagram shall open, by a click or from the
@@ -1468,7 +1487,7 @@ Each with its entry in ../shared/CONTRACTS.md. No schema is repeated here.
 
 | Contract | Role | What the site uses it for | State |
 | --- | --- | --- | --- |
-| C-006 Question answering | Consumer | The "Ask" page (R-042 to R-058) | Active since 2026-12-06; read at version 1.0 (S-14; 0.6 by S-1 before) |
+| C-006 Question answering | Consumer | The "Ask" page (R-042 to R-058) | Active since 2026-12-06; read at version 1.1 (S-16; 1.0 by S-14, 0.6 by S-1 before) |
 | C-010 Eval result | Consumer | The eval pages (R-028 to R-041) | Proposed, format version 1; Active when this spec is approved |
 | C-001 Deployment | Consumer in part | Only the gate duty: R-024 | Active. The site writes no project description (P-009) |
 | C-002 Telemetry in | None | Nothing: the site runs no server code (R-060) | Active for others. The site asks to be removed as a consumer (P-009) |
@@ -1488,7 +1507,9 @@ own today:
   sitemap, and text readable without scripts. No contract records this
   (P-010, OQ-033).
 
-### The site's agreement to C-006, version 1.0
+### The site's agreement to C-006, version 1.1
+
+Changed by S-16 (approved 2026-12-09): the site agrees to version 1.1. No request, field, result or status changes, and the path stays `/v1`. C006-12 now says the service keeps a 14-day question log, and the new C006-15 has the page say so before a visitor's first question: R-022 and R-043 do. `ask-boris` switches the log on only after the site says its pages do.
 
 Changed by S-14 (approved 2026-12-09): the site agrees to version 1.0, in which no rule changes its meaning from 0.6 and the path stays `/v1`; its C006-4 gives the measured wake time, which settles point 6 below. The text below was written for 0.6 and holds for 1.0.
 
@@ -1603,7 +1624,7 @@ site built from them is live.
 | Requirement | Test or eval case | Status |
 | --- | --- | --- |
 | R-001 Existing pages stay | Test | Written; Tests in bok1c4/prtf#25, bok1c4/prtf#35, merged; changed for S-2 and S-4 in bok1c4/prtf#42, merged |
-| R-002 Home page leads with the AI work | Test; owner's review | Written; bok1c4/prtf#35, bok1c4/prtf#42, merged; the role line in bok1c4/prtf#44, merged, changed by S-5 in bok1c4/prtf#45, merged; the hero's line and link to `/ask` (S-15) in bok1c4/prtf#64, merged |
+| R-002 Home page leads with the AI work | Test; owner's review | Written; bok1c4/prtf#35, bok1c4/prtf#42, merged; the role line in bok1c4/prtf#44, merged, changed by S-5 in bok1c4/prtf#45, merged; the hero's line and link to `/ask` (S-15) in bok1c4/prtf#64, merged; the line changed by S-16 in bok1c4/prtf#67, merged |
 | R-003 Projects list | Test | Written; bok1c4/prtf#28, bok1c4/prtf#30, bok1c4/prtf#42, merged |
 | R-004 A page for every project | Test | Written; bok1c4/prtf#30, merged |
 | R-005 The phase shown is the phase recorded | Test | Written; bok1c4/prtf#28, bok1c4/prtf#30, merged |
@@ -1623,7 +1644,7 @@ site built from them is live.
 | R-019 Readable without scripts | Test | Written, slice 1 part; bok1c4/prtf#30, bok1c4/prtf#32, merged |
 | R-020 Follows the workspace within six hours | Test; monitoring | Written; bok1c4/prtf#27, merged, and #38 (the timer), merged |
 | R-021 No deploy when nothing changed | Test | Written; bok1c4/prtf#27, merged, and #38 (the timer), merged |
-| R-022 A privacy note | Test | Written; bok1c4/prtf#33, merged |
+| R-022 A privacy note | Test | Written; bok1c4/prtf#33, merged; what is kept of a question (S-16) in bok1c4/prtf#67, merged |
 | R-023 The MIT licence | Test | Written; bok1c4/prtf#26, merged |
 | R-024 Test gate | Test; owner's checklist | Written; bok1c4/prtf#38, merged; the hosting setting by the owner's checklist |
 | R-025 Accessibility gate | Test | Written; bok1c4/prtf#34, merged |
@@ -1644,7 +1665,7 @@ site built from them is live.
 | R-040 A list that cannot be read | Test | Written; bok1c4/prtf#47, bok1c4/prtf#48, merged |
 | R-041 From a result to its evidence | Test | Written; bok1c4/prtf#49, merged |
 | R-042 The "Ask" page | Test | Written; bok1c4/prtf#61, merged |
-| R-043 What a visitor should know before asking | Test | Written; bok1c4/prtf#61, merged |
+| R-043 What a visitor should know before asking | Test | Written; bok1c4/prtf#61, merged; what is kept (S-16) in bok1c4/prtf#67, merged |
 | R-044 Example questions | Test | Written; bok1c4/prtf#62, merged |
 | R-045 A question in the contract's form | Test against the fake | Written; bok1c4/prtf#59, merged |
 | R-046 Length of a question | Test | Written; bok1c4/prtf#60, merged |
@@ -1660,7 +1681,7 @@ site built from them is live.
 | R-056 A service that cannot be reached | Test against the fake | Written; bok1c4/prtf#59, bok1c4/prtf#61, bok1c4/prtf#63, merged |
 | R-057 An unknown kind of result | Test | Written; bok1c4/prtf#59, bok1c4/prtf#61, merged |
 | R-058 Asking only on the production site | Test | Written; bok1c4/prtf#60, merged |
-| R-059 The site costs nothing | Monitoring | Not started |
+| R-059 The site costs nothing | Monitoring | Checked 2026-12-09 (T-28, the first monthly check): Vercel Hobby, no charge, no limit reached; at most 10 deploys a day; public repository's CI |
 | R-060 No server code | Test | Written; bok1c4/prtf#25, merged |
 | R-061 Narrow screens | Test | Written; bok1c4/prtf#34, merged |
 | R-062 Keyboard | Test | Written; bok1c4/prtf#34, bok1c4/prtf#63 (the Ask page), merged |

@@ -127,14 +127,25 @@ Three things follow from that rule:
   sleeping service, about 17 for a question, waking included), which
   settles the site's last open point. `ask-boris` and the site record
   the owner's approval of 1.0 and of the site's agreement, amendment
-  S-14 (pull requests 311 and 312). Still open: whether the owner's
-  domain is put in front of the service's address (ask-boris OQ-032).
+  S-14 (pull requests 311 and 312). It is at version 1.1 since the same
+  day (ask-boris amendments S-70 to S-72, pull request 318; D-049 as
+  amended): a minor version, with no change to a request, field, result
+  or status. C006-12 says what the service's question log keeps, for at
+  most 14 days and only once switched on, and the new C006-15 says what
+  the page tells a visitor before the first question. The owner approved
+  it in the `ask-boris` session ("Approve both", "Approve S-72"), and the
+  site agreed by its amendment S-16, approved by the owner (pull request
+  331, not yet merged). The log is off until the site's pages are live,
+  `platform`'s daily purge runs and the owner says so. Still open: whether
+  the owner's domain is put in front of the service's address (ask-boris
+  OQ-032).
   It carries a question together with
   the earlier turns of the same visit, which the browser supplies (D-059);
   an answer with citations, each a source the visitor can open; the
   distinct results "does not know", "declined", "limit reached" (per
   visitor, per question, daily), "no capacity" and "invalid request"; and
-  it requires neither side to store question or answer text (D-049). The
+  it lets the service keep question and answer text only in the question
+  log of C006-12, and the site none (D-049). The
   visitor's address is the one the host reports for the connection
   (C-009), which waits on platform confirming the header.
 - **C-001, C-002, C-005 and C-009** are Active since 2026-12-05 (D-069).

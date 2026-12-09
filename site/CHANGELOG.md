@@ -4,6 +4,29 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-09
 
+- Decided: amendment S-16 approved by the owner in chat ("Approve S-16"),
+  with the proposed wording; OQ-064 resolved; the site agrees to C-006 1.1.
+  Built in `bok1c4/prtf` pull request 67, merged at the owner's word
+  ("Merge #67") after its own checks passed, and live: `/privacy`, the
+  "Ask" page and the hero say what the question log keeps.
+- Proposed: amendment S-16, from OQ-064: the site reads C-006 1.1, and
+  `/privacy`, the "Ask" page and the hero say what ask-boris's question
+  log keeps, before it is switched on; wording for the owner.
+- Done: amendment S-17 built in `bok1c4/prtf` pull request 66, merged at
+  the owner's word ("Merge #66") after its own checks passed, and live: the
+  AI and forward deployed CV at `/resume`, the systems, backend, full-stack
+  and web CVs at `/resume/<name>`, and all five as one-page PDFs printed at
+  each build. The hero and the page title follow the AI CV, and the counts
+  line is recounted at each build.
+- Decided: amendment S-17 approved by the owner in chat ("Approve S-17"),
+  with the proposed second line; OQ-065 resolved.
+- Proposed: amendment S-17, from OQ-065: five CVs, the AI and forward deployed
+  one at `/resume`, all five as one-page PDFs; the hero follows it; the
+  workspace counts recounted at build.
+- Checked: T-28, the first monthly cost check (R-059): no charge, no limit
+  reached, at most 10 deploys a day. Found the timer (R-020) broken since
+  T-29; fixed in `bok1c4/prtf` pull request 65, merged at the owner's word
+  and live.
 - Decided: amendment S-15 approved by the owner in chat ("Approve S-15"),
   with the proposed wording; OQ-063 resolved. Built in `bok1c4/prtf` pull
   request 64, merged at the owner's word ("Merge #64") after its own checks

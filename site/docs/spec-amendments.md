@@ -886,3 +886,110 @@ to `/ask` beside its page, as the rule allows for a demo; no other card changes.
 
 - Acceptance: given Work, when ask-boris's card is read, then it links to `/ask`; no other card does.
 - Verified by: test.
+
+## S-16: the site reads C-006 at version 1.1, and says what the question log keeps
+
+- Status: Approved 2026-12-09, by the owner in the site session's chat ("Approve S-16"), with the proposed wording, from
+  OQ-064.
+- Why: `ask-boris` will keep a short log of questions and answers, which the owner approved in `ask-boris`'s chat
+  ("Approve S-70"; "Approve both"; its S-70, workspace pull request 318). C-006 version 1.1 says so: C006-12 is
+  rewritten (the service keeps, for 14 days, each question as typed, its rewritten form, the result with its text and
+  cited links, and the hour; no address, no hash of one, no earlier turn's text, nothing that identifies the visitor;
+  only the owner reads it), and a new C006-15 requires the page to say what is kept before a visitor's first question.
+  `ask-boris` switches the log on only after the site says its page does. No request, field, result or status
+  changes, and the path stays `/v1`. Three places of the site say today that nothing is kept: R-022 (`/privacy`),
+  R-043 (the "Ask" page), and the hero's line of S-15. Each would become untrue once the log is on.
+- Changes: the C-006 row under "Interfaces" and the agreement's version; R-022; R-043; the hero's line of S-15. R-048
+  holds: the page itself still keeps the conversation only in its memory. R-065 holds: the site sends no question or
+  answer text anywhere but to the service.
+- Order (C006-15): the site ships these pages and tells `ask-boris`; only then may the owner switch the log on. Until
+  then the pages say more is kept than is, which is the safe direction.
+
+**Interfaces, the C-006 row** (changed): "read at version 1.1 (S-16)". The site agrees to version 1.1.
+
+**R-022** (changed): `/privacy` says what the site counts about a visit; that the conversation lives only in the
+visitor's browser; and, as C006-12 and C006-15 give it, what the service keeps of a question, for how long, why, that
+no address is kept, and how to have a question deleted. Proposed text for `/privacy`, for the owner's approval:
+
+> **Questions to ask-boris.** The service that answers keeps each question and its answer for 14 days, so Boris can
+> check the answers are right, sometimes with the help of an AI assistant. It keeps the question as you typed it, the
+> answer and its sources, and the hour, and nothing that identifies you: not your address, nor anything derived from
+> it. After 14 days they are deleted. To have one deleted sooner, write through the contact page with roughly what you
+> asked and when. The site itself sends your questions nowhere else.
+
+**R-043** (changed): the "Ask" page states, before any question, the daily limit, that answers are in English, what is
+kept as C006-15 gives it, and links to the eval results and to `/privacy`. "that the conversation is not kept"
+becomes, for the owner's approval:
+
+> Questions and answers are kept for 14 days so Boris can check the answers are right, sometimes with the help of an
+> AI assistant. Your address is not kept. Please don't include personal details. To have a question deleted, write
+> through the contact page with roughly what you asked and when.
+
+**The hero's line (S-15)** (changed): it no longer ends "and nothing is kept"; what is kept is said on the "Ask" page
+before asking and on `/privacy`. Proposed, for the owner's approval:
+
+> Ask an agent about my work: it answers from my public repositories and documents, with citations. In English, 10
+> questions a day.
+
+- Acceptance:
+  - Given `/ask`, when it is read before any question, then it holds the R-043 text above, and no sentence saying that
+    nothing is kept.
+  - Given `/privacy`, when it is read, then it holds the R-022 text above.
+  - Given the home page, when the hero is read, then its line is the one above.
+  - Given any page of the site, when it is read, then none says questions or answers are not kept or not stored.
+- Verified by: test.
+- Not legal advice, as `ask-boris`'s draft notes: visitors from the EU bring the GDPR, and whether `/privacy` needs more
+  (a named controller, for one) is the owner's to check.
+
+## S-17: five CVs, the AI one at `/resume`; the hero follows it
+
+- Status: Approved 2026-12-09, by the owner in the site session's chat ("Approve S-17"), with the proposed second
+  line, from OQ-065.
+- Asked: by the owner in the CV-rework session's chat on 2026-12-09, relayed: "okay we should update the cv's on
+  bok1c4.com", then, choosing what the site serves, "AI first, all five (Recommended)": `/resume` shows the AI and
+  forward deployed version, and all five (AI, systems, backend, full stack, web) are offered as PDF downloads. The five
+  texts, as the owner accepted them that day, and their sources are recorded in the site repository's
+  `CONTENT_REVIEW.md`. Chosen by the owner in the site session's chat the same day: "Site at today's
+  level" (Fairphone), "Hero follows the AI CV", "Recount at every build".
+- Changes: R-079 (what `/resume` and its PDFs hold); R-002's role line (S-5), with the page title and the sharing image;
+  R-018 (the new pages). S-5's order of Work, systems first, holds. R-076 holds.
+
+**R-079** (changed):
+
+- Requirement: The site shall offer five CVs, each the owner's accepted text of 2026-12-09, each fitting one A4 page:
+  AI and forward deployed at `/resume`, and systems, backend, full stack and web at `/resume/systems`,
+  `/resume/backend`, `/resume/full-stack` and `/resume/web`. `/resume` links each of the five as a PDF download, its own
+  first. Each holds, in this order: the name and its headline; where and how the owner works and the site's contact
+  line; Summary; Skills; Experience; Projects; Education; Languages.
+- Fairphone (R-076, the owner's choice "Site at today's level"): no CV of the site states a fact about the owner's
+  work at Fairphone beyond what `data/experience.ts` in the site's repository states on 2026-12-09. A sentence on how
+  the owner works there, such as the owner's use of AI across the delivery loop, is not a fact about Fairphone's
+  systems and may stay.
+- The counts on the portfolio-workspace line are recounted at every build from the workspace copy and GitHub's public
+  API: decisions and contracts as the rows of the registers in `shared/DECISIONS.md` and `shared/CONTRACTS.md`; tests as
+  the test functions in the workspace's test files; merged pull requests from GitHub's public search, with no key. If
+  GitHub does not answer, the build uses the last count written in the site's repository and does not fail. Each count
+  is shown as written, or rounded down ("over 1,900").
+- Insightify appears with "app private" and links only website-scraper and Message-Queue (S-11); SnapSyncAi appears in
+  none. Nothing on any CV is in the site's private-name list (R-076's check).
+- Acceptance:
+  - Given each of the five PDFs, when it is opened, then it has exactly one page.
+  - Given `/resume`, when it is read, then its headline is "Software Engineer · AI Engineer · Forward Deployed
+    Engineer", its sections are in the order above, and it links all five PDFs.
+  - Given any of the five, when its Fairphone part is read, then each statement is in today's `data/experience.ts`, or
+    is about how the owner works.
+  - Given a build, when the portfolio-workspace line is read, then its counts are those of the built workspace commit,
+    or the last written count for pull requests when GitHub did not answer.
+  - Given any statement on any CV, when the site repository's `CONTENT_REVIEW.md` is read, then its source is recorded
+    there (the five texts of 2026-12-09, accepted by the owner).
+- Verified by: test (page count, order, headline, links, counts, the Fairphone statements); the owner's review of the
+  wording.
+
+**R-002, the role line** (changed, from S-5): the hero, the page title and the sharing image follow the AI CV.
+
+- Tagline: "Software Engineer · AI Engineer · Forward Deployed Engineer".
+- The hero's second line, approved by the owner: "For AI engineer and forward deployed engineer roles ·
+  also systems, backend and full-stack".
+- Acceptance (changed): given the hero, its tagline equals `/resume`'s headline.
+
+**R-018** (changed): the sitemap lists `/resume/systems`, `/resume/backend`, `/resume/full-stack` and `/resume/web`.
