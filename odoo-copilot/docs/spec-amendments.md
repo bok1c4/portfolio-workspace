@@ -36,7 +36,8 @@ is changed (D-019). Newest last.
 
 ## S-3: Two namespaces on the cluster (R-122)
 
-- Status: Proposed 2026-12-09, not approved
+- Status: Approved 2026-12-09 by the owner ("Approve S-3", in this project's
+  chat), applied to SPEC.md
 - Raised by: the coordinating session's review, after C-008 version 0.2
   (C008-0) took `platform` stage 2's security finding.
 - Change: R-122's opening and first two limits become:

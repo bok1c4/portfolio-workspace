@@ -4,7 +4,8 @@
 - Brief: approved 2026-12-09
 - Last updated: 2026-12-09
 - Amended: 2026-12-09, S-1 and S-2 (docs/spec-amendments.md), approved by
-  the owner ("Yes to all three")
+  the owner ("Yes to all three"); S-3, approved by the owner ("Approve
+  S-3")
 
 Written by the `odoo-copilot` project session on 2026-12-09 from the approved
 BRIEF.md, the answers in OPEN_QUESTIONS.md, and the answers of `platform`,
@@ -1106,8 +1107,10 @@ requirements.
 
 #### R-122: Isolated on the home server
 
-- Requirement: The project's services on the cluster shall run in their own
-  namespace, with these limits:
+- Requirement: The project's backend and index-build job shall run in their
+  own namespace, `odoo-copilot`. Odoo, its Postgres and the reset job run in
+  a namespace of their own, `odoo` (C-008, C008-0). Both are held to these
+  limits:
   - network access, for the backend and the index-build job, only to Odoo,
     the project's Postgres, the model gateway, platform's count store and
     the telemetry collector. Platform's library reserves every model call,
@@ -1115,12 +1118,18 @@ requirements.
     OQ-088 (j) and OQ-090 (b));
   - network access, for the reset job, only to Odoo, the project's Postgres
     and the telemetry collector. The seed generator calls no model;
-  - no rights on the cluster's API beyond creating its own reset jobs;
+  - rights on the cluster's API: none, except, for the backend in `odoo`,
+    `get` on the reset CronJob by its name and `create` on Jobs, admitted
+    only as C008-0's admission policy says;
   - stated memory limits.
-- Why: the coordinating session's condition 2.
+- Why: the coordinating session's condition 2; `platform` stage 2's check of
+  C-008 (S-3).
 - Acceptance:
   - Given the backend's pod, when it tries to reach any other address or
     any other cluster resource, then it is refused.
+  - Given the backend's service account, when it tries to create in `odoo`
+    a Job with another image, command or name, or to read a secret there,
+    then it is refused (S-3).
 - Verified by: test
 
 #### R-123: The audit log in its own database

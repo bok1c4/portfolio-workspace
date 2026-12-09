@@ -4,6 +4,9 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-09
 
+- Decided: spec amendment S-3 (R-122: two namespaces, `odoo-copilot` and
+  `odoo`, and the backend's narrow right in `odoo`) approved by the owner
+  ("Approve S-3"). SPEC.md follows.
 - Decided: spec amendments S-1 (R-091 gains `odoo_unreachable` and
   `invalid_request`) and S-2 (R-133: this repository's images by tree tag)
   approved, and the backend's address `copilot.bok1c4.com` confirmed, by the
