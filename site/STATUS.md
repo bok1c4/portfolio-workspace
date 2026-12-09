@@ -47,6 +47,18 @@ at `/resume`, the other four at `/resume/<name>`, and each is printed at build
 to a one-page PDF; the build fails if one runs over. The hero and the page
 title follow the AI CV, and the CVs' counts line is recounted at each build.
 
+Done on 2026-12-09: T-28, the first monthly cost check (R-059), at the
+owner's word ("run the T-28 cost check"). Vercel's usage page: the Hobby plan,
+which has no billing cycle and no charge, no limit reached; Fast Data
+Transfer 179.59 MB of 100 GB, Fast Origin Transfer 107.46 MB of 10 GB, CDN
+requests 15,491 of 1,000,000; the site is built in GitHub Actions and
+uploaded prebuilt. Deploys: at most 10 a day from 2026-12-06 to 2026-12-09,
+under 30. CI: `bok1c4/prtf` is public, so its Actions minutes cost nothing.
+No other provider: the fonts are in the repository since pull request 57.
+Found during it: the timer (R-020) had stopped at 11:32 UTC, since T-29
+made its script import a package its job does not install; fixed in pull
+request 65, merged at the owner's word and live.
+
 Done on 2026-12-09 in `bok1c4/prtf`: amendment S-15, the hero tells visitors
 that the agent exists and links to `/ask`, and ask-boris's card links to it
 (pull request 64, merged and live).
@@ -121,8 +133,5 @@ Vercel login, and the same code built in 35. The site repository's
   by amendment S-14 (workspace pull request 312).
 - C-014 has no file yet; it waits on what `ask-boris` needs (OQ-033).
 - For building slice 2: the results root (OQ-017, SQ-019).
-- Slice 3's T-28: the owner's monthly cost check (R-059), now that the
-  "Ask" page is live. The service's address is
-  `https://api-production-88869665.up.railway.app`, Railway's generated
-  domain; a custom domain in front would change it (a rebuild).
+- The next monthly cost check (R-059), in January 2027.
 - For R-027: how the uptime figure reaches the site (OQ-032).

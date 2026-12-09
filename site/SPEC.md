@@ -1681,7 +1681,7 @@ site built from them is live.
 | R-056 A service that cannot be reached | Test against the fake | Written; bok1c4/prtf#59, bok1c4/prtf#61, bok1c4/prtf#63, merged |
 | R-057 An unknown kind of result | Test | Written; bok1c4/prtf#59, bok1c4/prtf#61, merged |
 | R-058 Asking only on the production site | Test | Written; bok1c4/prtf#60, merged |
-| R-059 The site costs nothing | Monitoring | Not started |
+| R-059 The site costs nothing | Monitoring | Checked 2026-12-09 (T-28, the first monthly check): Vercel Hobby, no charge, no limit reached; at most 10 deploys a day; public repository's CI |
 | R-060 No server code | Test | Written; bok1c4/prtf#25, merged |
 | R-061 Narrow screens | Test | Written; bok1c4/prtf#34, merged |
 | R-062 Keyboard | Test | Written; bok1c4/prtf#34, bok1c4/prtf#63 (the Ask page), merged |
