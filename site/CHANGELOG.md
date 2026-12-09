@@ -4,6 +4,9 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-09
 
+- Proposed: amendment S-18, from OQ-066: the CVs list the workspace's
+  projects by name, not the workspace, and drop the e-commerce platform,
+  rpg-campaign-manager, Rootkit and fp-arena; no CV has the counts line.
 - Decided: amendment S-16 approved by the owner in chat ("Approve S-16"),
   with the proposed wording; OQ-064 resolved; the site agrees to C-006 1.1.
   Built in `bok1c4/prtf` pull request 67, merged at the owner's word
