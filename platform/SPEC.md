@@ -43,7 +43,10 @@
   12 days");
   2026-12-09, change S-19: the new requirement R-085, a version is
   verified for all it carries, and a sentence in R-004, R-005 and R-083
-  (OQ-093), approved by the owner in chat ("Approve S-19")
+  (OQ-093), approved by the owner in chat ("Approve S-19"); 2026-12-09,
+  change S-21 to R-001: one project description per service (ADR-0011,
+  OQ-095), approved by the owner in chat ("Approve S-21"); in effect once
+  every C-001 consumer agrees and `evals` changes C-005
 
 This spec covers the minimal platform, goals G-1 to G-4 of BRIEF.md, and
 goal G-12, databases (added 2026-12-06, S-10), and stage 2's goals G-8,
@@ -210,11 +213,15 @@ own requirements when their turn comes. See "Out of scope".
 
 **Deploy path (G-1)**
 
-### R-001: One project description
+### R-001: One project description per service
 
-- Requirement: The system shall deploy a project using only that project's
-  description, kept in the project's own folder.
-- Why: G-1, "a project describes itself once".
+- Requirement: The system shall deploy each of a project's services using
+  only that service's description, kept in the project's folder:
+  `<project>/platform.yaml` for a project with one service, or
+  `<project>/<service>/platform.yaml`, one level down, for each service of
+  a project with more than one (amended 2026-12-09, S-21; ADR-0011).
+- Why: G-1, "a project describes itself once"; `doc-intake`'s review app
+  and backend (its R-070).
 - Acceptance:
   - Given a project with a valid description, when its deploy runs, then the
     service is deployed with no setting taken from anywhere outside the
@@ -222,7 +229,22 @@ own requirements when their turn comes. See "Out of scope".
   - Given a project whose description is missing or invalid, when its deploy
     runs, then nothing is deployed and the run reports what is wrong with the
     description.
+  - Given a project that has both `<project>/platform.yaml` and a
+    `<project>/<part>/platform.yaml`, or a `<part>` that is not its
+    `service`, or two descriptions naming the same `service`, or more than
+    one naming `evals` or `release`, when it is checked, then it is refused
+    and the check names the files.
+  - Given a project with descriptions per service, then its `SPEC.md`, eval
+    set, `pyproject.toml` and `requirements.lock` stay at `<project>/`; the
+    gate runs each service's tests and the project's one eval run and one
+    release from `<project>/`.
+  - Given a change anywhere under `<project>/`, when it is merged, then
+    every service of the project counts as touched and is redeployed after
+    its checks pass, `doc-intake`'s review app on a change to its backend
+    included (ADR-0011 decision 4).
 - Verified by: test
+- Depends on: every C-001 consumer's agreement, and `evals`' change to
+  C-005 on where a per-service project's eval set sits (OQ-095).
 - Depends on: C-001 (form of the description, not yet defined).
 
 ### R-002: Deploy from Git
@@ -1836,7 +1858,7 @@ No test exists yet: nothing may be written before the design is approved.
 
 | Requirement | Test or eval case | Status |
 | --- | --- | --- |
-| R-001 One project description | Tests named `TestR001...` in `internal/description` and `cmd/platformctl` | Partly: description checks tested; deploying from it not yet built |
+| R-001 One project description per service | Tests named `TestR001...` in `internal/description` and `cmd/platformctl` | Partly: description checks tested for one description per project; descriptions per service (S-21) not built; deploying from it not yet built |
 | R-002 Deploy from Git | Workflow `gate.yml` runs on pull requests and on pushes to `main` | Partly: the workflow is written and awaits merge; deploying from `main` needs Railway set up (T-18) and the Vercel step |
 | R-003 Hosting target | Tests named `TestR003...` in `internal/description`; for S-15, `TestR003S15...` and the examples `valid-none.yaml` and `invalid-none-memory-budget.yaml` | Partly: unsupported target, the Vercel rules and target none (S-15) tested; serving from each host not yet built |
 | R-004 Test gate | Tests named `TestR004...` in `internal/changed`, `cmd/platformctl` and `internal/gateworkflow`; the `tests` and `gate` jobs of `gate.yml` | Partly: tests pass and the workflow awaits merge; blocking a merge needs branch protection (after the repository is public), blocking a deploy needs Railway |
