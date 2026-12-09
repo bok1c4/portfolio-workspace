@@ -129,6 +129,18 @@ owner's.
     - a safety case names the safety requirement alone, because a case counts for every requirement it names;
     - the independent read of `written` becomes a requirement of its own;
     - case isolation and units per case are OQ-032.
+  Note (2026-12-09): `evals` reviewed SPEC.md's eval plan. Its findings:
+  - the plan did not fit the run's 1,000 units, by about an order of magnitude;
+  - the harness cannot remove Odoo at the end of a run;
+  - several cases and "Verified by" lines did not match.
+
+  It drafted S-24 for C-005 and C-010. The eval plan was reworked to fit:
+  - tests with a fake model prove what code enforces;
+  - 36 cases (8 agent, 2 import, 26 retrieval) measure what only a real model shows;
+  - at most three tools per model call (R-103);
+  - the project's own eval script (R-130).
+
+  The new thresholds wait for the owner's word.
 - **OQ-028** (2026-12-09) Which parts of this project are written in Go and which in Python? D-001 says Go for services outside the AI layer. D-053 makes platform's model library Python only. Odoo itself is Python. For the design.
 - **OQ-029** (2026-12-09, raised in the coordinating session's review) What does one visitor's writing show to the next? There is one shared database. A visitor can create and edit records and import an uploaded file. G-1 answers every later visitor from live data, and a public page lists recent actions. So text one visitor types or uploads can be read by others until the reset. That text may be personal data or abuse.
   Open:
