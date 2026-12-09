@@ -1292,11 +1292,10 @@ These come from `platform`'s answer to OQ-030. Each cites it.
   - Given a runner with Docker and the pulled images, when the script runs,
     then it completes a run with no service provided by the gate.
 - Verified by: test
-- Needs S-24's change to C005-10. Also needs `platform`'s answer of
-  2026-12-09 carried out: `evals`' install step pulls the listed images and
-  refuses one not pinned by digest, and the eval step's and job's time limits
-  are raised to 45 and 60 minutes. Both are changes to the gate, made at the
-  owner's word in `platform`'s chat once this spec is approved.
+- Needs S-24's change to C005-10, and `evals`' install step pulling the
+  listed images (S-24). Met: the gate's eval step allows 45 minutes and its
+  job 60, and a project's eval command may start what it needs before the
+  harness (`platform` pull request 329, merged 2026-12-09).
 
 #### R-131: No key enters the containers
 
