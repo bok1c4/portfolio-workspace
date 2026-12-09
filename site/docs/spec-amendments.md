@@ -894,8 +894,8 @@ to `/ask` beside its page, as the rule allows for a demo; no other card changes.
 - Asked: by the owner in the CV-rework session's chat on 2026-12-09, relayed: "okay we should update the cv's on
   bok1c4.com", then, choosing what the site serves, "AI first, all five (Recommended)": `/resume` shows the AI and
   forward deployed version, and all five (AI, systems, backend, full stack, web) are offered as PDF downloads. The five
-  texts, as the owner accepted them that day, were written for the site in its notes folder
-  (`cv-five-versions-2026-12-09.md`). Chosen by the owner in the site session's chat the same day: "Site at today's
+  texts, as the owner accepted them that day, and their sources are recorded in the site repository's
+  `CONTENT_REVIEW.md`. Chosen by the owner in the site session's chat the same day: "Site at today's
   level" (Fairphone), "Hero follows the AI CV", "Recount at every build".
 - Changes: R-079 (what `/resume` and its PDFs hold); R-002's role line (S-5), with the page title and the sharing image;
   R-018 (the new pages). S-5's order of Work, systems first, holds. R-076 holds.
