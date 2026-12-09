@@ -4,6 +4,14 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-09
 
+- Changed: go-live switches. The production count store `counts-prod` was
+  deployed and verified by `cloudflare-prod` (gate run 48186357822, after
+  the development share reset at 00:00 UTC; its first attempt saw a 404 from
+  the brand-new Worker on the wrong-secret check and passed when re-run).
+  `PLATFORM_MONTHLY_ENABLED` is set to `true`, so the monthly record first
+  runs on 2027-01-07 and needs December's figures in `costs/manual.yaml`.
+  Decided: the owner, in chat on 2026-12-09 ("run it now"; "Yes, turn it
+  on").
 - Fixed: `cloudflare-prod` never ran. Its condition used `success()`, which
   GitHub makes false when any job further up the chain was skipped, and
   `evals` hangs below `judge`, skipped until `evals` names its command

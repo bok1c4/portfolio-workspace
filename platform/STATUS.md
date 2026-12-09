@@ -1,6 +1,6 @@
 # Status: platform
 
-- Last updated: 2026-12-08
+- Last updated: 2026-12-09
 - Phase: Build
 
 | Gate | State |
@@ -10,7 +10,7 @@
 | Design document | `docs/design.md` approved 2026-12-03, count-store sections 2026-12-04 (ADR-0006); `docs/design-databases.md` approved 2026-12-06 (OQ-070); ADR-0007, the publish job that writes `eval-results`, accepted 2026-12-06 (OQ-075); `docs/design-stage-2.md` approved 2026-12-08 (OQ-082); ADR-0010, the release job of R-083, accepted 2026-12-08 (OQ-085) |
 | Code | Most of stage 1 is built and merged; see "Built" below. Not built: `platformctl collect` and its weekly job (T-19), the weekly checks (T-20), the runbook (T-22), the review (T-23), the Vercel deploy step (no project targets Vercel) |
 | Eval set and published result | None of its own (D-018). The gate's keyed eval step and the publish job are built; no project names an eval command yet, so neither has run for real |
-| Live deployment | The sample service `probe` on Railway since 2026-12-04 (EU West), `https://probe-production-f23fc0bd.up.railway.app`; no key, no model. The development count store `counts-dev` and gateway `portfolio-dev`. The Neon development project `portfolio-dev` (Frankfurt). Nothing in production serves visitors |
+| Live deployment | The sample service `probe` on Railway since 2026-12-04 (EU West), `https://probe-production-f23fc0bd.up.railway.app`; no key, no model. The development count store `counts-dev` and gateway `portfolio-dev`. The Neon development project `portfolio-dev` (Frankfurt). The production count store `counts-prod` since 2026-12-09, with the `portfolio-prod` gateway's route and limits applied. Nothing in production serves visitors yet |
 
 ## Contracts
 
@@ -49,8 +49,8 @@ contract is agreed with every consumer whose approved spec refers to it.
 | `PLATFORM_STORE_DEV_ENABLED` | on |
 | `PLATFORM_DAILY_ENABLED` | on since 2026-12-07; reads the production Railway key read-only (the owner's decision) |
 | `PLATFORM_WEEKLY_ENABLED` | on since 2026-12-07; same key, read-only |
-| `PLATFORM_MONTHLY_ENABLED` | off until go-live |
-| `PLATFORM_STORE_PROD_ENABLED` | off until go-live |
+| `PLATFORM_MONTHLY_ENABLED` | on since 2026-12-09 (go-live); first run on 2027-01-07 needs December's figures in `costs/manual.yaml` |
+| `PLATFORM_STORE_PROD_ENABLED` | on since 2026-12-09 (go-live); `counts-prod` deployed and verified, gate run 48186357822 |
 
 ## Stage 2
 
