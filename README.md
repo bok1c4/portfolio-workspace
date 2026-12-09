@@ -13,13 +13,16 @@ This repository is the whole workspace. Each project is a folder. The
 documents that explain why and how each thing was built sit next to the code
 they describe, and are part of what the portfolio shows.
 
-> **State on 2026-12-06.** `platform` is being built; its model access works
-> in development, its deploy path to Railway works, and its development
-> database is set up on Neon. `ask-boris` and `evals` are being built from
-> their approved designs, and the eval harness can make a real run in
-> development. `site` has an approved spec and design; its build has not
-> started. Nothing is live for visitors yet. The table under
-> [Status](#status) is kept current.
+> **State on 2026-12-09.** `ask-boris` is live at
+> [bok1c4.com/ask](https://bok1c4.com/ask) since 2026-12-09, on its fixed
+> checks, and its eval results are published. `platform` runs production on
+> Railway and Neon, with the limits enforced in its own count store. `site`
+> is live from its own repository. `evals` runs every eval set in the gate
+> and publishes each result; its judge is not verified yet, so no judged
+> check counts. `odoo-copilot` is being built from its approved design, and
+> `doc-intake` has an approved spec. The single-node cluster for the Odoo
+> demo is designed and not set up yet. The table under [Status](#status) is
+> kept current.
 
 ## What is in here
 
@@ -78,9 +81,9 @@ in the [decision log](shared/DECISIONS.md), which gives the reasoning.
 | Choice | What it means | Decision |
 | --- | --- | --- |
 | Free models only | Every model call goes through Cloudflare AI Gateway to a free model. A request is labelled simple, medium or hard and routed to a model for that label. No call may cost money, and no provider may train on what is sent. | D-025, D-042, D-043, D-052 |
-| Limits enforced by us | Each visitor gets 10 questions a day across all demos. Production may use 60 percent of each day's free allowance and development 40 percent. When a limit is reached the visitor is told so plainly. | D-047, D-048 |
-| No stored conversations | Production stores no prompt or answer text anywhere: not in a database, a log or telemetry. | D-049 |
-| Managed free tiers first | Vercel for the site, Railway for backends that sleep when idle and keep no state, Neon for Postgres and vector search, GitHub Actions for CI. A single-node cluster comes later, for the Odoo demo. | D-002, D-041 |
+| Limits enforced by us | Each visitor gets 10 questions a day across all demos. Of each day's 10,000 free model units, development and its eval runs may use 7,000 and production 3,000, while most of the work is still being built. When a limit is reached the visitor is told so plainly. | D-047, D-048 |
+| No stored conversations | Production stores no prompt or answer text in a database, a log or telemetry. One exception is decided and switched off: `ask-boris` may keep a visitor's question for 14 days, for the owner alone to read, and only while the site's privacy page says so. | D-049 |
+| Managed free tiers first | Vercel for the site, Railway for backends that sleep when idle and keep no state, Neon for Postgres and vector search, GitHub Actions for CI. A single-node cluster for the Odoo demo comes next, before `odoo-copilot` goes live. | D-002, D-024, D-041 |
 | A budget of 0 to 5 USD a month | The whole workspace runs inside it. | D-020, D-044 |
 | Evals gate deploys | Every AI feature ships with an eval set. A failed or unfinished eval run blocks the deploy, and every result is published as measured, good or bad. | D-033, D-060 |
 | Clean room | No client or employer code, data or schemas. Demo data is synthetic. | Root rule 6 |
@@ -137,18 +140,18 @@ Every project folder has the same skeleton:
 | What one project promises another | [`shared/CONTRACTS.md`](shared/CONTRACTS.md) |
 | What is still unknown | [`shared/OPEN_QUESTIONS.md`](shared/OPEN_QUESTIONS.md) and each project's `OPEN_QUESTIONS.md` |
 | Where a project stands today | Its `STATUS.md` |
-| The most complete example of the method | [`platform/`](platform/): brief, spec, design, six decision records, and the code built from them |
+| The most complete example of the method | [`platform/`](platform/): brief, spec, design, ten decision records, and the code built from them |
 
 ## Status
 
 | Project | Brief | Spec | Design | Code | Live |
 | --- | --- | --- | --- | --- | --- |
-| `platform` | Approved | Approved | Approved | In progress | Development only |
-| `evals` | Approved | Approved | Approved | In progress | |
-| `ask-boris` | Approved | Approved | Approved | In progress | |
-| `site` | Approved | Approved | Approved | Not started | |
-| `odoo-copilot` | Draft | | | | |
-| `doc-intake` | Draft | | | | |
+| `platform` | Approved | Approved | Approved | In progress | Production, stage 1 |
+| `evals` | Approved | Approved | Approved | In progress | In the gate; results published |
+| `ask-boris` | Approved | Approved | Approved | In progress | [bok1c4.com/ask](https://bok1c4.com/ask) |
+| `site` | Approved | Approved | Approved | In progress | [bok1c4.com](https://bok1c4.com) |
+| `odoo-copilot` | Approved | Approved | Approved | In progress | |
+| `doc-intake` | Approved | Approved | | | |
 | `incident-agent` | Draft | | | | |
 
 The build order is a minimal `platform`, then `ask-boris` together with
@@ -161,7 +164,8 @@ Every pull request runs the `gate` workflow in
 [`.github/workflows/`](.github/workflows/): tests for each project that
 changed, a scan for keys, and document checks. `main` is protected by it.
 
-The code that exists today is in `platform/`, `evals/` and `ask-boris/`.
+The code that exists today is in `platform/`, `evals/`, `ask-boris/` and
+`odoo-copilot/`.
 Each has a test command that runs locally with no key and no account,
 against fakes. The commands install pinned packages from the public
 package index first:
@@ -176,6 +180,10 @@ evals/bin/test.sh
 
 ```bash
 ask-boris/scripts/test.sh
+```
+
+```bash
+odoo-copilot/scripts/test.sh
 ```
 
 ## Licence
