@@ -4,6 +4,17 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-09
 
+- Changed: spec amendment S-18, new requirement R-084: a daily job runs a
+  project's agreed purge command in production with its writer key,
+  first `ask-boris`'s question log (its S-72), so that what it promises
+  to delete is deleted on a day with no traffic (OQ-092). C-011 version
+  1.1: C011-12 and C011-19 allow the daily purge, and the new C011-23
+  states the command's settings, exit statuses and output, and asks a
+  consumer to set its threshold so that a run up to a day late keeps its
+  promise; `ask-boris` agreed to the purge rules and is asked for a
+  12-day threshold. Nothing built; the switch stays off until
+  `ask-boris`'s purge is on `main` and its release has run.
+  Decided: the owner, in chat on 2026-12-09 ("Approve, ask for 12 days").
 - Changed: the gate's `evals` job allows 60 minutes and its keyed eval step
   45, up from 40 and 28, for every project. A project's eval command may now
   start what its eval set needs before it runs the harness (evals S-24;
