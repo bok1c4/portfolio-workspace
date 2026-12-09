@@ -86,7 +86,8 @@ it from `main` by GitOps (platform R-064, R-077).
     A ValidatingAdmissionPolicy, written and tested by `platform`, admits a
     Job created by the backend's service account only if it is named
     `^reset-[0-9]{10}$` and carries exactly the CronJob's image, service
-    account and volumes, with a command from this fixed set:
+    account and volumes, with its container's `args` from this fixed set.
+    The CronJob uses the same field, `args`, for `reset --all`:
     - `reset --database oc_demo`;
     - `reset --database di_demo`;
     - `reset --all`.
@@ -95,7 +96,9 @@ it from `main` by GitOps (platform R-064, R-077).
     compromised backend cannot start a pod of its own choosing, or read
     `odoo`'s keys.
   - **The one-time setup Job** in `odoo` builds the templates and the
-    roles. It is started by the owner, never by the backend.
+    roles. It is in the declared state only until the templates exist, and
+    is added again for a rebuild. While it is declared, it is counted:
+    `platform` puts the sum with it at 7,648 of 8,192 MiB. It is started by the owner, never by the backend.
 - **C008-1 Odoo.** Odoo 20.0 Community.
   - **Pinning:** an image from another party is named by digest. An image
     built from this repository is named by the tree tag of its sources
@@ -197,7 +200,7 @@ it from `main` by GitOps (platform R-064, R-077).
   | Item | Value |
   | --- | --- |
   | Image | Built from `odoo-copilot/reset/` with its Dockerfile, after its tests, and listed in `platform`'s images. The folder is **pending** `odoo-copilot`'s design (d) |
-  | Command | `reset --database oc_demo` or `reset --database di_demo`, or `reset --all` |
+  | Command | The container's `args`: `reset --database oc_demo`, `reset --database di_demo`, or `reset --all`. The image's entry point is the same for all three |
   | What it does | Drops the project database, creates it from its template, copies the template's filestore, runs the generator for the day through JSON-2 as the seed user, and sets the reset marker. The marker is an archived contact with a fixed external id, which reads `resetting` from the restore until the last step (design, ADR-0005) |
   | Nightly | A CronJob in `odoo` at `0 3 * * *` with `timeZone: Etc/UTC`, `concurrencyPolicy: Forbid` and `startingDeadlineSeconds: 3600`, running `reset --all` (R-064) |
   | Early, or by hand | A Job made from the CronJob's template, named `reset-YYYYMMDDHH`. A second one in the same hour is refused by the cluster, by name (R-066, R-067). The backend may create such Jobs only as C008-0 says |
@@ -222,7 +225,7 @@ it from `main` by GitOps (platform R-064, R-077).
   | Odoo | 384 MiB | 640 MiB |
   | Postgres | 384 MiB | 768 MiB |
   | Reset job, while it runs | 256 MiB | 384 MiB |
-  | Setup Job, once and after a rebuild, never with the reset or index-build job | 1 GiB | 1.5 GiB |
+  | Setup Job, once and after a rebuild | 1 GiB | 1.5 GiB |
 
   The backend's 384 MiB and the index-build job's 384 MiB are in the
   appendix. Together with Odoo and Postgres, the long-running containers
