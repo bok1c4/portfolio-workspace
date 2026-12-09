@@ -7,6 +7,7 @@
 - Contract: ../contracts/c-011-database-access.md, version 0.1, a draft
 - Written: 2026-12-06, at the owner's word in chat ("Yes, start design")
 - Open points: ../OPEN_QUESTIONS.md, OQ-068 and OQ-070
+- Addition 2026-12-09: "The daily purge (R-084)" below, task T-55, for spec amendment S-18 and C011-23 (OQ-092), written at the owner's word in chat ("Yes, draft it") and approved by the owner in chat the same day ("Approve, build it").
 
 Every statement about Neon below was read from Neon's own pages on
 2026-12-06. None has been seen on a real database, because none exists.
@@ -149,6 +150,58 @@ the monthly cost record beside their limits, with a cost of 0.
 When the hours are used up the database cannot be reached until the next
 period. Nothing is bought; consumers answer "unavailable" (C011-15).
 
+### The daily purge (R-084)
+
+Approved 2026-12-09 (S-18, C011-23, OQ-092; "Approve, build it"). Built in task T-55.
+
+A job `question-log-purge` in `daily.yml`, beside the other daily jobs, at
+00:05 UTC and by hand (`workflow_dispatch`), as the workflow is on `main`.
+
+- **Switches.** It runs only when `github.ref` is `refs/heads/main`,
+  `PLATFORM_DAILY_ENABLED` is `true` and a second repository variable,
+  `PLATFORM_QUESTION_LOG_PURGE_ENABLED`, is `true`. Both are the owner's to
+  turn on. The release prerequisite is complete: the purge command is
+  on `main`, and the [Ask Boris production release, attempt 2](https://github.com/bok1c4/portfolio-workspace/actions/runs/48365224517/job/148559381866)
+  created the question-log table and purged zero entries. The purge
+  switch remains off pending the owner's authorization.
+  The `production` environment allows only the branch `main`, so a run
+  started from another branch, even with its own copy of the workflow,
+  cannot read the writer key; R-084's "not on `main`, no key is read"
+  rests on that as much as on the job's condition.
+- **Environment and key.** `environment: production`. The one secret,
+  `ASK_BORIS_DATABASE_WRITER_URL_PROD`, is read only on the step that
+  runs the command, handed over as `DATABASE_WRITER_URL`, with
+  `PLATFORM_ENVIRONMENT=production`. No other secret or setting: no
+  gateway, count store or telemetry key (the command calls no model and
+  sends no telemetry). The workflow token stays read-only.
+- **Steps.** Checkout without credentials; `actions/setup-python` 3.12,
+  pinned as in the release job; install as the release job does
+  (`evals/bin/install.sh ask-boris` into `$RUNNER_TEMP/evals-venv`), with
+  no secret; then, from `ask-boris/`, `"$EVALS_VENV/bin/python" -m
+  ask_boris.question_log purge`. Its one line of output is the log.
+- **Time.** Job `timeout-minutes: 10`; the keyed step 5. The install
+  took 6 to 11 seconds in the gate's `evals` and `release` jobs for
+  `ask-boris` on three runs on 2026-12-09; the purge itself is one
+  statement on the direct address, plus the database's wake (C011-13's
+  5 seconds). The limits leave room for a slow runner or a slow wake and
+  still stop a hung connection well before the next day's run. A run
+  past either limit fails (R-084, second criterion).
+- **Failure.** Exit 1 or 2, or a timeout, fails the job, and GitHub's own
+  email reaches the owner, as for the other daily jobs.
+- **Not built.** A check that the last purge ran no more than a day ago
+  (OQ-092 (e)); with 12 days one dropped run is covered.
+
+The test `TestR084...` in `internal/gateworkflow` pins: the trigger
+(schedule and dispatch only), both switches and the `main` condition, the
+`production` environment, the one secret on the one step, no other
+secret in the job, the command and its working directory, and the two
+time limits.
+
+After the owner has authorized activation and both switches are on, use the first successful
+run on `main` to verify R-084 in production. Check that the job log shows
+the purge command's single output line verbatim and contains no database
+address or credential.
+
 ## How each requirement is met
 
 | Requirement | Met by | Task |
@@ -205,6 +258,7 @@ repository.
 | T-30 | `platformctl database usage`, the daily job, the two figures in the monthly record | R-061 | T-26; T-18 and T-19 for the workflow and the record |
 | T-31 | The guarded check in the sample service, the sleep test, the wake time from Railway | R-062 | T-27, go-live |
 | T-32 | C-011 brought to what T-26 found, agreed with `ask-boris`, put to the owner; the data register's answer for tables; the traceability table | all | T-26 to T-30 |
+| T-55 | The job `question-log-purge` in `daily.yml` and `TestR084...` in `internal/gateworkflow`; the checklist item for the switch | R-084 | the owner's approval of this addition (given 2026-12-09); the owner's separate word for the switch (`ask-boris` T-22 released, done 2026-12-09) |
 
 T-28 and the offline part of T-27 need no Neon account and can be built
 as soon as this design is approved.

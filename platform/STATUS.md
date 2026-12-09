@@ -51,6 +51,7 @@ contract is agreed with every consumer whose approved spec refers to it.
 | `PLATFORM_WEEKLY_ENABLED` | on since 2026-12-07; same key, read-only |
 | `PLATFORM_MONTHLY_ENABLED` | on since 2026-12-09 (go-live); first run on 2027-01-07 needs December's figures in `costs/manual.yaml` |
 | `PLATFORM_STORE_PROD_ENABLED` | on since 2026-12-09 (go-live); `counts-prod` deployed and verified, gate run 48186357822 |
+| `PLATFORM_QUESTION_LOG_PURGE_ENABLED` | off (unset); the daily purge of `ask-boris`'s question log (R-084, T-55), the owner's to turn on |
 
 ## Stage 2
 
