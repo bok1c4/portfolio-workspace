@@ -558,8 +558,9 @@ On the home server (Part C), the steps that need the owner's hands:
       `cluster/bootstrap/k3s.md`.
 - [ ] **T-47, back up the sealing key** (about 5 minutes), after Sealed
       Secrets first starts, with the command the session shows. Keep it
-      outside the cluster and the repository, and write in the key record
-      only where, in words only you understand.
+      outside the cluster and the repository. The key record, a public
+      file, says only that a backup exists and its date, nothing about
+      where it is (OQ-089).
 - [ ] **T-48, the tunnel and the keys** (about 20 minutes), after T-40
       and T-41:
   - [ ] `cloudflared tunnel login`, then `cloudflared tunnel create

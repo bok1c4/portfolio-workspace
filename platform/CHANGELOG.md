@@ -13,7 +13,11 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
   Neon databases had taken). key-rotation.md gains the cluster's section
   for go-live. Not done yet: the month's reachability in the monthly
   record (R-030), and the cluster's keys in the key record, which are
-  listed when the owner creates them at T-47 and T-48.
+  listed when the owner creates them at T-47 and T-48. At the coordinating
+  session's review: the checklist says the key record records only that
+  the sealing key's backup exists and its date (OQ-089, a spec change to
+  R-067 proposed); OQ-088 asks how the cluster will wait for a project's
+  eval run before deploying it.
 
 - Changed: `ask-boris`'s Railway service `api` is limited to 500 MB of
   memory and 0.5 vCPU, as the probe is (Railway's lowest steps), down from
