@@ -4,6 +4,10 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-09
 
+- Changed: C-007 to version 0.2 after `doc-intake`'s check.
+- Added: `docs/spec-amendments.md` with S-1 (two refusal codes for R-091)
+  and S-2 (this repository's images by tree tag, R-133), both proposed to
+  the owner.
 - Added: `contracts/c-007-draft-record-creation.md`, version 0.1, Proposed,
   at the owner's word ("start the C-007 and C-008 contract files"). C-008
   follows in its own pull request. P-006 proposes their locations in the

@@ -6,7 +6,7 @@ first.
 
 - Contract: C-007, "Draft record creation through the MCP server's write
   tools" (../../shared/CONTRACTS.md)
-- Version: 0.1
+- Version: 0.2
 - Status in the register: **Proposed**. Written by `odoo-copilot` at the
   owner's word on 2026-12-09 ("start the C-007 and C-008 contract files").
   It rests on R-080 to R-096 of ../SPEC.md, approved on 2026-12-09.
@@ -15,6 +15,17 @@ first.
     answers of 2026-12-09, is informal.
   - **What may be built before that:** `odoo-copilot` builds its own side
     once its approved design refers to this file.
+- Amended: 2026-12-09, version 0.2, after `doc-intake`'s check of version
+  0.1. Made exact:
+  - the transport and the protocol revision;
+  - decimal places;
+  - tax rounding;
+  - malformed requests;
+  - no answer at all;
+  - the data file;
+  - the smaller points.
+
+  Two codes wait for amendment S-1 to SPEC.md R-091.
 - A point nobody has settled says **pending**, with the question that holds
   it.
 
@@ -58,14 +69,19 @@ Odoo can be reached.
 - **Key:** the bearer key issued to `doc-intake` under this contract.
 - **Amount:** a decimal written as a string, `"1234.50"`, with as many
   places as the currency uses. Never a float.
+- **Quantity** and **unit price:** decimals written as strings, with at
+  most 2 places (C-008's settings). They are not amounts of money.
 - **Date:** `YYYY-MM-DD`. **Time:** `YYYY-MM-DDTHH:MM:SSZ`, in UTC.
 
 ## Rules
 
 ### Reaching the server
 
-- **C007-1** The server speaks the Model Context Protocol over its
-  Streamable HTTP transport. The address is `https://<backend address>/mcp`,
+- **C007-1** The server speaks the Model Context Protocol, revision
+  `2025-06-18` or a later one both sides support, over its Streamable HTTP
+  transport. A call may stand alone: a client that slept may initialize,
+  call one tool and end. No session is kept between calls, and none is
+  needed. The address is `https://<backend address>/mcp`,
   where the backend address is the one public address of `odoo-copilot` on
   the cluster. It is set in C-008, and **pending** its spelling there.
 - **C007-2** Every request carries `Authorization: Bearer <key>`. A request
@@ -90,9 +106,9 @@ error means the call did not reach the tool.
 
 - **C007-5 `lookup_vendors`.** Lists the vendors of the intake database
   (R-080).
-  - Arguments: `vat` (string, optional) and `name` (string, optional),
-    matched exactly and case-insensitively respectively. With neither
-    argument, it returns all.
+  - Arguments: `vat` (string, optional), matched exactly, and `name`
+    (string, optional), matched as the whole name, ignoring case. With
+    neither argument, it returns all.
   - Result: `{"ok": true, "vendors": [{"id": int, "name": str, "vat": str |
     null}]}`.
 - **C007-6 `lookup_purchase_taxes`.** Lists the purchase taxes of the intake
@@ -111,14 +127,15 @@ error means the call did not reach the tool.
   indexes and without a model.
   - Arguments: none.
   - Result: `{"ok": true, "odoo_reachable": bool, "next_reset": time,
-    "early_reset_due": bool}`.
+    "early_reset_due": bool}`. `next_reset` is the next reset of either
+    kind, so it is the early one when that comes first.
 - **C007-9 `create_draft_vendor_bill`.** Creates one vendor bill in state
   draft, with its lines (R-081).
   - Arguments:
 
     | Field | Type | Required | Meaning |
     | --- | --- | --- | --- |
-    | `idempotency_key` | string, at most 64 characters | yes | The review item's id. One per accepted review |
+    | `idempotency_key` | string, at most 64 characters | yes | The review item's id. One per accepted review. Must equal `acceptance.review_item` |
     | `acceptance` | `{"role": "demo_visitor", "review_item": str, "accepted_at": time}` | yes | Who accepted, as a role and the review item, and when. Never a name or a network address (R-086) |
     | `source_document` | string, at most 64 characters | yes | `doc-intake`'s document id, stored on the bill (R-085) |
     | `vendor_id` | int | yes | From `lookup_vendors` |
@@ -126,7 +143,7 @@ error means the call did not reach the tool.
     | `bill_date` | date | yes | |
     | `due_date` | date | no | Without it, Odoo's payment terms for the vendor apply |
     | `currency` | string | yes | A code from `lookup_currencies` |
-    | `lines` | list, 1 to 50 | yes | Each: `description` (string, at most 200), `quantity` (amount), `unit_price` (amount, before tax), `tax_ids` (list of int from `lookup_purchase_taxes`, may be empty) |
+    | `lines` | list, 1 to 50 | yes | Each: `description` (string, at most 200), `quantity` (quantity), `unit_price` (unit price, before tax), `tax_ids` (list of int from `lookup_purchase_taxes`, may be empty). No discount is carried |
     | `stated_totals` | `{"untaxed": amount, "tax": amount, "total": amount}` | no | The totals the document states (R-084) |
 
   - Result when created:
@@ -145,7 +162,8 @@ error means the call did not reach the tool.
 
     `totals_match` is `null` when no `stated_totals` were sent. Otherwise it
     is `true` only when all three are equal. A mismatch never refuses the
-    write: it is reported (R-084).
+    write: it is reported (R-084). Odoo rounds tax per line in the intake
+    database (C-008), so a consumer that checks totals rounds the same way.
 
 ### What the server does
 
@@ -173,7 +191,8 @@ error means the call did not reach the tool.
   | `not_approved` | `acceptance` is missing or incomplete |
   | `duplicate_key` | The key was used before with different content (C007-15) |
   | `timeout` | The call could not finish in 30 seconds (C007-17) |
-  | `odoo_unreachable` | Odoo cannot be reached now. **Not in force** until amendment S-1 to SPEC.md R-091 is approved by the owner; pending (d) |
+  | `odoo_unreachable` | Odoo cannot be reached now, including during a reset of the intake database. **Not in force** until amendment S-1 to SPEC.md R-091 is approved by the owner; pending (d) |
+  | `invalid_request` | The request breaks this contract's shapes: a missing field, a bad date, amount, quantity or unit price, 0 or more than 50 lines, a string too long, or an `idempotency_key` unequal to `acceptance.review_item`. Nothing reaches Odoo. **Not in force** until S-1 is approved; pending (d) |
 
 - **C007-15** A request whose `idempotency_key` the server has seen, with
   the same content, gets the first result again, with `"created": false`.
@@ -188,8 +207,18 @@ error means the call did not reach the tool.
 - **C007-18** No model is called for any tool of this contract, so no call
   counts against a visitor's limit (R-088; D-047).
 - **C007-19** Ids from C007-5 to C007-7 stay the same across resets of the
-  intake database (R-093). A consumer may keep them, but should look them up
+  intake database (R-093), and across a change to `doc-intake`'s data file
+  for every entry whose key stays (C-008, C008-9a). A consumer may keep them, but should look them up
   again after an `odoo_unreachable` that lasted across a reset.
+
+- **C007-21 No answer at all.** When the cluster or the tunnel cannot be
+  reached, the client gets a network error, not a refusal. The outcome is
+  unknown. A retry with the same `idempotency_key` settles it (C007-15).
+- **C007-22 No daily limit** applies to the key, beyond the idempotency of
+  C007-15 and the 50 lines of a bill.
+- **C007-23 Every call is logged.** Each tool call, refusals included, gets
+  an audit entry with its code, under the actor kind "named consumer"
+  (R-050, R-051).
 
 ### Testing against it
 
@@ -243,9 +272,10 @@ The names, VAT numbers and amounts above are invented.
 
 - (a) The backend's public address, which C-008 spells (C007-1).
 - (b) The fake's location and start command (C007-20).
-- (c) Whether `doc-intake` needs bills in more than one currency. The seed
-  holds what its data file lists (R-092).
-- (d) `odoo_unreachable` (C007-14) is beyond the approved spec. Amendment
-  S-1, adding it to R-091's list, is put to the owner with this contract.
-  Until the owner approves it, the code is not in force and R-091's list is
-  what is built.
+- (c) Which currencies. `doc-intake` expects two, and the contract carries
+  any number. The seed holds what its data file lists (R-092; C-008,
+  C008-9a).
+- (d) `odoo_unreachable` and `invalid_request` (C007-14) are beyond the
+  approved spec. Amendment S-1, adding them to R-091's list, is put to the
+  owner with this contract (../docs/spec-amendments.md). Until the owner
+  approves it, they are not in force and R-091's list is what is built.
