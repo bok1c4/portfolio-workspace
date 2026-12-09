@@ -16,6 +16,16 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
   (platform OQ-095). Agreed by `ask-boris`, `odoo-copilot` and
   `doc-intake` on 2026-12-09, through the coordinating session.
   Decided: the owner, in chat on 2026-12-09 ("Approve C-005 addition").
+- Added: `labels/methods.md`, the construction method `by-construction/1`,
+  version 1: how a constructed case is made from a source case, its five
+  kinds and what the harness checks of each, the seeded choice of what to
+  change, the mix, and the owner's audit of 5 drawn cases. In force; not
+  yet checked by the harness (T-17), and no label set uses it yet (T-21).
+  Decided: the owner, in chat on 2026-12-09, answering "Approve
+  by-construction" to a question that showed the method's exact text and
+  version alone, with no other question open (D-072 as amended). An
+  earlier "Approve it" was not counted, since another question with that
+  answer was still open.
 - Changed: docs/design.md, amendment S-25, design only: how S-23 is built.
   The label set file holds constructed cases with their kind, source and
   changed words, a construction block with method and seed, and the
