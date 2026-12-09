@@ -20,6 +20,8 @@ What it reads, and nothing else (`READ_SETTINGS`):
   printed. The writer's key is never read: the serving process does not
   hold it (S-42).
 - `PORT`: where to listen, as the host sets it; 8080 when unset.
+- `QUESTION_LOG`: the question log is on only when it is exactly `on`, in
+  production (R-048; S-71). Whether it is on is printed; it is not a key.
 
 and, from the image: the passages the build wrote (`build/passages.json`,
 by `ask_boris.image`) and the recorded index version
@@ -39,10 +41,10 @@ from pathlib import Path
 
 import uvicorn
 
-from ask_boris import evals, image, service, startup
+from ask_boris import evals, image, question_log, service, startup
 from ask_boris.store import PostgresStore
 
-READ_SETTINGS = ("PLATFORM_ENVIRONMENT", "DATABASE_URL", "PORT")
+READ_SETTINGS = ("PLATFORM_ENVIRONMENT", "DATABASE_URL", "PORT", "QUESTION_LOG")
 # Contract C-006, rule C006-2.
 SITE_ORIGIN = "https://bok1c4.com"
 VERSION_FILE = Path("sources") / "index-version"
@@ -83,7 +85,9 @@ def main(
         index_version=version.strip(),
         cutoff=evals.CUTOFF,
         suggestion=evals.SUGGESTION,
+        question_log=question_log.is_on(environ),
     )
+    print(f"serve: question log: {'on' if settings.question_log else 'off'}", flush=True)
     setup()
     app = service.create_app(store, settings, process_started=started)
     run(

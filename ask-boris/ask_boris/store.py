@@ -32,6 +32,7 @@ import math
 import re
 import threading
 import time
+import uuid
 from collections.abc import Iterable, Iterator, Mapping, Sequence
 from contextlib import AbstractContextManager, contextmanager
 from dataclasses import dataclass
@@ -41,7 +42,7 @@ from typing import Protocol
 import psycopg
 from psycopg import errors
 
-from ask_boris import day_numbers, migration
+from ask_boris import day_numbers, migration, question_log
 from ask_boris.chunker import Passage
 
 _WORD = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*")
@@ -159,6 +160,24 @@ class IndexStore(Protocol):
         all when no row was ever written."""
         ...
 
+    def log_question(self, entry: question_log.Entry) -> None:
+        """Add one entry to the question log, then purge it (R-048; S-71,
+        S-72). The serving role may do this, and nothing else to the log."""
+        ...
+
+    def purge_question_log(self) -> int:
+        """Remove every entry whose hour is 12 days old or more; how many."""
+        ...
+
+    def logged_questions(self, *, since: datetime) -> list[question_log.Logged]:
+        """The entries asked at or after `since`, newest first. The writer
+        role only."""
+        ...
+
+    def delete_logged_questions(self, ids: Iterable[str]) -> int:
+        """Delete these entries; how many there were. The writer role only."""
+        ...
+
 
 @dataclass
 class _Version:
@@ -183,6 +202,7 @@ class InMemoryStore:
         self._versions: dict[str, _Version] = {}
         self._update_lock = threading.Lock()
         self._days: dict[tuple[date, str], day_numbers.Row] = {}
+        self._question_log: list[question_log.Logged] = []
 
     # --- reading -------------------------------------------------------------
 
@@ -327,6 +347,34 @@ class InMemoryStore:
                 rows.append(self._days.get((day, kind)) or _empty_row(day, kind))
             day += timedelta(days=1)
         return rows
+
+    # --- the question log (T-22) --------------------------------------------
+
+    def log_question(self, entry: question_log.Entry) -> None:
+        self._question_log.append(question_log.Logged(id=str(uuid.uuid4()), entry=entry))
+        self.purge_question_log()
+
+    def purge_question_log(self) -> int:
+        now = datetime.now(UTC)
+        kept = [
+            logged
+            for logged in self._question_log
+            if not question_log.expired(logged.entry.asked_hour, now)
+        ]
+        removed = len(self._question_log) - len(kept)
+        self._question_log = kept
+        return removed
+
+    def logged_questions(self, *, since: datetime) -> list[question_log.Logged]:
+        found = [logged for logged in self._question_log if logged.entry.asked_hour >= since]
+        return sorted(found, key=lambda logged: logged.entry.asked_hour, reverse=True)
+
+    def delete_logged_questions(self, ids: Iterable[str]) -> int:
+        wanted = set(ids)
+        kept = [logged for logged in self._question_log if logged.id not in wanted]
+        removed = len(self._question_log) - len(kept)
+        self._question_log = kept
+        return removed
 
     @contextmanager
     def exclusive(self) -> Iterator[None]:
@@ -764,6 +812,71 @@ class PostgresStore:
                 """
             )
         ]
+
+    # --- the question log (T-22) --------------------------------------------
+
+    def log_question(self, entry: question_log.Entry) -> None:
+        """One transaction: the entry, then the purge (S-71, S-72). The
+        serving role may insert and run the purge, and do nothing else."""
+        with self._transaction() as cursor:
+            cursor.execute(
+                """
+                insert into question_log (
+                    asked_hour, question, rewritten, result_kind, result_text,
+                    cited_links, earlier_turns, index_version
+                )
+                values (%s, %s, %s, %s, %s, %s, %s, %s)
+                """,
+                (
+                    entry.asked_hour,
+                    entry.question,
+                    entry.rewritten,
+                    entry.result_kind,
+                    entry.result_text,
+                    list(entry.cited_links),
+                    entry.earlier_turns,
+                    entry.index_version,
+                ),
+            )
+            cursor.execute("select purge_question_log()")
+
+    def purge_question_log(self) -> int:
+        ((removed,),) = self._fetch("select purge_question_log()")
+        return removed
+
+    def logged_questions(self, *, since: datetime) -> list[question_log.Logged]:
+        return [
+            question_log.Logged(
+                id=str(id_),
+                entry=question_log.Entry(
+                    asked_hour=asked_hour,
+                    question=question,
+                    rewritten=rewritten,
+                    result_kind=kind,
+                    result_text=text,
+                    cited_links=tuple(links),
+                    earlier_turns=turns,
+                    index_version=version,
+                ),
+            )
+            for id_, asked_hour, question, rewritten, kind, text, links, turns, version in (
+                self._fetch(
+                    """
+                    select id, asked_hour, question, rewritten, result_kind, result_text,
+                        cited_links, earlier_turns, index_version
+                    from question_log where asked_hour >= %s
+                    order by asked_hour desc, id
+                    """,
+                    (since,),
+                )
+            )
+        ]
+
+    def delete_logged_questions(self, ids: Iterable[str]) -> int:
+        wanted = [str(uuid.UUID(i)) for i in ids]
+        with self._transaction() as cursor:
+            cursor.execute("delete from question_log where id = any(%s::uuid[])", (wanted,))
+            return cursor.rowcount
 
     def record_use(self, version: str, day: date) -> None:
         with self._transaction() as cursor:

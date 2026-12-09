@@ -49,6 +49,14 @@ as they are answered. The service times its own start, from the process
 start it is told to its first ready check, and adds that time to the
 first row it writes.
 
+The question log (T-22; R-048, S-71, S-72): when `Settings.question_log`
+is on, a question written to the day's row is also logged, in the same
+connection, after the day's counts: one transaction that adds the entry
+and purges old ones. It shares the same 5 seconds. A log write that fails
+or takes longer is given up and noted in telemetry, with no text; the
+day's row stands and the response is not changed. A question that is not
+written to the day's row is not logged either.
+
 The program that reads the settings, runs the start-up checks of
 `ask_boris.startup` (T-12) and starts the server is `ask_boris.serve`
 (T-14). `server_options` holds what it must start the server with.
@@ -72,7 +80,7 @@ from starlette.requests import Request
 from starlette.responses import JSONResponse
 from starlette.routing import Route
 
-from ask_boris import day_numbers, pipeline, request, results, retriever
+from ask_boris import day_numbers, pipeline, question_log, request, results, retriever
 from ask_boris.pipeline import Outcome
 from ask_boris.results import Result
 from ask_boris.store import IndexStore
@@ -112,13 +120,15 @@ class Settings:
     `origins` are the site's origins (OQ-032). `index_version` is the
     version this build serves. `cutoff` is the retriever's (OQ-058; no
     value is chosen yet). `suggestion` is the example question a declined
-    result shows.
+    result shows. `question_log` says whether questions are logged (R-048):
+    off unless the service is told otherwise (`question_log.is_on`).
     """
 
     origins: tuple[str, ...]
     index_version: str
     cutoff: float
     suggestion: str
+    question_log: bool = False
 
 
 def setup_telemetry() -> None:
@@ -217,40 +227,72 @@ def create_app(
             handling.add_done_callback(_discard)
             _note(incoming, late=handling)
             # Counted with the calls answered by now (S-23).
-            await add_to_day(incoming, results.unavailable(), list(answered), started)
+            await add_to_day(incoming, results.unavailable(), list(answered), started, asked)
             return _answer(incoming, results.unavailable(), calls=None, seconds=clock() - started)
         try:
             outcome = handling.result()
         except Exception:  # noqa: BLE001 - shown as "unavailable", its text nowhere (R-040)
-            await add_to_day(incoming, results.unavailable(), list(answered), started)
+            await add_to_day(incoming, results.unavailable(), list(answered), started, asked)
             return _answer(incoming, results.unavailable(), calls=None, seconds=clock() - started)
         if not outcome.database_failed:
-            await add_to_day(incoming, outcome.result, outcome.calls, started)
+            await add_to_day(
+                incoming, outcome.result, outcome.calls, started, asked, outcome.rewritten
+            )
         return _answer(incoming, outcome.result, calls=_counted(outcome), seconds=clock() - started)
 
-    async def add_to_day(incoming: Request, result: Result, calls, started: float) -> None:
+    async def add_to_day(
+        incoming: Request,
+        result: Result,
+        calls,
+        started: float,
+        asked: request.Question,
+        rewritten: str | None = None,
+    ) -> None:
         """Add the question to its day's row within `write_within` seconds,
-        or give the write up; never fail the response (R-034, S-39)."""
+        and to the question log when it is on; or give the write up. Never
+        fail the response (R-034, R-048, S-39, S-71)."""
         added = day_numbers.question(now().date(), result.kind, calls, seconds=clock() - started)
         if added is None:
             return
         if start["seconds"] is not None:
             added = dataclasses.replace(added, start_range=day_numbers.time_range(start["seconds"]))
             start["seconds"] = None
+        entry = None
+        if settings.question_log:
+            entry = question_log.entry(
+                at=now(),
+                question=asked.question,
+                rewritten=rewritten,
+                result_kind=result.kind,
+                result_text=result.text,
+                cited_links=[citation.url for citation in result.citations],
+                earlier_turns=len(asked.earlier_turns),
+                index_version=settings.index_version,
+            )
 
-        def write() -> None:
+        def write() -> str | None:
             with store.opened() as opened:
                 opened.add_question(added)
+                if entry is None:
+                    return None
+                # The day's counts are written; a failed entry leaves them.
+                try:
+                    opened.log_question(entry)
+                except Exception:  # noqa: BLE001 - its text may hold an address
+                    return "failed"
+                return "written"
 
         writing = asyncio.get_running_loop().run_in_executor(None, write)
         await asyncio.wait({writing}, timeout=write_within)
         if not writing.done():
             writing.add_done_callback(_discard)
             _note(incoming, day_numbers="given_up")
+            if entry is not None:
+                _note(incoming, question_log="given_up")
         elif writing.exception() is not None:
             _note(incoming, day_numbers="failed")
         else:
-            _note(incoming, day_numbers="written")
+            _note(incoming, day_numbers="written", question_log=writing.result())
 
     application = Starlette(
         routes=[

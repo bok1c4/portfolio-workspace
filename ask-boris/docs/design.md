@@ -109,6 +109,10 @@
   ("Approve S-72"), from the review of the question log: a daily purge
   that does not depend on traffic, the 13-day rule that keeps every entry
   under 14 days, and deletion on request as part of R-048
+- Amended: 2026-12-09, change S-73, approved by the owner in chat
+  ("Approve S-73"): the purge removes entries 12 days old, not 13, so a
+  daily run up to a day late, or one dropped, still keeps every entry
+  under 14 days (C-011, rule C011-23)
 - Last updated: 2026-12-09
 - Revised: 2026-12-05, four times, after rounds of independent review. What
   changed, finding by finding, is in ../CHANGELOG.md.
@@ -292,7 +296,8 @@ Details that matter:
   adds no connection, no wake and no wait: the day's counts are written
   and committed first, then a second transaction on that connection
   inserts one row into `question_log` and calls `purge_question_log()`,
-  which deletes every entry whose hour is 13 days old or more (S-72).
+  which deletes every entry whose hour is 12 days old or more (S-72,
+  S-73).
   Both share the 5 seconds of that connection. If the log's transaction
   fails or runs out of time it is given up: the day's counts stand, the
   visitor's result is unchanged, and telemetry counts `question_log_failed`
@@ -854,7 +859,7 @@ limit before each call (C-009, rule C009-25), which is why both calls set
 | R-045 No model is named in production | No call passes `model=` | T-08 |
 | R-046 A fake of the service for the site | A program of its own, on Python's standard library only, that returns each of the seven results from a written list of question texts, and the answer of the ready check; the deployed service holds no such way. Started with `--ready-delay N` or `--question-delay N`, it answers that request no sooner than N seconds after it arrived (S-34). Its form is to be agreed with `site` (OQ-045) | T-16 |
 | R-047 Old index versions are removed | The updater removes them after a successful update, under its lock, in production by the release command (S-68); a question's retrieval records the day it used its version (S-31) | T-05, T-06, T-07, T-21 |
-| R-048 The question log | Written by the HTTP layer with the day's counts, in their connection, when `QUESTION_LOG` is `on` in production; the serving role may only insert and run the purge; the purge runs daily (a scheduled job, S-72), with each entry and with each release, removing every entry whose hour is 13 days old or more; the owner deletes an entry on request with the command; the owner reads it with `python -m ask_boris.question_log` (S-71) | T-22 |
+| R-048 The question log | Written by the HTTP layer with the day's counts, in their connection, when `QUESTION_LOG` is `on` in production; the serving role may only insert and run the purge; the purge runs daily (a scheduled job, S-72), with each entry and with each release, removing every entry whose hour is 12 days old or more; the owner deletes an entry on request with the command; the owner reads it with `python -m ask_boris.question_log` (S-71) | T-22 |
 
 Not fully met by this design, said plainly:
 
@@ -978,7 +983,7 @@ updater runs with the writer role and the serving process never runs):
 | `index_versions` | index version; passage hash; synthetic flag | The list of passages of each version. Synthetic rows exist only in development and are not part of the version's hash |
 | `index_state` | index version; when completed; units used; the last day a question was answered from it | A version is searched only once it is complete |
 | `daily_numbers` | day; result kind; count; counted calls; units; fallback answers; a count for each of 12 time ranges; start time ranges | One row per day and kind. Percentiles are read from the time ranges, so they are approximate. A view over it gives every day from the day of its first row on, with zeros for a day that has no row (S-41) |
-| `question_log` | `id` (a random UUID made by Postgres); `asked_hour` (the time cut to the hour, UTC); `question`; `rewritten` (null when declined); `result_kind`; `result_text`; `cited_links` (array of URLs); `earlier_turns` (a count); `index_version` | Production only, written only while `QUESTION_LOG` is `on`. No address, no hash of one, no earlier turn's text, no identifier. `purge_question_log()`, a function the writer role owns (`security definer`, a fixed `search_path`), deletes rows whose `asked_hour` is 13 days old or more. `asked_hour` is cut down to the hour, so it is never later than the real time; run at least once a day, by the daily purge and with each entry and each release, the rule removes every entry between 13 and 14 days after it was written, never later (S-71, S-72) |
+| `question_log` | `id` (a random UUID made by Postgres); `asked_hour` (the time cut to the hour, UTC); `question`; `rewritten` (null when declined); `result_kind`; `result_text`; `cited_links` (array of URLs); `earlier_turns` (a count); `index_version` | Production only, written only while `QUESTION_LOG` is `on`. No address, no hash of one, no earlier turn's text, no identifier. `purge_question_log()`, a function the writer role owns (`security definer`, a fixed `search_path`), deletes rows whose `asked_hour` is 12 days old or more. `asked_hour` is cut down to the hour, so it is never later than the real time; run at least once a day, by the daily purge and with each entry and each release, the rule removes every entry at most 13 days after it was written, and one run a day late or dropped still keeps it under 14 days (S-71, S-72, S-73) |
 
 About 2,461 passages on 2026-12-07 (OQ-047; S-44). Search uses exact vector
 distance over the passages of one version; at that size no approximate
@@ -1103,7 +1108,7 @@ including a hostile one; only the eval set shows what real models do
   reaches a public job log, and it prints no address or key. A session
   runs it only at the owner's word; what it prints then reaches that
   model's provider, which the page's notice allows (S-71).
-- **The daily purge** (S-72). A scheduled job in the `production`
+- **The daily purge** (S-72, S-73; C-011, rule C011-23). A scheduled job in the `production`
   environment, which already holds the writer key for the release job,
   runs `python -m ask_boris.question_log purge` once a day, so that no
   entry outlives 14 days when no question and no deploy comes. It is

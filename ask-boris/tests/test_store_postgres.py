@@ -12,13 +12,13 @@ script. The interface every store shares is proven in tests/test_store.py.
 
 import threading
 import time
-from datetime import UTC, date, datetime
+from datetime import UTC, date, datetime, timedelta
 
 import postgres_database
 import psycopg
 import pytest
 
-from ask_boris import chunker, day_numbers, store
+from ask_boris import chunker, day_numbers, question_log, store
 from ask_boris.chunker import Source
 from ask_boris.store import PostgresStore, StoreUnreachable, UpdateInProgress
 
@@ -96,13 +96,15 @@ def test_r024_s42_the_serving_role_has_exactly_the_rights_of_the_design(database
             ("daily_numbers", "SELECT"),
             ("daily_numbers", "INSERT"),
             ("daily_numbers", "UPDATE"),
+            # T-22: add an entry to the question log, and nothing else (S-71).
+            ("question_log", "INSERT"),
         ]
     )
     columns = _admin(
         database,
         "select table_name, column_name from information_schema.column_privileges "
         "where grantee = %s and table_schema = %s and privilege_type <> 'SELECT' "
-        "and table_name <> 'daily_numbers'",
+        "and table_name not in ('daily_numbers', 'question_log')",
         (postgres_database.SERVING, postgres_database.SCHEMA),
     )
     assert columns == [("index_state", "last_used")]
@@ -282,3 +284,88 @@ def test_r034_the_migration_runs_again_and_keeps_the_days_rows(database):
     store_.migrate()
     with store_.opened() as writer:
         assert sum(r.count for r in writer.day_rows()) == 1
+
+
+# --- T-22: the question log (R-048; S-71, S-72) -------------------------------------
+
+
+def _hour(days_ago=0):
+    now = datetime.now(UTC).replace(minute=0, second=0, microsecond=0)
+    return now - timedelta(days=days_ago)
+
+
+def _entry(question="How is it hosted?", hour=None):
+    return question_log.Entry(
+        asked_hour=hour or _hour(),
+        question=question,
+        rewritten="How is ask-boris hosted?",
+        result_kind="answered",
+        result_text="It runs on Railway [1].",
+        cited_links=("https://github.com/bok1c4/portfolio-workspace/blob/a/x.md#y",),
+        earlier_turns=1,
+        index_version="v1",
+    )
+
+
+def test_r048_s71_the_serving_role_logs_a_question(database):
+    with PostgresStore(database.serving).opened() as serving:
+        serving.log_question(_entry("logged by the serving role"))
+    with PostgresStore(database.writer).opened() as writer:
+        (logged,) = writer.logged_questions(since=_hour(days_ago=1))
+    assert logged.entry == _entry("logged by the serving role", hour=logged.entry.asked_hour)
+
+
+@pytest.mark.parametrize(
+    "act",
+    [
+        lambda s: s.logged_questions(since=datetime(2026, 1, 1, tzinfo=UTC)),
+        lambda s: s._fetch("select question from question_log"),
+        lambda s: s.delete_logged_questions(["00000000-0000-0000-0000-000000000000"]),
+        lambda s: s._fetch("update question_log set question = 'x' returning 1"),
+    ],
+    ids=["read", "select", "delete", "update"],
+)
+def test_r048_s71_the_serving_role_cannot_read_change_or_delete_the_log(database, act):
+    with PostgresStore(database.serving).opened() as serving:
+        serving.log_question(_entry())
+        with pytest.raises(psycopg.errors.InsufficientPrivilege):
+            act(serving)
+
+
+def test_r048_s71_only_the_writer_and_the_serving_role_may_run_the_purge(database):
+    (row,) = _admin(
+        database,
+        "select array(select distinct pg_get_userbyid(a.grantee) from "
+        "aclexplode(p.proacl) as a where a.privilege_type = 'EXECUTE') "
+        "from pg_proc p join pg_namespace n on n.oid = p.pronamespace "
+        "where n.nspname = %s and p.proname = 'purge_question_log'",
+        (postgres_database.SCHEMA,),
+    )
+    # No grant to PUBLIC, which a function has unless it is taken away.
+    assert sorted(row[0]) == sorted([postgres_database.WRITER, postgres_database.SERVING])
+
+
+def test_r048_s73_the_serving_roles_purge_removes_entries_12_days_old(database):
+    with PostgresStore(database.writer).opened() as writer:
+        writer.log_question(_entry("young", hour=_hour(days_ago=11)))
+    # An old entry put there directly, as if no purge had run for days.
+    with psycopg.connect(database.admin, autocommit=True) as connection:
+        connection.execute(
+            f"insert into {postgres_database.SCHEMA}.question_log (asked_hour, question, "
+            "result_kind, result_text, cited_links, earlier_turns, index_version) "
+            "values (%s, 'old', 'answered', 'x', '{}', 0, 'v1')",
+            (_hour(days_ago=12),),
+        )
+    with PostgresStore(database.serving).opened() as serving:
+        assert serving.purge_question_log() == 1
+    with PostgresStore(database.writer).opened() as writer:
+        kept = writer.logged_questions(since=_hour(days_ago=30))
+    assert [k.entry.question for k in kept] == ["young"]
+
+
+def test_r048_the_migration_runs_again_and_keeps_the_log(database):
+    with PostgresStore(database.writer).opened() as writer:
+        writer.log_question(_entry("kept across a migration"))
+    PostgresStore(database.writer).migrate()
+    with PostgresStore(database.writer).opened() as writer:
+        assert len(writer.logged_questions(since=_hour(days_ago=1))) == 1

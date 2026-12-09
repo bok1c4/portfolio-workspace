@@ -2052,3 +2052,25 @@ Considered and not chosen: a scheduled job inside the database
 database is platform's (D-054).
 
 Cost: no model call.
+
+## S-73: the purge at 12 days
+
+Approved by the owner in chat on 2026-12-09: "Approve S-73". Asked by the
+owner in platform's chat when approving platform's daily purge ("Approve,
+ask for 12 days"; platform S-18, R-084; C-011 version 1.1, rule C011-23).
+Applied in workspace pull request 341 before it was merged.
+
+Why: platform's daily run is at 00:05 UTC. At 13 days, an entry could be
+almost 14 days old when that run removes it. So a run more than about 50
+minutes late, or one GitHub drops, on a day with no question and no
+release, would leave entries past the 14 days the site promises.
+
+At 12 days, the first daily run after an entry's hour turns 12 days old
+removes it. The hour is cut down, so it is never later than the real time,
+and the entry is at most 13 days old when removed. A run a day late or one
+dropped still keeps it under 14 days, as C011-23 asks of a consumer.
+
+It changes R-048's purge criterion ("12 days old or more") and the design's
+text. In the code it changes `question_log.PURGE_AFTER` and the tests of
+T-22, with one more test that a day-late run keeps the 14 days. No eval
+case or threshold changes.

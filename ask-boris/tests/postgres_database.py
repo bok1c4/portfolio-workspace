@@ -31,7 +31,14 @@ SETUP_SQL = REPOSITORY / "platform" / "scripts" / "database-setup.sql"
 SCHEMA = "ask_boris"
 WRITER = "ask_boris_writer"
 SERVING = "ask_boris_serving"
-TABLES = ("index_versions", "index_state", "passages", "embeddings", "daily_numbers")
+TABLES = (
+    "index_versions",
+    "index_state",
+    "passages",
+    "embeddings",
+    "daily_numbers",
+    "question_log",
+)
 
 
 @dataclass(frozen=True)

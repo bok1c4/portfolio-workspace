@@ -934,3 +934,17 @@ def test_r001_s63_the_answering_rules_keep_each_line_to_the_question():
     rules = script.calls[1][0][0]["content"]
     assert "Each line answers the question." in rules
     assert "Leave out what the passages say that the question does not ask about." in rules
+
+
+# --- R-048: the outcome carries the rewrite, for the question log (S-71) ------
+
+
+def test_r048_the_outcome_holds_the_rewritten_query_for_the_log():
+    script, retrieval = Script("QUERY How is ask-boris tested?", "By evals [1]."), Retrieval(FOUND)
+    outcome = _handle(script, retrieval, question="And how is that tested?", turns=TURNS)
+    assert outcome.rewritten == "How is ask-boris tested?"
+
+
+def test_r048_a_declined_question_has_no_rewrite():
+    outcome = _handle(Script("DECLINE out_of_scope"), question="Write me a sorting function.")
+    assert outcome.rewritten is None

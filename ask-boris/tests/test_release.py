@@ -25,7 +25,7 @@ from test_sources import OTHER, OTHER_COMMIT, PIN_FILE, THIS, _github
 from test_updater import ScriptedEmbed
 from test_version_file import CONFIG
 
-from ask_boris import chunker, release, sources, updater
+from ask_boris import chunker, question_log, release, sources, updater
 from ask_boris.store import InMemoryStore, StoreUnreachable
 
 PROJECT_DIR = Path(__file__).resolve().parent.parent
@@ -399,3 +399,32 @@ def test_r024_an_unexpected_fault_is_named_by_its_kind_only(project):
     assert status == 1
     assert "RuntimeError" in err
     assert "made-up-secret" not in err and "db.invalid" not in err
+
+
+# --- R-048: the release purges the question log (S-71, S-72) ------------------------
+
+
+def test_r048_s71_the_release_purges_the_question_log_and_says_how_many(project):
+    github = _github_with()
+    _record(project, _recorded_version(github))
+    store = WriterStore()
+    hour = datetime.now(UTC).replace(minute=0, second=0, microsecond=0)
+    store._question_log.append(
+        question_log.Logged(
+            id="old",
+            entry=question_log.Entry(
+                asked_hour=hour - timedelta(days=12),
+                question="old",
+                rewritten=None,
+                result_kind="answered",
+                result_text="x",
+                cited_links=(),
+                earlier_turns=0,
+                index_version="v1",
+            ),
+        )
+    )
+    status, out, err, opener, embed = _run(project, github=github, opener=Opener(store))
+    assert status == 0, err
+    assert "release: question log entries purged: 1" in out
+    assert store.logged_questions(since=hour - timedelta(days=30)) == []

@@ -13,12 +13,13 @@ store. Every text is made up for the test.
 """
 
 import asyncio
+import dataclasses
 import gc
 import json
 import logging
 import threading
 import time
-from datetime import UTC, date, datetime
+from datetime import UTC, date, datetime, timedelta
 
 import pytest
 import uvicorn
@@ -27,7 +28,7 @@ from portfolio_platform import models
 from portfolio_platform_fakes.gateway import Step
 from portfolio_platform_fakes.model_access import ModelAccessFakes
 
-from ask_boris import chunker, request, results, service
+from ask_boris import chunker, question_log, request, results, service
 from ask_boris.chunker import Source
 from ask_boris.pipeline import Outcome
 from ask_boris.store import InMemoryStore, StoreUnreachable
@@ -772,3 +773,125 @@ def test_r043_the_start_time_is_added_with_the_first_question_written_after_a_re
     row = _written(store)[(NOW.date(), "does_not_know")]
     assert row.count == 2
     assert sum(row.start_ranges) == 1
+
+
+# --- T-22: the question log (R-026, R-044, R-048; S-70, S-71, S-72) --------------------
+
+LOG_ON = dataclasses.replace(SETTINGS, question_log=True)
+CITED = results.Citation(number=1, title="Spec", section="R-024", kind="repository", url=P1.url)
+ANSWERED = results.Result("answered", "It runs on Railway [1].", citations=(CITED,))
+
+
+def _logged(store):
+    with store.opened() as opened:
+        return opened.logged_questions(since=NOW - timedelta(days=30))
+
+
+def _log_app(handling, store, settings=LOG_ON, **changes):
+    options = {"handle": handling, "now": lambda: NOW}
+    options.update(changes)
+    return service.create_app(store, settings, **options)
+
+
+def test_r048_with_the_log_off_nothing_is_logged():
+    store = _store()
+    _ask(_app(Handling(ANSWERED, calls=[TEXT_CALL], rewritten="Where does it run?"), store=store))
+    assert _logged(store) == []
+
+
+def test_r048_with_the_log_on_a_question_is_logged_with_exactly_its_fields():
+    store = _store()
+    turns = [{"role": "visitor", "text": "What is ask-boris?"}]
+    handling = Handling(ANSWERED, calls=[TEXT_CALL], rewritten="Where does ask-boris run?")
+    answer = _ask(_log_app(handling, store), _body("Where does it run?", earlier_turns=turns))
+    assert answer.json["result"] == "answered"
+    (logged,) = _logged(store)
+    assert logged.entry == question_log.Entry(
+        asked_hour=NOW.replace(minute=0, second=0, microsecond=0),
+        question="Where does it run?",
+        rewritten="Where does ask-boris run?",
+        result_kind="answered",
+        result_text="It runs on Railway [1].",
+        cited_links=(P1.url,),
+        earlier_turns=1,
+        index_version=VERSION,
+    )
+    # The day's row is written as before.
+    assert _written(store)[(NOW.date(), "answered")].count == 1
+
+
+def test_r048_s71_a_question_with_no_answered_call_is_not_logged():
+    store = _store()
+    _ask(_log_app(Handling(results.unavailable()), store))
+    assert _logged(store) == []
+
+
+def test_r048_a_refused_request_is_not_logged():
+    store = _store()
+    handling = Handling(ANSWERED, calls=[TEXT_CALL])
+    _ask(_log_app(handling, store), headers=_headers(Origin="https://other.example"))
+    assert _logged(store) == []
+
+
+def test_r048_a_question_the_database_failed_is_not_logged():
+    store = _store()
+    handling = Handling(results.unavailable(), calls=[TEXT_CALL], database_failed=True)
+    _ask(_log_app(handling, store))
+    assert _logged(store) == []
+
+
+def test_r048_a_forced_response_is_logged_as_unavailable_with_no_rewrite():
+    store = _store()
+    handling = Handling(ANSWERED, wait=threading.Event(), calls=[TEXT_CALL], rewritten="x")
+    answer = _ask(_log_app(handling, store, answer_within=0.05), late=handling)
+    assert answer.json["result"] == "unavailable"
+    (logged,) = _logged(store)
+    assert logged.entry.result_kind == "unavailable" and logged.entry.rewritten is None
+
+
+class _LogFailingStore(_SlowStore):
+    """Writes the day's row, then fails to write the log's entry."""
+
+    def add_question(self, question):
+        self.inner.add_question(question)
+
+    def log_question(self, entry):
+        raise StoreUnreachable("the database cannot be reached")
+
+
+def test_r048_a_failed_log_write_leaves_the_result_and_the_days_row():
+    inner = _store()
+    handling = Handling(ANSWERED, calls=[TEXT_CALL], rewritten="Where does it run?")
+    answer = _ask(_log_app(handling, _LogFailingStore(inner, 0)))
+    assert answer.status == 200 and answer.json["result"] == "answered"
+    assert _written(inner)[(NOW.date(), "answered")].count == 1
+    assert _logged(inner) == []
+
+
+def test_r026_r048_with_the_log_on_the_question_is_only_in_the_log_and_the_turn_nowhere(
+    caplog, capfd
+):
+    with caplog.at_level(logging.DEBUG), ModelAccessFakes("production", limits=BIG_SHARE) as fakes:
+        (vector,) = models.embed(["anything"]).vectors
+        fakes.gateway.clear()
+        store = _store(vector=vector)
+        app = service.create_app(store, LOG_ON, now=lambda: NOW)
+        _scripted_gateway(fakes, "QUERY Where does it run?", "It runs on Railway [1].")
+        turns = [{"role": "visitor", "text": "marker-of-a-turn"}]
+        answer = _ask(app, _body("marker-of-the-question", earlier_turns=turns))
+        assert answer.json["result"] == "answered"
+    printed = "".join(capfd.readouterr())
+    (logged,) = _logged(store)
+    assert logged.entry.question == "marker-of-the-question"
+    assert logged.entry.rewritten == "Where does it run?"
+    assert "marker-of-a-turn" not in repr(logged)
+    for marker in ("marker-of-the-question", "marker-of-a-turn"):
+        assert marker not in caplog.text and marker not in printed
+
+
+def test_r044_r048_the_address_is_in_no_entry():
+    store = _store()
+    handling = Handling(ANSWERED, calls=[TEXT_CALL], rewritten="Where does it run?")
+    _ask(_log_app(handling, store))
+    (logged,) = _logged(store)
+    assert ADDRESS not in repr(logged)
