@@ -3,6 +3,9 @@
 - Status: Approved 2026-12-09
 - Brief: approved 2026-12-09
 - Last updated: 2026-12-09
+- Amended: 2026-12-09, S-1 and S-2 (docs/spec-amendments.md), approved by
+  the owner ("Yes to all three"); S-3, approved by the owner ("Approve
+  S-3"); S-4 and S-5, approved by the owner ("Approve S-4 and S-5")
 
 Written by the `odoo-copilot` project session on 2026-12-09 from the approved
 BRIEF.md, the answers in OPEN_QUESTIONS.md, and the answers of `platform`,
@@ -874,12 +877,19 @@ what the setup guide describes (G-5).
   - `validation_error`, with Odoo's message;
   - `not_approved`;
   - `duplicate_key`;
-  - `timeout` (R-096).
+  - `timeout` (R-096);
+  - `odoo_unreachable`, when Odoo cannot be reached now, including during a
+    reset (S-1);
+  - `invalid_request`, when the request breaks C-007's shapes. Nothing
+    reaches Odoo (S-1);
+  - `period_limit`, when the ceiling of R-097 is reached (S-5).
 - Why: `doc-intake`'s check of this draft, point 1.
 - Acceptance:
   - Given a request naming a vendor not in `doc-intake`'s database, when it
     arrives, then it is refused with `vendor_unknown`, and no record is
     created or changed.
+  - Given a request with 51 lines, when it arrives, then it is refused with
+    `invalid_request`, and Odoo is not called (S-1).
 - Verified by: test
 
 #### R-092: What `doc-intake`'s database is seeded with
@@ -938,6 +948,18 @@ what the setup guide describes (G-5).
 - Acceptance:
   - Given Odoo held busy for 40 seconds, when a call arrives, then it is
     answered with `timeout` within 30 seconds.
+- Verified by: test
+
+#### R-097: A ceiling on bills per reset period
+
+- Requirement: The MCP server shall create at most 300 bills through C-007
+  in one reset period of `doc-intake`'s database. It shall refuse the next
+  request with `period_limit`, writing nothing.
+- Why: S-5. Nothing on this path calls a model, so D-047's limits do not
+  bound it.
+- Acceptance:
+  - Given 300 bills made since the last reset, when a valid request
+    arrives, then it is refused with `period_limit`.
 - Verified by: test
 
 ## Quality requirements
@@ -1050,13 +1072,24 @@ requirements.
 
 #### R-114: Odoo only through its API
 
-- Requirement: The system shall read and write Odoo's data only through
-  Odoo's JSON-2 API, as a user with the least rights the write list needs.
-  It shall have no access to Odoo's databases.
-- Why: the coordinating session's condition 2; R-042.
+- Requirement:
+  - The backend and the index-build job shall read and write Odoo's data
+    only through Odoo's JSON-2 API, as a user with the least rights the
+    write list or C-007 needs, and shall have no access to Odoo's databases.
+  - The reset job shall use only database-level operations on `oc_demo` and
+    `di_demo`, dropping and creating them from their templates, and
+    otherwise only JSON-2 as the seed user.
+  - The one-time setup Job, which builds the templates, may write the API
+    keys' hashes into them by SQL.
+
+  R-121's eval entry point reads its own throwaway database directly. R-114
+  does not govern it, because it is not the service (S-4).
+- Why: the coordinating session's condition 2; R-042; S-4.
 - Acceptance:
   - Given the backend's database role, when it tries to connect to Odoo's
     databases, then it is refused.
+  - Given the reset job's role, when it tries to change a table in an Odoo
+    database, then it is refused (S-4).
 - Verified by: test
 
 #### R-115: Keys stay out of outputs
@@ -1098,8 +1131,10 @@ requirements.
 
 #### R-122: Isolated on the home server
 
-- Requirement: The project's services on the cluster shall run in their own
-  namespace, with these limits:
+- Requirement: The project's backend and index-build job shall run in their
+  own namespace, `odoo-copilot`. Odoo, its Postgres and the reset job run in
+  a namespace of their own, `odoo` (C-008, C008-0). Both are held to these
+  limits:
   - network access, for the backend and the index-build job, only to Odoo,
     the project's Postgres, the model gateway, platform's count store and
     the telemetry collector. Platform's library reserves every model call,
@@ -1107,12 +1142,18 @@ requirements.
     OQ-088 (j) and OQ-090 (b));
   - network access, for the reset job, only to Odoo, the project's Postgres
     and the telemetry collector. The seed generator calls no model;
-  - no rights on the cluster's API beyond creating its own reset jobs;
+  - rights on the cluster's API: none, except, for the backend in `odoo`,
+    `get` on the reset CronJob by its name and `create` on Jobs, admitted
+    only as C008-0's admission policy says;
   - stated memory limits.
-- Why: the coordinating session's condition 2.
+- Why: the coordinating session's condition 2; `platform` stage 2's check of
+  C-008 (S-3).
 - Acceptance:
   - Given the backend's pod, when it tries to reach any other address or
     any other cluster resource, then it is refused.
+  - Given the backend's service account, when it tries to create in `odoo`
+    a Job with another image, command or name, or to read a secret there,
+    then it is refused (S-3).
 - Verified by: test
 
 #### R-123: The audit log in its own database
@@ -1251,11 +1292,10 @@ These come from `platform`'s answer to OQ-030. Each cites it.
   - Given a runner with Docker and the pulled images, when the script runs,
     then it completes a run with no service provided by the gate.
 - Verified by: test
-- Needs S-24's change to C005-10. Also needs `platform`'s answer of
-  2026-12-09 carried out: `evals`' install step pulls the listed images and
-  refuses one not pinned by digest, and the eval step's and job's time limits
-  are raised to 45 and 60 minutes. Both are changes to the gate, made at the
-  owner's word in `platform`'s chat once this spec is approved.
+- Needs S-24's change to C005-10, and `evals`' install step pulling the
+  listed images (S-24). Met: the gate's eval step allows 45 minutes and its
+  job 60, and a project's eval command may start what it needs before the
+  harness (`platform` pull request 329, merged 2026-12-09).
 
 #### R-131: No key enters the containers
 
@@ -1280,12 +1320,14 @@ These come from `platform`'s answer to OQ-030. Each cites it.
 
 #### R-133: Images are pinned
 
-- Requirement: The eval command and C-008 shall name every image by digest,
-  never by tag alone.
+- Requirement: The eval command and C-008 shall name an image from another
+  party by digest, never by tag alone. An image built from this repository
+  shall be named by the tree tag of its sources (`platform` R-076; S-2).
 - Why: platform's answer to OQ-030, 2026-12-09; platform R-065.
 - Acceptance:
-  - Given the files that name images, when they are read, then every image
-    has a digest.
+  - Given the files that name images, when they are read, then every other
+    party's image has a digest, and every image of this repository has a
+    tree tag.
 - Verified by: test
 
 #### R-134: Nothing listens beyond the runner
@@ -1578,7 +1620,7 @@ line names. The eval cases are listed under "The cases".
 | R-050 to R-057 | tests | Not built |
 | R-060 to R-069 | tests | Not built |
 | R-070 to R-076 | tests | Not built |
-| R-080 to R-096 | tests | Not built |
+| R-080 to R-097 | tests | Not built |
 | R-100 to R-104 | eval run, monitoring, tests | Not built |
 | R-110 to R-115 | tests | Not built |
 | R-120 to R-129 | tests | Not built |
