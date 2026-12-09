@@ -5,7 +5,9 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 ## 2026-12-09
 
 - Decided: amendment S-10 approved by the owner in chat ("Approve S-10");
-  OQ-058 resolved. T-31 starts in `bok1c4/prtf`.
+  OQ-058 resolved. T-29 and T-31 open in `bok1c4/prtf` as pull requests
+  55 and 56: a page for each of the ten pinned repositories, the four C
+  and C++ ones included.
 - Proposed: amendment S-10, from OQ-058: an other repository's project page
   shows R-077's parts taken from its README, with the README whole on a
   page of its own, and its purpose from the README's first sentence; the

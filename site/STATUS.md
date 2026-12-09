@@ -34,7 +34,7 @@ owner in chat, with ADR-0007. Build tasks T-29 to T-35.
 
 Waiting before parts of the build:
 - T-29 and T-31, the other repositories: under way in `bok1c4/prtf`
-  (T-29 in pull request 55). C-015 is Active since 2026-12-08, all ten
+  (T-29 in pull request 55, T-31 in 56, stacked on it). C-015 is Active since 2026-12-08, all ten
   repositories, the four C and C++ ones included, are pinned (P-019),
   and amendment S-10 (OQ-058), approved by the owner on 2026-12-09, says
   what their pages show.
