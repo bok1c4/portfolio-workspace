@@ -481,8 +481,18 @@ Design: design-databases.md. Development now; production at go-live.
 - [x] A Neon API key scoped to the project `portfolio-dev`, in the GitHub
       environment `development` as `NEON_API_KEY`. Created 2026-12-06 as
       `portfolio-dev-usage` in the owner's browser; the owner stored it.
-- [ ] At go-live: the same for a project `portfolio-prod`; its serving
-      address goes to Railway and not to GitHub.
+- [x] Production project `portfolio-prod`: Frankfurt, Postgres 18,
+      database `portfolio`, only the Postgres service turned on, compute
+      fixed at 0.25 CU. Created by the platform session in the owner's
+      browser at the owner's word (2026-12-09). Project id
+      `billowing-night-14234532`.
+- [ ] Run `sh platform/scripts/database-setup.sh production ask-boris` when
+      the Railway service `api` is created, so each address goes straight
+      to its place: the serving address to Railway as `DATABASE_URL` (not to
+      GitHub), `ASK_BORIS_DATABASE_WRITER_URL_PROD` to the GitHub
+      `production` environment. Then `shred -u platform/keys/LOCAL-SECRETS.txt`.
+- [ ] A production `NEON_API_KEY`, scoped to `portfolio-prod`, once the
+      daily usage reading also reads production.
 
 Not to be touched: the older project `shop` in the same Neon account. It
 is not part of this workspace.
