@@ -6,6 +6,7 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 - Decided: amendment S-18 approved by the owner in chat ("Approve S-18");
   OQ-066 resolved.
+  Built in `bok1c4/prtf` pull request 69, open.
 - Proposed: amendment S-18, from OQ-066: the CVs list the workspace's
   projects by name, not the workspace, and drop the e-commerce platform,
   rpg-campaign-manager, Rootkit and fp-arena; no CV has the counts line.
