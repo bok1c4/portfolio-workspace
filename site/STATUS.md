@@ -35,6 +35,12 @@ owner in chat, with ADR-0007. Build tasks T-29 to T-35.
 Waiting before parts of the build:
 - T-33, rest: R-078 rules 4 and 5 (decoration, the shell's commands).
 
+Done on 2026-12-09 in `bok1c4/prtf`: amendment S-16, the site reads C-006
+1.1 (pull request 67, merged at the owner's word and live). `/privacy` and
+the "Ask" page say, before any question, what ask-boris's question log keeps,
+for how long and how to have a question deleted; the hero no longer says
+nothing is kept. The log itself is ask-boris's to switch on.
+
 Done on 2026-12-09 in `bok1c4/prtf`: amendment S-17, five CVs (pull request
 66, merged at the owner's word and live). The AI and forward deployed one is
 at `/resume`, the other four at `/resume/<name>`, and each is printed at build

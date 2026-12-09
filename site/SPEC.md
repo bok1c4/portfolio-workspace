@@ -1624,7 +1624,7 @@ site built from them is live.
 | Requirement | Test or eval case | Status |
 | --- | --- | --- |
 | R-001 Existing pages stay | Test | Written; Tests in bok1c4/prtf#25, bok1c4/prtf#35, merged; changed for S-2 and S-4 in bok1c4/prtf#42, merged |
-| R-002 Home page leads with the AI work | Test; owner's review | Written; bok1c4/prtf#35, bok1c4/prtf#42, merged; the role line in bok1c4/prtf#44, merged, changed by S-5 in bok1c4/prtf#45, merged; the hero's line and link to `/ask` (S-15) in bok1c4/prtf#64, merged; the line changed by S-16 in bok1c4/prtf#67, open |
+| R-002 Home page leads with the AI work | Test; owner's review | Written; bok1c4/prtf#35, bok1c4/prtf#42, merged; the role line in bok1c4/prtf#44, merged, changed by S-5 in bok1c4/prtf#45, merged; the hero's line and link to `/ask` (S-15) in bok1c4/prtf#64, merged; the line changed by S-16 in bok1c4/prtf#67, merged |
 | R-003 Projects list | Test | Written; bok1c4/prtf#28, bok1c4/prtf#30, bok1c4/prtf#42, merged |
 | R-004 A page for every project | Test | Written; bok1c4/prtf#30, merged |
 | R-005 The phase shown is the phase recorded | Test | Written; bok1c4/prtf#28, bok1c4/prtf#30, merged |
@@ -1644,7 +1644,7 @@ site built from them is live.
 | R-019 Readable without scripts | Test | Written, slice 1 part; bok1c4/prtf#30, bok1c4/prtf#32, merged |
 | R-020 Follows the workspace within six hours | Test; monitoring | Written; bok1c4/prtf#27, merged, and #38 (the timer), merged |
 | R-021 No deploy when nothing changed | Test | Written; bok1c4/prtf#27, merged, and #38 (the timer), merged |
-| R-022 A privacy note | Test | Written; bok1c4/prtf#33, merged; what is kept of a question (S-16) in bok1c4/prtf#67, open |
+| R-022 A privacy note | Test | Written; bok1c4/prtf#33, merged; what is kept of a question (S-16) in bok1c4/prtf#67, merged |
 | R-023 The MIT licence | Test | Written; bok1c4/prtf#26, merged |
 | R-024 Test gate | Test; owner's checklist | Written; bok1c4/prtf#38, merged; the hosting setting by the owner's checklist |
 | R-025 Accessibility gate | Test | Written; bok1c4/prtf#34, merged |
@@ -1665,7 +1665,7 @@ site built from them is live.
 | R-040 A list that cannot be read | Test | Written; bok1c4/prtf#47, bok1c4/prtf#48, merged |
 | R-041 From a result to its evidence | Test | Written; bok1c4/prtf#49, merged |
 | R-042 The "Ask" page | Test | Written; bok1c4/prtf#61, merged |
-| R-043 What a visitor should know before asking | Test | Written; bok1c4/prtf#61, merged; what is kept (S-16) in bok1c4/prtf#67, open |
+| R-043 What a visitor should know before asking | Test | Written; bok1c4/prtf#61, merged; what is kept (S-16) in bok1c4/prtf#67, merged |
 | R-044 Example questions | Test | Written; bok1c4/prtf#62, merged |
 | R-045 A question in the contract's form | Test against the fake | Written; bok1c4/prtf#59, merged |
 | R-046 Length of a question | Test | Written; bok1c4/prtf#60, merged |
