@@ -47,7 +47,7 @@ Three things follow from that rule:
 | C-010 | Eval result: the format of a result and where published results are read | evals | site | `evals/contracts/c-010-eval-result.md`, with its schema `c-010-eval-result.schema.json` and examples in `examples/c-010/` | Active | 2026-12-04 |
 | C-011 | Database access: how a project gets Postgres with vector search in development and in production, who creates its tables, and how it receives its connection details | platform | ask-boris | `platform/contracts/c-011-database-access.md` | Active | 2026-12-04 |
 | C-012 | Published numbers: the format of load-test, uptime and cost records and where the site reads them | platform | site | Not yet defined | Proposed | 2026-12-04 |
-| C-013 | Reachability signal: the health address the site checks to learn whether a demo on the home server can be reached, and what it returns | platform | site | Not yet defined | Proposed | 2026-12-04 |
+| C-013 | Reachability signal: the health address the site checks to learn whether a demo on the home server can be reached, and what it returns | platform | site | `platform/contracts/c-013-reachability.md` | Proposed | 2026-12-04 |
 | C-014 | Site pages as source material: what `ask-boris` may rely on when it reads and cites pages of the site | site | ask-boris | Not yet defined | Proposed | 2026-12-06 |
 | C-015 | Other repositories: which of the owner's other public repositories, at which commits and which of their files, `ask-boris` indexes and the site shows | ask-boris | site | `ask-boris/sources/sources.yaml`, its entries of kind `other_repository` | Active | 2026-12-07 |
 | C-016 | Eval disclosures: what a project changed or relaxed in its evals, shown beside its published results | each project that publishes eval results, first ask-boris | site | `<project>/evals/DISCLOSURES.md` on `main`, Markdown | Active | 2026-12-08 |
@@ -120,9 +120,16 @@ Three things follow from that rule:
   `ask-boris` is first deployed to production and becomes `1.0` with that
   deploy, and that every change needs both sides and the owner. The site
   agreed to 0.6 and its spec reads it at that version (site amendment
-  S-1); both were approved by the owner on 2026-12-06. Open on the site's
-  side: how long a sleeping service takes to answer (ask-boris OQ-023),
-  measured once the service runs. It carries a question together with
+  S-1); both were approved by the owner on 2026-12-06. It is at version
+  1.0 since 2026-12-09, the day of the first production deploy: no rule
+  changes its meaning, the path stays `/v1`, and C006-4 gives the wake
+  time measured in production (about 4 seconds for the ready check on a
+  sleeping service, about 17 for a question, waking included), which
+  settles the site's last open point. `ask-boris` and the site record
+  the owner's approval of 1.0 and of the site's agreement, amendment
+  S-14 (pull requests 311 and 312). Still open: whether the owner's
+  domain is put in front of the service's address (ask-boris OQ-032).
+  It carries a question together with
   the earlier turns of the same visit, which the browser supplies (D-059);
   an answer with citations, each a source the visitor can open; the
   distinct results "does not know", "declined", "limit reached" (per
@@ -226,11 +233,19 @@ Three things follow from that rule:
   once an hour, and by hand (odoo-copilot OQ-008). `platform`'s stage 2
   session has listed what the file must state for its task T-54
   (odoo-copilot OPEN_QUESTIONS.md, the note on P-003). The file comes with
-  `odoo-copilot`'s spec. Whether `odoo-copilot`'s backend also runs on the
-  cluster, and by which contract, is open (odoo-copilot OQ-019, SQ-016).
+  `odoo-copilot`'s spec. `odoo-copilot`'s backend also runs on the
+  cluster, by the owner's choice of 2026-12-09 (odoo-copilot OQ-019,
+  SQ-016; platform goal G-13). Which contract carries it is open:
+  `platform` recommends a `cluster` target in C-001, with what is
+  particular to Odoo staying here (platform OQ-090).
 - **C-013** is the interface behind D-036. It is needed once stage 2 is
-  set up, from 2026-12-09 (D-024 as amended; platform T-36 drafts it, and
-  its P-024 asks for its registration).
+  set up, from 2026-12-09 (D-024 as amended). `platform` wrote version
+  0.1, a draft, on 2026-12-09 (its task T-36, P-024); its side is built
+  in `platform/cmd/health/`. It stays Proposed until the site's approved
+  spec also refers to it (D-069). It lets only the site's origin read
+  the answer; whether `odoo-copilot`'s chat app, which is its own app
+  (D-076), is a second consumer is open (odoo-copilot's spec draft,
+  R-074).
 - **What the schemas must be able to carry**, because `platform/SPEC.md`
   already requires it:
   - C-001: the hosting target, a memory budget, and no always-on option for
