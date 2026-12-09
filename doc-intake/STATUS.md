@@ -6,7 +6,7 @@
 | Gate | State |
 | --- | --- |
 | Brief | Approved 2026-12-08 |
-| Spec | Draft, not approved |
+| Spec | Approved 2026-12-09 |
 | Design document | Not started (blocked on approved spec) |
 | Code | None (blocked on approved design document) |
 | Eval set and published result | None |
@@ -14,28 +14,26 @@
 
 ## Now
 
-SPEC.md is a draft for the owner: 63 requirements in the form of
-../shared/CONVENTIONS.md, written from the approved brief and from
-`odoo-copilot`'s contract files for C-007 and C-008 at version 0.3. It
-replaces a first draft of twelve requirements written the same day.
-
-The five choices it made that no decision settled were confirmed by the
-owner in chat on 2026-12-09 ("Yes, all five"): nothing of a visitor's
-corrections is kept on this project's servers and a review item lives 24
-hours (OQ-023), 12 eval cases at 5 of 9 and 2 of 3 (OQ-022), one read is
-one question (OQ-018), 192 MB of memory (OQ-024) and 120 seconds for a
-read. That is not the approval of the spec.
+SPEC.md is approved (owner, 2026-12-09, "Approve the spec"): 63
+requirements, written from the approved brief and from `odoo-copilot`'s
+contract files for C-007 and C-008 at version 0.3. The five choices no
+decision settled were confirmed before it ("Yes, all five"): nothing of a
+visitor's corrections is kept on this project's servers and a review item
+lives 24 hours (OQ-023), 12 eval cases at 5 of 9 and 2 of 3 (OQ-022), one
+read is one question (OQ-018), 192 MB of memory (OQ-024) and 120 seconds
+for a read.
 
 Since the brief was approved, three things it left open were settled, and
 the brief is not edited for them: one approval step (OQ-017, the owner's
 "One step", 2026-12-09); P-001 to P-003 applied on 2026-12-08 (D-049, SQ-016,
-D-075); and C-007 and C-008 now have files, both Proposed.
+D-075); and C-007 and C-008 have files.
 
 ## Next
 
-The coordinating session's check of its review points, then the owner's
-approval of the spec. With that approval C-007 becomes
-Active (D-069).
+The design document, `docs/design.md`, written from the approved spec. It
+takes up OQ-019 (how a document is read) and the contents of the seed file
+and the fixed set (OQ-020). C-007 becomes Active with this spec under D-069;
+the coordinating session changes the register.
 
 ## Blocked on
 
@@ -47,6 +45,8 @@ Active (D-069).
   scans cannot be read and the brief changes.
 - For the seed file: the form of an invented VAT number, with
   `odoo-copilot` (OQ-026).
+- For step 2: a change to C-001 for two services and a Vercel deploy,
+  which `platform` puts to the owner (OQ-011 (b)).
 - For step 2: the link from the site, in the site's slice for demos
   (D-075).
 - For step 3: C-008 Active, and the Odoo demo with this project's database

@@ -4,6 +4,9 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-09
 
+- Decided: SPEC.md approved by the owner in the `doc-intake` session's
+  chat ("Approve the spec"), at head `d6e9fd2` of workspace pull request
+  347, with image input for a full page stated as unconfirmed.
 - Decided: the five choices of the draft spec, confirmed by the owner in
   the `doc-intake` session's chat ("Yes, all five"): OQ-018, OQ-022 and
   OQ-023 resolved; OQ-024's memory budget answered; a read's 120 seconds.

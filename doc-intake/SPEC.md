@@ -1,6 +1,6 @@
 # Spec: doc-intake
 
-- Status: Draft, not approved
+- Status: Approved 2026-12-09
 - Brief: approved 2026-12-08
 - Last updated: 2026-12-09
 
@@ -19,6 +19,16 @@ session's chat on 2026-12-09, listed one by one, and the owner answered
 "Yes, all five". That is not the approval of this spec. "Choices the owner
 confirmed" at the end lists them. A requirement that waits for another
 project says so in a "Needs" line.
+
+Approved by the owner on 2026-12-09, in the `doc-intake` session's chat:
+"Approve the spec". The question put was whether the owner approves the
+`doc-intake` spec at head `d6e9fd2` of workspace pull request 347, with
+the point under "What this spec rests on" stated: image input for a full
+page is unconfirmed, and nothing is built on it before it is. The approval
+covers the whole spec, as revised after the coordinating session's review,
+including the five confirmed choices, the interfaces and the eval plan
+with its thresholds. Other projects' agreements named in "Needs" lines
+are still to come; this approval does not give them.
 
 One point under every read is not fully confirmed: that a page of an
 invoice, as an image, passes through `platform`'s library and is read.
@@ -958,7 +968,7 @@ These apply from step 3.
 | C-001 Deployment | Consumer | Active | R-070. Two services need a change to C-001 and a Vercel deploy, proposed by `platform` (OQ-011 (b)). The backend's keys: the library's, the telemetry header, C-007's key, and the secret of R-043 |
 | C-002 Telemetry | Consumer | Active | R-062, R-063, R-072, R-073. Nothing asked to change |
 | C-005 Eval run | Consumer | Active | Needs an output kind and checks for extracted fields (OQ-021, P-004). Not yet asked of `evals` beyond this proposal |
-| [C-007 Draft record creation](../odoo-copilot/contracts/c-007-draft-record-creation.md), version 0.3 | Consumer | Proposed | R-030 to R-043. This spec refers to it as it stands and asks no change. It becomes Active when this spec is approved (D-069) |
+| [C-007 Draft record creation](../odoo-copilot/contracts/c-007-draft-record-creation.md), version 0.3 | Consumer | Proposed | R-030 to R-043. This spec refers to it as it stands and asks no change. This approved spec refers to it, so under D-069 it becomes Active; the register is changed by the coordinating session |
 | [C-008 Odoo demo definition](../odoo-copilot/contracts/c-008-odoo-demo-definition.md), version 0.3 | Not a party. Supplies the seed file of C008-9a | Proposed | R-006. The rounding and decimal places of C008-9 are what R-014 and R-023 follow |
 | C-009 Model access | Consumer | Active | R-016 to R-018, R-063, R-065. Image input: see "What this spec rests on" (C009-6; OQ-011) |
 | C-010 Eval result | Through `evals` | Active | R-052 needs a figure per field to be published (OQ-021) |
@@ -1094,8 +1104,8 @@ See OPEN_QUESTIONS.md.
 ### Choices the owner confirmed
 
 Put to the owner in the `doc-intake` session's chat on 2026-12-09 and
-confirmed with "Yes, all five". They stand unless the owner changes them before
-approving this spec.
+confirmed with "Yes, all five". The approval of this spec on the same day
+includes them.
 
 - **OQ-023, where a visitor's corrections are kept:** nowhere on this
   project's servers (R-060, R-061), and a review item lives 24 hours
