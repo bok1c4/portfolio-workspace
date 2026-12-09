@@ -6,7 +6,7 @@ reset, and the limits, keys and addresses that come with them.
 
 - Contract: C-008, "Odoo demo definition: version, modules, seed data and
   reset job to run" (../../shared/CONTRACTS.md)
-- Version: 0.1
+- Version: 0.2
 - Status in the register: **Proposed**. Written by `odoo-copilot` at the
   owner's word on 2026-12-09 ("start the C-007 and C-008 contract files").
   - **What it rests on:** R-060 to R-069, R-101, R-114, R-120 to R-123 and
@@ -15,6 +15,16 @@ reset, and the limits, keys and addresses that come with them.
     and OQ-090; ../OPEN_QUESTIONS.md, P-003).
   - **When it becomes Active:** when `platform`'s approved spec refers to
     it (D-069). Its R-077 to R-079 already depend on it.
+- Amended: 2026-12-09, version 0.2, after `platform` stage 2's check of
+  version 0.1:
+  - two namespaces, and the backend's narrow right to create reset Jobs;
+  - Odoo's readiness at process level only;
+  - pinning by digest for others' images and by tree tag for this
+    repository's;
+  - disk sizes as declarations;
+  - the CronJob's settings, and the one-reset-an-hour guard;
+  - where the superuser password lives;
+  - the tax rounding method, decimal places, and `doc-intake`'s data file.
 - A value nobody has fixed yet says **pending**, with the question that
   holds it. A value that rests on an estimate says **estimate**.
 
@@ -59,14 +69,29 @@ it from `main` by GitOps (platform R-064, R-077).
 
 ### What runs
 
+- **C008-0 Namespaces.**
+  - **`odoo`:** Odoo, its Postgres, the reset CronJob, the reset Jobs and a
+    one-time setup Job.
+  - **`odoo-copilot`:** this project's backend and index-build job
+    (appendix).
+  - **The backend's only right in `odoo`:** `get` on the reset CronJob, by
+    its name, and `create` on Jobs. No right on secrets or on anything else.
+    A ValidatingAdmissionPolicy, written and tested by `platform`, admits a
+    Job created by the backend's service account only if it is named
+    `^reset-[0-9]{10}$` and carries exactly the CronJob's image, command,
+    service account and volumes. So a compromised backend cannot start a
+    pod of its own choosing, or read `odoo`'s keys.
 - **C008-1 Odoo.** Odoo 20.0 Community.
-  - The image is named by digest, never by tag alone (R-133; platform
-    R-065).
+  - **Pinning:** an image from another party is named by digest. An image
+    built from this repository is named by the tree tag of its sources
+    (`platform` R-076), as the cluster's check requires (R-133, as amended
+    by S-2, pending the owner).
   - Whether the official `odoo` image publishes a 20.0 build is
     **pending** (a). If not, `odoo-copilot` builds its own from Odoo's
     published 20.0 sources, listed in `platform`'s images like `health`.
 - **C008-2 Postgres.** A Postgres major version that Odoo 20.0 supports,
-  with the `pgvector` extension, as one image named by digest. The major
+  with the `pgvector` extension, as one image from another party, named by
+  digest. The major
   version and pgvector's version are **pending** (b). The same Postgres
   holds the two project databases, their templates, and `odoo-copilot`'s
   own database `oc_app` (C008-6).
@@ -120,10 +145,32 @@ it from `main` by GitOps (platform R-064, R-077).
     day (R-060 to R-063).
   - **`di_demo`:** the template, plus the vendors with VAT numbers, the
     purchase taxes (not included in price) and the active currencies listed
-    in `doc-intake`'s data file (R-092). That file is **pending** (c),
-    until `doc-intake`'s document set is designed.
+    in `doc-intake`'s data file (R-092). The contents are **pending** (c),
+    until `doc-intake`'s document set is designed. Its place and form are
+    fixed in C008-9a.
+  - **Settings of both databases:**
+    - tax is rounded per line (Odoo's `round_per_line`);
+    - quantities and unit prices carry at most 2 decimal places;
+    - amounts carry the currency's places.
+
+    C-007's `totals_match` depends on these.
   - The generator calls no model (R-060). Every name in the seed is
     invented (R-062).
+- **C008-9a `doc-intake`'s data file.**
+  - **Where:** `doc-intake/data/odoo-seed.yaml`, in `doc-intake`'s folder.
+  - **What it holds:**
+
+    ```yaml
+    vendors:    [{key: str, name: str, vat: str, country: str}]
+    taxes:      [{key: str, name: str, rate: "21.00"}]
+    currencies: ["EUR", "USD"]
+    ```
+
+    `key` is `doc-intake`'s stable name for the entry. The generator turns
+    it into the record's external id.
+  - **What survives a change to the file:** an entry whose `key` stays keeps
+    its id across resets. A new entry gets a new id; a removed entry is gone
+    after the next reset.
 - **C008-10 The reset job.**
 
   | Item | Value |
@@ -131,8 +178,9 @@ it from `main` by GitOps (platform R-064, R-077).
   | Image | Built from `odoo-copilot/reset/` with its Dockerfile, after its tests, and listed in `platform`'s images. The folder is **pending** `odoo-copilot`'s design (d) |
   | Command | `reset --database oc_demo` or `reset --database di_demo`, or `reset --all` |
   | What it does | Drops the project database, creates it from its template, copies the template's filestore, and runs the generator for the day. A day already reset by the same run is not reset again |
-  | Nightly | A CronJob at `0 3 * * *` UTC running `reset --all` (R-064) |
-  | Early, or by hand | A Job made from the CronJob's template, named `reset-YYYYMMDDHH`, so a second one in the same hour is refused by the cluster (R-066, R-067). The backend may create such Jobs in its own namespace only |
+  | Nightly | A CronJob in `odoo` at `0 3 * * *` with `timeZone: Etc/UTC`, `concurrencyPolicy: Forbid` and `startingDeadlineSeconds: 3600`, running `reset --all` (R-064) |
+  | Early, or by hand | A Job made from the CronJob's template, named `reset-YYYYMMDDHH`. A second one in the same hour is refused by the cluster, by name (R-066, R-067). The backend may create such Jobs only as C008-0 says |
+  | One reset an hour, in the job too | The nightly run's Job is named by the CronJob, so its name does not block a by-hand Job in the 03:00 hour. So the reset command itself also guards R-066. It holds a Postgres advisory lock while it runs. It skips a database whose reset marker (ADR-0005) already shows a reset in the same UTC clock hour |
   | Time limit | 15 minutes (`activeDeadlineSeconds: 900`), **estimate** |
   | Retries | none (`backoffLimit: 0`); the next run starts from scratch |
   | Memory | request 256 MiB, limit 384 MiB (R-101) |
@@ -140,8 +188,9 @@ it from `main` by GitOps (platform R-064, R-077).
   | Network | Odoo, Postgres and the telemetry collector only (R-122) |
 
 - **C008-11 When a reset fails.** The project database is left as the
-  failed run left it. Odoo's readiness for it fails, and the next run
-  starts from scratch. The demo shows as offline until then (R-074).
+  failed run left it, and the next run starts from scratch. The backend's
+  `/ready` reports that database as not usable, and the demo shows as
+  offline until then (R-074). Odoo's pod stays ready (C008-16).
 
 ### Limits
 
@@ -156,7 +205,12 @@ it from `main` by GitOps (platform R-064, R-077).
   The backend's 384 MiB and the index-build job's 384 MiB are in the
   appendix. Together with Odoo and Postgres, the long-running containers
   stay within 1,792 MiB (R-101). All are **estimates** until measured.
-- **C008-13 Disk.** Each volume is local storage on the node:
+  `platform` counts them, with its own containers and Chaos Mesh, at 6,112
+  of 8,192 MiB.
+- **C008-13 Disk.** Each volume is local storage on the node. k3s's
+  local-path storage does not enforce a volume's size, so these sizes are
+  declarations. Real use is measured weekly against `platform` R-069's
+  100 GiB.
 
   | Volume | Size |
   | --- | --- |
@@ -166,7 +220,9 @@ it from `main` by GitOps (platform R-064, R-077).
 ### Keys
 
 - **C008-14** Every key is a sealed secret, listed in `platform`'s key
-  record. Development keys are used until go-live (platform R-081).
+  record, as development keys until go-live (platform R-081).
+  `POSTGRES_SUPERUSER_PASSWORD` is held only by Postgres and the one-time
+  setup Job in `odoo`, never in `odoo-copilot`.
 
   | Key | What it is for | Made by |
   | --- | --- | --- |
@@ -185,9 +241,11 @@ it from `main` by GitOps (platform R-064, R-077).
   - Odoo gets no public address, and nothing of this contract is reached
     through the tunnel (R-120; platform R-079).
 - **C008-16 Readiness.**
-  - **Odoo:** ready when its JSON-2 API answers for both project
-    databases. Inside the cluster, Odoo's own health address on port 8069
-    (`/web/health`, **pending** a check on 20.0, (f)).
+  - **Odoo's pod:** ready at process level only, by Odoo's own health
+    address on port 8069 (`/web/health`, **pending** a check on 20.0, (f)).
+    A failed reset of one database must not make Odoo's pod unready, or
+    both demos would lose Odoo.
+  - **Each database's state** is the backend's to report, in its `/ready`.
   - **The demo,** named `odoo-copilot` in `platform`'s health answer: ready
     when the backend's readiness address says so (appendix; R-127).
 - **C008-17 Data loss.** The owner accepts that the data of this contract
@@ -209,8 +267,10 @@ OQ-090).
 | Runs | Always, one replica | Once per promoted version, named after the image's tag, after the services (platform OQ-088 (f)) |
 | Memory | request 256 MiB, limit 384 MiB | request 256 MiB, limit 384 MiB |
 | Network | Odoo, Postgres, the gateway, the count store, the collector (R-122) | The same |
-| Keys | the production gateway token and count-store secret (R-125), `ODOO_API_KEY_OC`, `ODOO_API_KEY_DI`, `OC_APP_WRITER_PASSWORD`, and the C-007 key's check value | the gateway token, the count-store secret, `OC_APP_WRITER_PASSWORD`, `ODOO_API_KEY_OC` |
-| Public address | One, for example `copilot.bok1c4.com`, spelling **pending** `platform` (e) | None |
+| Keys | the gateway token and count-store secret under their existing names in `platform`'s key record (R-125), `ODOO_API_KEY_OC`, `ODOO_API_KEY_DI`, `OC_APP_WRITER_PASSWORD`, and the C-007 key's check value | the gateway token, the count-store secret, `OC_APP_WRITER_PASSWORD`, `ODOO_API_KEY_OC` |
+| Namespace | `odoo-copilot` | `odoo-copilot` |
+| Public address | One. `platform` proposes `copilot.bok1c4.com`, one level under the domain for the free certificate; **pending** the owner (e) | None |
+| Network note | The two Cloudflare destinations (gateway, count store) are a design point, since a NetworkPolicy cannot name hosts | The same |
 | Port | 8080, HTTP: `/mcp` (C-007), the chat API, `/ready` (R-127) | None |
 | Cluster rights | Create reset Jobs in its own namespace only (R-122) | None |
 | Deploy | From the promoted ref `cluster/odoo-copilot` (R-124; platform OQ-088) | The same |
@@ -233,7 +293,10 @@ OQ-090).
 - (c) `doc-intake`'s data file of vendors, taxes and currencies (C008-9).
 - (d) The source folders of the reset job and the backend (C008-10,
   appendix).
-- (e) The backend's public address, which C-007's C007-1 also uses.
+- (e) The backend's public address, which C-007's C007-1 also uses:
+  `copilot.bok1c4.com`, for the owner to confirm.
 - (f) Odoo 20.0's health address (C008-16).
 - (g) How a reset gives the backend's Odoo user its API access again
-  (C008-14).
+  (C008-14). Proposed in the design, ADR-0004.
+- (h) SPEC.md R-133 says "every image by digest". C008-1's tree tag for
+  this repository's images needs amendment S-2, put to the owner.
