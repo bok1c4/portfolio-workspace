@@ -412,9 +412,16 @@ and from nothing else:
   error (HTTP 500, `internalCode` 2028, seen on 2026-12-04 for a route
   that ended without an answer), the library cannot tell a quota refusal
   from a fault and raises `ModelFault` (OQ-058 (g)).
-- Unconfirmed: that image input passes through the gateway at all, and
-  which forms of the address (a `data:` address with the image inside, or
-  an `https` address) are accepted (OQ-027b, T-01).
+- Seen in development on 2026-12-09 (confirm run 48400943053; OQ-094),
+  no rule changed: a full A4 page passes through the gateway and is read
+  as a `data:` address with the image inside, both `data:image/png` (a
+  1240x1754 scan, 88,583 bytes) and `data:image/jpeg` (the same page
+  skewed and noisy, 113,863 bytes), answered by
+  `@cf/google/gemma-4-26b-a4b-it` in about 11 seconds for 16 and 17
+  units. An `https` address to the same PNG was refused: the gateway
+  answered HTTP 400 and the library raised `ModelFault`. A consumer passes
+  an image as a `data:` address. Unconfirmed still: the quota refusal
+  above.
 
 **C009-7. A request that names a model.** (R-054; a named model with an
 image: owner, OQ-052 (a))

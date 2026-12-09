@@ -4,6 +4,10 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-09
 
+- Confirmed: a full A4 invoice page is read through the library in
+  development as a `data:` address (PNG and a degraded JPEG, 16 and 17
+  units each); an `https` address is refused with HTTP 400 (OQ-094,
+  C009-6, confirm run 48400943053).
 - Added: OQ-093, for the owner: a Railway service can serve code whose
   eval run failed and whose release did not run (`api` serves 849fd38
   with d92de7b's `ask-boris` change), with a proposed fix: a project
