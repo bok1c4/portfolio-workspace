@@ -49,6 +49,10 @@ The first such push (2026-12-09) skipped it: its condition used
 `success()`, which GitHub makes false when any job further up the chain was
 skipped, and `evals` hangs below the skipped `judge`. The condition now names
 each job it needs.
+The production `COUNT_STORE_SECRET` got a new value on 2026-12-09, so the
+Railway service `api` could hold the same one; the pull request that
+recorded it touched this file so `cloudflare-prod` would set it on the
+Worker.
 
 ## Schema versions
 
