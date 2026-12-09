@@ -9,6 +9,11 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
   passed, and live: the "Ask" page at `/ask`. SPEC.md's traceability table
   brought up to date for R-008, R-016, R-042 to R-058, R-062, R-065, R-067
   and R-082. Left: T-28, the owner's monthly cost check.
+- Decided: amendment S-14 approved by the owner in chat ("Approve S-14");
+  OQ-062 resolved; the site agrees to C-006 1.0 and reads it at that
+  version.
+- Proposed: amendment S-14, from OQ-062: the site reads C-006 at version
+  1.0, which settles its last open point on the contract (waiting times).
 - Decided: amendment S-13 approved by the owner in chat ("Approve S-13");
   OQ-061 resolved; built in `bok1c4/prtf` pull request 62.
 - Proposed: amendment S-13, from OQ-061: the link to `/ask` stands in
