@@ -40,7 +40,10 @@
   chat ("Yes, fine"); 2026-12-09, change S-18: the new requirement R-084,
   a project's data purged daily in production, first `ask-boris`'s
   question log (OQ-092), approved by the owner in chat ("Approve, ask for
-  12 days")
+  12 days");
+  2026-12-09, change S-19: the new requirement R-085, a version is
+  verified for all it carries, and a sentence in R-004, R-005 and R-083
+  (OQ-093), approved by the owner in chat ("Approve S-19")
 
 This spec covers the minimal platform, goals G-1 to G-4 of BRIEF.md, and
 goal G-12, databases (added 2026-12-06, S-10), and stage 2's goals G-8,
@@ -273,7 +276,10 @@ own requirements when their turn comes. See "Out of scope".
 ### R-004: Test gate
 
 - Requirement: The system shall block a project's deploy unless that
-  project's test run passed for the version being deployed (D-033).
+  project's test run passed for the version being deployed (D-033). The
+  version being deployed means everything it carries, including changes
+  of earlier commits whose own runs failed or never started (R-085;
+  amended 2026-12-09, S-19).
 - Why: G-1, "a failed test ... run blocks the deploy".
 - Acceptance:
   - Given a version whose test run failed, when its deploy would start, then
@@ -287,7 +293,9 @@ own requirements when their turn comes. See "Out of scope".
 ### R-005: Eval gate
 
 - Requirement: The system shall block a project's deploy unless that
-  project's eval run passed for the version being deployed (D-033).
+  project's eval run passed for the version being deployed (D-033). The
+  version being deployed means everything it carries (R-085; amended
+  2026-12-09, S-19).
 - Why: G-1, "a failed ... eval run blocks the deploy".
 - Acceptance:
   - Given a project with an eval set and a version whose eval run failed its
@@ -307,6 +315,36 @@ own requirements when their turn comes. See "Out of scope".
 - Note: the gate reads only whether the eval run passed or failed.
   Thresholds and the result format stay with `evals`; platform is not a
   consumer of C-005 (owner, OQ-023).
+
+### R-085: A version is verified for all it carries
+
+- Requirement: The system shall count a project as changed by a push to
+  `main` when anything it is built from (its folder, its `build_paths`,
+  or platform's shared code) changed since the last commit on which that
+  project's test run, eval run and, when it names one, release command all
+  passed, not only since the push's previous commit; and it shall run them
+  for that project before any version carrying the change can serve
+  (added 2026-12-09, S-19).
+- Why: G-1, R-004, R-005, R-083. A host that deploys from `main` by its
+  own rules (Railway's watch paths) can deploy a later commit that carries
+  an earlier, failed change (OQ-093: 849fd38 carried d92de7b).
+- Acceptance:
+  - Given a change to a project whose eval run failed, when a later push
+    to `main` touches only another project, then the gate runs the first
+    project's test run, eval run and release again, and passes only if
+    they pass.
+  - Given a push to `main` that started no run, when the next push runs,
+    then every project changed by either is run.
+  - Given a project whose last verified commit is the push's previous
+    commit, then the gate runs it exactly as before this requirement.
+  - Given the record of a project's last verified commit, then only a
+    passing gate on `main` moves it, never a pull request, and it holds no
+    key.
+  - Given no record yet for a project, then its last release (or, with
+    none, the push's previous commit) is used once, and the first passing
+    gate sets it.
+- Verified by: test
+- Depends on: OQ-093.
 
 ### R-006: Keys reach a service only through its environment
 
@@ -328,6 +366,9 @@ own requirements when their turn comes. See "Out of scope".
   production: after that version's test run and eval run passed, before it
   serves, and outside the serving process. It shall not deploy the version
   unless the release command succeeded for it (added 2026-12-08, S-16).
+  A version counts as needing its release when it carries any change to
+  the project since the project's last verified commit (R-085; amended
+  2026-12-09, S-19).
 - Why: G-1. A project whose production data must match its code
   (`ask-boris`'s index, its ADR-0004) would otherwise serve a version with
   no data for it, with the previous version gone (OQ-085; `ask-boris`
@@ -1801,6 +1842,7 @@ No test exists yet: nothing may be written before the design is approved.
 | R-004 Test gate | Tests named `TestR004...` in `internal/changed`, `cmd/platformctl` and `internal/gateworkflow`; the `tests` and `gate` jobs of `gate.yml` | Partly: tests pass and the workflow awaits merge; blocking a merge needs branch protection (after the repository is public), blocking a deploy needs Railway |
 | R-005 Eval gate | Tests named `TestR005...` in `cmd/platformctl`; the `evals` job of `gate.yml` | Partly: `platformctl run evals` is tested; the job is switched off until keys and the `evals` harness exist |
 | R-006 Keys reach a service only through its environment | `TestR006RequiredKeyMissingOnHostIsNamed` in `internal/keyrecord`; `TestR006CountStoreJobs` in `internal/gateworkflow`; cases `r006_...` in `scripts/deploy-count-store_test.sh` | Partly: missing key names tested against a stand-in for the host; real hosts after T-03. The count store deploy's keys, and its refusal to run without one, tested with stubs; not run on GitHub |
+| R-085 A version is verified for all it carries | Not yet written: `TestR085...` in `internal/changed` and `internal/gateworkflow` | Not started; design after S-19 |
 | R-083 A release command runs before a new version serves | Tests named `TestR083...` in `internal/description`, `internal/changed`, `cmd/platformctl` and `internal/gateworkflow` (the `release` job, `release.yml`, `release-projects.sh`, `release-step.sh`, the gate's check); the example `invalid-vercel-release.yaml` | Partly: built and tested (ADR-0010); not run on GitHub, and no project names `release` yet. Its first run needs the go-live keys |
 | R-007 Metrics | `test_r007_...` (Python), `TestR007...` (Go) | Partly: tested against a fake receiver; the 5 minute criterion needs the real store |
 | R-008 Logs | `test_r008_...` (Python), `TestR008...` (Go) | Partly: as R-007 |

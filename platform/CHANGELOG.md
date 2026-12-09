@@ -9,8 +9,9 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
   with d92de7b's `ask-boris` change), with a proposed fix: a project
   counts as touched since its last verified commit, not only since the
   push's `before`. Nothing changed in production. Then, at the owner's
-  word ("Yes, draft it"), proposed spec amendment S-19 (new R-085): a
-  version is verified for all it carries.
+  word ("Yes, draft it"), spec amendment S-19 (new R-085): a version is
+  verified for all it carries, and a sentence in R-004, R-005 and R-083.
+  Decided: the owner, in chat on 2026-12-09 ("Approve S-19").
 - Added: design addition "The daily purge (R-084)" in
   docs/design-databases.md and task T-55: the job, its two switches, the
   one key on the one step, 10 and 5 minutes (OQ-092 (f); the install took
