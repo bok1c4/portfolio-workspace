@@ -811,7 +811,7 @@ shows (R-019). Task T-36, built in `bok1c4/prtf` pull request 46.
 
 ## S-14: the site reads C-006 at version 1.0
 
-- Status: Proposed 2026-12-09, from OQ-062. For the owner's approval.
+- Status: Approved 2026-12-09, by the owner in the site session's chat ("Approve S-14"), from OQ-062.
 - Why: `ask-boris` asks the site to agree to C-006 version 1.0, which the owner approved in `ask-boris`'s chat on
   2026-12-09 ("Approve C-006 1.0"). C-006's "Versioning" said the contract becomes `1.0` with the service's first
   production deploy, which happened on 2026-12-09. No rule changes its meaning: a page that met 0.6 meets 1.0, and the
