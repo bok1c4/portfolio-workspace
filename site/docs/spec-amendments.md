@@ -996,7 +996,7 @@ before asking and on `/privacy`. Proposed, for the owner's approval:
 
 ## S-18: the CVs list the workspace's projects, not the workspace; no counts line
 
-- Status: Proposed 2026-12-09, from OQ-066. For the owner's approval.
+- Status: Approved 2026-12-09, by the owner in the site session's chat ("Approve S-18"), from OQ-066.
 - Asked: by the owner in the CV-rework session's chat on 2026-12-09, relayed: "instead of having the portfolio
   workspace in the cv we actually want to list the projects inside that repository, the portfolio workspace should be
   only in the link actually. We should prefer actual projects rather than university projects on the actual resume."
