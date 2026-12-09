@@ -277,13 +277,17 @@ func TestR006RequiredKeyMissingOnHostIsNamed(t *testing.T) {
 	}
 }
 
-// TestR041HostKeyMissingFromRecordFails proves R-041's second criterion.
+// TestR041HostKeyMissingFromRecordFails proves R-041's second criterion as
+// read in OQ-086: a required key the record does not list as a production
+// key in use fails, and so does a name the record knows only as a
+// development or replaced key; a name the record does not know at all is a
+// plain setting (a host holds both side by side) and is not reported.
 func TestR041HostKeyMissingFromRecordFails(t *testing.T) {
 	r := mustParse(t, recordYAML("[railway]", keyYAML("A_TOKEN", "id-1", "railway", "production", false, "")))
-	svc := []Service{{Name: "svc", Required: []string{"A_TOKEN"}}}
-	ps := r.CheckHost(context.Background(), fakeHost{"svc": {"A_TOKEN", "EXTRA_KEY"}}, svc)
-	if len(ps) != 1 || !strings.HasPrefix(ps[0].String(), "EXTRA_KEY: ") || !strings.HasSuffix(ps[0].String(), "(R-041)") {
-		t.Fatalf("want EXTRA_KEY reported missing from the record, got %v", ps)
+	svc := []Service{{Name: "svc", Required: []string{"A_TOKEN", "B_TOKEN"}}}
+	ps := r.CheckHost(context.Background(), fakeHost{"svc": {"A_TOKEN", "B_TOKEN", "PLAIN_SETTING"}}, svc)
+	if len(ps) != 1 || !strings.HasPrefix(ps[0].String(), "B_TOKEN: ") || !strings.HasSuffix(ps[0].String(), "(R-041)") {
+		t.Fatalf("want only B_TOKEN reported missing from the record, got %v", ps)
 	}
 	// A development-only name on the host is not a recorded production key.
 	r = mustParse(t, recordYAML("[]", keyYAML("D_KEY", "id-1", "p", "development", false, ""),
@@ -291,6 +295,30 @@ func TestR041HostKeyMissingFromRecordFails(t *testing.T) {
 	ps = r.CheckHost(context.Background(), fakeHost{"svc": {"D_KEY"}}, []Service{{Name: "svc"}})
 	if len(ps) != 1 || !strings.Contains(ps[0].String(), "D_KEY") || !strings.HasSuffix(ps[0].String(), "(R-041)") {
 		t.Fatalf("a development key on a production host must be reported, got %v", ps)
+	}
+}
+
+// TestR041HostNameMapsARecordedKeyToItsVariable proves OQ-086's host_name: a
+// key held under another variable name (the Grafana write token inside
+// OTEL_EXPORTER_OTLP_HEADERS) passes when the record says so, and a replaced
+// key's host name is not a key in use.
+func TestR041HostNameMapsARecordedKeyToItsVariable(t *testing.T) {
+	doc := recordYAML("[]",
+		keyYAML("GRAFANA_OTLP_TOKEN", "otlp-dev", "grafana", "development", true, ""),
+		keyYAML("GRAFANA_OTLP_TOKEN", "otlp-prod", "grafana", "production", false, "    host_name: OTEL_EXPORTER_OTLP_HEADERS\n"))
+	r := mustParse(t, doc)
+	svc := []Service{{Name: "api", Required: []string{"OTEL_EXPORTER_OTLP_HEADERS"}}}
+	if ps := r.CheckHost(context.Background(), fakeHost{"api": {"OTEL_EXPORTER_OTLP_HEADERS", "PLATFORM_ENVIRONMENT"}}, svc); len(ps) != 0 {
+		t.Fatalf("a key held under its host name must pass, got %v", ps)
+	}
+	// The record's own name on the host is the development key's name, not a
+	// production key in use under that name.
+	ps := r.CheckHost(context.Background(), fakeHost{"api": {"OTEL_EXPORTER_OTLP_HEADERS", "GRAFANA_OTLP_TOKEN"}}, svc)
+	if len(ps) != 1 || !strings.HasPrefix(ps[0].String(), "GRAFANA_OTLP_TOKEN: ") || !strings.HasSuffix(ps[0].String(), "(R-041)") {
+		t.Fatalf("got %v", ps)
+	}
+	if r.Keys[1].OnHost() != "OTEL_EXPORTER_OTLP_HEADERS" || r.Keys[0].OnHost() != "GRAFANA_OTLP_TOKEN" {
+		t.Errorf("OnHost: %q, %q", r.Keys[0].OnHost(), r.Keys[1].OnHost())
 	}
 }
 

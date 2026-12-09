@@ -123,6 +123,12 @@ minutes until step 2 is done.
 | `NEON_API_KEY` | Neon console > organization settings > API keys > "Create new API key" > project-scoped, project `portfolio-dev` | that one project | GitHub `development` secret only |
 | `VERCEL_TOKEN` | Vercel > Account Settings > Tokens, name `prtf-github-actions` | the team that holds the project `prtf` | the site's repository `bok1c4/prtf`, environments `Production` and `Preview`, both; not this repository. Steps: `site/docs/keys.md` |
 
+On a Railway service a key may be held under another variable name than
+the record's (`GRAFANA_OTLP_TOKEN` inside `OTEL_EXPORTER_OTLP_HEADERS`, a
+project's serving database address as `DATABASE_URL`). The record says so
+with `host_name`, and the gate's `keys` job compares Railway's names with it
+(OQ-086).
+
 GitHub environment secrets: repository Settings > Environments >
 `development` or `production` > "Add environment secret". Development
 values go only into `development`, production values only into

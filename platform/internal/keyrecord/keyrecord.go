@@ -54,7 +54,11 @@ type Key struct {
 	// ProviderID is the id the provider's own check returns for the key (for a
 	// Cloudflare token, 32 lowercase hexadecimal characters). Optional; not
 	// secret.
-	ProviderID      string `json:"provider_id"`
+	ProviderID string `json:"provider_id"`
+	// HostName is the variable name a host holds the key under, when it is
+	// not Name (GRAFANA_OTLP_TOKEN is held inside OTEL_EXPORTER_OTLP_HEADERS;
+	// a project's database address is held as DATABASE_URL). Optional.
+	HostName        string `json:"host_name"`
 	Provider        string `json:"provider"`
 	Environment     string `json:"environment"`
 	Created         string `json:"created"`
@@ -66,6 +70,14 @@ type Key struct {
 // Active reports whether the key is in use: a key with a replaced date is
 // kept as history only.
 func (k Key) Active() bool { return k.Replaced == "" }
+
+// OnHost is the name a host holds the key under: HostName, or else Name.
+func (k Key) OnHost() string {
+	if k.HostName != "" {
+		return k.HostName
+	}
+	return k.Name
+}
 
 // Record is a parsed key record. It is only built from a document that passed
 // the schema, the date check and the secret tripwire.
@@ -417,15 +429,27 @@ type HostNames interface {
 	KeyNames(ctx context.Context, service string) ([]string, error)
 }
 
-// CheckHost compares each service's host with the description and the record:
-// a required name missing on the host is R-006; a name on the host that the
-// record does not list as a production key is R-041. A host that cannot be
-// read is reported, never taken as passing.
+// CheckHost compares each service's host with the description and the record
+// (R-006, R-041; OQ-086). A host holds keys and plain settings side by side
+// and no host marks which is which, so a name counts as a key when the
+// service's description requires it or the record knows it:
+//   - a required name missing on the host is R-006;
+//   - a required name the record does not list as a production key in use
+//     (by its host name) is R-041;
+//   - any other name on the host that the record knows as a key name, but not
+//     as a production key in use (a development key, a replaced one), is
+//     R-041;
+//   - any other name is a plain setting and is not reported.
+//
+// A host that cannot be read is reported, never taken as passing.
 func (r *Record) CheckHost(ctx context.Context, host HostNames, services []Service) []Problem {
-	recorded := map[string]bool{}
+	inUse := map[string]bool{} // production keys in use, by host name
+	known := map[string]bool{} // every name the record gives a key
 	for _, k := range r.Keys {
+		known[k.Name] = true
+		known[k.OnHost()] = true
 		if k.Active() && k.Environment == Production {
-			recorded[k.Name] = true
+			inUse[k.OnHost()] = true
 		}
 	}
 	var out []Problem
@@ -443,16 +467,22 @@ func (r *Record) CheckHost(ctx context.Context, host HostNames, services []Servi
 		for _, n := range names {
 			onHost[n] = true
 		}
+		required := map[string]bool{}
 		for _, n := range s.Required {
+			required[n] = true
 			if !onHost[n] {
 				out = append(out, Problem{Subject: n, Rule: "R-006",
 					Message: fmt.Sprintf("required by service `%s` but missing on the host", s.Name)})
 			}
+			if !inUse[n] {
+				out = append(out, Problem{Subject: n, Rule: "R-041",
+					Message: fmt.Sprintf("required by service `%s` but not in the record as a production key in use", s.Name)})
+			}
 		}
 		for n := range onHost {
-			if !recorded[n] {
+			if !required[n] && known[n] && !inUse[n] {
 				out = append(out, Problem{Subject: n, Rule: "R-041",
-					Message: fmt.Sprintf("held by the host for service `%s` but not in the record as a production key", s.Name)})
+					Message: fmt.Sprintf("held by the host for service `%s` but not in the record as a production key in use", s.Name)})
 			}
 		}
 	}

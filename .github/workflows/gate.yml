@@ -237,15 +237,18 @@ jobs:
         with:
           persist-credentials: false
       - uses: ./.github/actions/setup-platformctl
-      - name: Read the key names held on the hosts
-        # PLACEHOLDER (design task T-18, after T-03): the readers of key names
-        # on Railway and Vercel do not exist yet. When they do, this step
-        # writes the names to a file, which the next step passes as
-        # --host-names. This is the one job that will be given a host's API
-        # token, from the production environment.
-        run: echo "host-names reader not built yet; comparing the key record only"
-      - name: Check the key record and the keys
-        run: platformctl keys check
+      # The record (R-039, R-041), and for every service whose description
+      # lists keys, the names its Railway service holds (R-006, R-041; OQ-086).
+      # Railway's API answers names with values; platformctl keeps the names
+      # and never prints a value (design "Keys on the hosts"). This is the
+      # one job given a host's API token, on this one step. The ids are the
+      # project `optimistic-grace` and its environment `production`, as the
+      # daily `railway verify` uses them. No Vercel reader exists: no project
+      # of this repository targets Vercel.
+      - name: Check the key record and the key names on Railway
+        env:
+          RAILWAY_API_TOKEN: ${{ secrets.RAILWAY_API_TOKEN }}
+        run: platformctl keys check --railway-project 681ad1d9-6525-427b-af28-e371ef7ade2d --railway-environment 92436f94-1411-4a12-b175-8fe06339449b
 
   # ADR-0008: the `evals` project's own run is a judge measurement
   # (EVALS_KIND=judge_agreement), and it and its publication come before

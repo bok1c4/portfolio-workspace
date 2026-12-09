@@ -4,6 +4,16 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-09
 
+- Added: `keys check` reads the key names on Railway (design "Keys on the
+  hosts", the reader left to T-18; R-006, R-041; OQ-086). `--railway-project`
+  and `--railway-environment` with `RAILWAY_API_TOKEN` read each service's
+  variable names through Railway's API, values discarded unread; the gate's
+  `keys` job uses them on its one keyed step. A name counts as a key when
+  the description requires it or the record knows it; the record gains an
+  optional `host_name` (the production `GRAFANA_OTLP_TOKEN` is held as
+  `OTEL_EXPORTER_OTLP_HEADERS`). Only services that list keys are read, so
+  nothing is read until `ask-boris` names its keys. Not yet run on GitHub.
+  Decided: the owner, in chat on 2026-12-09 ("Yes, build it").
 - Changed: the owner deleted the old Grafana tokens `portfolio-prod-otlp` and
   `portfolio-read` (in chat, "deleted."), the last keys of 2026-12-03 left at
   a provider; the handbook's two Grafana rows are ticked. Not read back by

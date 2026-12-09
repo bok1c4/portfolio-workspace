@@ -1,6 +1,9 @@
 package main
 
 import (
+	"io"
+	"net/http"
+	"net/http/httptest"
 	"os"
 	"path/filepath"
 	"strings"
@@ -80,8 +83,10 @@ func TestR006KeysCheckNamesMissingKeyOnHost(t *testing.T) {
 	host := writeFile(t, filepath.Join(root, "host.json"), `{"alpha": ["SVC_KEY", "STRAY_KEY"]}`)
 	status, out, errs := exec(t, "keys", "check", "--root", root, "--record", rec, "--record-schema", keySchemaFile,
 		"--host-names", host, "--schema", schemaFile)
+	// STRAY_KEY is not a name the record knows, so it is a plain setting
+	// (OQ-086); MISSING_KEY is required, absent and not recorded.
 	want := "MISSING_KEY: required by service `alpha` but missing on the host (R-006)\n" +
-		"STRAY_KEY: held by the host for service `alpha` but not in the record as a production key (R-041)\n"
+		"MISSING_KEY: required by service `alpha` but not in the record as a production key in use (R-041)\n"
 	if status != 1 || out != want {
 		t.Fatalf("status %d, out %q, err %q", status, out, errs)
 	}
@@ -120,5 +125,48 @@ func TestR006KeysCheckUsageErrors(t *testing.T) {
 	bad := writeFile(t, filepath.Join(root, "host.json"), `["not", "a", "map"]`)
 	if status, _, _ := exec(t, "keys", "check", "--root", root, "--record", committedRecord, "--record-schema", keySchemaFile, "--host-names", bad); status != 2 {
 		t.Errorf("host file of the wrong shape: status %d, want 2", status)
+	}
+}
+
+// TestR006KeysCheckReadsRailway proves the keys job's path (R-006, R-041;
+// OQ-086): with --railway-project and --railway-environment the names come
+// from Railway's API with RAILWAY_API_TOKEN, only services that list keys
+// are read, and the value Railway sends is never printed.
+func TestR006KeysCheckReadsRailway(t *testing.T) {
+	const value = "fake-value-must-not-leak-0123456789"
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.Header.Get("Authorization") != "Bearer test-token" {
+			http.Error(w, "no", http.StatusUnauthorized)
+			return
+		}
+		raw, _ := io.ReadAll(r.Body)
+		switch {
+		case strings.Contains(string(raw), "project(id:"):
+			_, _ = io.WriteString(w, `{"data":{"project":{"services":{"edges":[{"node":{"id":"33333333-3333-4333-8333-333333333333","name":"alpha"}}]}}}}`)
+		default:
+			_, _ = io.WriteString(w, `{"data":{"variables":{"SVC_KEY":"`+value+`","PLATFORM_ENVIRONMENT":"production"}}}`)
+		}
+	}))
+	defer srv.Close()
+	root := t.TempDir()
+	writeDesc(t, root, "alpha", railway("alpha", "keys: [SVC_KEY]\n"))
+	writeDesc(t, root, "beta", railway("beta", ""))
+	rec := writeFile(t, filepath.Join(root, "record.yaml"), goodRecord)
+	args := []string{"keys", "check", "--root", root, "--record", rec, "--record-schema", keySchemaFile, "--schema", schemaFile,
+		"--railway-project", "11111111-1111-4111-8111-111111111111", "--railway-environment", "22222222-2222-4222-8222-222222222222",
+		"--railway-api", srv.URL}
+	t.Setenv("RAILWAY_API_TOKEN", "test-token")
+	status, out, errs := exec(t, args...)
+	if status != 0 || out != "" || strings.Contains(out+errs, value) {
+		t.Fatalf("status %d, out %q, err %q", status, out, errs)
+	}
+	t.Setenv("RAILWAY_API_TOKEN", "")
+	if status, _, errs := exec(t, args...); status != 2 || !strings.Contains(errs, "RAILWAY_API_TOKEN is not set") {
+		t.Fatalf("without the token: status %d, err %q", status, errs)
+	}
+	t.Setenv("RAILWAY_API_TOKEN", "test-token")
+	if status, _, _ := exec(t, "keys", "check", "--root", root, "--record", rec, "--record-schema", keySchemaFile,
+		"--railway-project", "11111111-1111-4111-8111-111111111111"); status != 2 {
+		t.Fatalf("a project without an environment: status %d, want 2", status)
 	}
 }
