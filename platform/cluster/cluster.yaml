@@ -3,8 +3,9 @@
 
 capacity:
   # R-069: the sum of the memory limits of every container on the cluster,
-  # plus the system allowance below, at or below this (owner, 2026-12-08).
-  memory_limit_total: 10Gi
+  # plus the system allowance below, at or below this (owner, 2026-12-08;
+  # 8 GiB since spec amendment S-17, 2026-12-09, OQ-091).
+  memory_limit_total: 8Gi
   # R-069: the cluster's data on disk at or below this. Measured weekly by
   # Alloy; the check cannot see disk use, so it is not summed here.
   disk_total: 100Gi
