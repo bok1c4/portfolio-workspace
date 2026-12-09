@@ -4,6 +4,12 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-09
 
+- Done: amendment S-17 built in `bok1c4/prtf` pull request 66, merged at
+  the owner's word ("Merge #66") after its own checks passed, and live: the
+  AI and forward deployed CV at `/resume`, the systems, backend, full-stack
+  and web CVs at `/resume/<name>`, and all five as one-page PDFs printed at
+  each build. The hero and the page title follow the AI CV, and the counts
+  line is recounted at each build.
 - Decided: amendment S-17 approved by the owner in chat ("Approve S-17"),
   with the proposed second line; OQ-065 resolved.
 - Proposed: amendment S-17, from OQ-065: five CVs, the AI and forward deployed
