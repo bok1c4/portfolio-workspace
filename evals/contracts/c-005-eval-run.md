@@ -3,7 +3,7 @@
 - Status: Active since 2026-12-05 (D-069). Written with `evals/SPEC.md`,
   approved 2026-12-04.
 - Version: 1
-- Last updated: 2026-12-06
+- Last updated: 2026-12-09
 
 What a project hands the harness so its eval set can be run, and what it
 gets back. Rules are numbered `C005-N` and say MUST, MUST NOT, SHOULD and
@@ -68,8 +68,10 @@ thresholds:
 - **A key written twice** in one mapping is refused. YAML alone would keep
   the last one without a word.
 - **The project's folder** is the nearest folder above the eval set file
-  that holds a `platform.yaml`. `project` MUST be that folder's name and
-  the `project` that file names. Nothing else of that file is read.
+  that holds a `platform.yaml`, or that holds a `SPEC.md` and, in a folder
+  directly inside it, at least one `platform.yaml` (C-001). `project` MUST
+  be that folder's name and the `project` that every one of those files
+  names. Nothing else of those files is read.
 - The file is read as plain data: text, numbers, true and false, lists and
   mappings. A file that asks for anything else to be built is refused.
 
@@ -234,6 +236,13 @@ it as the `evals` entry of its `platform.yaml` (C-001):
 evals: sh ../evals/bin/run-evals.sh <path to the eval set file>
 ```
 
+A project that keeps one description per part (C-001) writes this command
+in the one description that names `evals`. The gate runs it from the
+project's folder, as for any project (platform R-001), so it is written
+exactly as above, with its paths from the project's folder. Its package,
+its `requirements.lock` and its eval set stay in the project's folder,
+beside its `SPEC.md`, never in a part.
+
 The script starts `python -m portfolio_evals run <file>` in an environment
 that was built beforehand, in a step that holds no key, from platform's
 library, the harness and the project's own package. So a project MUST be
@@ -384,7 +393,11 @@ keep the version. How a dry run ends was added to C005-16 on 2026-12-05
 approval; it is an addition and keeps the version. The variable
 `EVALS_DRY_RUN` was added to C005-16 on 2026-12-06 (evals amendment S-22,
 `ask-boris` amendment S-37), asked by `ask-boris`, approved by the owner
-in chat; it is an addition and keeps the version.
+in chat; it is an addition and keeps the version. A project that keeps
+one description per part (C-001, platform ADR-0011) was added to C005-1
+and C005-10 on 2026-12-09 (evals amendment S-27), approved by the owner
+in chat ("Approve C-005 addition"); a project with one description is
+read as before, so it is an addition and keeps the version.
 
  Adding an optional field, a check, an output kind or a
 reason keeps the version. Removing or renaming a field or a check, or
