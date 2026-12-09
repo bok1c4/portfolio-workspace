@@ -4,6 +4,15 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-09
 
+- Changed: spec amendment S-70, approved by the owner in chat ("Approve
+  S-70"): a question log in production (OQ-086). R-026 keeps text out of
+  everything but the log, and R-048 defines the log:
+  - what it keeps: the question, the rewritten query, the result and the
+    answer's text, the cited links, the index version and the hour;
+  - for 14 days, read only by the owner;
+  - never an address, a hash or an earlier turn's text;
+  - off until the site's page says what is kept.
+  Not built; it waits on D-049, C-006 1.1, the site's page and the brief.
 - Changed: three pins, at the owner's word ("Yes, pin all three"; site
   P-022, relayed by the coordinating session).
   - Added: bok1c4/toy_store, only README.md, docs/API.md and

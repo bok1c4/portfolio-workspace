@@ -1914,3 +1914,50 @@ Cost: the amendment makes no model call. It is in the go-live pull
 request (workspace pull request 304), whose merge runs the eval run (about
 260 development units) and the first production release (about 411
 production units, at most 650).
+
+## S-70: a question log in production
+
+Approved by the owner in chat on 2026-12-09: "Approve S-70". Asked by the
+owner through the coordinating session ("Also we need like a log of what
+messages we have sent and answers should we have that? I guess? Send this
+to the other session make the decision"); this project recommended option
+(e) of the coordinating session's list (OQ-086). It changes R-026 and adds
+R-048. It needs, outside this spec: D-049 amended by the coordinating
+session with the owner; C-006 version 1.1, which the site must agree to;
+the site's R-043 and its page; and BRIEF.md, whose non-goal and constraint
+on stored text change with it.
+
+Why: on 2026-12-09 the first live answer carried a claim its sources do
+not support. It passed every fixed check, and only a person reading it
+caught it. No judge is verified (evals OQ-072), and the day's numbers say
+only that a question was answered.
+
+1. **R-026** now keeps question and answer text out of everything but the
+   question log, and out of the log while it is off. Its first acceptance
+   criterion holds with the log off; a second says where the text is with
+   it on. Earlier turns are never kept.
+2. **R-048, new: the question log.**
+   - **What it keeps,** in production and only while switched on: the
+     question, the rewritten query, the result's kind and text, the cited
+     links, the index version and the hour.
+   - **What it never keeps:** an address, a hash of one, an earlier turn's
+     text, or an identifier of the visitor.
+   - **How long:** 14 days, a starting value.
+   - **Who reads it:** only the writer role. The serving role adds rows and
+     cannot read them.
+   - **Writing:** a failed write leaves the visitor's result unchanged.
+   - **Switching on:** off by default, switched on at the owner's word,
+     after the site's page says what is kept before the first question.
+3. **R-032 is unchanged:** no visitor's question becomes an eval case. A
+   case drawn from the log is the owner's own rewrite.
+
+Considered and not chosen:
+- (a) nothing kept, as before;
+- (c) the question and the result kind only, which misses a fault in the
+  answer;
+- (d) text only for flagged answers: no fixed check flags today's kind of
+  fault, and a judge can flag only text that was kept;
+- (f) opt-in per question, the fallback if a notice is not enough.
+
+Cost: no model call. The design is amended after this approval, and the log
+is built with tests first and with the switch off.

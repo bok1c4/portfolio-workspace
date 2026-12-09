@@ -59,7 +59,7 @@ Also to know: `platformctl railway plan` now lists a service for
 `ask-boris`. Since S-66 (SPEC.md R-039, OQ-085) it no longer waits on
 stage B: it is created at the owner's word.
 
-SPEC.md is approved, with amendments S-1 to S-34: 47 requirements. The
+SPEC.md is approved, with amendments S-1 to S-70: 48 requirements (R-048, the question log, added by S-70 on 2026-12-09). The
 design was approved on 2026-12-05 and amended the same day (S-25, S-28).
 Contract C-006 is Active since 2026-12-06, when the site's spec was
 approved and agreed to version 0.5 (D-069). Version 0.6, approved by the
