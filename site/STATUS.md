@@ -39,6 +39,14 @@ Done on 2026-12-09 in `bok1c4/prtf`: amendment S-15, the hero tells visitors
 that the agent exists and links to `/ask`, and ask-boris's card links to it
 (pull request 64, merged and live).
 
+Done on 2026-12-09 in `bok1c4/prtf`, slice 3, started at the owner's word
+("Start slice 3") and merged at it ("Merge all, in order"): T-23, the
+client of C-006 against ask-boris's fake (pull request 59); T-24, the page's
+state machine (60); T-25, the "Ask" page at `/ask` (61); T-26, example
+questions, `ask` in the navigation and the demo link on ask-boris's page, as
+S-13 places it (62); T-27, browser tests of privacy and timing (63). All live
+on bok1c4.com, asking ask-boris's production service.
+
 Done on 2026-12-09 in `bok1c4/prtf`: T-29, the other repositories fetched
 at ask-boris's pins (pull request 55), and T-31, a page for each, as
 amendment S-10 says (56); both merged and live, ten repositories, the four
@@ -97,12 +105,12 @@ Vercel login, and the same code built in 35. The site repository's
 
 ## Blocked on
 
-- Waiting times on C-006, with `ask-boris` (SPEC.md, "Interfaces").
+- Waiting times on C-006: settled by C-006 1.0, which the site agrees to
+  by amendment S-14 (workspace pull request 312).
 - C-014 has no file yet; it waits on what `ask-boris` needs (OQ-033).
 - For building slice 2: the results root (OQ-017, SQ-019).
-- For building slice 3: `ask-boris` live, and the contract points of P-007.
-  The service's address is known since 2026-12-09, from `platform` at the
-  owner's word: `https://api-production-88869665.up.railway.app`, Railway's
-  generated domain (no custom domain yet, so it can change); not serving
-  until its first production build passes.
+- Slice 3's T-28: the owner's monthly cost check (R-059), now that the
+  "Ask" page is live. The service's address is
+  `https://api-production-88869665.up.railway.app`, Railway's generated
+  domain; a custom domain in front would change it (a rebuild).
 - For R-027: how the uptime figure reaches the site (OQ-032).
