@@ -43,6 +43,9 @@
 - Amended: 2026-12-09, amendment S-14, approved by the owner in chat:
   the site reads C-006 at version 1.0; its last open point, waiting
   times, is settled
+- Amended: 2026-12-09, amendment S-15, approved by the owner in chat:
+  the hero says an agent answers questions about the owner's work, with a
+  link to `/ask`, and ask-boris's card links to `/ask` (R-002, R-078 rule 2)
 
 Drafted by the `site` project session on 2026-12-06 from BRIEF.md, from
 ../shared/DECISIONS.md and ../shared/CONTRACTS.md as they stand on that day,
@@ -199,6 +202,8 @@ slice 2, R-042 to R-058 to slice 3.
       `/ask`.
 
 - **Changed by S-4 (approved 2026-12-07).** Where this differs, docs/spec-amendments.md, S-4, takes precedence: every project in Work, grouped by category; the home page order is the hero, Work, Experience, About, Contact.
+
+- **Changed by S-15 (approved 2026-12-09).** Where this differs, docs/spec-amendments.md, S-15, takes precedence: the hero holds, before its buttons, the owner's approved line saying an agent answers questions about his work, and a link to `/ask` among its buttons; the home page sends nothing to the service.
 
 ### R-003: Projects list
 
@@ -1598,7 +1603,7 @@ site built from them is live.
 | Requirement | Test or eval case | Status |
 | --- | --- | --- |
 | R-001 Existing pages stay | Test | Written; Tests in bok1c4/prtf#25, bok1c4/prtf#35, merged; changed for S-2 and S-4 in bok1c4/prtf#42, merged |
-| R-002 Home page leads with the AI work | Test; owner's review | Written; bok1c4/prtf#35, bok1c4/prtf#42, merged; the role line in bok1c4/prtf#44, merged, changed by S-5 in bok1c4/prtf#45, merged |
+| R-002 Home page leads with the AI work | Test; owner's review | Written; bok1c4/prtf#35, bok1c4/prtf#42, merged; the role line in bok1c4/prtf#44, merged, changed by S-5 in bok1c4/prtf#45, merged; the hero's line and link to `/ask` (S-15) in bok1c4/prtf#64, merged |
 | R-003 Projects list | Test | Written; bok1c4/prtf#28, bok1c4/prtf#30, bok1c4/prtf#42, merged |
 | R-004 A page for every project | Test | Written; bok1c4/prtf#30, merged |
 | R-005 The phase shown is the phase recorded | Test | Written; bok1c4/prtf#28, bok1c4/prtf#30, merged |

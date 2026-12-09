@@ -4,6 +4,14 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-09
 
+- Decided: amendment S-15 approved by the owner in chat ("Approve S-15"),
+  with the proposed wording; OQ-063 resolved. Built in `bok1c4/prtf` pull
+  request 64, merged at the owner's word ("Merge #64") after its own checks
+  passed, and live: the hero's line and `ask` button, and ask-boris's card
+  linking `/ask`. R-002's hero link to `/ask` is met.
+- Proposed: amendment S-15, from OQ-063: a line in the hero, with a link to
+  `/ask`, says an agent answers questions about the owner's work, and
+  ask-boris's card in Work links to `/ask`; wording for the owner.
 - Decided: amendment S-14 approved by the owner in chat ("Approve S-14");
   OQ-062 resolved; the site agrees to C-006 1.0 and reads it at that
   version.
