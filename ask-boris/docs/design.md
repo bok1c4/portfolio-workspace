@@ -95,7 +95,12 @@
   ADR-0010). It touches "Where it runs", the new "The release command",
   "Description", "Going live", the rows of R-018, R-019, R-024, R-041 and
   R-047, the tasks T-17 and T-21, and OQ-043
-- Last updated: 2026-12-08
+- Amended: 2026-12-09, change S-69, approved by the owner in chat
+  ("Approve S-69"): the first release runs on the merge that names it in
+  the description, after the service `api` was created empty, not by hand
+  with `release.yml` before the service exists ("Where it runs"); the
+  description's serving key is named, `DATABASE_URL` ("Description").
+- Last updated: 2026-12-09
 - Revised: 2026-12-05, four times, after rounds of independent review. What
   changed, finding by finding, is in ../CHANGELOG.md.
 - Rests on amendments S-18 to S-24 to the spec and to C-006, which the
@@ -580,9 +585,12 @@ Where it runs:
   runs this project's release command (below). If the job **fails**, or
   is **skipped** for any reason, the gate fails and Railway's "Wait for
   CI" holds the version back, so the previous version keeps serving with
-  its own index version. For a service's first deploy, the owner starts
-  the same command by hand with platform's `release.yml`, before the
-  service is created. Its model calls count in production's share, and
+  its own index version. The first release ran the same way, on the
+  merge that named the command in the description. Before that merge,
+  the service `api` was created empty and production's keys were set;
+  nothing serves until the repository is connected to it, at the owner's
+  word, after that release passed (S-69). Platform's `release.yml`
+  remains for a run by hand. Its model calls count in production's share, and
   the command caps its own run (platform OQ-085 (b), option 1).
 - **Never in the serving process.** A start reads settings, makes two
   checks on what is in the image, and serves. It connects to nothing
@@ -1033,8 +1041,8 @@ including a hostile one; only the eval set shows what real models do
   `api`, target `railway`, `memory_budget_mb: 256` (R-023; with the sample
   service's 32 the sum is 288 of 512), the test command, the eval command,
   and the key names: `CLOUDFLARE_GATEWAY_TOKEN`, `COUNT_STORE_SECRET`,
-  `OTEL_EXPORTER_OTLP_HEADERS`, and the database's read-role connection
-  key, whose name C-011 is to give. Also `release: sh scripts/release.sh`
+  `OTEL_EXPORTER_OTLP_HEADERS`, and the serving role's database address,
+  `DATABASE_URL` (C011-8; S-69). Also `release: sh scripts/release.sh`
   (C-001's field `release`, platform ADR-0010; S-68), added with the
   go-live change and not before: once named, every push to `main` that
   touches this project runs the release, which fails until production's

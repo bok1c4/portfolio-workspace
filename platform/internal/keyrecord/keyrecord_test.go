@@ -92,12 +92,16 @@ func TestR039CommittedRecordPasses(t *testing.T) {
 	// VERCEL_TOKEN, kept in the site's own repository (site P-015). 15 since
 	// the go-live rotation of 2026-12-08: the seven old ones kept as
 	// replaced history, six new ones and the first production
-	// COUNT_STORE_SECRET; CLOUDFLARE_D1_TOKEN has no successor.
-	if dev != 9 || prod != 15 {
-		t.Errorf("committed record lists %d development and %d production keys, want 9 and 15", dev, prod)
+	// COUNT_STORE_SECRET; CLOUDFLARE_D1_TOKEN has no successor. 19 since
+	// 2026-12-09: ask-boris's two production database addresses, and new
+	// Grafana write and count store values so Railway could hold the same
+	// ones (the old two kept as replaced history). With those addresses Neon
+	// has production keys and leaves the pending list.
+	if dev != 9 || prod != 19 {
+		t.Errorf("committed record lists %d development and %d production keys, want 9 and 19", dev, prod)
 	}
-	if strings.Join(r.ProductionPendingProviders, ",") != "neon" {
-		t.Errorf("production_pending_providers = %v, want neon", r.ProductionPendingProviders)
+	if len(r.ProductionPendingProviders) != 0 {
+		t.Errorf("production_pending_providers = %v, want none", r.ProductionPendingProviders)
 	}
 	if strings.Join(r.ProductionOnlyProviders, ",") != "railway,vercel" {
 		t.Errorf("production_only_providers = %v", r.ProductionOnlyProviders)

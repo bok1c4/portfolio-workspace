@@ -7,17 +7,21 @@
 # platform's library's, and the two database keys of contract C-011, which
 # the job hands over as DATABASE_URL and DATABASE_WRITER_URL (C011-8).
 #
-# What is deliberately not here yet, and why:
+# `keys` names the keys the deployed service reads on its host (C-001):
+# platform's library's two (C-009), the telemetry header (C-002) and the
+# serving role's database address, DATABASE_URL (C-011, C011-8). The
+# writer's address, DATABASE_WRITER_URL, is never one of them: only the
+# release job gets it (C011-8, C011-19). `platformctl keys check` reads the
+# Railway service `api` for them on every push to main (R-006).
 #
-# - `keys`. They are the names the deployed service reads on its host
-#   (C-001), and no Railway service exists for this project: it is created
-#   at the owner's word (SPEC.md R-039, S-66). The eval
-#   run's keys are not the service's: DATABASE_WRITER_URL is never given
-#   to a deployed service (C011-8, C011-19). The names are added with the
-#   image and deploy description (design task T-14, its later part).
-#
-# Nothing is deployed from this file today: Railway deploys a service only
-# once the owner has created it.
+# `release` is this project's release command (design task T-21; S-68).
+# Platform's release job runs it on main, from this folder, after the tests
+# and the eval run passed and before the version serves (C-001, `release`;
+# platform R-083, ADR-0010). It updates the production index within R-019's
+# maximum; if it fails, the gate fails and the previous version keeps
+# serving. Both were added at go-live, once the service `api`, production's
+# database and its keys existed (platform's record, workspace pull request
+# 303).
 schema_version: 1
 project: ask-boris
 service: api
@@ -26,6 +30,12 @@ target: railway
 memory_budget_mb: 256
 tests: sh scripts/test.sh
 evals: sh ../evals/bin/run-evals.sh evals/eval-set.yaml
+release: sh scripts/release.sh
+keys:
+  - CLOUDFLARE_GATEWAY_TOKEN
+  - COUNT_STORE_SECRET
+  - OTEL_EXPORTER_OTLP_HEADERS
+  - DATABASE_URL
 # The image is built with the repository's root as build context, from
 # ask-boris/Dockerfile, so that platform's library is installed from the
 # same commit (C-009, rule C009-1; docs/design.md, "Image", S-67). These are

@@ -9,14 +9,25 @@ import (
 )
 
 // sharedPrefixes are folders whose change touches every project: shared code
-// or the gate itself.
+// a project's service, tests or eval run is built from.
 var sharedPrefixes = []string{
 	"platform/lib/",
 	"platform/cmd/",
 	"platform/internal/",
 	"platform/contracts/",
-	".github/",
 }
+
+// platformPrefixes are folders outside platform/ whose change touches
+// platform alone: `.github/`, which platform owns (D-055). A change to the
+// workflows is checked by platform's own tests (internal/gateworkflow) and
+// does not start every project's eval run; on 2026-12-08 seven of
+// ask-boris's seventeen eval runs came from workflow-only merges and used
+// up development's daily share (owner, 2026-12-09, through ask-boris; OQ-087).
+// A project's own folder or build paths still touch it as before.
+var platformPrefixes = []string{".github/"}
+
+// owner is the project a platformPrefixes path belongs to.
+const owner = "platform"
 
 // sharedFiles are single files whose change touches every project. The
 // harness's lock is one: a project's test command may install from it
@@ -60,6 +71,11 @@ func ProjectsWithBuildPaths(paths, projects []string, buildPaths map[string][]st
 		path = strings.TrimPrefix(path, "./")
 		if isShared(path) {
 			return All(projects)
+		}
+		for _, p := range platformPrefixes {
+			if strings.HasPrefix(path, p) && known[owner] {
+				hit[owner] = true
+			}
 		}
 		if i := strings.IndexByte(path, '/'); i > 0 && known[path[:i]] {
 			hit[path[:i]] = true

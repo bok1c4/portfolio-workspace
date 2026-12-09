@@ -47,7 +47,7 @@
 #   note                 optional free text. No values here either.
 schema_version: 1
 production_only_providers: [railway, vercel]
-production_pending_providers: [neon]
+production_pending_providers: []
 keys:
   # development
   - name: CLOUDFLARE_GATEWAY_TOKEN
@@ -185,9 +185,9 @@ keys:
     provider_id: "da4f800d3d64081fdaf700495784cfd3"
     provider: cloudflare
     environment: production
-    created: 2026-12-08
+    created: 2026-12-09
     used_in_dev_or_test: false
-    note: "AI Gateway Run only (OQ-027 (c)). Its id was read with the confirm workflow's production-token-id job, run 48178823368."
+    note: "AI Gateway Run only (OQ-027 (c)). Its id was read with the confirm workflow's production-token-id job, run 48178823368. Rolled at Cloudflare on 2026-12-09 so one value could go to both its places: the same token and id with a new value, pasted by the owner into the GitHub production environment and Railway service api. The value of 2026-12-08 stopped working at the roll."
   - name: CLOUDFLARE_EDIT_TOKEN
     identifier: "portfolio-prod-edit-2"
     provider: cloudflare
@@ -209,6 +209,16 @@ keys:
     environment: production
     created: 2026-12-08
     used_in_dev_or_test: false
+    replaced: 2026-12-09
+    note: "Its value was shown once and pasted only into GitHub, so Railway could not be given the same one; replaced by portfolio-prod-otlp-3. Delete it in Grafana."
+  - name: GRAFANA_OTLP_TOKEN
+    identifier: "portfolio-prod-otlp-3"
+    host_name: OTEL_EXPORTER_OTLP_HEADERS
+    provider: grafana
+    environment: production
+    created: 2026-12-09
+    used_in_dev_or_test: false
+    note: "On the policy portfolio-prod-write. Pasted by the owner into the GitHub production environment, and, inside the header OTEL_EXPORTER_OTLP_HEADERS the owner built in their own terminal, into Railway service api."
   - name: GRAFANA_READ_TOKEN
     identifier: "portfolio-read-2"
     provider: grafana
@@ -228,4 +238,31 @@ keys:
     environment: production
     created: 2026-12-08
     used_in_dev_or_test: false
-    note: "Made by the owner with openssl in their own terminal and pasted straight into the GitHub production environment. The cloudflare-prod job copies it into the Worker."
+    replaced: 2026-12-09
+    note: "Made by the owner with openssl in their own terminal and pasted straight into the GitHub production environment. Replaced by counts-prod-secret-2 so Railway service api could hold the same value; the Worker keeps this one until cloudflare-prod next runs."
+  - name: COUNT_STORE_SECRET
+    identifier: "counts-prod-secret-2"
+    provider: cloudflare
+    environment: production
+    created: 2026-12-09
+    used_in_dev_or_test: false
+    note: "Made by the owner with openssl in their own terminal and pasted into the GitHub production environment and Railway service api. The cloudflare-prod job copies it into the Worker; the pull request that recorded it touched platform/store/README.md so that job runs on its merge."
+  # ask-boris's production database addresses, 2026-12-09 (contract C-011).
+  # Made by platform/scripts/database-setup.sh, run by the owner on their own
+  # machine against the Neon project portfolio-prod; written to the
+  # git-ignored secrets file, pasted by the owner, and the file shredded.
+  - name: ASK_BORIS_DATABASE_URL_PROD
+    identifier: "role ask_boris_serving, project portfolio-prod, pooled address"
+    host_name: DATABASE_URL
+    provider: neon
+    environment: production
+    created: 2026-12-09
+    used_in_dev_or_test: false
+    note: "On Railway service api as DATABASE_URL, and nowhere else."
+  - name: ASK_BORIS_DATABASE_WRITER_URL_PROD
+    identifier: "role ask_boris_writer, project portfolio-prod, direct address"
+    provider: neon
+    environment: production
+    created: 2026-12-09
+    used_in_dev_or_test: false
+    note: "In the GitHub production environment only, for the release job and release.yml, which hand it over as DATABASE_WRITER_URL; never given to a deployed service (C011-8, C011-19). It sat on Railway service api for some minutes on 2026-12-09, before any deploy, and was moved to GitHub and deleted from Railway; nothing ever ran with it there."
