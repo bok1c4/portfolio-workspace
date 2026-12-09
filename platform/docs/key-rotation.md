@@ -82,7 +82,7 @@ After the last line is ticked:
       has not been read yet; until it is, production model calls fail
       closed).
 - [ ] A `confirm` run and a `gate` run on `main` pass with the new keys.
-- [ ] Only then is `PLATFORM_STORE_PROD_ENABLED` set, and production
+- [x] Only then is `PLATFORM_STORE_PROD_ENABLED` set, and production
       deployed.
 
 ## The same five steps for every key
@@ -374,10 +374,10 @@ variables > Actions > tab **Variables**.
 | --- | --- | --- |
 | `PLATFORM_DEPLOY_ENABLED` | in `gate`: `keys`, `evals`, `publish` and `deploy` | on |
 | `PLATFORM_STORE_DEV_ENABLED` | in `gate`: `cloudflare-dev`, tables, Worker and secret of `counts-dev`; set only when `COUNT_STORE_SECRET` is in `development` | on |
-| `PLATFORM_STORE_PROD_ENABLED` | in `gate`: `cloudflare-prod`, the same for `counts-prod` after `cloudflare-dev` passed on the same commit; also needed by `daily`'s `purge` and `monthly`'s `record`. Set only when `COUNT_STORE_SECRET` is in `production` and the production edit token may deploy Workers (go-live) | off |
+| `PLATFORM_STORE_PROD_ENABLED` | in `gate`: `cloudflare-prod`, the same for `counts-prod` after `cloudflare-dev` passed on the same commit; also needed by `daily`'s `purge` and `monthly`'s `record`. Set only when `COUNT_STORE_SECRET` is in `production` and the production edit token may deploy Workers (go-live) | on since 2026-12-09 |
 | `PLATFORM_DAILY_ENABLED` | in `daily`: `railway-verify` (production `RAILWAY_API_TOKEN`, read only), `database-usage` (development `NEON_API_KEY`), and `purge` with the switch above | on |
 | `PLATFORM_WEEKLY_ENABLED` | in `weekly`: `sleep-test` (production `RAILWAY_API_TOKEN`, read only) | on |
-| `PLATFORM_MONTHLY_ENABLED` | in `monthly`: `record`, together with `PLATFORM_STORE_PROD_ENABLED` | off until go-live |
+| `PLATFORM_MONTHLY_ENABLED` | in `monthly`: `record`, together with `PLATFORM_STORE_PROD_ENABLED` | on since 2026-12-09 |
 
 To turn one off, delete the variable or set it to `false`. A Worker
 already deployed keeps serving.
