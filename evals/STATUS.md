@@ -210,10 +210,14 @@ chose to drop `ask-boris`'s need for judged checks before production
 the labels waited with no date (OQ-072). On 2026-12-09 the owner chose
 labels by construction instead ("approve S-23 as drafted"): amendment S-23
 changes R-014, R-015, R-016, R-017 and R-032. D-062 and D-072 were
-amended to match on 2026-12-09 (SQ-020). Next: a design amendment for
-the owner (with OQ-074), the exact text of the construction method for
-the owner's approval (D-072), its build, `ask-boris`'s real cases and
-about 11 typed verdicts of the owner per judged check (T-21). What is
+amended to match on 2026-12-09 (SQ-020), and D-072 again that day so a
+method is approved by the owner's answer to a question showing its exact
+text alone. Design amendment S-25 was approved and merged on 2026-12-09,
+and the method `by-construction/1` was approved the same day and written
+in `labels/methods.md`. Next: its build (T-17, T-16, T-27), `site`'s
+agreement to the C-010 additions (with OQ-074), `ask-boris`'s real cases
+and about 11 verdicts of the owner per judged check in their own words
+(T-21). What is
 built for R-016, R-017 and R-032 today is the text before S-23. The first
 slice of the design (T-01 to T-14, T-18, T-24) is built, T-02 included
 since 2026-12-08.
@@ -221,8 +225,8 @@ since 2026-12-08.
 ## Not started, and why
 
 Nothing of the first slice. T-26 (the harness's own `evals` command)
-waits on the label sets (T-21), which since S-23 wait on the design
-amendment and the method's approved text; platform's judge job is on
+waits on the label sets (T-21), which since S-25 wait on T-17, T-16 and
+T-27 and on `ask-boris`'s real cases; platform's judge job is on
 `main`.
 
 ## Blocked on
