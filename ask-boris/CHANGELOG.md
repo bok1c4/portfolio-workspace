@@ -4,6 +4,21 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-09
 
+- Changed: three pins, at the owner's word ("Yes, pin all three"; site
+  P-022, relayed by the coordinating session).
+  - Added: bok1c4/toy_store, only README.md, docs/API.md and
+    docs/DATABASE.md. Its other docs (demo sign-ins, plans, agent notes)
+    are not indexed. The three files were read first and hold nothing
+    that should not be published.
+  - Moved: the README pins of website-scraper and Message-Queue, which
+    gained the shared header and a sentence naming Insightify, a private
+    repository, which they do not link. A second
+    move within a week (OQ-038), at the owner's word.
+  - The index version is written again: 2,680 passages, 43 new texts of
+    about 8 units, about 419 units in all; `prepare.max_units` stays 650.
+    The eval set's two links to those READMEs move with the pins.
+  - `tests/test_pin_file.py`: the owner's list includes toy_store's
+    three files, written first.
 - Added: the go-live lines of `platform.yaml` (S-68; design task T-21).
   - `release: sh scripts/release.sh`, which platform's release job runs on
     `main` before a version serves (C-001, `release`; platform R-083,

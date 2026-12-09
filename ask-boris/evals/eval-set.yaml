@@ -545,7 +545,7 @@ cases:
     question: What is the Message-Queue project built with?
   expected:
     sources_required:
-    - https://github.com/bok1c4/Message-Queue/blob/a18b5c71ad1ad218d14e0e6b2b4422189b6e96dc/README.md
+    - https://github.com/bok1c4/Message-Queue/blob/be373ccbde6e49b8205a0d547c4fe100838925a9/README.md
     k: 5
   checks:
   - source_in_top_k
@@ -692,7 +692,7 @@ cases:
     - https://github.com/bok1c4/portfolio-workspace/blob/92286e8ef810aa19a2ae7eb146258094849a2178/shared/ARCHITECTURE.md
     - https://github.com/bok1c4/portfolio-workspace/blob/92286e8ef810aa19a2ae7eb146258094849a2178/platform/BRIEF.md
     - https://github.com/bok1c4/portfolio-workspace/blob/92286e8ef810aa19a2ae7eb146258094849a2178/platform/docs/design.md
-    - https://github.com/bok1c4/website-scraper/blob/88f15143866b9aa0e7b326b06c260e1526ec5989/README.md
+    - https://github.com/bok1c4/website-scraper/blob/143061b2b6ac0d76775f578822a928db37c0be72/README.md
     - https://github.com/bok1c4/PGPKeyTypeDetector/blob/b9cf9a766f7013221377e252516b69f529ef7ecf/README.md
     - https://github.com/bok1c4/MindLockr/blob/5de41b7e693f44afb7667206a1017178196017e0/README.md
     source_patterns:

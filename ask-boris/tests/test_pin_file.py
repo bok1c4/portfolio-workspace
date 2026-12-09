@@ -17,7 +17,7 @@ from test_sources import FakeGitHub
 from ask_boris import sources, version_file
 
 THIS = "bok1c4/portfolio-workspace"
-# OQ-017 and site P-019: the owner's repositories, and which of their files count.
+# OQ-017, site P-019 and P-022: the owner's repositories, and which of their files count.
 OWNERS_LIST = {
     "bok1c4/cross-shop": ["README.md", "LEARNINGS.md", "docs/**/*.md"],
     "bok1c4/website-scraper": ["README.md"],
@@ -30,6 +30,9 @@ OWNERS_LIST = {
     "bok1c4/Password-Manager": ["README.md"],
     "bok1c4/micro-http-server": ["README.md"],
     "bok1c4/Server-Client-Communication": ["README.md"],
+    # Three files only (site P-022, the owner on 2026-12-09): its docs/ folder
+    # also holds demo sign-ins, plans and agent notes.
+    "bok1c4/toy_store": ["README.md", "docs/API.md", "docs/DATABASE.md"],
 }
 
 

@@ -14,7 +14,8 @@
 # commit (S-36; OQ-064).
 #
 # The other repositories and which of their files count are the owner's
-# (OQ-017, 2026-12-07; four more on 2026-12-07, site P-019). The site reads
+# (OQ-017, 2026-12-07; four more on 2026-12-07, site P-019; toy_store on
+# 2026-12-09, site P-022). The site reads
 # these `other_repository` entries to choose what it shows (C-015).
 # Not indexed: the Tokos repositories, and Fairphone
 # material of any kind (root rule 6).
@@ -41,11 +42,11 @@ sources:
     include: ["README.md", "LEARNINGS.md", "docs/**/*.md"]
   - kind: other_repository
     repository: bok1c4/website-scraper
-    commit: "88f15143866b9aa0e7b326b06c260e1526ec5989"
+    commit: "143061b2b6ac0d76775f578822a928db37c0be72"
     include: ["README.md"]
   - kind: other_repository
     repository: bok1c4/Message-Queue
-    commit: "a18b5c71ad1ad218d14e0e6b2b4422189b6e96dc"
+    commit: "be373ccbde6e49b8205a0d547c4fe100838925a9"
     include: ["README.md"]
   - kind: other_repository
     repository: bok1c4/fp-arena
@@ -79,3 +80,10 @@ sources:
     repository: bok1c4/Server-Client-Communication
     commit: "efe86e84bb15ff303805787de142bb89c2f503bd"
     include: ["README.md"]
+  # Three files only, at the owner's word on 2026-12-09 (site P-022; C-015):
+  # its docs/ folder also holds demo sign-ins, plans and agent notes, which
+  # are not indexed.
+  - kind: other_repository
+    repository: bok1c4/toy_store
+    commit: "d21f4924a99967acca250153571609ae418736df"
+    include: ["README.md", "docs/API.md", "docs/DATABASE.md"]
