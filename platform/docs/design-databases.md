@@ -164,6 +164,10 @@ A job `question-log-purge` in `daily.yml`, beside the other daily jobs, at
   on `main`, and the [Ask Boris production release, attempt 2](https://github.com/bok1c4/portfolio-workspace/actions/runs/48365224517/job/148559381866)
   created the question-log table and purged zero entries. The purge
   switch remains off pending the owner's authorization.
+  The `production` environment allows only the branch `main`, so a run
+  started from another branch, even with its own copy of the workflow,
+  cannot read the writer key; R-084's "not on `main`, no key is read"
+  rests on that as much as on the job's condition.
 - **Environment and key.** `environment: production`. The one secret,
   `ASK_BORIS_DATABASE_WRITER_URL_PROD`, is read only on the step that
   runs the command, handed over as `DATABASE_WRITER_URL`, with

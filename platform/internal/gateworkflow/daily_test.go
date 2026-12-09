@@ -190,15 +190,15 @@ func checkScheduled(t *testing.T, path, switchCond string, keyed map[string]stri
 				t.Errorf("a step with a key runs %q", s.Run)
 				continue
 			}
-			name, secret, renamed := strings.Cut(keyed[matched], "=")
+			envName, secret, renamed := strings.Cut(keyed[matched], "=")
 			if !renamed {
-				secret = name
+				secret = envName
 			}
-			if len(s.Env) != 1 || s.Env[name] != "${{ secrets."+secret+" }}" {
-				t.Errorf("step %q env %v: only %s as %s", s.Run, s.Env, secret, name)
+			if len(s.Env) != 1 || s.Env[envName] != "${{ secrets."+secret+" }}" {
+				t.Errorf("job %s, step %q env %v: only %s as %s", name, s.Run, s.Env, secret, envName)
 			}
 			if want := environmentOf[secret]; want == "" || j.Environment != want {
-				t.Errorf("job reads %s, which lives in %q; environment %v", secret, want, j.Environment)
+				t.Errorf("job %s reads %s, which lives in %q; environment %v", name, secret, want, j.Environment)
 			}
 			ran[matched]++
 		}
