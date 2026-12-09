@@ -23,7 +23,9 @@
   labels by construction and two measurements of a judge (OQ-072 (a),
   OQ-073), approved by the owner in chat ("approve S-23 as drafted", and
   its three review fixes: "Approve the fixes"); it changes R-014, R-015,
-  R-016, R-017 and R-032
+  R-016, R-017 and R-032; 2026-12-09, change S-26, listed in CHANGELOG.md,
+  on where the harness failed, approved by the owner in chat ("Approve
+  S-26"); it changes R-024 and R-042
 
 This spec covers all nine goals of BRIEF.md for the first user, `ask-boris`.
 It says what the harness does, never how. A technology is named only where a
@@ -704,6 +706,12 @@ reaches its spec. See "Out of scope".
     status is not zero and the output names the reason.
   - Given a harness that itself fails with an unexpected error, then the
     status is not zero.
+  - Given a harness that itself fails with an unexpected error, then the
+    command's last line names the error's kind, and below it, innermost
+    first, the module, function and line of each frame the error passed
+    through, and the same for each error it was raised during or from. It
+    names at most 30 frames in all, and nothing else of the error (R-042)
+    (S-26).
   - Given a failed run, a run that did not finish and a refused eval set,
     when their statuses are compared, then they are three different
     non-zero values.
@@ -1055,6 +1063,10 @@ reaches its spec. See "Out of scope".
   it. A run has no visitor, so no person's address reaches it (C009-30).
   When platform offers a public call that strikes key values from a text,
   the harness passes copied text through it; that is a later amendment.
+  A harness failure names code locations (R-024; S-26): module names as
+  Python imports them, function names and line numbers. These come from
+  the code, never from the error's text or a file path on the machine, so
+  they can hold no key and no address.
 
 ### R-043: Every case declares where its material comes from
 
@@ -1174,7 +1186,7 @@ test and the rest wait for a later task of the design.
 | R-021 A run that cannot finish is told so before it starts | `test_r021_*` in `test_allowance.py` | Not met: the comparison is built (T-09), but what is left of the day is unknown until platform offers it (its OQ-061 (b); T-20) |
 | R-022 A refused or faulty model call ends the run | `test_r022_*` in `test_ending.py`, `test_runner.py` and `tests_on_fakes/test_ending_real.py` | Partly (T-10): each refusal ends the run with its own reason, for the feature's calls. A refusal ends the run with status 2 and a result with no score (`test_r022_r030_*` in `test_realrun.py`). A refused judge call ends the run with the refusal's reason, and a judge not on the allowed list is refused before any request (`test_r022_*` in `tests_on_fakes/test_judged_real.py`, T-15), where the fake gateway itself refuses |
 | R-023 The run ends itself before the job is cut off | `test_r023_*` in `test_ending.py` and `test_realrun.py` | Built for the run: the deadline between cases, and the watchdog, which writes the one result when the run is stuck inside a call. The command starts it |
-| R-024 The exit status is the verdict | `test_r024_*` in `test_cli.py` and `test_run_evals_sh.py` | Partly (T-01): the five values, zero only for passed, an unexpected error and a misused command end non-zero. The verdict of a finished run and its status are in `test_verdict.py` (T-08). A run ends with the status of its verdict and names the requirements not met (`test_r024_*` in `test_realrun.py`); from the command too (`test_r024_*` in `tests_on_fakes/test_command_run.py` and `test_cli_run.py`) |
+| R-024 The exit status is the verdict | `test_r024_*` in `test_cli.py` and `test_run_evals_sh.py` | Partly (T-01): the five values, zero only for passed, an unexpected error and a misused command end non-zero. The verdict of a finished run and its status are in `test_verdict.py` (T-08). A run ends with the status of its verdict and names the requirements not met (`test_r024_*` in `test_realrun.py`); from the command too (`test_r024_*` in `tests_on_fakes/test_command_run.py` and `test_cli_run.py`). Amended by S-26 (where the harness failed: `test_r024_a_harness_failure_names_where_it_was_raised` and `test_r042_a_harness_failure_names_no_text_and_no_path` in `test_cli.py`): not built |
 | R-025 Nothing lets a run pass below its thresholds | `test_r025_*` in `test_cli.py`, `tests_on_fakes/test_dry_run.py` and `tests_on_fakes/test_dry_run_variable.py` | Partly (T-01, T-12): the declared options are exactly the known ones; the two declared variables are read in one function and can only refuse; `--dry` is refused on `main` in CI. The criterion on a run with a requirement not met waits for the real run. A real run removes `EVALS_DRY_RUN` before any of the project's code is imported or called, and only two functions beside the reader touch the environment, for that variable alone (S-22) |
 | R-026 Only development, only through the library | `test_r026_*` in `tests_on_fakes/test_platform_library.py` | Partly (T-03): a text call and an embedding call go through platform's library to its fake gateway, as development. A run handed any environment but development ends before any call, and a whole run of the guide's example is observed on the fakes (`test_r026_*` in `test_realrun.py` and `tests_on_fakes/test_real_run.py`). The command reads `PLATFORM_ENVIRONMENT` as C009-2 allows since C-009 version 0.5, in its exact form only, and a real run outside development ends `wrong_environment` before any call (`test_r026_*` in `test_cli.py` and `tests_on_fakes/test_command_run.py`) |
 | R-027 Every run on main leaves a result | `test_r027_*` in `test_result.py` | Partly (T-11): a passed, a failed and an unfinished run each write one valid file. A run leaves exactly one file on every end (`test_realrun.py`). From the command, on `main` in CI, every end leaves one result, a refused eval set included (`test_r027_*` and `test_r003_r027_*` in `tests_on_fakes/test_command_run.py`). A job that left none gets a `no_result` result from `publish`: when its command failed, and for a project's eval job also when it ended with zero, where the publish then fails (S-20); a measurement that ended with zero publishes nothing (`test_r027_*` in `test_publish.py`, T-25) |
