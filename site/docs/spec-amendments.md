@@ -1013,9 +1013,13 @@ before asking and on `/privacy`. Proposed, for the owner's approval:
   - The AI CV gains a line, styled like "Also on GitHub" and placed after odoo-copilot: "Next in the same workspace",
     naming doc-intake and incident-agent, each with its gate state. Backend and full stack name them inside
     odoo-copilot's entry.
-  - Every CV's skills line for hosting and operations gains the providers the owner has used: AWS, Azure (at
-    university), Vercel, Railway, Neon, Cloudflare, Firebase and Grafana Cloud, as fits each version. Systems changes
-    only there.
+  - Every CV's skills line for hosting and operations gains the providers the owner has used: Vercel, Heroku, Neon,
+    Supabase, Railway, Cloudflare, Firebase, Grafana Cloud and Azure (at university), as fits each version. Systems
+    changes only there.
+  - Corrected the same day, before the build, at the owner's word ("We have not used AWS directly but we would be able
+    to use it and properly set those up"): AWS is named only as where Vercel, Heroku, Neon and Supabase run ("all on
+    AWS"), never as a skill. The AI, full-stack and backend summaries say the owner sets up their projects' hosting,
+    databases and tracing and picks up a new cloud provider quickly with AI coding agents.
   - The AI CV's Fairphone line on odoo-copilot says "now in build" instead of "planned". That is about the owner's
     own project, not Fairphone's systems, so it is allowed (S-17).
 - Changes: R-079 as S-17 and S-18 have it.
@@ -1027,7 +1031,7 @@ before asking and on `/privacy`. Proposed, for the owner's approval:
 - A CV may hold, after its projects, a line naming the projects that come next (the AI CV's "Next in the same
   workspace"), in the style of "Also on GitHub".
 - Acceptance (added):
-  - Given any of the five, when it is read, then it names no cross-shop.
+  - Given any of the five, when it is read, then it names no cross-shop, and AWS only as where a platform runs.
   - Given any entry marked "In build", when its project's `STATUS.md` of 2026-12-09 is read, then the gate states the
     entry names are those it gives.
 - Every CV still fits one A4 page; everything else in R-079 holds.
