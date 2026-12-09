@@ -7,6 +7,7 @@
 - Contract: ../contracts/c-011-database-access.md, version 0.1, a draft
 - Written: 2026-12-06, at the owner's word in chat ("Yes, start design")
 - Open points: ../OPEN_QUESTIONS.md, OQ-068 and OQ-070
+- Addition proposed 2026-12-09, not yet approved: "The daily purge (R-084)" below, task T-55, for spec amendment S-18 and C011-23 (OQ-092), written at the owner's word in chat ("Yes, draft it").
 
 Every statement about Neon below was read from Neon's own pages on
 2026-12-06. None has been seen on a real database, because none exists.
@@ -149,6 +150,46 @@ the monthly cost record beside their limits, with a cost of 0.
 When the hours are used up the database cannot be reached until the next
 period. Nothing is bought; consumers answer "unavailable" (C011-15).
 
+### The daily purge (R-084)
+
+Proposed 2026-12-09 (S-18, C011-23, OQ-092); not approved yet.
+
+A job `question-log-purge` in `daily.yml`, beside the other daily jobs, at
+00:05 UTC and by hand (`workflow_dispatch`), as the workflow is on `main`.
+
+- **Switches.** It runs only when `github.ref` is `refs/heads/main`,
+  `PLATFORM_DAILY_ENABLED` is `true` and a second repository variable,
+  `PLATFORM_QUESTION_LOG_PURGE_ENABLED`, is `true`. Both are the owner's to
+  turn on; the second stays off until `ask-boris` says its purge is on
+  `main` and a release has created the log's table (before that the
+  command exits 1).
+- **Environment and key.** `environment: production`. The one secret,
+  `ASK_BORIS_DATABASE_WRITER_URL_PROD`, is read only on the step that
+  runs the command, handed over as `DATABASE_WRITER_URL`, with
+  `PLATFORM_ENVIRONMENT=production`. No other secret or setting: no
+  gateway, count store or telemetry key (the command calls no model and
+  sends no telemetry). The workflow token stays read-only.
+- **Steps.** Checkout without credentials; `actions/setup-python` 3.12,
+  pinned as in the release job; install as the release job does
+  (`evals/bin/install.sh ask-boris` into `$RUNNER_TEMP/evals-venv`), with
+  no secret; then, from `ask-boris/`, `"$EVALS_VENV/bin/python" -m
+  ask_boris.question_log purge`. Its one line of output is the log.
+- **Time.** Job `timeout-minutes: 15`; the keyed step 5. The install is
+  the slow part (a few minutes, as in the release job); the purge itself
+  is one statement on the direct address, plus the database's wake
+  (C011-13's 5 seconds). A run past either limit fails (R-084, second
+  criterion).
+- **Failure.** Exit 1 or 2, or a timeout, fails the job, and GitHub's own
+  email reaches the owner, as for the other daily jobs.
+- **Not built.** A check that the last purge ran no more than a day ago
+  (OQ-092 (e)); with 12 days one dropped run is covered.
+
+The test `TestR084...` in `internal/gateworkflow` pins: the trigger
+(schedule and dispatch only), both switches and the `main` condition, the
+`production` environment, the one secret on the one step, no other
+secret in the job, the command and its working directory, and the two
+time limits.
+
 ## How each requirement is met
 
 | Requirement | Met by | Task |
@@ -204,6 +245,7 @@ repository.
 | T-29 | The provider `neon` in the key record, the secret names, the mapping in the workflow's steps, the checklist and the rotation handbook | R-059 | T-27 |
 | T-30 | `platformctl database usage`, the daily job, the two figures in the monthly record | R-061 | T-26; T-18 and T-19 for the workflow and the record |
 | T-31 | The guarded check in the sample service, the sleep test, the wake time from Railway | R-062 | T-27, go-live |
+| T-55 | The job `question-log-purge` in `daily.yml` and `TestR084...` in `internal/gateworkflow`; the checklist item for the switch (proposed 2026-12-09) | R-084 | approval of this addition; the switch: `ask-boris` T-22 released |
 | T-32 | C-011 brought to what T-26 found, agreed with `ask-boris`, put to the owner; the data register's answer for tables; the traceability table | all | T-26 to T-30 |
 
 T-28 and the offline part of T-27 need no Neon account and can be built
