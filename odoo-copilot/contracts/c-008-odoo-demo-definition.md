@@ -6,7 +6,7 @@ reset, and the limits, keys and addresses that come with them.
 
 - Contract: C-008, "Odoo demo definition: version, modules, seed data and
   reset job to run" (../../shared/CONTRACTS.md)
-- Version: 0.2
+- Version: 0.3
 - Status in the register: **Proposed**. Written by `odoo-copilot` at the
   owner's word on 2026-12-09 ("start the C-007 and C-008 contract files").
   - **What it rests on:** R-060 to R-069, R-101, R-114, R-120 to R-123 and
@@ -15,6 +15,13 @@ reset, and the limits, keys and addresses that come with them.
     and OQ-090; ../OPEN_QUESTIONS.md, P-003).
   - **When it becomes Active:** when `platform`'s approved spec refers to
     it (D-069). Its R-077 to R-079 already depend on it.
+- Amended: 2026-12-09, version 0.3, after the coordinating session's review:
+  - the admission policy admits a fixed set of reset commands;
+  - the reset role drops and creates only the two project databases;
+  - the setup Job builds the templates, with the API users and their keys'
+    hashes;
+  - a seed user and its key;
+  - the marker contact.
 - Amended: 2026-12-09, version 0.2, after `platform` stage 2's check of
   version 0.1:
   - two namespaces, and the backend's narrow right to create reset Jobs;
@@ -78,9 +85,17 @@ it from `main` by GitOps (platform R-064, R-077).
     its name, and `create` on Jobs. No right on secrets or on anything else.
     A ValidatingAdmissionPolicy, written and tested by `platform`, admits a
     Job created by the backend's service account only if it is named
-    `^reset-[0-9]{10}$` and carries exactly the CronJob's image, command,
-    service account and volumes. So a compromised backend cannot start a
-    pod of its own choosing, or read `odoo`'s keys.
+    `^reset-[0-9]{10}$` and carries exactly the CronJob's image, service
+    account and volumes, with a command from this fixed set:
+    - `reset --database oc_demo`;
+    - `reset --database di_demo`;
+    - `reset --all`.
+
+    So an early reset of one database leaves the other alone (R-069), and a
+    compromised backend cannot start a pod of its own choosing, or read
+    `odoo`'s keys.
+  - **The one-time setup Job** in `odoo` builds the templates and the
+    roles. It is started by the owner, never by the backend.
 - **C008-1 Odoo.** Odoo 20.0 Community.
   - **Pinning:** an image from another party is named by digest. An image
     built from this repository is named by the tree tag of its sources
@@ -133,8 +148,14 @@ it from `main` by GitOps (platform R-064, R-077).
   backend's per-key choice of database (C-007, C007-4) keep them apart.
 - **C008-8 Roles.**
   - **Odoo's own role** owns `oc_demo`, `di_demo` and the templates.
-  - **The reset job's role** may drop and create those four databases, and
-    nothing in `oc_app`.
+  - **The reset job's role** has `CREATEDB` and membership in Odoo's role,
+    which it needs to drop `oc_demo` and `di_demo` and create them owned by
+    Odoo's role. It drops and creates only those two, reads the templates as
+    templates, and has nothing in `oc_app`. Its SQL is limited to
+    `DROP DATABASE … WITH (FORCE)` and `CREATE DATABASE … TEMPLATE …
+    OWNER …` (design, ADR-0004).
+  - **The setup Job** builds the templates once, and again after a rebuild,
+    as Postgres' superuser in `odoo`.
   - **`oc_app`'s writer role** may connect to `oc_app` only, never to an
     Odoo database (R-114, R-123).
 
@@ -177,7 +198,7 @@ it from `main` by GitOps (platform R-064, R-077).
   | --- | --- |
   | Image | Built from `odoo-copilot/reset/` with its Dockerfile, after its tests, and listed in `platform`'s images. The folder is **pending** `odoo-copilot`'s design (d) |
   | Command | `reset --database oc_demo` or `reset --database di_demo`, or `reset --all` |
-  | What it does | Drops the project database, creates it from its template, copies the template's filestore, and runs the generator for the day. A day already reset by the same run is not reset again |
+  | What it does | Drops the project database, creates it from its template, copies the template's filestore, runs the generator for the day through JSON-2 as the seed user, and sets the reset marker. The marker is an archived contact with a fixed external id, which reads `resetting` from the restore until the last step (design, ADR-0005) |
   | Nightly | A CronJob in `odoo` at `0 3 * * *` with `timeZone: Etc/UTC`, `concurrencyPolicy: Forbid` and `startingDeadlineSeconds: 3600`, running `reset --all` (R-064) |
   | Early, or by hand | A Job made from the CronJob's template, named `reset-YYYYMMDDHH`. A second one in the same hour is refused by the cluster, by name (R-066, R-067). The backend may create such Jobs only as C008-0 says |
   | One reset an hour, in the job too | The nightly run's Job is named by the CronJob, so its name does not block a by-hand Job in the 03:00 hour. So the reset command itself also guards R-066. It holds a Postgres advisory lock while it runs. It skips a database whose reset marker (ADR-0005) already shows a reset in the same UTC clock hour |
@@ -201,6 +222,7 @@ it from `main` by GitOps (platform R-064, R-077).
   | Odoo | 384 MiB | 640 MiB |
   | Postgres | 384 MiB | 768 MiB |
   | Reset job, while it runs | 256 MiB | 384 MiB |
+  | Setup Job, once and after a rebuild, never with the reset or index-build job | 1 GiB | 1.5 GiB |
 
   The backend's 384 MiB and the index-build job's 384 MiB are in the
   appendix. Together with Odoo and Postgres, the long-running containers
@@ -230,7 +252,9 @@ it from `main` by GitOps (platform R-064, R-077).
   | `ODOO_DB_PASSWORD` | Odoo's role in Postgres | The owner |
   | `POSTGRES_SUPERUSER_PASSWORD` | Creating roles and databases at setup | The owner |
   | `RESET_DB_PASSWORD` | The reset job's role (C008-8) | The owner |
-  | `ODOO_API_KEY_OC`, `ODOO_API_KEY_DI` | The backend's Odoo user in `oc_demo` and in `di_demo`, with the least rights the write list or C-007 needs (R-114). A restore from the template loses them, so the reset gives the user its access again. How, and whether the reset job then holds these keys, is **pending** the design (g) | The owner |
+  | `ODOO_API_KEY_OC`, `ODOO_API_KEY_DI` | The backend's Odoo user in `oc_demo` and in `di_demo`, with the least rights the write list or C-007 needs (R-114). Held in `odoo-copilot` by the backend only | The owner, offline |
+  | `ODOO_API_KEY_SEED` | The seed user, with the manager groups of sales, purchase, inventory and invoicing, for the generator and the marker. Held in `odoo` by the reset job only | The owner, offline |
+  | `ODOO_API_KEY_OC_HASH`, `ODOO_API_KEY_DI_HASH`, `ODOO_API_KEY_SEED_HASH` | The three keys' hashes, in the form Odoo 20.0 stores them, which the setup Job writes into the templates. Held in `odoo` by the setup Job only | The owner, offline |
   | `OC_APP_WRITER_PASSWORD` | `oc_app`'s writer role (C008-8) | The owner |
 
 ### Readiness, addresses and ports
@@ -296,7 +320,9 @@ OQ-090).
 - (e) Settled: the backend's public address is `copilot.bok1c4.com`, as
   C-007's C007-1 also says.
 - (f) Odoo 20.0's health address (C008-16).
-- (g) How a reset gives the backend's Odoo user its API access again
-  (C008-14). Proposed in the design, ADR-0004.
+- (g) Proposed in the design (ADR-0004): the API users and their keys'
+  hashes are made once in the templates, so no reset writes a key. Whether
+  Odoo 20.0 stores and expires keys as assumed is checked in the design's
+  T-02.
 - (h) Settled: R-133 names this repository's images by tree tag, by
   amendment S-2, approved by the owner on 2026-12-09.
