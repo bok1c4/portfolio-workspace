@@ -135,7 +135,7 @@ Three things follow from that rule:
   the page tells a visitor before the first question. The owner approved
   it in the `ask-boris` session ("Approve both", "Approve S-72"), and the
   site agreed by its amendment S-16, approved by the owner (pull request
-  331, not yet merged). The log is off until the site's pages are live,
+  331, and 340 for the `/privacy` text). The log is off until the site's pages are live,
   `platform`'s daily purge runs and the owner says so. Still open: whether
   the owner's domain is put in front of the service's address (ask-boris
   OQ-032).
@@ -229,6 +229,16 @@ Three things follow from that rule:
   Still to be seen on the database, not decided: how long a sleeping one
   takes to wake (C011-13) and prepared statements on the pooled address
   (C011-10). Any later project that stores data becomes a consumer.
+  It is at version 1.1 since 2026-12-09 (platform amendment S-18, its
+  R-084; pull request 338), approved by the owner in the platform session
+  ("Approve, ask for 12 days") and agreed by `ask-boris` to every rule the
+  same day. A consumer may agree one purge command with platform, which
+  platform runs once a day in production with the consumer's writer key
+  and no other, behind a switch that is the owner's (C011-23); C011-12
+  and C011-19 allow that run. The first is `ask-boris`'s purge of its
+  question log (D-049 as amended; C-006, rule C006-12). The contract
+  names no threshold: a consumer sets its own so that a run up to a day
+  late still keeps its promise. Nothing is built yet.
 - **C-012** covers the numbers that are not eval results, which platform
   publishes on the site with history (D-018; platform BRIEF.md G-6). It
   belongs to a later slice of both projects. Whether a project's own
