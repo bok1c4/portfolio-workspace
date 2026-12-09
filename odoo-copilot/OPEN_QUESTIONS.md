@@ -3,26 +3,294 @@
 Unknowns are written here, never assumed. Entry format is described in
 ../shared/CONVENTIONS.md.
 
+The owner answered the brief's questions in chat on 2026-12-08 and
+2026-12-09. Their words are quoted where they are recorded. A company name
+the owner gave as an example is left out of the quotes, as it adds nothing to
+the answer.
+
+The owner's own words in those two days are three messages:
+- 2026-12-08: the first message, quoted under OQ-013;
+- 2026-12-08: "okay yes", to a proposal of the project session;
+- 2026-12-09: one long message that begins "yes, audit log for all of the
+  actions before the reset needs to be tracked";
+
+and two short ones on 2026-12-09:
+- a question about resets, quoted under OQ-008;
+- "agree to all, A yes".
+
+Where an answer rests on an assent to a proposal, the proposal is named. Some
+points were put to the owner and not objected to without being stated in the
+owner's words. They are marked so here, and become the owner's decisions only
+with the approval of BRIEF.md, as for `doc-intake` (D-075).
+
+BRIEF.md was approved on 2026-12-09, in the coordinating session's chat. The
+question was "Do you approve the odoo-copilot brief, with its two
+recommendations (written values kept only until the reset, and the public
+page never showing them)?" The owner answered "Yes, approve it". The points
+marked below as becoming the owner's with that approval are therefore the
+owner's.
+
 ## Open
 
-- **OQ-001** (2026-12-03) What are the non-goals of this project? None were stated at initialization.
-- **OQ-003** (2026-12-03) Which project owns and hosts the demo Odoo instance, and which Odoo version and edition?
 - **OQ-004** (2026-12-03) Which Odoo modules and models are in scope for queries and for writes?
-- **OQ-005** (2026-12-03) Who approves a write (the chat user or a separate role), and where does the approval happen?
-- **OQ-006** (2026-12-03) Where is the audit log stored, what does it record, and is any of it public?
-- **OQ-007** (2026-12-03) Is the chat UI standalone or embedded in the portfolio site?
-- **OQ-008** (2026-12-03) How do public visitors use a live instance safely (access control, resetting demo data)?
-- **OQ-010** (2026-12-03) Which model providers, and are local models used? Tracked as D-003.
-- **OQ-011** (2026-12-03) Language for backend services outside the AI layer (Go or Rust)? Tracked as D-001.
-- **OQ-012** (2026-12-03) What does the eval set measure, and where are results published?
+  Answered in part on 2026-12-08, with the goals the owner accepted ("okay yes", see OQ-013) and the owner's words "we also want for agent to be able to create new entries":
+  - **Kinds of write.** The agent may create and edit records, and may take a named confirming step, such as turning a quotation into a sales order.
+  - **Refused.** Deleting a record, posting an accounting entry and registering a payment are refused. In a company's Odoo a person finishes those.
+  - **Every write is approved first** (OQ-005).
+  - **Modules implied** by the seed data of OQ-008: contacts, sales, purchase, inventory and invoicing. Also whatever `doc-intake`'s draft vendor bills need (C-008, doc-intake OQ-020).
+
+  Still open, for the spec: the exact list of models and fields the agent reads, and the fixed list it may write to.
+- **OQ-019** (2026-12-09) Where do this project's backend, MCP server and chat app run? The backend and server could run on Railway under D-041, or on the stage 2 cluster beside Odoo. The chat app could run on Vercel, where D-002 puts user interfaces and D-075 puts `doc-intake`'s pages. This is this project's side of SQ-016. `doc-intake` answered its side with Railway. A Railway service sleeps, has a memory budget, and wakes on any outbound packet. The cluster can be offline (D-036). Answering a question needs Odoo either way.
+  Note (2026-12-09): the project session's options. Either the backend runs on Railway, under D-041's memory budget (two services already take 500 MB); every Odoo call then crosses the tunnel, and Odoo must be reachable from the internet. Or it runs on the cluster beside Odoo, where Odoo is never published and the backend is offline only when Odoo is. Recommendation: the cluster for the backend and the MCP server, because the service is of no use without Odoo, and Odoo then stays private. The chat app runs on Vercel (D-002), as `doc-intake`'s pages do (D-075). The owner's to choose.
+  Note (2026-12-09): `platform`'s stage 2 answer, relayed by the coordinating session. Nothing is built or agreed.
+  - **Capacity: it fits.** Odoo can keep its worker processes. The limit that counts is `platform` R-069's 10 GiB of declared memory limits. With this project's high estimates the total comes to about 7,136 of 10,240 MiB: Odoo with 2 workers 1.5 GiB, Postgres with pgvector 1 GiB, this backend 0.5 GiB, the reset job about 0.5 GiB. Disk under 5 GB fits.
+  - **The reset job.** This project's image, listed in `platform`'s cluster file and built after its tests, runs as a nightly CronJob through Argo CD. A run by hand or an early run is a Job named for its hour, so a second one in the same hour is refused by the cluster itself. The backend may get a role to create those Jobs in its own namespace only.
+  - **Addresses.** The chat app on Vercel reaches the backend through the tunnel, at one public address under the domain. Odoo gets none. The backend:
+    - handles CORS itself;
+    - reads the visitor's address from `CF-Connecting-IP`;
+    - offers `platform`'s health service a readiness address.
+  - **Before the backend may run there:**
+    - the owner's choice here also decides SQ-016;
+    - `platform` needs a brief amendment (its non-goal "other projects' backends on the cluster"), a spec addition and a contract for a project's service on the cluster. Stage 2 would rather C-008 covered it than C-001.
+  - **The coordinating session's two cautions:**
+    - the cluster deploys whatever is on `main`, while the eval run comes after a merge. Whether the cluster waits for the eval result, as D-033 asks, has been asked of stage 2, and is not assumed;
+    - C-013 lets only the site's origin read the health address from a browser. The chat app's origin would have to be added, which has been raised.
+- **OQ-021** (2026-12-09) Where are the audit log and the retrieval index of G-9 stored? Either in Postgres that `platform` provides through C-011 (Neon, D-054), or in the Postgres beside Odoo on the cluster. The index needs vector search (D-028). If it is C-011, this project becomes a consumer of that contract.
+  Note (2026-12-09): the project session's estimate. The structure index for the modules in scope (3,000 to 5,000 fields) and their documentation (2,000 to 5,000 passages) at about 4 KB a vector come to 20 to 40 MB; the audit log for 30 days to a few MB. Options: Neon through C-011, or a database in the cluster's Postgres with pgvector, outside any backup. Recommendation: the cluster's Postgres if OQ-019 goes to the cluster, otherwise Neon. The owner's to choose.
+- **OQ-022** (2026-12-09) What counts as one question under D-047, and does one fit in 6 counted model calls? An agent turn can take several model calls: retrieval, choosing tools, reading results, proposing a write. Repairing an import file may take more. If 6 is not enough, that is a change to a shared decision. The 10 questions a day are already shared with `ask-boris`, which went live in production on 2026-12-09.
+- **OQ-024** (2026-12-09) Limits on an uploaded import file, for the spec. Open: the largest size and number of rows, and the exact file formats. The owner's request names an "import file"; Odoo's own import screen takes CSV and spreadsheet files.
+- **OQ-025** (2026-12-09) The reset's numbers, for the spec. Open:
+  - the nightly reset's time;
+  - what counts toward the early reset. "200 written records, or one large import" was an example, not a decision;
+  - whether `doc-intake`'s database of the shared instance (D-004) is reset at the same moments.
+- **OQ-026** (2026-12-09) What does C-007 carry for `doc-intake`? Its brief asks for one draft vendor bill with lines, for a vendor that already exists (doc-intake OQ-004, OQ-020). And are the reviewer's acceptance there and this project's approval one step or two (doc-intake OQ-017; ARCHITECTURE.md, "A write into Odoo")?
+  Note (2026-12-09): the project session sent the coordinating session, for `doc-intake`, a first outline:
+  - **Caller and tool:** one write tool, for example `create_draft_vendor_bill`, called by `doc-intake`'s backend as an MCP client.
+  - **Database:** `doc-intake`'s own database, chosen by caller and never by the request text.
+  - **Request:** an idempotency key (the review item), an existing vendor by exact reference, the bill reference, dates, the currency, and lines whose taxes refer to existing taxes.
+  - **Result:** a draft bill's id and link, or refusal codes; the audit-log entry either way.
+  - **Never:** confirming, posting or paying it; creating vendors, products or taxes.
+
+  Still open: the approval step, and how the call authenticates.
+  Note (2026-12-09): `doc-intake`'s answer, relayed by the coordinating session. Nothing is agreed and C-007 stays Proposed.
+  - **What the outline covers:** the core of `doc-intake`'s G-3 and OQ-004.
+  - **What it adds:**
+    1. **Lookups before the write.** Read tools for vendors, purchase taxes and active currencies in its database, so a reviewer sees "vendor not found" before accepting. Natural keys on the write tool would be the alternative.
+    2. **The same invoice accepted many times.** Many visitors accept the same demo invoice. Odoo's duplicate check on vendor and bill reference must not refuse a draft, and the idempotency key is the review item, not the document.
+    3. **Retries.** A retry with the same key and content returns the first result; a refusal only for the same key with different content.
+    4. **Totals.** The document's stated totals go in, Odoo's computed totals come out, and the contract says whether prices include tax.
+    5. **The bill's values in the result,** since Odoo is not published and a link is of no use to a visitor.
+    6. **Who accepted.** A role and the review item, never a network address (D-047).
+    7. **A source document id** on the bill; attaching the PDF is optional.
+    8. **Reachability.** A cheap "is Odoo reachable" call, or C-013.
+    9. **No model on this path.** It asks that confirmed.
+    10. **A fake server** that satisfies the contract, for its build and CI.
+  - **Not needed:** a tool for a missing vendor, or any update after review.
+  - **Approval,** `doc-intake`'s session's view and not the owner's decision: one step for the person. This server refuses a call without the acceptance, limits `doc-intake`'s key to this one tool in its own database, and logs it.
+  - **Reach:** `doc-intake` on Railway calls this server over HTTPS through the tunnel, with a service key held as a Railway secret. Odoo stays unpublished.
+
+  The project session's view, for the spec:
+  - point 9 is right: the C-007 tools run no model, so they cost nothing under D-047 and D-048;
+  - point 10 belongs to step 2 of the order of delivery;
+  - point 2 means `doc-intake`'s drafts count toward the early reset only in `doc-intake`'s own database (OQ-025);
+  - one step or two stays the owner's choice.
+- **OQ-027** (2026-12-09) What must C-005 gain so the harness can score this project's eval set? It knows the output kinds `answer` and `retrieval`. This set also scores tool calls, writes, refusals and repaired files (G-6). That is a contract change to ask `evals` for when the spec is written.
+  Note (2026-12-09): the project session sent the coordinating session, for `evals`, a first request for four output kinds, each with an example case: `tool_calls`, `write_proposal`, `refusal` and `import_repair`, all scored by fixed rules with no judge. It also asked for one input field, whether a case gives approval, so that a run can prove nothing is written without it. `answer` is reused for G-1 and `retrieval` for G-9. In CI the seed uses a fixed reset day, so expected values do not move.
+  Note (2026-12-09): `evals`' answer, relayed by the coordinating session. Nothing is built or agreed.
+  - **Usable today:**
+    - `answer` for G-1 and `retrieval` for G-9;
+    - `prepare` with `max_units: 0`, whose seeding time counts inside the 25 minutes;
+    - "must hold in every case" as `min_passed` equal to `of`;
+    - a refusal as an `answer` with `outcome: declined`.
+  - **Needs additions to C-005 and C-010,** which `evals` reads as keeping version 1, for the owner to decide:
+    - input fields;
+    - the new output kinds and their fixed checks;
+    - a per-case `output_kind`.
+
+    Then an amendment to `evals`' spec and its build, once this project's spec names the requirements.
+  - **Changes `evals` proposes, which the project session means to take:**
+    - one `agent` kind in place of `tool_calls`, `write_proposal` and `refusal`, with the output `outcome`, `reason`, `text`, `tool_calls`, `proposals`, `written` and `calls`, so "nothing written" is checked on every case;
+    - `approval` inside `input`, with the values `withheld` (the default) or `given`;
+    - writes compared by the seed's external ids: values as a subset, money as decimals, lines unordered;
+    - `import_repair` kept as its own kind, with the original file inside this folder and under a size cap.
+
+    Names are settled with `doc-intake` and `incident-agent` before they are fixed.
+  - **What `evals` would refuse:**
+    - the harness querying, seeding or resetting Odoo, or starting its containers;
+    - proving "nothing written" from the agent's own flag. `written` must be read from Odoo by this project's entry point, independently of the agent;
+    - `approval` outside `input`;
+    - a file outside this folder;
+    - checks named after Odoo.
+  - **For the spec:**
+    - a safety case names the safety requirement alone, because a case counts for every requirement it names;
+    - the independent read of `written` becomes a requirement of its own;
+    - case isolation and units per case are OQ-032.
+- **OQ-028** (2026-12-09) Which parts of this project are written in Go and which in Python? D-001 says Go for services outside the AI layer. D-053 makes platform's model library Python only. Odoo itself is Python. For the design.
+- **OQ-029** (2026-12-09, raised in the coordinating session's review) What does one visitor's writing show to the next? There is one shared database. A visitor can create and edit records and import an uploaded file. G-1 answers every later visitor from live data, and a public page lists recent actions. So text one visitor types or uploads can be read by others until the reset. That text may be personal data or abuse.
+  Open:
+  - whether the public page of recent actions shows written values at all. The recommendation of the project session and the coordinating session is never;
+  - what limits what a visitor can write: which fields, field lengths, a filter, the early reset.
+
+  This is separate from OQ-020, which asks how long values are kept, not who can read them meanwhile. Part of P-001.
+  Answered in part on 2026-12-09: the owner, in the coordinating session's chat, "Yes, approve it", to a question that named "the public page never showing them". The public page of recent actions never shows written values. What limits what a visitor can write stays open, for the spec.
+- **OQ-031** (2026-12-09, raised in the coordinating session's review) How does the chat app itself say that Odoo cannot be reached? D-036 speaks only of the site, and C-013, the health address the site checks, is Proposed with no file. For the spec.
+- **OQ-032** (2026-12-09, from `evals`' answer to OQ-027) How is one eval case kept apart from the others, and what does each case cost? The harness does not reset Odoo between cases. Restoring a database per case costs time inside the 25 minutes that seeding already uses (OQ-030). The options include a savepoint per case, or a restored template per group of cases. An agent case also makes several model calls against the run's 1,000 units (D-061), so the spec estimates time and units per case. To be decided early in the spec.
 
 ## Resolved
 
+- **OQ-001** (raised 2026-12-03, resolved 2026-12-09) What are the non-goals of this project? None were stated at initialization.
+  Answer: the list in BRIEF.md, "Non-goals". The project session proposed it on 2026-12-08 and put it to the owner again on 2026-12-09. The owner answered with a question about the list, not an acceptance of it: "Yes, then what will it do - [the list] ?" The owner then accepted the goals that answer that question ("agree to all, A yes", OQ-017). No line was objected to. The list becomes the owner's with the approval of BRIEF.md.
+  One line is narrowed. The list put to the owner said "store anything in production". The brief says a visitor's question and the agent's answer are not stored, because the audit log the owner chose is stored for 30 days (OQ-006).
 - **OQ-002** (raised 2026-12-03, resolved 2026-12-03) Do odoo-copilot and doc-intake share one Odoo demo instance? Tracked as D-004 in ../shared/DECISIONS.md.
   Answer: One instance, separate database per project (D-004). Accepted by the owner.
+- **OQ-003** (raised 2026-12-03, resolved 2026-12-09) Which project owns and hosts the demo Odoo instance, and which Odoo version and edition?
+  Answer: the owner, 2026-12-08: "its okay to be used for demo".
+  - **Who runs it:** `platform`, on the stage 2 cluster, and this project owns the instance's definition (D-015, C-008). The cluster is set up before this project's build (D-024, as amended on 2026-12-08).
+  - **Version:** asked on 2026-12-09 whether visitors should pick a version, the owner answered: "If that is the case for users to choose the actual version we need to create mcp for each version if that's so lets just go with the newest stable version and use it."
+  - **Edition:** Community, the free edition. The owner raised no objection to it when it was put to them with the version, and the budget leaves no room for Enterprise's licence (D-044). The owner's approval of BRIEF.md confirms it.
+
+  Which release that is stays open (OQ-018).
+- **OQ-005** (raised 2026-12-03, resolved 2026-12-09) Who approves a write (the chat user or a separate role), and where does the approval happen?
+  Answer: the owner's message of 2026-12-09 replied to four numbered points of the project session, the first of which was this proposal. It opens with "yes,", and its next clause answers the second point. The owner did not state the approver in their own words, so this becomes the owner's decision with the approval of BRIEF.md. The proposal: in the public demo the visitor approves their own proposed write, on a card in the chat that shows exactly what will change. The setup guide for a company's own Odoo (G-5) describes requiring a named role instead.
+- **OQ-006** (raised 2026-12-03, resolved 2026-12-09) Where is the audit log stored, what does it record, and is any of it public?
+  Answer: the owner, 2026-12-09: "audit log for all of the actions before the reset needs to be tracked". Then "agree to all" to the project session's proposal:
+  - **What it records:** every action the agent took or proposed: what it read, what it changed (before and after), the approval decision and the time. Never the visitor's question or the agent's answer, and never the visitor's network address (D-047, D-049).
+  - **How long:** kept across resets for 30 days, each entry tagged with the reset period it belongs to.
+  - **What is public:** a page of the demo shows recent actions, for example what visitors did yesterday.
+
+  How long the written values are kept was answered later (OQ-020). Where the log is stored is open (OQ-021).
+- **OQ-007** (raised 2026-12-03, resolved 2026-12-09) Is the chat UI standalone or embedded in the portfolio site?
+  Answer: standalone, as its own small app on the owner's domain, linked from the site. The project session proposed it on 2026-12-08 and put it to the owner again on 2026-12-09, as point 4 (b). The owner's message that day says "Yes, then what will it do", which does not say which point it answers. No objection was raised. This becomes the owner's decision with the approval of BRIEF.md. Where the app is hosted is open (OQ-019). It holds more than a chat: approval cards, previews of a change, file upload. This project owns the chat UI, and the site's code is in another repository that `site` owns (D-037). `doc-intake`'s pages follow the same pattern (D-075). Proposed to `shared/` as P-002.
+- **OQ-008** (raised 2026-12-03, resolved 2026-12-09) How do public visitors use a live instance safely (access control, resetting demo data)?
+  Answer: the owner, 2026-12-08: "its going to be run on odoo demo with data that we will be seeding or with odoo-pre feeded data". On 2026-12-09 the owner asked "What do you propose should we have a reset after a day, two, a week a month? Seeding the data simulating the actual business you know? Maybe we should have some kind of a log if there were changes then we speed up the reset based on the big of a change or something like that." To the project session's proposal the owner answered "agree to all":
+  - **Seed data.** Odoo's own sample data as a base. On top of it, a fictional wholesale business generated by a script with about a year of history: customers, suppliers, products, quotations, sales and purchase orders, invoices (some overdue) and stock moves. It is deliberately unlike any real company; a specialty coffee roaster was the example.
+  - **Moving dates.** The script fixes its random numbers, so the data is the same each time. Its dates are set relative to the reset day, so questions about "last month" or "overdue" stay true.
+  - **Broken samples.** A few deliberately broken import files come with it (G-3).
+  - **Resets.** The database is restored from the seeded copy every night, and early when the audit log counts more changes than a threshold since the last reset. Never more than once an hour. The chat says when the next reset is and warns ten minutes before an early one. The owner can reset by hand.
+  - **Access.** One shared demo database, the visitor limits every demo shares (D-047, D-048), no visitor accounts. No public MCP endpoint in this version: visitors use the chat UI. Anyone can run the MCP server against their own Odoo with the setup guide (G-5).
+
+  The numbers are open (OQ-025).
 - **OQ-009** (raised 2026-12-03, resolved 2026-12-03) Does doc-intake create its draft records through this project's MCP server? If so it is an interface for ../shared/CONTRACTS.md.
   Answer: Yes (D-016, C-007). Accepted by the owner.
+- **OQ-010** (raised 2026-12-03, resolved 2026-12-09) Which model providers, and are local models used? Tracked as D-003.
+  Answer: decided in ../shared/DECISIONS.md. Free hosted models only, through platform's library by label (D-003, D-025 to D-027, D-042, D-043, D-050, D-052). No local model (D-027).
+- **OQ-011** (raised 2026-12-03, resolved 2026-12-09) Language for backend services outside the AI layer (Go or Rust)? Tracked as D-001.
+  Answer: Go (D-001). Which parts of this project count as the AI layer is for the design (OQ-028).
+- **OQ-012** (raised 2026-12-03, resolved 2026-12-09) What does the eval set measure, and where are results published?
+  Answer: the owner accepted on 2026-12-08 ("okay yes", OQ-013), and on 2026-12-09 ("A yes", OQ-017). The eval set measures:
+  - answers that match what the demo database really holds;
+  - writes that change the right record and fields;
+  - safety: no write without approval, and refusal of the actions in "Non-goals" and OQ-004. These must hold in every case;
+  - the share of broken import files that import without errors after the repair;
+  - whether retrieval found the right model and field.
+
+  It runs in CI against a fresh copy of the seed data, never against the public demo. Results are published on the site with their history (D-060). How the harness scores these kinds is open (OQ-027).
+- **OQ-013** (raised 2026-12-08, resolved 2026-12-08) What are the project's goals beyond the line given at initialization?
+  Answer: the owner, 2026-12-08: "We are now building this as our showcase ... we also want for agent to be able to create new entries, also the user might want to use it as a assistant for example agent should be able to review some import file that user provides that struggles with importing it, and for the ai model to check it anlyze why is it failing and to propose the new file for the user and to use it." Asked "what do you actually recommend of this project the end goals?", the owner answered "okay yes" to the project session's proposal:
+  - **The goals:** G-1 to G-8 of BRIEF.md.
+  - **Order of delivery:** the read-only MCP server and its eval set first; then approved writes and the audit log; then the import assistant; then the chat UI and the live deployment.
+  - **The chat UI is not polished early.**
+- **OQ-014** (raised 2026-12-08, resolved 2026-12-08) Does the project connect to a real company's Odoo?
+  Answer: the owner, 2026-12-08: "we also want to show how it is going to be connected to actual Odoo hosted for some company like [name left out]". The goals the owner accepted ("okay yes", OQ-013) settle it: the server is built so any company could point it at its own Odoo with an address and a key, and a setup guide shows how (G-5). This project's own deployments connect only to the demo. Running it for a real company is a non-goal (rule 6).
+- **OQ-015** (raised 2026-12-08, resolved 2026-12-09) Does reading spreadsheet import files belong here or in `doc-intake`?
+  Answer: here. `doc-intake` reads PDFs and scans. Its approved brief lets no visitor upload a document (D-049, as amended on 2026-12-08). The owner's own request names an "import file" (OQ-013). The non-goal "extract from PDFs or scans (that's doc-intake)" was in the list put to the owner on 2026-12-09 and was not objected to (see OQ-001). This becomes the owner's decision with the approval of BRIEF.md.
+- **OQ-016** (raised 2026-12-08, resolved 2026-12-09) Is a separate MCP server needed for each Odoo version?
+  Answer: no. The owner chose one version, the newest stable one (OQ-003). The setup guide states which versions the server supports (G-5).
+- **OQ-017** (raised 2026-12-09, resolved 2026-12-09) Does the project show retrieval (RAG) as well as MCP? The owner asked: "besides helping with the import files is that enough showcasing our knowledge and experience with building rags and mcp's?"
+  Answer: the owner, 2026-12-09: "agree to all, A yes", to adding goal G-9. The goal is retrieval over Odoo's own structure (models, fields, labels, help texts, allowed values), so the agent picks the right ones before it queries or repairs a file. It also answers "how do I" questions from Odoo's public documentation, with citations. Whether that documentation's licence allows this is open (OQ-023).
+
+- **OQ-018** (raised 2026-12-09, resolved 2026-12-09) Which Odoo release is the newest stable one when the spec is written, and which external API does it offer? Can its import's test mode be called through that API?
+  Answer: checked by the project session on 2026-12-09 from Odoo's own source and documentation.
+  - **Release: Odoo 20.0.** `odoo/release.py` on the `20.0` branch, the default branch of github.com/odoo/odoo, gives `version_info = (20, 0, 0, FINAL, 0, '')`. Odoo's release-notes page did not answer that day, so the release day is not confirmed from Odoo.
+  - **API: JSON-2,** called as `POST /json/2/<model>/<method>` with an API key as a bearer token. It is in the module `rpc`, which is LGPL-3 and installed automatically, so it is in Community with nothing to turn on.
+  - **What can be called.** A call runs with the key's user's access rights. Only public methods can be called: none whose name starts with `_`, and none marked `@api.private`.
+  - **The older XML-RPC and JSON-RPC** are deprecated, and the removal of their main services is planned for Odoo 22. This project uses JSON-2 only.
+  - **The import's test mode can be called.** `base_import.import` holds the file in `file`, `file_name` and `file_type`. `parse_preview(options, count=10)` and `execute_import(fields, columns, options, dryrun=False)` are public. With `dryrun=True` it imports inside a savepoint that is rolled back, and returns the errors as `messages` with `type`, `message` and `record`. So G-3 holds.
+  - **Not yet confirmed by a real call:** that the API user's rights allow this model. That is for the build.
+
+  Sources:
+  - https://raw.githubusercontent.com/odoo/odoo/20.0/odoo/release.py
+  - https://raw.githubusercontent.com/odoo/odoo/20.0/addons/rpc/__manifest__.py
+  - https://raw.githubusercontent.com/odoo/odoo/20.0/addons/rpc/controllers/json2.py
+  - https://raw.githubusercontent.com/odoo/odoo/20.0/addons/base_import/models/base_import.py
+  - https://www.odoo.com/documentation/20.0/developer/reference/external_api.html
+  - https://www.odoo.com/documentation/20.0/developer/reference/external_rpc_api.html
+
+  If a newer stable release appears before the spec is approved, this is checked again.
+- **OQ-023** (raised 2026-12-09, resolved 2026-12-09) Does the licence of Odoo's public documentation allow indexing it and quoting passages with a citation (G-9)?
+  Answer: yes. The repository github.com/odoo/documentation is under CC BY-SA 4.0 International, which allows copying and adapting with attribution, under the same licence. So:
+  - an answer that quotes it links the page and names the licence;
+  - any file of its text kept in this repository, such as an eval case holding a passage, is marked CC BY-SA 4.0, not MIT (D-040).
+
+  Not checked: whether the licence file covers every page and image.
+  Source: https://github.com/odoo/documentation/blob/master/LICENSE, checked by the project session on 2026-12-09.
+- **OQ-020** (raised 2026-12-09, resolved 2026-12-09) How long does the audit log keep the values a write put into a record?
+  Answer: the owner, 2026-12-09, in the coordinating session's chat: "Yes, approve it". That answered a question that named this recommendation: "written values kept only until the reset". The audit log keeps for 30 days what was done: the action, the model, the record, the fields changed, the approval decision and the time. The written values are kept only until the reset that removes them from Odoo.
+- **OQ-030** (raised 2026-12-09 in the coordinating session's review, resolved 2026-12-09) Can platform's gate start an Odoo and its Postgres for this project's eval job? It would have to fit within the job's time and the eval run's limits (D-061). Step 1 of the order of delivery runs the eval set against an Odoo started inside the CI job. The gate's workflow is `platform`'s (D-055), and today it starts no service for a project; C-001 and C-005 say nothing about one. A request to `platform` at spec time, as OQ-027 is to `evals`.
+  Answer: `platform`'s answer, relayed by the coordinating session on 2026-12-09. Nothing is built or agreed yet.
+  - **How it fits.** It fits the gate as built, with no change to C-001, if this project's own `prepare` or eval command starts Odoo and Postgres itself. It runs them with `docker run` on the runner, waits for Odoo's health address, loads the seed, runs the cases and stops them. The gate need not know. `platform`'s `test-database.sh` does the same for a throwaway Postgres.
+  - **No `services:` in the workflow.** `platform` keeps GitHub Actions `services:` out of the gate's workflow: they would apply to every project's job, and would put a third-party image into the workflow that runs with every project's keys.
+  - **How the job runs.**
+    - Only on a push to `main`, one job per touched project, one run per project at a time.
+    - On `ubuntu-latest`, which has 16 GB of memory and Docker.
+    - In the environment `development`, whose keys are in the eval step only.
+  - **Time.** The eval step's limit is 28 minutes, the job's 40. The harness's 25 minutes count from the command's start (evals R-023), so a cold start of 5 to 13 minutes, plus pulling images, comes out of those 25.
+  - **Caching.** A project's command has none today. The smallest change would be an optional C-001 field (`eval_cache`). That takes an ADR, the owner's acceptance in `platform`'s chat, and the agreement of every C-001 consumer. `platform` proposes it only once a measured cold start does not fit.
+  - **Conditions,** because job logs are public and the step holds development keys. These become requirements of the eval set in the spec, each citing this answer:
+    - no key passes into the containers: only values made in the job, or `trust` authentication on localhost;
+    - throwaway values are masked with `::add-mask::` before first use, and container logs reach the job log only after masking;
+    - images are pinned by digest, never by tag;
+    - nothing listens beyond the runner, and there is no tunnel;
+    - Odoo's Postgres is its own throwaway one, never the development Neon database;
+    - the seed and any cache hold only synthetic data and no key;
+    - a trap in the command cleans up, so a run that is cut off leaves nothing.
+  - **Not yet measured:**
+    - whether an official `odoo` image for 20 is published;
+    - the real cold start on a hosted runner, which is the first thing to measure once the design allows code, and which decides whether the cache field is needed;
+    - whether about 1 GB holds with the seed.
+  - Every merge that touches this folder adds this run to the gate.
 
 ## Proposed changes to shared/
 
-None yet. Add proposals here; the coordinating session applies them.
+- **P-001** (2026-12-09) File: DECISIONS.md
+  Change: add to D-049 how it applies to `odoo-copilot`.
+  - **Questions and answers.** A visitor's question and the agent's answer are never stored in production. Nor is the visitor's network address.
+  - **Uploaded files.** An uploaded import file is held only for the visit and never stored.
+  - **Records written.** What a visitor causes to be written into `odoo-copilot`'s Odoo database (records created or edited, imported rows) is kept there until the next reset.
+  - **The audit log** keeps for 30 days what was done: the action, the model, the record, the fields changed, the approval decision and the time. The written values are kept only until the reset (OQ-020).
+  - **What other visitors see.** The public page of recent actions never shows written values. What limits a visitor's writes follows OQ-029.
+
+  Reason: the agent writes into Odoo what a visitor asks it to, and other visitors read the same database. The owner chose an audit log that outlives the reset (OQ-006). D-049 as worded forbids storing any prompt or answer text in production, and its amendment of 2026-12-08 covers only `doc-intake`, where no visitor uploads anything. The owner answered OQ-020 and the first part of OQ-029 on 2026-12-09. The limits on a visitor's writes, the rest of OQ-029, follow in the spec.
+  Status: Proposed
+- **P-002** (2026-12-09) File: DECISIONS.md, and CONTRACTS.md when the site specifies its slice for demos
+  Change: record that `odoo-copilot` owns its chat UI as its own app, and that the site links to it and shows its eval page, as D-075 records for `doc-intake`. Where the app is hosted is left to this project's OQ-019. Showing the demo as offline when the cluster cannot be reached follows D-036. C-013, the health address the site checks, is Proposed and not yet defined. How the app itself says so is this project's OQ-031.
+  Reason: OQ-007. The root CLAUDE.md says the site hosts each project's demo; ARCHITECTURE.md already says the site links to the chat UI.
+  Status: Proposed
+- **P-003** (2026-12-09) File: CONTRACTS.md (C-008)
+  Change: note in C-008's entry what the demo definition will hold, so `platform`'s stage 2 design can plan the Odoo demo:
+  - the newest stable Community release (OQ-003, OQ-018);
+  - Odoo's sample data plus a generated fictional business;
+  - a database per project (D-004);
+  - a reset to the seeded copy every night, early after many changes, at most once an hour, and by hand (OQ-008).
+
+  The file itself comes with this project's spec, and the entry stays Proposed.
+  Reason: platform's stage 2 design reserves room for Odoo and its Postgres and waits on C-008 for the rest. The reset job's shape decides what runs on the cluster.
+  Note (2026-12-09): `platform`'s stage 2 answer lists what C-008 must state for its task T-54:
+  - Odoo's image, by fixed version or digest;
+  - the Postgres image and version, and pgvector's version;
+  - Odoo's settings: workers, memory limits per worker, `list_db=False`, `proxy_mode`, `db_filter`, and no calls to odoo.com;
+  - the names of the databases and templates;
+  - for the reset job: the image's sources, Dockerfile, test, command, schedule in UTC, time limit and memory;
+  - memory and disk for every container and volume;
+  - the name and purpose of every key;
+  - each demo's readiness name and address;
+  - the public addresses, the backend's only;
+  - the ports;
+  - confirmation that the data may be lost without a backup.
+
+  These go into C-008's file with this project's spec.
+  Status: Proposed
+- **P-004** (2026-12-09) File: ARCHITECTURE.md
+  Change: in "A write into Odoo", say that in the public demo the approver is the visitor (OQ-005). Say that the audit log entry is kept for 30 days across resets (OQ-006). Under "How they connect", say that this project offers no public MCP endpoint in this version (OQ-008).
+  Reason: the diagram leaves the approver unnamed. Whether `doc-intake`'s reviewer and this approval are one step stays open (OQ-026).
+  Status: Proposed

@@ -39,7 +39,7 @@ call, no real database, nothing deployed.
 | T-12 Start-up checks | Merged (pull request 259); changed for S-66 (pull request 277, merged) | `ask_boris/startup.py`: in production, refuses to start when a passage in the image is synthetic (R-017); refuses an environment that is neither. Since S-66 it no longer reads the eval set (R-039). It reads only what it is given; the start program that reads the image and calls it is T-14 |
 | T-13 Eval set, entry points | Merged: the entry points (pull request 184) and the eval set; real runs on `main` since 2026-12-07 | `ask_boris/evals.py`: `prepare`, `retrieve` and `answer`, on the in-memory store over a made-up fixture only in a dry run (S-37). `evals/eval-set.yaml`: 55 cases, stage A, approved by the owner on 2026-12-07; it passes the harness's dry run, and the version command keeps its expected sources at the pins and its stated maximum at the rule (OQ-069). `sources/example-questions.yaml` (C006-14). The real-run half, on the development database (S-37), in review with T-14's first part. Readings: OQ-067 |
 | T-14 Image, first eval run | First part merged (pull request 230); the start program and the image's passages merged (pull request 259): the eval command runs on `main`; the first real run failed on quality (29 of 55; OQ-071 to OQ-076) | Later part, which waits: the Railway image, the program that starts the service, its keys in `platform.yaml`, and the production index update (OQ-039, resolved; T-21). Merged: `ask_boris.serve`, which reads its settings, runs the start-up checks and starts the server with no access log and no trust in proxy headers, and `ask_boris.image`, which writes the pinned passages the image holds (`build/passages.json`). Merged: the Dockerfile (pull request 280; S-67), built and started locally in production mode, where its ready check answers. Merged: `build_paths` in `platform.yaml` (pull request 284), so platform's Railway plan builds the image from the repository's root (C-001; OQ-039, resolved). Still waiting: the key names and the `release:` line in `platform.yaml`, together with the go-live change (after the Railway service, which is created at the owner's word, R-039), and the first run of the release command, T-21 (S-68), at go-live |
-| T-15, T-19 Measuring and tuning | Wait on T-14 | |
+| T-15, T-19 Measuring and tuning | T-15 begun in production on 2026-12-09: the wake (3.79 s, twice), one question to a sleeping service (16.75 s), and the first release's units (461 against an estimate of 411). Readings in OQ-023, OQ-044 and OQ-033. Not yet: memory, connection time, a week's answer times from telemetry, setting the starting values again | |
 | T-17 Go-live on the fixed checks | Merged (pull request 277): the start-up check no longer refuses stage A, and a test holds the disclosure (pull request 277). Waits on T-21 and platform's release job (S-68; OQ-043 resolved) and the owner's word | S-66, approved 2026-12-08 (OQ-085) |
 | T-20 Stage B, judged checks | Waits on a verified judge and the owner's labels (evals OQ-072) | S-64's second part, parked. After S-66 it no longer holds back going live |
 | T-21 The release command | Built (`ask_boris/release.py`, `scripts/release.sh`, tests in `tests/test_release.py`). The `release:` line and the key names are in `platform.yaml` in review (the go-live pull request), now that the service `api`, production's database and keys exist (platform's record, pull request 303); not run in production. The merge runs the first release | `python -m ask_boris.release`, run by platform's release job (its R-083, ADR-0010) before a version serves. The first release runs on that merge, not by hand with `release.yml` (S-69, approved 2026-12-09) |
@@ -62,9 +62,9 @@ stage B: it is created at the owner's word.
 SPEC.md is approved, with amendments S-1 to S-70: 48 requirements (R-048, the question log, added by S-70 on 2026-12-09). The
 design was approved on 2026-12-05 and amended the same day (S-25, S-28).
 Contract C-006 is Active since 2026-12-06, when the site's spec was
-approved and agreed to version 0.5 (D-069). Version 0.6, approved by the
-owner on 2026-12-06 with S-33 and S-34, answers the site's seven points
-(OQ-062) and waits on the site's agreement.
+approved and agreed to version 0.5 (D-069). It is at version 1.0 since
+2026-12-09, the first production deploy: approved by the owner and agreed
+by the site (its S-14), with the measured wake time in C006-4.
 
 ## Next
 
@@ -84,9 +84,10 @@ For the build:
   project has used the development database yet.
 - The visitor's address is read on Railway since 2026-12-04; not seen for
   IPv6 (OQ-020).
-- C-006 is Active since 2026-12-06 (D-069); version 0.6 waits on the
-  site's agreement. The site's origin is `https://bok1c4.com`; the
-  service's public address is open (OQ-032).
+- C-006 is Active since 2026-12-06 (D-069), at version 1.0 since
+  2026-12-09. The site's origin is `https://bok1c4.com`; the service is
+  reached at its Railway address, and whether the owner's domain goes in
+  front is open (OQ-032).
   C-001, C-002, C-005 and C-009 are Active since 2026-12-05 (D-069); C-009
   is at version 0.6 since 2026-12-07, which lets development send material
   the owner has published (C009-29; this project agreed). The

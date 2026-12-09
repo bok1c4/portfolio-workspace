@@ -1,0 +1,156 @@
+// Grafana Alloy's configuration on the cluster (R-070; design, "Telemetry").
+// Everything leaves through one OTLP exporter to the store of stage 1.
+// Every series and log line is labelled cluster="home" and with the
+// environment (R-012, R-081). Metrics are use only, never capacity. Logs
+// are the workloads' own: kube-system's are left out, because the
+// cluster's system components log the node's name and addresses. All of
+// it goes to the private store; nothing here is published (R-082).
+
+// ---- Metrics: the kubelet's container and node use, every 60 seconds ----
+
+discovery.kubernetes "nodes" {
+  role = "node"
+}
+
+// The kubelet is scraped directly at the address node discovery gives
+// (its port 10250), with Alloy's own service account token. That needs
+// only `nodes/metrics`, never `nodes/proxy`, which would also open the
+// kubelet's exec and run endpoints (design, "Telemetry").
+discovery.relabel "cadvisor" {
+  targets = discovery.kubernetes.nodes.targets
+  rule {
+    target_label = "__metrics_path__"
+    replacement  = "/metrics/cadvisor"
+  }
+}
+
+discovery.relabel "resource" {
+  targets = discovery.kubernetes.nodes.targets
+  rule {
+    target_label = "__metrics_path__"
+    replacement  = "/metrics/resource"
+  }
+}
+
+prometheus.scrape "kubelet" {
+  targets         = array.concat(discovery.relabel.cadvisor.output, discovery.relabel.resource.output)
+  scheme          = "https"
+  scrape_interval = "60s"
+  bearer_token_file = "/var/run/secrets/kubernetes.io/serviceaccount/token"
+  tls_config {
+    // The kubelet's serving certificate is signed by the cluster's CA.
+    // Confirmed at T-50; if k3s signs it otherwise, this is where it shows.
+    ca_file = "/var/run/secrets/kubernetes.io/serviceaccount/ca.crt"
+  }
+  forward_to = [prometheus.relabel.allow.receiver]
+}
+
+// The allow-list: use, never capacity. Estimated below 1,000 series
+// against R-038's 5,000 for the whole workspace; counted at T-50.
+prometheus.relabel "allow" {
+  rule {
+    source_labels = ["__name__"]
+    regex         = "container_memory_working_set_bytes|container_cpu_usage_seconds_total|container_oom_events_total|container_fs_usage_bytes|node_memory_working_set_bytes|node_cpu_usage_seconds_total|pod_memory_working_set_bytes|pod_cpu_usage_seconds_total"
+    action        = "keep"
+  }
+  rule {
+    regex  = "id|name|image|instance"
+    action = "labeldrop"
+  }
+  rule {
+    target_label = "cluster"
+    replacement  = "home"
+  }
+  rule {
+    target_label = "environment"
+    replacement  = sys.env("PLATFORM_ENVIRONMENT")
+  }
+  forward_to = [otelcol.receiver.prometheus.default.receiver]
+}
+
+// Metrics reach the OTLP exporter through this converter.
+otelcol.receiver.prometheus "default" {
+  output {
+    metrics = [otelcol.processor.batch.default.input]
+  }
+}
+
+// ---- Logs: every pod's logs, read through the Kubernetes API ----
+
+discovery.kubernetes "pods" {
+  role = "pod"
+}
+
+discovery.relabel "pods" {
+  targets = discovery.kubernetes.pods.targets
+  rule {
+    source_labels = ["__meta_kubernetes_namespace"]
+    regex         = "kube-system"
+    action        = "drop"
+  }
+  rule {
+    source_labels = ["__meta_kubernetes_namespace"]
+    target_label  = "namespace"
+  }
+  rule {
+    source_labels = ["__meta_kubernetes_pod_name"]
+    target_label  = "pod"
+  }
+  rule {
+    source_labels = ["__meta_kubernetes_pod_container_name"]
+    target_label  = "container"
+  }
+}
+
+loki.source.kubernetes "pods" {
+  targets    = discovery.relabel.pods.output
+  forward_to = [loki.process.labels.receiver]
+}
+
+loki.process "labels" {
+  stage.static_labels {
+    values = {
+      cluster     = "home",
+      environment = sys.env("PLATFORM_ENVIRONMENT"),
+    }
+  }
+  forward_to = [otelcol.receiver.loki.default.receiver]
+}
+
+otelcol.receiver.loki "default" {
+  output {
+    logs = [otelcol.processor.batch.default.input]
+  }
+}
+
+// ---- Traces (and anything else) from the services on the cluster ----
+
+otelcol.receiver.otlp "default" {
+  http {
+    endpoint = "0.0.0.0:4318"
+  }
+  output {
+    metrics = [otelcol.processor.batch.default.input]
+    logs    = [otelcol.processor.batch.default.input]
+    traces  = [otelcol.processor.batch.default.input]
+  }
+}
+
+// ---- Out, to the store ----
+
+otelcol.processor.batch "default" {
+  output {
+    metrics = [otelcol.exporter.otlphttp.grafana.input]
+    logs    = [otelcol.exporter.otlphttp.grafana.input]
+    traces  = [otelcol.exporter.otlphttp.grafana.input]
+  }
+}
+
+otelcol.exporter.otlphttp "grafana" {
+  client {
+    endpoint = sys.env("GRAFANA_OTLP_ENDPOINT")
+    headers  = {
+      "Authorization" = sys.env("GRAFANA_OTLP_AUTHORIZATION"),
+    }
+  }
+}
