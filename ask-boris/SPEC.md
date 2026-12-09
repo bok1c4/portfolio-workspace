@@ -2,7 +2,7 @@
 
 - Status: Approved 2026-12-04
 - Brief: approved 2026-12-04
-- Last updated: 2026-12-08
+- Last updated: 2026-12-09
 - Amended: 2026-12-04, changes S-1 to S-16 after an independent review,
   approved by the owner in chat. They add R-037 to R-045 and change R-001,
   R-003 to R-005, R-009, R-014, R-017, R-019 to R-023, R-026 to R-029,
@@ -44,7 +44,15 @@
   adds a row to "Interfaces" and changes no requirement; 2026-12-08,
   change S-66, approved by the owner in chat: production goes live on the
   fixed checks, with what they do not measure disclosed. It changes R-039
-  and the eval plan's "Before a judge exists", not its thresholds
+  and the eval plan's "Before a judge exists", not its thresholds;
+  2026-12-09, change S-70, approved by the owner in chat: a question log
+  in production, off until the site's page says so. It changes R-026 and
+  adds R-048; 2026-12-09, change S-71, approved by the owner in chat: the
+  question log in the design, with two corrections to S-70's text, in
+  R-026's second criterion and R-048's second; 2026-12-09, change S-72,
+  approved by the owner in chat, from the review of the question log:
+  every entry is deleted within 14 days on a quiet site too, and the owner
+  deletes an entry on request. It changes R-048
 
 Approved by the owner in chat on 2026-12-04. The approval covers the
 starting values and the points marked "proposed here", listed at the end.
@@ -628,18 +636,65 @@ own.
 
 ## Safety and data requirements
 
-### R-026: No question or answer text is kept in production
+### R-026: Question and answer text is kept only in the question log
 
 - Requirement: The system shall, in production, store no text of a
-  question, an earlier turn or an answer, anywhere.
-- Why: D-049.
+  question, an earlier turn or an answer anywhere but the question log of
+  R-048, and none there while the log is off.
+- Why: D-049, as amended for the question log (S-70).
 - Acceptance:
   - Given a marker phrase sent as a question and as an earlier turn in a
-    production configuration, when the database, the logs and everything
-    sent to telemetry are searched, then the phrase is in none of them.
+    production configuration with the log off, when the database, the
+    logs and everything sent to telemetry are searched, then the phrase
+    is in none of them.
+  - Given the same with the log on, when they are searched, then the
+    question's phrase is only in the question log, and the earlier turn's
+    text is in none of them except as far as the rewritten query repeats
+    it (S-71).
   - Given two requests one after the other, when the second is a follow-up
     sent with no earlier turns, then its result holds nothing from the
     first.
+- Verified by: test
+
+### R-048: The question log
+
+- Requirement: The system shall, in production and only while the log is
+  switched on, keep for each question that reaches a result: the question
+  as typed, the rewritten query, the result's kind and text, the cited
+  links, the index version and the hour it was asked. It shall keep
+  nothing else of the request: no address, no hash of one, no earlier
+  turn's text (only their number, and the words the rewritten query
+  repeats), no identifier of the visitor. Each entry is removed no later
+  than 14 days after it was written: every day by a scheduled purge, and
+  with each new entry and each release. The owner can delete an entry on
+  a visitor's request, by its id or by its text and day. Only the writer
+  role can read the log.
+- Why: D-049, as amended for the question log (S-70). Answers are checked
+  by a person while no judge is verified: on 2026-12-09 an unsupported
+  claim passed every fixed check. A visitor's words never become an eval
+  case (R-032) or a judge label (D-049); a case drawn from the log is the
+  owner's own rewrite.
+- Acceptance:
+  - Given the log switched off, which is the default, when a question is
+    answered, then nothing is written to it.
+  - Given the log on, when a question ends with at least one model call
+    answered (as for the day's numbers, S-32), then one entry is written
+    with exactly the fields above, and none holds the address or a hash
+    of it. A question on which no model call was answered writes no entry
+    (S-71).
+  - Given an entry whose hour is 13 days old or more, when the daily
+    purge, a write or a release runs, then it is gone, and no younger
+    entry is (S-72).
+  - Given an entry, when the owner deletes it by its id, or by text it
+    holds and its day with confirmation, then it is gone and no other
+    entry is (S-72).
+  - Given the serving role, when it reads the log, then it is refused.
+  - Given a failure to write an entry, when the question is answered, then
+    the visitor's result is unchanged and the failure is counted, with no
+    text, in telemetry.
+- Switched on only after the site's page tells visitors what is kept,
+  before their first question (C-006, rule C006-15), once the daily purge
+  runs, and at the owner's word. 14 days is a starting value.
 - Verified by: test
 
 ### R-027: The visitor's address
@@ -1296,7 +1351,7 @@ approved and before the code, and each names its requirement.
 | R-023 Memory | `test_r023_description_states_the_memory_budget` in `tests/test_description.py`; monitoring | In part: the budget is stated. Nothing is measured; depends on OQ-025 |
 | R-024 Sleeps when idle | `test_r024_...` in `tests/test_service.py`, `tests/test_telemetry.py`, `tests/test_retriever.py`, `tests/test_store_postgres.py`, `tests/test_updater.py` and `tests/test_release.py` | In part: the release command reads the writer's key and never the serving role's, and prints neither (T-21, S-68); building the application and setting up telemetry read no store, call nothing and send nothing. The Postgres store connects only when opened and leaves no connection after; a retrieval opens it once, after the embedding (S-30); the serving role has only the rights of S-42; the description names the service's keys, the serving role's address among them and never the writer's (`tests/test_description.py`); at most five connections at once (S-38). The outbound traffic of a deployed service, and what follows a forced response, are T-11 and T-15 |
 | R-025 The gate | `test_r025_...` in `tests/test_description.py`, `tests/test_package.py` and `tests/test_test_tools.py` | In part: the description names the test command, and that command installs its tools only from locks with hashes. The description names the eval command, which runs this folder's eval set (T-14), and the release command, which runs `scripts/release.sh` (T-21, S-68) |
-| R-026 No question or answer text is kept in production | `test_r026_...` in `tests/test_service.py` and `tests/test_telemetry.py` | In part: a follow-up sent with no earlier turns holds nothing of the request before it, the HTTP layer logs no text, and in production no question, turn, rewrite or answer text reaches telemetry (`tests/test_telemetry.py`). The database is T-11 |
+| R-026 Question and answer text is kept only in the question log | `test_r026_...` in `tests/test_service.py` and `tests/test_telemetry.py` | In part: a follow-up sent with no earlier turns holds nothing of the request before it, the HTTP layer logs no text, and in production no question, turn, rewrite or answer text reaches telemetry (`tests/test_telemetry.py`). The database is T-11 |
 | R-027 The visitor's address | `test_r027_...` in `tests/test_service.py` | In part: the address is read with platform's helper for Railway, no forwarding header or socket address is used, the server trusts no proxy header, and a request with no readable address is "unavailable" with no model call, in every environment (OQ-060). Depends on OQ-020, OQ-032 |
 | R-028 One question per request | `test_r028_...` in `tests/test_pipeline.py` and `tests/test_service.py` | Met in tests: every text call of a request is made in one question; through the HTTP layer and platform's library against its fakes, one request counts one question and two count two |
 | R-029 Models only through platform's library | `test_r029_...` in `tests/test_updater.py`, `tests/test_pipeline.py` and `tests/test_evals.py` | In part: the updater embeds, and the pipeline asks, through platform's library, proven against platform's fakes; the pipeline imports no other client. The eval entry points prepare and answer through it on the fakes; outside a dry run they use the development database, and without its two keys call nothing (S-37). The harness's dry run of the whole eval set passes |
@@ -1318,6 +1373,7 @@ approved and before the code, and each names its requirement.
 | R-045 No model is named in production | `test_r045_...` in `tests/test_pipeline.py` | In part: through platform's library against its fakes, set to production, no call names a model. The service's production configuration is T-10 and T-14 |
 | R-046 A fake of the service for the site | `test_r046_...` in `tests/test_fake_service.py` | In part: the fake returns each of the seven results from its written list and the answer of the ready check (S-29), calls no model and listens on the loopback address only; nothing else in the package imports it; it refuses what the checks of R-011 and R-038 refuse, and a question that begins like one of its list and is not on it; it loads nothing beyond Python's standard library, and started with a delay it answers the ready check or every question no sooner (S-34). That the deployed service treats the fake's questions as ordinary ones is proven with the HTTP layer (T-10). Its form is to be agreed with `site` (OQ-045) |
 | R-047 Old index versions are removed | `test_r047_...` in `tests/test_updater.py`, `tests/test_store.py`, `tests/test_store_postgres.py`, `tests/test_retriever.py`, `tests/test_service.py` and `tests/test_release.py` | In part: all five criteria on the in-memory store (OQ-059), and what removal needs of a store on both stores; a question's retrieval records the day (S-31), which the serving role may do. In production the release command removes them after a completed update and never after a failed one (T-21, S-68); it has not run in production |
+| R-048 The question log | None yet | Not built: approved as S-70 and designed as S-71 on 2026-12-09 (task T-22); the log stays off until the site's page says what is kept |
 
 ## Open questions
 

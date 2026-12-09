@@ -1,0 +1,16 @@
+# odoo-copilot's project description (contract C-001, schema_version 1).
+#
+# The backend is to run on the stage 2 cluster (SPEC.md R-122;
+# docs/design.md, "Deployment and operations"). C-001 has no cluster target
+# yet: whether the manifests are reached through a C-001 cluster target or
+# through C-008 is pending (platform OQ-090). Until then the target is
+# `none`: the gate runs this project's tests and nothing is deployed, which
+# is also what step 1 of the design's order of delivery needs.
+#
+# `evals` is added by design task T-06, once `evals`' S-24 is approved.
+# `keys` is added with the deployment (task T-15).
+schema_version: 1
+project: odoo-copilot
+service: backend
+target: none
+tests: sh scripts/test.sh

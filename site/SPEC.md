@@ -49,6 +49,9 @@
 - Amended: 2026-12-09, amendment S-16, approved by the owner in chat:
   the site reads C-006 at version 1.1; `/privacy`, the "Ask" page and the
   hero's line say what ask-boris's question log keeps (R-022, R-043)
+- Amended: 2026-12-09, amendment S-17, approved by the owner in chat:
+  five CVs, the AI and forward deployed one at `/resume`, each one A4 page
+  and offered as a PDF; the hero follows it (R-079, R-002, R-018)
 
 Drafted by the `site` project session on 2026-12-06 from BRIEF.md, from
 ../shared/DECISIONS.md and ../shared/CONTRACTS.md as they stand on that day,
@@ -1317,6 +1320,8 @@ Requirements R-070 to R-079, from docs/spec-amendments.md, S-2: every project th
     there (the site repository's existing rule).
 - Verified by: test (page count, order, headline); the owner's review
   of the wording
+
+- **Changed by S-17 (approved 2026-12-09).** Where this differs, docs/spec-amendments.md, S-17, takes precedence: five CVs, the owner's accepted text of 2026-12-09, each one A4 page and offered as a PDF from `/resume`, which shows the AI and forward deployed one; sections headline, where and how, Summary, Skills, Experience, Projects, Education, Languages; no Fairphone fact beyond today's `data/experience.ts`; the workspace counts recounted at build.
 
 ### R-080: A diagram opens full-window
 

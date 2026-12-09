@@ -4,6 +4,15 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-09
 
+- Added: task T-01. The package `odoo_copilot` with `config` (R-042), the
+  project description `platform.yaml` (target `none`), `pyproject.toml`,
+  `requirements-test.lock`, `scripts/test.sh`, the fake JSON-2 server
+  `tests/fake_odoo.py`, and tests naming R-042, R-113, R-114, R-115 and
+  R-124. OQ-038 raised.
+- Decided: the owner let this project into the build phase under D-022
+  ("Yes, merge all three, and odoo-copilot may enter build"), in the
+  coordinating session's chat. P-006 applied by the coordinating session
+  (workspace pull request 333).
 - Decided: `docs/design.md` and ADR-0001 to ADR-0005 approved by the owner
   ("approve the design"). The ADRs are Accepted. OQ-028 is resolved.
 - Added: `docs/design.md` and ADR-0001 to ADR-0005, a draft, not approved.

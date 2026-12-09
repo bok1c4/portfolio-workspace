@@ -1914,3 +1914,141 @@ Cost: the amendment makes no model call. It is in the go-live pull
 request (workspace pull request 304), whose merge runs the eval run (about
 260 development units) and the first production release (about 411
 production units, at most 650).
+
+## S-70: a question log in production
+
+Approved by the owner in chat on 2026-12-09: "Approve S-70". Asked by the
+owner through the coordinating session ("Also we need like a log of what
+messages we have sent and answers should we have that? I guess? Send this
+to the other session make the decision"); this project recommended option
+(e) of the coordinating session's list (OQ-086). It changes R-026 and adds
+R-048. BRIEF.md changes with it ("Out of scope", "Constraints",
+"Cross-project decisions"), approved by the owner in chat with C-006 1.1
+("Approve both"). It needs, outside this project: D-049 amended by the
+coordinating session with the owner; C-006 version 1.1, agreed by the
+site on 2026-12-09 (its S-16, approved by the owner, workspace pull
+request 331) and applied with this amendment; and the site's pages, which
+the site builds.
+
+Why: on 2026-12-09 the first live answer carried a claim its sources do
+not support. It passed every fixed check, and only a person reading it
+caught it. No judge is verified (evals OQ-072), and the day's numbers say
+only that a question was answered.
+
+1. **R-026** now keeps question and answer text out of everything but the
+   question log, and out of the log while it is off. Its first acceptance
+   criterion holds with the log off; a second says where the text is with
+   it on. Earlier turns are never kept.
+2. **R-048, new: the question log.**
+   - **What it keeps,** in production and only while switched on: the
+     question, the rewritten query, the result's kind and text, the cited
+     links, the index version and the hour.
+   - **What it never keeps:** an address, a hash of one, an earlier turn's
+     text, or an identifier of the visitor.
+   - **How long:** 14 days, a starting value.
+   - **Who reads it:** only the writer role. The serving role adds rows and
+     cannot read them.
+   - **Writing:** a failed write leaves the visitor's result unchanged.
+   - **Switching on:** off by default, switched on at the owner's word,
+     after the site's page says what is kept before the first question.
+3. **R-032 is unchanged:** no visitor's question becomes an eval case. A
+   case drawn from the log is the owner's own rewrite.
+
+Considered and not chosen:
+- (a) nothing kept, as before;
+- (c) the question and the result kind only, which misses a fault in the
+  answer;
+- (d) text only for flagged answers: no fixed check flags today's kind of
+  fault, and a judge can flag only text that was kept;
+- (f) opt-in per question, the fallback if a notice is not enough.
+
+Cost: no model call. The design is amended after this approval, and the log
+is built with tests first and with the switch off.
+
+## S-71: the question log in the design
+
+Approved by the owner in chat on 2026-12-09: "Approve S-71". It changes
+docs/design.md and corrects two criteria S-70 wrote, which designing the
+log showed could not be met as written.
+
+1. **R-048, second criterion.** S-70 logged every result but
+   `invalid_request`. The design opens no database connection for a
+   request on which no model call was answered (S-30; C-011, rule
+   C011-22), so the database never wakes for a refused request. The log
+   now holds exactly the questions the day's numbers count: those with at
+   least one model call answered (S-32). Questions refused before any call
+   were never answered, and telemetry still counts them.
+2. **R-026, second criterion.** S-70 said an earlier turn's phrase is in
+   nothing stored. But the rewritten query, which R-048 keeps, exists to
+   carry what a follow-up refers to: "What did he learn building it?"
+   becomes "What did Boris learn while building cross-shop?". An earlier
+   turn's text may now reach the log only as far as the rewrite repeats
+   it. Nothing else of an earlier turn is kept, only their number.
+3. **docs/design.md.**
+   - **"A question":** the entry is written in the day's counts'
+     connection, after they are committed, in its own transaction, within
+     the same 5 seconds. A failure is given up and counted in telemetry
+     with no text.
+   - **"Data":** the table `question_log`, and `purge_question_log()`, a
+     function the writer role owns, which deletes entries older than 14
+     days.
+   - **Rights:** the serving role may only insert and run the purge.
+   - **"The release command":** it also runs the purge, so a deploy
+     clears old entries when no question has come.
+   - **Settings:** `QUESTION_LOG`, on only when exactly `on` in
+     production.
+   - **The owner's command:** `python -m ask_boris.question_log`, with
+     `list` and `delete`. It refuses CI and prints no address.
+   - A row each in "How each requirement is met", "Test strategy" and
+     "Risks".
+   - Task T-22.
+
+Considered and not chosen: a daily purge from platform's scheduled
+workflow, which would need the writer key in that job and platform's
+agreement.
+
+Cost: no model call. The pull request that writes S-71 and the one that
+builds T-22 each start an eval run, about 260 development units.
+
+## S-72: the question log, after its review
+
+Approved by the owner in chat on 2026-12-09: "Approve S-72". From the
+coordinating session's review of workspace pull request 318 at 7414ce2.
+Applied in that pull request before it was merged.
+
+1. **The 14 days hold on a quiet site.** The purge ran only with a new
+   entry or a release, so with no question and no deploy an entry could
+   stay for weeks, against R-048, D-049 and the site's "After 14 days they
+   are deleted".
+   - **A daily purge**, which does not depend on traffic, now runs too: a
+     scheduled job in the `production` environment, which platform is
+     asked to build.
+   - **The rule:** every purge deletes an entry whose hour is 13 days old
+     or more. The hour is cut down, so it is never later than the real
+     time, and a daily purge removes every entry between 13 and 14 days
+     after it was written.
+   - **R-048** says "no later than 14 days" and gains a criterion. The log
+     is switched on only once the daily purge runs.
+2. **Deletion on request is a requirement.** R-048 states that the owner
+   deletes an entry on a visitor's request, by its id or by its text and
+   day, with a criterion, as D-049 and C006-15 promise.
+3. **Earlier turns.** R-048's "no earlier turn's text" now carries the
+   exception S-71 made in R-026, the words the rewritten query repeats.
+   C006-12 and C-006's conformance row say the same, with the site's note.
+4. **C006-12 lists every field R-048 keeps:** the index version and the
+   number of earlier turns are added.
+5. **Smaller corrections:**
+   - R-048 names C006-15;
+   - its "Why" adds that no logged text becomes a judge label (D-049);
+   - a full stop in the design's HTTP layer row.
+6. **docs/design.md:**
+   - the 13-day rule in the table's notes and in "A question";
+   - the command's `purge` subcommand, the only one allowed in a job;
+   - "The daily purge" under "Deployment and operations";
+   - the R-048 and T-22 rows.
+
+Considered and not chosen: a scheduled job inside the database
+(`pg_cron`). Neon runs it only while its compute is awake, and the
+database is platform's (D-054).
+
+Cost: no model call.

@@ -4,6 +4,40 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-09
 
+- Changed: amendment S-72, approved by the owner in chat ("Approve S-72"),
+  from the review of the question log.
+  - A daily purge, asked of platform, and a 13-day rule, so no entry
+    outlives 14 days on a quiet site.
+  - Deletion on request is part of R-048.
+  - C006-12 lists every field kept, and allows an earlier turn's words
+    only inside the rewrite.
+  - The design's command gains `purge`.
+- Changed: design amendment S-71, approved by the owner in chat ("Approve
+  S-71"): the question log in the design (task T-22).
+  - It is written in the day's counts' connection, after they are
+    committed. A failure is counted, never shown to the visitor.
+  - The table `question_log` and a purge function the writer role owns.
+    The serving role may only insert and purge.
+  - The release command purges too.
+  - The setting `QUESTION_LOG`, and the owner's command
+    `ask_boris.question_log`, which refuses CI.
+  - Two criteria S-70 wrote are corrected: only questions with a model
+    call answered are logged (R-048), and an earlier turn's words may
+    reach the log only inside the rewritten query (R-026).
+- Changed: spec amendment S-70, approved by the owner in chat ("Approve
+  S-70"): a question log in production (OQ-086). R-026 keeps text out of
+  everything but the log, and R-048 defines the log:
+  - what it keeps: the question, the rewritten query, the result and the
+    answer's text, the cited links, the index version and the hour;
+  - for 14 days, read only by the owner;
+  - never an address, a hash or an earlier turn's text;
+  - off until the site's page says what is kept.
+  BRIEF.md changes with it, approved with C-006 1.1 ("Approve both").
+  Not built; it waits on D-049 and the site's pages.
+- Changed: C-006 is at version 1.1, approved by the owner ("Approve both")
+  and agreed by the site (its S-16). C006-12 says what the question log
+  keeps, and the new C006-15 says what the page tells a visitor first. A
+  minor version; the log stays off until the site says its page is live.
 - Changed: C-006 is at version 1.0, with the first production deploy, as
   its "Versioning" said. Approved by the owner in chat ("Approve C-006
   1.0") and agreed by the site (its amendment S-14, approved by the owner).
