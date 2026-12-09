@@ -33,3 +33,27 @@ is changed (D-019). Newest last.
   image of this repository has a tree tag."
 - Why: `platform`'s cluster check refuses this repository's own images by
   digest. Their tree tag already pins them to their sources.
+
+## S-3: Two namespaces on the cluster (R-122)
+
+- Status: Proposed 2026-12-09, not approved
+- Raised by: the coordinating session's review, after C-008 version 0.2
+  (C008-0) took `platform` stage 2's security finding.
+- Change: R-122's opening and first two limits become:
+  - "The project's backend and index-build job shall run in their own
+    namespace, `odoo-copilot`. Odoo, its Postgres and the reset job run in
+    a namespace of their own, `odoo` (C-008, C008-0)."
+  - The network limits are unchanged.
+  - "Rights on the cluster's API: none, except, for the backend in `odoo`,
+    `get` on the reset CronJob by its name and `create` on Jobs, admitted
+    only as C008-0's admission policy says."
+
+  Its acceptance gains: "Given the backend's service account, when it tries
+  to create in `odoo` a Job with another image, command or name, or to read
+  a secret there, then it is refused."
+- Why: as approved, R-122 speaks of one namespace and of "creating its own
+  reset jobs". C008-0 moves Odoo and the reset Jobs into `odoo`, so that a
+  compromised backend cannot start a pod of its choosing next to Odoo's
+  keys.
+- R-123 still holds as written: the audit log and indexes are in `oc_app`,
+  under their own role, which the reset job's role cannot change (C008-8).
