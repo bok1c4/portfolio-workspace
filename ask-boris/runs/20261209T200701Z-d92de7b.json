@@ -1,0 +1,22 @@
+{
+  "format_version": 1,
+  "document": "result",
+  "id": "20261209T200701Z-d92de7b",
+  "project": "ask-boris",
+  "kind": "eval",
+  "commit": "d92de7b8b0e2429f0ab0f033e0185cb05850de14",
+  "ran_at": "2026-12-09T20:07:01Z",
+  "harness_version": "0.1.0",
+  "verdict": "did_not_finish",
+  "ci_run_url": "https://github.com/bok1c4/portfolio-workspace/actions/runs/48393356405",
+  "reason": "no_capacity",
+  "reason_detail": "The model providers refused for lack of capacity.",
+  "usage": {
+    "workers_ai_units": 19.0,
+    "openrouter_requests": 0,
+    "estimated": true,
+    "limit_workers_ai_units": 1000,
+    "limit_openrouter_requests": 5,
+    "preparation_workers_ai_units": 0.0
+  }
+}
