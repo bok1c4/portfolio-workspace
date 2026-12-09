@@ -897,7 +897,7 @@ to `/ask` beside its page, as the rule allows for a demo; no other card changes.
   cited links, and the hour; no address, no hash of one, no earlier turn's text, nothing that identifies the visitor;
   only the owner reads it), and a new C006-15 requires the page to say what is kept before a visitor's first question.
   `ask-boris` switches the log on only after the site says its page does. No request, field, result or status
-  changes, and the path stays `/v1`. Four places of the site say today that nothing is kept: R-022 (`/privacy`),
+  changes, and the path stays `/v1`. Three places of the site say today that nothing is kept: R-022 (`/privacy`),
   R-043 (the "Ask" page), and the hero's line of S-15. Each would become untrue once the log is on.
 - Changes: the C-006 row under "Interfaces" and the agreement's version; R-022; R-043; the hero's line of S-15. R-048
   holds: the page itself still keeps the conversation only in its memory. R-065 holds: the site sends no question or
