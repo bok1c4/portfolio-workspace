@@ -2074,3 +2074,20 @@ It changes R-048's purge criterion ("12 days old or more") and the design's
 text. In the code it changes `question_log.PURGE_AFTER` and the tests of
 T-22, with one more test that a day-late run keeps the 14 days. No eval
 case or threshold changes.
+
+## S-74: a failed purge does not fail the release
+
+Approved by the owner in chat on 2026-12-09: "Approve S-74". From the
+coordinating session's review of workspace pull request 341. Applied in
+workspace pull request 349.
+
+The release command ran the question log's purge inside its main step, so
+a failed purge failed the release and held back a complete index version
+for a housekeeping step of the log. The purge now runs on its own after the
+update. A failure is reported by its kind only
+(`release: question log purge failed: <kind>`), and the release still
+completes. The 14 days still hold: each new entry triggers its own purge,
+and platform's daily purge runs (C-011, rule C011-23).
+
+It changes docs/design.md, "The release command", step 7. No requirement,
+eval case or threshold changes.

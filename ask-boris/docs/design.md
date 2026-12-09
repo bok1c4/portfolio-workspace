@@ -113,6 +113,10 @@
   ("Approve S-73"): the purge removes entries 12 days old, not 13, so a
   daily run up to a day late, or one dropped, still keeps every entry
   under 14 days (C-011, rule C011-23)
+- Amended: 2026-12-09, change S-74, approved by the owner in chat
+  ("Approve S-74"): a failed question log purge in the release command is
+  reported by its kind and does not fail the release ("The release
+  command")
 - Last updated: 2026-12-09
 - Revised: 2026-12-05, four times, after rounds of independent review. What
   changed, finding by finding, is in ../CHANGELOG.md.
@@ -662,7 +666,9 @@ In this order, stopping at the first failure:
    version makes no call and removes nothing.
 7. **Question log.** It calls `purge_question_log()` as the writer role,
    so a deploy clears old entries even when no question has come in
-   (R-048, S-71, S-72). It reads no entry.
+   (R-048, S-71, S-72). It reads no entry. A failed purge is reported by
+   its kind only and does not fail the release: the version is complete,
+   and the daily purge and each entry's own purge keep the 14 days (S-74).
 8. **Report.** One line per step: the version, the passages, the texts
    embedded, the units used, the versions removed, the log entries purged. Never a setting's
    value, an address or a passage's text: platform keeps the job's output

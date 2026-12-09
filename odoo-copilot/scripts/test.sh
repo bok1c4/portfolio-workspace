@@ -7,20 +7,24 @@
 #      platform's library needs, at the exact versions and hashes of
 #      ../evals/harness/requirements.lock (contract C-005, rule C005-10);
 #      platform's library from ../platform/lib/python (contract C-009, rule
-#      C009-1); the test tools, at the exact versions and hashes of
-#      requirements-test.lock; this folder as a package
-#   2. pytest
+#      C009-1); the packages the service and the reset job import, at the
+#      exact versions and hashes of requirements.lock; the test tools, at the
+#      exact versions and hashes of requirements-test.lock; this folder as a
+#      package
+#   2. pytest, under ../platform/scripts/test-database.sh, which starts a
+#      throwaway Postgres for the reset command's tests and removes it
+#      afterwards (contract C-011, rule C011-21). It needs Docker; without it
+#      the tests fail, never skip
 #   3. ruff check, and ruff format --check
 #
 # This folder and platform's library are copied to a temporary folder before
 # anything is installed, so the installs leave nothing behind in the
 # repository.
 #
-# The tests use no key, no model and no Odoo: the fake JSON-2 server
-# (tests/fake_odoo.py) listens on the loopback address. Installing does
-# reach the package index, and takes from it only packages whose hash a lock
-# names. The integration tests against a real Odoo 20.0 arrive with task
-# T-02.
+# The default run uses the loopback fake JSON-2 server and a throwaway
+# Postgres, and requires no model or API key.
+# See STATUS.md for the opt-in Odoo 20.0 probes. Installation only takes
+# packages whose hashes a lock names.
 set -eu
 
 here=$(cd "$(dirname "$0")/.." && pwd)
@@ -57,6 +61,7 @@ pip_install() {
 
 "$py" -m venv "$tmp/venv"
 pip_install --require-hashes --only-binary :all: -r "$repository/evals/harness/requirements.lock"
+pip_install --require-hashes --only-binary :all: -r "$here/requirements.lock"
 pip_install --require-hashes --only-binary :all: -r "$here/requirements-test.lock"
 # The two local folders are built with the setuptools of the harness's lock
 # and are never looked up on the package index, so nothing can be fetched
@@ -67,7 +72,7 @@ pip_install --no-index --no-deps --no-build-isolation -e "$tmp/odoo-copilot"
 
 cd "$tmp/odoo-copilot"
 echo "== pytest"
-"$tmp/venv/bin/python" -m pytest -q
+sh "$repository/platform/scripts/test-database.sh" "$tmp/venv/bin/python" -m pytest -q
 echo "== ruff"
 "$tmp/venv/bin/python" -m ruff check .
 "$tmp/venv/bin/python" -m ruff format --check .

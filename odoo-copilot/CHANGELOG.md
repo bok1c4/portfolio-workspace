@@ -4,6 +4,23 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-09
 
+- Added: T-03, part 2. `odoo_copilot.seed` with `plan` (the business for a
+  reset day, R-060 to R-063, R-093), `intake` (doc-intake's data file,
+  R-092, R-093) and `reset.restore` (steps 1 and 2 of the reset under a lock,
+  R-114). `requirements.lock` holds psycopg and PyYAML. The tests now run
+  under `platform`'s throwaway Postgres.
+- Added: T-03, part 1. `tests/integration/test_r114_roles.sh` (by Codex)
+  checks R-114's database roles on a throwaway Postgres and Odoo 20.0. Postgres
+  is pinned by digest and the cleanup is tolerant. It also checks INSERT,
+  DELETE, TRUNCATE and DROP TABLE, and that the reset role is neither a member
+  of `odoo` nor a superuser. It passed locally; the gate does not run it yet.
+- Added: task T-02. The JSON-2 client `odoo_copilot.odoo`, with its codes
+  listed and traced; `odoo_copilot.marker`, which finds the reset marker by
+  its external id `__odoo_copilot__.reset_marker`; tests for answers the fake
+  never gives (5xx, a 200 that is not JSON, redirects, names not in Odoo's
+  form); the fake now leaves archived records out of searches, as Odoo does.
+  The key-free health probe passed on Odoo 20.0. The probes that need keys
+  are pending. OQ-039 raised.
 - Added: task T-01. The package `odoo_copilot` with `config` (R-042), the
   project description `platform.yaml` (target `none`), `pyproject.toml`,
   `requirements-test.lock`, `scripts/test.sh`, the fake JSON-2 server

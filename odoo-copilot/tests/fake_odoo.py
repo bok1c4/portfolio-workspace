@@ -58,7 +58,9 @@ from typing import Any
 
 # A user's rights in the fake: which models it may read. Writing arrives with
 # the tasks that write (T-07, T-10).
-READER = frozenset({"res.partner", "res.currency", "account.tax", "ir.model", "ir.model.fields"})
+READER = frozenset(
+    {"res.partner", "res.currency", "account.tax", "ir.model", "ir.model.fields", "ir.model.data"}
+)
 
 _ROUTE = re.compile(r"^/json/2/(?P<model>[^/]+)/(?P<method>[^/]+)$")
 _NOT_POST = "Did you mean POST /json/2/<model>/<method>?"
@@ -162,6 +164,12 @@ def _matches(record: dict[str, Any], domain: list[Any], fields: dict[str, Any]) 
     while position < len(domain):
         result = term() and result
     return result
+
+
+def _names_active(domain: Any) -> bool:
+    return isinstance(domain, list) and any(
+        isinstance(term, list) and term[:1] == ["active"] for term in domain
+    )
 
 
 # ---------------------------------------------------------------------------
@@ -392,7 +400,9 @@ class FakeOdoo:
         function, model_level, accepted = _METHODS[method]
         arguments = dict(arguments)
         ids = arguments.pop("ids", [])
-        arguments.pop("context", None)
+        context = arguments.pop("context", None) or {}
+        if not isinstance(context, dict):
+            raise _unprocessable("context must be a JSON object")
         if model_level and ids:
             raise _unprocessable(f"cannot call {model}.{method} with ids")
         if not isinstance(ids, list) or not all(isinstance(i, int) for i in ids):
@@ -403,6 +413,17 @@ class FakeOdoo:
         if "fields" in arguments:  # `fields` would shadow the model's fields below
             arguments["fields_"] = arguments.pop("fields")
         records = database.records.get(model, [])
+        # Odoo leaves archived records out of a search unless the domain names
+        # `active` or the context sets active_test to false. Reading by ids
+        # returns them.
+        fields = database.fields[model]
+        if (
+            model_level
+            and "active" in fields
+            and context.get("active_test", True) is not False
+            and not _names_active(arguments.get("domain", []))
+        ):
+            records = [r for r in records if r.get("active", True)]
         return copy.deepcopy(function(records, database.fields[model], ids, **arguments))
 
 
@@ -415,6 +436,14 @@ PARTNER_FIELDS: dict[str, dict[str, Any]] = {
     "email": {"string": "Email", "type": "char"},
     "supplier_rank": {"string": "Supplier Rank", "type": "integer"},
     "active": {"string": "Active", "type": "boolean"},
+    "ref": {"string": "Reference", "type": "char"},
+}
+
+MODEL_DATA_FIELDS: dict[str, dict[str, Any]] = {
+    "module": {"string": "Module", "type": "char"},
+    "name": {"string": "External Identifier", "type": "char"},
+    "model": {"string": "Model Name", "type": "char"},
+    "res_id": {"string": "Record ID", "type": "many2one_reference"},
 }
 
 
@@ -450,20 +479,52 @@ def sample_partners() -> list[dict[str, Any]]:
 
 
 def sample_database(
-    *, keys: dict[str, frozenset[str]], partners: list[dict[str, Any]] | None = None
+    *,
+    keys: dict[str, frozenset[str]],
+    partners: list[dict[str, Any]] | None = None,
+    marker: str | None = None,
 ) -> Database:
     """A database holding ``partners`` (the sample ones by default), numbered
-    from 1, and the fields of the models a reader may see."""
+    from 1, and the fields of the models a reader may see.
+
+    With ``marker``, it also holds the reset marker of ADR-0005: an archived
+    contact after the others, whose ``ref`` is ``marker``, and its external
+    id in ``ir.model.data``.
+    """
     rows = sample_partners() if partners is None else partners
     numbered = [
-        {"id": i, "active": True, **{k: v for k, v in row.items()}}
+        {"id": i, "active": True, "ref": False, **{k: v for k, v in row.items()}}
         for i, row in enumerate(copy.deepcopy(rows), start=1)
     ]
+    model_data = []
+    if marker is not None:
+        marker_id = len(numbered) + 1
+        numbered.append(
+            {
+                "id": marker_id,
+                "name": "Reset marker",
+                "is_company": False,
+                "email": False,
+                "supplier_rank": 0,
+                "active": False,
+                "ref": marker,
+            }
+        )
+        model_data.append(
+            {
+                "id": 1,
+                "module": "__odoo_copilot__",
+                "name": "reset_marker",
+                "model": "res.partner",
+                "res_id": marker_id,
+            }
+        )
     return Database(
         keys=dict(keys),
         fields={
             "res.partner": PARTNER_FIELDS,
             "res.users": {"name": {"string": "Name", "type": "char"}},
+            "ir.model.data": MODEL_DATA_FIELDS,
         },
-        records={"res.partner": numbered},
+        records={"res.partner": numbered, "ir.model.data": model_data},
     )

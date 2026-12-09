@@ -13,9 +13,9 @@ license = { text = "MIT" }
 # C-009, rule C009-1), before this package is. scripts/test.sh does that.
 # Each further package is added by the design task whose code needs it,
 # together with a requirements.lock holding its exact version and hashes
-# (contract C-005, rule C005-10). Task T-01 needs none: the fake JSON-2
-# server uses the standard library only.
-dependencies = ["portfolio-platform"]
+# (contract C-005, rule C005-10). PyYAML reads doc-intake's data file and
+# psycopg is the reset command's Postgres driver (task T-03).
+dependencies = ["portfolio-platform", "psycopg", "psycopg-binary", "pyyaml"]
 
 [project.optional-dependencies]
 # Exact versions, raised on purpose in a change of their own, here and in

@@ -1,0 +1,34 @@
+# Pinned, hash-checked packages the service and the reset job import, beyond
+# platform's library (contract C-005, rule C005-10). scripts/test.sh installs
+# them after the eval harness's lock.
+#
+# What is here: PyYAML, which reads doc-intake's data file (design task T-03;
+# C-008, C008-9a); psycopg 3 with its built library, psycopg-binary, which
+# the reset command speaks to Postgres with (task T-03). psycopg also needs
+# typing_extensions below Python 3.13, which the harness's lock installs.
+# PyYAML is also in the harness's lock, ../evals/harness/requirements.lock;
+# the two name the same version and the same hashes (C-005, rule C005-10).
+#
+# Built packages only. psycopg is pure Python. psycopg-binary's hashes are
+# its manylinux wheels for x86-64, CPython 3.11 to 3.14; PyYAML's are its
+# wheels for Linux on x86-64, the ones the harness's lock lists. Versions
+# and hashes were read from the public package index's own listing of each
+# version on 2026-12-09. Every release pinned here had been on the index for
+# at least 7 days.
+#
+# To change a pin, change the version here and in pyproject.toml and take
+# its hashes from the index's own listing of that version; never copy a
+# hash from anywhere else.
+psycopg==3.3.9 \
+    --hash=sha256:d2d7d04a1ce6dab4f5b27316bea3b52585cafa2f2d631e5b09dd69823f5c26f6
+psycopg-binary==3.3.9 \
+    --hash=sha256:0953c1b94c73f97efce5b8fb1dad85cf5e4085b94902e439e27e6805ebc8be99 \
+    --hash=sha256:a99f0b9a19ed7a56bf5d6776456b8f15f5364db8853b0f5d184db394a45c391d \
+    --hash=sha256:180e4a99904d7a77f826fbb6dd16834bb3313675d8a6f055e39742fda00c33dc \
+    --hash=sha256:4992acd5a7479013d52615b8c23fdce9bc22f3cacbfb1007fa474e6b5ebe94c7
+PyYAML==6.0.4 \
+    --hash=sha256:15c52bb238a15bb4fd7e6342a5ac71d594507667c7fe0e5a5abbc0f6875d1e91 \
+    --hash=sha256:50588147ab2c6a59b5f990a4905db80899a6c2bd197e046a6201f1e67587e794 \
+    --hash=sha256:622aa875fa6533f25fedcffe23079357d65a690d462200afed5d8e9d0e01ebee \
+    --hash=sha256:93bfb2459195406a518e2f487a9bbf01df240175f31e06f5a252ac6734c7bbf0 \
+    --hash=sha256:c604dc2613c417130479cdd6e55c2faa691b6365aa82b3dafddfcecc2eaf1ac7
