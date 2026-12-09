@@ -16,8 +16,8 @@ first.
   - **What may be built before that:** `odoo-copilot` builds its own side
     once its approved design refers to this file.
 - Amended: 2026-12-09, version 0.3, after the coordinating session's review:
-  - a ceiling of bills per reset period, with the code `period_limit`,
-    pending amendment S-5;
+  - a ceiling of bills per reset period, with the code `period_limit`
+    (R-097, S-5);
   - `validation_error`'s message scrubbed.
 - Amended: 2026-12-09, version 0.2, after `doc-intake`'s check of version
   0.1. Made exact:
@@ -194,7 +194,7 @@ error means the call did not reach the tool.
   | `tax_unknown` | A tax id is not one of C007-6 |
   | `currency_inactive` | `currency` is not one of C007-7 |
   | `validation_error` | Odoo refused the record; `message` holds Odoo's text, scrubbed of any key and of Odoo's internal address (R-115) |
-  | `period_limit` | The intake database already holds 300 bills made through this contract since its last reset. Nothing is written. **Not in force** until amendment S-5 is approved by the owner; pending (e) |
+  | `period_limit` | The intake database already holds 300 bills made through this contract since its last reset. Nothing is written (R-097, S-5) |
   | `not_approved` | `acceptance` is missing or incomplete |
   | `duplicate_key` | The key was used before with different content (C007-15) |
   | `timeout` | The call could not finish in 30 seconds (C007-17) |
@@ -226,7 +226,7 @@ error means the call did not reach the tool.
   request is refused with `period_limit` until the next reset. Nothing on
   this path calls a model, so D-047's limits do not bound it, and the disk
   is not bounded by its declared size (C-008, C008-13). Beyond this,
-  idempotency (C007-15) and the 50 lines of a bill apply. **Pending** S-5.
+  idempotency (C007-15) and the 50 lines of a bill apply (R-097).
 - **C007-23 Every call is logged.** Each tool call, refusals included, gets
   an audit entry with its code, under the actor kind "named consumer"
   (R-050, R-051).
@@ -287,7 +287,7 @@ The names, VAT numbers and amounts above are invented.
 - (c) Which currencies. `doc-intake` expects two, and the contract carries
   any number. The seed holds what its data file lists (R-092; C-008,
   C008-9a).
-- (e) The ceiling of C007-22 and its code wait for amendment S-5 to SPEC.md,
-  put to the owner.
+- (e) Settled: the ceiling of C007-22 is R-097, by amendment S-5, approved
+  by the owner on 2026-12-09.
 - (d) Settled: `odoo_unreachable` and `invalid_request` are in R-091 by
   amendment S-1, approved by the owner on 2026-12-09.

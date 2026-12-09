@@ -4,6 +4,10 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-09
 
+- Decided: spec amendments S-4 (R-114 for the service, with the reset and
+  setup Jobs' exceptions) and S-5 (R-097, at most 300 C-007 bills per reset
+  period, `period_limit`) approved by the owner ("Approve S-4 and S-5").
+  SPEC.md and C-007 follow.
 - Changed: C-007 to version 0.3: a ceiling of 300 bills per reset period
   (pending S-5), and `validation_error` scrubbed.
 - Added: spec amendments S-4 (R-114 names the service and the jobs'

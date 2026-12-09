@@ -61,7 +61,7 @@ is changed (D-019). Newest last.
 
 ## S-4: R-114 names the service, and the jobs' stated exceptions
 
-- Status: Proposed 2026-12-09, not approved
+- Status: Approved 2026-12-09 by the owner ("Approve S-4 and S-5", in this project's chat), applied to SPEC.md
 - Raised by: the coordinating session's review of the design (finding D8).
 - Change: R-114 becomes three sentences:
   - "The backend and the index-build job shall read and write Odoo's data
@@ -84,7 +84,7 @@ is changed (D-019). Newest last.
 
 ## S-5: A ceiling on C-007's bills per reset period
 
-- Status: Proposed 2026-12-09, not approved
+- Status: Approved 2026-12-09 by the owner ("Approve S-4 and S-5", in this project's chat), applied to SPEC.md
 - Raised by: the coordinating session's review of C-007 (finding C1).
 - Change:
   - **A new requirement, R-097.** "The MCP server shall create at most 300

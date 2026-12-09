@@ -5,7 +5,7 @@
 - Last updated: 2026-12-09
 - Amended: 2026-12-09, S-1 and S-2 (docs/spec-amendments.md), approved by
   the owner ("Yes to all three"); S-3, approved by the owner ("Approve
-  S-3")
+  S-3"); S-4 and S-5, approved by the owner ("Approve S-4 and S-5")
 
 Written by the `odoo-copilot` project session on 2026-12-09 from the approved
 BRIEF.md, the answers in OPEN_QUESTIONS.md, and the answers of `platform`,
@@ -881,7 +881,8 @@ what the setup guide describes (G-5).
   - `odoo_unreachable`, when Odoo cannot be reached now, including during a
     reset (S-1);
   - `invalid_request`, when the request breaks C-007's shapes. Nothing
-    reaches Odoo (S-1).
+    reaches Odoo (S-1);
+  - `period_limit`, when the ceiling of R-097 is reached (S-5).
 - Why: `doc-intake`'s check of this draft, point 1.
 - Acceptance:
   - Given a request naming a vendor not in `doc-intake`'s database, when it
@@ -947,6 +948,18 @@ what the setup guide describes (G-5).
 - Acceptance:
   - Given Odoo held busy for 40 seconds, when a call arrives, then it is
     answered with `timeout` within 30 seconds.
+- Verified by: test
+
+#### R-097: A ceiling on bills per reset period
+
+- Requirement: The MCP server shall create at most 300 bills through C-007
+  in one reset period of `doc-intake`'s database. It shall refuse the next
+  request with `period_limit`, writing nothing.
+- Why: S-5. Nothing on this path calls a model, so D-047's limits do not
+  bound it.
+- Acceptance:
+  - Given 300 bills made since the last reset, when a valid request
+    arrives, then it is refused with `period_limit`.
 - Verified by: test
 
 ## Quality requirements
@@ -1059,13 +1072,24 @@ requirements.
 
 #### R-114: Odoo only through its API
 
-- Requirement: The system shall read and write Odoo's data only through
-  Odoo's JSON-2 API, as a user with the least rights the write list needs.
-  It shall have no access to Odoo's databases.
-- Why: the coordinating session's condition 2; R-042.
+- Requirement:
+  - The backend and the index-build job shall read and write Odoo's data
+    only through Odoo's JSON-2 API, as a user with the least rights the
+    write list or C-007 needs, and shall have no access to Odoo's databases.
+  - The reset job shall use only database-level operations on `oc_demo` and
+    `di_demo`, dropping and creating them from their templates, and
+    otherwise only JSON-2 as the seed user.
+  - The one-time setup Job, which builds the templates, may write the API
+    keys' hashes into them by SQL.
+
+  R-121's eval entry point reads its own throwaway database directly. R-114
+  does not govern it, because it is not the service (S-4).
+- Why: the coordinating session's condition 2; R-042; S-4.
 - Acceptance:
   - Given the backend's database role, when it tries to connect to Odoo's
     databases, then it is refused.
+  - Given the reset job's role, when it tries to change a table in an Odoo
+    database, then it is refused (S-4).
 - Verified by: test
 
 #### R-115: Keys stay out of outputs
@@ -1597,7 +1621,7 @@ line names. The eval cases are listed under "The cases".
 | R-050 to R-057 | tests | Not built |
 | R-060 to R-069 | tests | Not built |
 | R-070 to R-076 | tests | Not built |
-| R-080 to R-096 | tests | Not built |
+| R-080 to R-097 | tests | Not built |
 | R-100 to R-104 | eval run, monitoring, tests | Not built |
 | R-110 to R-115 | tests | Not built |
 | R-120 to R-129 | tests | Not built |
