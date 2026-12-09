@@ -35,6 +35,10 @@ owner in chat, with ADR-0007. Build tasks T-29 to T-35.
 Waiting before parts of the build:
 - T-33, rest: R-078 rules 4 and 5 (decoration, the shell's commands).
 
+Done on 2026-12-09 in `bok1c4/prtf`: amendment S-15, the hero tells visitors
+that the agent exists and links to `/ask`, and ask-boris's card links to it
+(pull request 64, merged and live).
+
 Done on 2026-12-09 in `bok1c4/prtf`: T-29, the other repositories fetched
 at ask-boris's pins (pull request 55), and T-31, a page for each, as
 amendment S-10 says (56); both merged and live, ten repositories, the four
