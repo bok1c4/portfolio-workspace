@@ -1086,9 +1086,15 @@ requirements.
   - Given a commit whose eval run failed, when the cluster syncs, then the
     running version is unchanged.
 - Verified by: test
-- Needs a mechanism in `platform`'s stage 2 design, not yet answered. A
-  cluster deploy has no "Wait for CI" switch, so the GitOps side has to
-  read the gate's result itself.
+- Needs a mechanism in `platform`'s stage 2 design. A cluster deploy has no
+  "Wait for CI" switch, so the GitOps side has to read the gate's result
+  itself. Proposed, not approved by the owner: `platform` OQ-088, a
+  promoted ref per eval-gated project. Argo CD follows
+  `cluster/odoo-copilot`, which a `promote` job moves forward only after
+  this project's eval run on `main` passed. Image and manifests move
+  together, so a failed eval leaves the cluster at the last passing
+  commit. It needs a `platform` spec amendment, an ADR and a shared
+  decision.
 
 #### R-125: Production keys are sealed
 
@@ -1110,6 +1116,11 @@ requirements.
   - Given a maximum lower than a full build needs, when the build runs,
     then it stops at the maximum and the service keeps the previous index.
 - Verified by: test
+- Where it runs: on the cluster, as a job after a promoted version is
+  applied, with the sealed production key. The build reads the running
+  Odoo (R-031) and writes the cluster's Postgres (R-123), and neither can be
+  reached from CI. So `platform`'s proposed `promote` job runs no
+  deploy-time step for this project (OQ-036).
 
 #### R-127: Readiness
 
