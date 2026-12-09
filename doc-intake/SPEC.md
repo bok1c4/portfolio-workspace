@@ -862,8 +862,13 @@ These apply from step 3.
   - Given the project descriptions, when platform's tool checks them, then
     they are accepted.
 - Verified by: test
-- Needs: whether one project may describe two services, an app and a
-  backend, is to be checked with `platform` (OQ-011).
+- Needs: a change to C-001, which today describes one service with one
+  target per project, and a way to deploy to Vercel, which `platform` has
+  not built. `platform` proposes a second description file for the second
+  service, each with its own target, budget and keys, and puts it to the
+  owner with a decision record once this spec is approved (OQ-011 (b)).
+  Until then neither service is deployed, which holds back step 2, not
+  step 1.
 
 #### R-071: A failed test or eval run blocks the deploy
 
@@ -950,7 +955,7 @@ These apply from step 3.
 
 | Contract | Role | State | Note |
 | --- | --- | --- | --- |
-| C-001 Deployment | Consumer | Active | R-070. One project with an app and a backend is to be checked (OQ-011). The backend's keys: the library's, the telemetry header, C-007's key, and the secret of R-043 |
+| C-001 Deployment | Consumer | Active | R-070. Two services need a change to C-001 and a Vercel deploy, proposed by `platform` (OQ-011 (b)). The backend's keys: the library's, the telemetry header, C-007's key, and the secret of R-043 |
 | C-002 Telemetry | Consumer | Active | R-062, R-063, R-072, R-073. Nothing asked to change |
 | C-005 Eval run | Consumer | Active | Needs an output kind and checks for extracted fields (OQ-021, P-004). Not yet asked of `evals` beyond this proposal |
 | [C-007 Draft record creation](../odoo-copilot/contracts/c-007-draft-record-creation.md), version 0.3 | Consumer | Proposed | R-030 to R-043. This spec refers to it as it stands and asks no change. It becomes Active when this spec is approved (D-069) |
@@ -1122,8 +1127,9 @@ Every read sends a page as an image through `platform`'s library (C-009).
 
 - **OQ-021, P-004:** the addition to C-005 and C-010 for extracted fields,
   with `evals`.
-- **OQ-011:** one project with two services, and one more key for the
-  backend (R-043), with `platform`.
+- **OQ-011:** with `platform`: a change to C-001 for two services and a
+  Vercel deploy, which `platform` puts to the owner after this spec is
+  approved; one more key for the backend (R-043), agreed.
 - **OQ-026:** the form of an invented VAT number, with `odoo-copilot`.
 - **OQ-024:** how operating numbers are published, with `platform` and
   `site`.
