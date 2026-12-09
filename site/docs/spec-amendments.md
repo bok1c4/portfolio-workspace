@@ -761,8 +761,8 @@ shows (R-019). Task T-36, built in `bok1c4/prtf` pull request 46.
 
 ## S-12: the Ask page shows how long the visitor has waited, and holds a question sent while the service wakes
 
-- Status: Proposed 2026-12-09, from OQ-060. For the owner's approval. Nothing of it is built before that, and slice 3
-  itself starts only at the owner's word.
+- Status: Approved 2026-12-09, by the owner in the site session's chat ("Approve S-12"), from OQ-060. Slice 3, which
+  builds it, starts only at the owner's word.
 - Asked: the owner, in the coordinating session's chat on 2026-12-09, whether the "Ask" page should show interactively
   that `ask-boris` is waking up; the coordinating session showed a mockup of six states and passed three suggestions to
   this session at the owner's word ("Yes, pass them to site"). R-049, R-050, R-055 and R-056 already require the states;
