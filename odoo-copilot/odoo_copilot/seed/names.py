@@ -1,6 +1,8 @@
 """Invented names for the demo business (R-062; rule 6).
 
-Every word here was made up for this project. The business is a coffee
+Every name here was made up for this project, and checked by reading
+against well-known brands and places; a test cannot do that check, so a
+change here is reviewed for it (R-062). The business is a coffee
 roaster and wholesaler that sells to cafés, bakeries and offices, and buys
 green coffee, packaging and equipment. Addresses use invented towns and
 e-mail addresses use the reserved ``.example`` domain, so none can reach
@@ -33,18 +35,18 @@ SUPPLIERS = (
     ("Pemberlin Paper & Pouch", "packaging"),
     ("Corvane Brewing Equipment", "equipment"),
     ("Silvermead Dairy Supply", "milk"),
-    ("Tolland Freight & Storage", "services"),
+    ("Tollvane Freight & Storage", "services"),
 )
 
 # Products: (name, internal reference, unit cost in cents, unit price in cents).
 PRODUCTS = (
     ("House Blend, 1 kg", "HB-1000", 1450, 2600),
     ("House Blend, 250 g", "HB-0250", 410, 790),
-    ("Night Owl Espresso, 1 kg", "NO-1000", 1620, 2900),
-    ("Night Owl Espresso, 250 g", "NO-0250", 450, 850),
+    ("Lanternwick Espresso, 1 kg", "LE-1000", 1620, 2900),
+    ("Lanternwick Espresso, 250 g", "LE-0250", 450, 850),
     ("Altiveda Single Origin, 1 kg", "AS-1000", 1980, 3500),
     ("Kestrow Highland, 1 kg", "KH-1000", 2100, 3700),
-    ("Decaf Swiss Water, 1 kg", "DS-1000", 1750, 3100),
+    ("Decaf, water process, 1 kg", "DW-1000", 1750, 3100),
     ("Cold Brew Concentrate, 1 l", "CB-1000", 520, 1100),
     ("Filter Papers, box of 100", "FP-0100", 180, 450),
     ("Takeaway Cups, sleeve of 50", "TC-0050", 320, 690),
@@ -59,7 +61,7 @@ TOWNS = (
     ("Upper Tessel", "DE"),
     ("Corrin Vale", "FR"),
     ("Saltmere", "NL"),
-    ("Hollins Cross", "IE"),
+    ("Hollowen Cross", "IE"),
 )
 
 # Internal references of the products that are services, not goods.

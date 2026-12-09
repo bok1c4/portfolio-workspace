@@ -176,3 +176,38 @@ def test_r060_the_filestore_is_the_templates(tmp_path: Path):
     # No template filestore yet: an empty one.
     reset.copy_filestore(tmp_path, "di_demo")
     assert (tmp_path / "di_demo").is_dir() and not any((tmp_path / "di_demo").iterdir())
+
+
+def _partner_names(cluster, database):
+    with _as(cluster, "odoo", database) as odoo:
+        return [r[0] for r in odoo.execute("SELECT name FROM res_partner ORDER BY id")]
+
+
+def test_r064_c008_11_a_reset_without_a_usable_template_leaves_the_database(cluster, tmp_path):
+    base, roles, _ = cluster
+    with _as(cluster, "reset") as conn:
+        reset.restore(conn, "di_demo", roles["odoo"], tmp_path)
+    with _as(cluster, "odoo", "di_demo") as odoo:
+        odoo.execute("INSERT INTO res_partner (name) VALUES ('kept')")
+    before = _partner_names(cluster, "di_demo")
+    with psycopg.connect(base, autocommit=True) as admin:
+        admin.execute("ALTER DATABASE di_demo_template IS_TEMPLATE false")
+        try:
+            with _as(cluster, "reset") as conn:
+                with pytest.raises(reset.TemplateUnusable, match="not marked"):
+                    reset.restore(conn, "di_demo", roles["odoo"], tmp_path)
+        finally:
+            admin.execute("ALTER DATABASE di_demo_template IS_TEMPLATE true")
+    assert _partner_names(cluster, "di_demo") == before
+
+
+def test_r064_c008_11_a_template_in_use_is_refused_before_the_drop(cluster, tmp_path):
+    _, roles, _ = cluster
+    with _as(cluster, "reset") as conn:
+        reset.restore(conn, "di_demo", roles["odoo"], tmp_path)
+    before = _partner_names(cluster, "di_demo")
+    with _as(cluster, "odoo", "di_demo_template"):
+        with _as(cluster, "reset") as conn:
+            with pytest.raises(reset.TemplateUnusable, match="open connection"):
+                reset.restore(conn, "di_demo", roles["odoo"], tmp_path)
+    assert _partner_names(cluster, "di_demo") == before

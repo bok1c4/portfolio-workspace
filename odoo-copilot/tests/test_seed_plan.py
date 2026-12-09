@@ -1,6 +1,8 @@
 """The seed generator's business for a reset day (R-060 to R-063, R-093)."""
 
 import ast
+import hashlib
+import json
 from dataclasses import asdict
 from datetime import date, timedelta
 from pathlib import Path
@@ -89,12 +91,47 @@ def test_r063_overdue_invoices_are_a_minority():
     assert 0 < len(business.overdue()) < len(business.invoices) // 4
 
 
-def test_r063_amounts_carry_at_most_two_decimals():
-    # C-008, C008-9: quantities and unit prices carry at most 2 places.
+def test_r063_amounts_are_whole_cents_and_quantities_whole_units():
+    # C-008, C008-9: at most 2 decimals. No float reaches a total; the JSON-2
+    # writer formats cents at the boundary.
     business = plan.generate(DAY)
     lines = [line for o in business.sale_orders + business.purchase_orders for line in o.lines]
-    for value in [x for line in lines for x in (line.quantity, line.price_unit)]:
-        assert round(value, 2) == value
+    for line in lines:
+        assert type(line.quantity) is int and line.quantity > 0
+        assert type(line.price_unit_cents) is int and line.price_unit_cents >= 0
+    for product in business.products:
+        assert type(product.list_price_cents) is int
+        assert type(product.standard_price_cents) is int
+
+
+def _digest(business: plan.Business) -> str:
+    text = json.dumps(asdict(business), default=str, sort_keys=True)
+    return hashlib.sha256(text.encode()).hexdigest()
+
+
+# The business for 2026-12-09, recorded when the plan was written. A change
+# to the plan, the names or Python's random() must change this value on
+# purpose, in the same change, with the reason (R-060).
+PINNED = "59c8105aea4b0ab1afbbfeccedb9153b92d348e505f5849720357566ad04604a"
+
+
+def test_r060_the_business_for_a_fixed_day_is_pinned():
+    assert _digest(plan.generate(DAY)) == PINNED
+
+
+def test_r060_draws_use_random_only():
+    # randint, choice and sample are not promised to keep their sequences
+    # across Python versions; random() is.
+    tree = ast.parse((SEED_DIR / "plan.py").read_text(encoding="utf-8"))
+    calls = {
+        node.func.attr
+        for node in ast.walk(tree)
+        if isinstance(node, ast.Call)
+        and isinstance(node.func, ast.Attribute)
+        and isinstance(node.func.value, ast.Attribute)
+        and node.func.value.attr == "_rng"
+    }
+    assert calls == {"random"}
 
 
 def test_r093_every_record_has_a_unique_fixed_external_id():
@@ -118,6 +155,9 @@ def test_r093_the_marker_is_not_one_of_the_plans_records():
 
 
 def test_r062_names_are_invented_and_addresses_unreachable():
+    # This checks that every name comes from names.py and that no address
+    # can reach anyone. Whether a name in names.py resembles a real brand or
+    # place a test cannot tell: that is reviewed with each change to it.
     business = plan.generate(DAY)
     for partner in business.partners:
         assert partner.email.endswith(".example")

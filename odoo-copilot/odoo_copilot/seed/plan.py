@@ -5,7 +5,14 @@
 this package and calls no model (R-060, R-062).
 
 - **Repeatable (R-060).** The random generator has one fixed seed, so the
-  same reset day always gives the same records.
+  same reset day always gives the same records. Every draw goes through
+  ``random.Random.random()``, whose sequence Python keeps across versions;
+  ``randint``, ``choice`` and ``sample`` are not promised to. A test pins a
+  digest of the business for one reset day, so any change to it fails
+  loudly.
+- **Money in cents, quantities in whole units.** No float reaches a total;
+  the module that writes into Odoo formats them at the JSON-2 boundary
+  (C-008, C008-9: at most 2 decimals).
 - **Dates move with the reset day (R-061).** Every date is an offset in days
   from the reset day, and the offsets do not depend on the day. So the same
   invoice is overdue by the same number of days after every reset.
@@ -61,15 +68,15 @@ class Product:
     name: str
     default_code: str
     is_storable: bool
-    standard_price: float
-    list_price: float
+    standard_price_cents: int
+    list_price_cents: int
 
 
 @dataclass(frozen=True)
 class Line:
     product: str  # the product's external id
-    quantity: float
-    price_unit: float
+    quantity: int
+    price_unit_cents: int
 
 
 @dataclass(frozen=True)
@@ -138,8 +145,27 @@ class Business:
         return moves
 
 
-def _money(cents: int) -> float:
-    return round(cents / 100, 2)
+class _Draws:
+    """Random draws built on ``random()`` only, stable across Python versions."""
+
+    def __init__(self, seed: int) -> None:
+        self._rng = random.Random(seed)
+
+    def random(self) -> float:
+        return self._rng.random()
+
+    def randint(self, low: int, high: int) -> int:
+        return low + int(self._rng.random() * (high - low + 1))
+
+    def choice(self, items):
+        return items[self.randint(0, len(items) - 1)]
+
+    def sample(self, items, k: int) -> list:
+        pool = list(items)
+        for i in range(k):
+            j = self.randint(i, len(pool) - 1)
+            pool[i], pool[j] = pool[j], pool[i]
+        return pool[:k]
 
 
 def _partners() -> tuple[Partner, ...]:
@@ -187,32 +213,32 @@ def _products() -> tuple[Product, ...]:
             name=name,
             default_code=code,
             is_storable=code not in names.SERVICES,
-            standard_price=_money(cost),
-            list_price=_money(price),
+            standard_price_cents=cost,
+            list_price_cents=price,
         )
         for name, code, cost, price in names.PRODUCTS
     )
 
 
-def _lines(rng: random.Random, products: tuple[Product, ...], *, buying: bool) -> tuple[Line, ...]:
+def _lines(rng: _Draws, products: tuple[Product, ...], *, buying: bool) -> tuple[Line, ...]:
     pool = [p for p in products if p.is_storable] if buying else list(products)
     chosen = rng.sample(pool, k=rng.randint(1, min(4, len(pool))))
     lines = []
     for product in chosen:
-        quantity = float(rng.randint(2, 40) if buying else rng.randint(1, 12))
-        price = product.standard_price if buying else product.list_price
-        lines.append(Line(product=product.xml_id, quantity=quantity, price_unit=price))
+        quantity = rng.randint(2, 40) if buying else rng.randint(1, 12)
+        price = product.standard_price_cents if buying else product.list_price_cents
+        lines.append(Line(product=product.xml_id, quantity=quantity, price_unit_cents=price))
     return tuple(lines)
 
 
 def generate(reset_day: date) -> Business:
     """The business for ``reset_day`` (a date in UTC)."""
-    rng = random.Random(SEED)
+    rng = _Draws(SEED)
     partners = _partners()
     products = _products()
     customers = [p for p in partners if p.customer]
     suppliers = [p for p in partners if p.supplier]
-    sellable = tuple(p for p in products if p.list_price > 0)
+    sellable = tuple(p for p in products if p.list_price_cents > 0)
 
     def day(offset: int) -> date:
         return reset_day - timedelta(days=offset)

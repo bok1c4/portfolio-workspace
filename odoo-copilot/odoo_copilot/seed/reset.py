@@ -41,6 +41,11 @@ class ResetBusy(RuntimeError):
     """Another reset holds the lock."""
 
 
+class TemplateUnusable(RuntimeError):
+    """The template is missing, not marked as a template, or in use. Nothing
+    was dropped."""
+
+
 def _checked(database: str) -> str:
     if database not in DATABASES:
         raise ValueError(f"not a database the reset may touch: {database!r}")
@@ -59,8 +64,30 @@ def lock(conn: psycopg.Connection) -> Iterator[None]:
         conn.execute("SELECT pg_advisory_unlock(%s)", (LOCK_KEY,))
 
 
+def check_template(conn: psycopg.Connection, database: str) -> None:
+    """Refuse before anything is dropped if the copy could not succeed."""
+    template = f"{_checked(database)}_template"
+    row = conn.execute(
+        "SELECT datistemplate FROM pg_database WHERE datname = %s", (template,)
+    ).fetchone()
+    if row is None:
+        raise TemplateUnusable(f"{template} does not exist")
+    if not row[0]:
+        raise TemplateUnusable(f"{template} is not marked as a template")
+    in_use = conn.execute(
+        "SELECT count(*) FROM pg_stat_activity WHERE datname = %s", (template,)
+    ).fetchone()[0]
+    if in_use:
+        raise TemplateUnusable(f"{template} has {in_use} open connection(s)")
+
+
 def recreate(conn: psycopg.Connection, database: str, odoo_role: str) -> None:
-    """Step 1. ``conn`` is the reset role's, in autocommit, to ``postgres``."""
+    """Step 1. ``conn`` is the reset role's, in autocommit, to ``postgres``.
+
+    The template is checked first, so a reset that could not copy it leaves
+    the database as it was rather than gone (C008-11).
+    """
+    check_template(conn, database)
     name = sql.Identifier(_checked(database))
     template = sql.Identifier(f"{database}_template")
     conn.execute(sql.SQL("DROP DATABASE IF EXISTS {} WITH (FORCE)").format(name))
