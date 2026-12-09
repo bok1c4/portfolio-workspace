@@ -1,14 +1,19 @@
 #!/bin/sh
 # T-03, R-114: exercise the ADR-0004 roles on a disposable Odoo template.
+#
+# Not run by scripts/test.sh or the gate yet: it needs Docker and pulls the
+# two pinned images. Until a task wires it into CI (OQ-039), a pass is
+# one-time evidence, recorded in STATUS.md with the images' digests. Run it
+# from anywhere with: sh tests/integration/test_r114_roles.sh
 set -eu
 
 fixture=portfolio-t03-$$
 odoo_image=docker.io/library/odoo:20.0@sha256:e5237d11009d07400a451d4365ace39a6a3dec78d97a4d6ba10fa94ade893548
-postgres_image=postgres:16-alpine
+postgres_image=docker.io/library/postgres:16-alpine@sha256:f2f98726820d0342055351c6e9d36e705f5bfffb3dd53ff556325114b08afb6d
 
 cleanup() {
     docker rm -fv "$fixture-db" "$fixture-init" "$fixture-odoo" >/dev/null 2>&1 || :
-    docker network rm "$fixture" >/dev/null
+    docker network rm "$fixture" >/dev/null 2>&1 || :
 }
 
 docker network create --internal "$fixture" >/dev/null

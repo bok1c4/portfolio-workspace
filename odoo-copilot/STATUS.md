@@ -24,6 +24,23 @@ task, tests first, each task in its own pull request.
   platform OQ-090), the test command, the fake JSON-2 server, and the
   search that proves R-113.
 
+- **T-03, part 1** (pull request in review): `tests/integration/test_r114_roles.sh`,
+  written by Codex at the owner's request, with Postgres pinned by digest.
+  On a throwaway Postgres 16 and Odoo 20.0 it shows the three R-114 checks
+  the design gave T-03:
+  - Odoo 20.0 serves a database its role does not own;
+  - the reset role is refused (42501) when it alters or updates
+    `res_partner`;
+  - the reset role can force-drop its own database.
+
+  It passed on 2026-12-09, run by the project session, with Odoo
+  `sha256:e5237d11009d07400a451d4365ace39a6a3dec78d97a4d6ba10fa94ade893548`
+  and Postgres
+  `sha256:f2f98726820d0342055351c6e9d36e705f5bfffb3dd53ff556325114b08afb6d`.
+  This is one-time evidence: the gate does not run it yet (OQ-039, raised
+  with T-02). The seed generator and the reset command are T-03's next
+  part.
+
 ## Next
 
 - **T-02 to T-05,** each in its own pull request. T-02 and T-03 carry the
