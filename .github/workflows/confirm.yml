@@ -67,6 +67,11 @@ on:
         type: boolean
         required: false
         default: false
+      image_check:
+        description: Also send a synthetic A4 invoice through the model library (development; doc-intake OQ-011)
+        type: boolean
+        required: false
+        default: false
       measure_worker:
         description: Also deploy the throwaway Worker and time 20 calls (T-02)
         type: boolean
@@ -178,6 +183,33 @@ jobs:
           CLOUDFLARE_GATEWAY_TOKEN: ${{ secrets.CLOUDFLARE_GATEWAY_TOKEN }}
           COUNT_STORE_SECRET: ${{ secrets.COUNT_STORE_SECRET }}
         run: python platform/scripts/live_library_check.py
+
+  # One synthetic A4 invoice page through the model library (R-055, C009-6;
+  # doc-intake OQ-011 (a); OQ-094): which address forms are accepted, what
+  # comes back, and the units counted. Off unless asked for; development
+  # keys only, on the one step that runs the check.
+  image-check:
+    if: github.ref == 'refs/heads/main' && inputs.image_check
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: development
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Install the library (no secret here)
+        run: python -m pip install --quiet --disable-pip-version-check ./platform/lib/python
+      - name: Send the invoice through the library, with the development keys
+        env:
+          PLATFORM_ENVIRONMENT: development
+          PLATFORM_GATEWAY_URL: https://gateway.ai.cloudflare.com/v1/45269997070c24d696e17209fea4b432/portfolio-dev
+          PLATFORM_COUNT_STORE_URL: https://counts-dev.bok1c4.workers.dev
+          CLOUDFLARE_GATEWAY_TOKEN: ${{ secrets.CLOUDFLARE_GATEWAY_TOKEN }}
+          COUNT_STORE_SECRET: ${{ secrets.COUNT_STORE_SECRET }}
+        run: python platform/scripts/live_image_check.py
 
   # T-03: what Railway's API lets the repository's key read (sleeping, watch
   # paths, volumes, the usage alert and hard limit, usage). Off unless asked
