@@ -1,0 +1,12 @@
+# Argo CD's own settings. It polls Git every 3 minutes (its default, kept
+# explicit): no webhook, because nothing may reach into the cluster (R-064,
+# R-071). Its interface is not published (R-072); the owner reaches it with
+# `kubectl port-forward`.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: argocd-cm
+data:
+  # It reads this public repository with no key (design decision (a)), so
+  # no repository is registered.
+  timeout.reconciliation: 180s

@@ -809,6 +809,28 @@ shows (R-019). Task T-36, built in `bok1c4/prtf` pull request 46.
   - Given that message, when the visitor sends the question, then it is sent once (R-056).
 - Verified by: test, against the fake service, with a controlled clock.
 
+## S-13: the link to the "Ask" page stands in ask-boris's first part
+
+- Status: Approved 2026-12-09, by the owner in the site session's chat ("Approve S-13"), from OQ-061.
+- Why: R-008 asks `ask-boris`'s page, once slice 3 is live, for a demo part that links to `/ask`. R-077 lets a project
+  page hold only its six parts, and R-078 rule 3 nothing else, so as written the two contradict each other, as R-028
+  and R-077 did before S-8. S-8 settled that by placing the eval link in the first part, beside the phase; this places
+  the demo link there too, so the spec says where it is before it is built (`bok1c4/prtf` pull request 62 leaves it
+  out until then).
+- Changes: R-077's first row, once more. R-008 holds as written: its demo part is this link.
+
+**R-077, first row of the table** (changed):
+
+| Part | Workspace project | Other repository | Tokos |
+| --- | --- | --- | --- |
+| Name, one-sentence purpose, phase, a link to its eval results when the project has a list of results (R-008, R-028), and a link to its demo when it has one on the site (R-008) | README table, STATUS.md (phase; the gate table folded); the results root (C-010); the site's own pages | profile | profile |
+
+- Acceptance (added to R-077):
+  - Given `ask-boris`, when its page is read, then the first part links to `/ask`, and the page has no other part than
+    the six of R-077.
+  - Given any other project, when its page is read, then it has no such link (R-008).
+- Verified by: test.
+
 ## S-14: the site reads C-006 at version 1.0
 
 - Status: Approved 2026-12-09, by the owner in the site session's chat ("Approve S-14"), from OQ-062.

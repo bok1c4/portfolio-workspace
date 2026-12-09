@@ -1,0 +1,14 @@
+# cloudflared's configuration. `platformctl cluster check` compares the
+# ingress rules with cluster.yaml's public_addresses (R-072).
+# The tunnel's ID is not a secret; it is set at T-48, when the owner creates
+# the tunnel, in the same pull request as the sealed credentials.
+tunnel: set-at-T-48
+credentials-file: /etc/cloudflared/credentials/credentials.json
+metrics: 0.0.0.0:2000
+no-autoupdate: true
+ingress:
+  - hostname: health.bok1c4.com
+    service: http://health.platform.svc.cluster.local:8080
+  - hostname: probe.bok1c4.com
+    service: http://probe.demos.svc.cluster.local:8080
+  - service: http_status:404

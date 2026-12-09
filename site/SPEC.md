@@ -38,6 +38,8 @@
 - Amended: 2026-12-09, amendment S-12, approved by the owner in chat:
   R-050 shows the seconds waited and why, and R-082, a question sent while
   the service wakes is held and sent once
+- Amended: 2026-12-09, amendment S-13, approved by the owner in chat:
+  R-077's first part also holds the link to a project's demo on the site
 - Amended: 2026-12-09, amendment S-14, approved by the owner in chat:
   the site reads C-006 at version 1.0; its last open point, waiting
   times, is settled
@@ -1235,6 +1237,8 @@ Requirements R-070 to R-079, from docs/spec-amendments.md, S-2: every project th
 - **Changed by S-10 (approved 2026-12-09).** Where this differs, docs/spec-amendments.md, S-10, takes precedence: for an other repository, the purpose is the first sentence of the README's "What it is" (with none, of its first section after the title), "How it was built" leaves out the diagrams shown under Architecture, and Documents lists the README's page first.
 
 - **Changed by S-11 (approved 2026-12-09).** Where this differs, docs/spec-amendments.md, S-11, takes precedence: a repository's page that is part of a project of several says so in its first part and links the project's other pinned repositories.
+
+- **Changed by S-13 (approved 2026-12-09).** Where this differs, docs/spec-amendments.md, S-13, takes precedence: the first part also holds a link to the project's demo when it has one on the site (R-008); today only `ask-boris`, to `/ask`.
 
 ### R-078: Clean and precise, checked
 
