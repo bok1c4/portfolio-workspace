@@ -160,9 +160,10 @@ A job `question-log-purge` in `daily.yml`, beside the other daily jobs, at
 - **Switches.** It runs only when `github.ref` is `refs/heads/main`,
   `PLATFORM_DAILY_ENABLED` is `true` and a second repository variable,
   `PLATFORM_QUESTION_LOG_PURGE_ENABLED`, is `true`. Both are the owner's to
-  turn on; the second stays off until `ask-boris` says its purge is on
-  `main` and a release has created the log's table (before that the
-  command exits 1).
+  turn on. The release prerequisite is complete: the purge command is
+  on `main`, and the [Ask Boris production release, attempt 2](https://github.com/bok1c4/portfolio-workspace/actions/runs/48365224517/job/148559381866)
+  created the question-log table and purged zero entries. The purge
+  switch remains off pending the owner's authorization.
 - **Environment and key.** `environment: production`. The one secret,
   `ASK_BORIS_DATABASE_WRITER_URL_PROD`, is read only on the step that
   runs the command, handed over as `DATABASE_WRITER_URL`, with
@@ -189,6 +190,11 @@ The test `TestR084...` in `internal/gateworkflow` pins: the trigger
 `production` environment, the one secret on the one step, no other
 secret in the job, the command and its working directory, and the two
 time limits.
+
+After the owner has authorized activation and both switches are on, use the first successful
+run on `main` to verify R-084 in production. Check that the job log shows
+the purge command's single output line verbatim and contains no database
+address or credential.
 
 ## How each requirement is met
 
@@ -245,7 +251,7 @@ repository.
 | T-29 | The provider `neon` in the key record, the secret names, the mapping in the workflow's steps, the checklist and the rotation handbook | R-059 | T-27 |
 | T-30 | `platformctl database usage`, the daily job, the two figures in the monthly record | R-061 | T-26; T-18 and T-19 for the workflow and the record |
 | T-31 | The guarded check in the sample service, the sleep test, the wake time from Railway | R-062 | T-27, go-live |
-| T-55 | The job `question-log-purge` in `daily.yml` and `TestR084...` in `internal/gateworkflow`; the checklist item for the switch (proposed 2026-12-09) | R-084 | approval of this addition; the switch: `ask-boris` T-22 released |
+| T-55 | The job `question-log-purge` in `daily.yml` and `TestR084...` in `internal/gateworkflow`; the checklist item for the switch (proposed 2026-12-09) | R-084 | owner approval of this addition; separate owner authorization for the switch (`ask-boris` T-22 released) |
 | T-32 | C-011 brought to what T-26 found, agreed with `ask-boris`, put to the owner; the data register's answer for tables; the traceability table | all | T-26 to T-30 |
 
 T-28 and the offline part of T-27 need no Neon account and can be built
