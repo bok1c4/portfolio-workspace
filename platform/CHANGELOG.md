@@ -4,6 +4,10 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-09
 
+- Changed: the owner deleted the old Grafana tokens `portfolio-prod-otlp` and
+  `portfolio-read` (in chat, "deleted."), the last keys of 2026-12-03 left at
+  a provider; the handbook's two Grafana rows are ticked. Not read back by
+  the platform session: Grafana's policy list would not load in its browser.
 - Changed: go-live switches. The production count store `counts-prod` was
   deployed and verified by `cloudflare-prod` (gate run 48186357822, after
   the development share reset at 00:00 UTC; its first attempt saw a 404 from

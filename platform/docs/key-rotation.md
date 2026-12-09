@@ -58,8 +58,8 @@ unused development D1 token was deleted.
 | [x] 2026-12-08 | `CLOUDFLARE_D1_TOKEN` | production | value passed through a chat; no longer needed, delete it and its GitHub secret, and do not make a new one |
 | [x] 2026-12-08 | `CLOUDFLARE_EDIT_TOKEN` | production | value passed through a chat; the new one also needs "Workers Scripts Edit" so `cloudflare-prod` can deploy |
 | [x] 2026-12-08 | OpenRouter key `portfolio-prod` | production | value passed through a chat |
-| new in use 2026-12-08; old to delete | `GRAFANA_OTLP_TOKEN` | production | value passed through a chat |
-| new in use 2026-12-08; old to delete | `GRAFANA_READ_TOKEN` | production | value passed through a chat |
+| [x] 2026-12-09 | `GRAFANA_OTLP_TOKEN` | production | value passed through a chat |
+| [x] 2026-12-09 | `GRAFANA_READ_TOKEN` | production | value passed through a chat |
 | [x] 2026-12-08 | `RAILWAY_API_TOKEN` | production | value passed through a chat |
 | [x] 2026-12-08 | `COUNT_STORE_SECRET` | production | does not exist yet; made for the first time at go-live, by the owner |
 | [ ] | `VERCEL_TOKEN` | production | made before go-live (2026-12-07); kept in the site's repository `bok1c4/prtf`, in both of its environments `Production` and `Preview`; steps in the site's guide, `site/docs/keys.md` |
