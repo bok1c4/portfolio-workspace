@@ -16,6 +16,10 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
     the first production release; `platformctl keys check` reads Railway
     for the four names from then on.
   - Two tests in `tests/test_description.py`, written first.
+- Changed: design amendment S-69, approved by the owner in chat ("Approve
+  S-69"): the first release runs on the merge that names it, after the
+  service `api` was created empty, not by hand with `release.yml` before
+  the service exists. "Description" names the serving key, `DATABASE_URL`.
 
 ## 2026-12-08
 

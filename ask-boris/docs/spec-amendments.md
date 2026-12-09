@@ -1884,3 +1884,33 @@ project builds it (T-21).
 
 Cost: drafting and building make no model call. The first real release
 uses about 382 production units, at go-live.
+
+## S-69: the first release runs on the merge that names it
+
+Approved by the owner in chat on 2026-12-09: "Approve S-69". Changes
+docs/design.md only; no requirement, test or eval case changes.
+
+Why: S-68 had the owner start the first release by hand with platform's
+`release.yml`, before the Railway service was created. Platform chose
+another order (its record, workspace pull request 303): the service `api`
+was created empty, with no repository connected and nothing deployed;
+production's keys were set; the merge that adds `release:` and `keys:` to
+`platform.yaml` runs the first release through the gate's release job, as
+for every later version; and the repository is connected to `api` at the
+owner's word only after that release passed. The index is still complete
+before anything serves, which S-68 required; only the first release's
+path changes.
+
+1. "Updating the index", "Where it runs": the sentence on the first
+   deploy now says the first release ran on the merge that named the
+   command, with the service created empty before it and nothing serving
+   until the repository is connected after the release passed.
+   Platform's `release.yml` remains for a run by hand.
+2. "Deployment and operations", "Description": the serving role's key is
+   named, `DATABASE_URL` (C011-8), in place of "whose name C-011 is to
+   give".
+
+Cost: the amendment makes no model call. It is in the go-live pull
+request (workspace pull request 304), whose merge runs the eval run (about
+260 development units) and the first production release (about 411
+production units, at most 650).
