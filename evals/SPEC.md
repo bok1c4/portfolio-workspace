@@ -21,8 +21,9 @@
   point it is in a dry run (OQ-071), agreed by `ask-boris` and approved by
   the owner in chat; 2026-12-09, change S-23, listed in CHANGELOG.md, on
   labels by construction and two measurements of a judge (OQ-072 (a),
-  OQ-073), approved by the owner in chat ("approve S-23 as drafted"); it
-  changes R-014, R-015, R-016, R-017 and R-032
+  OQ-073), approved by the owner in chat ("approve S-23 as drafted", and
+  its three review fixes: "Approve the fixes"); it changes R-014, R-015,
+  R-016, R-017 and R-032
 
 This spec covers all nine goals of BRIEF.md for the first user, `ask-boris`.
 It says what the harness does, never how. A technology is named only where a
@@ -359,8 +360,9 @@ reaches its spec. See "Out of scope".
     now in use, when the run starts, then the result is the same (S-23).
   - Given a label set that changed after the newest agreement was measured,
     with the judge model and the judging instructions unchanged, when the
-    run starts, then that agreement still counts, until a measurement on
-    the changed label set is published and takes its place.
+    run starts, then that agreement still counts, until two finished
+    measurements on the changed label set are published and take its
+    place (R-032).
   - Given an eval set with fixed checks only, when the run starts, then no
     agreement is needed.
 - Verified by: test
@@ -390,9 +392,9 @@ reaches its spec. See "Out of scope".
     and how many the owner labelled in their own words, the construction
     method and its version, the seed of the set, the agreement on the
     constructed cases and on the owner-labelled cases apart, and for each
-    case who labelled it: for a constructed case how it was built, for an
-    owner-labelled case the owner's quoted words with date and place
-    (S-23).
+    case who labelled it: for a constructed case how it was built; for an
+    owner-labelled case, and for each audited constructed case, the
+    owner's quoted words with date and place (S-23).
   - Given a second finished measurement of a pair (R-032), when it is read,
     then it lists the cases the judge scored differently from the first
     (S-23; OQ-073).
@@ -454,9 +456,14 @@ reaches its spec. See "Out of scope".
   in which fewer than a quarter of the labels are passes or fewer than a
   quarter are fails; in which fewer than 6 cases, or fewer than 3 fails,
   carry a label the owner gave in their own words; or which holds
-  constructed labels and lacks the owner's own verdict on 5 constructed
-  cases drawn by the seed recorded in the set, or in which one of those
-  verdicts differs from the construction.
+  constructed labels and does not hold the owner's own verdict on exactly
+  the 5 constructed cases the system draws itself, or in which one of
+  those verdicts differs from the construction. The system draws the 5
+  from the digest of the set's constructed cases, so nobody chooses them.
+  A change to any constructed case changes the draw, and verdicts on the
+  earlier draw no longer count. Each audit verdict is recorded as the
+  owner's, with where, when and in what words, as a label is (R-016). A
+  verdict given only by picking an offered option does not count.
 - Why: G-5. Proposed here: on a set that is nearly all passes, a judge that
   passes everything would reach the bar of R-032. A set of planted errors
   alone would verify a judge that catches only planted errors; an owner
@@ -471,6 +478,13 @@ reaches its spec. See "Out of scope".
     measured, then it is refused.
   - Given a set whose audit sample has an owner verdict differing from the
     constructed label, then it is refused.
+  - Given a set with constructed labels and no audit verdicts, then it is
+    refused.
+  - Given fewer than 5 audit verdicts, then it is refused.
+  - Given audit verdicts on cases other than the system's draw, then it is
+    refused.
+  - Given a set with fewer than 3 owner-labelled fails, then it is
+    refused.
 - Verified by: test
 
 ### R-046: A judge measurement stays inside its own allowance
@@ -848,11 +862,13 @@ reaches its spec. See "Out of scope".
 
 - Requirement: The system shall treat a judge as verified for a judged check
   only when its two newest finished measurements of that pair, made on
-  different days with the judge model, the judging instructions and the
-  label set now in use, are each at least 90 percent on at least 20
-  labelled cases (owner, OQ-027), and in each the judge missed at most one
-  of the cases the owner labelled in their own words. The agreement shown
-  is the lower of the two (S-23; OQ-073).
+  different UTC dates with the judge model and the judging instructions
+  now in use and on one label set, are each at least 90 percent on at
+  least 20 labelled cases (owner, OQ-027), and in each the judge missed at
+  most one of the cases the owner labelled in their own words. The
+  agreement shown is the lower of the two (S-23; OQ-073). When the label
+  set has changed, the two newest measurements on the earlier set still
+  count until two finished measurements on the changed set exist (R-014).
 - Why: G-5; D-062. One measurement is a sample of a judge whose verdicts
   vary between runs (OQ-073).
 - Acceptance:
@@ -861,6 +877,11 @@ reaches its spec. See "Out of scope".
   - Given 19 of 20 and 17 of 20, then it is not.
   - Given 18 of 20 with two owner-labelled cases missed, then it is not.
   - Given one measurement only, then it is not.
+  - Given two measurements on an earlier label set that verify the judge
+    and one finished measurement on the changed set, then the judge is
+    verified by the earlier two.
+  - Given measurements at 23:59 and 00:01 UTC on consecutive dates, then
+    they are on different days.
 - Verified by: test
 
 ### R-033: Results are published as files, with their history

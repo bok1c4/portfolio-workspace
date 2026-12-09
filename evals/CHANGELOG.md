@@ -17,6 +17,14 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
   differently between the two measurements. Takes effect once D-062 and
   D-072 are amended (P-023). Not built.
   Decided: the owner, in chat on 2026-12-09 ("approve S-23 as drafted").
+- Changed: S-23 after the coordinating session's review, three fixes:
+  the harness draws the 5 audited cases itself from the digest of the
+  constructed cases, with criteria for a missing, short or wrong audit
+  sample and for fewer than 3 owner-labelled fails (R-017); audit verdicts
+  are recorded as the owner's words, as labels are (R-017, R-015); a
+  changed label set keeps the earlier pair until two measurements on it
+  exist, and "different days" means different UTC dates (R-032, R-014).
+  Decided: the owner, in chat on 2026-12-09 ("Approve the fixes").
 - Added: P-023, the wording of D-062 and D-072 for labels by construction,
   for the coordinating session to put to the owner.
 - Changed: OQ-072 resolved by (a); OQ-073 partly answered by S-23.
