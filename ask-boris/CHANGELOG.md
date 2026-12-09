@@ -16,8 +16,8 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
     text and day (only with `--yes`), and `purge`, the one subcommand that
     runs in a job. `list` and `delete` refuse CI. Exit status 0, 1 or 2.
   - The migration adds `question_log` and `purge_question_log()`, which
-    removes entries 13 days old or more. The serving role may insert and
-    purge, nothing else, and PUBLIC may not run the purge.
+    removes entries 12 days old or more (S-73). The serving role may
+    insert and purge, nothing else, and PUBLIC may not run the purge.
   - The service logs a question with the day's counts, in the same
     connection, only when a model call was answered. A failed write is
     noted in telemetry and changes nothing the visitor sees.
