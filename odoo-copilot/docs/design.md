@@ -439,8 +439,7 @@ Each test names its requirement (`test_r011_chaos_model_writes_nothing`).
   `reset-YYYYMMDDHH` Jobs, held to the CronJob's image by `platform`'s
   admission policy.
 - **Images,** built by `platform`'s `images` workflow from this folder,
-  named by the tree tag of their sources (`platform` R-076; S-2 to R-133,
-  proposed):
+  named by the tree tag of their sources (`platform` R-076; R-133 as amended by S-2):
   - `odoo-copilot-backend`: the backend, and the index-build job's command;
   - `odoo-copilot-reset`: the reset job and the generator.
 - **Manifests** in `odoo-copilot/deploy/`:
@@ -458,8 +457,8 @@ Each test names its requirement (`test_r011_chaos_model_writes_nothing`).
 - **Keys:** the production gateway token, the count-store secret, the two
   Odoo API keys, `oc_app`'s writer password and the hash of the C-007 key.
   All are sealed and listed in `platform`'s key record (R-125).
-- **Public address:** one, the backend's, for example `copilot.bok1c4.com`
-  (pending `platform`). The chat app's own address on Vercel is pending too.
+- **Public address:** one, the backend's: `copilot.bok1c4.com`, confirmed by
+  the owner. The chat app's own address on Vercel is pending.
 - **Watching:**
   - Grafana panels from the spans;
   - an alert to the owner when the index build is capped or fails;
@@ -531,7 +530,7 @@ and names its requirements.
 | A cluster target in C-001, or C-008 carrying the services (OQ-090) | `platform`, every C-001 consumer | T-15 |
 | C-013 allowing the chat app's origin | `platform`, `site` | T-13 |
 | The home server's memory (OQ-034) | The owner, `platform` | T-15 |
-| C-007 checked by `doc-intake`; C-008 checked by `platform` | Both | T-10, T-03, T-15 |
+| C-007 and C-008 at version 0.2, checked by `doc-intake` and `platform`, not yet Active | Both | T-10, T-03, T-15 |
 
 Steps 1 to 3 need none of the cluster's dependencies. Building cannot start
 until D-022 allows it, or the owner amends it.
