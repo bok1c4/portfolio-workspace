@@ -6,7 +6,7 @@ development and in production, and what it may do with it.
 - Contract: C-011, "Database access: how a project gets Postgres with
   vector search in development and in production, who creates its tables,
   and how it receives its connection details" (../../shared/CONTRACTS.md)
-- Version: 1.0
+- Version: 1.1
 - Status in the register: **Active** since 2026-12-07 (D-069): approved by
   the owner on 2026-12-07 in the coordinating session ("Yes, approve
   C-011"), agreed by `ask-boris`, its consumer, the same day to every rule
@@ -27,6 +27,11 @@ development and in production, and what it may do with it.
 - Amended: 2026-12-07, version 1.0, on becoming Active. No rule changed:
   only this header, the note on C011-22 and "Pending questions", which
   still called settled points pending.
+- Amended: 2026-12-09, version 1.1, with platform's S-18 (R-084; OQ-092),
+  approved by the owner in chat ("Approve, ask for 12 days") and agreed
+  by `ask-boris` the same day through its session: C011-12 and C011-19
+  allow the daily purge, and C011-23 is new. No rule a conforming
+  consumer follows was taken away and no name changed.
 - A figure about the provider that platform has not seen on its own
   database says "Unconfirmed". A rule that rests on a point nobody has
   decided says "pending" with the letter of OQ-068 in
@@ -49,7 +54,7 @@ tables and its own migration, and receives two connection keys.
 
 ## Requirements carried
 
-Platform's R-057 to R-062. For `ask-boris`: its
+Platform's R-057 to R-062 and R-084. For `ask-boris`: its
 SPEC.md "Interfaces" (the five points of C-011), R-018, R-024 and R-047.
 
 ## Out of scope
@@ -155,7 +160,8 @@ SPEC.md "Interfaces" (the five points of C-011), R-018, R-024 and R-047.
 - **C011-12** A serving process MUST open its connection inside the
   handling of a request and close it before that handling ends, and MUST
   NOT keep a pool, a keep-alive or a timer that connects (platform R-062;
-  `ask-boris` R-024). A consumer MUST NOT connect on a schedule.
+  `ask-boris` R-024). A consumer MUST NOT connect on a schedule, except
+  through the daily purge of C011-23, which platform runs.
 - **C011-22** A deployed service may connect while handling a visitor's
   request only after a model call of that request has been answered
   through C-009. Before that point, and for any request that makes no such
@@ -218,7 +224,8 @@ SPEC.md "Interfaces" (the five points of C-011), R-018, R-024 and R-047.
   is still serving able to work until the new one serves.
 - **C011-19** The production writer key exists only in the `production`
   environment of GitHub and is used only by the job on `main` that runs a
-  consumer's migration and index update. That job is built at go-live
+  consumer's migration and index update, and by the daily purge job of
+  C011-23. The migration job is built at go-live
   (owner, 2026-12-06, design decision (e); `ask-boris` OQ-043; platform
   OQ-064 (l)). In development the writer key is given to the eval run.
 
@@ -246,6 +253,22 @@ SPEC.md "Interfaces" (the five points of C-011), R-018, R-024 and R-047.
   connections are not asked for a password; a test that proves a
   password is checked connects to the container's network address.
 
+### Purge
+
+- **C011-23** A consumer may agree one purge command with platform, for
+  data it promises to delete after a time. Platform runs it once a day in
+  production (R-084), on `main`, from the consumer's folder, in the
+  environment the consumer's eval run uses (`evals/bin/install.sh
+  <project>`), with `PLATFORM_ENVIRONMENT=production` and
+  `DATABASE_WRITER_URL` (the production writer address) and no other key.
+  The command MUST exit 0 when done, 1 when it failed and 2 when it did
+  not start; MUST NOT print a question, an answer, an address or a key;
+  holds at most the one writer connection of C011-14; and calls no model.
+  A run is not guaranteed at a fixed minute, and GitHub may drop one, so
+  a consumer sets its threshold so that a run up to a day late still
+  keeps its promise. For `ask-boris`: `python -m ask_boris.question_log
+  purge`, for its question log (its S-72).
+
 ## Conformance
 
 | Check | Proves | Where |
@@ -255,6 +278,7 @@ SPEC.md "Interfaces" (the five points of C-011), R-018, R-024 and R-047.
 | Development keys are refused by production | C011-1 | Not testable until `portfolio-prod` exists |
 | A service that connects per request sleeps | C011-12, C011-22 | Platform's sample service on Railway (task T-31); not written |
 | The consumer's grants match its design | C011-6 | The consumer's tests under C011-21 |
+| The daily purge runs the agreed command with only its two settings | C011-23 | `internal/gateworkflow`, when the job is built; the command's own exit statuses, in the consumer's tests |
 
 ## Versioning
 
