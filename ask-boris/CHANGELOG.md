@@ -4,6 +4,14 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-09
 
+- Changed: amendment S-72, approved by the owner in chat ("Approve S-72"),
+  from the review of the question log.
+  - A daily purge, asked of platform, and a 13-day rule, so no entry
+    outlives 14 days on a quiet site.
+  - Deletion on request is part of R-048.
+  - C006-12 lists every field kept, and allows an earlier turn's words
+    only inside the rewrite.
+  - The design's command gains `purge`.
 - Changed: design amendment S-71, approved by the owner in chat ("Approve
   S-71"): the question log in the design (task T-22).
   - It is written in the day's counts' connection, after they are

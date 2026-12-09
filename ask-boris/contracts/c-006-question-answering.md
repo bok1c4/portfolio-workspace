@@ -57,7 +57,10 @@ what it gets back.
   log. C006-12 says what the service keeps, and the new C006-15 says what
   the page must tell a visitor first. A minor version: no request, field,
   result or status changes. The log stays off until the site says its page
-  does what C006-15 asks.
+  does what C006-15 asks. Revised before it was merged, with S-72 and the
+  site's note: entries are gone within 14 days on a quiet site too, the
+  owner deletes one on request, C006-12 lists every field kept, and an
+  earlier turn's words reach the log only inside the rewritten form.
 
 ## Purpose
 
@@ -308,10 +311,13 @@ network failure) is not a result; the page shows it as "cannot be reached".
 ### Text and privacy
 
 **C006-12. What is kept.** (R-026, R-048; D-049)
-- The service keeps, in production and for 14 days, each question as
-  typed, its rewritten form, the result and its text, the cited links and
-  the hour. It keeps no address, no hash of one, no earlier turn's text
-  and nothing that identifies the visitor. Only the owner reads it.
+- The service keeps, in production and for at most 14 days, each
+  question as typed, its rewritten form, the result and its text, the
+  cited links, the index version, the number of earlier turns and the
+  hour. It keeps no address, no hash of one, no earlier turn's text
+  except as far as the rewritten form repeats it to resolve what the
+  question refers to, and nothing that identifies the visitor. Only the
+  owner reads it, and the owner deletes an entry on a visitor's request.
 - It keeps none of this until it is switched on, which happens only after
   `site` says its page does what C006-15 asks. Until then it stores no
   text of a question, a turn or an answer, anywhere.
@@ -359,8 +365,8 @@ against the fake.
 | A request over a limit of C006-5, or with an unknown field, is `invalid_request` and reaches no model | C006-5 | ask-boris |
 | Every response of both requests, whatever its status, and the answer to the browser's preliminary request, lets the site's origin read it; a browser request from any other origin cannot read the answer; a question from such an origin, with no origin, or not declared as JSON is `invalid_request` and reaches no model | C006-2 | ask-boris |
 | The ready check reaches no model, changes no count and opens no database connection; a question sent while the index lacks the service's version is `unavailable` | C006-4 | ask-boris |
-| A marker phrase sent as a question and as a turn is found in nothing the service stored or sent to telemetry while the log is off; with it on, the question's phrase is only in the log and the turn's in nothing | C006-12 | ask-boris |
-| A log entry holds exactly the fields of C006-12, never the address or a hash of it, and is gone after 14 days | C006-12 | ask-boris |
+| A marker phrase sent as a question and as a turn is found in nothing the service stored or sent to telemetry while the log is off; with it on, the question's phrase is only in the log and the turn's only as far as the logged rewrite repeats it | C006-12 | ask-boris |
+| A log entry holds exactly the fields of C006-12, never the address or a hash of it, is gone within 14 days, also when no question comes, and can be deleted on request | C006-12 | ask-boris |
 | The page shows each of the seven results, and "cannot be reached", as what it is, built against a fake service that returns each | C006-8, C006-9 | site |
 | The page keeps no turn after a reload and sends no text to analytics | C006-6, C006-12 | site |
 | The page sends nothing on a timer and does not resend on its own | C006-4, C006-11 | site |

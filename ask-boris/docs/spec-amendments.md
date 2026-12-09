@@ -2009,3 +2009,46 @@ agreement.
 
 Cost: no model call. The pull request that writes S-71 and the one that
 builds T-22 each start an eval run, about 260 development units.
+
+## S-72: the question log, after its review
+
+Approved by the owner in chat on 2026-12-09: "Approve S-72". From the
+coordinating session's review of workspace pull request 318 at 7414ce2.
+Applied in that pull request before it was merged.
+
+1. **The 14 days hold on a quiet site.** The purge ran only with a new
+   entry or a release, so with no question and no deploy an entry could
+   stay for weeks, against R-048, D-049 and the site's "After 14 days they
+   are deleted".
+   - **A daily purge**, which does not depend on traffic, now runs too: a
+     scheduled job in the `production` environment, which platform is
+     asked to build.
+   - **The rule:** every purge deletes an entry whose hour is 13 days old
+     or more. The hour is cut down, so it is never later than the real
+     time, and a daily purge removes every entry between 13 and 14 days
+     after it was written.
+   - **R-048** says "no later than 14 days" and gains a criterion. The log
+     is switched on only once the daily purge runs.
+2. **Deletion on request is a requirement.** R-048 states that the owner
+   deletes an entry on a visitor's request, by its id or by its text and
+   day, with a criterion, as D-049 and C006-15 promise.
+3. **Earlier turns.** R-048's "no earlier turn's text" now carries the
+   exception S-71 made in R-026, the words the rewritten query repeats.
+   C006-12 and C-006's conformance row say the same, with the site's note.
+4. **C006-12 lists every field R-048 keeps:** the index version and the
+   number of earlier turns are added.
+5. **Smaller corrections:**
+   - R-048 names C006-15;
+   - its "Why" adds that no logged text becomes a judge label (D-049);
+   - a full stop in the design's HTTP layer row.
+6. **docs/design.md:**
+   - the 13-day rule in the table's notes and in "A question";
+   - the command's `purge` subcommand, the only one allowed in a job;
+   - "The daily purge" under "Deployment and operations";
+   - the R-048 and T-22 rows.
+
+Considered and not chosen: a scheduled job inside the database
+(`pg_cron`). Neon runs it only while its compute is awake, and the
+database is platform's (D-054).
+
+Cost: no model call.

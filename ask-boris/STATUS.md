@@ -43,7 +43,7 @@ call, no real database, nothing deployed.
 | T-17 Go-live on the fixed checks | Merged (pull request 277): the start-up check no longer refuses stage A, and a test holds the disclosure (pull request 277). Waits on T-21 and platform's release job (S-68; OQ-043 resolved) and the owner's word | S-66, approved 2026-12-08 (OQ-085) |
 | T-20 Stage B, judged checks | Waits on a verified judge and the owner's labels (evals OQ-072) | S-64's second part, parked. After S-66 it no longer holds back going live |
 | T-21 The release command | Built (`ask_boris/release.py`, `scripts/release.sh`, tests in `tests/test_release.py`). The `release:` line and the key names are in `platform.yaml` in review (the go-live pull request), now that the service `api`, production's database and keys exist (platform's record, pull request 303); not run in production. The merge runs the first release | `python -m ask_boris.release`, run by platform's release job (its R-083, ADR-0010) before a version serves. The first release runs on that merge, not by hand with `release.yml` (S-69, approved 2026-12-09) |
-| T-22 The question log | Designed (S-71, approved 2026-12-09); not built | The table, the serving role's rights and the purge; the write with the day's counts; the purge in the release command; `QUESTION_LOG`; `ask_boris.question_log`. Tests first. Switched on only after the site's pages are live and at the owner's word |
+| T-22 The question log | Designed (S-71 and S-72, approved 2026-12-09); not built | The table, the serving role's rights and the purge (13-day rule); the write with the day's counts; the purge in the release command; `QUESTION_LOG`; `ask_boris.question_log` with `list`, `delete` and `purge`. Tests first. Switched on only once platform's daily purge runs, the site's pages are live, and at the owner's word |
 | T-18 Reader for the site's pages | Waits on `site` | How pages map to addresses (OQ-017 (c)) |
 
 Found while doing T-01, not in the design: the gate's `evals` and `keys`
@@ -60,7 +60,7 @@ Also to know: `platformctl railway plan` now lists a service for
 `ask-boris`. Since S-66 (SPEC.md R-039, OQ-085) it no longer waits on
 stage B: it is created at the owner's word.
 
-SPEC.md is approved, with amendments S-1 to S-70: 48 requirements (R-048, the question log, added by S-70 on 2026-12-09). The
+SPEC.md is approved, with amendments S-1 to S-72: 48 requirements (R-048, the question log, added by S-70 and amended by S-71 and S-72 on 2026-12-09). The
 design was approved on 2026-12-05 and amended the same day (S-25, S-28).
 Contract C-006 is Active since 2026-12-06, when the site's spec was
 approved and agreed to version 0.5 (D-069). It is at version 1.0 since

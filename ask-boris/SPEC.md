@@ -49,7 +49,10 @@
   in production, off until the site's page says so. It changes R-026 and
   adds R-048; 2026-12-09, change S-71, approved by the owner in chat: the
   question log in the design, with two corrections to S-70's text, in
-  R-026's second criterion and R-048's second
+  R-026's second criterion and R-048's second; 2026-12-09, change S-72,
+  approved by the owner in chat, from the review of the question log:
+  every entry is deleted within 14 days on a quiet site too, and the owner
+  deletes an entry on request. It changes R-048
 
 Approved by the owner in chat on 2026-12-04. The approval covers the
 starting values and the points marked "proposed here", listed at the end.
@@ -660,13 +663,17 @@ own.
   as typed, the rewritten query, the result's kind and text, the cited
   links, the index version and the hour it was asked. It shall keep
   nothing else of the request: no address, no hash of one, no earlier
-  turn's text (only their number), no identifier of the visitor. Each
-  entry is removed 14 days after it was written. Only the writer role can
-  read the log.
+  turn's text (only their number, and the words the rewritten query
+  repeats), no identifier of the visitor. Each entry is removed no later
+  than 14 days after it was written: every day by a scheduled purge, and
+  with each new entry and each release. The owner can delete an entry on
+  a visitor's request, by its id or by its text and day. Only the writer
+  role can read the log.
 - Why: D-049, as amended for the question log (S-70). Answers are checked
   by a person while no judge is verified: on 2026-12-09 an unsupported
   claim passed every fixed check. A visitor's words never become an eval
-  case (R-032); a case drawn from the log is the owner's own rewrite.
+  case (R-032) or a judge label (D-049); a case drawn from the log is the
+  owner's own rewrite.
 - Acceptance:
   - Given the log switched off, which is the default, when a question is
     answered, then nothing is written to it.
@@ -675,15 +682,19 @@ own.
     with exactly the fields above, and none holds the address or a hash
     of it. A question on which no model call was answered writes no entry
     (S-71).
-  - Given an entry older than 14 days, when any entry is written, then the
-    older one is gone.
+  - Given an entry whose hour is 13 days old or more, when the daily
+    purge, a write or a release runs, then it is gone, and no younger
+    entry is (S-72).
+  - Given an entry, when the owner deletes it by its id, or by text it
+    holds and its day with confirmation, then it is gone and no other
+    entry is (S-72).
   - Given the serving role, when it reads the log, then it is refused.
   - Given a failure to write an entry, when the question is answered, then
     the visitor's result is unchanged and the failure is counted, with no
     text, in telemetry.
 - Switched on only after the site's page tells visitors what is kept,
-  before their first question (C-006, a rule to be agreed with the site),
-  and at the owner's word. 14 days is a starting value.
+  before their first question (C-006, rule C006-15), once the daily purge
+  runs, and at the owner's word. 14 days is a starting value.
 - Verified by: test
 
 ### R-027: The visitor's address
