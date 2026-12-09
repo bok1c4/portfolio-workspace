@@ -150,13 +150,24 @@ it from `main` by GitOps (platform R-064, R-077).
   from the other (D-004; platform R-078). Odoo's `dbfilter` and the
   backend's per-key choice of database (C-007, C007-4) keep them apart.
 - **C008-8 Roles.**
-  - **Odoo's own role** owns `oc_demo`, `di_demo` and the templates.
-  - **The reset job's role** has `CREATEDB` and membership in Odoo's role,
-    which it needs to drop `oc_demo` and `di_demo` and create them owned by
-    Odoo's role. It drops and creates only those two, reads the templates as
-    templates, and has nothing in `oc_app`. Its SQL is limited to
-    `DROP DATABASE … WITH (FORCE)` and `CREATE DATABASE … TEMPLATE …
-    OWNER …` (design, ADR-0004).
+  - **Odoo's own role** owns the templates, and every table and the `public`
+    schema inside them and inside `oc_demo` and `di_demo`. The setup Job
+    sets the `public` schema's owner to Odoo's role explicitly, so a copy
+    does not hand it to the database's owner.
+  - **The reset job's role** has `CREATEDB` and the right to end other roles'
+    connections (`pg_signal_backend`). It has no membership in Odoo's role.
+    - It owns `oc_demo` and `di_demo` themselves. Owning a database gives no
+      right on the tables inside it, which keep Odoo's role as their owner
+      when copied from a template.
+    - After creating each, it grants Odoo's role `CONNECT`, `CREATE` and
+      `TEMPORARY` on it.
+    - The templates are marked as templates (`datistemplate`), so a role
+      that does not own them may copy them.
+    - So it can drop and create the two project databases, and cannot
+      change a table in an Odoo database (R-114, as amended by S-4).
+    - Whether Odoo 20.0 runs normally on a database its role does not own
+      is proven in the design's integration test (T-03). If it does not,
+      the owner is brought a reworded acceptance for R-114.
   - **The setup Job** builds the templates once, and again after a rebuild,
     as Postgres' superuser in `odoo`.
   - **`oc_app`'s writer role** may connect to `oc_app` only, never to an
