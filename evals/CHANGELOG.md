@@ -4,6 +4,18 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-09
 
+- Changed: C-005, amendment S-27, for platform's ADR-0011 (one
+  `platform.yaml` per part of a project). C005-1: a project's folder may
+  also be the one holding `SPEC.md` with the descriptions one folder
+  down; C005-10: the `evals` command sits in one part's description, is
+  run from the project's folder (platform R-001, confirmed by platform)
+  and written as before; the eval set, package and `requirements.lock`
+  stay beside `SPEC.md`. Version kept at 1. Not built: the harness finds a
+  project only by `<project>/platform.yaml` until `project_folder` and
+  its tests change, and no project splits its description before that
+  (platform OQ-095). Agreed by `ask-boris`, `odoo-copilot` and
+  `doc-intake` on 2026-12-09, through the coordinating session.
+  Decided: the owner, in chat on 2026-12-09 ("Approve C-005 addition").
 - Added: `labels/methods.md`, the construction method `by-construction/1`,
   version 1: how a constructed case is made from a source case, its five
   kinds and what the harness checks of each, the seeded choice of what to
