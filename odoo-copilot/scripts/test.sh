@@ -16,11 +16,9 @@
 # anything is installed, so the installs leave nothing behind in the
 # repository.
 #
-# The tests use no key, no model and no Odoo: the fake JSON-2 server
-# (tests/fake_odoo.py) listens on the loopback address. Installing does
-# reach the package index, and takes from it only packages whose hash a lock
-# names. The integration tests against a real Odoo 20.0 arrive with task
-# T-02.
+# The default run uses the loopback fake and requires no model or API key.
+# See STATUS.md for the opt-in Odoo 20.0 probes. Installation only takes
+# packages whose hashes a lock names.
 set -eu
 
 here=$(cd "$(dirname "$0")/.." && pwd)
