@@ -31,6 +31,12 @@ task, tests first, each task in its own pull request.
   by its external id `__odoo_copilot__.reset_marker` (ADR-0005), and the live
   probes in `tests/integration/test_odoo20.py`.
 
+**T-02 is not finished until both probes that need keys have run on a real
+Odoo 20.0:** the marker read by the least-rights user, and the expired key
+with OQ-038's evidence on a key's lifetime. They need a disposable Odoo with
+keys the owner makes. If the least-rights user cannot read `ir.model.data`,
+the ADR-0005 amendment goes to the owner before any workaround.
+
 ### T-02 live probes: one-time evidence until CI runs them
 
 The probes are skipped unless their variables are set, so the gate's tests
@@ -72,6 +78,10 @@ from them is one-time evidence, recorded here with the image's digest.
 
   If one fails, the owner gets the amendment before anything works around
   it.
+- **The marker's name,** `__odoo_copilot__.reset_marker`, is fixed in
+  `odoo_copilot/marker.py`. ADR-0005 gives only that its external id is
+  fixed. T-03's seed generator and the templates import it from there. The
+  design's next amendment states the name.
 - **T-06** waits for `evals`' S-24, approved by the owner, and for the
   install step that pulls this project's images.
 - **C-007 (version 0.3) and C-008 (version 0.3)** are in `contracts/`,

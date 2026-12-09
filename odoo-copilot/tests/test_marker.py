@@ -54,3 +54,14 @@ def test_r114_a_user_who_may_not_read_external_ids_gets_access_denied():
     with FakeOdoo({"demo": sample_database(keys={KEY: rights}, marker="resetting")}) as server:
         with pytest.raises(OdooError, match="^access_denied$"):
             marker.read(_client(server))
+
+
+@pytest.mark.parametrize("empty", [False, "", "   "])
+def test_r053_an_empty_marker_is_an_error_not_a_missing_marker(empty):
+    # ADR-0005: before a write the marker is read; an empty one must stop the
+    # write, so it cannot read like a database without a marker (None).
+    database = sample_database(keys={KEY: READER}, marker="resetting")
+    database.records["res.partner"][-1]["ref"] = empty
+    with FakeOdoo({"demo": database}) as server:
+        with pytest.raises(OdooError, match="^invalid_response$"):
+            marker.read(_client(server))
