@@ -4,6 +4,9 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-09
 
+- Proposed: amendment S-17, from OQ-065: five CVs, the AI and forward deployed
+  one at `/resume`, all five as one-page PDFs; the hero follows it; the
+  workspace counts recounted at build.
 - Decided: amendment S-15 approved by the owner in chat ("Approve S-15"),
   with the proposed wording; OQ-063 resolved. Built in `bok1c4/prtf` pull
   request 64, merged at the owner's word ("Merge #64") after its own checks
