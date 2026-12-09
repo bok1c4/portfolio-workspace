@@ -74,3 +74,36 @@ def test_r029_build_paths_are_exactly_what_the_image_is_built_from_outside_this_
     expected = {p + "/**" if (REPOSITORY / p).is_dir() else p for p in copied}
     assert "platform/lib/python/**" in expected
     assert set(_description()["build_paths"]) == expected
+
+
+def test_r025_description_names_the_release_command_and_it_runs_the_release_script():
+    # C-001's field `release` (platform R-083, ADR-0010): the gate's release
+    # job runs it on `main`, from this folder, before the version serves.
+    # It is this project's release command (design task T-21; S-68).
+    command = _description()["release"].split()
+    assert command == ["sh", "scripts/release.sh"]
+    script = PROJECT_DIR / command[1]
+    assert script.is_file()
+    assert "python" in script.read_text(encoding="utf-8")
+    assert "-m ask_boris.release" in script.read_text(encoding="utf-8")
+
+
+# The keys the deployed service reads from its host (C-001, `keys`): platform's
+# library's two (C-009), the telemetry header (C-002) and the serving role's
+# database address (C-011, C011-8). Settings that are not secret are not keys.
+SERVICE_KEYS = {
+    "CLOUDFLARE_GATEWAY_TOKEN",
+    "COUNT_STORE_SECRET",
+    "OTEL_EXPORTER_OTLP_HEADERS",
+    "DATABASE_URL",
+}
+
+
+def test_r024_description_keys_are_the_serving_keys_and_never_the_writer_key():
+    # The service holds the serving role only; the writer key goes to the
+    # release job alone (C011-8, C011-19; docs/design.md, "Two database
+    # roles").
+    keys = _description()["keys"]
+    assert len(keys) == len(set(keys))
+    assert set(keys) == SERVICE_KEYS
+    assert "DATABASE_WRITER_URL" not in keys

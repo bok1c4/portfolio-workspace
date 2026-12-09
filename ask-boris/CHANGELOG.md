@@ -2,6 +2,25 @@
 
 Newest first. Format is described in ../shared/CONVENTIONS.md.
 
+## 2026-12-09
+
+- Added: the go-live lines of `platform.yaml` (S-68; design task T-21).
+  - `release: sh scripts/release.sh`, which platform's release job runs on
+    `main` before a version serves (C-001, `release`; platform R-083,
+    ADR-0010).
+  - `keys`: `CLOUDFLARE_GATEWAY_TOKEN`, `COUNT_STORE_SECRET`,
+    `OTEL_EXPORTER_OTLP_HEADERS` and `DATABASE_URL`, the serving role's
+    address; never `DATABASE_WRITER_URL`.
+  - Both wait for the service `api`, production's database and its keys,
+    which platform recorded in workspace pull request 303. The merge runs
+    the first production release; `platformctl keys check` reads Railway
+    for the four names from then on.
+  - Two tests in `tests/test_description.py`, written first.
+- Changed: design amendment S-69, approved by the owner in chat ("Approve
+  S-69"): the first release runs on the merge that names it, after the
+  service `api` was created empty, not by hand with `release.yml` before
+  the service exists. "Description" names the serving key, `DATABASE_URL`.
+
 ## 2026-12-08
 
 - Changed: the README pins of HTTP-Proxy, Password-Manager,

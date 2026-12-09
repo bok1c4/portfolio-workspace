@@ -42,7 +42,7 @@ call, no real database, nothing deployed.
 | T-15, T-19 Measuring and tuning | Wait on T-14 | |
 | T-17 Go-live on the fixed checks | Merged (pull request 277): the start-up check no longer refuses stage A, and a test holds the disclosure (pull request 277). Waits on T-21 and platform's release job (S-68; OQ-043 resolved) and the owner's word | S-66, approved 2026-12-08 (OQ-085) |
 | T-20 Stage B, judged checks | Waits on a verified judge and the owner's labels (evals OQ-072) | S-64's second part, parked. After S-66 it no longer holds back going live |
-| T-21 The release command | Built (`ask_boris/release.py`, `scripts/release.sh`, tests in `tests/test_release.py`); not run in production | `python -m ask_boris.release`, run by platform's release job (its R-083, ADR-0010) before a version serves. The `release:` line in `platform.yaml` comes with the go-live change, with the key names: named earlier, it would fail `gate` on `main` until production's database and keys exist |
+| T-21 The release command | Built (`ask_boris/release.py`, `scripts/release.sh`, tests in `tests/test_release.py`). The `release:` line and the key names are in `platform.yaml` in review (the go-live pull request), now that the service `api`, production's database and keys exist (platform's record, pull request 303); not run in production. The merge runs the first release | `python -m ask_boris.release`, run by platform's release job (its R-083, ADR-0010) before a version serves. The first release runs on that merge, not by hand with `release.yml` (S-69, approved 2026-12-09) |
 | T-18 Reader for the site's pages | Waits on `site` | How pages map to addresses (OQ-017 (c)) |
 
 Found while doing T-01, not in the design: the gate's `evals` and `keys`
