@@ -4,6 +4,16 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-09
 
+- Changed: the gate's `evals` job allows 60 minutes and its keyed eval step
+  45, up from 40 and 28, for every project. A project's eval command may now
+  start what its eval set needs before it runs the harness (evals S-24;
+  `odoo-copilot` starts Odoo, up to about 13 minutes cold), and the
+  harness's 25 minutes count from its own start (evals R-023), so a cold
+  start comes on top of them. A project that starts nothing first still
+  stops at the harness's 25. The judge job keeps 40 and 28. Test
+  `TestR005EvalStepAllowsAStartBeforeTheHarness` added. Asked for by
+  `odoo-copilot` (its OQ-030) through the coordinating session.
+  Decided: the owner, in chat on 2026-12-09 ("Yes, raise them").
 - Fixed: the count store deploy's last check, that `health` refuses a call
   without the secret or with a wrong one, now asks again while a new Worker
   answers 404 or not at all, as the check with the secret already did. On

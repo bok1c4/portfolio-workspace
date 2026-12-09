@@ -526,7 +526,12 @@ jobs:
       && needs.changed.outputs.eval_projects != '[]' }}
     name: evals (${{ matrix.project }})
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    # 60, with the eval step's 45 below (owner, 2026-12-09): a project's eval
+    # command may start what its eval set needs before it runs the harness
+    # (odoo-copilot starts Odoo, up to about 13 minutes cold; evals S-24), and
+    # the harness's 25 minutes count from its own start (evals R-023). A
+    # project that starts nothing first still stops at the harness's 25.
+    timeout-minutes: 60
     environment: development
     permissions:
       contents: read
@@ -607,7 +612,7 @@ jobs:
         run: echo "EVALS_RESULTS_ROOT=$GITHUB_WORKSPACE/eval-results" >> "$GITHUB_ENV"
       - name: Run the project's eval set, with the development keys
         if: steps.has.outputs.command == 'true'
-        timeout-minutes: 28
+        timeout-minutes: 45
         env:
           PROJECT: ${{ matrix.project }}
           PLATFORM_ENVIRONMENT: development

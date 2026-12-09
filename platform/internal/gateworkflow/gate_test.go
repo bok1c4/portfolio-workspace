@@ -25,6 +25,7 @@ type step struct {
 	With             map[string]any    `yaml:"with"`
 	Env              map[string]string `yaml:"env"`
 	WorkingDirectory string            `yaml:"working-directory"`
+	TimeoutMinutes   int               `yaml:"timeout-minutes"`
 }
 
 type job struct {
@@ -533,6 +534,31 @@ func TestR005EvalJobKeepsKeysToOneStep(t *testing.T) {
 		"DATABASE_URL":        "${{ matrix.project == 'ask-boris' && secrets.ASK_BORIS_DATABASE_URL_DEV || '' }}",
 		"DATABASE_WRITER_URL": "${{ matrix.project == 'ask-boris' && secrets.ASK_BORIS_DATABASE_WRITER_URL_DEV || '' }}",
 	}, 5)
+}
+
+// TestR005EvalStepAllowsAStartBeforeTheHarness: a project's eval command
+// may start what its eval set needs before it runs the harness (evals
+// S-24; odoo-copilot starts Odoo, up to about 13 minutes cold), and the
+// harness's 25 minutes count from its own start (evals R-023). So the keyed
+// step allows 45 minutes and the job 15 more for checkout, installs and the
+// image pulls (owner, 2026-12-09, "Yes, raise them").
+func TestR005EvalStepAllowsAStartBeforeTheHarness(t *testing.T) {
+	j := load(t).Jobs["evals"]
+	if j == nil {
+		t.Fatal("job evals is missing")
+	}
+	keyed := -1
+	for _, s := range j.Steps {
+		if strings.Contains(s.Run, "eval-step.sh") {
+			keyed = s.TimeoutMinutes
+		}
+	}
+	if keyed != 45 {
+		t.Errorf("the eval step's timeout-minutes = %d, want 45", keyed)
+	}
+	if j.TimeoutMinutes < keyed+15 {
+		t.Errorf("the job's timeout-minutes = %d, want at least %d", j.TimeoutMinutes, keyed+15)
+	}
 }
 
 // TestR005JudgeJobKeepsKeysToOneStep proves the same for the judge
