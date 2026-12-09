@@ -4,6 +4,9 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-09
 
+- Changed: SnapSyncAi and Insightify's frontend stay private, at the owner's
+  word ("lets both stay private", relayed); P-022 is `toy_store` alone, and
+  the site needs no change (OQ-059).
 - Decided: amendment S-11 approved by the owner in chat ("Approve S-11");
   built in `bok1c4/prtf` pull request 58, merged at the owner's word
   ("Merge #58") and live. The five README rewrites are merged at the
