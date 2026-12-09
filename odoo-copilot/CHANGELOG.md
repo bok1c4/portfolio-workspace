@@ -4,6 +4,9 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-09
 
+- Changed: C-007 is Active (D-069; register, PR 359), so its file says
+  Active at version 1.0, the same text as 0.3. The reset command's refusal
+  now names the database it did not drop, so a `--all` run's log stays true.
 - Fixed: T-03's last part, after the coordinating session's review of PR 358.
   The reset's hourly guard goes ahead only when the marker is missing or
   empty, or Odoo does not serve the database. A refused seed key, missing

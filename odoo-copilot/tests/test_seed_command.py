@@ -164,8 +164,9 @@ def _guarded(monkeypatch, client):
 def test_r066_a_marker_odoo_refuses_to_read_stops_before_the_drop(monkeypatch, code):
     # A wrong or expired seed key, or Odoo down, must not wipe a working demo.
     run = _guarded(monkeypatch, _Flaky([code]))
-    with pytest.raises(command.GuardRefused, match=code):
+    with pytest.raises(command.GuardRefused, match=code) as refused:
         run()
+    assert refused.value.database == "oc_demo"
 
 
 @pytest.mark.parametrize("code", ["not_found", "invalid_response"])
@@ -177,9 +178,16 @@ def test_r066_a_database_with_no_usable_marker_is_reset(monkeypatch, code):
         run()
 
 
-def test_r066_the_command_exits_1_and_says_nothing_was_dropped(monkeypatch, capsys):
-    def refused(*args, **kwargs):
-        raise command.GuardRefused("authentication_failed")
+def test_r066_the_command_names_the_database_it_did_not_drop(monkeypatch, capsys):
+    # With --all, oc_demo is reset first; a refusal on di_demo must not claim
+    # that nothing at all was dropped.
+    done = []
+
+    def reset_one(conn, s, database, **kw):
+        if database == "di_demo":
+            raise command.GuardRefused("authentication_failed", database)
+        done.append(database)
+        return True
 
     class Conn:
         def __enter__(self):
@@ -190,10 +198,12 @@ def test_r066_the_command_exits_1_and_says_nothing_was_dropped(monkeypatch, caps
 
     monkeypatch.setattr(command.psycopg, "connect", lambda **kw: Conn())
     monkeypatch.setattr(command.reset, "lock", lambda conn: Conn())
-    monkeypatch.setattr(command, "reset_one", refused)
-    assert command.main(["reset", "--database", "oc_demo"], environ=ENV) == 1
+    monkeypatch.setattr(command, "reset_one", reset_one)
+    assert command.main(["reset", "--all"], environ=ENV) == 1
     err = capsys.readouterr().err
-    assert "authentication_failed" in err and "nothing was dropped" in err
+    assert done == ["oc_demo"]
+    assert "di_demo: the marker could not be read (Odoo answered authentication_failed)" in err
+    assert "di_demo was not dropped" in err and "nothing was dropped" not in err
     assert "throwaway-key-not-real" not in err
 
 

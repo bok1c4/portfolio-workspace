@@ -99,9 +99,10 @@ class GuardRefused(RuntimeError):
     database: a wrong or expired seed key, missing rights, or Odoo down. The
     reset stops before anything is dropped."""
 
-    def __init__(self, code: str) -> None:
+    def __init__(self, code: str, database: str = "") -> None:
         super().__init__(code)
         self.code = code
+        self.database = database
 
 
 # The answers that mean "this database has no usable marker": Odoo does not
@@ -109,13 +110,13 @@ class GuardRefused(RuntimeError):
 _NO_USABLE_MARKER = frozenset({"not_found", "invalid_response"})
 
 
-def _guard_hit(client: OdooClient, now: datetime) -> bool:
+def _guard_hit(client: OdooClient, now: datetime, database: str = "") -> bool:
     try:
         return marker.reset_this_hour(marker.read(client), now)
     except OdooError as error:
         if error.code in _NO_USABLE_MARKER:
             return False
-        raise GuardRefused(error.code) from None
+        raise GuardRefused(error.code, database) from None
 
 
 def wait_until_served(
@@ -156,7 +157,7 @@ def reset_one(
     """Reset one database; False when the hourly guard skipped it. The caller
     holds the lock."""
     client = _client(s, database)
-    if _guard_hit(client, now()):
+    if _guard_hit(client, now(), database):
         say(f"{database}: already reset this hour, skipped")
         return False
     say(f"{database}: restoring from its template")
@@ -212,9 +213,11 @@ def main(argv: list[str] | None = None, environ: Mapping[str, str] | None = None
         print("reset: another reset is running", file=sys.stderr)
         return 3
     except GuardRefused as error:
+        # With --all, an earlier database may already have been reset; the
+        # message is about this one only.
         print(
-            f"reset: the marker could not be read (Odoo answered {error.code}); "
-            "nothing was dropped",
+            f"reset: {error.database}: the marker could not be read "
+            f"(Odoo answered {error.code}); {error.database} was not dropped",
             file=sys.stderr,
         )
         return 1

@@ -157,10 +157,10 @@ from them is one-time evidence, recorded here with the image's digest.
   design's next amendment states the name.
 - **T-06** waits for `evals`' S-24, approved by the owner, and for the
   install step that pulls this project's images.
-- **C-007 (version 0.3) and C-008 (version 0.3)** are in `contracts/`,
-  located in the shared register, and Proposed. Each becomes Active when its
-  consumer's approved spec refers to it: `doc-intake`'s for C-007,
-  `platform`'s for C-008 (D-069).
+- **C-007** is Active since 2026-12-09, at version 1.0 (the text of 0.3):
+  `doc-intake`'s approved spec refers to it (D-069; register, PR 359).
+- **C-008** is in `contracts/` and Proposed. It becomes Active when
+  `platform`'s approved spec refers to it (D-069).
 - **Other projects' approvals the spec depends on:**
   - `evals`' S-24 (OQ-027);
   - `platform`'s cluster contract, OQ-088 and OQ-090 (R-124, task T-15).
