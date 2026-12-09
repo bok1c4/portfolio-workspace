@@ -13,9 +13,9 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
   the repository) merged at the owner's word ("Merge #57").
 - Proposed: amendment S-11, from OQ-059: pages for the e-commerce platform
   (`toy_store`), SnapSyncAi and Insightify, with Insightify one project of
-  three repositories; P-022, their pins, for `ask-boris`. Insightify's
-  history was cleaned of a private key and two addresses before it goes
-  public, at the owner's word.
+  three repositories; P-022, their pins, for `ask-boris`. Both private
+  repositories' histories were scanned and cleaned before publication, at
+  the owner's word.
 - Done: T-29 and T-31 merged in `bok1c4/prtf` (pull requests 55 and 56) at
   the owner's word ("Merge both in order") and live: a page for each of the
   ten pinned repositories.

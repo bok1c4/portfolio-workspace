@@ -728,9 +728,8 @@ shows (R-019). Task T-36, built in `bok1c4/prtf` pull request 46.
   "i think the message queue is for that insightify". Chosen by the owner the same day: "Make both public" (SnapSyncAi and
   Insightify, private until then) and "One project, three repos" for Insightify.
 - Found: Insightify's frontend opens a WebSocket to website-scraper's `/analysis/ws`, and Message-Queue's jobs run on the
-  same PostgreSQL schema as the frontend (`User`, `Improvement`, `Plan`, `Card`). Before either went public, both
-  histories were scanned for keys and personal data: SnapSyncAi's was clean; Insightify's held an SSH private key and two
-  email addresses, removed from its whole history at the owner's word the same day (OQ-059).
+  same PostgreSQL schema as the frontend (`User`, `Improvement`, `Plan`, `Card`). Before publication, both histories were
+  scanned for keys and personal data and cleaned at the owner's word the same day (OQ-059).
 - Changes: R-070's list of card-only projects; S-4's Work section, for a project of several repositories; R-077's first
   part on those repositories' pages. R-071 to R-076 hold as written.
 
