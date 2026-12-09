@@ -1,0 +1,239 @@
+# C-008: Odoo demo definition
+
+What `platform` runs on the stage 2 cluster for the Odoo demo: the Odoo
+instance, its Postgres, the two project databases, how they are seeded and
+reset, and the limits, keys and addresses that come with them.
+
+- Contract: C-008, "Odoo demo definition: version, modules, seed data and
+  reset job to run" (../../shared/CONTRACTS.md)
+- Version: 0.1
+- Status in the register: **Proposed**. Written by `odoo-copilot` at the
+  owner's word on 2026-12-09 ("start the C-007 and C-008 contract files").
+  - **What it rests on:** R-060 to R-069, R-101, R-114, R-120 to R-123 and
+    R-133 of ../SPEC.md, approved on 2026-12-09. It answers what
+    `platform`'s stage 2 session listed for its task T-54 (platform OQ-088
+    and OQ-090; ../OPEN_QUESTIONS.md, P-003).
+  - **When it becomes Active:** when `platform`'s approved spec refers to
+    it (D-069). Its R-077 to R-079 already depend on it.
+- A value nobody has fixed yet says **pending**, with the question that
+  holds it. A value that rests on an estimate says **estimate**.
+
+## Purpose
+
+`odoo-copilot` owns the definition of the Odoo demo; `platform` runs it
+(D-015). This file is that definition, in the terms `platform` needs to run
+it from `main` by GitOps (platform R-064, R-077).
+
+## Provider and consumers
+
+- **Provider:** `odoo-copilot`, which defines the demo.
+- **Consumer:** `platform`, which runs it.
+- **Uses it without being a party:** `doc-intake` uses its own database
+  only through `odoo-copilot` (C-007). Its seed data comes from a file it
+  supplies (C008-9).
+
+## Out of scope
+
+- `odoo-copilot`'s backend and MCP server, and its index-build job. They
+  are this project's services on the cluster. `platform` recommends that
+  they be described through a `cluster` target in C-001 (platform OQ-090).
+  Until that is settled, what they need is listed in "Appendix: this
+  project's services" and is not part of this contract's rules.
+- How Odoo, the seed generator and the reset job are built inside. That is
+  `odoo-copilot`'s design.
+- Backups. There are none (C008-17; platform R-079).
+
+## Words used here
+
+- **Instance:** the one Odoo server process and its Postgres.
+- **Project database:** `oc_demo` for `odoo-copilot`, `di_demo` for
+  `doc-intake` (C008-6).
+- **Template:** a database holding the installed modules and Odoo's own
+  sample data, from which a project database is restored.
+- **Generator:** `odoo-copilot`'s program that adds the fictional business
+  for a reset day (R-060 to R-063).
+- **Reset:** restoring a project database from its template, then running
+  the generator for the day.
+
+## Rules
+
+### What runs
+
+- **C008-1 Odoo.** Odoo 20.0 Community.
+  - The image is named by digest, never by tag alone (R-133; platform
+    R-065).
+  - Whether the official `odoo` image publishes a 20.0 build is
+    **pending** (a). If not, `odoo-copilot` builds its own from Odoo's
+    published 20.0 sources, listed in `platform`'s images like `health`.
+- **C008-2 Postgres.** A Postgres major version that Odoo 20.0 supports,
+  with the `pgvector` extension, as one image named by digest. The major
+  version and pgvector's version are **pending** (b). The same Postgres
+  holds the two project databases, their templates, and `odoo-copilot`'s
+  own database `oc_app` (C008-6).
+- **C008-3 Odoo's settings.**
+
+  | Setting | Value | Why |
+  | --- | --- | --- |
+  | `workers` | `0`, one threaded process | Memory is short (R-101; OQ-034) |
+  | `limit_memory_soft`, `limit_memory_hard` | not used with `workers = 0`; the container's limit bounds it (C008-12) | |
+  | `list_db` | `False` | The database manager is never reachable (platform R-079) |
+  | `dbfilter` | `^(oc_demo\|di_demo)$` | Only the two project databases are served |
+  | `proxy_mode` | `False` | Odoo is never behind a public proxy: only the backend reaches it (R-120) |
+  | Outbound calls to odoo.com | none | No call to Odoo S.A.'s servers. How, for example by leaving out the module that makes such calls, is `odoo-copilot`'s design |
+  | `admin_passwd` | a sealed key (C008-14) | |
+
+- **C008-4 Modules.** Installed in both templates:
+  - contacts, sales, purchase, inventory and invoicing;
+  - `base_import`;
+  - the module that provides the JSON-2 API, `rpc`, which installs itself.
+
+  Nothing from Enterprise, and no custom module (the brief's non-goals).
+- **C008-5 Odoo's sample data.** Loaded into both templates when the
+  modules are installed (OQ-003, OQ-008).
+
+### Databases
+
+- **C008-6 Names.**
+
+  | Database | Holds | Used by |
+  | --- | --- | --- |
+  | `oc_demo` | The odoo-copilot demo business | Odoo, for `odoo-copilot` |
+  | `oc_demo_template` | Modules and sample data, no generated business | The reset job |
+  | `di_demo` | `doc-intake`'s vendors, taxes and currencies, and its draft bills | Odoo, for `doc-intake` through C-007 |
+  | `di_demo_template` | Modules and sample data | The reset job |
+  | `oc_app` | `odoo-copilot`'s audit log and indexes, not an Odoo database | `odoo-copilot`'s backend and index-build job |
+
+- **C008-7 Kept apart.** A record in one project database is never seen
+  from the other (D-004; platform R-078). Odoo's `dbfilter` and the
+  backend's per-key choice of database (C-007, C007-4) keep them apart.
+- **C008-8 Roles.**
+  - **Odoo's own role** owns `oc_demo`, `di_demo` and the templates.
+  - **The reset job's role** may drop and create those four databases, and
+    nothing in `oc_app`.
+  - **`oc_app`'s writer role** may connect to `oc_app` only, never to an
+    Odoo database (R-114, R-123).
+
+### Seed and reset
+
+- **C008-9 Seed.**
+  - **`oc_demo`:** the template, plus the generator's business for the reset
+    day (R-060 to R-063).
+  - **`di_demo`:** the template, plus the vendors with VAT numbers, the
+    purchase taxes (not included in price) and the active currencies listed
+    in `doc-intake`'s data file (R-092). That file is **pending** (c),
+    until `doc-intake`'s document set is designed.
+  - The generator calls no model (R-060). Every name in the seed is
+    invented (R-062).
+- **C008-10 The reset job.**
+
+  | Item | Value |
+  | --- | --- |
+  | Image | Built from `odoo-copilot/reset/` with its Dockerfile, after its tests, and listed in `platform`'s images. The folder is **pending** `odoo-copilot`'s design (d) |
+  | Command | `reset --database oc_demo` or `reset --database di_demo`, or `reset --all` |
+  | What it does | Drops the project database, creates it from its template, copies the template's filestore, and runs the generator for the day. A day already reset by the same run is not reset again |
+  | Nightly | A CronJob at `0 3 * * *` UTC running `reset --all` (R-064) |
+  | Early, or by hand | A Job made from the CronJob's template, named `reset-YYYYMMDDHH`, so a second one in the same hour is refused by the cluster (R-066, R-067). The backend may create such Jobs in its own namespace only |
+  | Time limit | 15 minutes (`activeDeadlineSeconds: 900`), **estimate** |
+  | Retries | none (`backoffLimit: 0`); the next run starts from scratch |
+  | Memory | request 256 MiB, limit 384 MiB (R-101) |
+  | Reads and writes | The four Odoo databases and the filestore. Never `oc_app` (R-057, R-123) |
+  | Network | Odoo, Postgres and the telemetry collector only (R-122) |
+
+- **C008-11 When a reset fails.** The project database is left as the
+  failed run left it. Odoo's readiness for it fails, and the next run
+  starts from scratch. The demo shows as offline until then (R-074).
+
+### Limits
+
+- **C008-12 Memory.** Requests and limits:
+
+  | Container | Request | Limit |
+  | --- | --- | --- |
+  | Odoo | 384 MiB | 640 MiB |
+  | Postgres | 384 MiB | 768 MiB |
+  | Reset job, while it runs | 256 MiB | 384 MiB |
+
+  The backend's 384 MiB and the index-build job's 384 MiB are in the
+  appendix. Together with Odoo and Postgres, the long-running containers
+  stay within 1,792 MiB (R-101). All are **estimates** until measured.
+- **C008-13 Disk.** Each volume is local storage on the node:
+
+  | Volume | Size |
+  | --- | --- |
+  | Postgres data | 5 GiB |
+  | Odoo filestore | 2 GiB |
+
+### Keys
+
+- **C008-14** Every key is a sealed secret, listed in `platform`'s key
+  record. Development keys are used until go-live (platform R-081).
+
+  | Key | What it is for | Made by |
+  | --- | --- | --- |
+  | `ODOO_ADMIN_PASSWD` | Odoo's master password; the database manager is off (C008-3) | The owner |
+  | `ODOO_DB_PASSWORD` | Odoo's role in Postgres | The owner |
+  | `POSTGRES_SUPERUSER_PASSWORD` | Creating roles and databases at setup | The owner |
+  | `RESET_DB_PASSWORD` | The reset job's role (C008-8) | The owner |
+  | `ODOO_API_KEY_OC`, `ODOO_API_KEY_DI` | The backend's Odoo user in `oc_demo` and in `di_demo`, with the least rights the write list or C-007 needs (R-114). A restore from the template loses them, so the reset gives the user its access again. How, and whether the reset job then holds these keys, is **pending** the design (g) | The owner |
+  | `OC_APP_WRITER_PASSWORD` | `oc_app`'s writer role (C008-8) | The owner |
+
+### Readiness, addresses and ports
+
+- **C008-15 Ports, inside the cluster only.**
+  - Odoo: 8069, HTTP, for the JSON-2 API.
+  - Postgres: 5432.
+  - Odoo gets no public address, and nothing of this contract is reached
+    through the tunnel (R-120; platform R-079).
+- **C008-16 Readiness.**
+  - **Odoo:** ready when its JSON-2 API answers for both project
+    databases. Inside the cluster, Odoo's own health address on port 8069
+    (`/web/health`, **pending** a check on 20.0, (f)).
+  - **The demo,** named `odoo-copilot` in `platform`'s health answer: ready
+    when the backend's readiness address says so (appendix; R-127).
+- **C008-17 Data loss.** The owner accepts that the data of this contract
+  is lost if the cluster is rebuilt, with no backup: the project databases,
+  the templates and `oc_app` with its audit log (OQ-021, "cluster for both
+  i guess"; platform R-079). A rebuild runs `reset --all`, and the indexes
+  are built again (R-126).
+
+## Appendix: this project's services
+
+Not rules of this contract. They are what `platform` needs to describe
+`odoo-copilot`'s own services on the cluster, by whichever contract the
+register settles (platform recommends a `cluster` target in C-001, its
+OQ-090).
+
+| Item | Backend and MCP server | Index-build job |
+| --- | --- | --- |
+| Image | Built from `odoo-copilot/`, folder **pending** the design | The backend's image, another command |
+| Runs | Always, one replica | Once per promoted version, named after the image's tag, after the services (platform OQ-088 (f)) |
+| Memory | request 256 MiB, limit 384 MiB | request 256 MiB, limit 384 MiB |
+| Network | Odoo, Postgres, the gateway, the count store, the collector (R-122) | The same |
+| Keys | the production gateway token and count-store secret (R-125), `ODOO_API_KEY_OC`, `ODOO_API_KEY_DI`, `OC_APP_WRITER_PASSWORD`, and the C-007 key's check value | the gateway token, the count-store secret, `OC_APP_WRITER_PASSWORD`, `ODOO_API_KEY_OC` |
+| Public address | One, for example `copilot.bok1c4.com`, spelling **pending** `platform` (e) | None |
+| Port | 8080, HTTP: `/mcp` (C-007), the chat API, `/ready` (R-127) | None |
+| Cluster rights | Create reset Jobs in its own namespace only (R-122) | None |
+| Deploy | From the promoted ref `cluster/odoo-copilot` (R-124; platform OQ-088) | The same |
+
+## Versioning
+
+- **While Proposed,** the version is `0.x` and may change by agreement
+  between `odoo-copilot` and `platform`.
+- **On becoming Active,** it is `1.0`.
+- **After that:** a changed version, module, database, limit, key or
+  schedule is a change `platform` agrees to, because it changes what runs.
+  The version is raised by one minor step for each.
+
+## Pending questions
+
+- (a) Whether the official `odoo` image publishes 20.0, and its digest
+  (C008-1).
+- (b) The Postgres major version Odoo 20.0 supports, and pgvector's version
+  (C008-2).
+- (c) `doc-intake`'s data file of vendors, taxes and currencies (C008-9).
+- (d) The source folders of the reset job and the backend (C008-10,
+  appendix).
+- (e) The backend's public address, which C-007's C007-1 also uses.
+- (f) Odoo 20.0's health address (C008-16).
+- (g) How a reset gives the backend's Odoo user its API access again
+  (C008-14).
