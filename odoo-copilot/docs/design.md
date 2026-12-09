@@ -412,8 +412,15 @@ All of it is synthetic or Odoo's own published sample data (rule 6).
   - the seed's repeatability (R-060);
   - the setup guide followed step by step (R-043).
 
-  Whether they run in the gate's tests job, which then needs Docker and
-  more time, or only on the owner's machine, is open (OQ-037).
+  A small set runs in the gate's tests job, as `platform` allows (OQ-037):
+  - the JSON-2 client;
+  - the dry run;
+  - the key restore.
+
+  The job has 20 minutes, Docker, no key, and OQ-030's conditions. The rest
+  runs at the eval script's start-up. If the measured cold start does not
+  fit 20 minutes, `platform` may raise the limit to 30 minutes at the
+  owner's word.
 - **Contract tests:**
   - C-007's examples against both the real `c007` module and the fake
     (R-089);
@@ -517,8 +524,9 @@ and names its requirements.
 | What | Whose | Needed by |
 | --- | --- | --- |
 | S-24, the additions to C-005 and C-010 | `evals`, the owner in its chat | T-06 |
-| The eval job's image pull from `images.lock`, and its time limits of 45 and 60 minutes | `platform`, the owner in its chat | T-06 |
-| An embedding cache between eval runs (OQ-035) | `platform` | Not needed; it saves units |
+| The eval job's time limits of 45 and 60 minutes (the image pull is `evals`' install step under S-24) | `platform`, the owner in its chat | T-06 |
+| An embedding and database cache between runs, a `cache` field in C-001 (OQ-035) | `platform`, the owner, every C-001 consumer | Not needed; the design works without it. The measured cold start and units are its evidence |
+| A tests-job limit of 30 minutes, if the measured cold start needs it (OQ-037) | `platform`, the owner | T-02, only if measured |
 | The promoted ref and `promote` (OQ-088) | `platform` stage 2 | T-15 |
 | A cluster target in C-001, or C-008 carrying the services (OQ-090) | `platform`, every C-001 consumer | T-15 |
 | C-013 allowing the chat app's origin | `platform`, `site` | T-13 |
@@ -530,5 +538,6 @@ until D-022 allows it, or the owner amends it.
 
 ## Open questions
 
-See ../OPEN_QUESTIONS.md. New with this design: OQ-037, where the
-integration tests against a real Odoo run.
+See ../OPEN_QUESTIONS.md. OQ-037, where the integration tests against a
+real Odoo run, was raised with this design and answered by `platform` the
+same day.
