@@ -44,9 +44,27 @@ func TestR004ChangeInSharedCodeTouchesEveryProject(t *testing.T) {
 		"platform/go.mod",
 		"platform/go.sum",
 		"evals/harness/requirements.lock",
-		".github/workflows/gate.yml",
 	} {
 		t.Run(p, func(t *testing.T) { check(t, []string{p}, every) })
+	}
+}
+
+// TestR004WorkflowChangesTouchPlatformOnly proves OQ-087: a change under
+// .github/ (the gate's workflows, platform's actions) touches platform alone,
+// whose tests check the workflows, and no other project's tests or eval run;
+// with it in the same change, a project's own folder still touches that
+// project.
+func TestR004WorkflowChangesTouchPlatformOnly(t *testing.T) {
+	for _, p := range []string{".github/workflows/gate.yml", ".github/workflows/release.yml", ".github/actions/setup-platformctl/action.yml"} {
+		t.Run(p, func(t *testing.T) { check(t, []string{p}, []string{"platform"}) })
+	}
+	check(t, []string{".github/workflows/gate.yml", "ask-boris/app.py"}, []string{"ask-boris", "platform"})
+	if got := Projects([]string{".github/workflows/gate.yml"}, []string{"ask-boris", "evals"}); len(got) != 0 {
+		t.Errorf("without a platform project: %v", got)
+	}
+	if got := ProjectsWithBuildPaths([]string{"platform/config/models.yaml", ".github/workflows/gate.yml"}, projects,
+		map[string][]string{"ask-boris": {"platform/config/**"}}); !slices.Equal(got, []string{"ask-boris", "platform"}) {
+		t.Errorf("build paths with a workflow change: %v", got)
 	}
 }
 
