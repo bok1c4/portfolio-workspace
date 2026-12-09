@@ -4,6 +4,9 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-09
 
+- Proposed: amendment S-19, from OQ-067: the CVs name odoo-copilot (in
+  build) and what comes next in the workspace, list the hosting providers
+  used, and drop cross-shop.
 - Changed: S-16's `/privacy` text also names the question rewritten for
   searching, which may repeat words of earlier questions in the same
   conversation, at the owner's word ("Add the line"); C-006 1.1's fixes
