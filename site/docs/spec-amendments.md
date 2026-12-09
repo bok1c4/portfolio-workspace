@@ -889,7 +889,8 @@ to `/ask` beside its page, as the rule allows for a demo; no other card changes.
 
 ## S-17: five CVs, the AI one at `/resume`; the hero follows it
 
-- Status: Proposed 2026-12-09, from OQ-065. For the owner's approval, the role line's wording included.
+- Status: Approved 2026-12-09, by the owner in the site session's chat ("Approve S-17"), with the proposed second
+  line, from OQ-065.
 - Asked: by the owner in the CV-rework session's chat on 2026-12-09, relayed: "okay we should update the cv's on
   bok1c4.com", then, choosing what the site serves, "AI first, all five (Recommended)": `/resume` shows the AI and
   forward deployed version, and all five (AI, systems, backend, full stack, web) are offered as PDF downloads. The five
@@ -934,7 +935,7 @@ to `/ask` beside its page, as the rule allows for a demo; no other card changes.
 **R-002, the role line** (changed, from S-5): the hero, the page title and the sharing image follow the AI CV.
 
 - Tagline: "Software Engineer · AI Engineer · Forward Deployed Engineer".
-- The hero's second line, proposed for the owner's approval: "For AI engineer and forward deployed engineer roles ·
+- The hero's second line, approved by the owner: "For AI engineer and forward deployed engineer roles ·
   also systems, backend and full-stack".
 - Acceptance (changed): given the hero, its tagline equals `/resume`'s headline.
 

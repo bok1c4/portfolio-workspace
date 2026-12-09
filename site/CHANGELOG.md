@@ -4,6 +4,8 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-09
 
+- Decided: amendment S-17 approved by the owner in chat ("Approve S-17"),
+  with the proposed second line; OQ-065 resolved.
 - Proposed: amendment S-17, from OQ-065: five CVs, the AI and forward deployed
   one at `/resume`, all five as one-page PDFs; the hero follows it; the
   workspace counts recounted at build.
