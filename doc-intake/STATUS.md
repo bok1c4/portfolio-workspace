@@ -1,29 +1,49 @@
 # Status: doc-intake
 
 - Last updated: 2026-12-09
-- Phase: Spec draft
+- Phase: Spec
 
 | Gate | State |
 | --- | --- |
 | Brief | Approved 2026-12-08 |
-| Spec | Draft awaiting owner review |
-| Design document | Blocked on approved spec |
-| Code | Blocked on approved design and D-022 build order |
+| Spec | Draft, not approved |
+| Design document | Not started (blocked on approved spec) |
+| Code | None (blocked on approved design document) |
 | Eval set and published result | None |
 | Live deployment | None |
 
-The owner approved one step for writes (OQ-017, pull requests #323 and
-#325). Pull request #278 applied P-001 to P-003. D-049 already governs
-stored text, SQ-016 records Railway for the backend, and the Site demo
-link contract remains for its later slice.
+## Now
 
-C-007 and C-008 v0.3 are registered (pull request #333) and Proposed.
-C-007 activation requires the approved Doc Intake spec (D-069). C-008
-requires Platform's approved spec. Draft creation also depends on the
-Odoo demo being deployed and the retention and reset behavior in OQ-023.
+SPEC.md is a draft for the owner: 62 requirements in the form of
+../shared/CONVENTIONS.md, written from the approved brief and from
+`odoo-copilot`'s contract files for C-007 and C-008 at version 0.3. It
+replaces a first draft of twelve requirements written the same day.
 
-The draft takes up the review queue, model accounting, refusal handling,
-rounding, seed data, readiness and publication. Open items for review
-include the eval output agreement and gate numbers (OQ-021 and OQ-022),
-C-011 consumer agreement (OQ-011), seed contents (OQ-020), and operating
-budget and publication (OQ-024).
+Five choices in it are the owner's, listed at its end under "Decisions for
+the owner": where a visitor's corrections are kept and how long a review
+item lives (OQ-023), the eval cases and thresholds (OQ-022), what counts as
+one question (OQ-018), the memory budget (OQ-024) and the time limit of a
+read.
+
+Since the brief was approved, three things it left open were settled, and
+the brief is not edited for them: one approval step (OQ-017, the owner's
+"One step", 2026-12-09); P-001 to P-003 applied on 2026-12-08 (D-049, SQ-016,
+D-075); and C-007 and C-008 now have files, both Proposed.
+
+## Next
+
+The owner's answers to the five choices, the coordinating session's review,
+then the owner's approval of the spec. With that approval C-007 becomes
+Active (D-069).
+
+## Blocked on
+
+- For the eval set to run: an addition to C-005 and C-010 for extracted
+  fields, to agree with `evals` (OQ-021, P-004).
+- For step 1: `platform`'s confirmation that an image passes through the
+  gateway (C-009, C009-6; OQ-011).
+- For step 2: the link from the site, in the site's slice for demos
+  (D-075).
+- For step 3: C-008 Active, and the Odoo demo with this project's database
+  on the stage 2 cluster.
+- For the build: D-022.

@@ -1,17 +1,35 @@
 # Changelog: doc-intake
 
-## 2026-12-09 — Spec draft
-
-- Reconciled the stored-text decision and review-page ownership with #278,
-  the single approval step with #323 and #325, and the Proposed status of
-  C-007 and C-008 v0.3 with #333.
-- Drafted R-001 to R-012 from the approved brief and documented the
-  remaining consumer agreements and verification gaps.
-
 Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-09
 
+- Changed: SPEC.md rewritten as a draft for the owner, in the form of
+  ../shared/CONVENTIONS.md: 62 requirements, each with one behaviour, a
+  "Why" and given/when/then acceptance, an eval plan with a thresholds
+  table, and the interfaces checked against C-007 and C-008 version 0.3. It
+  replaces the first draft below and renumbers it, which was never approved:
+  R-001 became R-001 to R-005; R-002, R-010 to R-015; R-003, R-016 to R-018
+  and R-065; R-004, R-020 to R-026; R-005, R-030 to R-033; R-006, R-034 to
+  R-037; R-007, R-038 to R-040; R-008, R-027, R-041 and R-042; R-009, R-006;
+  R-010, R-050 to R-054; R-011, R-055 to R-057 and R-070 to R-077; R-012,
+  R-029 and R-060 to R-066. R-043 is new.
+- Changed: the draft no longer blocks a retry after a reset and asks no
+  change of C-007. It keeps a visitor's corrections out of this project's
+  servers, as the recommended answer to OQ-023. The other way, with P-005
+  and P-006, stays open for the owner.
+- Changed: OPEN_QUESTIONS.md. OQ-022 to OQ-024 reworded with a
+  recommendation each; OQ-025 added (what a read costs); notes on OQ-011,
+  OQ-018, OQ-020 and OQ-021; P-004 to P-006 put in the template's form.
+  P-003's status corrected: it was applied as D-075.
+- Changed: STATUS.md back to the template the site reads: the phase is
+  "Spec", with "Now", "Next" and "Blocked on".
+- Removed: the "Checkpoint" note the first draft added to BRIEF.md. The
+  brief is approved and is unchanged from 2026-12-08; what was settled
+  since is in STATUS.md.
+- Added: a first draft of SPEC.md, R-001 to R-012, with OQ-022 to OQ-024
+  and P-004 to P-006, written with another tool on the owner's instruction
+  (workspace pull request 347).
 - Decided: OQ-017, one approval step. The owner's "One step", given in the
   `odoo-copilot` session's chat for its OQ-026 and relayed by the
   coordinating session: the reviewer's acceptance in this project's queue is
