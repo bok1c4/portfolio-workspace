@@ -12,6 +12,11 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 - Proposed: amendment S-15, from OQ-063: a line in the hero, with a link to
   `/ask`, says an agent answers questions about the owner's work, and
   ask-boris's card in Work links to `/ask`; wording for the owner.
+- Decided: amendment S-14 approved by the owner in chat ("Approve S-14");
+  OQ-062 resolved; the site agrees to C-006 1.0 and reads it at that
+  version.
+- Proposed: amendment S-14, from OQ-062: the site reads C-006 at version
+  1.0, which settles its last open point on the contract (waiting times).
 - Decided: amendment S-13 approved by the owner in chat ("Approve S-13");
   OQ-061 resolved; built in `bok1c4/prtf` pull request 62.
 - Proposed: amendment S-13, from OQ-061: the link to `/ask` stands in
