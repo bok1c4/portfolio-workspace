@@ -205,6 +205,17 @@ Three things follow from that rule:
 
   Which Python version the gate's eval job uses is not fixed yet, and a
   lock of built packages depends on it (evals P-010, for `platform`).
+- **C-005** gained a second way to find a project's folder on 2026-12-09
+  (evals amendment S-27, for platform's ADR-0011). A project that keeps
+  one description per service is found by the folder holding its `SPEC.md`,
+  with the descriptions one folder down (C005-1). Its eval command sits in
+  one description, runs from that folder and is written as before, and its
+  eval set, package and `requirements.lock` stay in that folder, never in a
+  part (C005-10). Approved by the owner in the `evals` session ("Approve
+  C-005 addition") and agreed by `ask-boris`, `odoo-copilot` and
+  `doc-intake`; a project with one description is read as before, so the
+  version is kept. No project splits its description until the harness
+  change and platform's build of ADR-0011 are on `main` (platform OQ-095).
 - **C-002** does not list `site` as a consumer since 2026-12-06: the site
   runs no server code and sends no telemetry (D-067; site SPEC.md R-060;
   site P-009). Its file stands at version 1.0 since 2026-12-07: the
