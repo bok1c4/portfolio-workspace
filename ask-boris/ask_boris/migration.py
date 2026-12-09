@@ -19,8 +19,8 @@ The question log (`question_log` and `purge_question_log()`) is design
 task T-22 (docs/design.md, "Data"; S-71, S-72; SPEC.md R-048). The serving
 role may add an entry and run the purge, and nothing else: it cannot read,
 change or delete an entry. The purge runs with the writer role's rights
-(`security definer`) and removes every entry whose hour is 13 days old or
-more.
+(`security definer`) and removes every entry whose hour is 12 days old or
+more (S-73).
 """
 
 from ask_boris.day_numbers import RANGES, WRITTEN_KINDS
@@ -154,8 +154,9 @@ STATEMENTS = (
     )
     """,
     "create index if not exists question_log_asked_hour on question_log (asked_hour)",
-    # S-72: an entry whose hour is 13 days old or more is removed; the hour
-    # is cut down, so a daily purge keeps every entry under 14 days.
+    # S-72, S-73: an entry whose hour is 12 days old or more is removed; the
+    # hour is cut down, so a daily purge, even a day late, keeps every entry
+    # under 14 days.
     f"""
     create or replace function purge_question_log() returns integer
     language sql security definer

@@ -14,8 +14,9 @@ of one, an earlier turn's text, or anything that identifies the visitor.
 The log is on only when `QUESTION_LOG` is exactly `on` and
 `PLATFORM_ENVIRONMENT` is `production` (`is_on`). The service writes an
 entry with the day's counts (ask_boris.service); every write, the release
-and the daily purge remove entries whose hour is 13 days old or more, so
-none outlives 14 days.
+and the daily purge remove entries whose hour is 12 days old or more, so
+none outlives 14 days, even when one daily run is a day late or dropped
+(S-73).
 
     python -m ask_boris.question_log list [--days N]
     python -m ask_boris.question_log delete --id ID
@@ -44,10 +45,11 @@ from typing import TextIO
 ENVIRONMENT = "production"
 SWITCH = "QUESTION_LOG"
 WRITER_KEY = "DATABASE_WRITER_URL"
-# S-72: every purge removes an entry whose hour is 13 days old or more. The
-# hour is cut down, so a purge at least once a day removes every entry
-# between 13 and 14 days after it was written, never later.
-PURGE_AFTER = timedelta(days=13)
+# S-72, S-73: every purge removes an entry whose hour is 12 days old or
+# more. The hour is cut down, so a daily purge removes every entry at most
+# 13 days after it was written, and one run a day late or dropped still
+# keeps it under 14 (C-011, rule C011-23).
+PURGE_AFTER = timedelta(days=12)
 CI_VARIABLES = ("CI", "GITHUB_ACTIONS")
 DONE, FAILED, NOT_STARTED = 0, 1, 2
 
@@ -186,7 +188,7 @@ def _parser() -> argparse.ArgumentParser:
     deleting.add_argument("--matching", help="text the entry holds")
     deleting.add_argument("--day", type=date.fromisoformat, help="YYYY-MM-DD, the day asked")
     deleting.add_argument("--yes", action="store_true", help="delete what --matching shows")
-    commands.add_parser("purge", help="remove entries 13 days old or more; print the count")
+    commands.add_parser("purge", help="remove entries 12 days old or more; print the count")
     return parser
 
 

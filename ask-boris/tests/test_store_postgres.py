@@ -345,16 +345,16 @@ def test_r048_s71_only_the_writer_and_the_serving_role_may_run_the_purge(databas
     assert sorted(row[0]) == sorted([postgres_database.WRITER, postgres_database.SERVING])
 
 
-def test_r048_s72_the_serving_roles_purge_removes_entries_13_days_old(database):
+def test_r048_s73_the_serving_roles_purge_removes_entries_12_days_old(database):
     with PostgresStore(database.writer).opened() as writer:
-        writer.log_question(_entry("young", hour=_hour(days_ago=12)))
+        writer.log_question(_entry("young", hour=_hour(days_ago=11)))
     # An old entry put there directly, as if no purge had run for days.
     with psycopg.connect(database.admin, autocommit=True) as connection:
         connection.execute(
             f"insert into {postgres_database.SCHEMA}.question_log (asked_hour, question, "
             "result_kind, result_text, cited_links, earlier_turns, index_version) "
             "values (%s, 'old', 'answered', 'x', '{}', 0, 'v1')",
-            (_hour(days_ago=13),),
+            (_hour(days_ago=12),),
         )
     with PostgresStore(database.serving).opened() as serving:
         assert serving.purge_question_log() == 1

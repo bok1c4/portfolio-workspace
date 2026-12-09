@@ -166,7 +166,7 @@ class IndexStore(Protocol):
         ...
 
     def purge_question_log(self) -> int:
-        """Remove every entry whose hour is 13 days old or more; how many."""
+        """Remove every entry whose hour is 12 days old or more; how many."""
         ...
 
     def logged_questions(self, *, since: datetime) -> list[question_log.Logged]:

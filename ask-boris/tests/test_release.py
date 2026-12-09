@@ -413,7 +413,7 @@ def test_r048_s71_the_release_purges_the_question_log_and_says_how_many(project)
         question_log.Logged(
             id="old",
             entry=question_log.Entry(
-                asked_hour=hour - timedelta(days=13),
+                asked_hour=hour - timedelta(days=12),
                 question="old",
                 rewritten=None,
                 result_kind="answered",

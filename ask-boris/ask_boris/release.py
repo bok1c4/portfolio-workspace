@@ -27,8 +27,8 @@ In this order, stopping at the first failure:
 6. Update: the index updater, which embeds only what is missing,
    completes the version and removes old versions (R-019, R-047).
 7. Question log: the purge, as the writer role, so a deploy removes
-   entries 13 days old or more even when no question came (R-048; S-71,
-   S-72). It reads no entry.
+   entries 12 days old or more even when no question came (R-048; S-71,
+   S-72, S-73). It reads no entry.
 8. Report: one line per step. Never a setting's value, an address or a
    passage's text.
 

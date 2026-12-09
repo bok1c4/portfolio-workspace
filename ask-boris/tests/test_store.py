@@ -498,12 +498,12 @@ def test_r048_a_logged_question_is_read_back_with_exactly_its_fields(new_store):
     assert logged.id
 
 
-def test_r048_s72_an_entry_13_days_old_is_purged_and_a_younger_one_kept(new_store):
+def test_r048_s73_an_entry_12_days_old_is_purged_and_a_younger_one_kept(new_store):
     store = new_store()
-    old = _this_hour() - timedelta(days=13)
-    young = _this_hour() - timedelta(days=12, hours=23)
+    old = _this_hour() - timedelta(days=12)
+    young = _this_hour() - timedelta(days=11, hours=23)
     store.log_question(_entry(young, "young"))
-    # Writing an entry purges: one 13 days old is gone at once (S-72).
+    # Writing an entry purges: one 12 days old is gone at once (S-72, S-73).
     store.log_question(_entry(old, "old"))
     kept = store.logged_questions(since=old - timedelta(days=1))
     assert [k.entry.question for k in kept] == ["young"]

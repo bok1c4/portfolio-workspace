@@ -4,6 +4,10 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-09
 
+- Changed: amendment S-73, approved by the owner in chat ("Approve S-73"):
+  the question log's purge removes entries 12 days old, not 13, so a daily
+  run a day late or one dropped still keeps every entry under 14 days
+  (C-011, rule C011-23). Applied in T-22 before it merged.
 - Added: the question log, built and switched off (design task T-22;
   R-048; S-70 to S-72).
   - `ask_boris/question_log.py`: the entry (exactly R-048's fields, the

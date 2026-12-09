@@ -221,3 +221,23 @@ def test_r044_r048_an_unexpected_fault_is_named_by_its_kind_only():
     status, out, err, _ = _run(["purge"], opener=opener)
     assert status == 1 and "RuntimeError" in err
     assert "not-a-real-password" not in out + err and "192.0.2.10" not in out + err
+
+
+def test_r048_s73_the_purge_keeps_14_days_when_one_daily_run_is_a_day_late():
+    # C-011, rule C011-23: a run up to a day late still keeps the promise.
+    asked = datetime(2026, 12, 1, 10, 59, tzinfo=UTC)
+    hour = question_log.entry(
+        at=asked,
+        question="q",
+        rewritten=None,
+        result_kind="answered",
+        result_text="x",
+        cited_links=(),
+        earlier_turns=0,
+        index_version="v1",
+    ).asked_hour
+    # Daily runs at 00:05 UTC; the first that removes it, and the next one.
+    runs = [datetime(2026, 12, d, 0, 5, tzinfo=UTC) for d in range(2, 20)]
+    first = next(run for run in runs if question_log.expired(hour, run))
+    assert first - asked <= timedelta(days=13)
+    assert first + timedelta(days=1) - asked < timedelta(days=14)

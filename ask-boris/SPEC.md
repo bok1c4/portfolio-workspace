@@ -52,7 +52,10 @@
   R-026's second criterion and R-048's second; 2026-12-09, change S-72,
   approved by the owner in chat, from the review of the question log:
   every entry is deleted within 14 days on a quiet site too, and the owner
-  deletes an entry on request. It changes R-048
+  deletes an entry on request. It changes R-048; 2026-12-09, change S-73,
+  approved by the owner in chat: the purge removes entries 12 days old,
+  not 13, so a daily run a day late still keeps the 14 days. It changes
+  R-048's purge criterion
 
 Approved by the owner in chat on 2026-12-04. The approval covers the
 starting values and the points marked "proposed here", listed at the end.
@@ -682,9 +685,9 @@ own.
     with exactly the fields above, and none holds the address or a hash
     of it. A question on which no model call was answered writes no entry
     (S-71).
-  - Given an entry whose hour is 13 days old or more, when the daily
+  - Given an entry whose hour is 12 days old or more, when the daily
     purge, a write or a release runs, then it is gone, and no younger
-    entry is (S-72).
+    entry is (S-72, S-73).
   - Given an entry, when the owner deletes it by its id, or by text it
     holds and its day with confirmation, then it is gone and no other
     entry is (S-72).
@@ -1373,7 +1376,7 @@ approved and before the code, and each names its requirement.
 | R-045 No model is named in production | `test_r045_...` in `tests/test_pipeline.py` | In part: through platform's library against its fakes, set to production, no call names a model. The service's production configuration is T-10 and T-14 |
 | R-046 A fake of the service for the site | `test_r046_...` in `tests/test_fake_service.py` | In part: the fake returns each of the seven results from its written list and the answer of the ready check (S-29), calls no model and listens on the loopback address only; nothing else in the package imports it; it refuses what the checks of R-011 and R-038 refuse, and a question that begins like one of its list and is not on it; it loads nothing beyond Python's standard library, and started with a delay it answers the ready check or every question no sooner (S-34). That the deployed service treats the fake's questions as ordinary ones is proven with the HTTP layer (T-10). Its form is to be agreed with `site` (OQ-045) |
 | R-047 Old index versions are removed | `test_r047_...` in `tests/test_updater.py`, `tests/test_store.py`, `tests/test_store_postgres.py`, `tests/test_retriever.py`, `tests/test_service.py` and `tests/test_release.py` | In part: all five criteria on the in-memory store (OQ-059), and what removal needs of a store on both stores; a question's retrieval records the day (S-31), which the serving role may do. In production the release command removes them after a completed update and never after a failed one (T-21, S-68); it has not run in production |
-| R-048 The question log | `test_r048_...` in `tests/test_question_log.py`, `tests/test_store.py`, `tests/test_store_postgres.py`, `tests/test_service.py`, `tests/test_serve.py`, `tests/test_release.py` and `tests/test_pipeline.py` | Built (T-22), off: an entry holds exactly R-048's fields, is written with the day's counts only when a model call was answered, and a failed write changes nothing the visitor sees; the switch is on only for exactly `on` in production; the serving role may insert and purge and do nothing else; every purge removes entries 13 days old or more, with each entry, each release and the owner's `purge`; the owner lists and deletes entries, and the command refuses CI. Not yet: platform's daily purge job, and the log switched on, which waits on the site's pages and the owner's word |
+| R-048 The question log | `test_r048_...` in `tests/test_question_log.py`, `tests/test_store.py`, `tests/test_store_postgres.py`, `tests/test_service.py`, `tests/test_serve.py`, `tests/test_release.py` and `tests/test_pipeline.py` | Built (T-22), off: an entry holds exactly R-048's fields, is written with the day's counts only when a model call was answered, and a failed write changes nothing the visitor sees; the switch is on only for exactly `on` in production; the serving role may insert and purge and do nothing else; every purge removes entries 12 days old or more (S-73), with each entry, each release and the owner's `purge`; the owner lists and deletes entries, and the command refuses CI. Not yet: platform's daily purge job, and the log switched on, which waits on the site's pages and the owner's word |
 
 ## Open questions
 
