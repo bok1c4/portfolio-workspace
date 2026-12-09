@@ -1,0 +1,23 @@
+# Sealed Secrets (D-030), pinned: the release's own manifest, with a memory
+# limit (R-065) and the key's renewal turned off (design decision (f)): one
+# sealing key for the life of the cluster, so one backup stays good (R-067).
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+# upstream/controller.yaml is the release's own, kept in the repository and
+# checked against platform/cluster/vendor.sha256 (scripts/cluster-vendor.sh).
+resources:
+  - upstream/controller.yaml
+images:
+  - name: docker.io/bitnami/sealed-secrets-controller # 0.41.2
+    digest: sha256:e63ec6ec2b12a471bf781081bd370a93ca7b7b3999e5b9243341379aeb801d0b
+patches:
+  - target: {kind: Deployment, name: sealed-secrets-controller}
+    patch: |
+      - op: replace
+        path: /spec/template/spec/containers/0/args
+        value: ["--key-renew-period=0"]
+      - op: add
+        path: /spec/template/spec/containers/0/resources
+        value:
+          requests: {cpu: 10m, memory: 32Mi}
+          limits: {memory: 64Mi}

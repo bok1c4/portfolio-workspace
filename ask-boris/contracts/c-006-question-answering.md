@@ -5,7 +5,7 @@ what it gets back.
 
 - Contract: C-006, "Question answering: a question in, an answer with
   citations out" (../../shared/CONTRACTS.md)
-- Version: 0.6
+- Version: 1.0
 - Status in the register: **Active since 2026-12-06 (D-069)**, when the
   site's spec was approved and agreed to version 0.5. This file is the
   schema the register's "Schema location" column points to (P-006 in
@@ -44,6 +44,13 @@ what it gets back.
   note that the contract waited on the site's agreement is replaced, three
   settled rows leave "Open points", and C006-2 says "the site's origin"
   where it still said "one of the site's origins".
+- Amended: 2026-12-09, version 1.0, approved by the owner in chat ("Approve
+  C-006 1.0") and agreed by `site` (its amendment S-14, approved by the
+  owner, workspace pull request 312). The service was first deployed to
+  production on 2026-12-09, so the contract becomes `1.0` as "Versioning"
+  said it would. No rule changes its meaning: a page that met version 0.6
+  meets 1.0. C006-4 gives the measured wake time, and "The interface at a
+  glance", "Versioning" and "Open points" say what is settled.
 
 ## Purpose
 
@@ -94,8 +101,11 @@ GET  {base}/v1/ready
 POST {base}/v1/questions
 ```
 
-`{base}` is the service's public address. Its value is not fixed yet
-(ask-boris OQ-032).
+`{base}` is the service's public address. It is configuration of the
+site, as the site's origin is configuration of the service (C006-2).
+Today it is the address Railway gives the service; whether the owner's
+domain is put in front of it is open (ask-boris OQ-032). Changing it
+changes no rule.
 
 A question:
 
@@ -167,8 +177,13 @@ The service sets no cookie and the page MUST NOT send credentials.
 **C006-4. Ready.** (R-015)
 `GET /v1/ready` answers `200` with `{"ready": true}` once the service is
 awake. It calls no model, counts nothing and reads no database (S-29).
-The service sleeps when idle (D-041), so the first answer after a quiet
-period can take longer; how long is not measured (ask-boris OQ-023).
+The service sleeps when idle (D-041), so the first answer after a
+quiet period takes longer. Measured on 2026-12-09 in production (ask-boris
+T-15): a sleeping service answered the ready check in about 4 seconds
+(3.79, twice), against under 0.2 seconds awake, and a question sent to a
+sleeping service was answered in about 17 seconds, waking included. These
+are readings, not limits. The limit is R-043's: 30 seconds for 95 in 100,
+measured from telemetry.
 - Ready does not say that a question can be answered: while the index
   lacks the version the service was built for, or the database cannot be
   reached, a question is answered `unavailable` (C006-8).
@@ -334,10 +349,9 @@ before answering.
 ## Versioning
 
 - The contract version is `major.minor`, at the top of this file. The
-  contract became Active at version 0.5 on 2026-12-06 (D-069). It stays
-  `0.x` until the service is first deployed to production (R-039), and
-  becomes `1.0` with that deploy. The path's `/v1` follows the major
-  number from `1.0` on.
+  contract became Active at version 0.5 on 2026-12-06 (D-069) and became
+  `1.0` on 2026-12-09, with the service's first production deploy
+  (R-039). The path's `/v1` follows the major number.
 - Below `1.0`, every change raises the minor number, even one a
   conforming page would fail after.
 - From `1.0`, a change a conforming page would fail after raises the
@@ -355,9 +369,8 @@ before answering.
 
 | Point | Question |
 | --- | --- |
-| The service's public address | ask-boris OQ-032 |
-| The header from which the service reads the visitor's address on its host | ask-boris OQ-020; platform task T-03 |
-| How long a sleeping service takes to answer the ready check | ask-boris OQ-023 |
+| Whether the owner's domain is put in front of the service's Railway address | ask-boris OQ-032 |
+| The header from which the service reads the visitor's address, for a visitor on IPv6 | ask-boris OQ-020 |
 
 ## Sources
 
