@@ -556,7 +556,7 @@ what the setup guide describes (G-5).
 #### R-060: The seed is repeatable
 
 - Requirement: The seed generator shall produce the same records from the
-  same reset day.
+  same reset day, without calling a model.
 - Why: G-6; eval cases need fixed expected values.
 - Acceptance:
   - Given one reset day, when the seed is generated twice, then the two
@@ -1088,11 +1088,13 @@ requirements.
 
 - Requirement: The project's services on the cluster shall run in their own
   namespace, with these limits:
-  - network access for the backend only to Odoo, the project's Postgres,
-    the model gateway, platform's count store and the telemetry collector.
-    The reset job reaches only Odoo and Postgres. The index-build job reaches
-    Odoo, Postgres and the gateway, and the count store only if C-009
-    requires it for production embedding calls, as `platform` states;
+  - network access, for the backend and the index-build job, only to Odoo,
+    the project's Postgres, the model gateway, platform's count store and
+    the telemetry collector. Platform's library reserves every model call,
+    embeddings included, in the count store (C009-8, C009-12; `platform`
+    OQ-088 (j) and OQ-090 (b));
+  - network access, for the reset job, only to Odoo, the project's Postgres
+    and the telemetry collector. The seed generator calls no model;
   - no rights on the cluster's API beyond creating its own reset jobs;
   - stated memory limits.
 - Why: the coordinating session's condition 2.
@@ -1174,8 +1176,7 @@ requirements.
     health, as a span with the units used, and as an alert to the owner on
     capped or failed.
   - **Keys and network:** the sealed production gateway key and this
-    project's database writer role. It reaches only Odoo, its Postgres and
-    the gateway.
+    project's database writer role. Its network is as R-122 states.
   - **Memory:** a limit of 384 MiB, which this project confirms (R-101).
 
 #### R-127: Readiness
