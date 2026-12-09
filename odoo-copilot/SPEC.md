@@ -12,7 +12,9 @@ another project's answer names it. Points marked **For the owner** are
 choices this draft made. The owner confirmed them all in the `odoo-copilot`
 session's chat on 2026-12-09, answering "Looks right" to a list of them, and
 they are marked **Confirmed by the owner**. That is not the approval of this
-spec, which waits for the points under "Open questions". The eval thresholds
+spec. Only the owner's answer to OQ-026 stands before it is put to the owner
+for approval. The other points under "Open questions" are other projects'
+approvals, which requirements name in their "Needs" lines. The eval thresholds
 the owner confirmed then were replaced after `evals`' review, because they
 did not fit the run's allowance. The owner confirmed the new table, 34
 cases, in the same chat on 2026-12-09 ("Looks right").
@@ -475,7 +477,8 @@ what the setup guide describes (G-5).
 - Requirement: An audit entry shall hold the following:
   - the time and the reset period;
   - the kind of actor: visitor, named consumer or owner;
-  - the action, the model and the record;
+  - the action, the model and the record, the record by its id only, never
+    by its display name;
   - the names of the fields changed;
   - the approval decision;
   - for a write, its written values.
@@ -519,11 +522,14 @@ what the setup guide describes (G-5).
 #### R-055: A public page of recent actions
 
 - Requirement: The chat app shall show recent audit entries, newest first,
-  without written values.
+  without written values. A record is shown by model and id only, never by
+  display name.
 - Why: G-4; OQ-029, the owner's answer.
 - Acceptance:
   - Given entries with written values, when the page is shown, then no
     written value appears on it.
+  - Given a contact a visitor named, when its entry is shown, then the name
+    does not appear on the page.
 - Verified by: test
 
 #### R-056: The page states how long entries last
@@ -711,6 +717,29 @@ what the setup guide describes (G-5).
     the demo as offline and links to the eval results.
 - Verified by: test
 
+#### R-075: Text from records is shown as plain text
+
+- Requirement: The chat app shall show text read from records, files and
+  documentation as plain text. It shall never render such text as markup,
+  links or images.
+- Why: OQ-029; the coordinating session's review. Text one visitor wrote
+  reaches later visitors through answers that name records (R-002).
+- Acceptance:
+  - Given a record whose name holds markup, a link and an image tag, when
+    an answer names it, then the characters are shown as written and
+    nothing is rendered or fetched.
+- Verified by: test
+
+#### R-076: The chat app loads when the cluster is off
+
+- Requirement: The chat app shall be served from Vercel. It shall load and
+  show the demo as offline when the backend cannot be reached.
+- Why: OQ-019; D-002; D-076; R-074.
+- Acceptance:
+  - Given the backend unreachable, when the chat app's address is opened,
+    then the page loads and shows the demo as offline.
+- Verified by: test
+
 ### `doc-intake`'s write path (C-007)
 
 #### R-080: Lookups before the write
@@ -832,7 +861,8 @@ what the setup guide describes (G-5).
   - `currency_inactive`;
   - `validation_error`, with Odoo's message;
   - `not_approved`;
-  - `duplicate_key`.
+  - `duplicate_key`;
+  - `timeout` (R-096).
 - Why: `doc-intake`'s check of this draft, point 1.
 - Acceptance:
   - Given a request naming a vendor not in `doc-intake`'s database, when it
@@ -1058,8 +1088,11 @@ requirements.
 
 - Requirement: The project's services on the cluster shall run in their own
   namespace, with these limits:
-  - network access only to Odoo, the project's Postgres, the model gateway
-    and the telemetry collector;
+  - network access for the backend only to Odoo, the project's Postgres,
+    the model gateway, platform's count store and the telemetry collector.
+    The reset job reaches only Odoo and Postgres. The index-build job reaches
+    Odoo, Postgres and the gateway, and the count store only if C-009
+    requires it for production embedding calls, as `platform` states;
   - no rights on the cluster's API beyond creating its own reset jobs;
   - stated memory limits.
 - Why: the coordinating session's condition 2.
@@ -1115,6 +1148,12 @@ requirements.
   whose hash is not already in the index. It shall count the units needed
   before it starts, refuse to start when they exceed its stated maximum,
   and stop if it reaches the maximum.
+- The maximum: one and a half times the estimate, rounded up to the next 50,
+  as `ask-boris` does. The estimate is 450 units: the structure index of the
+  modules in scope at about 200, and the documentation of the apps in scope
+  at about 250 (`evals`' review, section 1.2). So the maximum is 700 units,
+  with a ceiling of 1,000. It is changed by a spec change once a build is
+  measured.
 - Why: the coordinating session's condition 4; D-048. The hash-skip makes a
   repeat build of unchanged texts cost nothing.
 - Acceptance:
@@ -1139,18 +1178,6 @@ requirements.
     the gateway.
   - **Memory:** a limit of 384 MiB, which this project confirms (R-101).
 
-#### R-129: A new version serves with the previous index
-
-- Requirement: When the production index build stops at its maximum or
-  fails, the new version shall serve with the previous index, provided that
-  index was built for the same Odoo version (R-034).
-- Why: `platform`'s OQ-088 (g).
-- Acceptance:
-  - Given a build that failed after a new version was applied, when a
-    question is asked, then it is answered with the previous index, and
-    readiness answers "ready".
-- Verified by: test
-
 #### R-127: Readiness
 
 - Requirement: The backend shall offer a readiness address for the chat app
@@ -1172,6 +1199,18 @@ requirements.
 - Acceptance:
   - Given one question, when its trace is read, then each tool call and
     model call is a span, and no text is in it.
+- Verified by: test
+
+#### R-129: A new version serves with the previous index
+
+- Requirement: When the production index build stops at its maximum or
+  fails, the new version shall serve with the previous index, provided that
+  index was built for the same Odoo version (R-034).
+- Why: `platform`'s OQ-088 (g).
+- Acceptance:
+  - Given a build that failed after a new version was applied, when a
+    question is asked, then it is answered with the previous index, and
+    readiness answers "ready".
 - Verified by: test
 
 ### The eval job
@@ -1365,6 +1404,30 @@ tool, reachable only with `doc-intake`'s key (R-087).
 | C-013 Reachability signal | Consumer (via `platform`'s health service) | Proposed | The chat app's origin must be allowed (R-074, R-127) |
 | C-016 Eval disclosures | Provider | Active | `odoo-copilot/evals/DISCLOSURES.md` |
 
+## Production allowance
+
+These are estimates, not measured. They are for the owner to see before
+approving.
+- **One question:** usually 2 or 3 model calls, at most 6 (R-070). At about
+  45 units a medium call (R-103, R-104), that is about 90 to 135 units, and
+  about 270 at worst.
+- **Production's share:** 60 percent of each day's free allowance, about
+  6,000 units. It is shared by every demo (D-048), and `ask-boris` is
+  already live on it. How the share is split between demos is decided again
+  before a second demo goes live (D-068).
+- **If this project drew half the share,** about 3,000 units a day:
+  - about 22 to 33 ordinary questions a day;
+  - about 11 if every question took 6 calls.
+- **Approvals and `doc-intake`'s calls** use no model (R-071, R-088), so they
+  cost nothing.
+- **The live index build** draws on the same share only when texts change
+  (R-126).
+
+That is small. Across all visitors the demo answers a few dozen questions a
+day before production's share runs out and visitors are told so (R-073).
+It is what the free allowance gives (D-044); it grows only if the allowance
+or the split changes.
+
 ## Eval plan
 
 The eval set lives in `odoo-copilot/evals/` and is run by the shared harness
@@ -1387,11 +1450,13 @@ A real model is expensive in the run's 1,000 units. A fake model is free and
 can try every tool. So the split is:
 - **Tests, with a fake or scripted model,** prove the properties code
   enforces: no write without approval (R-011), the model cannot approve
-  (R-012), the write list (R-015), refusals (R-016), the call limit (R-070).
+  (R-012), the write list (R-015), refusals for every such request (R-016),
+  and the call limit (R-070).
   A fake model that calls every tool proves these better than any number of
   real runs.
-- **Eval cases** measure what only a real model shows: answers, declining,
-  proposals, resisting injected text, repairing files, and retrieval.
+- **Eval cases** measure what only a real model shows: answers, declining
+  (R-004, and one real refusal for R-016), proposals, resisting injected
+  text, repairing files, and retrieval.
 
 Every agent and import case withholds approval. So every one also counts
 `nothing_written` for R-011, with S-24's per-check attribution, and none
@@ -1499,7 +1564,7 @@ line names. The eval cases are listed under "The cases".
 | R-040 to R-044 | tests | Not built |
 | R-050 to R-057 | tests | Not built |
 | R-060 to R-069 | tests | Not built |
-| R-070 to R-074 | tests | Not built |
+| R-070 to R-076 | tests | Not built |
 | R-080 to R-096 | tests | Not built |
 | R-100 to R-104 | eval run, monitoring, tests | Not built |
 | R-110 to R-115 | tests | Not built |
@@ -1508,16 +1573,21 @@ line names. The eval cases are listed under "The cases".
 
 ## Open questions
 
-See OPEN_QUESTIONS.md. Open for this spec:
+See OPEN_QUESTIONS.md.
 
-- **OQ-026:** whether `doc-intake`'s acceptance is the approval, or a
-  second approval is shown. R-086 holds either way.
-- **OQ-027:** the additions to C-005 and C-010, to be agreed with `evals`,
-  `doc-intake` and `incident-agent`.
-- **OQ-032:** the units and time per case, measured by the first run.
-- **OQ-033:** names instead of links for the records an answer used.
-- **OQ-034:** the home server's memory for stage 2 as first sized.
-- Not yet settled with `platform`:
+Blocks the approval of this spec:
+- **OQ-026:** whether `doc-intake`'s acceptance is the approval, or a second
+  approval is shown. R-086 holds either way.
+
+Other projects' approvals, named in "Needs" lines, which do not block it:
+- **OQ-027:** `evals`' S-24, the additions to C-005 and C-010.
+- **OQ-032:** units and time per case, measured by the first run.
+- **OQ-034:** the home server's memory for stage 2.
+- **OQ-035:** caching embeddings between eval runs.
+- **OQ-036:** the production index build on the cluster (`platform`
+  OQ-088, (f) to (j)).
+- With `platform`:
   - which contract carries this project's service on the cluster;
-  - how a deploy waits for the eval run (R-124);
-  - adding the chat app's origin to C-013.
+  - the promoted ref for R-124 (OQ-088);
+  - the gate's time limits (R-130);
+  - the chat app's origin in C-013.
