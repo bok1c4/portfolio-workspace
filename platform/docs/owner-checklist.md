@@ -510,6 +510,13 @@ Design: design-databases.md. Development now; production at go-live.
       `production` environment. Then `shred -u platform/keys/LOCAL-SECRETS.txt`.
 - [ ] A production `NEON_API_KEY`, scoped to `portfolio-prod`, once the
       daily usage reading also reads production.
+- [ ] The daily purge of `ask-boris`'s question log (R-084, T-55): set the
+      repository variable `PLATFORM_QUESTION_LOG_PURGE_ENABLED` to `true`,
+      at the owner's word only. Its prerequisite is met: `ask-boris`'s
+      purge is on `main` and its release created the table (gate run
+      48365224517). Then start `daily` by hand once and check that the job
+      `question-log-purge` passed and its log holds the one line
+      "question_log purge: N removed" and no address or key.
 
 Not to be touched: the older project `shop` in the same Neon account. It
 is not part of this workspace.

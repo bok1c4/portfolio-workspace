@@ -52,6 +52,12 @@
 - Amended: 2026-12-09, amendment S-17, approved by the owner in chat:
   five CVs, the AI and forward deployed one at `/resume`, each one A4 page
   and offered as a PDF; the hero follows it (R-079, R-002, R-018)
+- Amended: 2026-12-09, amendment S-18, approved by the owner in chat:
+  the CVs list the workspace's projects by name, not the workspace, and
+  have no counts line (R-079)
+- Amended: 2026-12-09, amendment S-19, approved by the owner in chat:
+  the CVs name odoo-copilot (in build) and what comes next, the hosting
+  providers used, and no cross-shop (R-079)
 
 Drafted by the `site` project session on 2026-12-06 from BRIEF.md, from
 ../shared/DECISIONS.md and ../shared/CONTRACTS.md as they stand on that day,
@@ -1322,6 +1328,8 @@ Requirements R-070 to R-079, from docs/spec-amendments.md, S-2: every project th
   of the wording
 
 - **Changed by S-17 (approved 2026-12-09).** Where this differs, docs/spec-amendments.md, S-17, takes precedence: five CVs, the owner's accepted text of 2026-12-09, each one A4 page and offered as a PDF from `/resume`, which shows the AI and forward deployed one; sections headline, where and how, Summary, Skills, Experience, Projects, Education, Languages; no Fairphone fact beyond today's `data/experience.ts`; the workspace counts recounted at build.
+- **Changed by S-18 (approved 2026-12-09).** Where this differs, docs/spec-amendments.md, S-18, takes precedence: no CV has a portfolio-workspace entry or its counts line; ask-boris and platform are named, and the e-commerce platform, rpg-campaign-manager, Rootkit and fp-arena are on none.
+- **Changed by S-19 (approved 2026-12-09).** Where this differs, docs/spec-amendments.md, S-19, takes precedence: a CV may name a project in build, marked so, with its gate state of 2026-12-09, and a line of the projects next; no CV names cross-shop.
 
 ### R-080: A diagram opens full-window
 
