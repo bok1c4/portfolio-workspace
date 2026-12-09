@@ -216,6 +216,18 @@ Three things follow from that rule:
   belongs to a later slice of both projects. Whether a project's own
   operating numbers travel the same way is open (ask-boris OQ-027, site
   OQ-022).
+- **C-008** has no file yet and stays Proposed; nothing is built against it
+  (D-069). So that `platform`'s stage 2 design can plan for it, this is what
+  the definition will hold (odoo-copilot P-003, from its brief, approved on
+  2026-12-09): Odoo 20.0, Community edition, the newest stable release on
+  that day (odoo-copilot OQ-003, OQ-018); Odoo's own sample data plus a
+  generated fictional business; a database for each project (D-004); and a
+  reset to the seeded copy every night, early after many changes, at most
+  once an hour, and by hand (odoo-copilot OQ-008). `platform`'s stage 2
+  session has listed what the file must state for its task T-54
+  (odoo-copilot OPEN_QUESTIONS.md, the note on P-003). The file comes with
+  `odoo-copilot`'s spec. Whether `odoo-copilot`'s backend also runs on the
+  cluster, and by which contract, is open (odoo-copilot OQ-019, SQ-016).
 - **C-013** is the interface behind D-036. It is needed once stage 2 is
   set up, from 2026-12-09 (D-024 as amended; platform T-36 drafts it, and
   its P-024 asks for its registration).
