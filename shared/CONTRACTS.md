@@ -41,7 +41,7 @@ Three things follow from that rule:
 | C-004 | Fault injection: how a fault from the catalogue is triggered and recorded | platform | incident-agent | Not yet defined | Proposed | 2026-12-03 |
 | C-005 | Eval run: what a project hands the harness (eval set, the way to call the feature, thresholds) and the command and exit status it gets back | evals | ask-boris, odoo-copilot, doc-intake, incident-agent | `evals/contracts/c-005-eval-run.md` | Active | 2026-12-03 |
 | C-006 | Question answering: a question in, an answer with citations out | ask-boris | site | `ask-boris/contracts/c-006-question-answering.md` | Active | 2026-12-03 |
-| C-007 | Draft record creation through the MCP server's write tools | odoo-copilot | doc-intake | `odoo-copilot/contracts/c-007-draft-record-creation.md` | Proposed | 2026-12-03 |
+| C-007 | Draft record creation through the MCP server's write tools | odoo-copilot | doc-intake | `odoo-copilot/contracts/c-007-draft-record-creation.md` | Active | 2026-12-03 |
 | C-008 | Odoo demo definition: version, modules, seed data and reset job to run | odoo-copilot | platform | `odoo-copilot/contracts/c-008-odoo-demo-definition.md` | Proposed | 2026-12-03 |
 | C-009 | Model access: how a service calls a model through platform's client library, including the request's label and the limits that apply | platform | ask-boris, odoo-copilot, doc-intake, incident-agent, evals | `platform/contracts/c-009-model-access.md` | Active | 2026-12-03 |
 | C-010 | Eval result: the format of a result and where published results are read | evals | site | `evals/contracts/c-010-eval-result.md`, with its schema `c-010-eval-result.schema.json` and examples in `examples/c-010/` | Active | 2026-12-04 |
@@ -246,9 +246,9 @@ Three things follow from that rule:
   OQ-022).
 - **C-007** has its file since 2026-12-09, at version 0.3 (odoo-copilot
   P-006), written from `odoo-copilot`'s approved spec (R-080 to R-097) and
-  checked twice by `doc-intake`. It stays Proposed until `doc-intake`'s
-  approved spec refers to it (D-069); until then `doc-intake`'s agreement
-  is informal. It carries five tools for `doc-intake`'s key only, in
+  checked twice by `doc-intake`. Active since 2026-12-09 (D-069):
+  `doc-intake`'s spec, approved that day, refers to it at version 0.3 and
+  asks no change (its R-030 to R-043). It carries five tools for `doc-intake`'s key only, in
   `doc-intake`'s own database: three lookups, a status call and the
   creation of one draft vendor bill. The reviewer's acceptance in
   `doc-intake` is the approval, by the owner's decision of 2026-12-09
