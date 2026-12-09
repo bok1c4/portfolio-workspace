@@ -43,17 +43,20 @@ wording. The owner was then shown all eleven answers in chat and wrote
   expiry when there is no earlier unknown attempt. The exact ordinary
   expiry duration needs owner approval.
 
-  During an outage, hide existing corrections and freeze writes and
-  replay where the period cannot be verified. Require the provider to
-  bind write acceptance to an expected period atomically, record the
-  actual period for an accepted write, and expose durable evidence that
-  a specific period ended and its drafts were cleared, including early
-  resets and resets missed during an outage. Doc Intake needs a way to
-  clear its own correction data by the actual reset even during a
-  connectivity gap, or must prevent durable correction copies in the
-  queue from surviving that gap. Reconciliation after reconnect alone
-  does not satisfy D-049. Keep writes disabled until this can be proved.
-  P-006 tracks the proposed provider changes.
+  A verified change of period after reconnect can trigger queue cleanup
+  and prove the old Odoo drafts were cleared. During a partition, hiding
+  corrections and blocking writes or replay protects access. It cannot
+  prove physical deletion of queue copies at the reset.
+
+  **Retention choice for Boris under D-049.** Recommended: keep visitor
+  corrections out of durable queue storage before enabling Odoo writes.
+  Any transient correction state must also be cleared by reset or become
+  unrecoverable independently of reconnect. Alternatively, allow durable
+  queue storage only after a mechanism is proven to clear it by every
+  actual reset, including early resets during a partition. Deletion on
+  reconnect alone leaves a retention gap and would require a separate
+  owner amendment to D-049. Keep writes disabled until the chosen rule
+  passes the reset and outage checks.
 
 - **OQ-024** (2026-12-09) What Railway memory budget is allocated to the
   backend, and how are operating numbers published on the site? Confirm
@@ -134,9 +137,13 @@ wording. The owner was then shown all eleven answers in chat and wrote
   Status: Proposed. OQ-011 remains open.
 
 - **P-006** (2026-12-09) For Odoo Copilot and the coordinating session.
-  Agree how the provider proves the period of an attempted write and
-  reports completed resets, including early resets and resets missed
-  during an outage. Check whether a period identifier bound to write
-  acceptance and durable reset evidence can cover R-007 and R-012. C-007
-  v0.3 supplies a next-reset forecast, which cannot establish either fact.
+  Use the existing reset marker as the basis for a durable period
+  identifier. Propose an atomic expected-period check on both writes
+  and replays, identification of the actual accepted period in the
+  result, and durable completion evidence issued only after reseeding.
+  On reconnect the consumer needs to verify whether the attempted
+  period ended and the old drafts were cleared, including after early
+  or missed resets. This evidence concerns Odoo's data. Queue deletion
+  during a partition needs its own proof under OQ-023. C-007 v0.3
+  supplies a next-reset forecast.
   Status: Proposed. OQ-023 remains open.

@@ -197,8 +197,11 @@ A **reset period** ends when the intake Odoo database is reset.
   verify that scheduled and early resets clear submitted drafts and queue
   corrections even when Doc Intake cannot reach Odoo. After
   recovery, a stale item cannot reveal or resend those corrections.
-  A future reset timestamp or a healthy Odoo process does not prove that
-  a reset occurred or that corrections were removed (OQ-023, P-006).
+  Check provider completion after reseeding and verify queue retention
+  independently during the partition. Cleanup observed only after
+  reconnect is insufficient evidence of queue deletion by reset. A future
+  reset timestamp or a healthy Odoo process does not prove completion
+  (OQ-023, P-006).
   Inspect logs, traces and published eval output after a corrected write
   and a refusal. Neither exposes corrections, credentials or visitor
   network addresses. Eval fixtures and measurements contain synthetic
