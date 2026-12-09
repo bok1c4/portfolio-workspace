@@ -2,6 +2,13 @@
 
 Newest first. Format is described in ../shared/CONVENTIONS.md.
 
+## 2026-12-09
+
+- Proposed: amendment S-10, from OQ-058: an other repository's project page
+  shows R-077's parts taken from its README, with the README whole on a
+  page of its own, and its purpose from the README's first sentence; the
+  owner chose both in chat. T-31 waits for its approval.
+
 ## 2026-12-08
 
 - Decided: amendment S-9 approved by the owner in chat ("Approve S-9");

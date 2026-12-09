@@ -666,3 +666,55 @@ shows (R-019). Task T-36, built in `bok1c4/prtf` pull request 46.
 - Verified by: test. `tests/build/run-page.test.ts` in the site's
   repository checks all three; the third since `bok1c4/prtf` pull
   request 54.
+
+## S-10: an other repository's page shows R-077's parts, and its README whole on a page of its own
+
+- Status: Proposed 2026-12-09, from OQ-058, with the owner's two answers
+  given in the site session's chat the same day ("Parts, README linked";
+  "README's first sentence"). For the owner's approval.
+- Why: R-071 says an other repository's page shows its README whole; R-077,
+  from the same amendment S-2, says a project page shows only its six parts,
+  each taken from a named section of the README, and R-078 rule 3 allows it
+  nothing else. Both cannot hold on one page. R-077 also takes the
+  one-sentence purpose of an other repository from ask-boris's profile, and
+  the profile names six of the ten pinned repositories but not HTTP-Proxy,
+  Password-Manager, micro-http-server or Server-Client-Communication, so
+  their pages would open with no purpose.
+- Changes: R-071's requirement and its first criterion; the "Other
+  repository" column of R-077's table; adds one criterion to each. R-072
+  to R-076 and the workspace and Tokos columns hold as written.
+
+**R-071** (changed):
+
+- Requirement: For each repository of R-074, the site shall have a project
+  page with the parts of R-077, and a page of its own for each listed file:
+  the README whole at `/projects/<slug>/docs/readme`, and each other listed
+  document at its address (R-017).
+- Acceptance:
+  - Given a pinned repository, when its README's page is read, then every
+    heading, list item, table cell and code line of its README at that
+    commit is present in order (as R-010).
+  - Given a pinned repository, when its project page is read, then its
+    Documents part links the README's page first.
+  - The criteria on cross-shop's other files and on raw HTML hold as
+    written.
+
+**R-077, the "Other repository" column** (changed):
+
+| Part | Other repository |
+| --- | --- |
+| Name, one-sentence purpose | the first sentence of the README's "What it is"; with no such section, of the README's first section after its title |
+| What it is | README "What it is" |
+| Architecture | the README's diagrams: the first drawn, the others behind one toggle, as for a workspace project |
+| How it was built | README "How it works", without its diagrams, which are under Architecture |
+| Key decisions | README "Design decisions" |
+| Documents | the README's page first, then every other listed file, folded |
+
+- Acceptance (added to R-077):
+  - Given HTTP-Proxy, when its project page is read, then its first part
+    holds the first sentence of its README's "What it is", and its card in
+    Work holds the same sentence.
+  - Given PGPKeyTypeDetector, whose README has no "What it is", when its
+    project page is read, then it shows the name, the first sentence of
+    its "Overview", and the Documents part, and nothing else.
+- Verified by: test.
