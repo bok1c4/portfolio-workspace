@@ -10,7 +10,8 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
   now expanding"). "How I work" gains "Spec before code" and "Evaluate
   before shipping". No requirement changes: R-002's role line and R-079
   already follow the AI CV (S-17). Built in `bok1c4/prtf` pull request
-  70, open.
+  70, merged at the owner's word ("Merge #70") after its own checks
+  passed, and live.
 - Decided: amendment S-19 approved by the owner in chat, choosing "Approve S-19";
   OQ-067 resolved; cross-shop stays on the site ("Keep it on the site").
   Built with S-18 in `bok1c4/prtf` pull request 69, merged at the owner's
