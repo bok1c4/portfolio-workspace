@@ -8,6 +8,14 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
   development as a `data:` address (PNG and a degraded JPEG, 16 and 17
   units each); an `https` address is refused with HTTP 400 (OQ-094,
   C009-6, confirm run 48400943053).
+- Added: OQ-093, for the owner: a Railway service can serve code whose
+  eval run failed and whose release did not run (`api` serves 849fd38
+  with d92de7b's `ask-boris` change), with a proposed fix: a project
+  counts as touched since its last verified commit, not only since the
+  push's `before`. Nothing changed in production. Then, at the owner's
+  word ("Yes, draft it"), spec amendment S-19 (new R-085): a version is
+  verified for all it carries, and a sentence in R-004, R-005 and R-083.
+  Decided: the owner, in chat on 2026-12-09 ("Approve S-19").
 - Added: OQ-094 and the `image-check` job of `confirm.yml` with
   `scripts/live_image_check.py` and a synthetic A4 invoice in two forms:
   whether a full scanned page is read through the library (R-055,
