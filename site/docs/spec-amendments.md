@@ -999,7 +999,8 @@ before asking and on `/privacy`. Proposed, for the owner's approval:
 
 ## S-19: the CVs name the projects in build and the hosting used; cross-shop leaves them
 
-- Status: Proposed 2026-12-09, from OQ-067. For the owner's approval.
+- Status: Approved 2026-12-09, by the owner in the site session's chat ("Approve S-19"), from OQ-067. cross-shop stays
+  on the site: its Work card, its page and its pin (the owner: "Keep it on the site").
 - Asked: by the owner in the CV-rework session's chat on 2026-12-09, relayed: hosting providers on the CV ("AWS, Azure
   at university, Vercel and others"), odoo-copilot and the projects built in parallel mentioned, and cross-shop not
   ("cross shop was something for a searchapi that we have done for an interview so maybe we should not mention that").
