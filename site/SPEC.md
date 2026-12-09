@@ -40,6 +40,12 @@
   the service wakes is held and sent once
 - Amended: 2026-12-09, amendment S-13, approved by the owner in chat:
   R-077's first part also holds the link to a project's demo on the site
+- Amended: 2026-12-09, amendment S-14, approved by the owner in chat:
+  the site reads C-006 at version 1.0; its last open point, waiting
+  times, is settled
+- Amended: 2026-12-09, amendment S-15, approved by the owner in chat:
+  the hero says an agent answers questions about the owner's work, with a
+  link to `/ask`, and ask-boris's card links to `/ask` (R-002, R-078 rule 2)
 
 Drafted by the `site` project session on 2026-12-06 from BRIEF.md, from
 ../shared/DECISIONS.md and ../shared/CONTRACTS.md as they stand on that day,
@@ -196,6 +202,8 @@ slice 2, R-042 to R-058 to slice 3.
       `/ask`.
 
 - **Changed by S-4 (approved 2026-12-07).** Where this differs, docs/spec-amendments.md, S-4, takes precedence: every project in Work, grouped by category; the home page order is the hero, Work, Experience, About, Contact.
+
+- **Changed by S-15 (approved 2026-12-09).** Where this differs, docs/spec-amendments.md, S-15, takes precedence: the hero holds, before its buttons, the owner's approved line saying an agent answers questions about his work, and a link to `/ask` among its buttons; the home page sends nothing to the service.
 
 ### R-003: Projects list
 
@@ -1460,7 +1468,7 @@ Each with its entry in ../shared/CONTRACTS.md. No schema is repeated here.
 
 | Contract | Role | What the site uses it for | State |
 | --- | --- | --- | --- |
-| C-006 Question answering | Consumer | The "Ask" page (R-042 to R-058) | Active since 2026-12-06; read at version 0.6 (S-1) |
+| C-006 Question answering | Consumer | The "Ask" page (R-042 to R-058) | Active since 2026-12-06; read at version 1.0 (S-14; 0.6 by S-1 before) |
 | C-010 Eval result | Consumer | The eval pages (R-028 to R-041) | Proposed, format version 1; Active when this spec is approved |
 | C-001 Deployment | Consumer in part | Only the gate duty: R-024 | Active. The site writes no project description (P-009) |
 | C-002 Telemetry in | None | Nothing: the site runs no server code (R-060) | Active for others. The site asks to be removed as a consumer (P-009) |
@@ -1480,7 +1488,9 @@ own today:
   sitemap, and text readable without scripts. No contract records this
   (P-010, OQ-033).
 
-### The site's agreement to C-006, version 0.6
+### The site's agreement to C-006, version 1.0
+
+Changed by S-14 (approved 2026-12-09): the site agrees to version 1.0, in which no rule changes its meaning from 0.6 and the path stays `/v1`; its C006-4 gives the measured wake time, which settles point 6 below. The text below was written for 0.6 and holds for 1.0.
 
 The site agrees that the visitor's browser calls the service directly
 (D-067; C-006, rule C006-1). That settles OQ-016 on the site's side: the
@@ -1503,10 +1513,11 @@ version 0.5 with seven points (P-007); version 0.6 settles all but one
 4. **The form of `resets_at` (C006-9).** Settled: `YYYY-MM-DDTHH:MM:SSZ`.
 5. **The ready check (C006-4).** Settled by version 0.5: ready says only
    that the service is awake.
-6. **Waiting times (C006-4, C006-8; ask-boris OQ-023).** Open. The 75
-   seconds of R-056 assume a sleeping service answers within the 60
-   seconds the contract gives a question. Waking time is to be measured by
-   `ask-boris`.
+6. **Waiting times (C006-4, C006-8; ask-boris OQ-023).** Settled by version
+   1.0 (S-14): measured in production on 2026-12-09, a sleeping service
+   answered the ready check in about 4 seconds and a question in about 17,
+   waking included. R-056's 75 seconds hold: waking takes about 4 of the 15
+   seconds they leave beyond the 60 the contract gives a question.
 7. **The fake service (ask-boris R-046).** Settled: it needs only Python's
    standard library, answers the preliminary request when started with
    `--origin`, and can wait before answering (`--ready-delay`,
@@ -1592,13 +1603,13 @@ site built from them is live.
 | Requirement | Test or eval case | Status |
 | --- | --- | --- |
 | R-001 Existing pages stay | Test | Written; Tests in bok1c4/prtf#25, bok1c4/prtf#35, merged; changed for S-2 and S-4 in bok1c4/prtf#42, merged |
-| R-002 Home page leads with the AI work | Test; owner's review | Written; bok1c4/prtf#35, bok1c4/prtf#42, merged; the role line in bok1c4/prtf#44, merged, changed by S-5 in bok1c4/prtf#45, merged |
+| R-002 Home page leads with the AI work | Test; owner's review | Written; bok1c4/prtf#35, bok1c4/prtf#42, merged; the role line in bok1c4/prtf#44, merged, changed by S-5 in bok1c4/prtf#45, merged; the hero's line and link to `/ask` (S-15) in bok1c4/prtf#64, merged |
 | R-003 Projects list | Test | Written; bok1c4/prtf#28, bok1c4/prtf#30, bok1c4/prtf#42, merged |
 | R-004 A page for every project | Test | Written; bok1c4/prtf#30, merged |
 | R-005 The phase shown is the phase recorded | Test | Written; bok1c4/prtf#28, bok1c4/prtf#30, merged |
 | R-006 The gate table shown | Test | Written; bok1c4/prtf#28, bok1c4/prtf#30, merged |
 | R-007 A status that cannot be read | Test | Written; bok1c4/prtf#28, bok1c4/prtf#30, merged |
-| R-008 A part appears only when it exists | Test | Written, slice 1 part; bok1c4/prtf#30, merged |
+| R-008 A part appears only when it exists | Test | Written; bok1c4/prtf#30, bok1c4/prtf#62 (the demo link, S-13), merged |
 | R-009 Documents as pages | Test | Written; bok1c4/prtf#28, bok1c4/prtf#30, merged |
 | R-010 A document is shown as written | Test | Written; bok1c4/prtf#29, bok1c4/prtf#30, merged |
 | R-011 Source and version of a document | Test | Written; bok1c4/prtf#30, merged |
@@ -1606,7 +1617,7 @@ site built from them is live.
 | R-013 Links between documents | Test | Written; bok1c4/prtf#29, merged |
 | R-014 Decision and contract numbers are links | Test | Written; bok1c4/prtf#29, merged |
 | R-015 The system page | Test | Written; bok1c4/prtf#30, merged |
-| R-016 Navigation | Test | Written, slice 1 part; bok1c4/prtf#31, bok1c4/prtf#42, merged |
+| R-016 Navigation | Test | Written; bok1c4/prtf#31, bok1c4/prtf#42, bok1c4/prtf#62 (ask), merged |
 | R-017 Addresses are fixed | Test | Written; bok1c4/prtf#28, bok1c4/prtf#31, merged; tests to change with S-2 |
 | R-018 The sitemap | Test | Written; bok1c4/prtf#31, merged; tests to change with S-2 |
 | R-019 Readable without scripts | Test | Written, slice 1 part; bok1c4/prtf#30, bok1c4/prtf#32, merged |
@@ -1632,32 +1643,32 @@ site built from them is live.
 | R-039 A result file that cannot be read | Test | Written; bok1c4/prtf#47, bok1c4/prtf#48, bok1c4/prtf#49, merged |
 | R-040 A list that cannot be read | Test | Written; bok1c4/prtf#47, bok1c4/prtf#48, merged |
 | R-041 From a result to its evidence | Test | Written; bok1c4/prtf#49, merged |
-| R-042 The "Ask" page | Test | Not written |
-| R-043 What a visitor should know before asking | Test | Not written |
-| R-044 Example questions | Test | Not written |
-| R-045 A question in the contract's form | Test against the fake | Not written |
-| R-046 Length of a question | Test | Not written |
-| R-047 A follow-up carries the earlier turns | Test against the fake | Not written |
-| R-048 A conversation lives only in the open page | Test | Not written |
-| R-049 The service is woken when the visitor begins | Test against the fake | Not written |
-| R-050 Waiting is shown as waiting | Test against the fake | Not written |
-| R-051 Each result is shown as what it is | Test against the fake | Not written |
-| R-052 Citations can be opened | Test against the fake | Not written |
-| R-053 Suggestion and contact pointer | Test against the fake | Not written |
-| R-054 A reached limit says which, and until when | Test against the fake | Not written |
-| R-055 Nothing sent on the page's own initiative | Test against the fake | Not written |
-| R-056 A service that cannot be reached | Test against the fake | Not written |
-| R-057 An unknown kind of result | Test | Not written |
-| R-058 Asking only on the production site | Test | Not written |
+| R-042 The "Ask" page | Test | Written; bok1c4/prtf#61, merged |
+| R-043 What a visitor should know before asking | Test | Written; bok1c4/prtf#61, merged |
+| R-044 Example questions | Test | Written; bok1c4/prtf#62, merged |
+| R-045 A question in the contract's form | Test against the fake | Written; bok1c4/prtf#59, merged |
+| R-046 Length of a question | Test | Written; bok1c4/prtf#60, merged |
+| R-047 A follow-up carries the earlier turns | Test against the fake | Written; bok1c4/prtf#59, bok1c4/prtf#60, merged |
+| R-048 A conversation lives only in the open page | Test | Written; bok1c4/prtf#61, merged |
+| R-049 The service is woken when the visitor begins | Test against the fake | Written; bok1c4/prtf#60, bok1c4/prtf#63, merged |
+| R-050 Waiting is shown as waiting | Test against the fake | Written; bok1c4/prtf#60, bok1c4/prtf#61, merged |
+| R-051 Each result is shown as what it is | Test against the fake | Written; bok1c4/prtf#61, merged |
+| R-052 Citations can be opened | Test against the fake | Written; bok1c4/prtf#61, merged |
+| R-053 Suggestion and contact pointer | Test against the fake | Written; bok1c4/prtf#61, merged |
+| R-054 A reached limit says which, and until when | Test against the fake | Written; bok1c4/prtf#61, merged |
+| R-055 Nothing sent on the page's own initiative | Test against the fake | Written; bok1c4/prtf#60, bok1c4/prtf#63, merged |
+| R-056 A service that cannot be reached | Test against the fake | Written; bok1c4/prtf#59, bok1c4/prtf#61, bok1c4/prtf#63, merged |
+| R-057 An unknown kind of result | Test | Written; bok1c4/prtf#59, bok1c4/prtf#61, merged |
+| R-058 Asking only on the production site | Test | Written; bok1c4/prtf#60, merged |
 | R-059 The site costs nothing | Monitoring | Not started |
 | R-060 No server code | Test | Written; bok1c4/prtf#25, merged |
 | R-061 Narrow screens | Test | Written; bok1c4/prtf#34, merged |
-| R-062 Keyboard | Test | Written, slice 1 part; bok1c4/prtf#34, merged |
+| R-062 Keyboard | Test | Written; bok1c4/prtf#34, bok1c4/prtf#63 (the Ask page), merged |
 | R-063 A build stays short | Test | Written; bok1c4/prtf#51, merged; see OQ-057 |
 | R-064 Text from outside is never run | Test | Written, documents part; bok1c4/prtf#29, merged; results part, bok1c4/prtf#49, merged |
-| R-065 No question or answer text leaves the page | Test against the fake | Not written |
+| R-065 No question or answer text leaves the page | Test against the fake | Written; bok1c4/prtf#63, merged |
 | R-066 The site holds no key | Test | Written; bok1c4/prtf#38, merged |
-| R-067 Requests only where the privacy note says | Test | In part: scripts come from the site; bok1c4/prtf#32, merged |
+| R-067 Requests only where the privacy note says | Test | Written; bok1c4/prtf#32, bok1c4/prtf#63 (one page of each kind, the Ask page included), merged |
 | R-068 Pages only from the named sources | Test | Written; bok1c4/prtf#28, merged |
 | R-069 Older results are left to their files | Test | Written; bok1c4/prtf#51, merged |
 | R-070 The projects shown | Test | In part; bok1c4/prtf#42, merged; the crypto store off the CV in bok1c4/prtf#44, merged; other repositories wait on C-015 |
@@ -1672,7 +1683,7 @@ site built from them is live.
 | R-079 The CV is one page | Test | Written; bok1c4/prtf#44, merged; S-5 in bok1c4/prtf#45, merged |
 | R-080 A diagram opens full-window | Test | Written; bok1c4/prtf#46, merged |
 | R-081 Disclosures beside the results | Test | Written; bok1c4/prtf#52, merged |
-| R-082 A question sent while waking is held | Test against the fake | Not written |
+| R-082 A question sent while waking is held | Test against the fake | Written; bok1c4/prtf#60, bok1c4/prtf#61, merged |
 
 ## Proposed here
 

@@ -4,6 +4,56 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-09
 
+- Changed: the gate's `evals` job allows 60 minutes and its keyed eval step
+  45, up from 40 and 28, for every project. A project's eval command may now
+  start what its eval set needs before it runs the harness (evals S-24;
+  `odoo-copilot` starts Odoo, up to about 13 minutes cold), and the
+  harness's 25 minutes count from its own start (evals R-023), so a cold
+  start comes on top of them. A project that starts nothing first still
+  stops at the harness's 25. The judge job keeps 40 and 28. Test
+  `TestR005EvalStepAllowsAStartBeforeTheHarness` added. Asked for by
+  `odoo-copilot` (its OQ-030) through the coordinating session.
+  Decided: the owner, in chat on 2026-12-09 ("Yes, raise them").
+- Fixed: the count store deploy's last check, that `health` refuses a call
+  without the secret or with a wrong one, now asks again while a new Worker
+  answers 404 or not at all, as the check with the secret already did. On
+  2026-12-08 a new production Worker answered 404 there right after
+  answering 200 with the secret, which failed the deploy until a re-run.
+  Any other answer, 200 above all, still fails at once (R-006). Two tests
+  added.
+  Decided: the owner, in chat on 2026-12-09 ("Yes, do it").
+- Changed: the brief gains goal G-13, a project's service on the cluster
+  when the owner decides so for that project; the first is
+  `odoo-copilot`'s backend, with its audit log and index in the cluster's
+  Postgres (OQ-090). The non-goal on other projects' backends now needs
+  the owner's decision per project; the non-goal on backups covers a
+  project's data on the cluster, which a rebuild loses.
+  Decided: the owner, in chat on 2026-12-09 ("Approve G-13").
+- Changed: spec amendment S-17. R-069's memory limit is 8 GiB, not 10
+  GiB: the home server's capacity check answered "short" for 10 GiB, and
+  the owner chose to lower the limit and to free room on the home server
+  for the cluster (OQ-091). R-067: the key record says only that the
+  sealing key's backup exists and its date (OQ-089).
+  Decided: the owner, in chat on 2026-12-09 (the recommended option, to
+  lower the limit to 8 GiB; "Date only").
+- Confirmed: S-14's capacity check records only "fits" or "short", never
+  the figures measured on the home server (narrowed at the coordinating
+  session's review on 2026-12-08).
+  Decided: the owner, in chat on 2026-12-09 ("Yes, fine").
+- Added: stage 2's tasks T-38 and T-39 (docs/design-stage-2.md). The
+  `reachability` workflow asks `health.bok1c4.com` every 15 minutes, and
+  again 2 minutes later if needed, and fails only when both fail (R-075);
+  it is off behind `PLATFORM_REACHABILITY_ENABLED` until the tunnel works
+  (T-52). The owner's checklist gains Group 13, stage 2, with the owner's
+  own steps of Parts B and C (the design called it Group 11, which the
+  Neon databases had taken). key-rotation.md gains the cluster's section
+  for go-live. Not done yet: the month's reachability in the monthly
+  record (R-030), and the cluster's keys in the key record, which are
+  listed when the owner creates them at T-47 and T-48. At the coordinating
+  session's review: the checklist says the key record records only that
+  the sealing key's backup exists and its date (OQ-089, a spec change to
+  R-067 proposed); OQ-088 asks how the cluster will wait for a project's
+  eval run before deploying it.
 - Added: the first part of stage 2's build, Part A of
   `docs/design-stage-2.md` (T-33 to T-37). `cluster/`, the cluster's
   declared state: `cluster.yaml` (capacity, public addresses, images),

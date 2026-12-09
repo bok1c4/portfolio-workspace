@@ -1,14 +1,17 @@
 # Brief: platform
 
 - Status: Approved 2026-12-03
-- Last updated: 2026-12-08
+- Last updated: 2026-12-09
 - Amended: 2026-12-03, one constraint shortened with the owner's approval
   in chat (OQ-043); 2026-12-06, goal G-12 added, approved by the owner
   in chat ("Approve G-12"; OQ-067, OQ-025); 2026-12-07, G-6 names the
   memory figures, approved by the owner in chat ("Go with recommended
   options"; OQ-029); 2026-12-08, stage 2 brought forward: goals G-8 to
   G-11, four non-goals, the budget and hosting constraints and the order
-  of delivery, approved by the owner in chat ("Approve brief"; OQ-080)
+  of delivery, approved by the owner in chat ("Approve brief"; OQ-080);
+  2026-12-09, goal G-13, a project's service on the cluster, with the
+  non-goals on other projects' backends and on backups and the order of
+  delivery, approved by the owner in chat ("Approve G-13"; OQ-090)
 
 Drafted by the coordinating session at the owner's request from the decisions
 in ../shared/DECISIONS.md, and approved by the owner in chat on 2026-12-03.
@@ -85,6 +88,17 @@ definition exists (D-024 as amended on 2026-12-08, P-022).
   shows a demo as offline with a recorded demo in its place when they
   cannot (D-036, C-013). The site itself stays on stage 1 hosting and is
   up when the home server is not (D-002).
+- **G-13 A project's service on the cluster.** A project's service may run
+  on the cluster when the owner decides so for that project (SQ-016). The
+  first is `odoo-copilot`'s backend, its agent and MCP server, with its
+  audit log and retrieval index in the cluster's Postgres with vector
+  search (owner, 2026-12-09, its OQ-019 and OQ-021). Such a service is
+  deployed from this repository like everything else on the cluster, but
+  only once its tests and its eval run have passed (D-033). It is kept
+  apart from the rest of the cluster, reaching only what it needs, with
+  its own database and memory limits. It holds production keys once it
+  is live. Built after G-8 and G-11 are set up, for `odoo-copilot`'s
+  going live.
 
 For every goal: documented well enough that another engineer can follow the
 decisions.
@@ -108,11 +122,15 @@ decisions.
   2026-12-08 as part of stage 2 (D-035) and makes it at the registrar;
   `platform` only states the records that must exist before and after,
   the site's and the domain's mail.
-- Backups of the Odoo demo's data. It is synthetic and is rebuilt from its
-  definition (C-008). The key that unseals the cluster's secrets is the
-  one thing backed up (D-030).
-- Hosting other projects' backends on the cluster, until the question of
-  where they run is decided (SQ-016).
+- Backups of the Odoo demo's data, or of a project's data on the cluster.
+  The Odoo data is synthetic and is rebuilt from its definition (C-008);
+  a project's data there, `odoo-copilot`'s audit log and index included,
+  is lost when the cluster is rebuilt, and the project accepts that. The
+  key that unseals the cluster's secrets is the one thing backed up
+  (D-030).
+- Hosting a project's service on the cluster without the owner's decision
+  for that project (SQ-016; G-13). `odoo-copilot`'s was decided on
+  2026-12-09.
 - Describing the home server in this repository, which is public. What the
   cluster needs from it is stated as capacity requirements in the spec.
 
@@ -146,7 +164,8 @@ decisions.
 2. G-5 to G-7: published numbers, read access and the fault switch.
 3. G-8 and G-11, the cluster with its tunnel and offline signal, from
    2026-12-09 with a sample service; it does not wait for G-5 to G-7.
-   G-9 once C-008 exists; G-10 when `incident-agent` needs it.
+   G-9 once C-008 exists; G-10 when `incident-agent` needs it. G-13 after
+   G-8 and G-11 are set up, for `odoo-copilot`'s going live.
 
 ## Open questions
 

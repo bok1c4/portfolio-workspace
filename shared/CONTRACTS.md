@@ -41,13 +41,13 @@ Three things follow from that rule:
 | C-004 | Fault injection: how a fault from the catalogue is triggered and recorded | platform | incident-agent | Not yet defined | Proposed | 2026-12-03 |
 | C-005 | Eval run: what a project hands the harness (eval set, the way to call the feature, thresholds) and the command and exit status it gets back | evals | ask-boris, odoo-copilot, doc-intake, incident-agent | `evals/contracts/c-005-eval-run.md` | Active | 2026-12-03 |
 | C-006 | Question answering: a question in, an answer with citations out | ask-boris | site | `ask-boris/contracts/c-006-question-answering.md` | Active | 2026-12-03 |
-| C-007 | Draft record creation through the MCP server's write tools | odoo-copilot | doc-intake | Not yet defined | Proposed | 2026-12-03 |
-| C-008 | Odoo demo definition: version, modules, seed data and reset job to run | odoo-copilot | platform | Not yet defined | Proposed | 2026-12-03 |
+| C-007 | Draft record creation through the MCP server's write tools | odoo-copilot | doc-intake | `odoo-copilot/contracts/c-007-draft-record-creation.md` | Proposed | 2026-12-03 |
+| C-008 | Odoo demo definition: version, modules, seed data and reset job to run | odoo-copilot | platform | `odoo-copilot/contracts/c-008-odoo-demo-definition.md` | Proposed | 2026-12-03 |
 | C-009 | Model access: how a service calls a model through platform's client library, including the request's label and the limits that apply | platform | ask-boris, odoo-copilot, doc-intake, incident-agent, evals | `platform/contracts/c-009-model-access.md` | Active | 2026-12-03 |
 | C-010 | Eval result: the format of a result and where published results are read | evals | site | `evals/contracts/c-010-eval-result.md`, with its schema `c-010-eval-result.schema.json` and examples in `examples/c-010/` | Active | 2026-12-04 |
 | C-011 | Database access: how a project gets Postgres with vector search in development and in production, who creates its tables, and how it receives its connection details | platform | ask-boris | `platform/contracts/c-011-database-access.md` | Active | 2026-12-04 |
 | C-012 | Published numbers: the format of load-test, uptime and cost records and where the site reads them | platform | site | Not yet defined | Proposed | 2026-12-04 |
-| C-013 | Reachability signal: the health address the site checks to learn whether a demo on the home server can be reached, and what it returns | platform | site | Not yet defined | Proposed | 2026-12-04 |
+| C-013 | Reachability signal: the health address the site checks to learn whether a demo on the home server can be reached, and what it returns | platform | site | `platform/contracts/c-013-reachability.md` | Proposed | 2026-12-04 |
 | C-014 | Site pages as source material: what `ask-boris` may rely on when it reads and cites pages of the site | site | ask-boris | Not yet defined | Proposed | 2026-12-06 |
 | C-015 | Other repositories: which of the owner's other public repositories, at which commits and which of their files, `ask-boris` indexes and the site shows | ask-boris | site | `ask-boris/sources/sources.yaml`, its entries of kind `other_repository` | Active | 2026-12-07 |
 | C-016 | Eval disclosures: what a project changed or relaxed in its evals, shown beside its published results | each project that publishes eval results, first ask-boris | site | `<project>/evals/DISCLOSURES.md` on `main`, Markdown | Active | 2026-12-08 |
@@ -120,9 +120,16 @@ Three things follow from that rule:
   `ask-boris` is first deployed to production and becomes `1.0` with that
   deploy, and that every change needs both sides and the owner. The site
   agreed to 0.6 and its spec reads it at that version (site amendment
-  S-1); both were approved by the owner on 2026-12-06. Open on the site's
-  side: how long a sleeping service takes to answer (ask-boris OQ-023),
-  measured once the service runs. It carries a question together with
+  S-1); both were approved by the owner on 2026-12-06. It is at version
+  1.0 since 2026-12-09, the day of the first production deploy: no rule
+  changes its meaning, the path stays `/v1`, and C006-4 gives the wake
+  time measured in production (about 4 seconds for the ready check on a
+  sleeping service, about 17 for a question, waking included), which
+  settles the site's last open point. `ask-boris` and the site record
+  the owner's approval of 1.0 and of the site's agreement, amendment
+  S-14 (pull requests 311 and 312). Still open: whether the owner's
+  domain is put in front of the service's address (ask-boris OQ-032).
+  It carries a question together with
   the earlier turns of the same visit, which the browser supplies (D-059);
   an answer with citations, each a source the visitor can open; the
   distinct results "does not know", "declined", "limit reached" (per
@@ -216,21 +223,41 @@ Three things follow from that rule:
   belongs to a later slice of both projects. Whether a project's own
   operating numbers travel the same way is open (ask-boris OQ-027, site
   OQ-022).
-- **C-008** has no file yet and stays Proposed; nothing is built against it
-  (D-069). So that `platform`'s stage 2 design can plan for it, this is what
-  the definition will hold (odoo-copilot P-003, from its brief, approved on
-  2026-12-09): Odoo 20.0, Community edition, the newest stable release on
+- **C-007** has its file since 2026-12-09, at version 0.3 (odoo-copilot
+  P-006), written from `odoo-copilot`'s approved spec (R-080 to R-097) and
+  checked twice by `doc-intake`. It stays Proposed until `doc-intake`'s
+  approved spec refers to it (D-069); until then `doc-intake`'s agreement
+  is informal. It carries five tools for `doc-intake`'s key only, in
+  `doc-intake`'s own database: three lookups, a status call and the
+  creation of one draft vendor bill. The reviewer's acceptance in
+  `doc-intake` is the approval, by the owner's decision of 2026-12-09
+  ("One step"); no model is called on this path, and at most 300 bills
+  are created in one reset period.
+- **C-008** has its file since 2026-12-09, at version 0.3 (odoo-copilot
+  P-006), checked three times by `platform`'s stage 2 session. It stays
+  Proposed until `platform`'s approved spec refers to it (D-069). Besides
+  what is listed below, it states two namespaces, the backend's one
+  narrow right to start a reset, the roles, the keys by name, and the
+  memory and disk declared. What the definition holds (odoo-copilot P-003,
+  from its brief, approved on 2026-12-09): Odoo 20.0, Community edition, the newest stable release on
   that day (odoo-copilot OQ-003, OQ-018); Odoo's own sample data plus a
   generated fictional business; a database for each project (D-004); and a
   reset to the seeded copy every night, early after many changes, at most
   once an hour, and by hand (odoo-copilot OQ-008). `platform`'s stage 2
   session has listed what the file must state for its task T-54
-  (odoo-copilot OPEN_QUESTIONS.md, the note on P-003). The file comes with
-  `odoo-copilot`'s spec. Whether `odoo-copilot`'s backend also runs on the
-  cluster, and by which contract, is open (odoo-copilot OQ-019, SQ-016).
+  (odoo-copilot OPEN_QUESTIONS.md, the note on P-003). `odoo-copilot`'s backend also runs on the
+  cluster, by the owner's choice of 2026-12-09 (odoo-copilot OQ-019,
+  SQ-016; platform goal G-13). Which contract carries it is open:
+  `platform` recommends a `cluster` target in C-001, with what is
+  particular to Odoo staying here (platform OQ-090).
 - **C-013** is the interface behind D-036. It is needed once stage 2 is
-  set up, from 2026-12-09 (D-024 as amended; platform T-36 drafts it, and
-  its P-024 asks for its registration).
+  set up, from 2026-12-09 (D-024 as amended). `platform` wrote version
+  0.1, a draft, on 2026-12-09 (its task T-36, P-024); its side is built
+  in `platform/cmd/health/`. It stays Proposed until the site's approved
+  spec also refers to it (D-069). It lets only the site's origin read
+  the answer; whether `odoo-copilot`'s chat app, which is its own app
+  (D-076), is a second consumer is open (odoo-copilot's spec draft,
+  R-074).
 - **What the schemas must be able to carry**, because `platform/SPEC.md`
   already requires it:
   - C-001: the hosting target, a memory budget, and no always-on option for

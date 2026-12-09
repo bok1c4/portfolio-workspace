@@ -18,8 +18,6 @@ still for the coordinating session.
 
 - **OQ-011** (2026-12-03) What does this project need from platform? Each becomes an entry in ../shared/CONTRACTS.md.
   Note (2026-12-08): known so far, all existing contracts: C-001 (deploy), C-002 (telemetry), C-009 (model calls with images), and C-011 (Postgres) if the queue keeps data. Platform has not confirmed that an image passes through the gateway (C-009, rule C009-6). The full list is written with the spec.
-- **OQ-017** (2026-12-08) Are the reviewer's acceptance in this project's queue and the approval `odoo-copilot` requires before a write one step or two? `shared/ARCHITECTURE.md` leaves it to the two specs.
-  Recommendation: one step for the person. The reviewer's acceptance is carried through C-007 as the approval, and `odoo-copilot` records it in its audit log. Needs `odoo-copilot`'s agreement.
 - **OQ-018** (2026-12-08) What counts as one question under D-047 for this project?
   Recommendation: one document read is one question, with at most 6 counted model calls. Reviewing and accepting call no model and are not counted.
 - **OQ-019** (2026-12-08) How is a document read: the text layer of a PDF where one exists, an image model for every page, or both? For the design. Replaces the part of OQ-009 that no decision answers.
@@ -69,6 +67,9 @@ still for the coordinating session.
 - **OQ-016** (raised 2026-12-08, resolved 2026-12-08) In what order is the project delivered, and may the steps that do not need Odoo be built before `odoo-copilot` provides C-007?
   Recommendation of the project session (2026-12-08): the three steps under "Order of delivery" in BRIEF.md: measured in development, then the review queue live, then drafts in Odoo. D-022 still decides when the build may start at all.
   Answer: the recommendation above stands, by the same words of the owner on 2026-12-08: "you can answer them for me". This question had been announced in chat but not yet put in full; the session read "them" as every question blocking the brief. The owner sees each of these answers listed when asked to approve the brief, and the approval is what confirms it.
+- **OQ-017** (raised 2026-12-08, resolved 2026-12-09) Are the reviewer's acceptance in this project's queue and the approval `odoo-copilot` requires before a write one step or two? `shared/ARCHITECTURE.md` leaves it to the two specs.
+  Recommendation of the project session (2026-12-08): one step for the person. The reviewer's acceptance is carried through C-007 as the approval, and `odoo-copilot` records it in its audit log. Needs `odoo-copilot`'s agreement.
+  Answer: one step. The owner wrote "One step" in the `odoo-copilot` session's chat on 2026-12-09, answering that project's OQ-026, which is this question. The reviewer's acceptance is the approval, and no second screen is shown. This session did not see the chat: the coordinating session read the words in that session's transcript and relayed them, and `odoo-copilot/OPEN_QUESTIONS.md` records the same quote (workspace pull request 321, not merged when this was written). On `odoo-copilot`'s side, in its draft spec, a request without the acceptance is refused, this project's key reaches only its own tools and database, and the acceptance is written to the audit log as the approval. C-007 stays Proposed until this project's spec refers to it (D-069).
 
 ## Proposed changes to shared/
 
