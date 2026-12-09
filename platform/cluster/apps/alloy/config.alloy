@@ -1,8 +1,10 @@
 // Grafana Alloy's configuration on the cluster (R-070; design, "Telemetry").
 // Everything leaves through one OTLP exporter to the store of stage 1.
 // Every series and log line is labelled cluster="home" and with the
-// environment (R-012, R-081). Nothing about the machine itself is sent
-// (R-082): no capacity figures, only use.
+// environment (R-012, R-081). Metrics are use only, never capacity. Logs
+// are the workloads' own: kube-system's are left out, because the
+// cluster's system components log the node's name and addresses. All of
+// it goes to the private store; nothing here is published (R-082).
 
 // ---- Metrics: the kubelet's container and node use, every 60 seconds ----
 
@@ -10,31 +12,23 @@ discovery.kubernetes "nodes" {
   role = "node"
 }
 
+// The kubelet is scraped directly at the address node discovery gives
+// (its port 10250), with Alloy's own service account token. That needs
+// only `nodes/metrics`, never `nodes/proxy`, which would also open the
+// kubelet's exec and run endpoints (design, "Telemetry").
 discovery.relabel "cadvisor" {
   targets = discovery.kubernetes.nodes.targets
   rule {
-    target_label = "__address__"
-    replacement  = "kubernetes.default.svc:443"
-  }
-  rule {
-    source_labels = ["__meta_kubernetes_node_name"]
-    regex         = "(.+)"
-    target_label  = "__metrics_path__"
-    replacement   = "/api/v1/nodes/${1}/proxy/metrics/cadvisor"
+    target_label = "__metrics_path__"
+    replacement  = "/metrics/cadvisor"
   }
 }
 
 discovery.relabel "resource" {
   targets = discovery.kubernetes.nodes.targets
   rule {
-    target_label = "__address__"
-    replacement  = "kubernetes.default.svc:443"
-  }
-  rule {
-    source_labels = ["__meta_kubernetes_node_name"]
-    regex         = "(.+)"
-    target_label  = "__metrics_path__"
-    replacement   = "/api/v1/nodes/${1}/proxy/metrics/resource"
+    target_label = "__metrics_path__"
+    replacement  = "/metrics/resource"
   }
 }
 
@@ -44,6 +38,8 @@ prometheus.scrape "kubelet" {
   scrape_interval = "60s"
   bearer_token_file = "/var/run/secrets/kubernetes.io/serviceaccount/token"
   tls_config {
+    // The kubelet's serving certificate is signed by the cluster's CA.
+    // Confirmed at T-50; if k3s signs it otherwise, this is where it shows.
     ca_file = "/var/run/secrets/kubernetes.io/serviceaccount/ca.crt"
   }
   forward_to = [prometheus.relabel.allow.receiver]
@@ -87,6 +83,11 @@ discovery.kubernetes "pods" {
 
 discovery.relabel "pods" {
   targets = discovery.kubernetes.pods.targets
+  rule {
+    source_labels = ["__meta_kubernetes_namespace"]
+    regex         = "kube-system"
+    action        = "drop"
+  }
   rule {
     source_labels = ["__meta_kubernetes_namespace"]
     target_label  = "namespace"

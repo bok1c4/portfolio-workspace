@@ -244,6 +244,7 @@ func runClusterCheck(args []string, stdout, stderr io.Writer) int {
 	}
 
 	problems, usage := clustercheck.Check(cfg, objs, tags, cf.Ingress)
+	problems = append(problems, clustercheck.CheckVendor(r)...)
 
 	if !*noSchemas {
 		var out bytes.Buffer

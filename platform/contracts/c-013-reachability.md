@@ -49,10 +49,12 @@ when it cannot (D-036).
   from `demos` is offline for the consumer. A demo in `demos` that the
   consumer does not know is ignored.
 - **C013-5 From a browser.** The answer may be read by a page of
-  `https://bok1c4.com` or `https://www.bok1c4.com` from a visitor's
-  browser: it carries `Access-Control-Allow-Origin` with the requesting
-  origin when it is one of those two, and `Vary: Origin`. No other origin
-  is allowed. (R-074, "proposed here, to be agreed with `site`".)
+  `https://bok1c4.com`, the site's one origin as C-006 names it, from a
+  visitor's browser: it carries `Access-Control-Allow-Origin` with that
+  origin, and `Vary: Origin`. `https://www.bok1c4.com` is not the site
+  (C-006) and is not allowed. Another consumer's origin is added only when
+  this contract names it (pending questions (c) and (d)). (R-074,
+  "proposed here, to be agreed with `site`".)
 - **C013-6 Not cached.** The answer carries `Cache-Control: no-store`. A
   consumer asks at most once every 15 seconds for one visitor; the
   provider asks its demos at most once every 15 seconds whatever the
@@ -96,3 +98,8 @@ version, and is agreed with every consumer first.
   from somewhere else; R-074 proposed the browser.
 - (b) For `site`: the names it expects in `demos`. Today only `probe`;
   Odoo's name comes with C-008.
+- (c) For `odoo-copilot`: whether its chat app, on its own origin, reads
+  this address to learn that the demo cannot be reached (its OQ-031), and
+  that origin.
+- (d) For `doc-intake`: whether its review pages, on their own origin,
+  read it, and that origin.

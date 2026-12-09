@@ -128,13 +128,19 @@ func Check(cfg *Config, objs []Object, expectedTags map[string]string, cloudflar
 	return ps, u
 }
 
-// checkImage: a fixed tag or digest, never latest; the workspace's own
-// images carry the tag their sources give (R-065, R-076).
+// checkImage: another party's image is named by its digest, so that the
+// code that runs cannot change under a tag (R-065, design "Pinning"); the
+// workspace's own images carry the tag their sources give (R-076); never
+// latest, never no tag.
 func checkImage(where, image string, expectedTags map[string]string) []Problem {
 	if image == "" {
 		return []Problem{{where, "names no image"}}
 	}
-	if repo, _, ok := strings.Cut(image, "@sha256:"); ok {
+	if name, _, ok := strings.Cut(image, "@sha256:"); ok {
+		repo := name
+		if c := strings.LastIndex(name, ":"); c > strings.LastIndex(name, "/") {
+			repo = name[:c]
+		}
 		if _, own := expectedTags[repo]; own {
 			return []Problem{{where, fmt.Sprintf("image %s: the workspace's own images are named by their tree- tag, not a digest", image)}}
 		}
@@ -149,7 +155,11 @@ func checkImage(where, image string, expectedTags map[string]string) []Problem {
 	if tag == "latest" {
 		return []Problem{{where, fmt.Sprintf("image %s uses the moving tag latest; name a fixed version (R-065)", image)}}
 	}
-	if want, own := expectedTags[repo]; own && tag != want {
+	want, own := expectedTags[repo]
+	if !own {
+		return []Problem{{where, fmt.Sprintf("image %s is another party's: name it by digest as well, %s@sha256:... (R-065)", image, image)}}
+	}
+	if tag != want {
 		return []Problem{{where, fmt.Sprintf("image %s: its sources give the tag %s (R-076; `platformctl cluster tag`)", image, want)}}
 	}
 	return nil

@@ -38,7 +38,7 @@ func newTestChecker(demos map[string]string) *checker {
 		client:  &http.Client{Timeout: demoTimeout},
 		maxAge:  cacheFor,
 		now:     time.Now,
-		origins: map[string]bool{"https://bok1c4.com": true, "https://www.bok1c4.com": true},
+		origins: map[string]bool{"https://bok1c4.com": true},
 	}
 }
 
@@ -130,7 +130,7 @@ func TestR082AnswerNamesNoAddress(t *testing.T) {
 func TestR074SiteMayReadItFromAVisitorsBrowser(t *testing.T) {
 	ok, _ := demo(t, http.StatusOK, 0)
 	h := newTestChecker(map[string]string{"probe": ok.URL}).handler()
-	for _, origin := range []string{"https://bok1c4.com", "https://www.bok1c4.com"} {
+	for _, origin := range []string{"https://bok1c4.com"} {
 		rec := get(t, h, "/", origin)
 		if got := rec.Header().Get("Access-Control-Allow-Origin"); got != origin {
 			t.Errorf("origin %s: Access-Control-Allow-Origin = %q", origin, got)
@@ -139,9 +139,12 @@ func TestR074SiteMayReadItFromAVisitorsBrowser(t *testing.T) {
 			t.Errorf("origin %s: no Vary: Origin", origin)
 		}
 	}
-	rec := get(t, h, "/", "https://elsewhere.example")
-	if got := rec.Header().Get("Access-Control-Allow-Origin"); got != "" {
-		t.Errorf("another origin was allowed: %q", got)
+	// C-006: the site's one origin; `www` is not the site.
+	for _, other := range []string{"https://www.bok1c4.com", "https://elsewhere.example"} {
+		rec := get(t, h, "/", other)
+		if got := rec.Header().Get("Access-Control-Allow-Origin"); got != "" {
+			t.Errorf("origin %s was allowed: %q", other, got)
+		}
 	}
 }
 
@@ -229,5 +232,18 @@ func TestR074ShutsDownWhenAsked(t *testing.T) {
 		}
 	case <-time.After(5 * time.Second):
 		t.Fatal("serve did not return")
+	}
+}
+
+func TestR074ACancelledRequestDoesNotMarkDemosOffline(t *testing.T) {
+	ok, _ := demo(t, http.StatusOK, 200*time.Millisecond)
+	h := newTestChecker(map[string]string{"probe": ok.URL}).handler()
+	ctx, cancel := context.WithTimeout(context.Background(), 20*time.Millisecond)
+	defer cancel()
+	req := httptest.NewRequest(http.MethodGet, "/", nil).WithContext(ctx)
+	h.ServeHTTP(httptest.NewRecorder(), req) // the client is gone before the demo answers
+	body := decode(t, get(t, h, "/", ""))    // within the cache period
+	if got := body["demos"].(map[string]any)["probe"]; got != "ready" {
+		t.Fatalf("probe = %v after a cancelled request, want ready", got)
 	}
 }

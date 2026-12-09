@@ -10,9 +10,18 @@
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 namespace: argocd
+# upstream/install.yaml is Argo CD v3.6.4's own, kept in the repository and
+# checked against platform/cluster/vendor.sha256 (scripts/cluster-vendor.sh).
+# Its images are named by digest below (R-065).
 resources:
   - namespace.yaml
-  - https://raw.githubusercontent.com/argoproj/argo-cd/v3.6.4/manifests/install.yaml
+  - upstream/install.yaml
+images:
+  - name: quay.io/argoproj/argocd # v3.6.4
+    digest: sha256:49f36ec5292e8009ef43e6404bdc123d59c0d52f992f9a6c9ec85e011a735121
+  - name: public.ecr.aws/docker/library/redis # 8.10.1-alpine, the same image from Docker Hub
+    newName: docker.io/library/redis
+    digest: sha256:ef216d85ec44f4fdf7c0e6df2d1757a4734ed32fbb278cabd3181b5a27353b79
 patches:
   - path: remove-unused.yaml
   - path: resources.yaml

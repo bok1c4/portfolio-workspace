@@ -22,6 +22,18 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
   only its own folder (design, "An image from commit to cluster", refined).
   Nothing runs on a cluster yet; the tunnel's ID and the sealed keys come
   at T-48.
+- Changed, at the coordinating session's review of that pull request:
+  `health` asks the demos with a context that does not end with the
+  request, so a client that disconnects cannot mark every demo offline for
+  15 seconds (a test proves it); every other party's image is named by
+  digest, and `cluster check` refuses one without; Argo CD's and Sealed
+  Secrets' manifests are kept in the repository (`upstream/`, checked
+  against `cluster/vendor.sha256` by `scripts/cluster-vendor.sh` and the
+  check), so nothing is fetched by a tag; Alloy reads the kubelet's
+  metrics directly with `nodes/metrics`, never `nodes/proxy`, and leaves
+  kube-system's logs out; `health` allows only `https://bok1c4.com`, the
+  site's one origin in C-006, and C-013 asks `odoo-copilot` and
+  `doc-intake` whether they read it too.
 
 - Changed: `ask-boris`'s Railway service `api` is limited to 500 MB of
   memory and 0.5 vCPU, as the probe is (Railway's lowest steps), down from

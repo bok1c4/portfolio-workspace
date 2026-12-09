@@ -8,13 +8,14 @@
 // most once every 15 seconds: a request finds the last answers if they are
 // fresh enough, and asks again otherwise. Nothing runs between requests.
 // The site's pages may read the answer from a visitor's browser
-// (Access-Control-Allow-Origin for the site's two origins only). GET
+// (Access-Control-Allow-Origin for the site's one origin, as C-006 names it,
+// and any other origin HEALTH_ALLOWED_ORIGINS adds). GET
 // /healthz answers "ok" for the cluster's own probes.
 //
 // Configuration: PORT (default 8080); HEALTH_DEMOS, the path of a JSON file
 // mapping each demo's name to its readiness address (default
 // /etc/health/demos.json); HEALTH_ALLOWED_ORIGINS, comma-separated
-// (default https://bok1c4.com,https://www.bok1c4.com). Telemetry is
+// (default https://bok1c4.com). Telemetry is
 // configured by the helper's own variables, as for every service.
 package main
 
@@ -79,6 +80,11 @@ func (c *checker) current(ctx context.Context) (time.Time, map[string]string) {
 	if c.states != nil && now.Sub(c.checked) < c.maxAge {
 		return c.checked, c.states
 	}
+	// The demos are asked with a context that does not end with this
+	// request: a client that disconnects must not store every demo as
+	// not_ready for the whole cache period. Each ask is still bounded by
+	// demoTimeout.
+	ctx = context.WithoutCancel(ctx)
 	states := make(map[string]string, len(c.demos))
 	var wg sync.WaitGroup
 	var smu sync.Mutex
@@ -195,7 +201,7 @@ func main() {
 		log.Fatalf("health: %v", err)
 	}
 	origins := map[string]bool{}
-	for _, o := range strings.Split(envOr("HEALTH_ALLOWED_ORIGINS", "https://bok1c4.com,https://www.bok1c4.com"), ",") {
+	for _, o := range strings.Split(envOr("HEALTH_ALLOWED_ORIGINS", "https://bok1c4.com"), ",") {
 		if o = strings.TrimSpace(o); o != "" {
 			origins[o] = true
 		}

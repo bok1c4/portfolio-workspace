@@ -20,7 +20,7 @@ spec:
         seccompProfile: {type: RuntimeDefault}
       containers:
         - name: health
-          image: ghcr.io/bok1c4/portfolio-health:tree-747e53603443ab88
+          image: ghcr.io/bok1c4/portfolio-health:tree-51dc867285149ba5
           env:
             - {name: PORT, value: "8080"}
             # R-081, R-012: development until go-live.

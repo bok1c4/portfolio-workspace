@@ -88,7 +88,7 @@ func wantProblem(t *testing.T, ps []Problem, fragment string) {
 }
 
 func TestR065GoodWorkloadPasses(t *testing.T) {
-	if ps := problems(t, deployment("docker.io/cloudflare/cloudflared:2026.12.0", "128Mi", 1), goodRoutes); len(ps) != 0 {
+	if ps := problems(t, deployment("docker.io/cloudflare/cloudflared:2026.12.0@sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "128Mi", 1), goodRoutes); len(ps) != 0 {
 		t.Fatalf("problems: %v", ps)
 	}
 }
@@ -118,6 +118,14 @@ func TestR065LatestOrMissingTagIsRefused(t *testing.T) {
 	wantProblem(t, problems(t, deployment("localhost:5000/y", "8Mi", 1), goodRoutes), "has no tag")
 }
 
+func TestR065AnotherPartysImageNeedsADigest(t *testing.T) {
+	wantProblem(t, problems(t, deployment("docker.io/x/y:1.0", "8Mi", 1), goodRoutes), "name it by digest")
+	if ps := problems(t, deployment("docker.io/x/y:1.0@sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "8Mi", 1), goodRoutes); len(ps) != 0 {
+		t.Fatalf("tag and digest: %v", ps)
+	}
+	wantProblem(t, problems(t, deployment("ghcr.io/bok1c4/portfolio-health:tree-0123456789abcdef@sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "8Mi", 1), goodRoutes), "not a digest")
+}
+
 func TestR065DigestIsAccepted(t *testing.T) {
 	img := "docker.io/x/y@sha256:" + strings.Repeat("a", 64)
 	if ps := problems(t, deployment(img, "8Mi", 1), goodRoutes); len(ps) != 0 {
@@ -134,9 +142,9 @@ func TestR076OwnImageMustCarryItsSourcesTag(t *testing.T) {
 
 func TestR069SumAboveTheLimitIsRefused(t *testing.T) {
 	// 1Gi allowed, 256Mi system allowance: 3 replicas of 300Mi is 1156Mi.
-	wantProblem(t, problems(t, deployment("docker.io/x/y:1", "300Mi", 3), goodRoutes), "above the 1024 MiB allowed")
+	wantProblem(t, problems(t, deployment("docker.io/x/y:1@sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "300Mi", 3), goodRoutes), "above the 1024 MiB allowed")
 	// 2 replicas of 300Mi with the allowance is 856Mi: fine.
-	if ps := problems(t, deployment("docker.io/x/y:1", "300Mi", 2), goodRoutes); len(ps) != 0 {
+	if ps := problems(t, deployment("docker.io/x/y:1@sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "300Mi", 2), goodRoutes); len(ps) != 0 {
 		t.Fatalf("problems: %v", ps)
 	}
 }

@@ -162,6 +162,24 @@ leaves room for one missed poll.
    keeps serving; Argo CD shows the application as degraded, and the
    owner sees the failed workflow.
 
+### Pinning: what runs cannot change under a name (R-065)
+
+Added at the coordinating session's review on 2026-12-09.
+
+- Another party's image is named by its digest, with its version beside
+  it for the reader (`cloudflared:2026.12.0@sha256:...`), or through the
+  kustomization's `images:` list where an upstream manifest names it.
+  `platformctl cluster check` refuses another party's image without a
+  digest. The workspace's own images keep their `tree-` tags (R-076).
+- The two upstream manifests, Argo CD's `install.yaml` and Sealed
+  Secrets' `controller.yaml`, are kept in the repository beside the
+  kustomization that uses them (`upstream/`), downloaded and checked by
+  `scripts/cluster-vendor.sh` against a SHA-256 recorded there. The check
+  compares them with `platform/cluster/vendor.sha256` on every pull
+  request. Neither the gate nor Argo CD fetches code by a tag.
+- Redis, which Argo CD's manifest takes from Amazon's public registry, is
+  taken from Docker Hub's official image of the same version, by digest.
+
 ### A key on the cluster (R-066, R-067, R-081)
 
 1. The sealing key's public half is committed as
@@ -204,8 +222,9 @@ at once, as JSON in the form C-013 will fix, at present proposed as:
 ```
 
 with `ready` or `not_ready` for each demo, and nothing else. It answers
-cross-origin requests from `https://bok1c4.com` and `https://www.bok1c4.com`
-only. When the server or the tunnel is down, Cloudflare answers with an
+cross-origin requests from `https://bok1c4.com` only, the site's one
+origin as C-006 names it; another consumer's origin is added by
+configuration when C-013 names it. When the server or the tunnel is down, Cloudflare answers with an
 error of its own, or the request times out; C-013 tells the site to treat
 any answer that is not this JSON within 5 seconds as offline.
 
@@ -232,6 +251,12 @@ Alloy runs as one pod with three parts:
   namespace, pod and container.
 - **Traces**: an OTLP receiver inside the cluster; `health` and `probe`
   send to it, and it forwards to the store's OTLP address.
+
+Alloy's rights are read-only and narrow: it lists nodes, pods and
+namespaces, reads `nodes/metrics` and `pods/log`, and scrapes the kubelet
+directly. It never has `nodes/proxy`, which would also open the
+kubelet's exec and run endpoints to it. kube-system's logs are left out,
+because the system components log the node's name and addresses.
 
 Every series, log line and span carries `environment=development` until
 go-live and `cluster=home` (R-012). A store that cannot be reached
