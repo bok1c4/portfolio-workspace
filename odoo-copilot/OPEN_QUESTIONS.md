@@ -146,6 +146,7 @@ owner's.
   - **Advice:** a small set of integration tests there for the paths that talk to Odoo, and the rest at the eval script's start-up. A cold start of 5 to 13 minutes may not fit 20 minutes. `platform` would raise the limit to 30 minutes for every project only once the need is measured, at the owner's word.
 
   The design follows that advice.
+- **OQ-038** (raised 2026-12-09) How long may an API key live on Odoo 20.0, and what does a call with an expired key answer? Odoo's external API documentation for 20.0, read on 2026-12-09 for task T-01's fake JSON-2 server, says a key lasts at most three months. If so, the backend's two keys and the seed user's key are renewed at least every three months: the owner makes new keys and their hashes, and the setup Job rebuilds the templates (ADR-0004). The expiry alert warns 15 days ahead (docs/design.md, "Deployment and operations"). Task T-02 checks it against a real Odoo 20.0, with what Odoo stores for a key's expiry. If the limit holds, the owner's renewal is written into the design. If a key cannot be restored into a template as ADR-0004 assumes, the owner gets the amendment first.
 ## Resolved
 
 - **OQ-001** (raised 2026-12-03, resolved 2026-12-09) What are the non-goals of this project? None were stated at initialization.
@@ -379,4 +380,4 @@ owner's.
 - **P-006** (2026-12-09) File: CONTRACTS.md
   Change: give C-007 and C-008 their schema locations, `odoo-copilot/contracts/c-007-draft-record-creation.md` and `odoo-copilot/contracts/c-008-odoo-demo-definition.md`, both at version 0.1 and still Proposed. They come in two pull requests, one for each contract. C-007 becomes Active when `doc-intake`'s approved spec refers to it, and C-008 when `platform`'s does (D-069). Note under C-008 that `odoo-copilot`'s own services are described elsewhere, by a `cluster` target in C-001 if that is settled (platform OQ-090).
   Reason: the owner's word, "start the C-007 and C-008 contract files", 2026-12-09. SPEC.md's Interfaces table says the files come with the spec's approval.
-  Status: Proposed
+  Status: Applied 2026-12-09, by the coordinating session (workspace pull request 333), with both contracts at version 0.3
