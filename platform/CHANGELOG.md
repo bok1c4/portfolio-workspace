@@ -12,6 +12,10 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
   word ("Yes, draft it"), spec amendment S-19 (new R-085): a version is
   verified for all it carries, and a sentence in R-004, R-005 and R-083.
   Decided: the owner, in chat on 2026-12-09 ("Approve S-19").
+- Added: OQ-094 and the `image-check` job of `confirm.yml` with
+  `scripts/live_image_check.py` and a synthetic A4 invoice in two forms:
+  whether a full scanned page is read through the library (R-055,
+  C009-6), for `doc-intake`'s OQ-011 (a). Not run yet.
 - Added: design addition "The daily purge (R-084)" in
   docs/design-databases.md and task T-55: the job, its two switches, the
   one key on the one step, 10 and 5 minutes (OQ-092 (f); the install took
