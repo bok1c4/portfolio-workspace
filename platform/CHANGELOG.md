@@ -4,7 +4,16 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-09
 
-- Added: design addition "The daily purge (R-084)" in docs/design-databases.md and task T-55, proposed for the owner: the job, its two switches, the one key on the one step, 10 and 5 minutes (OQ-092 (f); the install took 6 to 11 seconds on three runs). Nothing built.
+- Added: design addition "The daily purge (R-084)" in
+  docs/design-databases.md and task T-55: the job, its two switches, the
+  one key on the one step, 10 and 5 minutes (OQ-092 (f); the install took
+  6 to 11 seconds on three runs).
+  Decided: the owner, in chat on 2026-12-09 ("Approve, build it").
+- Added: task T-55, the job `question-log-purge` in `daily.yml` and
+  `TestR084DailyPurgeRunsTheAgreedCommandWithOneKey`; the scheduled
+  workflows' check now allows a step to hand its one secret over under
+  another name. Off: `PLATFORM_QUESTION_LOG_PURGE_ENABLED` is unset until
+  the owner turns it on.
 - Changed: spec amendment S-18, new requirement R-084: a daily job runs a
   project's agreed purge command in production with its writer key,
   first `ask-boris`'s question log (its S-72), so that what it promises

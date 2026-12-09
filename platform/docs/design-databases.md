@@ -7,7 +7,7 @@
 - Contract: ../contracts/c-011-database-access.md, version 0.1, a draft
 - Written: 2026-12-06, at the owner's word in chat ("Yes, start design")
 - Open points: ../OPEN_QUESTIONS.md, OQ-068 and OQ-070
-- Addition proposed 2026-12-09, not yet approved: "The daily purge (R-084)" below, task T-55, for spec amendment S-18 and C011-23 (OQ-092), written at the owner's word in chat ("Yes, draft it").
+- Addition 2026-12-09: "The daily purge (R-084)" below, task T-55, for spec amendment S-18 and C011-23 (OQ-092), written at the owner's word in chat ("Yes, draft it") and approved by the owner in chat the same day ("Approve, build it").
 
 Every statement about Neon below was read from Neon's own pages on
 2026-12-06. None has been seen on a real database, because none exists.
@@ -152,7 +152,7 @@ period. Nothing is bought; consumers answer "unavailable" (C011-15).
 
 ### The daily purge (R-084)
 
-Proposed 2026-12-09 (S-18, C011-23, OQ-092); not approved yet.
+Approved 2026-12-09 (S-18, C011-23, OQ-092; "Approve, build it"). Built in task T-55.
 
 A job `question-log-purge` in `daily.yml`, beside the other daily jobs, at
 00:05 UTC and by hand (`workflow_dispatch`), as the workflow is on `main`.
@@ -253,7 +253,7 @@ repository.
 | T-29 | The provider `neon` in the key record, the secret names, the mapping in the workflow's steps, the checklist and the rotation handbook | R-059 | T-27 |
 | T-30 | `platformctl database usage`, the daily job, the two figures in the monthly record | R-061 | T-26; T-18 and T-19 for the workflow and the record |
 | T-31 | The guarded check in the sample service, the sleep test, the wake time from Railway | R-062 | T-27, go-live |
-| T-55 | The job `question-log-purge` in `daily.yml` and `TestR084...` in `internal/gateworkflow`; the checklist item for the switch (proposed 2026-12-09) | R-084 | owner approval of this addition; separate owner authorization for the switch (`ask-boris` T-22 released) |
+| T-55 | The job `question-log-purge` in `daily.yml` and `TestR084...` in `internal/gateworkflow`; the checklist item for the switch | R-084 | the owner's approval of this addition (given 2026-12-09); the owner's separate word for the switch (`ask-boris` T-22 released, done 2026-12-09) |
 | T-32 | C-011 brought to what T-26 found, agreed with `ask-boris`, put to the owner; the data register's answer for tables; the traceability table | all | T-26 to T-30 |
 
 T-28 and the offline part of T-27 need no Neon account and can be built

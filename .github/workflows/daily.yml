@@ -1,5 +1,5 @@
 # The daily checks (platform design, "Monthly record and housekeeping";
-# tasks T-18 and T-19). Two jobs:
+# tasks T-18, T-19 and T-55). Four jobs:
 #   railway-verify  `platformctl railway verify` reads what is set on the
 #                   Railway project and fails when it differs from the plan
 #                   the descriptions give (R-026, R-027, R-031, R-052).
@@ -14,6 +14,12 @@
 #                   pace or use calls for a warning (R-061, C011-15). It
 #                   reads development's NEON_API_KEY. The production project
 #                   gets the same job at go-live.
+#   question-log-purge  `ask-boris`'s `python -m ask_boris.question_log
+#                   purge` against its production database, so its question
+#                   log loses every entry within 14 days on a day with no
+#                   question and no release (R-084, C011-23; the design,
+#                   design-databases.md, "The daily purge"). Its own switch
+#                   is PLATFORM_QUESTION_LOG_PURGE_ENABLED.
 # railway-verify cannot run in the gate:
 # Railway waits for every check on a commit, so a check that read Railway's
 # deploy of that commit would wait for itself. A failed run reaches the
@@ -28,7 +34,9 @@
 #      request is a read-only GraphQL query; COUNT_STORE_SECRET from
 #      `production` for purge, whose one request is the store's fixed
 #      `purge` call; NEON_API_KEY from `development` for database-usage,
-#      whose requests only read the project.
+#      whose requests only read the project; ASK_BORIS_DATABASE_WRITER_URL_PROD
+#      from `production` for question-log-purge, handed over as
+#      DATABASE_WRITER_URL to the one command C011-23 agrees.
 #   4. Every third-party action is pinned to a full commit SHA.
 #
 # Switch: the repository variable PLATFORM_DAILY_ENABLED. Unset or anything
@@ -101,3 +109,30 @@ jobs:
           NEON_API_KEY: ${{ secrets.NEON_API_KEY }}
         # portfolio-dev (design-databases.md; the project id is not a secret).
         run: platformctl database usage --project still-queen-56991891
+
+  question-log-purge:
+    if: github.ref == 'refs/heads/main' && vars.PLATFORM_DAILY_ENABLED == 'true' && vars.PLATFORM_QUESTION_LOG_PURGE_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: production
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Install the harness and ask-boris, as for the release (no secret here)
+        run: |
+          EVALS_VENV="$RUNNER_TEMP/evals-venv"
+          export EVALS_VENV
+          sh evals/bin/install.sh ask-boris
+          echo "EVALS_VENV=$EVALS_VENV" >> "$GITHUB_ENV"
+      - name: Purge the question log's entries 12 days old or more
+        timeout-minutes: 5
+        working-directory: ask-boris
+        env:
+          DATABASE_WRITER_URL: ${{ secrets.ASK_BORIS_DATABASE_WRITER_URL_PROD }}
+        # It prints one line, "question_log purge: N removed", or a fault's
+        # kind; never an address or a key (C011-23). Exit 1 or 2 fails the job.
+        run: PLATFORM_ENVIRONMENT=production "$EVALS_VENV/bin/python" -m ask_boris.question_log purge

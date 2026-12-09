@@ -22,11 +22,68 @@ func TestR026DailyWorkflowKeepsItsKeyToOneStep(t *testing.T) {
 		"platformctl railway verify ": "RAILWAY_API_TOKEN",
 		"platformctl purge ":          "COUNT_STORE_SECRET",
 		"platformctl database usage ": "NEON_API_KEY",
+		"PLATFORM_ENVIRONMENT=production \"$EVALS_VENV/bin/python\" -m ask_boris.question_log purge": "DATABASE_WRITER_URL=ASK_BORIS_DATABASE_WRITER_URL_PROD",
 	})
 	// The purge has nothing to delete until the production store exists.
 	w := loadWorkflow(t, dailyPath)
 	if !strings.Contains(w.Jobs["purge"].If, "vars.PLATFORM_STORE_PROD_ENABLED == 'true'") {
 		t.Error("purge must wait for the production store's switch")
+	}
+}
+
+// TestR084DailyPurgeRunsTheAgreedCommandWithOneKey proves R-084 and
+// C011-23 for the workflow (T-55; design-databases.md, "The daily purge"):
+// the job needs main, the daily switch and its own; it runs in
+// `production`; it installs ask-boris as the release does, with no secret;
+// the one keyed step runs the agreed command from ask-boris/ with only the
+// writer address and PLATFORM_ENVIRONMENT=production; and it stops at 10
+// minutes, the keyed step at 5. The schedule, the read-only token, the
+// pinned actions and the one secret on the one step are
+// TestR026DailyWorkflowKeepsItsKeyToOneStep's.
+func TestR084DailyPurgeRunsTheAgreedCommandWithOneKey(t *testing.T) {
+	j := loadWorkflow(t, dailyPath).Jobs["question-log-purge"]
+	if j == nil {
+		t.Fatal("no job question-log-purge in daily.yml")
+	}
+	if !strings.Contains(j.If, "vars.PLATFORM_QUESTION_LOG_PURGE_ENABLED == 'true'") {
+		t.Errorf("if %q: the job needs its own switch", j.If)
+	}
+	if j.Environment != "production" {
+		t.Errorf("environment = %v, want production", j.Environment)
+	}
+	if j.TimeoutMinutes != 10 {
+		t.Errorf("timeout-minutes = %d, want 10", j.TimeoutMinutes)
+	}
+	const command = `PLATFORM_ENVIRONMENT=production "$EVALS_VENV/bin/python" -m ask_boris.question_log purge`
+	installed, keyed := -1, -1
+	for i, s := range j.Steps {
+		if strings.Contains(s.Run, "sh evals/bin/install.sh ask-boris") {
+			installed = i
+			if len(s.Env) != 0 {
+				t.Errorf("the install step has env %v, want none", s.Env)
+			}
+		}
+		if strings.Contains(s.Run, "question_log") {
+			if keyed != -1 {
+				t.Error("two steps run question_log")
+			}
+			keyed = i
+			if strings.TrimSpace(s.Run) != command {
+				t.Errorf("run = %q, want %q", s.Run, command)
+			}
+			if s.WorkingDirectory != "ask-boris" {
+				t.Errorf("working-directory = %q, want ask-boris", s.WorkingDirectory)
+			}
+			if s.TimeoutMinutes != 5 {
+				t.Errorf("the keyed step's timeout-minutes = %d, want 5", s.TimeoutMinutes)
+			}
+		}
+	}
+	if installed == -1 || keyed == -1 || installed > keyed {
+		t.Errorf("install at step %d, purge at step %d: want the install first", installed, keyed)
+	}
+	if j.Steps[keyed].Env["DATABASE_WRITER_URL"] != "${{ secrets.ASK_BORIS_DATABASE_WRITER_URL_PROD }}" {
+		t.Errorf("the purge step's env = %v", j.Steps[keyed].Env)
 	}
 }
 
@@ -70,12 +127,15 @@ var environmentOf = map[string]string{
 	"RAILWAY_API_TOKEN":  "production",
 	"COUNT_STORE_SECRET": "production",
 	"NEON_API_KEY":       "development",
+
+	"ASK_BORIS_DATABASE_WRITER_URL_PROD": "production",
 }
 
 // checkScheduled holds a scheduled workflow to the rules of its header:
 // switch is the condition every job needs; keyed maps the start of each
-// command a keyed step may run to the one secret that step may read. Every
-// command must appear once.
+// command a keyed step may run to the one secret that step may read, as
+// SECRET (read under its own name) or VAR=SECRET (handed over as VAR, as
+// C-011 names the writer address). Every command must appear once.
 func checkScheduled(t *testing.T, path, switchCond string, keyed map[string]string) {
 	t.Helper()
 	raw, err := os.ReadFile(path)
@@ -130,12 +190,15 @@ func checkScheduled(t *testing.T, path, switchCond string, keyed map[string]stri
 				t.Errorf("a step with a key runs %q", s.Run)
 				continue
 			}
-			secret := keyed[matched]
-			if len(s.Env) != 1 || s.Env[secret] != "${{ secrets."+secret+" }}" {
-				t.Errorf("step %q env %v: only %s", s.Run, s.Env, secret)
+			name, secret, renamed := strings.Cut(keyed[matched], "=")
+			if !renamed {
+				secret = name
 			}
-			if want := environmentOf[secret]; j.Environment != want {
-				t.Errorf("job %s reads %s, which lives in %s; environment %v", name, secret, want, j.Environment)
+			if len(s.Env) != 1 || s.Env[name] != "${{ secrets."+secret+" }}" {
+				t.Errorf("step %q env %v: only %s as %s", s.Run, s.Env, secret, name)
+			}
+			if want := environmentOf[secret]; want == "" || j.Environment != want {
+				t.Errorf("job reads %s, which lives in %q; environment %v", secret, want, j.Environment)
 			}
 			ran[matched]++
 		}
