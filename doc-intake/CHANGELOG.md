@@ -4,6 +4,55 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-09
 
+- Changed: `platform`'s check recorded under OQ-011 and OQ-025: a full
+  A4 invoice page, clean and degraded, is read as a `data:` address at 16
+  to 17 units, and refused as an `https` address. SPEC.md is not changed;
+  its "What this spec rests on" and "What one run costs" are out of date
+  until the next amendment.
+- Changed: OQ-026 resolved by `odoo-copilot`'s test on Odoo 20.0: an
+  invented VAT number takes a real country's form with a valid checksum,
+  since a prefix no country uses is refused. SPEC.md is not changed; its
+  R-005 "Needs" line is out of date until the next amendment.
+- Decided: SPEC.md approved by the owner in the `doc-intake` session's
+  chat ("Approve the spec"), at head `d6e9fd2` of workspace pull request
+  347, with image input for a full page stated as unconfirmed.
+- Decided: the five choices of the draft spec, confirmed by the owner in
+  the `doc-intake` session's chat ("Yes, all five"): OQ-018, OQ-022 and
+  OQ-023 resolved; OQ-024's memory budget answered; a read's 120 seconds.
+  P-005 and P-006 withdrawn. Not the approval of the spec.
+- Changed: the draft spec after the coordinating session's review. A
+  review item's id must prove itself with nothing stored (R-029, R-043,
+  with a secret of the backend); R-067 added, the visitor is told what is
+  kept before typing; what the spec rests on for image input, and what
+  follows if it fails, is stated; R-005's VAT form waits for `odoo-copilot`
+  (OQ-026); the shared daily allowance and what the R-051 gate lets through
+  are stated; R-055 and R-061 made exact.
+- Changed: SPEC.md rewritten as a draft for the owner, in the form of
+  ../shared/CONVENTIONS.md: 63 requirements, each with one behaviour, a
+  "Why" and given/when/then acceptance, an eval plan with a thresholds
+  table, and the interfaces checked against C-007 and C-008 version 0.3. It
+  replaces the first draft below and renumbers it, which was never approved:
+  R-001 became R-001 to R-005; R-002, R-010 to R-015; R-003, R-016 to R-018
+  and R-065; R-004, R-020 to R-026; R-005, R-030 to R-033; R-006, R-034 to
+  R-037; R-007, R-038 to R-040; R-008, R-027, R-041 and R-042; R-009, R-006;
+  R-010, R-050 to R-054; R-011, R-055 to R-057 and R-070 to R-077; R-012,
+  R-029 and R-060 to R-066. R-043 is new.
+- Changed: the draft no longer blocks a retry after a reset and asks no
+  change of C-007. It keeps a visitor's corrections out of this project's
+  servers, as the recommended answer to OQ-023. The other way, with P-005
+  and P-006, stays open for the owner.
+- Changed: OPEN_QUESTIONS.md. OQ-022 to OQ-024 reworded with a
+  recommendation each; OQ-025 added (what a read costs); notes on OQ-011,
+  OQ-018, OQ-020 and OQ-021; P-004 to P-006 put in the template's form.
+  P-003's status corrected: it was applied as D-075.
+- Changed: STATUS.md back to the template the site reads: the phase is
+  "Spec", with "Now", "Next" and "Blocked on".
+- Removed: the "Checkpoint" note the first draft added to BRIEF.md. The
+  brief is approved and is unchanged from 2026-12-08; what was settled
+  since is in STATUS.md.
+- Added: a first draft of SPEC.md, R-001 to R-012, with OQ-022 to OQ-024
+  and P-004 to P-006, written with another tool on the owner's instruction
+  (workspace pull request 347).
 - Decided: OQ-017, one approval step. The owner's "One step", given in the
   `odoo-copilot` session's chat for its OQ-026 and relayed by the
   coordinating session: the reviewer's acceptance in this project's queue is
