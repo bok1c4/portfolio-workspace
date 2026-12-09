@@ -1,0 +1,8 @@
+# The sample service of stage 1 (platform/examples/probe/), which proves the
+# path from a merged change to a visitor until the Odoo demo runs (R-076):
+# reached at probe.bok1c4.com through the tunnel.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: demos
+resources:
+  - deployment.yaml

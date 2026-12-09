@@ -2,6 +2,28 @@
 
 Newest first. Format is described in ../shared/CONVENTIONS.md.
 
+## 2026-12-09
+
+- Changed: BRIEF.md rewritten from the owner's answers of 2026-12-08 and
+  2026-12-09, then revised after the coordinating session's review. It now
+  has goals G-1 to G-10, non-goals, the demo instance, constraints,
+  dependencies and the order of delivery.
+- Added: OPEN_QUESTIONS.md. Answers to OQ-001, OQ-003, OQ-005 to OQ-008,
+  OQ-010 to OQ-012, with the owner's words quoted. New questions OQ-013 to
+  OQ-032.
+- Added: OQ-018 and OQ-023 answered by checking Odoo's source and
+  documentation: Odoo 20.0 and its JSON-2 API, whose import test mode can be
+  called; the documentation is under CC BY-SA 4.0.
+- Added: the answers of `platform` (OQ-030), `evals` (OQ-027) and
+  `doc-intake` (OQ-026), relayed by the coordinating session. Nothing is
+  agreed with `evals` or `doc-intake` yet.
+- Added: proposed changes to `shared/`: P-001 (D-049), P-002 (the chat as
+  this project's own app), P-003 (an outline of C-008) and P-004
+  (ARCHITECTURE.md).
+- Decided: BRIEF.md approved by the owner on 2026-12-09, in the coordinating
+  session's chat ("Yes, approve it"). The approval also answers OQ-020 and
+  the first part of OQ-029.
+
 ## 2026-12-03
 
 - Added: repository initialized with CLAUDE.md, BRIEF.md (draft), STATUS.md,
