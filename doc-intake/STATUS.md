@@ -1,6 +1,6 @@
 # Status: doc-intake
 
-- Last updated: 2026-12-08
+- Last updated: 2026-12-09
 - Phase: Brief
 
 | Gate | State |
@@ -20,8 +20,8 @@ is in progress.
 ## Next
 
 The spec, written from the approved brief. It checks C-001, C-002, C-005,
-C-009 and C-011 as a later consumer (D-069) and takes up OQ-011 and OQ-017 to
-OQ-021.
+C-009 and C-011 as a later consumer (D-069) and takes up OQ-011 and OQ-018 to
+OQ-021. OQ-017 is answered: one approval step (owner, 2026-12-09).
 
 ## Blocked on
 
