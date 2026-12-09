@@ -1,7 +1,8 @@
 # ADR-0011: A project with two services keeps one description per service
 
-- Status: Proposed 2026-12-09, for the owner. Written at the owner's word
-  in chat ("Yes, draft it").
+- Status: Accepted 2026-12-09 by the owner in chat ("Accept ADR-0011").
+  Written at the owner's word in chat ("Yes, draft it"). Takes effect
+  once R-001 is amended and every C-001 consumer has agreed (decision 7).
 - Date: 2026-12-09
 - Amends: C-001 (where a description lives, and how many a project may
   keep), R-001 (by a spec amendment, numbered when it is approved),
@@ -23,7 +24,7 @@ targets Vercel yet.
 `doc-intake` asked for one description per service and agreed to that
 shape (its OQ-011 (b), 2026-12-09).
 
-## Decision (proposed)
+## Decision
 
 1. **Where.** A project keeps either one description, `<project>/platform.yaml`,
    as today, or one per service, `<project>/<part>/platform.yaml`, one

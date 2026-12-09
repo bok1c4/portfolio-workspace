@@ -4,9 +4,10 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-09
 
-- Added: OQ-095 and ADR-0011, proposed: a project with two services
-  keeps one C-001 description per service, for `doc-intake`'s review app
-  and backend. Nothing changed in C-001 or the tool.
+- Added: OQ-095 and ADR-0011: a project with two services keeps one
+  C-001 description per service, for `doc-intake`'s review app and
+  backend. Nothing changed in C-001 or the tool yet.
+  Decided: the owner, in chat on 2026-12-09 ("Accept ADR-0011").
 - Confirmed: a full A4 invoice page is read through the library in
   development as a `data:` address (PNG and a degraded JPEG, 16 and 17
   units each); an `https` address is refused with HTTP 400 (OQ-094,
