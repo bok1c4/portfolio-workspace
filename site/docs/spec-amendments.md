@@ -886,3 +886,56 @@ to `/ask` beside its page, as the rule allows for a demo; no other card changes.
 
 - Acceptance: given Work, when ask-boris's card is read, then it links to `/ask`; no other card does.
 - Verified by: test.
+
+## S-17: five CVs, the AI one at `/resume`; the hero follows it
+
+- Status: Approved 2026-12-09, by the owner in the site session's chat ("Approve S-17"), with the proposed second
+  line, from OQ-065.
+- Asked: by the owner in the CV-rework session's chat on 2026-12-09, relayed: "okay we should update the cv's on
+  bok1c4.com", then, choosing what the site serves, "AI first, all five (Recommended)": `/resume` shows the AI and
+  forward deployed version, and all five (AI, systems, backend, full stack, web) are offered as PDF downloads. The five
+  texts, as the owner accepted them that day, and their sources are recorded in the site repository's
+  `CONTENT_REVIEW.md`. Chosen by the owner in the site session's chat the same day: "Site at today's
+  level" (Fairphone), "Hero follows the AI CV", "Recount at every build".
+- Changes: R-079 (what `/resume` and its PDFs hold); R-002's role line (S-5), with the page title and the sharing image;
+  R-018 (the new pages). S-5's order of Work, systems first, holds. R-076 holds.
+
+**R-079** (changed):
+
+- Requirement: The site shall offer five CVs, each the owner's accepted text of 2026-12-09, each fitting one A4 page:
+  AI and forward deployed at `/resume`, and systems, backend, full stack and web at `/resume/systems`,
+  `/resume/backend`, `/resume/full-stack` and `/resume/web`. `/resume` links each of the five as a PDF download, its own
+  first. Each holds, in this order: the name and its headline; where and how the owner works and the site's contact
+  line; Summary; Skills; Experience; Projects; Education; Languages.
+- Fairphone (R-076, the owner's choice "Site at today's level"): no CV of the site states a fact about the owner's
+  work at Fairphone beyond what `data/experience.ts` in the site's repository states on 2026-12-09. A sentence on how
+  the owner works there, such as the owner's use of AI across the delivery loop, is not a fact about Fairphone's
+  systems and may stay.
+- The counts on the portfolio-workspace line are recounted at every build from the workspace copy and GitHub's public
+  API: decisions and contracts as the rows of the registers in `shared/DECISIONS.md` and `shared/CONTRACTS.md`; tests as
+  the test functions in the workspace's test files; merged pull requests from GitHub's public search, with no key. If
+  GitHub does not answer, the build uses the last count written in the site's repository and does not fail. Each count
+  is shown as written, or rounded down ("over 1,900").
+- Insightify appears with "app private" and links only website-scraper and Message-Queue (S-11); SnapSyncAi appears in
+  none. Nothing on any CV is in the site's private-name list (R-076's check).
+- Acceptance:
+  - Given each of the five PDFs, when it is opened, then it has exactly one page.
+  - Given `/resume`, when it is read, then its headline is "Software Engineer · AI Engineer · Forward Deployed
+    Engineer", its sections are in the order above, and it links all five PDFs.
+  - Given any of the five, when its Fairphone part is read, then each statement is in today's `data/experience.ts`, or
+    is about how the owner works.
+  - Given a build, when the portfolio-workspace line is read, then its counts are those of the built workspace commit,
+    or the last written count for pull requests when GitHub did not answer.
+  - Given any statement on any CV, when the site repository's `CONTENT_REVIEW.md` is read, then its source is recorded
+    there (the five texts of 2026-12-09, accepted by the owner).
+- Verified by: test (page count, order, headline, links, counts, the Fairphone statements); the owner's review of the
+  wording.
+
+**R-002, the role line** (changed, from S-5): the hero, the page title and the sharing image follow the AI CV.
+
+- Tagline: "Software Engineer · AI Engineer · Forward Deployed Engineer".
+- The hero's second line, approved by the owner: "For AI engineer and forward deployed engineer roles ·
+  also systems, backend and full-stack".
+- Acceptance (changed): given the hero, its tagline equals `/resume`'s headline.
+
+**R-018** (changed): the sitemap lists `/resume/systems`, `/resume/backend`, `/resume/full-stack` and `/resume/web`.
