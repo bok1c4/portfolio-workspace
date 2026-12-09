@@ -909,10 +909,13 @@ to `/ask` beside its page, as the rule allows for a demo; no other card changes.
 
 **R-022** (changed): `/privacy` says what the site counts about a visit; that the conversation lives only in the
 visitor's browser; and, as C006-12 and C006-15 give it, what the service keeps of a question, for how long, why, that
-no address is kept, and how to have a question deleted. Proposed text for `/privacy`, for the owner's approval:
+no address is kept, and how to have a question deleted. Text for `/privacy`, approved by the owner. The words on the rewritten question were added at the owner's word on
+2026-12-09 ("Add the line"), after C-006 1.1's fixes (ask-boris S-72) said the rewritten form may repeat words of
+earlier turns:
 
 > **Questions to ask-boris.** The service that answers keeps each question and its answer for 14 days, so Boris can
 > check the answers are right, sometimes with the help of an AI assistant. It keeps the question as you typed it, the
+> question rewritten for searching (which may repeat words of your earlier questions in the same conversation), the
 > answer and its sources, and the hour, and nothing that identifies you: not your address, nor anything derived from
 > it. After 14 days they are deleted. To have one deleted sooner, write through the contact page with roughly what you
 > asked and when. The site itself sends your questions nowhere else.

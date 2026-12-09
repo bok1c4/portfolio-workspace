@@ -10,6 +10,11 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 - Proposed: amendment S-18, from OQ-066: the CVs list the workspace's
   projects by name, not the workspace, and drop the e-commerce platform,
   rpg-campaign-manager, Rootkit and fp-arena; no CV has the counts line.
+- Changed: S-16's `/privacy` text also names the question rewritten for
+  searching, which may repeat words of earlier questions in the same
+  conversation, at the owner's word ("Add the line"); C-006 1.1's fixes
+  (ask-boris S-72) say the log may keep them. The site agrees to those
+  fixes; none changes what the site must do.
 - Decided: amendment S-16 approved by the owner in chat ("Approve S-16"),
   with the proposed wording; OQ-064 resolved; the site agrees to C-006 1.1.
   Built in `bok1c4/prtf` pull request 67, merged at the owner's word

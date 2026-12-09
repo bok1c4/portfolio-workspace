@@ -37,7 +37,10 @@
   made (OQ-089), approved by the owner in chat (the recommended option of
   each question; "Date only"); and S-14's capacity check recording only "fits" or
   "short", narrowed at review before merge, confirmed by the owner in
-  chat ("Yes, fine")
+  chat ("Yes, fine"); 2026-12-09, change S-18: the new requirement R-084,
+  a project's data purged daily in production, first `ask-boris`'s
+  question log (OQ-092), approved by the owner in chat ("Approve, ask for
+  12 days")
 
 This spec covers the minimal platform, goals G-1 to G-4 of BRIEF.md, and
 goal G-12, databases (added 2026-12-06, S-10), and stage 2's goals G-8,
@@ -1065,6 +1068,35 @@ about the provider (OQ-068 (k); corrected 2026-12-06).
     measured and recorded.
 - Verified by: test on the deployed sample service
 
+### R-084: A project's data is purged daily in production
+
+- Requirement: The system shall run, once a day, the purge command a
+  project has agreed with platform under C-011 (C011-23), against the
+  project's production database with its production writer key, and
+  shall report a run that failed, whatever the project's traffic that day
+  (added 2026-12-09, S-18).
+- Why: G-12. A project that promises to delete what it keeps after a time
+  (`ask-boris`'s question log, 14 days, D-049 as amended) cannot rely on
+  its own traffic to do it, and must not connect on a schedule of its own
+  (C011-12; OQ-092).
+- Acceptance:
+  - Given a project with an agreed purge command and its switch on, when
+    a day passes, then the command runs once, as it is on `main`, with
+    `PLATFORM_ENVIRONMENT=production` and the writer address under
+    `DATABASE_WRITER_URL`, and with no other key.
+  - Given the command exits with anything but 0, or does not finish within
+    the job's time, then the run fails and the owner is told as for the
+    other daily jobs.
+  - Given a run, when its log is read, then it holds no address and no
+    key; what the command prints is shown as it printed it.
+  - Given the switch is off, or the run is not on `main`, then the command
+    does not run and no key is read.
+  - Given a pull request, then nothing of this job runs and no key is read
+    (R-040).
+- Verified by: test (the workflow's checks), and the first run on `main`
+- Depends on: C-011 version 1.1; `ask-boris` T-22 on `main` and a release
+  that has created its table.
+
 Starting values and points proposed with S-10: "more than half" in R-061
 is a starting value; 1,024 numbers in R-057 is the size of the embedding
 model of R-024; a project has two roles, not three; backups are out of
@@ -1699,7 +1731,7 @@ against them yet.
 | C-001 | Deployment: how a project describes itself so GitOps can deploy it (register wording; stage 1 has no GitOps, see P-002) | Provides | R-001 to R-006, R-026 to R-028, R-035, R-050 |
 | C-002 | Telemetry in: how a service sends metrics, logs and traces | Provides | R-007 to R-014, R-042, R-051 |
 | C-009 | Model access: how a service calls a model through the gateway, including the label and the limits | Provides | R-015 to R-025, R-043 to R-046, R-048, R-053 to R-056 |
-| C-011 | Database access: how a project gets Postgres with vector search in development and in production, who creates its tables, and how it receives its connection details (added 2026-12-06, S-10; Active since 2026-12-07) | Provides | R-057 to R-062 |
+| C-011 | Database access: how a project gets Postgres with vector search in development and in production, who creates its tables, and how it receives its connection details (added 2026-12-06, S-10; Active since 2026-12-07; version 1.1 since 2026-12-09, S-18) | Provides | R-057 to R-062, R-084 |
 | C-013 | Reachability signal: the health address the site checks, and what it returns (added 2026-12-08, S-14; no file yet, platform drafts it) | Provides | R-074, R-075 |
 | C-008 | Odoo demo definition: version, modules, seed data and reset job, owned by `odoo-copilot` (added 2026-12-08, S-14; no file yet) | Consumes | R-077 to R-079 |
 
@@ -1826,6 +1858,7 @@ No test exists yet: nothing may be written before the design is approved.
 | R-060 A real database for a project's tests, without a key | `scripts/test-database.sh`, used by platform's own test command | Tests written and passing: Postgres 18 with `vector` 0.8.7 from an image named by digest, removed when the command ends. No other project uses it yet |
 | R-061 The databases cost nothing, and their use is measured | `TestR061...` in `internal/neonusage` and `cmd/platformctl` (`platformctl database usage`), on recorded answers of Neon's API | Partly: the reading, the pace warning, the half-of-a-limit warning and the size guard are tested offline. Read once against Neon on 2026-12-06 with the development key (`confirm` run 47713194709), within every limit; the daily job is built and off until the owner turns daily checks on; the two figures in the monthly record are not built |
 | R-062 A database does not keep a service awake | Not yet written | Not started |
+| R-084 A project's data is purged daily in production | Not yet written: the daily job and its test in `internal/gateworkflow` | Not started; waits for `ask-boris` T-22 |
 | R-063 One cluster that recovers on its own | Not yet written | Not started |
 | R-064 What runs is what `main` says | `TestR064...` in `internal/clustercheck` (every Application follows `main` of this repository, with prune and self-heal) | Partly: checked in the gate; applying, undoing and removing wait for T-45 and T-51 |
 | R-065 The declared state is checked before it is merged | `TestR065...`, `TestR076...` in `internal/clustercheck`; `platformctl cluster check` in the gate's `checks` job | Tests written and passing; the check passes on `platform/cluster/` as it is (1,504 MiB of limits in workloads) |
