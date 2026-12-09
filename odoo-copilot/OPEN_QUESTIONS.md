@@ -319,11 +319,11 @@ owner's.
   - **What other visitors see.** The public page of recent actions never shows written values. What limits a visitor's writes follows OQ-029.
 
   Reason: the agent writes into Odoo what a visitor asks it to, and other visitors read the same database. The owner chose an audit log that outlives the reset (OQ-006). D-049 as worded forbids storing any prompt or answer text in production, and its amendment of 2026-12-08 covers only `doc-intake`, where no visitor uploads anything. The owner answered OQ-020 and the first part of OQ-029 on 2026-12-09. The limits on a visitor's writes, the rest of OQ-029, follow in the spec.
-  Status: Proposed
+  Status: Applied 2026-12-09
 - **P-002** (2026-12-09) File: DECISIONS.md, and CONTRACTS.md when the site specifies its slice for demos
   Change: record that `odoo-copilot` owns its chat UI as its own app, and that the site links to it and shows its eval page, as D-075 records for `doc-intake`. Where the app is hosted is left to this project's OQ-019. Showing the demo as offline when the cluster cannot be reached follows D-036. C-013, the health address the site checks, is Proposed and not yet defined. How the app itself says so is this project's OQ-031.
   Reason: OQ-007. The root CLAUDE.md says the site hosts each project's demo; ARCHITECTURE.md already says the site links to the chat UI.
-  Status: Proposed
+  Status: Applied 2026-12-09
 - **P-003** (2026-12-09) File: CONTRACTS.md (C-008)
   Change: note in C-008's entry what the demo definition will hold, so `platform`'s stage 2 design can plan the Odoo demo:
   - the newest stable Community release (OQ-003, OQ-018);
@@ -347,12 +347,16 @@ owner's.
   - confirmation that the data may be lost without a backup.
 
   These go into C-008's file with this project's spec.
-  Status: Proposed
+  Status: Applied 2026-12-09
 - **P-004** (2026-12-09) File: ARCHITECTURE.md
   Change: in "A write into Odoo", say that in the public demo the approver is the visitor (OQ-005). Say that the audit log entry is kept for 30 days across resets (OQ-006). Under "How they connect", say that this project offers no public MCP endpoint in this version (OQ-008).
   Reason: the diagram leaves the approver unnamed. Whether `doc-intake`'s reviewer and this approval are one step stays open (OQ-026).
-  Status: Proposed
+  Status: Applied 2026-12-09
 - **P-005** (2026-12-09) File: ARCHITECTURE.md
   Change: in "A write into Odoo", replace "Whether the reviewer and the approver are the same person or the same step is an open question" with: for `doc-intake`, the reviewer's acceptance is the approval. There is one step for the person. `odoo-copilot` refuses a request without it and records it in the audit log as the approval. The diagram's "Ask approval for the write" and "Approve" steps then fall away for `doc-intake`'s path.
   Reason: the owner's answer to OQ-026, "One step", 2026-12-09.
+  Status: Applied 2026-12-09
+- **P-006** (2026-12-09) File: CONTRACTS.md
+  Change: give C-007 and C-008 their schema locations, `odoo-copilot/contracts/c-007-draft-record-creation.md` and `odoo-copilot/contracts/c-008-odoo-demo-definition.md`, both at version 0.1 and still Proposed. They come in two pull requests, one for each contract. C-007 becomes Active when `doc-intake`'s approved spec refers to it, and C-008 when `platform`'s does (D-069). Note under C-008 that `odoo-copilot`'s own services are described elsewhere, by a `cluster` target in C-001 if that is settled (platform OQ-090).
+  Reason: the owner's word, "start the C-007 and C-008 contract files", 2026-12-09. SPEC.md's Interfaces table says the files come with the spec's approval.
   Status: Proposed

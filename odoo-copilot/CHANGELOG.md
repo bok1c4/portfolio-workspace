@@ -4,6 +4,12 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-09
 
+- Added: `contracts/c-007-draft-record-creation.md`, version 0.1, Proposed,
+  at the owner's word ("start the C-007 and C-008 contract files"). C-008
+  follows in its own pull request. P-006 proposes their locations in the
+  register.
+- Changed: P-001 to P-005 marked Applied, as the coordinating session made
+  them in `shared/` on 2026-12-09.
 - Decided: SPEC.md approved by the owner on 2026-12-09, in this project's
   chat ("Approve the spec").
 - Changed: SPEC.md revised after the reviews of `doc-intake`, `evals`,
