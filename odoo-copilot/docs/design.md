@@ -58,7 +58,7 @@ flowchart LR
     subgraph vercel[Vercel]
         app[Chat app]
     end
-    subgraph cluster[Stage 2 cluster, namespace odoo-copilot]
+    subgraph cluster[Stage 2 cluster: namespaces odoo-copilot and odoo]
         subgraph backend[Backend, Python]
             api[Chat API]
             mcp[MCP server /mcp]
@@ -123,7 +123,7 @@ is one replica (R-122).
 | `audit` | Writes entries; clears written values at a new reset period; removes entries after 30 days; the public list | R-050 to R-057 |
 | `resets` | Reads the reset marker, keeps the reset period, counts writes, creates an early-reset Job, reports the next reset | R-053, R-065, R-066, R-068, R-069, R-095 |
 | `c007` | The five tools of C-007 for `doc-intake`'s key | R-080 to R-096 |
-| `http` | Starlette app: the chat API, `/mcp`, `/ready`, CORS for the chat app's origin, the visitor's address from `CF-Connecting-IP` | R-044, R-072 to R-074, R-112, R-127 |
+| `http` | Starlette app: the chat API, `/mcp`, `/ready`, CORS for the chat app's origin, the visitor's address from `CF-Connecting-IP`. `/ready` reports each database's state; Odoo's own pod readiness is process-level only (C008-16) | R-044, R-072 to R-074, R-112, R-127 |
 | `keys` | Maps a bearer key's hash to a named consumer and the tools it may call | R-044, R-087 |
 | `telemetry` | Platform's helpers (C-002): a span per request, tool call and model call, with no text | R-128 |
 
@@ -297,6 +297,10 @@ sequenceDiagram
 ```
 
 - **The nightly reset** is the CronJob at 03:00 UTC (C008-10).
+- **One reset an hour.** The reset command also guards this. It holds a
+  Postgres advisory lock, and it skips a database already reset in the same
+  UTC hour. The nightly Job's name, set by the CronJob, cannot do that
+  (C008-10).
 - **An early reset.** The backend counts the period's writes in `oc_app`.
   At 200, it creates a Job named `reset-YYYYMMDDHH` for the next free hour.
   A name already taken means that hour has had its reset, so it tries the
@@ -420,15 +424,23 @@ Each test names its requirement (`test_r011_chaos_model_writes_nothing`).
 
 ## Deployment and operations
 
+- **Namespaces** (C-008 v0.2, C008-0):
+  - `odoo-copilot` holds the backend and the index-build job;
+  - `odoo` holds Odoo, Postgres, the reset CronJob and its Jobs.
+
+  The backend's only right in `odoo` is to get the CronJob and create
+  `reset-YYYYMMDDHH` Jobs, held to the CronJob's image by `platform`'s
+  admission policy.
 - **Images,** built by `platform`'s `images` workflow from this folder,
-  pinned by digest:
+  named by the tree tag of their sources (`platform` R-076; S-2 to R-133,
+  proposed):
   - `odoo-copilot-backend`: the backend, and the index-build job's command;
   - `odoo-copilot-reset`: the reset job and the generator.
 - **Manifests** in `odoo-copilot/deploy/`:
   - the Deployment, the Service and the index-build Job;
   - the CronJob;
   - NetworkPolicies as R-122 lists;
-  - a Role to create Jobs in the namespace;
+  - a Role in `odoo` to get the reset CronJob and create Jobs;
   - the names of the SealedSecrets.
 
   Whether they are referenced from `platform`'s cluster files through a
