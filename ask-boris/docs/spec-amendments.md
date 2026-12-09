@@ -1964,3 +1964,48 @@ Considered and not chosen:
 
 Cost: no model call. The design is amended after this approval, and the log
 is built with tests first and with the switch off.
+
+## S-71: the question log in the design
+
+Approved by the owner in chat on 2026-12-09: "Approve S-71". It changes
+docs/design.md and corrects two criteria S-70 wrote, which designing the
+log showed could not be met as written.
+
+1. **R-048, second criterion.** S-70 logged every result but
+   `invalid_request`. The design opens no database connection for a
+   request on which no model call was answered (S-30; C-011, rule
+   C011-22), so the database never wakes for a refused request. The log
+   now holds exactly the questions the day's numbers count: those with at
+   least one model call answered (S-32). Questions refused before any call
+   were never answered, and telemetry still counts them.
+2. **R-026, second criterion.** S-70 said an earlier turn's phrase is in
+   nothing stored. But the rewritten query, which R-048 keeps, exists to
+   carry what a follow-up refers to: "What did he learn building it?"
+   becomes "What did Boris learn while building cross-shop?". An earlier
+   turn's text may now reach the log only as far as the rewrite repeats
+   it. Nothing else of an earlier turn is kept, only their number.
+3. **docs/design.md.**
+   - **"A question":** the entry is written in the day's counts'
+     connection, after they are committed, in its own transaction, within
+     the same 5 seconds. A failure is given up and counted in telemetry
+     with no text.
+   - **"Data":** the table `question_log`, and `purge_question_log()`, a
+     function the writer role owns, which deletes entries older than 14
+     days.
+   - **Rights:** the serving role may only insert and run the purge.
+   - **"The release command":** it also runs the purge, so a deploy
+     clears old entries when no question has come.
+   - **Settings:** `QUESTION_LOG`, on only when exactly `on` in
+     production.
+   - **The owner's command:** `python -m ask_boris.question_log`, with
+     `list` and `delete`. It refuses CI and prints no address.
+   - A row each in "How each requirement is met", "Test strategy" and
+     "Risks".
+   - Task T-22.
+
+Considered and not chosen: a daily purge from platform's scheduled
+workflow, which would need the writer key in that job and platform's
+agreement.
+
+Cost: no model call. The pull request that writes S-71 and the one that
+builds T-22 each start an eval run, about 260 development units.

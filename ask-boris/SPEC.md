@@ -47,7 +47,9 @@
   and the eval plan's "Before a judge exists", not its thresholds;
   2026-12-09, change S-70, approved by the owner in chat: a question log
   in production, off until the site's page says so. It changes R-026 and
-  adds R-048
+  adds R-048; 2026-12-09, change S-71, approved by the owner in chat: the
+  question log in the design, with two corrections to S-70's text, in
+  R-026's second criterion and R-048's second
 
 Approved by the owner in chat on 2026-12-04. The approval covers the
 starting values and the points marked "proposed here", listed at the end.
@@ -644,7 +646,8 @@ own.
     is in none of them.
   - Given the same with the log on, when they are searched, then the
     question's phrase is only in the question log, and the earlier turn's
-    phrase is in none of them.
+    text is in none of them except as far as the rewritten query repeats
+    it (S-71).
   - Given two requests one after the other, when the second is a follow-up
     sent with no earlier turns, then its result holds nothing from the
     first.
@@ -667,9 +670,11 @@ own.
 - Acceptance:
   - Given the log switched off, which is the default, when a question is
     answered, then nothing is written to it.
-  - Given the log on, when a question ends in any result but
-    `invalid_request`, then one entry is written with exactly the fields
-    above, and none holds the address or a hash of it.
+  - Given the log on, when a question ends with at least one model call
+    answered (as for the day's numbers, S-32), then one entry is written
+    with exactly the fields above, and none holds the address or a hash
+    of it. A question on which no model call was answered writes no entry
+    (S-71).
   - Given an entry older than 14 days, when any entry is written, then the
     older one is gone.
   - Given the serving role, when it reads the log, then it is refused.
@@ -1357,7 +1362,7 @@ approved and before the code, and each names its requirement.
 | R-045 No model is named in production | `test_r045_...` in `tests/test_pipeline.py` | In part: through platform's library against its fakes, set to production, no call names a model. The service's production configuration is T-10 and T-14 |
 | R-046 A fake of the service for the site | `test_r046_...` in `tests/test_fake_service.py` | In part: the fake returns each of the seven results from its written list and the answer of the ready check (S-29), calls no model and listens on the loopback address only; nothing else in the package imports it; it refuses what the checks of R-011 and R-038 refuse, and a question that begins like one of its list and is not on it; it loads nothing beyond Python's standard library, and started with a delay it answers the ready check or every question no sooner (S-34). That the deployed service treats the fake's questions as ordinary ones is proven with the HTTP layer (T-10). Its form is to be agreed with `site` (OQ-045) |
 | R-047 Old index versions are removed | `test_r047_...` in `tests/test_updater.py`, `tests/test_store.py`, `tests/test_store_postgres.py`, `tests/test_retriever.py`, `tests/test_service.py` and `tests/test_release.py` | In part: all five criteria on the in-memory store (OQ-059), and what removal needs of a store on both stores; a question's retrieval records the day (S-31), which the serving role may do. In production the release command removes them after a completed update and never after a failed one (T-21, S-68); it has not run in production |
-| R-048 The question log | None yet | Not built: approved as S-70 on 2026-12-09; designed and built after the design is amended, with the log off until the site's page says what is kept |
+| R-048 The question log | None yet | Not built: approved as S-70 and designed as S-71 on 2026-12-09 (task T-22); the log stays off until the site's page says what is kept |
 
 ## Open questions
 

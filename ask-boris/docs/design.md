@@ -100,6 +100,11 @@
   the description, after the service `api` was created empty, not by hand
   with `release.yml` before the service exists ("Where it runs"); the
   description's serving key is named, `DATABASE_URL` ("Description").
+- Amended: 2026-12-09, change S-71, approved by the owner in chat
+  ("Approve S-71"): the question log of SPEC.md R-048 (S-70). It touches
+  "Components", "A question", "The release command", "Data", "How each
+  requirement is met", "Test strategy", "Deployment and operations",
+  "Risks" and the task breakdown (T-22)
 - Last updated: 2026-12-09
 - Revised: 2026-12-05, four times, after rounds of independent review. What
   changed, finding by finding, is in ../CHANGELOG.md.
@@ -200,7 +205,7 @@ flowchart TB
 
 | Component | What it does | Does not do |
 | --- | --- | --- |
-| HTTP layer | The two requests of C-006. Refuses a foreign origin, a body not declared as JSON and an oversized request before anything else. Reads the visitor's address with platform's helper. Enforces the 60 second end | Decide anything about the answer |
+| HTTP layer | The two requests of C-006. Refuses a foreign origin, a body not declared as JSON and an oversized request before anything else. Reads the visitor's address with platform's helper. Enforces the 60 second end Writes the question log when it is on (R-048, S-71) | Decide anything about the answer |
 | Pipeline | The steps of one question, in a question of platform's library, against a deadline. Keeps the list of its calls | Know about HTTP or the harness |
 | Retriever | Embeds the query, searches the index two ways, merges, picks passages within the token budget | Call a text model |
 | Result builder | Turns what the pipeline found into one of the seven results with its wording; checks every line's citations, the length | Call anything |
@@ -277,6 +282,23 @@ Details that matter:
   second, short one for the single write of the day's counts, which the
   HTTP layer makes just before responding. That write has 5 seconds, its
   connection included (S-39; C-011, rule C011-13).
+- **The question log** (R-048; S-70, S-71). Only in production, and only
+  while the setting `QUESTION_LOG` is `on`. It is written in the same
+  short connection as the day's counts, just before responding, so it
+  adds no connection, no wake and no wait: the day's counts are written
+  and committed first, then a second transaction on that connection
+  inserts one row into `question_log` and calls `purge_question_log()`.
+  Both share the 5 seconds of that connection. If the log's transaction
+  fails or runs out of time it is given up: the day's counts stand, the
+  visitor's result is unchanged, and telemetry counts `question_log_failed`
+  with no text. So exactly the questions the day's numbers count are
+  logged: one on which no model call was answered opens no connection and
+  writes no entry (S-32, S-71). The pipeline hands the HTTP layer the
+  rewritten query (none for a declined question) and the cited links; the
+  HTTP layer holds the question, the result's kind and text, the number
+  of earlier turns and the build's index version. Earlier turns' text is
+  never written; their words can reach the log only inside the rewrite,
+  which exists to carry them (R-026, S-71).
 - **At most five connections** (S-38; C-011, rule C011-14). The process
   holds at most 5 database connections at once, counted across every
   request. A request that needs one waits for a free place, and the
@@ -628,8 +650,11 @@ In this order, stopping at the first failure:
    embeds only what is missing, completes the version, then removes old
    versions under the same lock (R-019, R-047). An already complete
    version makes no call and removes nothing.
-7. **Report.** One line per step: the version, the passages, the texts
-   embedded, the units used, the versions removed. Never a setting's
+7. **Question log.** It calls `purge_question_log()` as the writer role,
+   so a deploy clears entries older than 14 days even when no question has
+   come in (R-048, S-71). It reads no entry.
+8. **Report.** One line per step: the version, the passages, the texts
+   embedded, the units used, the versions removed, the log entries purged. Never a setting's
    value, an address or a passage's text: platform keeps the job's output
    for 14 days.
 
@@ -802,7 +827,7 @@ limit before each call (C-009, rule C009-25), which is why both calls set
 | R-023 Memory | One process, few libraries. Not measured | T-14, T-15 |
 | R-024 Sleeps when idle | No timer, no background task, nothing contacted at start; the database connection lives inside one step; telemetry sent with the request. The deploy step and the late call are the exceptions of S-18 and S-19; the deploy step is the release command, run outside the service by platform's release job (S-68) | T-05, T-10, T-11, T-21 |
 | R-025 The gate | `platform.yaml` names the test and eval commands | T-01, T-14 |
-| R-026 No question or answer text is kept in production | Nothing writes text: no table has a column for it, logs carry only kinds and counts | T-10, T-11 |
+| R-026 Question and answer text is kept only in the question log | No table but `question_log` has a column for visitor text, and it is written only while the log is on; logs carry only kinds and counts | T-10, T-11, T-22 |
 | R-027 The visitor's address | `address_from_headers(headers, "railway")`; the server trusts no proxy header | T-10 |
 | R-028 One question per request | One `with models.question(...)` around the pipeline | T-08, T-10 |
 | R-029 Models only through platform's library | No other client in the code; a test runs with only the fakes reachable | T-08, T-13 |
@@ -824,6 +849,7 @@ limit before each call (C-009, rule C009-25), which is why both calls set
 | R-045 No model is named in production | No call passes `model=` | T-08 |
 | R-046 A fake of the service for the site | A program of its own, on Python's standard library only, that returns each of the seven results from a written list of question texts, and the answer of the ready check; the deployed service holds no such way. Started with `--ready-delay N` or `--question-delay N`, it answers that request no sooner than N seconds after it arrived (S-34). Its form is to be agreed with `site` (OQ-045) | T-16 |
 | R-047 Old index versions are removed | The updater removes them after a successful update, under its lock, in production by the release command (S-68); a question's retrieval records the day it used its version (S-31) | T-05, T-06, T-07, T-21 |
+| R-048 The question log | Written by the HTTP layer with the day's counts, in their connection, when `QUESTION_LOG` is `on` in production; the serving role may only insert and run the purge; the purge runs with each entry and with each release; the owner reads it with `python -m ask_boris.question_log` (S-71) | T-22 |
 
 Not fully met by this design, said plainly:
 
@@ -860,8 +886,9 @@ tasks wait for is what has not been built or provided, named in the
 
 ## Data
 
-All of it is material the owner has published, or synthetic. No visitor's
-text is stored.
+All of it is material the owner has published, or synthetic, except the
+question log of R-048, which holds visitors' questions for 14 days in
+production while it is on (S-70, S-71). No other visitor's text is stored.
 
 **The pin file**, `sources/sources.yaml`. One entry per source set:
 
@@ -946,6 +973,7 @@ updater runs with the writer role and the serving process never runs):
 | `index_versions` | index version; passage hash; synthetic flag | The list of passages of each version. Synthetic rows exist only in development and are not part of the version's hash |
 | `index_state` | index version; when completed; units used; the last day a question was answered from it | A version is searched only once it is complete |
 | `daily_numbers` | day; result kind; count; counted calls; units; fallback answers; a count for each of 12 time ranges; start time ranges | One row per day and kind. Percentiles are read from the time ranges, so they are approximate. A view over it gives every day from the day of its first row on, with zeros for a day that has no row (S-41) |
+| `question_log` | `id` (a random UUID made by Postgres); `asked_hour` (the time cut to the hour, UTC); `question`; `rewritten` (null when declined); `result_kind`; `result_text`; `cited_links` (array of URLs); `earlier_turns` (a count); `index_version` | Production only, written only while `QUESTION_LOG` is `on`. No address, no hash of one, no earlier turn's text, no identifier. `purge_question_log()`, a function the writer role owns (`security definer`, a fixed `search_path`), deletes rows whose `asked_hour` is more than 14 days before the current hour, so an entry lives at most 14 days and one hour (S-71) |
 
 About 2,461 passages on 2026-12-07 (OQ-047; S-44). Search uses exact vector
 distance over the passages of one version; at that size no approximate
@@ -1019,8 +1047,8 @@ requirement (`test_r038_foreign_origin_is_refused_before_any_call`).
 | Unit | Chunker, status marks, hashing, link building, result builder, every form of the line grammar, input limits, origin check, the pin file's rules on a fixture, the start-up checks, the day's numbers arithmetic | Nothing outside the process | R-002 to R-004, R-008 (marks), R-011, R-013, R-014, R-017, R-034, R-037 to R-040 |
 | Sources | The recorded index version against a fresh computation; no synthetic file and one copy of the profile among this repository's passages, the profile read at the pin (S-36); each pin on its default branch; the cap against the estimate; every expected source of the eval set at its repository's pin and the link of a passage there (S-35) | GitHub, without a key (P-010) | R-017, R-018, R-019, R-036 |
 | Pipeline | The whole pipeline with platform's fake gateway and count store scripted for each path, including a partly covered question, and the in-memory store | platform's fakes | R-001 (third criterion), R-005, R-006, R-009, R-012, R-020, R-021, R-028 to R-030 (as far as code can), R-040, R-045 |
-| HTTP | The service started in the test process, requests made to it | platform's fakes, the fake OTLP receiver, the in-memory store | R-015, R-024 (nothing sent outside a request), R-026, R-027, R-031, R-033, R-038, R-042, R-044, the fake service (S-24) and C-006's conformance table |
-| Store | The Postgres store's queries, the migration, the updater's lock, batches, resume and removal of old versions; that the retrieval step leaves no connection open | A Postgres with vector search started for the test command by `platform/scripts/test-database.sh` (S-43; C-011, rule C011-21). The tests create the schema and the two roles with `platform/scripts/database-setup.sql`, run the migration as the writer role and the store's queries as the serving role. A test that would need the database fails when it has none; it is never skipped | R-018, R-019, R-024 (no connection stays open), R-041 |
+| HTTP | The service started in the test process, requests made to it | platform's fakes, the fake OTLP receiver, the in-memory store | R-015, R-024 (nothing sent outside a request), R-026, R-027, R-048 (the log off and on, which questions write an entry, a failed write), R-031, R-033, R-038, R-042, R-044, the fake service (S-24) and C-006's conformance table |
+| Store | The Postgres store's queries, the migration, the updater's lock, batches, resume and removal of old versions; that the retrieval step leaves no connection open | A Postgres with vector search started for the test command by `platform/scripts/test-database.sh` (S-43; C-011, rule C011-21). The tests create the schema and the two roles with `platform/scripts/database-setup.sql`, run the migration as the writer role and the store's queries as the serving role. A test that would need the database fails when it has none; it is never skipped | R-048 (the log's table, the serving role's rights: insert and the purge only, and the purge), R-018, R-019, R-024 (no connection stays open), R-041 |
 | Contract | The eval set against C-005 by the harness's dry run; the fake service against C-006; `platform.yaml` against C-001 | The harness's dry run; `platformctl validate` | R-016, R-025, R-032, R-035 |
 | Eval | The eval set of SPEC.md | Real models, development | R-001, R-005 to R-010, R-030, R-036, R-037 |
 | Monitoring | Telemetry and the day's numbers | Production | R-022, R-023, R-043 |
@@ -1052,7 +1080,21 @@ including a hostile one; only the eval set shows what real models do
 - **Settings**, not keys: `PLATFORM_ENVIRONMENT`, the gateway and count
   store addresses, the telemetry address, and the site's origin,
   `https://bok1c4.com` (C-006 version 0.6, rule C006-2). The service's own
-  address is open (OQ-032).
+  address is open (OQ-032). `QUESTION_LOG`: the log is on only when it is
+  exactly `on` and `PLATFORM_ENVIRONMENT` is `production`; the start-up
+  checks print whether it is on. It is set on Railway at the owner's word,
+  only after the site says its pages tell visitors what is kept (C-006,
+  rule C006-15; S-71).
+- **The owner's command for the log.** `python -m ask_boris.question_log`,
+  run on the owner's machine with the writer's address in
+  `DATABASE_WRITER_URL`: `list [--days N]` prints the last N days' entries
+  (7 by default), newest first; `delete --id ID` removes one, and `delete
+  --matching TEXT --day YYYY-MM-DD` removes those it shows, only with
+  `--yes`. It refuses when `CI` or `GITHUB_ACTIONS` is set or
+  `PLATFORM_ENVIRONMENT` is not `production`, so visitor text never
+  reaches a public job log, and it prints no address or key. A session
+  runs it only at the owner's word; what it prints then reaches that
+  model's provider, which the page's notice allows (S-71).
 - **Two database roles.** The serving process, which faces the internet,
   holds a role that can read the index, add to the day's numbers, and
   stamp the day its own index version was last used, and nothing else.
@@ -1068,6 +1110,8 @@ including a hostile one; only the eval set shows what real models do
   | `index_state` | SELECT; UPDATE of the last-used day only | Is the version complete; stamp the day it was used (S-31) |
   | `daily_numbers` | SELECT, INSERT, UPDATE | Add one question's counts to the day's row; adding reads the row it adds to |
   | the view over `daily_numbers` | none | Read by whatever publishes the numbers (OQ-027), not by the service |
+  | `question_log` | INSERT | Add one entry; it cannot read, change or delete one (S-71) |
+  | `purge_question_log()` | EXECUTE | Remove entries older than 14 days, and nothing else |
 
   Nothing else: no DELETE, TRUNCATE, ALTER or DROP, no right to create,
   and no sequence (every key is a hash or a day). A test of the store
@@ -1144,6 +1188,7 @@ including a hostile one; only the eval set shows what real models do
 | The origin check is passed by a program that states the site's origin | The shared share can be drained, and each such request writes one row of counts | Accepted by the owner for now (D-068) |
 | Text search and vector search disagree on what is relevant | Poor passages reach call 2 | 40 retrieval cases measure it without a text call |
 | Cutting by headings splits an answer across passages | The answering call sees half | Passages keep their heading trail; found by retrieval cases |
+| A visitor types personal data into a question (R-048) | The owner holds it for up to 14 days | The page's notice before the first question (C006-15); no address or identifier kept; 14 days; read only by the owner, by a command that refuses CI; deleted on request; off until the notice is live (S-71) |
 
 ## Task breakdown
 
@@ -1174,6 +1219,7 @@ start once this design is approved.
 | T-19 | Write the rules of both calls so that real models produce the line grammar; measure in development how often a line is dropped, per form; adjust the rules, never the grammar's guarantee | R-001, R-006, R-009 | T-14 |
 | T-20 | Stage B: judged checks on four cases (S-64's second part) | R-001, R-008 | A verified judge; the owner's labels (evals OQ-072); the owner's approval of the spec change (S-17) |
 | T-21 | The release command (S-68): `ask_boris.release` and `scripts/release.sh`, which update the production index before a version serves; the `release:` line in `platform.yaml` comes with the go-live change | R-017, R-018, R-019, R-024, R-041, R-047 | T-06; platform's field `release` in C-001 (workspace pull request 287) for the line in the description |
+| T-22 | The question log (S-70, S-71): the table, the serving role's rights and the purge in the migration; the write with the day's counts; the purge in the release command; the setting; `ask_boris.question_log` | R-026, R-048 | T-11, T-21 |
 
 Order: T-01, T-02, T-04, T-09, T-16 and the in-memory half of T-05 need
 nothing from another project and can start once this design is approved

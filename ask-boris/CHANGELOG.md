@@ -4,6 +4,18 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-09
 
+- Changed: design amendment S-71, approved by the owner in chat ("Approve
+  S-71"): the question log in the design (task T-22).
+  - It is written in the day's counts' connection, after they are
+    committed. A failure is counted, never shown to the visitor.
+  - The table `question_log` and a purge function the writer role owns.
+    The serving role may only insert and purge.
+  - The release command purges too.
+  - The setting `QUESTION_LOG`, and the owner's command
+    `ask_boris.question_log`, which refuses CI.
+  - Two criteria S-70 wrote are corrected: only questions with a model
+    call answered are logged (R-048), and an earlier turn's words may
+    reach the log only inside the rewritten query (R-026).
 - Changed: spec amendment S-70, approved by the owner in chat ("Approve
   S-70"): a question log in production (OQ-086). R-026 keeps text out of
   everything but the log, and R-048 defines the log:
