@@ -141,6 +141,12 @@ owner's.
   - the project's own eval script (R-130).
 
   The new thresholds wait for the owner's word.
+  Note (2026-12-09): `evals`' second answer found the margin thin. In response:
+  - R-104 caps each call at 5,000 estimated input tokens;
+  - the first set is 34 cases at about 720 units (6 agent, 2 import of at most 50 rows, 26 retrieval);
+  - `prepare` states `max_units: 450`.
+
+  `platform` answered on images and time: images pinned by digest and pulled in the no-key install step, and the eval step and job raised to 45 and 60 minutes at the owner's word (SPEC.md R-130).
 - **OQ-028** (2026-12-09) Which parts of this project are written in Go and which in Python? D-001 says Go for services outside the AI layer. D-053 makes platform's model library Python only. Odoo itself is Python. For the design.
 - **OQ-029** (2026-12-09, raised in the coordinating session's review) What does one visitor's writing show to the next? There is one shared database. A visitor can create and edit records and import an uploaded file. G-1 answers every later visitor from live data, and a public page lists recent actions. So text one visitor types or uploads can be read by others until the reset. That text may be personal data or abuse.
   Open:
@@ -154,6 +160,7 @@ owner's.
 - **OQ-033** (2026-12-09) The brief's G-1 asks for "links to the records the answer was read from". Odoo is not published (OQ-019), so a visitor could not open such a link. SPEC.md R-002 names the records by model and display name instead, and a company's own setup may show links. This is for the owner to confirm with the spec, or to keep links in some other form.
   Note (2026-12-09): the owner answered "Looks right" to names instead of links (SPEC.md R-002), in this chat on 2026-12-09. It holds once the spec is approved.
 - **OQ-034** (2026-12-09) Does the home server have the memory for stage 2 as first sized? A read-only check by the session that administers it found memory short; CPU and disk fit. Details of the machine are kept out of this repository. Options are the owner's, with `platform`'s stage 2 session. This project's share is lowered in SPEC.md R-101, to at most 2 GiB declared, by running Odoo as one threaded process.
+- **OQ-035** (2026-12-09) May the eval job keep the embeddings of the two indexes between runs, keyed by the Odoo version and the documentation's commit? Each run starts with a throwaway Postgres (SPEC.md R-135), so without a cache every run pays about 450 units of the shared 4,000 a day. Raised by `evals`; a cache across runs is `platform`'s to allow (its proposed `eval_cache` field in C-001).
 
 ## Resolved
 

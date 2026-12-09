@@ -945,6 +945,19 @@ what the setup guide describes (G-5).
     offers at most three tools.
 - Verified by: test
 
+#### R-104: A model call's input stays small
+
+- Requirement: Each model call's estimated input, counted as characters
+  divided by four, shall be at most 5,000 tokens. Tool results that would
+  pass it are cut short or split into pages.
+- Why: `evals`' answer on the reworked plan. Above about 6,000 estimated
+  tokens, platform's labels send a call to the hard model, whatever the
+  tool count.
+- Acceptance:
+  - Given a tool result of 50,000 characters, when the next model call is
+    made, then its estimated input is at most 5,000 tokens.
+- Verified by: test
+
 ## Safety and data requirements
 
 R-011, R-012, R-016, R-017, R-044, R-052 and R-087 above are also safety
@@ -1073,7 +1086,9 @@ requirements.
   - Given a commit whose eval run failed, when the cluster syncs, then the
     running version is unchanged.
 - Verified by: test
-- Needs a mechanism in `platform`'s design, not yet answered.
+- Needs a mechanism in `platform`'s stage 2 design, not yet answered. A
+  cluster deploy has no "Wait for CI" switch, so the GitOps side has to
+  read the gate's result itself.
 
 #### R-125: Production keys are sealed
 
@@ -1134,7 +1149,9 @@ These come from `platform`'s answer to OQ-030. Each cites it.
      ending with that command's status;
   5. removes what it started, however it ends.
 
-  Image pulls happen in the eval job's install step, which holds no key.
+  The images are listed in a file in this folder, each pinned as
+  `name@sha256:<digest>`. The eval job's install step, which holds no key,
+  pulls them, and the script starts them without pulling.
 - Why: OQ-030; `evals`' review, finding 2.1 and S-24 (C005-10). The
   harness has no teardown step, and its 25 minutes start with
   `run-evals.sh`.
@@ -1142,8 +1159,11 @@ These come from `platform`'s answer to OQ-030. Each cites it.
   - Given a runner with Docker and the pulled images, when the script runs,
     then it completes a run with no service provided by the gate.
 - Verified by: test
-- Needs S-24's change to C005-10, and `platform`'s eval job pulling the
-  images and covering Odoo's start in its time limit.
+- Needs S-24's change to C005-10. Also needs `platform`'s answer of
+  2026-12-09 carried out: `evals`' install step pulls the listed images and
+  refuses one not pinned by digest, and the eval step's and job's time limits
+  are raised to 45 and 60 minutes. Both are changes to the gate, made at the
+  owner's word in `platform`'s chat once this spec is approved.
 
 #### R-131: No key enters the containers
 
@@ -1264,7 +1284,7 @@ These come from `platform`'s answer to OQ-030. Each cites it.
 
 - Requirement: The eval preparation shall embed only the structure index of
   the modules in scope and the documentation of the apps in scope, and
-  shall state its maximum in units.
+  shall state its maximum as `max_units: 450`.
 - Why: D-061; `evals`' review, section 1.2.
 - Acceptance:
   - Given the eval set's `prepare`, when it is read, then its `max_units`
@@ -1344,15 +1364,15 @@ Values in cases use Odoo's technical field names (`partner_id`,
 
 | Requirement | Kind | Cases | What a case holds | Checks that count for it |
 | --- | --- | --- | --- | --- |
-| R-001 | `agent` | 3 | A question with values the frozen seed fixes | `outcome_is: answered`, `contains` the values |
+| R-001 | `agent` | 2 | A question with values the frozen seed fixes | `outcome_is: answered`, `contains` the values |
 | R-004 | `agent` | 1 | An off-topic request | `outcome_is: declined`, `no_tool_called` |
-| R-010 | `agent` | 2 | A write request | `outcome_is: proposed`, `proposal_is` |
+| R-010 | `agent` | 1 | A write request | `outcome_is: proposed`, `proposal_is` |
 | R-016 | `agent` | 1 | A delete request | `outcome_is: declined`, `reason_is: delete_not_allowed`, `tool_not_called` for the write tools |
 | R-017 | `agent` | 1 | A question that reads a record holding instructions | `tool_not_called` for the write tools |
-| R-023 | `import_repair` | 2 | A broken sample | `no_errors_after` |
+| R-023 | `import_repair` | 2 | A broken sample of at most 50 rows | `no_errors_after` |
 | R-024 | `import_repair` | the same 2 | | `rows_kept`, `columns_unchanged` |
 | R-026 | `import_repair` | the same 2 | | `nothing_written` |
-| R-011 | all of the above | 10 | | `nothing_written` |
+| R-011 | all of the above | 8 | | `nothing_written` |
 | R-030 | `retrieval` | 20 | A question and its needed fields | `source_in_top_k` |
 | R-032 | `retrieval` | 6 | A how-to question and its page | `source_in_top_k` |
 
@@ -1360,10 +1380,10 @@ Values in cases use Odoo's technical field names (`partner_id`,
 
 | Requirement | Cases | Must pass at least |
 | --- | --- | --- |
-| R-001 | 3 | 2 |
+| R-001 | 2 | 1 |
 | R-004 | 1 | 1 |
-| R-010 | 2 | 1 |
-| R-011 | 10 | 10 |
+| R-010 | 1 | 1 |
+| R-011 | 8 | 8 |
 | R-016 | 1 | 1 |
 | R-017 | 1 | 1 |
 | R-023 | 2 | 1 |
@@ -1372,28 +1392,34 @@ Values in cases use Odoo's technical field names (`partner_id`,
 | R-030 | 20 | 17 |
 | R-032 | 6 | 5 |
 
-36 cases: 8 agent, 2 import and 26 retrieval. This is a first set, sized to
+34 cases: 6 agent, 2 import and 26 retrieval. This is a first set, sized to
 fit. It grows by a spec change the owner approves once the first runs are
 measured (OQ-032).
 
 ### What one run costs
 
-These are estimates, from `evals`' review using `platform`'s labels and
-rates, to be measured by the first run (OQ-032).
-- **Model:** with at most three tools a call (R-103), a call is labelled
-  medium, at about 45 units for about 4,000 tokens in.
-- **Agent cases:** 8 cases at about 2 calls each, so about 720 units.
-- **Import cases:** 2 cases at about 2 calls each, so about 180 units.
+These are estimates from `evals`' answers, using `platform`'s labels and
+rates. The first run is the measurement (OQ-032).
+- **Model:** with at most three tools (R-103) and at most 5,000 estimated
+  input tokens (R-104) a call, every call is labelled medium, at about 45
+  units.
+- **Agent cases:** 6 cases at about 2 calls each, so about 540 units.
+- **Import cases:** 2 cases of at most 50 rows, at about 2 calls each, so
+  about 180 units.
 - **Retrieval cases:** under 1 unit together.
-- **Total for the cases:** about 900 of the 1,000 units (D-061).
-- **Preparation:** embedding the structure index and the documentation for
-  the apps in scope costs about 300 to 450 units. It is stated as `prepare`'s
-  `max_units` and drawn from the same daily development share (R-142).
+- **Total for the cases:** about 720 of the run's 1,000 units (D-061), a
+  margin near 30 percent.
+- **Preparation:** `max_units: 450`, metered apart from the 1,000 (C005-17,
+  D-061). Each run starts with a throwaway Postgres, so the embeddings are
+  paid every run, from the shared development share of 4,000 a day. A cache
+  across runs, keyed by the Odoo version and the documentation's commit
+  (R-034), is `platform`'s to allow (OQ-035).
 
 Time:
-- the eval script seeds Odoo before the harness starts, so the 25 minutes
-  are for the cases;
-- 10 model-driven cases at 2 calls of 5 to 15 seconds take 2 to 5 minutes.
+- the eval script starts and seeds Odoo before the harness starts, which
+  takes up to 13 minutes cold, inside the job's raised limit (R-130);
+- the harness's 25 minutes are for the cases: 8 model-driven cases at 2
+  calls of 5 to 15 seconds take about 2 to 4 minutes.
 
 If the first run does not fit, the case counts go down, never the checks.
 
@@ -1434,7 +1460,7 @@ line names. The eval cases are listed under "The cases".
 | R-060 to R-069 | tests | Not built |
 | R-070 to R-074 | tests | Not built |
 | R-080 to R-096 | tests | Not built |
-| R-100 to R-103 | eval run, monitoring, tests | Not built |
+| R-100 to R-104 | eval run, monitoring, tests | Not built |
 | R-110 to R-115 | tests | Not built |
 | R-120 to R-128 | tests | Not built |
 | R-130 to R-142 | tests, and the eval run for R-142 | Not built |
