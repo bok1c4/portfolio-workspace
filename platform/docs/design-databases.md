@@ -175,11 +175,13 @@ A job `question-log-purge` in `daily.yml`, beside the other daily jobs, at
   (`evals/bin/install.sh ask-boris` into `$RUNNER_TEMP/evals-venv`), with
   no secret; then, from `ask-boris/`, `"$EVALS_VENV/bin/python" -m
   ask_boris.question_log purge`. Its one line of output is the log.
-- **Time.** Job `timeout-minutes: 15`; the keyed step 5. The install is
-  the slow part (a few minutes, as in the release job); the purge itself
-  is one statement on the direct address, plus the database's wake
-  (C011-13's 5 seconds). A run past either limit fails (R-084, second
-  criterion).
+- **Time.** Job `timeout-minutes: 10`; the keyed step 5. The install
+  took 6 to 11 seconds in the gate's `evals` and `release` jobs for
+  `ask-boris` on three runs on 2026-12-09; the purge itself is one
+  statement on the direct address, plus the database's wake (C011-13's
+  5 seconds). The limits leave room for a slow runner or a slow wake and
+  still stop a hung connection well before the next day's run. A run
+  past either limit fails (R-084, second criterion).
 - **Failure.** Exit 1 or 2, or a timeout, fails the job, and GitHub's own
   email reaches the owner, as for the other daily jobs.
 - **Not built.** A check that the last purge ran no more than a day ago

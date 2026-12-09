@@ -4,7 +4,7 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-09
 
-- Added: design addition "The daily purge (R-084)" in docs/design-databases.md and task T-55, proposed for the owner: the job, its two switches, the one key on the one step, 15 and 5 minutes (OQ-092 (f)). Nothing built.
+- Added: design addition "The daily purge (R-084)" in docs/design-databases.md and task T-55, proposed for the owner: the job, its two switches, the one key on the one step, 10 and 5 minutes (OQ-092 (f); the install took 6 to 11 seconds on three runs). Nothing built.
 - Changed: spec amendment S-18, new requirement R-084: a daily job runs a
   project's agreed purge command in production with its writer key,
   first `ask-boris`'s question log (its S-72), so that what it promises
