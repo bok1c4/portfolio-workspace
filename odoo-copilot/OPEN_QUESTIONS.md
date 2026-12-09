@@ -146,6 +146,7 @@ owner's.
   - the first set is 34 cases at about 720 units (6 agent, 2 import of at most 50 rows, 26 retrieval);
   - `prepare` states `max_units: 450`.
 
+  The owner answered "Looks right" to the new table of 34 cases, in this chat on 2026-12-09.
   `platform` answered on images and time: images pinned by digest and pulled in the no-key install step, and the eval step and job raised to 45 and 60 minutes at the owner's word (SPEC.md R-130).
 - **OQ-028** (2026-12-09) Which parts of this project are written in Go and which in Python? D-001 says Go for services outside the AI layer. D-053 makes platform's model library Python only. Odoo itself is Python. For the design.
 - **OQ-029** (2026-12-09, raised in the coordinating session's review) What does one visitor's writing show to the next? There is one shared database. A visitor can create and edit records and import an uploaded file. G-1 answers every later visitor from live data, and a public page lists recent actions. So text one visitor types or uploads can be read by others until the reset. That text may be personal data or abuse.

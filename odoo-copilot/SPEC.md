@@ -14,7 +14,8 @@ session's chat on 2026-12-09, answering "Looks right" to a list of them, and
 they are marked **Confirmed by the owner**. That is not the approval of this
 spec, which waits for the points under "Open questions". The eval thresholds
 the owner confirmed then were replaced after `evals`' review, because they
-did not fit the run's allowance. The new table waits for the owner's word.
+did not fit the run's allowance. The owner confirmed the new table, 34
+cases, in the same chat on 2026-12-09 ("Looks right").
 
 ## Scope
 
@@ -1431,7 +1432,8 @@ Values in cases use Odoo's technical field names (`partner_id`,
 | R-030 | 20 | 17 |
 | R-032 | 6 | 5 |
 
-34 cases: 6 agent, 2 import and 26 retrieval. This is a first set, sized to
+34 cases: 6 agent, 2 import and 26 retrieval. **Confirmed by the owner** on 2026-12-09
+("Looks right"). This is a first set, sized to
 fit. It grows by a spec change the owner approves once the first runs are
 measured (OQ-032).
 
