@@ -889,7 +889,8 @@ to `/ask` beside its page, as the rule allows for a demo; no other card changes.
 
 ## S-16: the site reads C-006 at version 1.1, and says what the question log keeps
 
-- Status: Proposed 2026-12-09, from OQ-064. For the owner's approval, wording included.
+- Status: Approved 2026-12-09, by the owner in the site session's chat ("Approve S-16"), with the proposed wording, from
+  OQ-064.
 - Why: `ask-boris` will keep a short log of questions and answers, which the owner approved in `ask-boris`'s chat
   ("Approve S-70"; "Approve both"; its S-70, workspace pull request 318). C-006 version 1.1 says so: C006-12 is
   rewritten (the service keeps, for 14 days, each question as typed, its rewritten form, the result with its text and

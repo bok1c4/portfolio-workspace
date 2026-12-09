@@ -46,6 +46,9 @@
 - Amended: 2026-12-09, amendment S-15, approved by the owner in chat:
   the hero says an agent answers questions about the owner's work, with a
   link to `/ask`, and ask-boris's card links to `/ask` (R-002, R-078 rule 2)
+- Amended: 2026-12-09, amendment S-16, approved by the owner in chat:
+  the site reads C-006 at version 1.1; `/privacy`, the "Ask" page and the
+  hero's line say what ask-boris's question log keeps (R-022, R-043)
 
 Drafted by the `site` project session on 2026-12-06 from BRIEF.md, from
 ../shared/DECISIONS.md and ../shared/CONTRACTS.md as they stand on that day,
@@ -204,6 +207,7 @@ slice 2, R-042 to R-058 to slice 3.
 - **Changed by S-4 (approved 2026-12-07).** Where this differs, docs/spec-amendments.md, S-4, takes precedence: every project in Work, grouped by category; the home page order is the hero, Work, Experience, About, Contact.
 
 - **Changed by S-15 (approved 2026-12-09).** Where this differs, docs/spec-amendments.md, S-15, takes precedence: the hero holds, before its buttons, the owner's approved line saying an agent answers questions about his work, and a link to `/ask` among its buttons; the home page sends nothing to the service.
+- **Changed by S-16 (approved 2026-12-09).** The hero's line no longer ends "and nothing is kept"; docs/spec-amendments.md, S-16, gives its text.
 
 ### R-003: Projects list
 
@@ -526,14 +530,20 @@ slice 2, R-042 to R-058 to slice 3.
 ### R-022: A privacy note
 
 - Requirement: The site shall have a page at `/privacy` that says what the
-  site counts about a visit, that questions and answers are not stored, and
-  that a conversation lives only in the visitor's browser.
+  site counts about a visit; that a conversation lives only in the
+  visitor's browser; and, as C-006 rules C006-12 and C006-15 give it, what
+  the service keeps of a question, for how long, why, that no address is
+  kept, and how to have a question deleted.
 - Why: The owner chose to keep the hosting's page-view counts with a note
-  (OQ-024). D-049 and D-059 are promises a visitor should be able to read.
+  (OQ-024). D-049, as amended, and D-059 are promises a visitor should be
+  able to read. Changed by S-16 (approved 2026-12-09).
 - Acceptance:
   - Given `/privacy`, when it is read, then it names the page-view counts
-    and who collects them, and states the two facts about questions and
-    conversations.
+    and who collects them, says the conversation lives only in the
+    visitor's browser, and holds the text on questions to ask-boris that
+    docs/spec-amendments.md, S-16, gives.
+  - Given any page, when it is read, then none says questions or answers
+    are not kept or not stored.
   - Given any page, when its footer is read, then it links to `/privacy`.
 - Verified by: test
 
@@ -869,9 +879,10 @@ slice 2, R-042 to R-058 to slice 3.
 ### R-043: The page says what a visitor should know before asking
 
 - Requirement: The "Ask" page shall state the daily limit, that answers
-  are in English, that the conversation is not kept, and link to the eval
-  results of `ask-boris`.
-- Why: D-059; BRIEF.md G-6.
+  are in English, what is kept as C-006 rule C006-15 gives it, and link to
+  the eval results of `ask-boris`.
+- Why: D-059; BRIEF.md G-6; C006-15. Changed by S-16 (approved
+  2026-12-09).
 - Acceptance:
   - Given `/ask`, when it is read before any question, then it says: 10
     questions a day, shared with every demo on the site; a follow-up counts
@@ -881,6 +892,9 @@ slice 2, R-042 to R-058 to slice 3.
     English and only about the owner's work.
   - Given the same page, when it is read, then it links to
     `/projects/ask-boris/evals` and to `/privacy`.
+  - Given the same page, when it is read before any question, then it
+    holds the text on what is kept that docs/spec-amendments.md, S-16,
+    gives, and no sentence saying that nothing is kept.
 - Verified by: test
 
 ### R-044: Example questions
@@ -1468,7 +1482,7 @@ Each with its entry in ../shared/CONTRACTS.md. No schema is repeated here.
 
 | Contract | Role | What the site uses it for | State |
 | --- | --- | --- | --- |
-| C-006 Question answering | Consumer | The "Ask" page (R-042 to R-058) | Active since 2026-12-06; read at version 1.0 (S-14; 0.6 by S-1 before) |
+| C-006 Question answering | Consumer | The "Ask" page (R-042 to R-058) | Active since 2026-12-06; read at version 1.1 (S-16; 1.0 by S-14, 0.6 by S-1 before) |
 | C-010 Eval result | Consumer | The eval pages (R-028 to R-041) | Proposed, format version 1; Active when this spec is approved |
 | C-001 Deployment | Consumer in part | Only the gate duty: R-024 | Active. The site writes no project description (P-009) |
 | C-002 Telemetry in | None | Nothing: the site runs no server code (R-060) | Active for others. The site asks to be removed as a consumer (P-009) |
@@ -1488,7 +1502,9 @@ own today:
   sitemap, and text readable without scripts. No contract records this
   (P-010, OQ-033).
 
-### The site's agreement to C-006, version 1.0
+### The site's agreement to C-006, version 1.1
+
+Changed by S-16 (approved 2026-12-09): the site agrees to version 1.1. No request, field, result or status changes, and the path stays `/v1`. C006-12 now says the service keeps a 14-day question log, and the new C006-15 has the page say so before a visitor's first question: R-022 and R-043 do. `ask-boris` switches the log on only after the site says its pages do.
 
 Changed by S-14 (approved 2026-12-09): the site agrees to version 1.0, in which no rule changes its meaning from 0.6 and the path stays `/v1`; its C006-4 gives the measured wake time, which settles point 6 below. The text below was written for 0.6 and holds for 1.0.
 
