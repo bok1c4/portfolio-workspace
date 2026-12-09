@@ -4,6 +4,11 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-09
 
+- Added: T-03, part 2. `odoo_copilot.seed` with `plan` (the business for a
+  reset day, R-060 to R-063, R-093), `intake` (doc-intake's data file,
+  R-092, R-093) and `reset.restore` (steps 1 and 2 of the reset under a lock,
+  R-114). `requirements.lock` holds psycopg and PyYAML. The tests now run
+  under `platform`'s throwaway Postgres.
 - Added: T-03, part 1. `tests/integration/test_r114_roles.sh` (by Codex)
   checks R-114's database roles on a throwaway Postgres and Odoo 20.0. Postgres
   is pinned by digest and the cleanup is tolerant. It also checks INSERT,
