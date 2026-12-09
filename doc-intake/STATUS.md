@@ -33,8 +33,8 @@ D-075); and C-007 and C-008 have files.
 `docs/design.md` with ADR-0001 to ADR-0003 is a draft for the owner,
 started on the owner's "Lets go" of 2026-12-10, relayed by the coordinating
 session. It takes up OQ-019 (every page read as an image) and the contents
-of the fixed set and the seed file (OQ-020), and lists four choices for the
-owner. Then the coordinating session's review and the owner's approval. A
+of the fixed set and the seed file (OQ-020), and lists six choices for the
+owner, one of them a change to R-061 by spec amendment S-1. Then the coordinating session's review and the owner's approval. A
 spec amendment follows when C-007 version 1.0 is on `main`, correcting
 three passages the later facts made out of date.
 

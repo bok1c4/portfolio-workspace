@@ -21,9 +21,12 @@ only the backend holds:
 
 `r1.<document>.<issued, seconds, base 36>.<8 random bytes>.<HMAC-SHA256, first 16 bytes>`
 
-with the random bytes and the MAC in URL-safe base 64, about 50 characters.
-The backend verifies the MAC, the document and the time on every request
-that names an item, and stores nothing.
+with the random bytes and the MAC in URL-safe base 64, about 53 characters.
+The MAC covers the version, the document, the time and the random part. An
+id is issued only with an extraction, never for a read that ended in
+another outcome. The backend verifies the MAC, compared in constant time,
+the document and the time, by its own clock, on every request that names
+an item, and stores nothing.
 
 ## Alternatives considered
 

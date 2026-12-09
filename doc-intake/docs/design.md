@@ -92,7 +92,7 @@ The backend is one package, `doc_intake`, with these modules:
 | `reader` | One read: opens a question with platform's library, sends the page images, parses the JSON answer, returns an extraction or an outcome | R-010, R-011, R-015 to R-018, R-055, R-065 |
 | `normalise` | Turns read text into typed values: dates, decimals, tax rates, currency codes. The glossary's "equal" | R-012, R-013, R-054 |
 | `checks` | Computed totals with tax per line, `totals_inconsistent`, the form checks of C-007 | R-014, R-023 |
-| `items` | Issues and verifies review item ids | R-029, R-043 |
+| `items` | Issues a review item id only with an extraction, never with another outcome, and verifies ids: an HMAC-SHA256 over the version, document, time and random part, compared in constant time | R-029, R-043 |
 | `refs` | Vendor, tax and currency lookups through C-007, and the reference problems | R-030 to R-032 |
 | `c007` | The MCP client for C-007's five tools, and the outcomes of a call | R-034 to R-042 |
 | `http` | The routes, CORS, the visitor's address, the time limits | R-001, R-016, R-055, R-063 |
@@ -123,7 +123,8 @@ Static pages built by Next.js as an export, with no server of its own:
 - **The notice** of R-067, above the fields, shown before any field can be
   edited.
 
-It talks only to the backend, by `fetch`, over HTTPS. Its page images are
+It talks only to the backend, by `fetch`, over HTTPS. The backend's CORS
+allows exactly one origin, the review app's. Its page images are
 copied from `documents/` when it is built, so it serves them itself.
 
 ### Where a review lives
@@ -140,10 +141,12 @@ removed:
 What stays for the list is the document's state and, for a created draft,
 the bill's id and the next reset's time. No value of the item stays.
 
-**One reading of R-061:** an item whose outcome is not known (R-039) keeps
-its values until it is settled or 24 hours have passed, since sending again
-needs the same values. "Accepted" in R-061's second criterion is read as
-"accepted and settled".
+**A change to R-061, for the owner:** an item whose outcome is not known
+(R-039) keeps its values until it is settled or 24 hours have passed,
+since sending again needs the same values. R-061's second criterion says
+an accepted item's values are gone, so this is a change of behaviour, not
+a reading. It goes into the spec amendment this design plans ("Open
+questions"), and the design holds only if the owner approves it.
 
 ## Main flows
 
@@ -167,7 +170,7 @@ sequenceDiagram
   L-->>R: Answer, calls
   R->>R: parse, normalise, flags, computed totals
   R-->>B: extraction, or an outcome
-  B->>B: issue a signed review item id
+  B->>B: with an extraction only, issue a signed review item id
   B-->>V: {outcome, item, extraction}
   V->>V: store the item locally
 ```
@@ -214,7 +217,7 @@ sequenceDiagram
   C->>S: three calls
   B-->>V: ids, reference problems
   V->>V: visitor corrects, accepts (one step)
-  V->>B: POST /drafts {item, accepted values, accepted_at}
+  V->>B: POST /drafts {item, accepted values}
   B->>B: verify item id and document, form checks
   B->>C: create_draft_vendor_bill(key = item id)
   C->>S: tools/call
@@ -224,18 +227,25 @@ sequenceDiagram
 ```
 
 - **Lookups** need a valid item id, so nothing on this path can be called
-  without a read behind it (R-043).
+  without a read behind it (R-043). The backend asks C-007 for the whole
+  list of vendors, taxes and currencies and keeps the three lists in its
+  process for 5 minutes. They are the seed's data, not a visitor's. Every
+  match is made on those lists, so however often a lookup is asked, C-007
+  sees at most three calls per process every 5 minutes.
 - **Vendor matching** (R-030): by `vendor_vat` when the extraction has one,
   with spaces removed and letters upper-cased, matched exactly; otherwise
-  by the whole name, which C-007 matches ignoring case. More than one
+  by the whole name ignoring case, as C-007's `name` argument would
+  (C007-5). More than one
   vendor is `vendor_ambiguous`, none is `vendor_not_found`.
 - **Tax matching** (R-032): a line's rate equal to one purchase tax's
   `rate`, as decimals. A rate of 0 with no such tax is sent with no tax.
 - **The acceptance** sends the values shown, with the vendor's and taxes'
   ids from the lookups, `idempotency_key` and `acceptance.review_item`
-  both set to the item id, the role `demo_visitor`, and `accepted_at` from
-  the browser's clock, checked by the backend to be within the item's
-  life (R-035).
+  both set to the item id, the role `demo_visitor`, and `accepted_at`
+  taken from the backend's clock when the acceptance arrives (R-035). The
+  item's 24 hours are checked against the same clock, so a visitor whose
+  own clock is wrong is not refused. A resend gets a new `accepted_at`,
+  which C-007 leaves out of "same content" (C007-15).
 - **Time limits:** the backend waits 35 seconds for C-007 (C007-17 answers
   within 30); the app waits 40 seconds for the backend. A wait that ends
   is "not known" (R-039).
@@ -275,7 +285,7 @@ sequenceDiagram
 | R-055 | A 120-second deadline on a read; the app shows that it is reading | `http`, `app/` |
 | R-056 | `memory_budget_mb: 192`; the peak memory metric (C002-17) | `platform.yaml`, `telemetry` |
 | R-057 | A test reads the descriptions: Railway and Vercel only, no database, no volume | tests |
-| R-060, R-061 | No store on the backend; local storage in the app (ADR-0002) | `http`, `app/` |
+| R-060, R-061 | No store on the backend; local storage in the app (ADR-0002). R-061 as amended (see "Where a review lives") | `http`, `app/` |
 | R-062 | Logs and spans carry ids, codes, counts and durations; a test searches all output | `telemetry`, tests |
 | R-063 | The address read in one place and passed only to `question()` | `http`, tests |
 | R-064 | Keys read from the environment only; CI and evals use the fake and test values | tests |
@@ -365,8 +375,9 @@ plain ascending run of digits, as `odoo-copilot` did (`NL123456782B01`,
 
 That a number belongs to no real company cannot be proven offline. **For
 the owner:** the owner checks the eight numbers once, by hand, on the EU's
-public VIES page, and the date and result are recorded in
-`data/vendors.yaml`. A number VIES reports as valid is replaced.
+public VIES page. For each number, `data/vendors.yaml` records the result
+in the owner's words, with where and when the owner gave it (this
+session's chat and the date). A number VIES reports as valid is replaced.
 
 ### Documents in the repository
 
@@ -383,7 +394,9 @@ dates or random ids, so a second run gives the same bytes (R-002).
   - `normalise` and `checks` against tables of printed values, including
     `0.20` and `20` for one tax rate (platform's check saw both);
   - `items`: a true id, a changed character, another document, an id one
-    minute past 24 hours, all after a fresh process (R-029, R-043);
+    minute past 24 hours, all after a fresh process; and no id for a read
+    that ended `limit_reached`, `no_capacity` or `read_failed` (R-029,
+    R-043);
   - `refs` and `c007` against an in-process fake of C-007 built from its
     examples until `odoo-copilot`'s fake exists;
   - the app's logic in TypeScript tests: form checks, local storage, the
@@ -414,9 +427,10 @@ Each test names its requirement (`test_r043_changed_id_is_refused`).
   records by a script; a test checks the eval set against the records.
 - **Not yet runnable.** C-005 has no output kind for an extraction and no
   check that compares fields or looks for a flag (P-004, OQ-021). Until
-  `evals` adds them, the eval set is written and dry-run checked, and step
-  1 measures only by tests. No check of our own stands in for theirs
-  (C005-7).
+  `evals` adds them, the eval set is written and dry-run checked. No check
+  of our own stands in for theirs (C005-7). Tests on fakes do not measure
+  how well a page is read, so **step 1 is not finished until the eval set
+  has run** on `main` and its result is published.
 - **Cost:** about 17 units a page (OQ-025), so 12 cases use about 200 units
   and at most about 410 if every answer needs a second call, within 1,000
   (R-053).
@@ -428,6 +442,7 @@ Each test names its requirement (`test_r043_changed_id_is_refused`).
 `doc-intake/platform.yaml` with `target: none`, a `tests` command, and,
 once P-004 is in C-005, the `evals` command
 (`sh ../evals/bin/run-evals.sh evals/eval-set.yaml`). Nothing is deployed.
+Step 1 ends with the first published eval result, not with the tests.
 
 ### Step 2
 
@@ -479,6 +494,7 @@ answers and the Odoo demo holds this project's database (C-008).
 | A visitor's browser clears its storage | The review is lost | Told in the notice (R-067); the document can be read again |
 | An id's secret leaks | Ids could be forged | It is rotated; old ids fail; drafts are still bounded by C-007's 300 a period |
 | Image calls cost more than measured | Fewer eval cases fit | The first run measures (OQ-025); cases go down, never checks |
+| One valid id asks for lookups many times in its 24 hours | Load on C-007 and the tunnel | The lists are kept 5 minutes per process, so C-007 gets at most three calls per process in that time, whatever is asked. Drafts are bounded by idempotency and C-007's 300 a period |
 | Railway's 512 MB is nearly full (480 with ours) | No room for the next service | 192 MB is measured and lowered if the peak allows |
 | P-004 is not agreed | No published accuracy | Step 1 is measured by tests until then; the spec's G-4 waits |
 
@@ -527,6 +543,9 @@ and R-077 is an ADR for each way of reading tried.
 | C-007's fake and its start command (C-007 (b)) | `odoo-copilot` | T-11, contract tests |
 | C-008 Active, and the demo with this project's database | `odoo-copilot`, `platform` | T-13 |
 | C-012, or another way to publish operating numbers | `platform`, `site` | R-074 |
+| A JSON-schema answer from the image model with an image in the request: not yet seen; `platform`'s check of 2026-12-09 printed free text. If the model ignores the schema, every read ends `read_failed`. `platform` is asked to check it. If it fails, the reader asks for JSON in the prompt and parses it, and T-04 measures that | `platform` | T-04 |
+| D-068: one daily share and a visitor's 10 questions are shared by every demo, accepted only while `ask-boris` is the only one. Step 2 is the second demo, and ten reads would use up a visitor's questions on `ask-boris` too. Decided again by the owner before step 2 goes live | The owner, through the coordinating session | T-10 |
+| The public addresses and DNS (see "Choices for the owner") | The owner | T-10 |
 
 Steps 1 and 2 need nothing from the cluster.
 
@@ -535,9 +554,15 @@ Steps 1 and 2 need nothing from the cluster.
 See ../OPEN_QUESTIONS.md. This design takes up OQ-019 (ADR-0001) and the
 contents of OQ-020 ("Data").
 
-**SPEC.md to correct** by an amendment the owner approves, with the note
-that it reads C-007 version 1.0 once `odoo-copilot`'s PR 358 is merged.
-None changes a requirement:
+**SPEC.md to change** by an amendment, S-1, which the owner approves, with
+the note that it reads C-007 version 1.0 once `odoo-copilot`'s PR 358 is
+merged. One changes behaviour:
+
+- R-061: an item whose draft outcome is not known keeps its values in the
+  browser until it is settled or 24 hours have passed (see "Where a
+  review lives").
+
+The others correct text and change no requirement:
 
 - R-005's "Needs" line describes a VAT form Odoo refuses (OQ-026);
 - "What this spec rests on" and "Production allowance" predate `platform`'s
@@ -553,3 +578,8 @@ None changes a requirement:
 - **Vendors, taxes and currencies:** 8 vendors in NL and BE; 21, 9 and 6
   percent; EUR and USD.
 - **VAT numbers:** checked once by hand on VIES by the owner.
+- **R-061 changed** as above, by amendment S-1.
+- **Addresses:** the review app at `doc-intake.bok1c4.com`, through
+  Vercel, and the backend at the address Railway gives it, with no DNS
+  of its own. The backend's CORS allows the app's origin only. The DNS
+  record is the owner's to make.
