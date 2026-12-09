@@ -7,8 +7,8 @@
 | --- | --- |
 | Brief | Approved 2026-12-09 |
 | Spec | Approved 2026-12-09 |
-| Design document | Not started (blocked on approved spec) |
-| Code | None (blocked on approved design document) |
+| Design document | Approved 2026-12-09 (docs/design.md, ADR-0001 to ADR-0005) |
+| Code | None. Allowed by the gates; the build waits for D-022 |
 | Eval set and published result | None |
 | Live deployment | None |
 
@@ -31,14 +31,16 @@ Groundwork done for the spec, recorded in OPEN_QUESTIONS.md:
 
 ## Next
 
-- **Agree C-007 and C-008 at version 0.1** (drafted on 2026-12-09 in
-  `contracts/`) with `doc-intake` and `platform`. Their pending points are
-  listed in each file.
-- **Write `docs/design.md`.** It is approved by the owner before any code.
+- **C-007 (version 0.3) and C-008 (version 0.3)** are merged in
+  `contracts/`, Proposed. Each becomes Active when its consumer's approved
+  spec refers to it: `doc-intake`'s for C-007, `platform`'s for C-008
+  (D-069).
+- **Build,** task by task from `docs/design.md`, once D-022 lets this project
+  into the build phase or the owner amends it. Step 1 needs `evals`' S-24.
 - **Other projects' approvals the spec depends on:**
   - `evals`' S-24 (OQ-027);
-  - `platform`'s cluster contract, OQ-088 and the gate's time limits
-    (R-124, R-130);
+  - `platform`'s cluster contract and OQ-088 (R-124). The gate's time
+    limits are met (`platform` pull request 329);
   - C-013's origin;
   - the home server's memory (OQ-034);
   - an embedding cache (OQ-035).

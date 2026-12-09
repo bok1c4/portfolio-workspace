@@ -4,6 +4,12 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-09
 
+- Decided: `docs/design.md` and ADR-0001 to ADR-0005 approved by the owner
+  ("approve the design"). The ADRs are Accepted. OQ-028 is resolved.
+- Added: `docs/design.md` and ADR-0001 to ADR-0005, a draft, not approved.
+  OQ-037 raised.
+- Added: `contracts/c-008-odoo-demo-definition.md`, version 0.3, Proposed,
+  in its own pull request, after `platform` stage 2's checks.
 - Decided: spec amendments S-4 (R-114 for the service, with the reset and
   setup Jobs' exceptions) and S-5 (R-097, at most 300 C-007 bills per reset
   period, `period_limit`) approved by the owner ("Approve S-4 and S-5").
