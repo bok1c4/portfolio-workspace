@@ -1,6 +1,6 @@
 # Spec: odoo-copilot
 
-- Status: Draft, not approved
+- Status: Approved 2026-12-09
 - Brief: approved 2026-12-09
 - Last updated: 2026-12-09
 
@@ -18,6 +18,15 @@ their "Needs" lines; none blocks the approval of this spec. The eval thresholds
 the owner confirmed then were replaced after `evals`' review, because they
 did not fit the run's allowance. The owner confirmed the new table, 34
 cases, in the same chat on 2026-12-09 ("Looks right").
+
+Approved by the owner on 2026-12-09, in the `odoo-copilot` session's chat:
+"Approve the spec". The question put was whether the owner approves the
+odoo-copilot spec. It covers the whole spec, as revised after the reviews
+of `doc-intake`, `evals`, `platform` and the coordinating session. That
+includes the requirements, the write list, the interfaces, the eval plan
+with its thresholds, and the production allowance estimate. The other
+projects' approvals that requirements name in their "Needs" lines are still
+to come; this approval does not give them.
 
 ## Scope
 
