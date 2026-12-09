@@ -2,7 +2,7 @@
 
 - Status: Approved 2026-12-06
 - Brief: approved 2026-12-04
-- Last updated: 2026-12-07
+- Last updated: 2026-12-09
 - Amended: 2026-12-06, amendment S-1, approved by the owner in chat: the
   site agrees to C-006 version 0.6 and reads it at that version. Changed:
   the row of C-006 under "Interfaces", "The site's agreement to C-006"
@@ -29,6 +29,9 @@
 - Amended: 2026-12-08, amendment S-9, approved by the owner in chat:
   R-030, a run that did not finish shows no score, and its own reason as
   written
+- Amended: 2026-12-09, amendment S-10, approved by the owner in chat:
+  R-071 and R-077, an other repository's page shows R-077's parts with
+  its README whole on a page of its own, and its purpose from the README
 
 Drafted by the `site` project session on 2026-12-06 from BRIEF.md, from
 ../shared/DECISIONS.md and ../shared/CONTRACTS.md as they stand on that day,
@@ -1115,6 +1118,8 @@ Requirements R-070 to R-079, from docs/spec-amendments.md, S-2: every project th
     as text (as R-064).
 - Verified by: test
 
+- **Changed by S-10 (approved 2026-12-09).** Where this differs, docs/spec-amendments.md, S-10, takes precedence: the project page has the parts of R-077, and the README whole is a page of its own, `/projects/<slug>/docs/readme`, linked first under Documents.
+
 ### R-072: Source and version of an other project's page
 
 - Requirement: An other project's page and each of its document pages
@@ -1213,6 +1218,8 @@ Requirements R-070 to R-079, from docs/spec-amendments.md, S-2: every project th
 
 
 - **Changed by S-8 (approved 2026-12-08).** Where this differs, docs/spec-amendments.md, S-8, takes precedence: the first part is "Name, one-sentence purpose, phase, and a link to its eval results when the project has a list of results (R-008, R-028)".
+
+- **Changed by S-10 (approved 2026-12-09).** Where this differs, docs/spec-amendments.md, S-10, takes precedence: for an other repository, the purpose is the first sentence of the README's "What it is" (with none, of its first section after the title), "How it was built" leaves out the diagrams shown under Architecture, and Documents lists the README's page first.
 
 ### R-078: Clean and precise, checked
 

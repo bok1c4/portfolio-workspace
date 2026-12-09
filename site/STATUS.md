@@ -33,11 +33,11 @@ changes to R-001 to R-004, R-008, R-016 to R-018, R-025). Approved by the
 owner in chat, with ADR-0007. Build tasks T-29 to T-35.
 
 Waiting before parts of the build:
-- T-31 (the other repositories' pages): amendment S-10 (OQ-058), which
-  the owner chose in chat on 2026-12-09 and is put to the owner for
-  approval. T-29 (fetch and list them) is under way: C-015 is Active
-  since 2026-12-08, and all ten repositories, the four C and C++ ones
-  included, are pinned (P-019).
+- T-29 and T-31, the other repositories: under way in `bok1c4/prtf`
+  (T-29 in pull request 55). C-015 is Active since 2026-12-08, all ten
+  repositories, the four C and C++ ones included, are pinned (P-019),
+  and amendment S-10 (OQ-058), approved by the owner on 2026-12-09, says
+  what their pages show.
 - T-33, rest: R-078 rules 4 and 5 (decoration, the shell's commands).
 
 Done on 2026-12-07 in `bok1c4/prtf`: T-30, the project page layout

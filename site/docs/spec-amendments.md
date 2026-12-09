@@ -669,9 +669,9 @@ shows (R-019). Task T-36, built in `bok1c4/prtf` pull request 46.
 
 ## S-10: an other repository's page shows R-077's parts, and its README whole on a page of its own
 
-- Status: Proposed 2026-12-09, from OQ-058, with the owner's two answers
-  given in the site session's chat the same day ("Parts, README linked";
-  "README's first sentence"). For the owner's approval.
+- Status: Approved 2026-12-09, by the owner in the site session's chat
+  ("Approve S-10"), from OQ-058, with the owner's two answers given there
+  the same day ("Parts, README linked"; "README's first sentence").
 - Why: R-071 says an other repository's page shows its README whole; R-077,
   from the same amendment S-2, says a project page shows only its six parts,
   each taken from a named section of the README, and R-078 rule 3 allows it

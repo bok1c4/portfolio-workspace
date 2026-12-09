@@ -4,6 +4,8 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-09
 
+- Decided: amendment S-10 approved by the owner in chat ("Approve S-10");
+  OQ-058 resolved. T-31 starts in `bok1c4/prtf`.
 - Proposed: amendment S-10, from OQ-058: an other repository's project page
   shows R-077's parts taken from its README, with the README whole on a
   page of its own, and its purpose from the README's first sentence; the
