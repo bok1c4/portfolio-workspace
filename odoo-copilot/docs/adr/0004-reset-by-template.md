@@ -2,29 +2,40 @@
 
 - Status: Proposed
 - Date: 2026-12-09
-- Related: R-060 to R-067, R-093, C-008 (C008-10, pending (g))
+- Related: R-060 to R-067, R-093, R-114, C-008 (C008-8, C008-10, pending (g))
 
 ## Context
 
 A reset must bring a project database back to the seed of the day, within
 C-008's 15-minute limit, with the same ids for `doc-intake`'s vendors,
 taxes and currencies (R-093). Installing Odoo's modules takes minutes. The
-backend reaches Odoo only with API keys (R-114), and a restored database
-does not hold keys made after its template.
+backend reaches Odoo only with API keys (R-114), and a key not in the
+template is lost by a restore.
 
 ## Decision
 
-1. **Templates.** A template database per project holds the installed
-   modules, Odoo's sample data and the backend's API user. It is built once
-   by the reset job's bootstrap.
-2. **A reset:**
-   1. drops the project database and creates it again from its template;
-   2. copies the template's filestore;
-   3. gives the API user its key again;
-   4. runs the generator for the day.
-3. **The key.** Odoo stores an API key as a hash in its own table. The reset
-   job writes the hash of the sealed key into the restored database, in the
-   form Odoo 20.0 uses.
+1. **Templates, built once.** The one-time setup Job in `odoo` builds a
+   template per project database. Each holds:
+   - the installed modules and Odoo's sample data;
+   - three API users: the backend's user for `oc_demo`, its user for
+     `di_demo`, and the seed user.
+
+   The owner makes each key offline, seals the key for whoever uses it, and
+   seals only its hash for the setup Job. The setup Job writes the hashes
+   into the template in the form Odoo 20.0 stores them. Every restore then
+   already holds the keys, and no reset writes a key.
+2. **A reset** does only database-level operations and JSON-2 calls:
+   1. `DROP DATABASE … WITH (FORCE)`, which ends Odoo's open connections;
+   2. `CREATE DATABASE … TEMPLATE …_template OWNER odoo`;
+   3. a copy of the template's filestore;
+   4. the generator, through JSON-2 as the seed user;
+   5. the marker (ADR-0005).
+3. **The reset role.**
+   - It has `CREATEDB`, and membership in Odoo's role. Membership is needed
+     to drop a database Odoo's role owns, and to create one owned by it.
+   - Its grants are limited to `oc_demo` and `di_demo`, and it never
+     touches the templates or `oc_app`.
+   - That membership is the stated extent of its rights.
 4. **Stable ids.** The generator creates `doc-intake`'s vendors, taxes and
    currencies in a fixed order with fixed external ids, so their ids repeat
    (R-093).
@@ -33,20 +44,24 @@ does not hold keys made after its template.
 
 - **Install the modules at every reset.** Simple, but several minutes each
   time, and ids may still drift.
+- **Write the key's hash at every reset** (this ADR's first draft). It puts
+  SQL on Odoo's tables into every reset, and the hash in the reset job.
 - **Create a new API key at every reset, and hand it to the backend.** The
   reset job cannot write the cluster's secrets (R-122), and the backend
   would need a key-passing path.
 - **Shift the dates in SQL instead of generating again.** Cheaper, but it
-  touches many tables in Odoo's own layout, and R-061's "relative to the
-  reset day" is clearer as generation.
+  touches many tables in Odoo's own layout.
 
 ## Consequences
 
 - A reset takes seconds plus the generator's time, estimated at 1 to 3
-  minutes.
-- **Step 2.3 depends on how Odoo 20.0 stores API keys.** It is tested on
-  every Odoo image change (design, "Risks").
-  - **Fallback:** the reset job makes a new key with Odoo's own method and
-    stores it in `oc_app`'s key table, which the backend reads at the next
-    period. That gives the reset job a narrow write right in `oc_app`,
-    which R-123 would then need to allow.
+  minutes. The reset job holds the seed user's key, and no hash.
+- **Writing the hashes depends on how Odoo 20.0 stores API keys.** It
+  happens only in the setup Job, and is tested in T-02 and on every Odoo
+  image change.
+- **Key expiry.** If Odoo 20.0 caps an API key's life, the keys are made
+  with the longest life allowed. The owner is warned 15 days before expiry,
+  makes new keys and hashes, and the setup Job rebuilds the templates.
+- **The exceptions to R-114.** The setup Job's SQL on Odoo's tables, and
+  the reset job's database-level operations, are exceptions to R-114 as
+  approved. Amendment S-4 states them.

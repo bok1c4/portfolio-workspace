@@ -115,13 +115,13 @@ is one replica (R-122).
 | `odoo` | A client for Odoo's JSON-2 API, with one API key per database, a 20-second timeout per call and errors mapped to codes. Nothing else in the package talks to Odoo | R-042, R-114 |
 | `writelist` | The write list of SPEC.md as data: models, operations, fields, lengths. The import list | R-015, R-019, R-020 |
 | `tools` | The read tools (`search_records`, `read_records`, `aggregate`), the proposal tools (`propose_create`, `propose_update`, `propose_action`, `propose_import`) and `docs_search`. Every tool checks the write list before it returns | R-001, R-015, R-016, R-019, R-040, R-041 |
-| `proposals` | Stores a proposal in `oc_app` with its exact payload, before-values and a hash, for 30 minutes. One per question. The executor carries out an approved proposal by replaying the stored payload | R-010, R-011, R-013, R-014, R-018, R-026, R-071 |
+| `proposals` | Holds a pending proposal in process memory only, never in a database: its exact payload (an import's repaired file included), before-values, a hash and its reset period, for 30 minutes. A restart loses pending proposals, which is harmless. One per question. The executor carries out an approved proposal by replaying the stored payload, after reading the reset marker in the same request (see "A write and its approval") | R-010, R-011, R-013, R-014, R-018, R-026, R-071 |
 | `approval` | The three ways a person approves (ADR-0002). None is a tool | R-011, R-012, R-086 |
 | `agent` | The loop: retrieval, then at most 6 counted calls. Each call offers at most 3 tools and at most 5,000 estimated input tokens. It ends with an outcome: `answered`, `not_found`, `declined`, `proposed`, `too_large` | R-001 to R-004, R-017, R-070, R-103, R-104 |
 | `retrieval` | The structure index and the docs index in `oc_app` (pgvector), embedded with bge-m3 through platform's library. Hash-skip on build. Version stamp | R-030 to R-034, R-126, R-129, R-142 |
 | `importrepair` | CSV checks; Odoo's dry run; cell patches from the model; the dry run again; the repaired file | R-020 to R-026 |
 | `audit` | Writes entries; clears written values at a new reset period; removes entries after 30 days; the public list | R-050 to R-057 |
-| `resets` | Reads the reset marker, keeps the reset period, counts writes, creates an early-reset Job, reports the next reset | R-053, R-065, R-066, R-068, R-069, R-095 |
+| `resets` | Reads the reset marker (ADR-0005), keeps the reset period, counts writes, creates an early-reset Job, reports the next reset. The marker is an archived contact with a fixed external id, which the backend's least-rights user can read. The write list's checks refuse any proposal on it | R-053, R-065, R-066, R-068, R-069, R-095 |
 | `c007` | The five tools of C-007 for `doc-intake`'s key | R-080 to R-096 |
 | `http` | Starlette app: the chat API, `/mcp`, `/ready`, CORS for the chat app's origin, the visitor's address from `CF-Connecting-IP`. `/ready` reports each database's state; Odoo's own pod readiness is process-level only (C008-16) | R-044, R-072 to R-074, R-112, R-127 |
 | `keys` | Maps a bearer key's hash to a named consumer and the tools it may call | R-044, R-087 |
@@ -156,17 +156,29 @@ site page does (D-067).
 Package `odoo_copilot.seed`, image `odoo-copilot-reset`, as C-008 C008-10
 says.
 
-- **`reset --database oc_demo|di_demo|--all`:**
-  1. Drops the database and creates it again with
-     `CREATE DATABASE … TEMPLATE …_template`.
+- **`reset --database oc_demo|di_demo|--all`.** It does only database-level
+  operations and JSON-2 calls, and no SQL on Odoo's tables (ADR-0004):
+  1. Drops the database with `DROP DATABASE … WITH (FORCE)`, which ends
+     Odoo's open connections to it, and creates it again with
+     `CREATE DATABASE … TEMPLATE …_template OWNER odoo`.
   2. Copies the template's filestore.
-  3. Gives the backend's Odoo user its API key again (ADR-0004).
-  4. Runs the generator for today's date in UTC.
-  5. Writes a new reset id into Odoo's `ir.config_parameter`
-     `odoo_copilot.reset_id` (ADR-0005).
-- **Bootstrap:** when a template is missing, it is built with `odoo-bin -i`
-  of C-008's modules and Odoo's sample data. That happens once, and again
-  after a rebuild (C008-17).
+  3. Runs the generator for today's date in UTC, through JSON-2, as the
+     seed user.
+  4. Sets the reset marker to a new id (ADR-0005).
+
+  The restored database's marker reads `resetting` from step 1 until step 4.
+  The backend treats that state as not usable (ADR-0005).
+- **The seed user.** An Odoo user with the manager groups of sales,
+  purchase, inventory and invoicing, made in the template, with its own API
+  key `ODOO_API_KEY_SEED`. That key is sealed and held only in `odoo`, by the
+  reset job. The backend never has it.
+- **The templates** are built once by the one-time setup Job in `odoo`, not
+  by the reset job, and again after a rebuild (C008-17). It runs `odoo-bin
+  -i` with C-008's modules and Odoo's sample data. It then makes the three
+  API users (the backend's two and the seed user). It writes their keys'
+  hashes, which the owner made offline and sealed for this Job only, so
+  every restore already holds them (ADR-0004). Its memory limit is 1.5 GiB
+  while it runs. It runs only when the reset and index-build jobs do not.
 - **The generator:**
   - a seeded random generator, so the same reset day gives the same data
     (R-060);
@@ -241,6 +253,11 @@ sequenceDiagram
   model sees or produces, and the route that takes it is not a tool
   (R-012).
 - **A changed proposal** gets a new id and a new token (R-013).
+- **Bound to its reset period.** A proposal records the reset marker it was
+  made under. The executor reads the marker again in the approval's own
+  request, just before the write. If it changed, or reads `resetting`, the
+  write is refused, and the visitor is asked to ask again. A proposal made
+  before a reset is never replayed onto the restored database.
 - **MCP clients** approve through an MCP elicitation. The server asks the
   client to show the proposal and ask its user, and only the user's
   "accept" carries it out. The model cannot answer an elicitation. A client
@@ -289,9 +306,10 @@ sequenceDiagram
     participant B as Backend
     participant D as oc_app
 
-    J->>O: Recreate oc_demo from template, run generator
-    J->>O: Set odoo_copilot.reset_id = new id
-    B->>O: Read reset_id (every 60 s)
+    J->>O: Recreate oc_demo from template (marker reads "resetting")
+    J->>O: Run generator as the seed user (JSON-2)
+    J->>O: Set the marker to a new id
+    B->>O: Read the marker (every 60 s, and before every write)
     B->>D: New reset period; clear written values of the last
     B->>D: Forget C-007 keys of di_demo's last period (R-083)
 ```
@@ -302,9 +320,13 @@ sequenceDiagram
   UTC hour. The nightly Job's name, set by the CronJob, cannot do that
   (C008-10).
 - **An early reset.** The backend counts the period's writes in `oc_app`.
-  At 200, it creates a Job named `reset-YYYYMMDDHH` for the next free hour.
-  A name already taken means that hour has had its reset, so it tries the
-  next hour (R-065, R-066).
+  At 200, it creates the Job `reset-YYYYMMDDHH --database oc_demo` (or
+  `di_demo`) at once if this clock hour has had no reset. Otherwise it waits
+  and creates it at the start of the next hour, because a Job starts when it
+  is created (R-065, R-066).
+  - A finished Job is kept for at least an hour
+    (`ttlSecondsAfterFinished: 3600`), so its name still blocks the hour.
+  - The admission policy admits only the three commands of C008-0.
 - **By hand,** the owner creates the same Job (R-067).
 - **Clean-up.** Entries older than 30 days are removed by the backend's
   daily clean-up (R-054).
@@ -328,7 +350,7 @@ sequenceDiagram
     H->>E: prepare (build indexes, max_units 450)
     loop Each case
         H->>E: agent / import_repair / retrieval entry
-        E->>E: Read written from Odoo after the turn; restore if not empty
+        E->>E: Read written from the job's Postgres after the turn; restore if not empty
     end
     H-->>S: Exit status
     S->>D: trap: remove containers and volumes
@@ -337,6 +359,25 @@ sequenceDiagram
 This rests on evals' S-24 (the kinds, the checks and the project script)
 and platform's gate changes (the image pull and the time limits). Neither is
 approved.
+
+**How `written` is read, independently of the agent (R-121).**
+- **Before each case,** the entry point records the time from the job's own
+  throwaway Postgres (R-135).
+- **After the turn,** it lists every row whose `create_date` or `write_date`
+  is later, in every table of `oc_demo` that has those columns, not only the
+  write-list models. A wrong write can land on any model.
+- **What it ignores,** as noise:
+  - Odoo's own bookkeeping that every request causes: `res_users_log`,
+    `bus_bus`, `ir_cron` and its trigger table, and sessions;
+  - the transient tables of `base_import`, which the dry run uses.
+
+  The list is fixed in the eval code, and a test checks that a write to
+  each write-list model and to one model outside it is seen.
+- **Each row found** is turned into a write `{model, operation, record,
+  values}`, with the record by the seed's external id where it has one.
+
+This is test code against the eval job's throwaway database. It is not the
+service, and R-114 governs the service (S-4, proposed).
 
 ## How each requirement is met
 
@@ -384,15 +425,16 @@ All of it is synthetic or Odoo's own published sample data (rule 6).
   | --- | --- | --- |
   | `reset_period` | id, database, reset id, start, end | 30 days |
   | `audit_entry` | time, period, actor kind, action, model, record id, field names, decision, `written_values` (JSON, nullable) | 30 days; `written_values` set to null when its period ends |
-  | `proposal` | id, payload, before-values, hash, token hash, expires, state | 30 minutes, then removed |
   | `c007_key` | idempotency key, content hash, result, period | until `di_demo`'s period ends |
   | `index_entry` | kind (field or page), reference, text hash, text, vector(1024), index version | until replaced |
   | `daily_count` | date, name, value | 400 days |
 
-- **Never stored:** a question, an answer, a visitor's address or an
-  uploaded file (R-110 to R-112). A file lives in memory for the length of
-  its request and its proposal's 30 minutes, inside the proposal's payload,
-  which is removed with it.
+- **Never stored:** a question, an answer, a visitor's address, an uploaded
+  file, or a pending proposal (R-110 to R-112; D-049).
+  - A pending proposal, with an import's repaired file in its payload,
+    lives only in the backend's memory, for at most 30 minutes.
+  - The original file lives in memory for the length of its request.
+  - Written values enter the audit log only once written (R-051, R-053).
 
 ## Test strategy
 
@@ -447,6 +489,9 @@ Each test names its requirement (`test_r011_chaos_model_writes_nothing`).
   - the CronJob;
   - NetworkPolicies as R-122 lists;
   - a Role in `odoo` to get the reset CronJob and create Jobs;
+  - an ingress NetworkPolicy: only the tunnel's pod (cloudflared) and
+    `platform`'s health service may reach the backend. So
+    `CF-Connecting-IP` cannot be forged from inside the cluster;
   - the names of the SealedSecrets.
 
   Whether they are referenced from `platform`'s cluster files through a
@@ -454,9 +499,17 @@ Each test names its requirement (`test_r011_chaos_model_writes_nothing`).
 - **Deploy:** from the ref `cluster/odoo-copilot`, which `promote` moves
   only after the eval run on `main` passed (R-124; platform OQ-088,
   proposed). The index-build Job runs once per promoted version (R-126).
-- **Keys:** the production gateway token, the count-store secret, the two
-  Odoo API keys, `oc_app`'s writer password and the hash of the C-007 key.
-  All are sealed and listed in `platform`'s key record (R-125).
+- **Keys.** All are sealed and listed in `platform`'s key record (R-125):
+  - **In `odoo-copilot`:** the production gateway token, the count-store
+    secret, the backend's two Odoo API keys, `oc_app`'s writer password and
+    the hash of the C-007 key.
+  - **In `odoo` only:** the seed user's key, held by the reset job; the
+    three API keys' hashes, held by the setup Job only; and the database
+    passwords of C-008.
+- **API key expiry.** How Odoo 20.0 limits an API key's life is checked in
+  T-02. If it caps keys, the expiry is set to the longest allowed. An alert
+  warns the owner 15 days before it, when the owner makes new keys and
+  their hashes, and the setup Job rebuilds the templates (ADR-0004).
 - **Public address:** one, the backend's: `copilot.bok1c4.com`, confirmed by
   the owner. The chat app's own address on Vercel is pending.
 - **Watching:**
@@ -470,7 +523,7 @@ Each test names its requirement (`test_r011_chaos_model_writes_nothing`).
 | --- | --- | --- |
 | The free allowance gives only a few dozen questions a day | Visitors see "out of capacity" early | It is stated on the page (R-073) and in the spec. The size caps keep calls on the medium model |
 | A medium model makes poor tool choices | Low R-001 and R-010 scores | Retrieval narrows the fields; three tools a step; the first eval runs are measured, and the plan is tuned |
-| Restoring API keys relies on how Odoo 20.0 stores them (ADR-0004) | A reset breaks the backend's access | An integration test on every Odoo image change; the fallback in ADR-0004 |
+| Writing API keys' hashes into the templates relies on how Odoo 20.0 stores them, and keys may expire (ADR-0004) | The backend loses its access | An integration test in T-02 and on every Odoo image change; an expiry alert 15 days ahead |
 | Odoo threaded with 640 MiB | Slow or killed under load | One replica and low traffic; C-007's 30-second limit; measured, and C-008 raised if needed |
 | Memory on the home server is short (OQ-034) | Stage 2 cannot run everything | 1,792 MiB for the long-running containers; the owner's options with `platform` |
 | Elicitation support varies across MCP clients | Some clients cannot write | Stated in the setup guide; reading still works |
@@ -486,7 +539,7 @@ and names its requirements.
 | Task | What | Requirements |
 | --- | --- | --- |
 | T-01 | Package skeleton, `platform.yaml`, test command, fake JSON-2 server | R-042, R-113 |
-| T-02 | `odoo` client and its integration test | R-042, R-114 |
+| T-02 | `odoo` client and its integration test. Checks on 20.0: an API key's life, the least-rights user reading the marker contact, `/web/health` | R-042, R-114 |
 | T-03 | Seed generator and reset command, locally | R-060 to R-063, R-092, R-093 |
 | T-04 | `retrieval`: structure and docs index, hash-skip, version | R-030 to R-034, R-126, R-142 |
 | T-05 | `agent` with the read tools, outcomes and caps; the chaos model | R-001 to R-004, R-017, R-070, R-103, R-104 |
@@ -524,6 +577,7 @@ and names its requirements.
 | --- | --- | --- |
 | S-24, the additions to C-005 and C-010 | `evals`, the owner in its chat | T-06 |
 | The eval job's time limits of 45 and 60 minutes (the image pull is `evals`' install step under S-24) | `platform`, the owner in its chat | T-06 |
+| Spec amendment S-4: R-114 for the service, with the reset and setup Jobs' database-level exceptions | The owner | T-03 |
 | An embedding and database cache between runs, a `cache` field in C-001 (OQ-035) | `platform`, the owner, every C-001 consumer | Not needed; the design works without it. The measured cold start and units are its evidence |
 | A tests-job limit of 30 minutes, if the measured cold start needs it (OQ-037) | `platform`, the owner | T-02, only if measured |
 | The promoted ref and `promote` (OQ-088) | `platform` stage 2 | T-15 |

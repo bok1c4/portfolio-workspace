@@ -35,7 +35,10 @@ image.
 ## Consequences
 
 - One image, one deploy, one place to prove R-011.
-- D-001 does not apply: this service is in the AI layer (OQ-028 answered
-  here).
+- **This design's reading of D-001,** for the owner to confirm with the
+  design's approval: D-001 does not apply, because this service is in the AI
+  layer. The coordinating session then notes it on D-001. This answers
+  OQ-028.
+- Choosing the three tools for each step is code, not a model call.
 - The MCP server cannot be offered as a small separate binary. A company
   runs the same image with only its MCP endpoint configured.
