@@ -9,7 +9,10 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
   description must name the project; an eval set inside a part is refused
   and told it belongs beside `SPEC.md`; a description two folders down
   makes no project. Tested in `tests_on_fakes/test_evalset_file.py`
-  (R-002). A project may now split its description (platform OQ-095).
+  (R-002). Once merged, evals' condition for platform OQ-095 is met;
+  platform's build of ADR-0011 is still to come, so no project splits its
+  description yet. The design names no rule for the project's folder (it
+  follows C-005), so it is unchanged.
 - Changed: C-005, amendment S-27, for platform's ADR-0011 (one
   `platform.yaml` per part of a project). C005-1: a project's folder may
   also be the one holding `SPEC.md` with the descriptions one folder

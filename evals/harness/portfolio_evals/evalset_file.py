@@ -93,7 +93,12 @@ def project_folder(path: Path) -> Path | None:
 
 def _inside_a_part(folder: Path) -> bool:
     """Whether `folder` is a part: a description with no spec of its own,
-    in a folder that holds the project's spec."""
+    in a folder that holds the project's spec.
+
+    A one-description project that has lost its own SPEC.md, inside a
+    folder that holds one, is read as such a part too: by C005-1 that
+    outer folder, holding a spec and a description one folder down, is a
+    project with parts. No folder in the repository is like that today."""
     return not (folder / SPEC).is_file() and (folder.parent / SPEC).is_file()
 
 
