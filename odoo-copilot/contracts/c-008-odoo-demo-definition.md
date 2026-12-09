@@ -272,7 +272,7 @@ OQ-090).
 | Public address | One: `copilot.bok1c4.com`, one level under the domain for the free certificate, confirmed by the owner on 2026-12-09 ("Yes to all three") | None |
 | Network note | The two Cloudflare destinations (gateway, count store) are a design point, since a NetworkPolicy cannot name hosts | The same |
 | Port | 8080, HTTP: `/mcp` (C-007), the chat API, `/ready` (R-127) | None |
-| Cluster rights | Create reset Jobs in its own namespace only (R-122) | None |
+| Cluster rights | In `odoo` only: `get` on the reset CronJob by name and `create` on Jobs, under C008-0's admission policy (R-122 as amended by S-3, proposed) | None |
 | Deploy | From the promoted ref `cluster/odoo-copilot` (R-124; platform OQ-088) | The same |
 
 ## Versioning
