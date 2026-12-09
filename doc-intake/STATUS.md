@@ -43,8 +43,6 @@ the coordinating session changes the register.
   an invoice passes through its library as an image (C-009, C009-6;
   OQ-011). One small image was seen answered on 2026-12-04. If it cannot,
   scans cannot be read and the brief changes.
-- For the seed file: the form of an invented VAT number, with
-  `odoo-copilot` (OQ-026).
 - For step 2: a change to C-001 for two services and a Vercel deploy,
   which `platform` puts to the owner (OQ-011 (b)).
 - For step 2: the link from the site, in the site's slice for demos

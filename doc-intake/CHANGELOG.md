@@ -4,6 +4,10 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-09
 
+- Changed: OQ-026 resolved by `odoo-copilot`'s test on Odoo 20.0: an
+  invented VAT number takes a real country's form with a valid checksum,
+  since a prefix no country uses is refused. SPEC.md is not changed; its
+  R-005 "Needs" line is out of date until the next amendment.
 - Decided: SPEC.md approved by the owner in the `doc-intake` session's
   chat ("Approve the spec"), at head `d6e9fd2` of workspace pull request
   347, with image input for a full page stated as unconfirmed.
