@@ -1,0 +1,522 @@
+# Design: odoo-copilot
+
+- Status: Draft, not approved
+- Spec: approved 2026-12-09
+- Last updated: 2026-12-09
+
+Written by the `odoo-copilot` project session on 2026-12-09. The owner
+started it through the coordinating session ("Yes, do all of it"). It says
+how the approved SPEC.md is met. No code is written before the owner
+approves it (root rule 3).
+
+Some parts rest on things other projects have proposed and the owner has
+not approved. Each is named where it is used, and "Dependencies not yet
+approved" lists them all.
+
+## Summary
+
+odoo-copilot is four deployable pieces and a set of files:
+
+| Piece | Where it runs | Language |
+| --- | --- | --- |
+| **Backend:** the agent, the MCP server, approvals, the audit log, retrieval and the import repair, in one service | The stage 2 cluster | Python |
+| **Chat app:** a static web app | Vercel | TypeScript, Next.js |
+| **Reset job:** restores a demo database and runs the seed generator | The cluster, as a CronJob and Jobs | Python |
+| **Index-build job:** the backend's image with another command | The cluster, once per promoted version | Python |
+
+The files are the eval set and its script (`evals/`) and the setup guide
+(`docs/setup-guide.md`).
+
+Four choices carry the design:
+
+1. **One Python service, not two** (ADR-0001). The agent calls models, so it
+   is Python (D-053). The MCP server shares the proposal store, the audit
+   log and the Odoo client with it, and memory is short (R-101). D-001's Go
+   covers services outside the AI layer; this one is inside it.
+2. **The model proposes, code writes** (ADR-0002). Write tools only store a
+   proposal. Only a request the model cannot make turns a proposal into a
+   write: the chat's approval call, an MCP elicitation answered by the
+   person, or C-007's acceptance. The write replays the stored proposal
+   exactly.
+3. **Import repair by cell patches** (ADR-0003). The model returns fixes for
+   single cells, and code applies them to the original rows. So rows and
+   untouched cells are kept by construction (R-024), and Odoo's dry run
+   judges the result (R-023).
+4. **Reset by template, with a marker for the audit log** (ADR-0004,
+   ADR-0005). A reset restores a project database from a template and runs
+   the generator, which stamps a reset id in Odoo. The backend notices the
+   new id, starts a new reset period, and clears the last period's written
+   values. The reset job never touches the audit database.
+
+## Components
+
+```mermaid
+flowchart LR
+    visitor([Visitor's browser])
+    client([Any MCP client])
+    intake[doc-intake backend]
+    subgraph vercel[Vercel]
+        app[Chat app]
+    end
+    subgraph cluster[Stage 2 cluster, namespace odoo-copilot]
+        subgraph backend[Backend, Python]
+            api[Chat API]
+            mcp[MCP server /mcp]
+            agent[Agent loop]
+            tools[Tools]
+            props[Proposals and executor]
+            ret[Retrieval]
+            imp[Import repair]
+            audit[Audit log]
+            c007[C-007 tools]
+        end
+        odoo[(Odoo 20.0<br/>oc_demo, di_demo)]
+        pg[(Postgres<br/>oc_app)]
+        reset[Reset job]
+        build[Index-build job]
+    end
+    gw[Model gateway<br/>platform library]
+    counts[Count store]
+    otel[Telemetry collector]
+
+    visitor --> app
+    app -->|HTTPS through the tunnel| api
+    client -->|key| mcp
+    intake -->|C-007 key| mcp
+    api --> agent
+    mcp --> tools
+    mcp --> c007
+    agent --> tools
+    agent --> ret
+    agent --> imp
+    tools --> props
+    props --> odoo
+    c007 --> odoo
+    imp --> odoo
+    ret --> pg
+    audit --> pg
+    props --> audit
+    agent --> gw
+    gw --- counts
+    reset --> odoo
+    build --> odoo
+    build --> pg
+    build --> gw
+    backend --> otel
+```
+
+### Backend modules
+
+All are in one Python package, `odoo_copilot`, run by one process. There
+is one replica (R-122).
+
+| Module | Does | Requirements |
+| --- | --- | --- |
+| `odoo` | A client for Odoo's JSON-2 API, with one API key per database, a 20-second timeout per call and errors mapped to codes. Nothing else in the package talks to Odoo | R-042, R-114 |
+| `writelist` | The write list of SPEC.md as data: models, operations, fields, lengths. The import list | R-015, R-019, R-020 |
+| `tools` | The read tools (`search_records`, `read_records`, `aggregate`), the proposal tools (`propose_create`, `propose_update`, `propose_action`, `propose_import`) and `docs_search`. Every tool checks the write list before it returns | R-001, R-015, R-016, R-019, R-040, R-041 |
+| `proposals` | Stores a proposal in `oc_app` with its exact payload, before-values and a hash, for 30 minutes. One per question. The executor carries out an approved proposal by replaying the stored payload | R-010, R-011, R-013, R-014, R-018, R-026, R-071 |
+| `approval` | The three ways a person approves (ADR-0002). None is a tool | R-011, R-012, R-086 |
+| `agent` | The loop: retrieval, then at most 6 counted calls. Each call offers at most 3 tools and at most 5,000 estimated input tokens. It ends with an outcome: `answered`, `not_found`, `declined`, `proposed`, `too_large` | R-001 to R-004, R-017, R-070, R-103, R-104 |
+| `retrieval` | The structure index and the docs index in `oc_app` (pgvector), embedded with bge-m3 through platform's library. Hash-skip on build. Version stamp | R-030 to R-034, R-126, R-129, R-142 |
+| `importrepair` | CSV checks; Odoo's dry run; cell patches from the model; the dry run again; the repaired file | R-020 to R-026 |
+| `audit` | Writes entries; clears written values at a new reset period; removes entries after 30 days; the public list | R-050 to R-057 |
+| `resets` | Reads the reset marker, keeps the reset period, counts writes, creates an early-reset Job, reports the next reset | R-053, R-065, R-066, R-068, R-069, R-095 |
+| `c007` | The five tools of C-007 for `doc-intake`'s key | R-080 to R-096 |
+| `http` | Starlette app: the chat API, `/mcp`, `/ready`, CORS for the chat app's origin, the visitor's address from `CF-Connecting-IP` | R-044, R-072 to R-074, R-112, R-127 |
+| `keys` | Maps a bearer key's hash to a named consumer and the tools it may call | R-044, R-087 |
+| `telemetry` | Platform's helpers (C-002): a span per request, tool call and model call, with no text | R-128 |
+
+### The chat app
+
+A static Next.js export on Vercel (R-076; D-076). It holds no secret and
+calls the backend's chat API directly from the browser, as `ask-boris`'s
+site page does (D-067).
+
+- **The conversation:** kept in React state only, so it is gone on reload
+  (R-005).
+- **Record text:** rendered only as React text nodes, never through a
+  Markdown or HTML renderer (R-075). Answers from the documentation show
+  page links the backend gives as data, with the licence line (R-033).
+- **The approval card:** shows the proposal's model, operation, record and
+  each field's before and after (R-010), and an "Approve" button (ADR-0002).
+- **The import panel:** file input, the broken samples, the error list, the
+  download of the repaired file (R-020 to R-025).
+- **The recent-actions page:** model, record id, action, time and decision,
+  with no written value and no display name (R-055, R-056).
+- **The header:** the next reset, and the warning ten minutes before an
+  early reset (R-068).
+- **When the backend's `/ready` fails:** the demo is shown as offline, with
+  a link to the eval page (R-074).
+- **Limits:** messages for a reached limit and for no capacity (R-072,
+  R-073).
+
+### The reset job and the seed generator
+
+Package `odoo_copilot.seed`, image `odoo-copilot-reset`, as C-008 C008-10
+says.
+
+- **`reset --database oc_demo|di_demo|--all`:**
+  1. Drops the database and creates it again with
+     `CREATE DATABASE … TEMPLATE …_template`.
+  2. Copies the template's filestore.
+  3. Gives the backend's Odoo user its API key again (ADR-0004).
+  4. Runs the generator for today's date in UTC.
+  5. Writes a new reset id into Odoo's `ir.config_parameter`
+     `odoo_copilot.reset_id` (ADR-0005).
+- **Bootstrap:** when a template is missing, it is built with `odoo-bin -i`
+  of C-008's modules and Odoo's sample data. That happens once, and again
+  after a rebuild (C008-17).
+- **The generator:**
+  - a seeded random generator, so the same reset day gives the same data
+    (R-060);
+  - dates as offsets from the reset day (R-061);
+  - invented name lists kept in this folder (R-062);
+  - twelve months of business (R-063);
+  - for `di_demo`, `doc-intake`'s data file (R-092);
+  - fixed external ids, so ids stay the same across resets (R-093).
+
+  It calls no model (R-060).
+
+## Main flows
+
+### A question
+
+```mermaid
+sequenceDiagram
+    actor V as Visitor
+    participant A as Chat app
+    participant B as Backend
+    participant L as Platform library
+    participant O as Odoo
+
+    V->>A: Question
+    A->>B: POST /chat {question, earlier_turns}
+    B->>L: Count the question for this visitor (CF-Connecting-IP)
+    B->>B: Retrieve fields and pages (embedding, not counted)
+    loop At most 6 counted calls, 3 tools each
+        B->>L: Model call, labelled by size
+        L-->>B: Tool call or final text
+        B->>O: Read tool (JSON-2), result cut to fit 5,000 tokens
+        B->>B: Audit entry for the tool call
+    end
+    B-->>A: {outcome, text, records, citations, proposal?}
+    A-->>V: Answer, records named, approval card if proposed
+```
+
+- **Retrieval first.** It picks the fields and the documentation passages.
+  Then the agent chooses the tools for each step: at most three, from
+  `search_records`, `read_records`, `aggregate`, the proposal tools and
+  `docs_search`, by what retrieval found (R-103).
+- **Tool results.** Odoo's records are given to the model as data in a
+  fixed frame that marks them as untrusted (R-017). Results past the token
+  estimate are cut, with a note of how many rows were left out (R-104).
+- **A question that needs a seventh call** ends with `too_large`, and
+  nothing is written (R-070).
+
+### A write and its approval
+
+```mermaid
+sequenceDiagram
+    actor V as Visitor
+    participant A as Chat app
+    participant B as Backend
+    participant O as Odoo
+
+    B->>B: Model calls propose_create(...)
+    B->>B: Check write list and lengths, read before-values
+    B->>B: Store proposal {id, payload, hash, expires}, audit "proposed"
+    B-->>A: Proposal card data and a one-time approval token
+    V->>A: Approve
+    A->>B: POST /proposals/{id}/approve {token}
+    B->>B: Check token, expiry, hash unchanged, audit "approved"
+    B->>O: Replay stored payload (no model call)
+    O-->>B: Record id
+    B->>B: Audit "written" with written values
+    B-->>A: Done, record named
+```
+
+- **The approval token** is made by the backend and sent only to the
+  browser, in the response's approval field. It is never in any text the
+  model sees or produces, and the route that takes it is not a tool
+  (R-012).
+- **A changed proposal** gets a new id and a new token (R-013).
+- **MCP clients** approve through an MCP elicitation. The server asks the
+  client to show the proposal and ask its user, and only the user's
+  "accept" carries it out. The model cannot answer an elicitation. A client
+  that does not support elicitation cannot write (ADR-0002).
+- **`doc-intake`** sends the acceptance with C-007's request, and that is
+  the approval (C007-10).
+
+### An import repair
+
+```mermaid
+sequenceDiagram
+    actor V as Visitor
+    participant B as Backend
+    participant L as Platform library
+    participant O as Odoo
+
+    V->>B: CSV (at most 256 KB, 500 rows) and target model
+    B->>O: base_import.import create, parse_preview, execute_import(dryrun=True)
+    O-->>B: Errors with rows and columns
+    B->>L: Model call: errors, columns, field descriptions from retrieval
+    L-->>B: Cell patches {row, column, new value}
+    B->>B: Apply patches to the original rows only
+    B->>O: execute_import(dryrun=True) on the repaired file
+    alt No errors
+        B-->>V: Errors explained, repaired file, proposal to import
+    else Errors remain
+        B-->>V: Remaining errors, no file
+    end
+```
+
+- **What the model sees:** the dry run's messages, the header row, and only
+  the rows with errors, with up to 5 other rows as context. That keeps the
+  call under R-104's limit for files of hundreds of rows.
+- **At most 2 rounds of patches,** each with a dry run. If errors remain,
+  no file is offered (R-023).
+- **The real import** is a proposal like any other (R-026). Its approval
+  runs `execute_import(dryrun=False)` and counts each row toward the early
+  reset (R-065).
+
+### A reset, and the audit log
+
+```mermaid
+sequenceDiagram
+    participant J as Reset job
+    participant O as Odoo
+    participant B as Backend
+    participant D as oc_app
+
+    J->>O: Recreate oc_demo from template, run generator
+    J->>O: Set odoo_copilot.reset_id = new id
+    B->>O: Read reset_id (every 60 s)
+    B->>D: New reset period; clear written values of the last
+    B->>D: Forget C-007 keys of di_demo's last period (R-083)
+```
+
+- **The nightly reset** is the CronJob at 03:00 UTC (C008-10).
+- **An early reset.** The backend counts the period's writes in `oc_app`.
+  At 200, it creates a Job named `reset-YYYYMMDDHH` for the next free hour.
+  A name already taken means that hour has had its reset, so it tries the
+  next hour (R-065, R-066).
+- **By hand,** the owner creates the same Job (R-067).
+- **Clean-up.** Entries older than 30 days are removed by the backend's
+  daily clean-up (R-054).
+
+### An eval run
+
+```mermaid
+sequenceDiagram
+    participant G as Gate eval job
+    participant S as evals/run.sh
+    participant D as Docker
+    participant H as Harness
+    participant E as Entry points
+
+    G->>G: Install step pulls images listed in evals/images.lock (no key)
+    G->>S: sh odoo-copilot/evals/run.sh
+    S->>D: Start Postgres and Odoo, --pull=never, local ports only
+    S->>S: Mask made passwords, wait for /web/health
+    S->>S: Seed with the fixed reset day (evals/reset-day)
+    S->>H: run-evals.sh eval-set.yaml (last step)
+    H->>E: prepare (build indexes, max_units 450)
+    loop Each case
+        H->>E: agent / import_repair / retrieval entry
+        E->>E: Read written from Odoo after the turn; restore if not empty
+    end
+    H-->>S: Exit status
+    S->>D: trap: remove containers and volumes
+```
+
+This rests on evals' S-24 (the kinds, the checks and the project script)
+and platform's gate changes (the image pull and the time limits). Neither is
+approved.
+
+## How each requirement is met
+
+| Requirements | Met by |
+| --- | --- |
+| R-001 to R-004 | `agent` with the read tools and its outcomes; retrieval of the fields |
+| R-005 | Chat app state only |
+| R-010 to R-019 | `proposals`, `approval`, `writelist`, the executor's replay (ADR-0002) |
+| R-020 to R-026 | `importrepair` (ADR-0003), the import panel |
+| R-030 to R-034 | `retrieval`: structure from `ir.model` and `ir.model.fields` through JSON-2; docs from `odoo/documentation` at a pinned commit |
+| R-040 to R-044 | `http` `/mcp` (MCP Streamable HTTP, Python MCP SDK), `keys`, `docs/setup-guide.md` |
+| R-050 to R-057 | `audit` in `oc_app`; the reset marker (ADR-0005) |
+| R-060 to R-069 | `odoo_copilot.seed`, the reset job, `resets` (ADR-0004) |
+| R-070 to R-076 | `agent` counting; `http` limits; the chat app's rendering and offline view |
+| R-080 to R-096 | `c007`, against `di_demo` only |
+| R-100 to R-104 | Eval timings; C-008's limits; daily counts in `oc_app`; `agent`'s tool and token caps |
+| R-110 to R-115 | No text in logs or telemetry; files in memory only; the address only to the library; the library only; JSON-2 only; key scrubbing in outputs |
+| R-120 to R-129 | Manifests in `deploy/` (network policies, Role, sealed secret names); the promoted ref; the index-build job |
+| R-130 to R-142 | `evals/run.sh`, `evals/images.lock`, `evals/reset-day`, the entry points, the dry-run fixture |
+
+## Interfaces to other projects
+
+| Contract | Role | How it is used |
+| --- | --- | --- |
+| C-001 | Consumer | `platform.yaml`: the test and eval commands, the memory budget. The cluster target, if `platform` adds it (OQ-090), for the backend and the index-build job |
+| C-002 | Consumer | Platform's Python telemetry helpers |
+| C-005 | Consumer | `evals/eval-set.yaml` and the entry points. Needs S-24 |
+| C-007 | Provider | The `c007` module; its file is in #326 |
+| C-008 | Provider | Its file is in #327; the reset job and the seed |
+| C-009 | Consumer | Every model and embedding call, by label in production |
+| C-010 | Through `evals` | Needs S-24's output shapes |
+| C-011 | Not used | The audit log is in the cluster's Postgres (OQ-021) |
+| C-013 | Consumer | `/ready` for `platform`'s health service; the chat app's origin pending |
+| C-016 | Provider | `evals/DISCLOSURES.md` |
+
+## Data
+
+All of it is synthetic or Odoo's own published sample data (rule 6).
+
+- **`oc_demo` and `di_demo`:** Odoo's sample data and the generator's
+  business. They are restored at every reset.
+- **`oc_app`,** this project's own database:
+
+  | Table | Holds | Kept |
+  | --- | --- | --- |
+  | `reset_period` | id, database, reset id, start, end | 30 days |
+  | `audit_entry` | time, period, actor kind, action, model, record id, field names, decision, `written_values` (JSON, nullable) | 30 days; `written_values` set to null when its period ends |
+  | `proposal` | id, payload, before-values, hash, token hash, expires, state | 30 minutes, then removed |
+  | `c007_key` | idempotency key, content hash, result, period | until `di_demo`'s period ends |
+  | `index_entry` | kind (field or page), reference, text hash, text, vector(1024), index version | until replaced |
+  | `daily_count` | date, name, value | 400 days |
+
+- **Never stored:** a question, an answer, a visitor's address or an
+  uploaded file (R-110 to R-112). A file lives in memory for the length of
+  its request and its proposal's 30 minutes, inside the proposal's payload,
+  which is removed with it.
+
+## Test strategy
+
+- **Unit tests,** with no network:
+  - every module, against a fake JSON-2 server (`tests/fake_odoo.py`) and
+    platform's model fakes;
+  - a **chaos model** that calls every tool with every argument in every
+    order, and also tries to output approval tokens, routes and injected
+    instructions. It proves R-011, R-012, R-015 and R-016 for every tool,
+    at no cost;
+  - scripted models for R-003, R-017 and R-070.
+- **Integration tests,** against a real Odoo 20.0 started by the same
+  script as the eval run:
+  - the JSON-2 client;
+  - the dry-run import;
+  - the reset and the API key restore (ADR-0004);
+  - the seed's repeatability (R-060);
+  - the setup guide followed step by step (R-043).
+
+  Whether they run in the gate's tests job, which then needs Docker and
+  more time, or only on the owner's machine, is open (OQ-037).
+- **Contract tests:**
+  - C-007's examples against both the real `c007` module and the fake
+    (R-089);
+  - the eval set against the harness's dry run (R-140).
+- **Eval:** the 34 cases of SPEC.md's eval plan, on `main` (C-005).
+
+Each test names its requirement (`test_r011_chaos_model_writes_nothing`).
+
+## Deployment and operations
+
+- **Images,** built by `platform`'s `images` workflow from this folder,
+  pinned by digest:
+  - `odoo-copilot-backend`: the backend, and the index-build job's command;
+  - `odoo-copilot-reset`: the reset job and the generator.
+- **Manifests** in `odoo-copilot/deploy/`:
+  - the Deployment, the Service and the index-build Job;
+  - the CronJob;
+  - NetworkPolicies as R-122 lists;
+  - a Role to create Jobs in the namespace;
+  - the names of the SealedSecrets.
+
+  Whether they are referenced from `platform`'s cluster files through a
+  C-001 cluster target, or through C-008, is pending (OQ-090).
+- **Deploy:** from the ref `cluster/odoo-copilot`, which `promote` moves
+  only after the eval run on `main` passed (R-124; platform OQ-088,
+  proposed). The index-build Job runs once per promoted version (R-126).
+- **Keys:** the production gateway token, the count-store secret, the two
+  Odoo API keys, `oc_app`'s writer password and the hash of the C-007 key.
+  All are sealed and listed in `platform`'s key record (R-125).
+- **Public address:** one, the backend's, for example `copilot.bok1c4.com`
+  (pending `platform`). The chat app's own address on Vercel is pending too.
+- **Watching:**
+  - Grafana panels from the spans;
+  - an alert to the owner when the index build is capped or fails;
+  - daily counts published (R-102).
+
+## Risks
+
+| Risk | Effect | What reduces it |
+| --- | --- | --- |
+| The free allowance gives only a few dozen questions a day | Visitors see "out of capacity" early | It is stated on the page (R-073) and in the spec. The size caps keep calls on the medium model |
+| A medium model makes poor tool choices | Low R-001 and R-010 scores | Retrieval narrows the fields; three tools a step; the first eval runs are measured, and the plan is tuned |
+| Restoring API keys relies on how Odoo 20.0 stores them (ADR-0004) | A reset breaks the backend's access | An integration test on every Odoo image change; the fallback in ADR-0004 |
+| Odoo threaded with 640 MiB | Slow or killed under load | One replica and low traffic; C-007's 30-second limit; measured, and C-008 raised if needed |
+| Memory on the home server is short (OQ-034) | Stage 2 cannot run everything | 1,792 MiB for the long-running containers; the owner's options with `platform` |
+| Elicitation support varies across MCP clients | Some clients cannot write | Stated in the setup guide; reading still works |
+| S-24 or the gate changes are not approved | The eval set cannot run | Step 1 needs them first; named below |
+
+## Task breakdown
+
+Ordered by the brief's order of delivery. Each task is written test first
+and names its requirements.
+
+**Step 1: read-only, measured in development**
+
+| Task | What | Requirements |
+| --- | --- | --- |
+| T-01 | Package skeleton, `platform.yaml`, test command, fake JSON-2 server | R-042, R-113 |
+| T-02 | `odoo` client and its integration test | R-042, R-114 |
+| T-03 | Seed generator and reset command, locally | R-060 to R-063, R-092, R-093 |
+| T-04 | `retrieval`: structure and docs index, hash-skip, version | R-030 to R-034, R-126, R-142 |
+| T-05 | `agent` with the read tools, outcomes and caps; the chaos model | R-001 to R-004, R-017, R-070, R-103, R-104 |
+| T-06 | `evals/`: run.sh, images.lock, reset-day, entry points, dry-run fixture, the first eval set; measure the cold start | R-121, R-130 to R-142 |
+
+**Step 2: approved writes, then the audit log**
+
+| Task | What | Requirements |
+| --- | --- | --- |
+| T-07 | `writelist`, proposal tools, `proposals`, executor | R-010, R-013 to R-016, R-018, R-019, R-071 |
+| T-08 | `approval`: chat route, MCP elicitation | R-011, R-012 |
+| T-09 | `audit`, the reset marker, the clean-up | R-050 to R-054, R-057 |
+| T-10 | `c007` and its fake | R-080 to R-096 |
+| T-11 | `http`, `/mcp`, `keys` | R-040, R-041, R-044, R-087 |
+
+**Step 3: the import assistant**
+
+| Task | What | Requirements |
+| --- | --- | --- |
+| T-12 | `importrepair` and the broken samples | R-020 to R-026 |
+
+**Step 4: live**
+
+| Task | What | Requirements |
+| --- | --- | --- |
+| T-13 | Chat app | R-005, R-055, R-056, R-068, R-072 to R-076 |
+| T-14 | `resets`: early reset Jobs, status | R-064 to R-069, R-095 |
+| T-15 | `deploy/` manifests, the index-build job, readiness, telemetry | R-120 to R-129 |
+| T-16 | Setup guide | R-043 |
+| T-17 | Published daily counts, disclosures | R-102, C-016 |
+
+## Dependencies not yet approved
+
+| What | Whose | Needed by |
+| --- | --- | --- |
+| S-24, the additions to C-005 and C-010 | `evals`, the owner in its chat | T-06 |
+| The eval job's image pull from `images.lock`, and its time limits of 45 and 60 minutes | `platform`, the owner in its chat | T-06 |
+| An embedding cache between eval runs (OQ-035) | `platform` | Not needed; it saves units |
+| The promoted ref and `promote` (OQ-088) | `platform` stage 2 | T-15 |
+| A cluster target in C-001, or C-008 carrying the services (OQ-090) | `platform`, every C-001 consumer | T-15 |
+| C-013 allowing the chat app's origin | `platform`, `site` | T-13 |
+| The home server's memory (OQ-034) | The owner, `platform` | T-15 |
+| C-007 checked by `doc-intake`; C-008 checked by `platform` | Both | T-10, T-03, T-15 |
+
+Steps 1 to 3 need none of the cluster's dependencies. Building cannot start
+until D-022 allows it, or the owner amends it.
+
+## Open questions
+
+See ../OPEN_QUESTIONS.md. New with this design: OQ-037, where the
+integration tests against a real Odoo run.

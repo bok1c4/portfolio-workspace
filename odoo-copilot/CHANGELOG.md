@@ -4,6 +4,8 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-09
 
+- Added: `docs/design.md` and ADR-0001 to ADR-0005, a draft, not approved.
+  OQ-037 raised.
 - Decided: SPEC.md approved by the owner on 2026-12-09, in this project's
   chat ("Approve the spec").
 - Changed: SPEC.md revised after the reviews of `doc-intake`, `evals`,

@@ -106,6 +106,7 @@ owner's.
   The owner answered "Looks right" to the new table of 34 cases, in this chat on 2026-12-09.
   `platform` answered on images and time: images pinned by digest and pulled in the no-key install step, and the eval step and job raised to 45 and 60 minutes at the owner's word (SPEC.md R-130).
 - **OQ-028** (2026-12-09) Which parts of this project are written in Go and which in Python? D-001 says Go for services outside the AI layer. D-053 makes platform's model library Python only. Odoo itself is Python. For the design.
+  Note (2026-12-09): docs/design.md proposes one Python service for the agent and the MCP server, and Python for the reset job (ADR-0001, Proposed). The chat app is TypeScript. It is answered when the design is approved.
 - **OQ-029** (2026-12-09, raised in the coordinating session's review) What does one visitor's writing show to the next? There is one shared database. A visitor can create and edit records and import an uploaded file. G-1 answers every later visitor from live data, and a public page lists recent actions. So text one visitor types or uploads can be read by others until the reset. That text may be personal data or abuse.
   Open:
   - whether the public page of recent actions shows written values at all. The recommendation of the project session and the coordinating session is never;
@@ -128,6 +129,7 @@ owner's.
   - the sealed production key and this project's writer role.
 
   SPEC.md R-126 now states the hash-skip and the count before starting, and R-129 that a new version serves with the previous index.
+- **OQ-037** (2026-12-09) Where do the integration tests against a real Odoo 20.0 run (docs/design.md, "Test strategy")? Either in the gate's tests job, which then starts Odoo with Docker and needs more time, as `platform`'s `test-database.sh` does for Postgres, or only on the owner's machine and in the eval job's start-up. For `platform` and the owner, with the design.
 
 ## Resolved
 
