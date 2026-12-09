@@ -1,16 +1,12 @@
 # Brief: incident-agent
 
-- Status: Draft, not approved
-- Last updated: 2026-12-08
+- Status: Approved 2026-12-09
+- Last updated: 2026-12-09
 
 Written by the `incident-agent` project session on 2026-12-08 from the
 decisions in ../shared/DECISIONS.md as they stand that day. It says why the
 project exists and within what limits. What it must do, point by point,
 belongs to SPEC.md, which is not started.
-
-Where a point waits on the owner, it says "Open" and names the question in
-OPEN_QUESTIONS.md. Nothing marked Open is assumed either way. The questions
-that block approval are listed under "Open questions" at the end.
 
 ## Purpose
 
@@ -28,21 +24,19 @@ logs and traces every project sends are what the agent reasons over.
 
 - **G-1 Investigates an injected fault.** Given a fault injected on the
   platform, the agent works out what went wrong from telemetry alone.
-  What it is handed to start from, and what starts it, is open (OQ-008).
+  CI starts the first version with the affected service, observed symptom, onset and investigation window (OQ-008).
 - **G-2 Uses metrics, logs and traces.** It reads all three from the one
   telemetry store, Grafana Cloud, with a read-only token (D-011, D-012,
   D-029, C-003). It mainly reads application traces (D-012).
 - **G-3 Reports a hypothesis and a suggested fix.** Its result is a report:
-  a root-cause hypothesis and a suggested fix (D-014). What else a report
-  must hold, such as the evidence behind each claim, is open (OQ-009).
+  a root-cause hypothesis and a suggested fix (D-014). It also names the component and fault type from a closed list and cites reproducible telemetry queries (OQ-009).
 - **G-4 Never knows the answer in advance.** Which fault was injected, and
   the ground-truth label for it, are never visible to the agent (D-013).
   This project owns the fault catalogue and the labels; `platform` owns the
   mechanism that injects a fault and records it (D-013, D-031, C-004).
 - **G-5 Measured.** It ships with its own eval set, kept in this folder
   (D-038) and run by the shared harness (D-010, C-005). A result under the
-  threshold blocks a deploy (D-033). How an investigation is scored is
-  open (OQ-009). The gate's eval run investigates recorded episodes: a
+  threshold blocks a deploy (D-033). Fixed checks compare component and fault type to hidden labels, including no-fault episodes. Judging explanations waits for judge verification (OQ-009). The gate's eval run investigates recorded episodes: a
   fault is injected into the target once, the telemetry of that window is
   exported and kept with the eval set, and the agent reads the recording
   through the same read-only query interface as the live store (owner,
@@ -66,8 +60,7 @@ logs and traces every project sends are what the agent reasons over.
   injected into another project's demo. This project owns the target's
   definition; `platform` runs it and injects into it (owner, OQ-012).
 
-The order of delivery between application-level and cluster-level faults is
-open (OQ-016).
+Deliver application-level faults and recorded evals first, cluster faults through Chaos Mesh after platform support, and scheduled investigations of fresh faults later (OQ-016).
 
 ## Non-goals
 
@@ -91,9 +84,7 @@ Decided:
 - An investigation or a fault started by a visitor (owner, OQ-013).
 - Faults in another project's demo (owner, OQ-012).
 
-Proposed, waiting on the owner (OQ-001): real incidents and on-call use;
-detecting that something is wrong; investigating systems outside this
-workspace.
+- Real incidents, on-call use, automatic symptom detection, and investigations outside this workspace (OQ-001).
 
 ## Constraints
 
@@ -150,19 +141,9 @@ This project's own:
 
 ## Open questions
 
-Block approval of this brief (each is put to the owner in chat, with a
-recommendation; the answers are recorded in OPEN_QUESTIONS.md):
-
-- OQ-001: the non-goals proposed above.
-- OQ-008: what starts an investigation, and what the agent is handed.
-- OQ-009: what a report holds and how an investigation is scored.
-- OQ-016: the order of delivery.
-
-Answered by the owner on 2026-12-08: OQ-012, OQ-013, OQ-014. They bind
-other projects and are proposed for ../shared/ as P-001 to P-003.
-
-Do not block the brief; they belong to the spec: OQ-004, OQ-005, OQ-017 to
-OQ-019.
+The owner approved OQ-001, OQ-008, OQ-009 and OQ-016 with the brief on
+2026-12-09. OQ-012 through OQ-014 were decided on 2026-12-08.
+OQ-004, OQ-005 and OQ-017 through OQ-019 remain for the spec.
 
 ## Cross-project decisions that bind this project
 

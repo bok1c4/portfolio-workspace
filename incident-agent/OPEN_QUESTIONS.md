@@ -8,20 +8,6 @@ It is not a decision. An answer is recorded in the owner's own words.
 
 ## Open
 
-### Block approval of the brief
-
-- **OQ-001** (2026-12-03) What are the non-goals of this project? None were stated at initialization.
-  Decided already and listed in BRIEF.md: remediation (D-014), changing the platform, the injection mechanism (D-013), the telemetry store (D-029), the eval runner (D-038), the choice of model (C-009), local models (D-027), client or employer material.
-  Recommended (2026-12-08), to add: (a) real incidents and on-call use, such as paging or tickets; (b) detecting that something is wrong: the agent starts from a stated symptom and does not watch for one; (c) investigating any system outside this workspace; (d) a fault started by a visitor.
-- **OQ-008** (2026-12-03) What starts an investigation: an alert, a schedule, or a person? And what is the agent handed to start from?
-  Recommended (2026-12-08): the agent is handed a symptom statement of the kind an alert would carry (which service, what was observed, from when) and a time window, and nothing else. In the first version the caller is the eval run and, if OQ-013 allows it, a scheduled run. Wiring to a real alert is left out for now.
-- **OQ-009** (2026-12-03) How is an investigation scored, and where are eval results published?
-  Answered in part by decisions: results are published on the site as measured, with history (D-060, C-010), from runs of the shared harness (C-005), with disclosures beside them (C-016). Thresholds are those of the approved spec (D-066).
-  Still open: what a report holds and what makes it right.
-  Recommended (2026-12-08): a report names the faulty component and the kind of fault from a closed list, states the hypothesis and a suggested fix in plain text, and cites the telemetry behind each claim as queries a reader can run again. Scoring is by fixed checks against the hidden label (right component, right kind of fault), so the gate needs no judge at first. Some cases hold no fault, and the right report says so. A judged check on the quality of the explanation comes later, with a judge verified as D-062 asks.
-- **OQ-016** (2026-12-08) In what order is it delivered? D-031 names application-level faults for stage 1 and cluster-level faults for stage 2; the cluster is set up from 2026-12-09 (D-024), before this project is built (D-022).
-  Recommended: (1) the target and application-level faults, with the agent and its eval set on recorded episodes; (2) cluster-level faults through Chaos Mesh, once `platform` builds its G-10; (3) scheduled investigations of fresh faults, if OQ-013 allows them.
-
 ### For the spec, do not block the brief
 
 - **OQ-004** (2026-12-03) Which faults are in the catalogue? The brief only needs the two levels of D-031; the list belongs to the spec.
@@ -32,6 +18,22 @@ It is not a decision. An answer is recorded in the owner's own words.
 - **OQ-019** (2026-12-08) How many model calls and Workers AI units does one investigation take, and how many cases fit in one eval run of 1,000 units (D-061)? Not measured. It bounds the size of the eval set.
 
 ## Resolved
+
+- **OQ-001** (2026-12-03) What are the non-goals of this project? None were stated at initialization.
+  Decided already and listed in BRIEF.md: remediation (D-014), changing the platform, the injection mechanism (D-013), the telemetry store (D-029), the eval runner (D-038), the choice of model (C-009), local models (D-027), client or employer material.
+  Recommended (2026-12-08), to add: (a) real incidents and on-call use, such as paging or tickets; (b) detecting that something is wrong: the agent starts from a stated symptom and does not watch for one; (c) investigating any system outside this workspace; (d) a fault started by a visitor.
+  Answer (owner, 2026-12-09): “yes” to the recommendation as presented with the brief sign-off.
+- **OQ-008** (2026-12-03) What starts an investigation: an alert, a schedule, or a person? And what is the agent handed to start from?
+  Recommended (2026-12-08): the agent is handed a symptom statement of the kind an alert would carry (which service, what was observed, from when) and a time window, and nothing else. The first caller is CI. Scheduled investigations follow cluster faults in OQ-016. Wiring to a real alert is left out for now.
+  Answer (owner, 2026-12-09): “yes” to the recommendation as presented with the brief sign-off.
+- **OQ-009** (2026-12-03) How is an investigation scored, and where are eval results published?
+  Answered in part by decisions: results are published on the site as measured, with history (D-060, C-010), from runs of the shared harness (C-005), with disclosures beside them (C-016). Thresholds are those of the approved spec (D-066).
+  Still open: what a report holds and what makes it right.
+  Recommended (2026-12-08): a report names the faulty component and the kind of fault from a closed list, states the hypothesis and a suggested fix in plain text, and cites the telemetry behind each claim as queries a reader can run again. Scoring is by fixed checks against the hidden label (right component, right kind of fault), so the gate needs no judge at first. Some cases hold no fault, and the right report says so. A judged check on the quality of the explanation comes later, with a judge verified as D-062 asks.
+  Answer (owner, 2026-12-09): “yes” to the recommendation as presented with the brief sign-off.
+- **OQ-016** (2026-12-08) In what order is it delivered? D-031 names application-level faults for stage 1 and cluster-level faults for stage 2; the cluster is set up from 2026-12-09 (D-024), before this project is built (D-022).
+  Recommended: (1) the target and application-level faults, with the agent and its eval set on recorded episodes; (2) cluster-level faults through Chaos Mesh, once `platform` builds its G-10; (3) scheduled investigations of fresh faults, if OQ-013 allows them.
+  Answer (owner, 2026-12-09): “yes” to the recommendation as presented with the brief sign-off.
 
 - **OQ-012** (raised 2026-12-08, resolved 2026-12-08) Which system are the faults injected into, and who owns it? "On the platform" could mean the live demos of other projects, or a target that exists only to be broken.
   Recommended: a small synthetic target application of a few services that exists only for this purpose, with synthetic traffic so that it sends telemetry (D-029 sends at request time only). No fault is ever injected into another project's demo, so their visitors and their published uptime are untouched. This project owns the target's definition, as `odoo-copilot` owns the Odoo demo's (D-015); `platform` runs it and injects into it. That would widen what this project owns and needs a decision.
@@ -70,4 +72,3 @@ It is not a decision. An answer is recorded in the owner's own words.
   Change: in the system map and "An investigation", show the fault target as the thing faults are injected into, and the eval run reading a recorded episode.
   Reason: OQ-012, OQ-014.
   Status: Proposed
-

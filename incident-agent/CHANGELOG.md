@@ -2,6 +2,10 @@
 
 Newest first. Format is described in ../shared/CONVENTIONS.md.
 
+## 2026-12-09
+
+- Decided: Owner approved the brief and the recommendations for OQ-001, OQ-008, OQ-009 and OQ-016.
+
 ## 2026-12-08
 
 - Decided: by the owner in chat ("go with recommended"), OQ-012 to OQ-014:
