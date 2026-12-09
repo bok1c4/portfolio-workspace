@@ -1,12 +1,12 @@
 # Status: evals
 
-- Last updated: 2026-12-06
+- Last updated: 2026-12-09
 - Phase: Build
 
 | Gate | State |
 | --- | --- |
 | Brief | Approved 2026-12-04, amended 2026-12-04 |
-| Spec | Approved 2026-12-04, amended 2026-12-04, 2026-12-05 and 2026-12-06 |
+| Spec | Approved 2026-12-04, amended 2026-12-04, 2026-12-05, 2026-12-06 and 2026-12-09 (S-23) |
 | Design document | Approved 2026-12-05 |
 | Code | In progress: T-01, T-03 to T-14, T-18, T-24 and T-25 built; the run itself built up to the command |
 | Eval set and published result | None |
@@ -207,13 +207,21 @@ only by picking an offered option does not count. 40 synthetic candidates
 are drafted and none is labelled. Parked again on 2026-12-08: the owner
 chose to drop `ask-boris`'s need for judged checks before production
 ("drop the requirement"; its R-039, to be amended by `ask-boris`), so
-the labels wait with no date (OQ-072). The first slice of the design (T-01 to T-14, T-18,
-T-24) is built, T-02 included since 2026-12-08.
+the labels waited with no date (OQ-072). On 2026-12-09 the owner chose
+labels by construction instead ("approve S-23 as drafted"): amendment S-23
+changes R-014, R-015, R-016, R-017 and R-032. It takes effect once the
+owner amends D-062 and D-072 (P-023, the coordinating session's). Then a
+design amendment for the owner, its build, `ask-boris`'s real cases and
+about 11 typed verdicts of the owner per judged check (T-21). What is
+built for R-016, R-017 and R-032 today is the text before S-23. The first
+slice of the design (T-01 to T-14, T-18, T-24) is built, T-02 included
+since 2026-12-08.
 
 ## Not started, and why
 
 Nothing of the first slice. T-26 (the harness's own `evals` command)
-waits on the owner's labels (T-21, OQ-072); platform's judge job is on
+waits on the label sets (T-21), which since S-23 wait on D-062 and
+D-072 (P-023) and the design amendment; platform's judge job is on
 `main`.
 
 ## Blocked on
@@ -225,5 +233,7 @@ waits on the owner's labels (T-21, OQ-072); platform's judge job is on
   none`), and P-010 (5) is built: the job `judge (evals)` and its
   `publish (judge)` run before every other project's eval job (platform
   ADR-0008, accepted). That job does nothing until `evals/platform.yaml`
-  names an `evals` command, which is T-26 and waits on the owner's labels
-  (OQ-072), not on platform.
+  names an `evals` command, which is T-26 and waits on the label sets
+  (T-21, S-23), not on platform.
+- The coordinating session and the owner: D-062 and D-072 amended for
+  labels by construction (P-023). Until then S-23 has no effect.

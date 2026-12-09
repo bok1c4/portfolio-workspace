@@ -2,6 +2,25 @@
 
 Newest first. Format is described in ../shared/CONVENTIONS.md.
 
+## 2026-12-09
+
+- Changed: SPEC.md, amendment S-23 (OQ-072 (a), OQ-073): labels by
+  construction. R-016 accepts a label made by a construction method the
+  owner approved, on a case whose construction the harness checks, as well
+  as one the owner gave in their own words. R-017 also refuses a set with
+  fewer than 6 owner-labelled cases or 3 owner-labelled fails, or without
+  the owner's own verdict on 5 constructed cases drawn by a recorded seed,
+  all agreeing. R-032 verifies a judge on its two newest measurements on
+  different days, each at 90 percent with at most one owner-labelled case
+  missed, and shows the lower. R-014 and R-015 follow: R-015's record gives
+  the constructed and owner-labelled agreement apart and the cases scored
+  differently between the two measurements. Takes effect once D-062 and
+  D-072 are amended (P-023). Not built.
+  Decided: the owner, in chat on 2026-12-09 ("approve S-23 as drafted").
+- Added: P-023, the wording of D-062 and D-072 for labels by construction,
+  for the coordinating session to put to the owner.
+- Changed: OQ-072 resolved by (a); OQ-073 partly answered by S-23.
+
 ## 2026-12-08
 
 - Added: T-02, `evals/platform.yaml`: `target: none`, the test command

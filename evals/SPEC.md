@@ -2,7 +2,7 @@
 
 - Status: Approved 2026-12-04
 - Brief: approved 2026-12-04
-- Last updated: 2026-12-06
+- Last updated: 2026-12-09
 - Amended: 2026-12-04, changes S-1 to S-11, listed in CHANGELOG.md, made
   after an independent review and approved by the owner in chat; they add
   R-046, R-047 and R-048; 2026-12-04, the note on R-048's dependency, once
@@ -19,7 +19,10 @@
   left no result (OQ-063), approved by the owner in chat; 2026-12-06,
   change S-22, listed in CHANGELOG.md, on the variable that tells an entry
   point it is in a dry run (OQ-071), agreed by `ask-boris` and approved by
-  the owner in chat
+  the owner in chat; 2026-12-09, change S-23, listed in CHANGELOG.md, on
+  labels by construction and two measurements of a judge (OQ-072 (a),
+  OQ-073), approved by the owner in chat ("approve S-23 as drafted"); it
+  changes R-014, R-015, R-016, R-017 and R-032
 
 This spec covers all nine goals of BRIEF.md for the first user, `ask-boris`.
 It says what the harness does, never how. A technology is named only where a
@@ -351,9 +354,9 @@ reaches its spec. See "Out of scope".
   - Given an eval set with a judged check and no agreement measured for it,
     when the run starts, then it ends did not finish with the reason "judge
     not verified", and no model was called.
-  - Given a newest agreement that is below R-032, or that was measured with
-    another judge model or other judging instructions than the ones now in
-    use, when the run starts, then the result is the same.
+  - Given newest agreements that do not meet R-032, or that were measured
+    with another judge model or other judging instructions than the ones
+    now in use, when the run starts, then the result is the same (S-23).
   - Given a label set that changed after the newest agreement was measured,
     with the judge model and the judging instructions unchanged, when the
     run starts, then that agreement still counts, until a measurement on
@@ -382,6 +385,17 @@ reaches its spec. See "Out of scope".
     judge model, the judging instructions and the label set it was made
     with, the date, and separately how many of the owner's fails the judge
     passed and how many of the owner's passes it failed.
+  - Given a label set that holds constructed labels (R-016), when its
+    measurement is read, then it also gives how many cases are constructed
+    and how many the owner labelled in their own words, the construction
+    method and its version, the seed of the set, the agreement on the
+    constructed cases and on the owner-labelled cases apart, and for each
+    case who labelled it: for a constructed case how it was built, for an
+    owner-labelled case the owner's quoted words with date and place
+    (S-23).
+  - Given a second finished measurement of a pair (R-032), when it is read,
+    then it lists the cases the judge scored differently from the first
+    (S-23; OQ-073).
   - Given the measurement command started without naming a pair, when no
     measurable pair is stale, then it makes no model call, produces no
     result and ends with exit status zero. Such a start is not a run:
@@ -405,29 +419,55 @@ reaches its spec. See "Out of scope".
   its own allowance (R-046).
 - Depends on: OQ-030, how a measurement is started in CI.
 
-### R-016: Labels come only from the owner
+### R-016: Labels come from the owner or from an approved construction
 
 - Requirement: The system shall accept as a label only a score recorded as
-  set by the owner, and shall never write or change one.
-- Why: G-5; D-062. A model cannot be the source of truth for another model.
+  given by the owner, with where, when and in what words, or a score
+  recorded as made by a construction method the owner approved, naming the
+  method and its version, on a case whose construction the system can
+  check; and shall never write or change a label.
+- Why: G-5; D-062 as amended. A model cannot be the source of truth for
+  another model. A constructed label is true by how its case was made, and
+  the system checks that it was made so (S-23; OQ-072 (a)).
 - Acceptance:
-  - Given a label set with a case whose label has no record of who set it
-    and when, when agreement is measured, then the set is refused.
+  - Given a case whose label names neither the owner nor a method, when
+    agreement is measured, then the set is refused.
+  - Given a constructed label naming a method or version that
+    `evals/labels/methods.md` does not list as approved by the owner, then
+    the set is refused.
+  - Given a constructed case whose construction does not hold (a changed
+    span still in a shown passage or the original span in none; an
+    extractive answer with a sentence in no passage; a removed reference
+    point still stated), then the set is refused, naming the case.
   - Given any run, when it ends, then no file of a label set was changed.
 - Verified by: test
+- Depends on: the owner's amendment of D-062 and D-072, which are the
+  coordinating session's. Until both are amended, no constructed label is
+  accepted: no method is listed as approved.
 
 ### R-017: A label set can show a careless judge
 
-- Requirement: The system shall refuse a label set with fewer than 20 cases,
-  or in which fewer than a quarter of the labels are passes or fewer than a
-  quarter are fails.
+- Requirement: The system shall refuse a label set with fewer than 20 cases;
+  in which fewer than a quarter of the labels are passes or fewer than a
+  quarter are fails; in which fewer than 6 cases, or fewer than 3 fails,
+  carry a label the owner gave in their own words; or which holds
+  constructed labels and lacks the owner's own verdict on 5 constructed
+  cases drawn by the seed recorded in the set, or in which one of those
+  verdicts differs from the construction.
 - Why: G-5. Proposed here: on a set that is nearly all passes, a judge that
-  passes everything would reach the bar of R-032.
+  passes everything would reach the bar of R-032. A set of planted errors
+  alone would verify a judge that catches only planted errors; an owner
+  verdict that disagrees with the construction shows the method is wrong,
+  so its labels are not used (S-23).
 - Acceptance:
   - Given a label set of 19 cases, when agreement is measured, then the set
     is refused.
   - Given a label set of 20 cases with 18 passes, when agreement is
     measured, then the set is refused.
+  - Given a set of 24 with 5 owner-labelled cases, when agreement is
+    measured, then it is refused.
+  - Given a set whose audit sample has an owner verdict differing from the
+    constructed label, then it is refused.
 - Verified by: test
 
 ### R-046: A judge measurement stays inside its own allowance
@@ -804,13 +844,20 @@ reaches its spec. See "Out of scope".
 ### R-032: A judge gates only above the bar
 
 - Requirement: The system shall treat a judge as verified for a judged check
-  only when its current agreement is at least 90 percent on at least 20
-  labelled cases (owner, OQ-027).
-- Why: G-5; D-062.
+  only when its two newest finished measurements of that pair, made on
+  different days with the judge model, the judging instructions and the
+  label set now in use, are each at least 90 percent on at least 20
+  labelled cases (owner, OQ-027), and in each the judge missed at most one
+  of the cases the owner labelled in their own words. The agreement shown
+  is the lower of the two (S-23; OQ-073).
+- Why: G-5; D-062. One measurement is a sample of a judge whose verdicts
+  vary between runs (OQ-073).
 - Acceptance:
-  - Given an agreement of 18 of 20, when a judge is looked up, then it is
-    verified.
-  - Given 17 of 20, then it is not.
+  - Given 19 of 20 and 18 of 20, when a judge is looked up, then it is
+    verified at 18 of 20.
+  - Given 19 of 20 and 17 of 20, then it is not.
+  - Given 18 of 20 with two owner-labelled cases missed, then it is not.
+  - Given one measurement only, then it is not.
 - Verified by: test
 
 ### R-033: Results are published as files, with their history
@@ -1093,10 +1140,10 @@ test and the rest wait for a later task of the design.
 | R-011 Judged checks | `test_r011_*` in `test_checks_judged.py`, `test_runner.py`, `test_ending.py` and `tests_on_fakes/test_judged_real.py` | Partly (T-15): the instructions with their version, one named-model call for each judged check asking for a verdict and a sentence, and an unreadable answer ending the run as `judge_answer_unreadable` after its call is counted. A real run judges with a verified judge (`test_r011_*` in `test_realrun.py`, T-16). On `main` the command hands the run the checkout named in `EVALS_RESULTS_ROOT` (P-010 (2)); nothing sets it until platform builds that checkout, so a real run with a judged check still ends before any call |
 | R-012 No judge call for a case that already failed a fixed check | `test_r012_*` in `test_runner.py` and `tests_on_fakes/test_judged_real.py` | Built (T-07, T-15): such a case is failed, its judged checks are marked not judged, and no judge call is made for it, also through platform's fakes |
 | R-013 The judge is of another family than the model judged | `test_r013_*` in `test_judges.py`, `test_realrun.py`, `test_ending.py` and `tests_on_fakes/test_judged_real.py` | Built (T-16): for each case the first verified judge whose family differs from every model that answered, the fallback included; none ends the run as `no_judge_of_other_family`, and an answering model with no family as `unknown_model_family`. In use once a judge is on platform's allowed list (P-011) |
-| R-014 An unverified judge stops the run | `test_r014_*` in `test_judges.py`, `test_realrun.py` and `tests_on_fakes/test_judges_platform.py` | Built in the harness (T-16): a judge is verified by its newest finished measurement under `evals/runs/` of the results root, made with the instructions now in use; a later label set takes an agreement's place only when measured; a file there that is not a result of `evals` verifies nothing; a judged check without a verified judge ends the run before any call. `judges.yaml` is compared with platform's allowed list. On `main` in CI the command reads the results root from `EVALS_RESULTS_ROOT`, the name agreed with platform (P-010 (2); `test_r014_*` in `tests_on_fakes/test_command_run.py`); nothing sets it until platform builds the checkout; depends on SQ-019, OQ-030 |
-| R-015 Agreement with the owner's labels is measured | `test_r015_*` in `test_measure.py`, `test_labels.py` and `tests_on_fakes/test_measure_real.py` | Partly (T-17): one named judge on one check is measured against a label set, through platform's fakes too, and the result names the judge, the instructions version, the label set digest, the date and both kinds of disagreement; what `judges` reads back from it verifies the judge. `python -m portfolio_evals measure <label set file> --judge <provider/model>` starts one (`test_r015_*` in `tests_on_fakes/test_measure_command.py`). The three criteria of a start that names no pair are T-26; depends on OQ-030 |
-| R-016 Labels come only from the owner | `test_r016_*` in `test_labels.py` and `tests_on_fakes/test_measure_real.py` | Built (T-17): a label not recorded as set by the owner, with how and on which date, refuses the set; a measurement leaves the label file as it was. No label exists yet (T-21) |
-| R-017 A label set can show a careless judge | `test_r017_*` in `test_labels.py` and `tests_on_fakes/test_measure_real.py` | Built (T-17): fewer than 20 cases, or fewer than a quarter of passes or of fails, refuses the set |
+| R-014 An unverified judge stops the run | `test_r014_*` in `test_judges.py`, `test_realrun.py` and `tests_on_fakes/test_judges_platform.py` | Built in the harness (T-16): a judge is verified by its newest finished measurement under `evals/runs/` of the results root, made with the instructions now in use; a later label set takes an agreement's place only when measured; a file there that is not a result of `evals` verifies nothing; a judged check without a verified judge ends the run before any call. `judges.yaml` is compared with platform's allowed list. On `main` in CI the command reads the results root from `EVALS_RESULTS_ROOT`, the name agreed with platform (P-010 (2); `test_r014_*` in `tests_on_fakes/test_command_run.py`); nothing sets it until platform builds the checkout; depends on SQ-019, OQ-030. Amended by S-23 (two measurements, R-032): not built |
+| R-015 Agreement with the owner's labels is measured | `test_r015_*` in `test_measure.py`, `test_labels.py` and `tests_on_fakes/test_measure_real.py` | Partly (T-17): one named judge on one check is measured against a label set, through platform's fakes too, and the result names the judge, the instructions version, the label set digest, the date and both kinds of disagreement; what `judges` reads back from it verifies the judge. `python -m portfolio_evals measure <label set file> --judge <provider/model>` starts one (`test_r015_*` in `tests_on_fakes/test_measure_command.py`). The three criteria of a start that names no pair are T-26; depends on OQ-030. Amended by S-23 (constructed and owner-labelled agreement apart, unstable cases): not built |
+| R-016 Labels come from the owner or from an approved construction | `test_r016_*` in `test_labels.py` and `tests_on_fakes/test_measure_real.py` | Built (T-17): a label not recorded as set by the owner, with how and on which date, refuses the set; a measurement leaves the label file as it was. No label exists yet (T-21). Amended by S-23 (constructed labels, checked): not built; depends on D-062 and D-072 as amended |
+| R-017 A label set can show a careless judge | `test_r017_*` in `test_labels.py` and `tests_on_fakes/test_measure_real.py` | Built (T-17): fewer than 20 cases, or fewer than a quarter of passes or of fails, refuses the set. Amended by S-23 (6 owner-labelled cases, 3 fails among them, and the audit sample): not built |
 | R-018 A case passes only if all its checks pass | `test_r018_*` in `test_verdict.py` | Partly (T-08): the rule and the names of the failed checks. Showing them in a result waits for T-11 |
 | R-019 A requirement is met by its threshold | `test_r019_*` in `test_verdict.py` | Partly (T-08): the first three criteria, and a threshold that does not fit its cases is never scored. Such an eval set is refused (T-04) |
 | R-020 The run stays inside its allowance | `test_r020_*` in `test_allowance.py` and `test_runner.py` | Partly (T-09): counting, the two limits, unreported usage and no case after a limit are built. A run that reached or crossed a limit, or whose usage is unknown, ends as did not finish with its result (`test_r020_*` in `test_realrun.py`). A run on `main` keeps its usage so far in a file (`test_r020_*` in `test_usagefile.py`, T-25). Each judge call is counted, an unreadable one too, and none is made once a limit is reached (`test_r020_*` in `test_runner.py` and `test_result.py`, T-15); depends on OQ-031 |
@@ -1111,7 +1158,7 @@ test and the rest wait for a later task of the design.
 | R-029 A result shows each case's text | `test_r028_r029_a_case_shows_its_text_and_its_scores`, `test_r029_a_retrieval_case_shows_its_sources` | Built (T-11) |
 | R-030 A run that did not finish shows a reason and no score | `test_r030_*` in `test_result.py` and `test_schema.py` | Partly (T-11): the harness's own did-not-finish result. The result for a job that left none carries the usage last recorded as a lower bound, or zero (`test_r027_r030_*` and `test_r030_*` in `test_publish.py` and `test_usagefile.py`, T-25) |
 | R-031 A result says how far it can be repeated | `test_r031_how_far_it_can_be_repeated` | Built (T-11) |
-| R-032 A judge gates only above the bar | `test_r032_*` in `test_judges.py` | Built (T-16): 18 of 20 is verified, 17 of 20 is not, and fewer than 20 cases never is |
+| R-032 A judge gates only above the bar | `test_r032_*` in `test_judges.py` | Built (T-16): 18 of 20 is verified, 17 of 20 is not, and fewer than 20 cases never is. Amended by S-23 (two measurements on different days, at most one owner-labelled case missed, the lower shown): not built |
 | R-033 Results are published as files, with their history | `test_r033_*` in `test_publish.py` | Built on the harness's side (T-18): the list is rebuilt from the files, newest first, with the last that passed. A finished run's entry carries its counts of cases (C010-6, changed 2026-12-06). The publish job and the results place are platform's (SQ-019, P-010) |
 | R-034 A published result is never changed | `test_r034_*` in `test_publish.py` | Built on the harness's side (T-18): no result is written over or removed, and the published file is the job's, byte for byte. It rests on `publish` being the only writer of the branch (SQ-019, P-010) |
 | R-035 A result that cannot be published fails the run | `test_r035_*` in `test_publish.py` | Partly (T-18): `publish` ends non-zero and says the result was not published. `run` ends non-zero when it cannot write its file, through the command's last line of defence (R-024); the gate needing the publish job is platform's (P-010) |
