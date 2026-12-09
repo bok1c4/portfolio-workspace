@@ -31,7 +31,17 @@ task, tests first, each task in its own pull request.
   - Odoo 20.0 serves a database its role does not own;
   - the reset role is refused (42501) when it alters or updates
     `res_partner`;
-  - the reset role can force-drop its own database.
+  - the reset role can force-drop its own database;
+  - the reset role is refused (42501) for `INSERT`, `DELETE`, `TRUNCATE` and
+    `DROP TABLE` too, and is neither a member of `odoo` nor a superuser
+    (ADR-0004, C-008).
+
+  The roles are shown on plain Postgres 16, without pgvector. C-008 leaves
+  the Postgres major version and pgvector's version open (its point (b)).
+  The check runs again on C-008's image once (b) is settled. This run is
+  evidence that Odoo 20.0 works on Postgres 16, not the decision. Once T-06's
+  `images.lock` exists, the script reads the Odoo digest from it, so the
+  script and C-008 cannot drift (R-133).
 
   It passed on 2026-12-09, run by the project session, with Odoo
   `sha256:e5237d11009d07400a451d4365ace39a6a3dec78d97a4d6ba10fa94ade893548`

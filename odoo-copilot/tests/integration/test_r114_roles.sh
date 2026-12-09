@@ -108,7 +108,17 @@ assert_denied() {
 
 assert_denied 'ALTER TABLE public.res_partner ADD COLUMN fixture_forbidden integer'
 assert_denied 'UPDATE public.res_partner SET active = false WHERE false'
+assert_denied 'INSERT INTO public.res_partner DEFAULT VALUES'
+assert_denied 'DELETE FROM public.res_partner WHERE false'
+assert_denied 'TRUNCATE public.res_partner'
+assert_denied 'DROP TABLE public.res_partner'
 echo 'PASS R-114: reset role receives insufficient privilege for table DDL and DML'
+
+# ADR-0004 and C-008: the reset role is no member of Odoo's role, and no
+# superuser, so nothing above was refused only by chance of grants.
+test "$(db postgres -d postgres -Atqc "SELECT pg_has_role('reset_job', 'odoo', 'member')")" = f
+test "$(db postgres -d postgres -Atqc "SELECT rolsuper FROM pg_roles WHERE rolname = 'reset_job'")" = f
+echo 'PASS R-114: reset role is neither a member of odoo nor a superuser'
 
 db reset_job -d postgres -c 'DROP DATABASE oc_demo WITH (FORCE)'
 echo 'PASS R-114: reset role can force-drop its database'

@@ -6,8 +6,9 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 - Added: T-03, part 1. `tests/integration/test_r114_roles.sh` (by Codex)
   checks R-114's database roles on a throwaway Postgres and Odoo 20.0. Postgres
-  is pinned by digest and the cleanup is tolerant. It passed locally; the gate
-  does not run it yet.
+  is pinned by digest and the cleanup is tolerant. It also checks INSERT,
+  DELETE, TRUNCATE and DROP TABLE, and that the reset role is neither a member
+  of `odoo` nor a superuser. It passed locally; the gate does not run it yet.
 - Added: task T-01. The package `odoo_copilot` with `config` (R-042), the
   project description `platform.yaml` (target `none`), `pyproject.toml`,
   `requirements-test.lock`, `scripts/test.sh`, the fake JSON-2 server
