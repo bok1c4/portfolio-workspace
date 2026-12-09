@@ -1,14 +1,14 @@
 # Status: odoo-copilot
 
 - Last updated: 2026-12-09
-- Phase: Build, step 1 (T-02 in review)
+- Phase: Build, step 1
 
 | Gate | State |
 | --- | --- |
 | Brief | Approved 2026-12-09 |
 | Spec | Approved 2026-12-09 |
 | Design document | Approved 2026-12-09 (docs/design.md, ADR-0001 to ADR-0005) |
-| Code | T-01 merged (pull request 335). T-02, the JSON-2 client, the marker lookup and the live probes, in review (pull request 348) |
+| Code | T-01 merged (pull request 335). T-02 merged (pull request 348); its two probes that need keys are pending. T-03 part 1, the role checks, in review (pull request 350) |
 | Eval set and published result | None |
 | Live deployment | None |
 
@@ -24,12 +24,39 @@ task, tests first, each task in its own pull request.
   platform OQ-090), the test command, the fake JSON-2 server, and the
   search that proves R-113.
 
-- **T-02** (pull request 348, in review) adds the JSON-2 client
+- **T-02** (pull request 348, merged) adds the JSON-2 client
   `odoo_copilot.odoo`. It has a 20-second timeout, follows no redirect, and
   its errors carry only a code; its docstring lists each code and where it is
   defined. It also adds `odoo_copilot.marker`, which finds the reset marker
   by its external id `__odoo_copilot__.reset_marker` (ADR-0005), and the live
   probes in `tests/integration/test_odoo20.py`.
+
+- **T-03, part 1** (pull request 350, in review): `tests/integration/test_r114_roles.sh`,
+  written by Codex at the owner's request, with Postgres pinned by digest.
+  On a throwaway Postgres 16 and Odoo 20.0 it shows the R-114 checks
+  the design gave T-03:
+  - Odoo 20.0 serves a database its role does not own;
+  - the reset role is refused (42501) when it alters or updates
+    `res_partner`;
+  - the reset role can force-drop its own database;
+  - the reset role is refused (42501) for `INSERT`, `DELETE`, `TRUNCATE` and
+    `DROP TABLE` too, and is neither a member of `odoo` nor a superuser
+    (ADR-0004, C-008).
+
+  The roles are shown on plain Postgres 16, without pgvector. C-008 leaves
+  the Postgres major version and pgvector's version open (its point (b)).
+  The check runs again on C-008's image once (b) is settled. This run is
+  evidence that Odoo 20.0 works on Postgres 16, not the decision. Once T-06's
+  `images.lock` exists, the script reads the Odoo digest from it, so the
+  script and C-008 cannot drift (R-133).
+
+  It passed on 2026-12-09, run by the project session, with Odoo
+  `sha256:e5237d11009d07400a451d4365ace39a6a3dec78d97a4d6ba10fa94ade893548`
+  and Postgres
+  `sha256:f2f98726820d0342055351c6e9d36e705f5bfffb3dd53ff556325114b08afb6d`.
+  This is one-time evidence: the gate does not run it yet (OQ-039, raised
+  with T-02). The seed generator and the reset command are T-03's next
+  part.
 
 **T-02 is not finished until both probes that need keys have run on a real
 Odoo 20.0:** the marker read by the least-rights user, and the expired key
@@ -66,15 +93,17 @@ from them is one-time evidence, recorded here with the image's digest.
 
 ## Next
 
-- **T-02 to T-05,** each in its own pull request. #327 merged the initial
-  C-008 definition. C-008 v0.3 remains Proposed pending the approved
-  platform consumer spec. T-03 uses the approved local reset design and
-  tests role ownership and permissions on a disposable PostgreSQL fixture.
-  The remaining checks on real Odoo 20.0 are:
+- **T-03's next part, then T-04 and T-05,** each in its own pull request.
+  T-03 continues with the seed generator and the reset command, run locally.
+  C-008 version 0.3 remains Proposed until `platform`'s approved spec refers
+  to it.
+- **Checks still to run on a real Odoo 20.0:**
   - an API key's life (OQ-038);
-  - the least-rights user reading the marker contact;
-  - Odoo running on a database its role does not own;
-  - the reset role unable to change a table.
+  - the least-rights user reading the marker contact.
+
+  Both need keys the owner makes on a disposable Odoo. Odoo running on a
+  database its role does not own, and the reset role unable to change a
+  table, are shown by T-03 part 1, on Postgres 16 without pgvector.
 
   If one fails, the owner gets the amendment before anything works around
   it.
