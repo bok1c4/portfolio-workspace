@@ -41,9 +41,17 @@ def test_r060_r062_the_generator_imports_no_model_client_and_reads_nothing():
 )
 def test_r061_the_same_invoices_are_overdue_by_the_same_days(other):
     first, second = plan.generate(DAY), plan.generate(other)
-    late = {i.xml_id: (first.reset_day - i.invoice_date_due).days for i in first.overdue()}
-    later = {i.xml_id: (second.reset_day - i.invoice_date_due).days for i in second.overdue()}
+    late = _overdue_by_order(first)
+    later = _overdue_by_order(second)
     assert late and late == later
+
+
+def _overdue_by_order(business):
+    return {
+        o.xml_id: (business.reset_day - o.invoice.invoice_date_due).days
+        for o in business.sale_orders
+        if o.invoice in business.overdue()
+    }
 
 
 def test_r061_every_date_is_within_the_year_before_the_reset_day():
@@ -112,7 +120,10 @@ def _digest(business: plan.Business) -> str:
 # The business for 2026-12-09, recorded when the plan was written. A change
 # to the plan, the names or Python's random() must change this value on
 # purpose, in the same change, with the reason (R-060).
-PINNED = "59c8105aea4b0ab1afbbfeccedb9153b92d348e505f5849720357566ad04604a"
+# Changed on purpose with T-03's last part: an invoice no longer carries an
+# external id of its own (Odoo's load cannot give one to a record it did not
+# create); the records and dates are unchanged.
+PINNED = "65fcd91ba168bc5d23f08d4c393e95c9356575bac3e50830908d9adcabf95c37"
 
 
 def test_r060_the_business_for_a_fixed_day_is_pinned():
@@ -138,7 +149,6 @@ def test_r093_every_record_has_a_unique_fixed_external_id():
     business = plan.generate(DAY)
     ids = [p.xml_id for p in business.partners] + [p.xml_id for p in business.products]
     ids += [o.xml_id for o in business.sale_orders] + [o.xml_id for o in business.purchase_orders]
-    ids += [i.xml_id for i in business.invoices]
     assert len(ids) == len(set(ids))
     assert all(i.startswith("__odoo_copilot__.") for i in ids)
     # The same ids after a reset on another day.

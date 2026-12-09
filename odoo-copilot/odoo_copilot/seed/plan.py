@@ -21,8 +21,9 @@ this package and calls no model (R-060, R-062).
   ones still quotations; purchase orders; customer invoices, some paid,
   some not yet due, some overdue; deliveries and receipts, which are the
   stock moves.
-- **Fixed external ids (R-093).** Every record has one in the namespace
-  ``__odoo_copilot__``, so ids stay the same across resets.
+- **Fixed external ids (R-093).** Every partner, product and order has one
+  in the namespace ``__odoo_copilot__``, so ids stay the same across
+  resets. An invoice is found through its order's.
 
 Field names follow Odoo 20.0's models; the module that writes the plan
 into Odoo maps them onto JSON-2 calls.
@@ -81,7 +82,10 @@ class Line:
 
 @dataclass(frozen=True)
 class Invoice:
-    xml_id: str
+    """A sales order's invoice. It has no external id of its own: Odoo's
+    ``load`` cannot give one to a record it did not create, and the invoice
+    is made from its order. It is found through its order's."""
+
     invoice_date: date
     invoice_date_due: date
     paid_on: date | None
@@ -264,7 +268,6 @@ def generate(reset_day: date) -> Business:
                     paid_on = min(due + timedelta(days=rng.randint(-20, 10)), day(1))
                     paid_on = max(paid_on, invoice_date)
                 invoice = Invoice(
-                    xml_id=xml_id(f"invoice_{number:04d}"),
                     invoice_date=invoice_date,
                     invoice_date_due=due,
                     paid_on=paid_on,

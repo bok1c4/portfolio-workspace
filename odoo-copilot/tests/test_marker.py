@@ -1,4 +1,5 @@
-"""The reset marker is found by its external id (ADR-0005; R-053, R-114)."""
+"""The reset marker is found by its external id (ADR-0005, as amended for
+OQ-040; R-053, R-114)."""
 
 import pytest
 from fake_odoo import READER, FakeOdoo, sample_database
@@ -21,10 +22,11 @@ def test_r114_the_least_rights_user_reads_the_marker_by_external_id(value):
     with FakeOdoo({"demo": sample_database(keys={KEY: READER}, marker=value)}) as server:
         client = _client(server)
         assert marker.read(client) == value
-        # Only the external id was used to find it, never a numeric id given
-        # from outside.
+        # Found by its external id through res.partner alone: ir.model.data is
+        # closed to this user, as on Odoo 20.0.
         assert [(c.model, c.method) for c in server.calls] == [
-            ("ir.model.data", "search_read"),
+            ("res.partner", "search"),
+            ("res.partner", "get_external_id"),
             ("res.partner", "read"),
         ]
 
@@ -49,11 +51,48 @@ def test_r053_a_database_without_a_marker_reads_none():
         assert marker.read(_client(server)) is None
 
 
-def test_r114_a_user_who_may_not_read_external_ids_gets_access_denied():
-    rights = READER - {"ir.model.data"}
-    with FakeOdoo({"demo": sample_database(keys={KEY: rights}, marker="resetting")}) as server:
+def test_r114_ir_model_data_is_closed_and_the_marker_is_still_found():
+    with FakeOdoo({"demo": sample_database(keys={KEY: READER}, marker="resetting")}) as server:
+        client = _client(server)
         with pytest.raises(OdooError, match="^access_denied$"):
-            marker.read(_client(server))
+            client.call("ir.model.data", "search_count", domain=[])
+        assert marker.read(client) == "resetting"
+
+
+def test_r053_a_renamed_marker_and_a_decoy_named_like_it_change_nothing():
+    database = sample_database(keys={KEY: READER}, marker="resetting")
+    partners = database.records["res.partner"]
+    partners[-1]["name"] = "Renamed by a visitor"
+    partners.append(
+        {
+            "id": 99,
+            "name": "Reset marker",
+            "active": False,
+            "ref": "decoy",
+            "is_company": False,
+            "email": False,
+            "supplier_rank": 0,
+        }
+    )
+    with FakeOdoo({"demo": database}) as server:
+        assert marker.read(_client(server)) == "resetting"
+
+
+def test_r053_a_known_id_is_confirmed_before_use_and_searched_again_if_wrong():
+    with FakeOdoo({"demo": sample_database(keys={KEY: READER}, marker="resetting")}) as server:
+        client = _client(server)
+        marker_id = marker.find(client)
+        server.calls.clear()
+        assert marker.read(client, known_id=marker_id) == "resetting"
+        assert [c.method for c in server.calls] == ["get_external_id", "read"]
+        server.calls.clear()
+        assert marker.read(client, known_id=1) == "resetting"  # not the marker
+        assert [c.method for c in server.calls] == [
+            "get_external_id",
+            "search",
+            "get_external_id",
+            "read",
+        ]
 
 
 @pytest.mark.parametrize("empty", [False, "", "   "])

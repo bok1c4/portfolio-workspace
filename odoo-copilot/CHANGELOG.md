@@ -4,6 +4,13 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-09
 
+- Added: T-03's last part. `seed.write` writes the plan and doc-intake's
+  file into Odoo through JSON-2. `seed.command` is the reset entry point.
+  An opt-in integration test builds a throwaway Odoo 20.0 with throwaway keys
+  and passed locally. OQ-039 answered by the owner ("Throwaway keys in
+  tests"). OQ-040 (the marker's lookup, an ADR-0005 amendment) and OQ-041
+  (the seed user's product group, a C-008 version 0.4 draft) raised for the
+  owner.
 - Added: T-03, part 2. `odoo_copilot.seed` with `plan` (the business for a
   reset day, R-060 to R-063, R-093), `intake` (doc-intake's data file,
   R-092, R-093) and `reset.restore` (steps 1 and 2 of the reset under a lock,

@@ -71,18 +71,50 @@ task, tests first, each task in its own pull request.
     `scripts/test.sh` under `platform`'s `test-database.sh` (R-114, S-4).
   - `requirements.lock`: psycopg and PyYAML, hash-checked.
 
-  **T-03's last part** writes the plan into Odoo through JSON-2 as the seed
-  user, sets the marker, adds the hourly guard and the
-  `reset --database …|--all` entry point, and runs a reset on a real Odoo
-  20.0. That needs the seed user's key on a disposable Odoo: either the
-  owner provisions it, or the owner allows throwaway keys made inside a
-  throwaway Odoo (OQ-039).
+  **T-03's last part** (its own pull request) adds:
+  - `seed.write`: the plan and `doc-intake`'s file written into Odoo through
+    JSON-2 as the seed user, by `load` and Odoo's own workflow methods;
+  - `seed.command`, the entry point `python -m odoo_copilot.seed reset
+    --database oc_demo|di_demo|--all`: the lock over the whole run, the hourly
+    guard, the restore, a wait until Odoo serves the new database, the seed,
+    and a new marker carrying the reset's UTC hour;
+  - `tests/integration/test_reset_odoo20.py`, opt-in with
+    `ODOO_COPILOT_ODOO20=1`.
 
-**T-02 is not finished until both probes that need keys have run on a real
-Odoo 20.0:** the marker read by the least-rights user, and the expired key
-with OQ-038's evidence on a key's lifetime. They need a disposable Odoo with
-keys the owner makes. If the least-rights user cannot read `ir.model.data`,
-the ADR-0005 amendment goes to the owner before any workaround.
+  The integration test builds a throwaway Odoo 20.0 with C-008's modules and
+  sample data, and makes its seed user and key inside it (OQ-039). It passed
+  on 2026-12-09 in 4 minutes 54 seconds, run by the project session: 6
+  passed, 1 expected failure. The images were Odoo
+  `sha256:e5237d11009d07400a451d4365ace39a6a3dec78d97a4d6ba10fa94ade893548`
+  and Postgres
+  `sha256:f2f98726820d0342055351c6e9d36e705f5bfffb3dd53ff556325114b08afb6d`.
+  It shows:
+  - a year of business written (R-063, R-064);
+  - the same records and ids from the same day (R-060, R-093);
+  - the same invoices overdue by the same days a month later (R-061);
+  - `doc-intake`'s vendors, taxes and currencies present, with the same ids
+    after a second reset (R-092, R-093);
+  - the reset role owning the databases and Odoo's role the tables (R-114).
+
+  The owner approved both changes it found ("Yes to all three"):
+  - **OQ-040:** the marker is found through `res.partner`'s
+    `get_external_id`, since Odoo 20.0 closes `ir.model.data` to non-system
+    users. ADR-0005 is amended.
+  - **OQ-041:** the seed user also gets "Products / Create". C-008 is at
+    version 0.4.
+
+  With them, the test's last run passed all 9 tests in 4 minutes 33
+  seconds, the hourly guard (R-066) included. It also ran T-02's two
+  pending probes (below).
+
+**T-02's two probes that need keys have now run,** in T-03's integration
+test on a throwaway Odoo 20.0 with throwaway keys (OQ-039):
+- a least-rights user reads the marker, through the amended lookup
+  (OQ-040);
+- an expired key is refused while a live one works.
+
+OQ-038 holds the evidence on a key's life. `tests/integration/test_odoo20.py`
+stays for a company's own disposable Odoo.
 
 ### T-02 live probes: one-time evidence until CI runs them
 
@@ -113,21 +145,12 @@ from them is one-time evidence, recorded here with the image's digest.
 
 ## Next
 
-- **T-03's last part, then T-04 and T-05,** each in its own pull request.
-  T-03 ends with writing the plan into a real Odoo 20.0 and the reset
-  command's entry point.
-  C-008 version 0.3 remains Proposed until `platform`'s approved spec refers
-  to it.
-- **Checks still to run on a real Odoo 20.0:**
-  - an API key's life (OQ-038);
-  - the least-rights user reading the marker contact.
-
-  Both need keys the owner makes on a disposable Odoo. Odoo running on a
-  database its role does not own, and the reset role unable to change a
-  table, are shown by T-03 part 1, on Postgres 16 without pgvector.
-
-  If one fails, the owner gets the amendment before anything works around
-  it.
+- **T-04 and T-05,** each in its own pull request, after T-03's last part.
+  C-008 version 0.4 remains Proposed until `platform`'s approved spec refers
+  to it; the coordinating session registers version 0.4.
+- **The real-Odoo tests in CI:** the throwaway-Odoo test takes about 5
+  minutes. Whether it joins the gate's tests job is settled with T-06
+  (OQ-039).
 - **The marker's name,** `__odoo_copilot__.reset_marker`, is fixed in
   `odoo_copilot/marker.py`. ADR-0005 gives only that its external id is
   fixed. T-03's seed generator and the templates import it from there. The
