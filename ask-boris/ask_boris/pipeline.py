@@ -128,12 +128,15 @@ class Outcome:
 
     `database_failed` says the result is "unavailable" because the database
     could not be reached at retrieval: such a question is not written to the
-    day's numbers, only counted in telemetry (R-034).
+    day's numbers, only counted in telemetry (R-034). `rewritten` is the
+    question as the first call rewrote it, for the question log (R-048);
+    none when it was declined or never rewritten.
     """
 
     result: Result
     calls: list[dict] = field(default_factory=list)
     database_failed: bool = False
+    rewritten: str | None = None
 
 
 class _Stop(Exception):
@@ -199,7 +202,7 @@ def handle(
     except models.ModelAccessError:
         # The question could not be opened: no address the library accepts.
         result = results.unavailable()
-    return Outcome(result, run.calls, run.database_failed)
+    return Outcome(result, run.calls, run.database_failed, run.rewritten)
 
 
 def _steps(run, asking, question, earlier_turns, retrieve, suggestion) -> Result:
@@ -214,6 +217,7 @@ def _steps(run, asking, question, earlier_turns, retrieve, suggestion) -> Result
     if form == "DECLINE":
         return results.declined(rest, suggestion=suggestion)
     query = rest[:QUERY_MAX_CHARS].strip()
+    run.rewritten = query
     # S-57: a question with no earlier turns is retrieved as the visitor asked
     # it, so its retrieval does not depend on how a model reworded it. The
     # answering call still gets the rewrite only (R-030).
@@ -262,6 +266,7 @@ class _Run:
         self._retried = False
         self.calls: list[dict] = []
         self.database_failed = False
+        self.rewritten: str | None = None
 
     def _may_start_a_call(self) -> bool:
         return TOTAL_SECONDS - (self._clock() - self._started) >= CALL_NEEDS_SECONDS

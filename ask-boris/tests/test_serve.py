@@ -175,6 +175,28 @@ def test_r024_the_writer_key_is_never_read(folder, monkeypatch):
     assert "DATABASE_WRITER_URL" not in serve.READ_SETTINGS
 
 
+# --- R-048: the question log's switch (S-71) -------------------------------------------
+
+
+@pytest.mark.parametrize(
+    ("environment", "setting", "said"),
+    [
+        ("production", "on", "on"),
+        ("production", None, "off"),
+        ("production", "yes", "off"),
+        ("development", "on", "off"),
+    ],
+)
+def test_r048_it_says_whether_the_question_log_is_on(folder, capsys, environment, setting, said):
+    code, server = _start(folder, PLATFORM_ENVIRONMENT=environment, QUESTION_LOG=setting)
+    assert code == 0
+    assert f"serve: question log: {said}" in capsys.readouterr().out
+
+
+def test_r048_the_switch_is_a_setting_it_reads():
+    assert "QUESTION_LOG" in serve.READ_SETTINGS
+
+
 # --- R-018, R-017: the passages the build puts in the image ---------------------------
 
 

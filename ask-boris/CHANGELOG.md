@@ -4,6 +4,23 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-09
 
+- Added: the question log, built and switched off (design task T-22;
+  R-048; S-70 to S-72).
+  - `ask_boris/question_log.py`: the entry (exactly R-048's fields, the
+    hour cut down), the switch (`QUESTION_LOG` exactly `on`, in
+    production), and the owner's command: `list`, `delete` by id or by
+    text and day (only with `--yes`), and `purge`, the one subcommand that
+    runs in a job. `list` and `delete` refuse CI. Exit status 0, 1 or 2.
+  - The migration adds `question_log` and `purge_question_log()`, which
+    removes entries 13 days old or more. The serving role may insert and
+    purge, nothing else, and PUBLIC may not run the purge.
+  - The service logs a question with the day's counts, in the same
+    connection, only when a model call was answered. A failed write is
+    noted in telemetry and changes nothing the visitor sees.
+  - The pipeline's outcome carries the rewritten query.
+  - The serve program reads the switch and prints whether the log is on.
+  - The release command purges and reports the count.
+  - 58 test cases, written first.
 - Changed: amendment S-72, approved by the owner in chat ("Approve S-72"),
   from the review of the question log.
   - A daily purge, asked of platform, and a 13-day rule, so no entry

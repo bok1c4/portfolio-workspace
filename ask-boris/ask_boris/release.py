@@ -26,7 +26,10 @@ In this order, stopping at the first failure:
 5. Migration, as the writer role: it may run again and only adds.
 6. Update: the index updater, which embeds only what is missing,
    completes the version and removes old versions (R-019, R-047).
-7. Report: one line per step. Never a setting's value, an address or a
+7. Question log: the purge, as the writer role, so a deploy removes
+   entries 13 days old or more even when no question came (R-048; S-71,
+   S-72). It reads no entry.
+8. Report: one line per step. Never a setting's value, an address or a
    passage's text.
 
 Exit status: 0 when the version is complete, nothing to do included; 1
@@ -133,6 +136,9 @@ def main(
             allow_synthetic=False,
             embed=embed,
         )
+        # 7. The question log's purge: it prints a count, never an entry.
+        with store.opened() as opened:
+            purged = opened.purge_question_log()
     except updater.MaximumReached as failure:
         return failed(f"maximum of R-019 reached: {failure}")
     except (updater.UpdateInProgress, StoreUnreachable) as failure:
@@ -143,13 +149,14 @@ def main(
     except Exception as failure:  # noqa: BLE001 - its text may hold an address
         return failed(f"{type(failure).__name__}")
 
-    # 7. Report.
+    # 8. Report.
     if not report.calls:
         say(f"index version {version}: already complete; nothing embedded")
     else:
         say(f"texts embedded: {report.embedded}")
         say(f"units used: {report.units_used:.1f}")
     say(f"versions removed: {len(report.removed)}")
+    say(f"question log entries purged: {purged}")
     say(f"index version {version}: complete")
     return DONE
 

@@ -14,12 +14,21 @@ The day's numbers (`daily_numbers` and its view) are design task T-11
 (docs/design.md, "The day's numbers"; S-41). The serving role adds to
 the table; the view is read by whatever publishes the numbers (OQ-027),
 never by the service.
+
+The question log (`question_log` and `purge_question_log()`) is design
+task T-22 (docs/design.md, "Data"; S-71, S-72; SPEC.md R-048). The serving
+role may add an entry and run the purge, and nothing else: it cannot read,
+change or delete an entry. The purge runs with the writer role's rights
+(`security definer`) and removes every entry whose hour is 13 days old or
+more.
 """
 
 from ask_boris.day_numbers import RANGES, WRITTEN_KINDS
+from ask_boris.question_log import PURGE_AFTER
 
 SCHEMA = "ask_boris"
 SERVING_ROLE = "ask_boris_serving"
+PURGE_DAYS = PURGE_AFTER.days
 
 STATEMENTS = (
     # Tables go into this project's schema only (C011-5): it is first on the
@@ -129,4 +138,39 @@ STATEMENTS = (
     # T-11: add one question's counts to the day's row; adding reads the row
     # it adds to. Nothing on the view.
     f"grant select, insert, update on daily_numbers to {SERVING_ROLE}",
+    # T-22: one row per question logged, exactly R-048's fields. No
+    # address, no hash of one, no earlier turn's text, no identifier.
+    """
+    create table if not exists question_log (
+        id uuid primary key default gen_random_uuid(),
+        asked_hour timestamptz not null,
+        question text not null,
+        rewritten text,
+        result_kind text not null,
+        result_text text not null,
+        cited_links text[] not null,
+        earlier_turns integer not null,
+        index_version text not null
+    )
+    """,
+    "create index if not exists question_log_asked_hour on question_log (asked_hour)",
+    # S-72: an entry whose hour is 13 days old or more is removed; the hour
+    # is cut down, so a daily purge keeps every entry under 14 days.
+    f"""
+    create or replace function purge_question_log() returns integer
+    language sql security definer
+    set search_path = {SCHEMA}, pg_temp
+    as $$
+        with removed as (
+            delete from {SCHEMA}.question_log
+            where asked_hour <= now() - interval '{PURGE_DAYS} days'
+            returning 1
+        )
+        select count(*)::integer from removed
+    $$
+    """,
+    # A function may be run by anyone unless that is taken away.
+    "revoke all on function purge_question_log() from public",
+    f"grant execute on function purge_question_log() to {SERVING_ROLE}",
+    f"grant insert on question_log to {SERVING_ROLE}",
 )

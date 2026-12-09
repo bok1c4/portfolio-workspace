@@ -14,7 +14,7 @@ from datetime import UTC, date, datetime, timedelta
 import postgres_database
 import pytest
 
-from ask_boris import chunker, day_numbers
+from ask_boris import chunker, day_numbers, question_log
 from ask_boris.chunker import Source
 from ask_boris.store import InMemoryStore, PostgresStore
 
@@ -465,3 +465,76 @@ def test_r034_s41_every_day_from_the_first_row_on_is_given_every_kind_with_zeros
 def test_r034_s41_with_no_row_no_day_is_given(new_store):
     # A lost table shows as numbers starting later, never as days of zeros.
     assert new_store().day_rows() == []
+
+
+# --- R-048: the question log (S-70, S-71, S-72) -----------------------------------
+
+
+def _entry(hour, question="How is it hosted?", **changes):
+    values = {
+        "asked_hour": hour,
+        "question": question,
+        "rewritten": "How is ask-boris hosted?",
+        "result_kind": "answered",
+        "result_text": "It runs on Railway [1].",
+        "cited_links": ("https://github.com/bok1c4/portfolio-workspace/blob/a/x.md#y",),
+        "earlier_turns": 2,
+        "index_version": "v1",
+    }
+    values.update(changes)
+    return question_log.Entry(**values)
+
+
+def _this_hour():
+    return datetime.now(UTC).replace(minute=0, second=0, microsecond=0)
+
+
+def test_r048_a_logged_question_is_read_back_with_exactly_its_fields(new_store):
+    store = new_store()
+    entry = _entry(_this_hour())
+    store.log_question(entry)
+    (logged,) = store.logged_questions(since=_this_hour() - timedelta(days=1))
+    assert logged.entry == entry
+    assert logged.id
+
+
+def test_r048_s72_an_entry_13_days_old_is_purged_and_a_younger_one_kept(new_store):
+    store = new_store()
+    old = _this_hour() - timedelta(days=13)
+    young = _this_hour() - timedelta(days=12, hours=23)
+    store.log_question(_entry(young, "young"))
+    # Writing an entry purges: one 13 days old is gone at once (S-72).
+    store.log_question(_entry(old, "old"))
+    kept = store.logged_questions(since=old - timedelta(days=1))
+    assert [k.entry.question for k in kept] == ["young"]
+    assert store.purge_question_log() == 0
+
+
+def test_r048_s72_the_purge_counts_what_it_removed(new_store):
+    store = new_store()
+    store.log_question(_entry(_this_hour()))
+    assert store.purge_question_log() == 0
+    assert len(store.logged_questions(since=_this_hour() - timedelta(days=1))) == 1
+
+
+def test_r048_s72_an_entry_is_deleted_by_its_id_and_no_other(new_store):
+    store = new_store()
+    store.log_question(_entry(_this_hour(), "first"))
+    store.log_question(_entry(_this_hour(), "second"))
+    first, second = sorted(
+        store.logged_questions(since=_this_hour() - timedelta(days=1)),
+        key=lambda logged: logged.entry.question,
+    )
+    assert store.delete_logged_questions([first.id]) == 1
+    left = store.logged_questions(since=_this_hour() - timedelta(days=1))
+    assert [k.entry.question for k in left] == ["second"]
+    assert store.delete_logged_questions([first.id]) == 0
+
+
+def test_r048_entries_are_read_newest_first_and_only_since_the_hour_asked(new_store):
+    store = new_store()
+    store.log_question(_entry(_this_hour() - timedelta(days=3), "older"))
+    store.log_question(_entry(_this_hour() - timedelta(hours=1), "newer"))
+    store.log_question(_entry(_this_hour(), "newest"))
+    since = _this_hour() - timedelta(days=2)
+    assert [k.entry.question for k in store.logged_questions(since=since)] == ["newest", "newer"]
