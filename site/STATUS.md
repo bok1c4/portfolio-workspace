@@ -33,12 +33,13 @@ changes to R-001 to R-004, R-008, R-016 to R-018, R-025). Approved by the
 owner in chat, with ADR-0007. Build tasks T-29 to T-35.
 
 Waiting before parts of the build:
-- T-29 and T-31, the other repositories: under way in `bok1c4/prtf`
-  (T-29 in pull request 55, T-31 in 56, stacked on it). C-015 is Active since 2026-12-08, all ten
-  repositories, the four C and C++ ones included, are pinned (P-019),
-  and amendment S-10 (OQ-058), approved by the owner on 2026-12-09, says
-  what their pages show.
 - T-33, rest: R-078 rules 4 and 5 (decoration, the shell's commands).
+
+Done on 2026-12-09 in `bok1c4/prtf`: T-29, the other repositories fetched
+at ask-boris's pins (pull request 55), and T-31, a page for each, as
+amendment S-10 says (56); both merged and live, ten repositories, the four
+C and C++ ones included. The fonts are kept in the repository, so a build
+fetches none (57, open).
 
 Done on 2026-12-07 in `bok1c4/prtf`: T-30, the project page layout
 (pull request 40); T-32, the Tokos page (41); T-33 in part, the hero

@@ -4,6 +4,9 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-09
 
+- Done: T-29 and T-31 merged in `bok1c4/prtf` (pull requests 55 and 56) at
+  the owner's word ("Merge both in order") and live: a page for each of the
+  ten pinned repositories.
 - Decided: amendment S-10 approved by the owner in chat ("Approve S-10");
   OQ-058 resolved. T-29 and T-31 open in `bok1c4/prtf` as pull requests
   55 and 56: a page for each of the ten pinned repositories, the four C
