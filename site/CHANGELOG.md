@@ -4,7 +4,9 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-09
 
-- Decided: amendment S-11 approved by the owner in chat ("Approve S-11").
+- Decided: amendment S-11 approved by the owner in chat ("Approve S-11");
+  built in `bok1c4/prtf` pull request 58. Pull request 57 (fonts kept in
+  the repository) merged at the owner's word ("Merge #57").
 - Proposed: amendment S-11, from OQ-059: pages for the e-commerce platform
   (`toy_store`), SnapSyncAi and Insightify, with Insightify one project of
   three repositories; P-022, their pins, for `ask-boris`. Insightify's

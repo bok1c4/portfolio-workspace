@@ -39,7 +39,9 @@ Done on 2026-12-09 in `bok1c4/prtf`: T-29, the other repositories fetched
 at ask-boris's pins (pull request 55), and T-31, a page for each, as
 amendment S-10 says (56); both merged and live, ten repositories, the four
 C and C++ ones included. The fonts are kept in the repository, so a build
-fetches none (57, open).
+fetches none (57, merged). Amendment S-11 is built in pull request 58: the
+toy store, SnapSyncAi and Insightify get pages once ask-boris pins them
+(P-022), and Insightify is one project of three repositories.
 
 Done on 2026-12-07 in `bok1c4/prtf`: T-30, the project page layout
 (pull request 40); T-32, the Tokos page (41); T-33 in part, the hero
