@@ -1,6 +1,6 @@
 # ADR-0004: Reset by template, then the generator
 
-- Status: Proposed
+- Status: Accepted 2026-12-09, with the design's approval
 - Date: 2026-12-09
 - Related: R-060 to R-067, R-093, R-114, C-008 (C008-8, C008-10, pending (g))
 

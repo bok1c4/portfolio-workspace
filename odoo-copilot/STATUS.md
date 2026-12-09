@@ -7,8 +7,8 @@
 | --- | --- |
 | Brief | Approved 2026-12-09 |
 | Spec | Approved 2026-12-09 |
-| Design document | Draft, not approved (docs/design.md, ADR-0001 to ADR-0005) |
-| Code | None (blocked on approved design document) |
+| Design document | Approved 2026-12-09 (docs/design.md, ADR-0001 to ADR-0005) |
+| Code | None. Allowed by the gates; the build waits for D-022 |
 | Eval set and published result | None |
 | Live deployment | None |
 
@@ -33,8 +33,8 @@ Groundwork done for the spec, recorded in OPEN_QUESTIONS.md:
 
 - **Write the files of C-007 and C-008,** as the spec's Interfaces table
   says, and agree them with `doc-intake` and `platform`.
-- **The owner approves `docs/design.md`,** drafted on 2026-12-09, or asks
-  for changes. No code before that.
+- **Build,** task by task from `docs/design.md`, once D-022 lets this project
+  into the build phase or the owner amends it. Step 1 needs `evals`' S-24.
 - **Other projects' approvals the spec depends on:**
   - `evals`' S-24 (OQ-027);
   - `platform`'s cluster contract, OQ-088 and the gate's time limits

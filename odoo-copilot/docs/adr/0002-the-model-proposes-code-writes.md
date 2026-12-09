@@ -1,6 +1,6 @@
 # ADR-0002: The model proposes, code writes
 
-- Status: Proposed
+- Status: Accepted 2026-12-09, with the design's approval
 - Date: 2026-12-09
 - Related: R-010 to R-014, R-017, R-071, R-086, C-007
 

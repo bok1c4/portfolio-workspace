@@ -1,6 +1,6 @@
 # ADR-0005: A reset marker starts the audit log's periods
 
-- Status: Proposed
+- Status: Accepted 2026-12-09, with the design's approval
 - Date: 2026-12-09
 - Related: R-053, R-057, R-083, R-114, R-123, OQ-020
 

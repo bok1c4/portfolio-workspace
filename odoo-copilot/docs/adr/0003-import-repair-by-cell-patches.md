@@ -1,6 +1,6 @@
 # ADR-0003: Import repair by cell patches
 
-- Status: Proposed
+- Status: Accepted 2026-12-09, with the design's approval
 - Date: 2026-12-09
 - Related: R-020 to R-024, R-104, OQ-018
 

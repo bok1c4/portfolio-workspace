@@ -1,6 +1,6 @@
 # Design: odoo-copilot
 
-- Status: Draft, not approved
+- Status: Approved 2026-12-09
 - Spec: approved 2026-12-09
 - Last updated: 2026-12-09
 
@@ -12,6 +12,14 @@ approves it (root rule 3).
 Some parts rest on things other projects have proposed and the owner has
 not approved. Each is named where it is used, and "Dependencies not yet
 approved" lists them all.
+
+Approved by the owner on 2026-12-09, in the `odoo-copilot` session's chat:
+"approve the design". The approval covers this document and ADR-0001 to
+ADR-0005, as revised after the reviews of `platform` stage 2 and the
+coordinating session. It includes ADR-0001's reading that D-001 does not
+apply to this service. It does not give the other projects' approvals
+listed under "Dependencies not yet approved". Building starts only when
+D-022 allows it.
 
 ## Summary
 

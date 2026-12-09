@@ -4,6 +4,8 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-09
 
+- Decided: `docs/design.md` and ADR-0001 to ADR-0005 approved by the owner
+  ("approve the design"). The ADRs are Accepted. OQ-028 is resolved.
 - Added: `docs/design.md` and ADR-0001 to ADR-0005, a draft, not approved.
   OQ-037 raised.
 - Decided: SPEC.md approved by the owner on 2026-12-09, in this project's

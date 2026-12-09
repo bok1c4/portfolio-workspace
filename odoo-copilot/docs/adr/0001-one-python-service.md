@@ -1,6 +1,6 @@
 # ADR-0001: One Python service for the agent and the MCP server
 
-- Status: Proposed
+- Status: Accepted 2026-12-09, with the design's approval
 - Date: 2026-12-09
 - Related: D-001, D-053, R-101, R-122, OQ-028
 
