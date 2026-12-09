@@ -43,7 +43,8 @@
 #          written (R-017, R-019, R-055);
 #   5. verify: `GET /v1/health` with the secret until 200, the answer naming
 #      this environment and this commit's schema version; without the
-#      secret and with a wrong one, 401.
+#      secret and with a wrong one, 401, asked again while a new Worker
+#      answers 404 or not at all;
 #
 # Rules this file keeps:
 #   - No `set -x`. Neither key is ever printed, written to a file or placed
@@ -490,10 +491,25 @@ if [ "$ok" != 1 ]; then
 fi
 say "5. verify: health 200, env $got_env, schema $got_schema"
 
-code=$(get_health none "$tmp/none.json")
-[ "$code" = 401 ] || die 6 "health without the secret answered $code, not 401"
-code=$(get_health wrong "$tmp/wrong.json")
-[ "$code" = 401 ] || die 6 "health with a wrong secret answered $code, not 401"
+# must_refuse none|wrong LABEL: health asked without the secret, or with a
+# wrong one, must answer 401. A new Worker answered 404 here once
+# (2026-12-08) after the call with the secret had answered 200: it was not
+# yet served everywhere. So 404 and no answer are asked again, as above; any
+# other answer (200 above all: the secret is not enforced) fails at once.
+must_refuse() {
+  for i in $(seq 1 "$HEALTH_TRIES"); do
+    code=$(get_health "$1" "$tmp/$1.json")
+    case $code in
+    401) return 0 ;;
+    404 | 000) ;;
+    *) die 6 "health $2 answered $code, not 401" ;;
+    esac
+    [ "$i" = "$HEALTH_TRIES" ] || sleep "$HEALTH_WAIT"
+  done
+  die 6 "health $2 kept answering $code, not 401, for $((HEALTH_TRIES * HEALTH_WAIT)) seconds"
+}
+must_refuse none "without the secret"
+must_refuse wrong "with a wrong secret"
 say "5. verify: without the secret 401, with a wrong secret 401"
 
 say "done: counts-$env_name deployed and verified"

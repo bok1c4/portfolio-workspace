@@ -211,7 +211,15 @@ elif [ "$header" = "Authorization: Bearer $STUB_SECRET" ]; then
     code=200 body="{\"env\":\"$STUB_ENV\",\"schema\":${STUB_SCHEMA:-$STUB_SCHEMA_NOW}}"
   fi
 else
-  code=${STUB_UNAUTH:-401} body="{\"env\":\"$STUB_ENV\",\"error\":\"unauthorized\"}"
+  # STUB_UNAUTH_404_FIRST: a call without the secret answers 404 this many
+  # times first, as a new Worker not yet served everywhere did (2026-12-08).
+  u=$(($(cat "$STUB_STATE/unauthed" 2>/dev/null || echo 0) + 1))
+  echo "$u" >"$STUB_STATE/unauthed"
+  if [ "$u" -le "${STUB_UNAUTH_404_FIRST:-0}" ]; then
+    code=404 body='not found'
+  else
+    code=${STUB_UNAUTH:-401} body="{\"env\":\"$STUB_ENV\",\"error\":\"unauthorized\"}"
+  fi
 fi
 printf '%s' "$body" >"$out"
 printf '%s' "$code"
@@ -583,6 +591,20 @@ expect_clean
 run r006_unauthenticated_not_refused dev "${keys[@]}" STUB_UNAUTH=200
 expect_status 6
 expect_out "without the secret answered 200, not 401"
+expect_clean
+
+# R-006: a new Worker that answers 404 for a while, as one did on
+# 2026-12-08 before it was served everywhere, is asked again until it
+# refuses with 401; the deploy then passes.
+run r006_refusal_after_404s prod "${keys[@]}" STUB_UNAUTH_404_FIRST=3
+expect_status 0
+expect_out "without the secret 401, with a wrong secret 401"
+expect_clean
+
+# R-006: a Worker that never stops answering 404 without the secret fails.
+run r006_refusal_never_seen dev "${keys[@]}" STUB_UNAUTH=404
+expect_status 6
+expect_out "without the secret kept answering 404, not 401"
 expect_clean
 
 # R-056: each failing step stops everything after it.
