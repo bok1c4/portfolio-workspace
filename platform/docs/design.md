@@ -224,7 +224,12 @@ How it works:
   every pull request and on every push to `main`, with no path filter, so
   every commit has a result. Its first job asks `platformctl changed` which
   projects the change touches; the jobs below then run once per touched
-  project. Its last job, `gate`, passes only if every job before it passed
+  project. A change touches a project when it is under the project's
+  folder or its `build_paths` (ADR-0010); shared code (`platform/lib/`,
+  `platform/cmd/`, `platform/internal/`, `platform/contracts/`, the Go
+  module files, the harness's lock) touches every project; a change under
+  `.github/` touches platform alone, whose tests check the workflows
+  (owner, 2026-12-09, OQ-087). Its last job, `gate`, passes only if every job before it passed
   or was skipped for having nothing to do. `gate` is the one check that
   branch protection requires, so there is no ambiguity between projects
   and no check that waits forever.

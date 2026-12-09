@@ -4,6 +4,14 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-09
 
+- Changed (OQ-087): a change under `.github/` touches `platform`
+  alone instead of every project, so a workflow-only merge runs platform's
+  tests and the workflow checks, and starts no other project's tests, eval
+  run or release. Asked by `ask-boris` at the owner's word: 7 of its 17 eval
+  runs on 2026-12-08 came from workflow-only merges and used up
+  development's daily share.
+  Decided: the owner, in chat on 2026-12-09 ("Accept and merge"), with no
+  exception for the eval or release jobs.
 - Changed: OQ-086, how `keys check` reads Railway's names and which count as
   keys, accepted as written.
   Decided: the owner, in chat on 2026-12-09 ("Yes, accept and merge").
