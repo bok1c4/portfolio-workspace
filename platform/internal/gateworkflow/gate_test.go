@@ -406,6 +406,40 @@ func TestR006NoJobBelowTheJudgeUsesSuccess(t *testing.T) {
 	}
 }
 
+// TestR006KeysJobReadsRailwayOnOneStep proves R-006 and R-040 for the `keys`
+// job (OQ-086): a push to main only, in `production`; the Railway key on the
+// one step that runs `keys check` against Railway, and nowhere else.
+func TestR006KeysJobReadsRailwayOnOneStep(t *testing.T) {
+	j := load(t).Jobs["keys"]
+	if j == nil {
+		t.Fatal("job keys is missing")
+	}
+	if !strings.Contains(j.If, pushToMain) || j.Environment != "production" || len(j.Env) > 0 {
+		t.Errorf("if %q, environment %v, job env %v", j.If, j.Environment, j.Env)
+	}
+	keyed := 0
+	for _, s := range j.Steps {
+		for k, v := range s.Env {
+			if !strings.Contains(v, "secrets.") {
+				continue
+			}
+			keyed++
+			if k != "RAILWAY_API_TOKEN" || v != "${{ secrets.RAILWAY_API_TOKEN }}" {
+				t.Errorf("step %q is given %s = %q", s.Name, k, v)
+			}
+			if !strings.HasPrefix(s.Run, "platformctl keys check --railway-project ") || !strings.Contains(s.Run, "--railway-environment ") {
+				t.Errorf("the keyed step runs %q", s.Run)
+			}
+		}
+		if strings.Contains(s.Run, "${{") {
+			t.Errorf("step %q: a run text holds an expression", s.Name)
+		}
+	}
+	if keyed != 1 || secretRefs(j.raw) != 1 {
+		t.Errorf("%d keyed steps, %d secrets named; want 1 and 1", keyed, secretRefs(j.raw))
+	}
+}
+
 // TestR018StorePathsCoverTheModelConfig proves R-018's "when the change is
 // applied": the `changed` job's `store` output comes from the deploy
 // script's `paths`, which must name the model configuration and the code

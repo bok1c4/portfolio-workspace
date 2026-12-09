@@ -24,6 +24,11 @@
 #   provider             lower-case provider name, for example cloudflare.
 #   environment          development | production. A key is listed under
 #                        one environment only.
+#   host_name            optional: the variable name a host holds the key
+#                        under, when it is not `name` (the Grafana write
+#                        token inside OTEL_EXPORTER_OTLP_HEADERS; a project's
+#                        serving database address as DATABASE_URL). keys
+#                        check compares the host's names with this (OQ-086).
 #   provider_id          optional: the id the provider's own check returns
 #                        for this key (for a Cloudflare token, `result.id` of
 #                        its token-verify call: 32 lowercase hexadecimal
@@ -199,6 +204,7 @@ keys:
     note: "Credit limit 1 USD. Stored only in the portfolio-prod gateway's Provider Keys, alias default."
   - name: GRAFANA_OTLP_TOKEN
     identifier: "portfolio-prod-otlp-2"
+    host_name: OTEL_EXPORTER_OTLP_HEADERS
     provider: grafana
     environment: production
     created: 2026-12-08
