@@ -707,10 +707,10 @@ reaches its spec. See "Out of scope".
   - Given a harness that itself fails with an unexpected error, then the
     status is not zero.
   - Given a harness that itself fails with an unexpected error, then the
-    command's last line names the error's kind, and below it, innermost
-    first, the module, function and line of each frame the error passed
-    through, and the same for each error it was raised during or from. It
-    names at most 30 frames in all, and nothing else of the error (R-042)
+    command's output names, innermost first, the module, function and line
+    of each frame the error passed through, and the same for each error it
+    was raised during or from, at most 30 frames in all, and its last line
+    names the error's kind. It names nothing else of the error (R-042)
     (S-26).
   - Given a failed run, a run that did not finish and a refused eval set,
     when their statuses are compared, then they are three different

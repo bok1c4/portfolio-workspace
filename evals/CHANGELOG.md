@@ -5,11 +5,13 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 ## 2026-12-09
 
 - Changed: SPEC.md, amendment S-26: where the harness failed. When the
-  harness itself fails with an unexpected error, the command's last line
-  names the error's kind and, innermost first, the module, function and
-  line of each frame it passed through, and of each error it was raised
-  during or from, at most 30 frames, never the error's text or a file path
-  (R-024, with a note on R-042). Raised by gate run 48365224517, where
+  harness itself fails with an unexpected error, the command names,
+  innermost first, the module, function and line of each frame it passed
+  through, and of each error it was raised during or from, at most 30
+  frames, never the error's text or a file path; its last line still names
+  the error's kind (R-024, with a note on R-042). The wording of where the
+  kind goes was fixed after the coordinating session's review; the owner
+  approved the fix in chat ("yes"). Raised by gate run 48365224517, where
   `ask-boris`'s run ended "the harness failed (JSONDecodeError)" after a
   capacity refusal and the kind alone could not say where. Not built.
   Decided: the owner, in chat on 2026-12-09 ("Approve S-26").
