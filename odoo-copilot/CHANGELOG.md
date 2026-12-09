@@ -4,6 +4,10 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-09
 
+- Changed: C-007 to version 0.3: a ceiling of 300 bills per reset period
+  (pending S-5), and `validation_error` scrubbed.
+- Added: spec amendments S-4 (R-114 names the service and the jobs'
+  exceptions) and S-5 (the C-007 ceiling), proposed to the owner.
 - Decided: spec amendment S-3 (R-122: two namespaces, `odoo-copilot` and
   `odoo`, and the backend's narrow right in `odoo`) approved by the owner
   ("Approve S-3"). SPEC.md follows.

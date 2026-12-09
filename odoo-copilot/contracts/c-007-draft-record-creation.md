@@ -6,7 +6,7 @@ first.
 
 - Contract: C-007, "Draft record creation through the MCP server's write
   tools" (../../shared/CONTRACTS.md)
-- Version: 0.2
+- Version: 0.3
 - Status in the register: **Proposed**. Written by `odoo-copilot` at the
   owner's word on 2026-12-09 ("start the C-007 and C-008 contract files").
   It rests on R-080 to R-096 of ../SPEC.md, approved on 2026-12-09.
@@ -15,6 +15,10 @@ first.
     answers of 2026-12-09, is informal.
   - **What may be built before that:** `odoo-copilot` builds its own side
     once its approved design refers to this file.
+- Amended: 2026-12-09, version 0.3, after the coordinating session's review:
+  - a ceiling of bills per reset period, with the code `period_limit`,
+    pending amendment S-5;
+  - `validation_error`'s message scrubbed.
 - Amended: 2026-12-09, version 0.2, after `doc-intake`'s check of version
   0.1. Made exact:
   - the transport and the protocol revision;
@@ -189,7 +193,8 @@ error means the call did not reach the tool.
   | `vendor_unknown` | `vendor_id` is not a vendor of the intake database |
   | `tax_unknown` | A tax id is not one of C007-6 |
   | `currency_inactive` | `currency` is not one of C007-7 |
-  | `validation_error` | Odoo refused the record; `message` holds Odoo's text |
+  | `validation_error` | Odoo refused the record; `message` holds Odoo's text, scrubbed of any key and of Odoo's internal address (R-115) |
+  | `period_limit` | The intake database already holds 300 bills made through this contract since its last reset. Nothing is written. **Not in force** until amendment S-5 is approved by the owner; pending (e) |
   | `not_approved` | `acceptance` is missing or incomplete |
   | `duplicate_key` | The key was used before with different content (C007-15) |
   | `timeout` | The call could not finish in 30 seconds (C007-17) |
@@ -216,8 +221,12 @@ error means the call did not reach the tool.
 - **C007-21 No answer at all.** When the cluster or the tunnel cannot be
   reached, the client gets a network error, not a refusal. The outcome is
   unknown. A retry with the same `idempotency_key` settles it (C007-15).
-- **C007-22 No daily limit** applies to the key, beyond the idempotency of
-  C007-15 and the 50 lines of a bill.
+- **C007-22 A ceiling per reset period.** At most 300 bills are created
+  through this contract in one reset period of the intake database. The next
+  request is refused with `period_limit` until the next reset. Nothing on
+  this path calls a model, so D-047's limits do not bound it, and the disk
+  is not bounded by its declared size (C-008, C008-13). Beyond this,
+  idempotency (C007-15) and the 50 lines of a bill apply. **Pending** S-5.
 - **C007-23 Every call is logged.** Each tool call, refusals included, gets
   an audit entry with its code, under the actor kind "named consumer"
   (R-050, R-051).
@@ -278,5 +287,7 @@ The names, VAT numbers and amounts above are invented.
 - (c) Which currencies. `doc-intake` expects two, and the contract carries
   any number. The seed holds what its data file lists (R-092; C-008,
   C008-9a).
+- (e) The ceiling of C007-22 and its code wait for amendment S-5 to SPEC.md,
+  put to the owner.
 - (d) Settled: `odoo_unreachable` and `invalid_request` are in R-091 by
   amendment S-1, approved by the owner on 2026-12-09.

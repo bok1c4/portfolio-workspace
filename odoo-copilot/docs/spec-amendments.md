@@ -58,3 +58,42 @@ is changed (D-019). Newest last.
   keys.
 - R-123 still holds as written: the audit log and indexes are in `oc_app`,
   under their own role, which the reset job's role cannot change (C008-8).
+
+## S-4: R-114 names the service, and the jobs' stated exceptions
+
+- Status: Proposed 2026-12-09, not approved
+- Raised by: the coordinating session's review of the design (finding D8).
+- Change: R-114 becomes three sentences:
+  - "The backend and the index-build job shall read and write Odoo's data
+    only through Odoo's JSON-2 API, as a user with the least rights the
+    write list or C-007 needs, and shall have no access to Odoo's
+    databases."
+  - "The reset job shall use only database-level operations on `oc_demo`
+    and `di_demo`, dropping and creating them from their templates, and
+    otherwise only JSON-2 as the seed user."
+  - "The one-time setup Job, which builds the templates, may write the API
+    keys' hashes into them by SQL."
+
+  The acceptance is unchanged, and gains: "Given the reset job's role, when
+  it tries to change a table in an Odoo database, then it is refused."
+  Also, R-121's eval entry point reads its own throwaway database directly,
+  which R-114 does not govern, because it is not the service.
+- Why: as approved, R-114 says "the system" has no access to Odoo's
+  databases. The reset must drop and create them, and the templates must
+  hold the API keys (design, ADR-0004).
+
+## S-5: A ceiling on C-007's bills per reset period
+
+- Status: Proposed 2026-12-09, not approved
+- Raised by: the coordinating session's review of C-007 (finding C1).
+- Change:
+  - **A new requirement, R-097.** "The MCP server shall create at most 300
+    bills through C-007 in one reset period of `doc-intake`'s database, and
+    shall refuse the next request with `period_limit`, writing nothing."
+    Acceptance: "Given 300 bills made since the last reset, when a valid
+    request arrives, then it is refused with `period_limit`." Verified by:
+    test.
+  - **R-091** gains the code `period_limit`.
+- Why: nothing on this path calls a model, so D-047's limits do not bound
+  it. A script through `doc-intake`'s pages could otherwise create bills
+  without bound for up to an hour.
