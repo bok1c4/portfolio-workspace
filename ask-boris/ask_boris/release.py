@@ -28,7 +28,9 @@ In this order, stopping at the first failure:
    completes the version and removes old versions (R-019, R-047).
 7. Question log: the purge, as the writer role, so a deploy removes
    entries 12 days old or more even when no question came (R-048; S-71,
-   S-72, S-73). It reads no entry.
+   S-72, S-73). It reads no entry. A failed purge is reported, by its
+   kind only, and does not fail the release: the version is complete, and
+   the daily purge and each entry's own purge keep the 14 days (S-74).
 8. Report: one line per step. Never a setting's value, an address or a
    passage's text.
 
@@ -136,9 +138,6 @@ def main(
             allow_synthetic=False,
             embed=embed,
         )
-        # 7. The question log's purge: it prints a count, never an entry.
-        with store.opened() as opened:
-            purged = opened.purge_question_log()
     except updater.MaximumReached as failure:
         return failed(f"maximum of R-019 reached: {failure}")
     except (updater.UpdateInProgress, StoreUnreachable) as failure:
@@ -149,6 +148,14 @@ def main(
     except Exception as failure:  # noqa: BLE001 - its text may hold an address
         return failed(f"{type(failure).__name__}")
 
+    # 7. The question log's purge: a count, never an entry. A failure is
+    # reported and does not hold the complete version back (S-74).
+    try:
+        with store.opened() as opened:
+            purged = f"question log entries purged: {opened.purge_question_log()}"
+    except Exception as failure:  # noqa: BLE001 - its text may hold an address
+        purged = f"question log purge failed: {type(failure).__name__}"
+
     # 8. Report.
     if not report.calls:
         say(f"index version {version}: already complete; nothing embedded")
@@ -156,7 +163,7 @@ def main(
         say(f"texts embedded: {report.embedded}")
         say(f"units used: {report.units_used:.1f}")
     say(f"versions removed: {len(report.removed)}")
-    say(f"question log entries purged: {purged}")
+    say(purged)
     say(f"index version {version}: complete")
     return DONE
 
