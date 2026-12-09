@@ -9,9 +9,11 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
   kinds and what the harness checks of each, the seeded choice of what to
   change, the mix, and the owner's audit of 5 drawn cases. In force; not
   yet checked by the harness (T-17), and no label set uses it yet (T-21).
-  Decided: the owner, in chat on 2026-12-09, answering "Approve it" to a
-  question that showed the method's exact text and version alone (D-072
-  as amended).
+  Decided: the owner, in chat on 2026-12-09, answering "Approve
+  by-construction" to a question that showed the method's exact text and
+  version alone, with no other question open (D-072 as amended). An
+  earlier "Approve it" was not counted, since another question with that
+  answer was still open.
 - Changed: docs/design.md, amendment S-25, design only: how S-23 is built.
   The label set file holds constructed cases with their kind, source and
   changed words, a construction block with method and seed, and the

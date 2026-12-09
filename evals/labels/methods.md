@@ -96,6 +96,8 @@ is missing, or if any is given on another case (R-017).
 
 Approved by the owner in the `evals` session's chat on 2026-12-09 (D-072
 as amended that day). The session showed the text of `by-construction/1`
-above, version 1, word for word, and asked about that method alone: "Do
-you approve method `by-construction/1`, version 1, exactly as shown above:
-approve, or change it first?" The owner answered: "Approve it".
+above, version 1, word for word, with no other question open, and asked
+about that method alone: "Do you approve method by-construction/1,
+version 1, exactly as shown?" The answers offered were "Approve
+by-construction" and "Change the method". The owner answered: "Approve
+by-construction".
