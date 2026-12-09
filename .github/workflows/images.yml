@@ -1,0 +1,72 @@
+# The images the stage 2 cluster runs (platform/docs/design-stage-2.md, "An
+# image from commit to cluster"; R-076, T-37). On every push to main, for
+# each image of platform/cluster/cluster.yaml: compute the tag its sources
+# give (`platformctl cluster images`), and if GitHub's registry does not have
+# that tag yet, run the image's tests and then build and push it. Argo CD
+# applies the same tag from the merged manifests at the same time; until the
+# push lands, the old pod keeps serving.
+#
+# Rules, as in gate.yml: triggers are push to main and a run by hand only;
+# the token may read the repository and write packages, nothing else; no
+# other secret; no third-party action beyond the pinned checkout and the
+# platformctl setup; nothing from the event goes into a shell command except
+# through `env:`.
+#
+# The first push of each image creates a private package; the owner makes
+# it public once (task T-42), so the cluster pulls it without a key.
+name: images
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+  packages: write
+concurrency:
+  group: images
+  cancel-in-progress: false
+
+jobs:
+  images:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup-platformctl
+      - name: Log in to GitHub's registry with the workflow's token
+        env:
+          TOKEN: ${{ github.token }}
+          ACTOR: ${{ github.actor }}
+        run: echo "$TOKEN" | docker login ghcr.io --username "$ACTOR" --password-stdin
+      - name: Test, build and push each image whose tag is new
+        env:
+          REPO_URL: ${{ github.server_url }}/${{ github.repository }}
+          SHA: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          platformctl cluster images > "$RUNNER_TEMP/images.jsonl"
+          while IFS= read -r line; do
+            name=$(echo "$line" | jq -r .name)
+            image=$(echo "$line" | jq -r .image)
+            context=$(echo "$line" | jq -r .context)
+            dockerfile=$(echo "$line" | jq -r .dockerfile)
+            test=$(echo "$line" | jq -r .test)
+            if docker manifest inspect "$image" > /dev/null 2>&1; then
+              echo "$name: $image is already in the registry"
+              continue
+            fi
+            echo "$name: testing ($test)"
+            (cd "$context" && sh -c "$test")
+            echo "$name: building $image"
+            docker build --file "$dockerfile" \
+              --label "org.opencontainers.image.source=$REPO_URL" \
+              --label "org.opencontainers.image.revision=$SHA" \
+              --tag "$image" "$context"
+            docker push "$image"
+            echo "$name: pushed $image" >> "$GITHUB_STEP_SUMMARY"
+          done < "$RUNNER_TEMP/images.jsonl"
+      - name: Log out
+        if: always()
+        run: docker logout ghcr.io
