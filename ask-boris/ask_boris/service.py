@@ -285,6 +285,10 @@ def create_app(
         writing = asyncio.get_running_loop().run_in_executor(None, write)
         await asyncio.wait({writing}, timeout=write_within)
         if not writing.done():
+            # The thread cannot be stopped: it may still write the day's row
+            # and the entry after this, so "given_up" can count a write that
+            # later succeeded. Telemetry under-counts such writes; the
+            # response is never held for them.
             writing.add_done_callback(_discard)
             _note(incoming, day_numbers="given_up")
             if entry is not None:
@@ -292,7 +296,9 @@ def create_app(
         elif writing.exception() is not None:
             _note(incoming, day_numbers="failed")
         else:
-            _note(incoming, day_numbers="written", question_log=writing.result())
+            _note(incoming, day_numbers="written")
+            if entry is not None:
+                _note(incoming, question_log=writing.result())
 
     application = Starlette(
         routes=[

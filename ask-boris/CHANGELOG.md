@@ -4,6 +4,15 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-09
 
+- Changed: three points from the coordinating session's review of T-22.
+  - The release command reports a failed question log purge by its kind
+    and still completes, instead of failing a complete version. This is
+    design amendment S-74, for the owner.
+  - A write given up at 5 seconds may still finish afterwards; a comment
+    in `ask_boris/service.py` says so, because telemetry then
+    under-counts it.
+  - With the log off, no `question_log` note is made for a question.
+  - Two test cases in `tests/test_release.py`, written first.
 - Noted: T-22 merged in pull request 341 (d43482b), switched off. GitHub
   started no workflow run for that push to `main`, so its release, which
   creates the question log's table and purge function in production, did
