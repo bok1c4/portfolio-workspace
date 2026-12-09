@@ -14,7 +14,7 @@
 
 ## Now
 
-SPEC.md is a draft for the owner: 62 requirements in the form of
+SPEC.md is a draft for the owner: 63 requirements in the form of
 ../shared/CONVENTIONS.md, written from the approved brief and from
 `odoo-copilot`'s contract files for C-007 and C-008 at version 0.3. It
 replaces a first draft of twelve requirements written the same day.
@@ -40,8 +40,12 @@ Active (D-069).
 
 - For the eval set to run: an addition to C-005 and C-010 for extracted
   fields, to agree with `evals` (OQ-021, P-004).
-- For step 1: `platform`'s confirmation that an image passes through the
-  gateway (C-009, C009-6; OQ-011).
+- For step 1, and for every read: `platform`'s confirmation that a page of
+  an invoice passes through its library as an image (C-009, C009-6;
+  OQ-011). One small image was seen answered on 2026-12-04. If it cannot,
+  scans cannot be read and the brief changes.
+- For the seed file: the form of an invented VAT number, with
+  `odoo-copilot` (OQ-026).
 - For step 2: the link from the site, in the site's slice for demos
   (D-075).
 - For step 3: C-008 Active, and the Odoo demo with this project's database

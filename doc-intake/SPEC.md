@@ -18,6 +18,11 @@ decision or answer settles yet. "Decisions for the owner" at the end lists
 them. A requirement that waits for another project says so in a "Needs"
 line.
 
+One point under every read is not fully confirmed: that a page of an
+invoice, as an image, passes through `platform`'s library and is read.
+"What this spec rests on", under "Open questions", says what was seen, what
+was not, and what follows if the answer is no.
+
 ## Scope
 
 This spec covers:
@@ -46,7 +51,7 @@ to the first step that needs it.
 | Step | What is delivered | Requirements |
 | --- | --- | --- |
 | 1 Measured in development | Documents, reading, the eval set and its result | R-001 to R-005, R-010 to R-018, R-050 to R-054, R-062 to R-066, R-071, R-075, R-077 |
-| 2 Review queue live | The review queue on the internet | R-020 to R-029, R-055 to R-057, R-060, R-061, R-070, R-072 to R-074, R-076 |
+| 2 Review queue live | The review queue on the internet | R-020 to R-029, R-055 to R-057, R-060, R-061, R-067, R-070, R-072 to R-074, R-076 |
 | 3 Drafts in Odoo | The draft vendor bill | R-006, R-030 to R-043 |
 
 ## Actors
@@ -179,9 +184,15 @@ to the first step that needs it.
   document layouts".
 - Acceptance:
   - Given the records, when they are checked, then every vendor name comes
-    from the list of invented names in this folder, and every VAT number
-    carries a country prefix that no country uses.
+    from the list of invented names in this folder, and every VAT number is
+    made by this project's generator, none copied from anywhere.
 - Verified by: test
+- Needs: the form of an invented VAT number, to settle with `odoo-copilot`
+  (OQ-026). This draft would give each a country prefix that no country
+  uses, so that it cannot be a real company's. The seed file names a real
+  two-letter country beside it (C008-9a), and whether Odoo 20.0 with the
+  demo's modules stores such a number unchanged and finds the vendor by it
+  (R-030) is not checked.
 
 #### R-006: The seed file
 
@@ -435,7 +446,11 @@ to the first step that needs it.
     it, then it shows as expired, with none of its values.
   - Given an expired item, when its acceptance is sent anyway, then it is
     refused and nothing is requested from Odoo.
+  - Given a backend restarted since the read, and nothing about the item
+    stored on a server, when an acceptance arrives 24 hours and one minute
+    after the read, then it is refused.
 - Verified by: test
+- Needs: as R-043.
 - **For the owner:** 24 hours is this draft's choice (OQ-023).
 
 ### The draft in Odoo
@@ -628,7 +643,16 @@ These apply from step 3.
     arrives, then it is refused and C-007 is not called.
   - Given an acceptance for a document other than the one the item was
     issued for, when it arrives, then it is refused.
+  - Given an issued id changed in any one character, when an acceptance
+    with it arrives, then it is refused.
+  - Given a backend restarted since the read, when each of the three is
+    tried, then each is still refused, and a true id is still accepted,
+    with nothing about any item stored on a server (R-060).
 - Verified by: test
+- Needs: a secret of the backend, so that an id can itself prove where it
+  came from, for which document and when. It is one more key of the service
+  on Railway, in `platform`'s key record, made by the owner. It is never
+  held by CI or an eval run, which use a test value.
 
 ## Quality requirements
 
@@ -689,8 +713,10 @@ These apply from step 3.
   request, measured at the backend.
 - Why: G-6. A visitor should not wait without an answer.
 - Acceptance: a read still running at 120 seconds ends as `read_failed`.
-  The median and the 95th percentile are among the operating numbers
-  (R-073).
+  While a read runs, the visitor sees that the document is being read and
+  that it can take up to two minutes, and the rest of the queue stays
+  usable. The median and the 95th percentile are among the operating
+  numbers (R-073).
 - Verified by: test, and monitoring
 - **For the owner:** 120 seconds is an estimate, not measured.
 
@@ -738,6 +764,9 @@ These apply from step 3.
   that creates the draft.
 - Why: D-049 as amended for this project.
 - Acceptance:
+  - Given a review item with corrections, when the browser is closed and
+    opened again within the item's 24 hours, then the item and its
+    corrections are still there.
   - Given an accepted, rejected or expired review item, when the browser's
     stored data is read, then it holds none of that item's values.
   - Given a created draft, when the intake database is reset, then the
@@ -800,6 +829,21 @@ These apply from step 3.
 - Acceptance:
   - Given the eval set, when its cases are listed, then each names a
     document of the fixed set.
+- Verified by: test
+
+#### R-067: The visitor is told what is kept before typing
+
+- Requirement: The system shall tell the visitor, on the review screen and
+  before the first correction can be typed, what happens to what they
+  type, and ask them to type no personal details.
+- Why: D-049. A correction is the one thing a visitor types here.
+- Acceptance:
+  - Given a review item, when it is opened, then a notice next to the
+    fields says that corrections stay in this browser for at most 24 hours,
+    that an accepted item's values go into a draft in a demo Odoo which is
+    emptied every night, and that personal details should not be typed.
+  - Given a release without step 3, when the notice is shown, then it says
+    that nothing leaves the browser.
 - Verified by: test
 
 ## Operations requirements
@@ -902,12 +946,12 @@ These apply from step 3.
 
 | Contract | Role | State | Note |
 | --- | --- | --- | --- |
-| C-001 Deployment | Consumer | Active | R-070. One project with an app and a backend is to be checked (OQ-011) |
+| C-001 Deployment | Consumer | Active | R-070. One project with an app and a backend is to be checked (OQ-011). The backend's keys: the library's, the telemetry header, C-007's key, and the secret of R-043 |
 | C-002 Telemetry | Consumer | Active | R-062, R-063, R-072, R-073. Nothing asked to change |
 | C-005 Eval run | Consumer | Active | Needs an output kind and checks for extracted fields (OQ-021, P-004). Not yet asked of `evals` beyond this proposal |
 | [C-007 Draft record creation](../odoo-copilot/contracts/c-007-draft-record-creation.md), version 0.3 | Consumer | Proposed | R-030 to R-043. This spec refers to it as it stands and asks no change. It becomes Active when this spec is approved (D-069) |
 | [C-008 Odoo demo definition](../odoo-copilot/contracts/c-008-odoo-demo-definition.md), version 0.3 | Not a party. Supplies the seed file of C008-9a | Proposed | R-006. The rounding and decimal places of C008-9 are what R-014 and R-023 follow |
-| C-009 Model access | Consumer | Active | R-016 to R-018, R-063, R-065. That an image passes through the gateway is unconfirmed by `platform` (C009-6; OQ-011) |
+| C-009 Model access | Consumer | Active | R-016 to R-018, R-063, R-065. Image input: see "What this spec rests on" (C009-6; OQ-011) |
 | C-010 Eval result | Through `evals` | Active | R-052 needs a figure per field to be published (OQ-021) |
 | C-011 Database access | Not used | Active | No consumer under R-060. If the owner chooses the second way of OQ-023, this project becomes a consumer (P-005) |
 | C-012 Published numbers | Through `platform` | Proposed, no file | R-074 (OQ-024) |
@@ -972,12 +1016,27 @@ not one that is merely weak. They are raised by a spec change the owner
 approves once the first runs are measured, and each such change gets its
 line in the disclosures (R-075).
 
+What this gate lets through: R-051 has one case for each of the three
+flags and passes at 2 of 3. So one kind of flag can fail on every run and
+the gate still passes. The published result shows each case, so it is
+visible, but it does not block. Once the first runs are measured, each
+flag kind that the reading can manage is marked must-pass in the eval set
+by the same kind of spec change.
+
 ### What one run costs
 
 Not known. Twelve reads at one or two image calls each must fit in 1,000
 units (R-053). If an image call costs about what a medium text call costs,
 about 45 units, twelve reads use about 540 to 1,080. The first run is the
 measurement (OQ-025). If it does not fit, the number of cases goes down.
+
+A run also draws on development's share of each day's allowance, about
+4,000 units, which every project's eval runs share (D-048, D-061). A run of
+`ask-boris` uses about 260 units and one of `odoo-copilot` an estimated
+720. With this project's 540 to 1,080 beside them, a day with a few merges
+across the three projects can use the share up, and the eval runs after
+that fail for lack of allowance until 00:00 UTC. Nothing in this spec
+prevents that.
 
 ### Where results are published
 
@@ -1015,7 +1074,7 @@ line names.
 | R-030 to R-043 | tests, against C-007's fake | Not built |
 | R-050 to R-054 | the eval run | Not built; waits for OQ-021 |
 | R-055 to R-057 | tests, monitoring | Not built |
-| R-060 to R-066 | tests | Not built |
+| R-060 to R-067 | tests | Not built |
 | R-070 to R-077 | tests, the gate, monitoring, review | Not built |
 
 ## Open questions
@@ -1034,12 +1093,31 @@ These are settled by the approval of this spec, or changed before it.
 - **OQ-024, the memory budget:** 192 MB (R-056).
 - **The time limit of a read:** 120 seconds (R-055).
 
+### What this spec rests on
+
+Every read sends a page as an image through `platform`'s library (C-009).
+
+- **Seen:** on 2026-12-04, in development, a call with an image through
+  the library was answered by the image model (`platform`'s
+  OPEN_QUESTIONS.md, OQ-027, the note on the first live calls).
+- **Not seen:** a full page of an invoice, at a size that can be read;
+  which forms of an image's address are accepted; what a refusal for quota
+  looks like. C-009 still marks image input as unconfirmed (C009-6).
+- **Asked of `platform`:** to confirm these with a page of a synthetic
+  invoice (OQ-011).
+- **If the answer is no:** no scan can be read. What is left is PDFs with a
+  text layer, read as text, which is less than goal G-1 of the approved
+  brief. That would be a change to the brief for the owner to decide, and
+  this spec would be cut down to it before any design. Nothing is built on
+  this point before it is confirmed.
+
 ### Other projects' agreements, which do not block approval
 
 - **OQ-021, P-004:** the addition to C-005 and C-010 for extracted fields,
   with `evals`.
-- **OQ-011:** whether an image passes through the gateway, and one project
-  with two services, with `platform`.
+- **OQ-011:** one project with two services, and one more key for the
+  backend (R-043), with `platform`.
+- **OQ-026:** the form of an invented VAT number, with `odoo-copilot`.
 - **OQ-024:** how operating numbers are published, with `platform` and
   `site`.
 - **OQ-025:** what an image call costs, measured by the first run.

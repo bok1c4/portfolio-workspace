@@ -4,8 +4,15 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-09
 
+- Changed: the draft spec after the coordinating session's review. A
+  review item's id must prove itself with nothing stored (R-029, R-043,
+  with a secret of the backend); R-067 added, the visitor is told what is
+  kept before typing; what the spec rests on for image input, and what
+  follows if it fails, is stated; R-005's VAT form waits for `odoo-copilot`
+  (OQ-026); the shared daily allowance and what the R-051 gate lets through
+  are stated; R-055 and R-061 made exact.
 - Changed: SPEC.md rewritten as a draft for the owner, in the form of
-  ../shared/CONVENTIONS.md: 62 requirements, each with one behaviour, a
+  ../shared/CONVENTIONS.md: 63 requirements, each with one behaviour, a
   "Why" and given/when/then acceptance, an eval plan with a thresholds
   table, and the interfaces checked against C-007 and C-008 version 0.3. It
   replaces the first draft below and renumbers it, which was never approved:
