@@ -1,14 +1,14 @@
 # Status: odoo-copilot
 
 - Last updated: 2026-12-09
-- Phase: Build, step 1
+- Phase: Build, step 1 (T-02 in review)
 
 | Gate | State |
 | --- | --- |
 | Brief | Approved 2026-12-09 |
 | Spec | Approved 2026-12-09 |
 | Design document | Approved 2026-12-09 (docs/design.md, ADR-0001 to ADR-0005) |
-| Code | Task T-01 written (package skeleton, `platform.yaml`, test command, fake JSON-2 server), in its pull request |
+| Code | T-01 merged in #335. T-02 JSON-2 client and probes in draft |
 | Eval set and published result | None |
 | Live deployment | None |
 
@@ -24,13 +24,33 @@ task, tests first, each task in its own pull request.
   platform OQ-090), the test command, the fake JSON-2 server, and the
   search that proves R-113.
 
+### T-02 integration fixtures
+
+- **Process health (R-042).** Set `ODOO_T02_HEALTH_URL` to the disposable
+  Odoo 20.0 HTTP origin and run `sh scripts/test.sh`. This probe checks
+  `/web/version` and `/web/health` without API keys. Passed on `20.0-20261203` (linux/amd64 image digest
+  `sha256:e5237d11009d07400a451d4365ace39a6a3dec78d97a4d6ba10fa94ade893548`)
+  against disposable PostgreSQL 16 with only Odoo's base schema initialized.
+- **Key expiry and marker access (R-042, R-114).** Use a disposable Odoo
+  20.0 database with synthetic data. Seed the ADR-0005 archived contact
+  with its reserved external ID and `ref=resetting`. Provision a
+  least-privilege backend user and two keys for that user, one still valid
+  and one known to have authenticated before its recorded expiry.
+  Supply `ODOO_T02_LIVE=1`, `ODOO_URL`, `ODOO_DATABASE_OC`,
+  `ODOO_API_KEY_OC`, `ODOO_T02_EXPIRED_KEY`, and `ODOO_T02_MARKER_ID`
+  (the contact's numeric ID in that database) through local secret
+  configuration. Credentialed checks are pending. The evidence for
+  the maximum lifetime is tracked in OQ-038.
+
 ## Next
 
-- **T-02 to T-05,** each in its own pull request. T-02 and T-03 carry the
-  checks the design promised on a real Odoo 20.0:
+- **T-02 to T-05,** each in its own pull request. #327 merged the initial
+  C-008 definition. C-008 v0.3 remains Proposed pending the approved
+  platform consumer spec. T-03 uses the approved local reset design and
+  tests role ownership and permissions on a disposable PostgreSQL fixture.
+  The remaining checks on real Odoo 20.0 are:
   - an API key's life (OQ-038);
   - the least-rights user reading the marker contact;
-  - `/web/health`;
   - Odoo running on a database its role does not own;
   - the reset role unable to change a table.
 
