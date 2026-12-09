@@ -324,7 +324,9 @@ class Fixture:
         )
 
     # -- the reset command's view --
-    def environ(self, intake_file: Path | None = None) -> dict[str, str]:
+    def environ(
+        self, intake_file: Path | None = None, seed_key: str | None = None
+    ) -> dict[str, str]:
         env = {
             "RESET_DB_HOST": "127.0.0.1",
             "RESET_DB_PORT": str(self.pg_port),
@@ -333,7 +335,7 @@ class Fixture:
             "ODOO_DB_ROLE": "odoo",
             "ODOO_FILESTORE_DIR": str(self.root / "filestore"),
             "ODOO_URL": f"http://127.0.0.1:{self.odoo_port}",
-            "ODOO_API_KEY_SEED": self.key,
+            "ODOO_API_KEY_SEED": seed_key or self.key,
         }
         if intake_file is not None:
             env["INTAKE_FILE"] = str(intake_file)
@@ -508,8 +510,8 @@ def test_r053_a_stale_known_id_is_searched_again(odoo20):
 
 def test_r066_a_refused_seed_key_stops_the_reset_before_the_drop(odoo20):
     before = marker.read(odoo20.client("oc_demo"))
-    env = dict(odoo20.environ(), ODOO_API_KEY_SEED=odoo20.expired_key)
-    s = command.settings(env)
+    # The seed user's own key, past its expiry: Odoo refuses it.
+    s = command.settings(odoo20.environ(seed_key=odoo20.expired_key))
     with (
         psycopg.connect(
             host="127.0.0.1",
