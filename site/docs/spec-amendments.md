@@ -1027,3 +1027,42 @@ before asking and on `/privacy`. Proposed, for the owner's approval:
   of `toy_store`, rpg-campaign-manager, Rootkit and fp-arena.
 - Verified by: test (page count, order, headline, links, the Fairphone statements, the entries above); the owner's
   review of the wording.
+
+## S-19: the CVs name the projects in build and the hosting used; cross-shop leaves them
+
+- Status: Approved 2026-12-09, by the owner in the site session's chat, choosing "Approve S-19", from OQ-067. cross-shop stays
+  on the site: its Work card, its page and its pin (the owner: "Keep it on the site").
+- Asked: by the owner in the CV-rework session's chat on 2026-12-09, relayed: hosting providers on the CV ("AWS, Azure
+  at university, Vercel and others"), odoo-copilot and the projects built in parallel mentioned, and cross-shop not:
+  the owner asked that the CVs not name it.
+  Applies on top of S-18. The text, version by version, and its sources are recorded in the site repository's
+  `CONTENT_REVIEW.md`.
+- What changes on the CVs:
+  - cross-shop leaves every CV, and with it Ruby from the AI CV's languages.
+  - odoo-copilot is added to the AI, backend, full-stack and web CVs, marked "In build". Its folder in the workspace is
+    the link.
+  - The AI CV gains a line, styled like "Also on GitHub" and placed after odoo-copilot: "Next in the same workspace",
+    naming doc-intake and incident-agent, each with its gate state. Backend and full stack name them inside
+    odoo-copilot's entry.
+  - Every CV's skills line for hosting and operations gains the providers the owner has used: Vercel, Heroku, Neon,
+    Supabase, Railway, Cloudflare, Firebase, Grafana Cloud and Azure (at university), as fits each version. Systems
+    changes only there.
+  - Corrected the same day, before the build, at the owner's word ("We have not used AWS directly but we would be able
+    to use it and properly set those up"): AWS is named only as where Vercel, Heroku, Neon and Supabase run ("all on
+    AWS"), never as a skill. The AI, full-stack and backend summaries say the owner sets up their projects' hosting,
+    databases and tracing and picks up a new cloud provider quickly with AI coding agents.
+  - The AI CV's Fairphone line on odoo-copilot says "now in build" instead of "planned". That is about the owner's
+    own project, not Fairphone's systems, so it is allowed (S-17).
+- Changes: R-079 as S-17 and S-18 have it.
+
+**R-079** (changed from S-18):
+
+- A CV may name a project that is not live, only marked as such ("In build"), with its gate state as the project's
+  `STATUS.md` gives it on 2026-12-09. When a project's state changes, its CV text changes only at the owner's word.
+- A CV may hold, after its projects, a line naming the projects that come next (the AI CV's "Next in the same
+  workspace"), in the style of "Also on GitHub".
+- Acceptance (added):
+  - Given any of the five, when it is read, then it names no cross-shop, and AWS only as where a platform runs.
+  - Given any entry marked "In build", when its project's `STATUS.md` of 2026-12-09 is read, then the gate states the
+    entry names are those it gives.
+- Every CV still fits one A4 page; everything else in R-079 holds.

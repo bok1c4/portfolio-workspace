@@ -4,6 +4,14 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-09
 
+- Decided: amendment S-19 approved by the owner in chat, choosing "Approve S-19";
+  OQ-067 resolved; cross-shop stays on the site ("Keep it on the site").
+  Built with S-18 in `bok1c4/prtf` pull request 69, merged at the owner's
+  word and live. Corrected before the build at the owner's word: AWS is not
+  a skill on any CV, only where the platforms used run.
+- Proposed: amendment S-19, from OQ-067: the CVs name odoo-copilot (in
+  build) and what comes next in the workspace, list the hosting providers
+  used, and drop cross-shop.
 - Decided: amendment S-18 approved by the owner in chat ("Approve S-18");
   OQ-066 resolved.
   Built in `bok1c4/prtf` pull request 69, merged at the owner's word and live.
