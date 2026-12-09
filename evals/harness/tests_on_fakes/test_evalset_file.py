@@ -135,6 +135,50 @@ class FromAFile(unittest.TestCase):
         (self.project / "platform.yaml").unlink()
         self.refused(GOOD, "platform.yaml")
 
+    def split_into_parts(self, *names: str, project: str = "example") -> None:
+        # C005-1 since S-27: one description per part, one folder down.
+        (self.project / "platform.yaml").unlink()
+        for name in names:
+            (self.project / name).mkdir(exist_ok=True)
+            (self.project / name / "platform.yaml").write_text(
+                f"schema_version: 1\nproject: {project}\nservice: {name}\n"
+                "target: railway\ntests: sh test.sh\n"
+            )
+
+    def test_r002_a_project_with_one_description_per_part_is_read(self) -> None:
+        self.split_into_parts("api", "review")
+        loaded = self.load()
+        self.assertEqual(loaded.eval_set.project, "example")
+        self.assertEqual(loaded.requirements_without_case, ("R-002",))
+
+    def test_r002_every_parts_description_must_name_the_project(self) -> None:
+        self.split_into_parts("api", "review")
+        (self.project / "review" / "platform.yaml").write_text(
+            "schema_version: 1\nproject: renamed\nservice: review\ntarget: railway\n"
+            "tests: sh test.sh\n"
+        )
+        self.refused(GOOD, "platform.yaml", "review")
+
+    def test_r002_an_eval_set_inside_a_part_is_refused_with_the_reason(self) -> None:
+        self.split_into_parts("api", "review")
+        self.file = self.project / "api" / "eval-set.yaml"
+        self.refused(GOOD, "part", "SPEC.md")
+
+    def test_r002_parts_without_the_projects_spec_make_no_project(self) -> None:
+        self.split_into_parts("api")
+        (self.project / "SPEC.md").unlink()
+        self.refused(GOOD, "platform.yaml")
+
+    def test_r002_a_description_two_folders_down_makes_no_project(self) -> None:
+        (self.project / "platform.yaml").unlink()
+        deep = self.project / "services" / "api"
+        deep.mkdir(parents=True)
+        (deep / "platform.yaml").write_text(
+            "schema_version: 1\nproject: example\nservice: api\ntarget: railway\n"
+            "tests: sh test.sh\n"
+        )
+        self.refused(GOOD, "platform.yaml")
+
     def test_r003_a_missing_file_is_refused(self) -> None:
         with self.assertRaises(EvalSetRefused):
             evalset_file.load(self.project / "evals" / "no-such-file.yaml")
