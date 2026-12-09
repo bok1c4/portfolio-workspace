@@ -162,6 +162,14 @@ owner's.
 - **OQ-034** (2026-12-09) Does the home server have the memory for stage 2 as first sized? A read-only check by the session that administers it found memory short; CPU and disk fit. Details of the machine are kept out of this repository. Options are the owner's, with `platform`'s stage 2 session. This project's share is lowered in SPEC.md R-101, to at most 2 GiB declared, by running Odoo as one threaded process.
 - **OQ-035** (2026-12-09) May the eval job keep the embeddings of the two indexes between runs, keyed by the Odoo version and the documentation's commit? Each run starts with a throwaway Postgres (SPEC.md R-135), so without a cache every run pays about 450 units of the shared 4,000 a day. Raised by `evals`; a cache across runs is `platform`'s to allow (its proposed `eval_cache` field in C-001).
 - **OQ-036** (2026-12-09) Where does the production build of the indexes run (SPEC.md R-126)? `platform`'s proposed `promote` job (its OQ-088) offers a deploy-time step in CI. But this build reads the running Odoo and writes the cluster's Postgres, and neither is reachable from CI, since Odoo is never published (R-120). The project session's proposal is a job on the cluster, run after a promoted version is applied, with the sealed production key and the stated maximum. For `platform`'s stage 2 design.
+  Note (2026-12-09): `platform`'s stage 2 session agreed. Its OQ-088, points (f) to (j), proposed and not approved, has the following:
+  - `promote` only builds the image and moves the ref;
+  - the index build is a job on the cluster, named after the image's tag, run once per promoted version, waiting for Odoo, not retried;
+  - its outcome is shown in Argo CD, telemetry and an alert;
+  - 384 MiB, which this project confirms;
+  - the sealed production key and this project's writer role.
+
+  SPEC.md R-126 now states the hash-skip and the count before starting, and R-129 that a new version serves with the previous index.
 
 ## Resolved
 

@@ -910,17 +910,18 @@ what the setup guide describes (G-5).
 #### R-101: Memory
 
 - Requirement: Each container this project runs shall have a stated memory
-  limit. Together, all of the project's containers shall declare at most
-  2 GiB:
-  - Odoo;
-  - its Postgres;
-  - the backend and MCP server;
-  - the reset job.
+  limit:
+  - **The long-running containers** together, at most 1,792 MiB: Odoo as
+    one threaded process, its Postgres, and the backend with the MCP
+    server.
+  - **The reset job and the index-build job,** at most 384 MiB each.
 - Acceptance: the limits are in C-008. Measured use is published.
 - Verified by: monitoring
-- **Confirmed by the owner** on 2026-12-09 ("Looks right"): 2 GiB, which needs Odoo to run as one threaded process
-  rather than with 2 workers. The home server's memory is short for stage 2
-  as first sized (OQ-034).
+- **Confirmed by the owner** on 2026-12-09 ("Looks right"): 2 GiB in total,
+  with Odoo as one threaded process. The home server's memory is short for
+  stage 2 as first sized (OQ-034). The split above keeps the long-running
+  share under that total. `platform` counts everything together under
+  8 GiB (its OQ-088 (i)).
 
 #### R-102: Operating numbers
 
@@ -1109,18 +1110,45 @@ requirements.
 
 #### R-126: Building the production indexes has a stated maximum
 
-- Requirement: Building the indexes in production shall state its maximum
-  in model units before it starts, and stop when it reaches it.
-- Why: the coordinating session's condition 4; D-048.
+- Requirement: Building the indexes in production shall embed only texts
+  whose hash is not already in the index. It shall count the units needed
+  before it starts, refuse to start when they exceed its stated maximum,
+  and stop if it reaches the maximum.
+- Why: the coordinating session's condition 4; D-048. The hash-skip makes a
+  repeat build of unchanged texts cost nothing.
 - Acceptance:
-  - Given a maximum lower than a full build needs, when the build runs,
-    then it stops at the maximum and the service keeps the previous index.
+  - Given an index already built from the same texts, when the build runs
+    again, then it embeds nothing and uses no units.
+  - Given a maximum lower than the build needs, when the build is about to
+    start, then it refuses and the previous index stays.
 - Verified by: test
-- Where it runs: on the cluster, as a job after a promoted version is
-  applied, with the sealed production key. The build reads the running
-  Odoo (R-031) and writes the cluster's Postgres (R-123), and neither can be
-  reached from CI. So `platform`'s proposed `promote` job runs no
-  deploy-time step for this project (OQ-036).
+- Where it runs, proposed by `platform` and not approved (its OQ-088,
+  points (f) to (j), answering OQ-036):
+  - **The job:** a job on the cluster named after the promoted image's tag.
+    It runs once per promoted version, after the services, waits for Odoo,
+    and is not retried. `promote` runs no deploy-time step for this
+    project.
+  - **Limits:** the gateway's cap and production's share, besides this
+    requirement's maximum.
+  - **Outcome:** built, capped or failed. It shows as the application's
+    health, as a span with the units used, and as an alert to the owner on
+    capped or failed.
+  - **Keys and network:** the sealed production gateway key and this
+    project's database writer role. It reaches only Odoo, its Postgres and
+    the gateway.
+  - **Memory:** a limit of 384 MiB, which this project confirms (R-101).
+
+#### R-129: A new version serves with the previous index
+
+- Requirement: When the production index build stops at its maximum or
+  fails, the new version shall serve with the previous index, provided that
+  index was built for the same Odoo version (R-034).
+- Why: `platform`'s OQ-088 (g).
+- Acceptance:
+  - Given a build that failed after a new version was applied, when a
+    question is asked, then it is answered with the previous index, and
+    readiness answers "ready".
+- Verified by: test
 
 #### R-127: Readiness
 
@@ -1473,7 +1501,7 @@ line names. The eval cases are listed under "The cases".
 | R-080 to R-096 | tests | Not built |
 | R-100 to R-104 | eval run, monitoring, tests | Not built |
 | R-110 to R-115 | tests | Not built |
-| R-120 to R-128 | tests | Not built |
+| R-120 to R-129 | tests | Not built |
 | R-130 to R-142 | tests, and the eval run for R-142 | Not built |
 
 ## Open questions
