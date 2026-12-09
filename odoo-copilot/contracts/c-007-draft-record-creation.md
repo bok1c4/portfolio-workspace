@@ -173,7 +173,7 @@ error means the call did not reach the tool.
   | `not_approved` | `acceptance` is missing or incomplete |
   | `duplicate_key` | The key was used before with different content (C007-15) |
   | `timeout` | The call could not finish in 30 seconds (C007-17) |
-  | `odoo_unreachable` | Odoo cannot be reached now |
+  | `odoo_unreachable` | Odoo cannot be reached now. **Not in force** until amendment S-1 to SPEC.md R-091 is approved by the owner; pending (d) |
 
 - **C007-15** A request whose `idempotency_key` the server has seen, with
   the same content, gets the first result again, with `"created": false`.
@@ -245,5 +245,7 @@ The names, VAT numbers and amounts above are invented.
 - (b) The fake's location and start command (C007-20).
 - (c) Whether `doc-intake` needs bills in more than one currency. The seed
   holds what its data file lists (R-092).
-- (d) `odoo_unreachable` (C007-14) is not yet in SPEC.md R-091's list of
-  codes. A spec amendment adds it; until then R-091's list is what is built.
+- (d) `odoo_unreachable` (C007-14) is beyond the approved spec. Amendment
+  S-1, adding it to R-091's list, is put to the owner with this contract.
+  Until the owner approves it, the code is not in force and R-091's list is
+  what is built.
