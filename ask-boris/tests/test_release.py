@@ -428,3 +428,37 @@ def test_r048_s71_the_release_purges_the_question_log_and_says_how_many(project)
     assert status == 0, err
     assert "release: question log entries purged: 1" in out
     assert store.logged_questions(since=hour - timedelta(days=30)) == []
+
+
+class PurgeFailingStore(WriterStore):
+    """The writer's store, whose question log purge fails."""
+
+    def __init__(self, error: Exception) -> None:
+        super().__init__()
+        self.error = error
+
+    def purge_question_log(self) -> int:
+        raise self.error
+
+
+@pytest.mark.parametrize(
+    "error",
+    [
+        StoreUnreachable("the database cannot be reached"),
+        RuntimeError(f"could not reach {WRITER}"),
+    ],
+    ids=["unreachable", "unexpected"],
+)
+def test_r048_s74_a_failed_purge_is_reported_and_the_release_still_completes(project, error):
+    # S-74: the daily purge and each entry's own purge keep the 14 days; a
+    # failed purge here must not hold a complete version back.
+    github = _github_with()
+    version = _recorded_version(github)
+    _record(project, version)
+    store = PurgeFailingStore(error)
+    status, out, err, opener, embed = _run(project, github=github, opener=Opener(store))
+    assert status == 0, err
+    assert store.version_is_complete(version)
+    assert f"release: index version {version}: complete" in out
+    assert f"release: question log purge failed: {type(error).__name__}" in out + err
+    assert "made-up-secret" not in out + err and "db.invalid" not in out + err
