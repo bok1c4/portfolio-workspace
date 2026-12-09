@@ -1,9 +1,12 @@
 # Brief: ask-boris
 
 - Status: Approved 2026-12-04
-- Last updated: 2026-12-04
+- Last updated: 2026-12-09
 - Amended: 2026-12-04, the last entry under "Open questions" now states the
   owner's answer to OQ-028, given in chat after the approval
+- Amended: 2026-12-09, with spec amendment S-70, approved by the owner in
+  chat ("Approve both"): a short question log in production. It changes
+  "Out of scope", "Constraints" and "Cross-project decisions"
 
 Written by the `ask-boris` project session on 2026-12-04 from the decisions in
 ../shared/DECISIONS.md and from the owner's answers in chat that day, which
@@ -109,8 +112,10 @@ which each source is handed over is open (OQ-017).
 - The choice of model, the gateway, the limits and their counting.
   `platform` owns them (C-009).
 - Accounts or sign-in for visitors.
-- Keeping questions, answers or conversations on the server, in any form
-  (D-049). No history across visits, and no analysis of what visitors asked.
+- Keeping conversations, or any history across visits. Questions and
+  answers are kept only in the short question log the owner reads to check
+  answers. It is never tied to a visitor, and it is not analysed beyond
+  that check (D-049, as amended; SPEC.md R-048).
 - Acting on a visitor's behalf: no sending of messages, no scheduling, no
   contact form.
 - Guessing personal facts, or stating pay unless the profile states it.
@@ -138,9 +143,11 @@ From shared decisions:
   free allowance (D-047, D-048). A follow-up is a question. What the visitor
   is told when a limit is reached or no model has capacity is this project's
   to word.
-- **No stored text in production.** No question or answer text is stored
-  anywhere, in a database, a log or telemetry, and the visitor's address is
-  never logged or kept by this project (D-047, D-049).
+- **Little stored text in production.** Question and answer text is stored
+  only in the question log: for 14 days, read only by the owner, and only
+  while the site's page tells visitors so. It is never in a log or
+  telemetry. The visitor's address is never logged or kept by this project
+  (D-047, D-049).
 - **Hosting.** The backend runs on Railway, sleeps when idle, keeps nothing
   on its own disk, and has a stated memory budget that is measured and
   published (D-002, D-041). A first question after a quiet period is
@@ -221,6 +228,7 @@ Full text in ../shared/DECISIONS.md; interfaces in ../shared/CONTRACTS.md
 - Free models behind platform's library, by label, with the per-visitor and
   daily limits (D-003, D-025 to D-028, D-042, D-043, D-047, D-048, D-050,
   D-052, D-053).
-- No prompt or answer text stored in production (D-049).
+- No prompt or answer text stored in production, except the question log
+  (D-049, as amended).
 - Hosting on Railway under its rules, with the database on Supabase owned by
   `platform` (D-002, D-041, D-054), within the budget (D-020, D-044).

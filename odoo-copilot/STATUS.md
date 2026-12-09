@@ -1,51 +1,60 @@
 # Status: odoo-copilot
 
 - Last updated: 2026-12-09
-- Phase: Design
+- Phase: Build, step 1
 
 | Gate | State |
 | --- | --- |
 | Brief | Approved 2026-12-09 |
 | Spec | Approved 2026-12-09 |
-| Design document | Not started (blocked on approved spec) |
-| Code | None (blocked on approved design document) |
+| Design document | Approved 2026-12-09 (docs/design.md, ADR-0001 to ADR-0005) |
+| Code | Task T-01 written (package skeleton, `platform.yaml`, test command, fake JSON-2 server), in its pull request |
 | Eval set and published result | None |
 | Live deployment | None |
 
 ## Now
 
-BRIEF.md was approved by the owner on 2026-12-09, in the coordinating
-session's chat ("Yes, approve it"). The approval also answered OQ-020 and the
-first part of OQ-029.
+The owner let this project into the build phase on 2026-12-09, in the
+coordinating session's chat ("Yes, merge all three, and odoo-copilot may
+enter build"). D-022 records it. Building follows `docs/design.md` task by
+task, tests first, each task in its own pull request.
 
-SPEC.md approved by the owner on 2026-12-09, in this project's chat
-("Approve the spec"). The owner chose the stage 2 cluster for the backend and
-its data (OQ-019, OQ-021), and one approval step for `doc-intake` (OQ-026).
-
-Groundwork done for the spec, recorded in OPEN_QUESTIONS.md:
-- **Checked:** Odoo 20.0 and its JSON-2 API (OQ-018); the documentation's
-  licence (OQ-023).
-- **`platform`'s answer** on running Odoo in the eval job (OQ-030).
-- **First answers from other projects:** `evals` on scoring (OQ-027) and
-  `doc-intake` on C-007 (OQ-026). Neither is agreed yet.
+- **T-01** adds the package `odoo_copilot` with its configuration (R-042),
+  `platform.yaml` with the target `none` (C-001 has no cluster target yet,
+  platform OQ-090), the test command, the fake JSON-2 server, and the
+  search that proves R-113.
 
 ## Next
 
-- **Write the files of C-007 and C-008,** as the spec's Interfaces table
-  says, and agree them with `doc-intake` and `platform`.
-- **Write `docs/design.md`.** It is approved by the owner before any code.
+- **T-02 to T-05,** each in its own pull request. T-02 and T-03 carry the
+  checks the design promised on a real Odoo 20.0:
+  - an API key's life (OQ-038);
+  - the least-rights user reading the marker contact;
+  - `/web/health`;
+  - Odoo running on a database its role does not own;
+  - the reset role unable to change a table.
+
+  If one fails, the owner gets the amendment before anything works around
+  it.
+- **T-06** waits for `evals`' S-24, approved by the owner, and for the
+  install step that pulls this project's images.
+- **C-007 (version 0.3) and C-008 (version 0.3)** are in `contracts/`,
+  located in the shared register, and Proposed. Each becomes Active when its
+  consumer's approved spec refers to it: `doc-intake`'s for C-007,
+  `platform`'s for C-008 (D-069).
 - **Other projects' approvals the spec depends on:**
   - `evals`' S-24 (OQ-027);
-  - `platform`'s cluster contract, OQ-088 and the gate's time limits
-    (R-124, R-130);
+  - `platform`'s cluster contract, OQ-088 and OQ-090 (R-124, task T-15).
+    The gate's time limits are met (`platform` pull request 329);
   - C-013's origin;
   - the home server's memory (OQ-034);
   - an embedding cache (OQ-035).
 
 ## Blocked on
 
-- **The build:** D-022. At most two projects besides `platform` are in the
-  build phase, and three are in it as a stated exception. Brief, spec and
-  design may go ahead.
-- **The live demo:** the stage 2 cluster, set up from 2026-12-09 (D-024),
-  and C-008.
+- **T-06, the eval set:** `evals`' S-24.
+- **T-15 and the live demo:** `platform`'s stage 2 work (OQ-088, OQ-090),
+  the stage 2 cluster, set up from 2026-12-09 (D-024), and C-008.
+- **Within the build:** no key is made by a session, nothing is deployed,
+  and nothing runs on the home server. Model calls in development go only
+  through `platform`'s library.

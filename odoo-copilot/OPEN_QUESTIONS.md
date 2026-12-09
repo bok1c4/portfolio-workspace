@@ -105,7 +105,6 @@ owner's.
 
   The owner answered "Looks right" to the new table of 34 cases, in this chat on 2026-12-09.
   `platform` answered on images and time: images pinned by digest and pulled in the no-key install step, and the eval step and job raised to 45 and 60 minutes at the owner's word (SPEC.md R-130).
-- **OQ-028** (2026-12-09) Which parts of this project are written in Go and which in Python? D-001 says Go for services outside the AI layer. D-053 makes platform's model library Python only. Odoo itself is Python. For the design.
 - **OQ-029** (2026-12-09, raised in the coordinating session's review) What does one visitor's writing show to the next? There is one shared database. A visitor can create and edit records and import an uploaded file. G-1 answers every later visitor from live data, and a public page lists recent actions. So text one visitor types or uploads can be read by others until the reset. That text may be personal data or abuse.
   Open:
   - whether the public page of recent actions shows written values at all. The recommendation of the project session and the coordinating session is never;
@@ -119,6 +118,17 @@ owner's.
   Note (2026-12-09): the owner answered "Looks right" to names instead of links (SPEC.md R-002), in this chat on 2026-12-09. It holds once the spec is approved.
 - **OQ-034** (2026-12-09) Does the home server have the memory for stage 2 as first sized? A read-only check by the session that administers it found memory short; CPU and disk fit. Details of the machine are kept out of this repository. Options are the owner's, with `platform`'s stage 2 session. This project's share is lowered in SPEC.md R-101, to at most 2 GiB declared, by running Odoo as one threaded process.
 - **OQ-035** (2026-12-09) May the eval job keep the embeddings of the two indexes between runs, keyed by the Odoo version and the documentation's commit? Each run starts with a throwaway Postgres (SPEC.md R-135), so without a cache every run pays about 450 units of the shared 4,000 a day. Raised by `evals`; a cache across runs is `platform`'s to allow (its proposed `eval_cache` field in C-001).
+  Note (2026-12-09): `platform`'s answer, relayed by the coordinating session. Yes in principle, through one optional C-001 field, for example `cache`: a folder under the project, keyed by the files whose contents it depends on.
+  - **When:** restored before the project's command in the tests and eval jobs, and saved only from `main` after a passing run. Pull requests read `main`'s cache and never write it.
+  - **What it would hold:** both the Odoo database dump and the embeddings.
+  - **Conditions:**
+    - the key names everything the content depends on: the embedding model, the chunking code, the Odoo version and the docs commit;
+    - no key and no production data in the cache;
+    - `max_units` stays 450, as without a cache;
+    - the eval result says whether the cache was hit.
+  - **What it takes:** an ADR, the owner's acceptance in `platform`'s chat, and every C-001 consumer's agreement. This project's measured cold start and units are its evidence.
+
+  Until then the design works with no cache.
 - **OQ-036** (2026-12-09) Where does the production build of the indexes run (SPEC.md R-126)? `platform`'s proposed `promote` job (its OQ-088) offers a deploy-time step in CI. But this build reads the running Odoo and writes the cluster's Postgres, and neither is reachable from CI, since Odoo is never published (R-120). The project session's proposal is a job on the cluster, run after a promoted version is applied, with the sealed production key and the stated maximum. For `platform`'s stage 2 design.
   Note (2026-12-09): `platform`'s stage 2 session agreed. Its OQ-088, points (f) to (j), proposed and not approved, has the following:
   - `promote` only builds the image and moves the ref;
@@ -128,7 +138,15 @@ owner's.
   - the sealed production key and this project's writer role.
 
   SPEC.md R-126 now states the hash-skip and the count before starting, and R-129 that a new version serves with the previous index.
+- **OQ-037** (raised 2026-12-09, answered 2026-12-09) Where do the integration tests against a real Odoo 20.0 run (docs/design.md, "Test strategy")? Either in the gate's tests job, which then starts Odoo with Docker and needs more time, as `platform`'s `test-database.sh` does for Postgres, or only on the owner's machine and in the eval job's start-up. For `platform` and the owner, with the design.
 
+  Answer (2026-12-09): `platform`'s, relayed by the coordinating session. Allowed in the gate's tests job, with no contract change.
+  - **The job:** runs on every pull request and push touching the project, on `ubuntu-latest` with Docker, with no environment, no key and a read-only token, for 20 minutes, running C-001's tests command.
+  - **Conditions:** those of OQ-030 apply.
+  - **Advice:** a small set of integration tests there for the paths that talk to Odoo, and the rest at the eval script's start-up. A cold start of 5 to 13 minutes may not fit 20 minutes. `platform` would raise the limit to 30 minutes for every project only once the need is measured, at the owner's word.
+
+  The design follows that advice.
+- **OQ-038** (raised 2026-12-09) How long may an API key live on Odoo 20.0, and what does a call with an expired key answer? Odoo's external API documentation for 20.0, read on 2026-12-09 for task T-01's fake JSON-2 server, says a key lasts at most three months. If so, the backend's two keys and the seed user's key are renewed at least every three months: the owner makes new keys and their hashes, and the setup Job rebuilds the templates (ADR-0004). The expiry alert warns 15 days ahead (docs/design.md, "Deployment and operations"). Task T-02 checks it against a real Odoo 20.0, with what Odoo stores for a key's expiry. If the limit holds, the owner's renewal is written into the design. If a key cannot be restored into a template as ADR-0004 assumes, the owner gets the amendment first.
 ## Resolved
 
 - **OQ-001** (raised 2026-12-03, resolved 2026-12-09) What are the non-goals of this project? None were stated at initialization.
@@ -284,6 +302,9 @@ owner's.
 
   `doc-intake`'s agreement stays informal until its own spec exists, so C-007 stays Proposed (D-069).
   Answer: what C-007 carries is in SPEC.md R-080 to R-096, from `doc-intake`'s two answers. On approval, the owner answered in this chat on 2026-12-09: "One step". The question put was whether `doc-intake`'s reviewer's acceptance counts as the approval to create the draft bill, with this server still refusing a request without it, limiting `doc-intake`'s key to that tool, and logging the acceptance as the approval; or whether a second approval screen is shown. `doc-intake`'s OQ-017 is the same question on its side, for the coordinating session to route.
+- **OQ-028** (raised 2026-12-09, resolved 2026-12-09) Which parts of this project are written in Go and which in Python? D-001 says Go for services outside the AI layer. D-053 makes platform's model library Python only. Odoo itself is Python. For the design.
+  Note (2026-12-09): docs/design.md proposes one Python service for the agent and the MCP server, and Python for the reset job (ADR-0001, Proposed). The chat app is TypeScript. It is answered when the design is approved.
+  Answer: one Python service for the agent and the MCP server, Python for the reset job and the generator, TypeScript for the chat app (ADR-0001). D-001 is read as not applying, because the service is in the AI layer. The owner approved this with the design: "approve the design", 2026-12-09.
 - **OQ-030** (raised 2026-12-09 in the coordinating session's review, resolved 2026-12-09) Can platform's gate start an Odoo and its Postgres for this project's eval job? It would have to fit within the job's time and the eval run's limits (D-061). Step 1 of the order of delivery runs the eval set against an Odoo started inside the CI job. The gate's workflow is `platform`'s (D-055), and today it starts no service for a project; C-001 and C-005 say nothing about one. A request to `platform` at spec time, as OQ-027 is to `evals`.
   Answer: `platform`'s answer, relayed by the coordinating session on 2026-12-09. Nothing is built or agreed yet.
   - **How it fits.** It fits the gate as built, with no change to C-001, if this project's own `prepare` or eval command starts Odoo and Postgres itself. It runs them with `docker run` on the runner, waits for Odoo's health address, loads the seed, runs the cases and stops them. The gate need not know. `platform`'s `test-database.sh` does the same for a throwaway Postgres.
@@ -319,11 +340,11 @@ owner's.
   - **What other visitors see.** The public page of recent actions never shows written values. What limits a visitor's writes follows OQ-029.
 
   Reason: the agent writes into Odoo what a visitor asks it to, and other visitors read the same database. The owner chose an audit log that outlives the reset (OQ-006). D-049 as worded forbids storing any prompt or answer text in production, and its amendment of 2026-12-08 covers only `doc-intake`, where no visitor uploads anything. The owner answered OQ-020 and the first part of OQ-029 on 2026-12-09. The limits on a visitor's writes, the rest of OQ-029, follow in the spec.
-  Status: Proposed
+  Status: Applied 2026-12-09
 - **P-002** (2026-12-09) File: DECISIONS.md, and CONTRACTS.md when the site specifies its slice for demos
   Change: record that `odoo-copilot` owns its chat UI as its own app, and that the site links to it and shows its eval page, as D-075 records for `doc-intake`. Where the app is hosted is left to this project's OQ-019. Showing the demo as offline when the cluster cannot be reached follows D-036. C-013, the health address the site checks, is Proposed and not yet defined. How the app itself says so is this project's OQ-031.
   Reason: OQ-007. The root CLAUDE.md says the site hosts each project's demo; ARCHITECTURE.md already says the site links to the chat UI.
-  Status: Proposed
+  Status: Applied 2026-12-09
 - **P-003** (2026-12-09) File: CONTRACTS.md (C-008)
   Change: note in C-008's entry what the demo definition will hold, so `platform`'s stage 2 design can plan the Odoo demo:
   - the newest stable Community release (OQ-003, OQ-018);
@@ -347,12 +368,16 @@ owner's.
   - confirmation that the data may be lost without a backup.
 
   These go into C-008's file with this project's spec.
-  Status: Proposed
+  Status: Applied 2026-12-09
 - **P-004** (2026-12-09) File: ARCHITECTURE.md
   Change: in "A write into Odoo", say that in the public demo the approver is the visitor (OQ-005). Say that the audit log entry is kept for 30 days across resets (OQ-006). Under "How they connect", say that this project offers no public MCP endpoint in this version (OQ-008).
   Reason: the diagram leaves the approver unnamed. Whether `doc-intake`'s reviewer and this approval are one step stays open (OQ-026).
-  Status: Proposed
+  Status: Applied 2026-12-09
 - **P-005** (2026-12-09) File: ARCHITECTURE.md
   Change: in "A write into Odoo", replace "Whether the reviewer and the approver are the same person or the same step is an open question" with: for `doc-intake`, the reviewer's acceptance is the approval. There is one step for the person. `odoo-copilot` refuses a request without it and records it in the audit log as the approval. The diagram's "Ask approval for the write" and "Approve" steps then fall away for `doc-intake`'s path.
   Reason: the owner's answer to OQ-026, "One step", 2026-12-09.
-  Status: Proposed
+  Status: Applied 2026-12-09
+- **P-006** (2026-12-09) File: CONTRACTS.md
+  Change: give C-007 and C-008 their schema locations, `odoo-copilot/contracts/c-007-draft-record-creation.md` and `odoo-copilot/contracts/c-008-odoo-demo-definition.md`, both at version 0.1 and still Proposed. They come in two pull requests, one for each contract. C-007 becomes Active when `doc-intake`'s approved spec refers to it, and C-008 when `platform`'s does (D-069). Note under C-008 that `odoo-copilot`'s own services are described elsewhere, by a `cluster` target in C-001 if that is settled (platform OQ-090).
+  Reason: the owner's word, "start the C-007 and C-008 contract files", 2026-12-09. SPEC.md's Interfaces table says the files come with the spec's approval.
+  Status: Applied 2026-12-09, by the coordinating session (workspace pull request 333), with both contracts at version 0.3

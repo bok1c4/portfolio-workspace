@@ -35,6 +35,12 @@ owner in chat, with ADR-0007. Build tasks T-29 to T-35.
 Waiting before parts of the build:
 - T-33, rest: R-078 rules 4 and 5 (decoration, the shell's commands).
 
+Done on 2026-12-09 in `bok1c4/prtf`: amendment S-17, five CVs (pull request
+66, merged at the owner's word and live). The AI and forward deployed one is
+at `/resume`, the other four at `/resume/<name>`, and each is printed at build
+to a one-page PDF; the build fails if one runs over. The hero and the page
+title follow the AI CV, and the CVs' counts line is recounted at each build.
+
 Done on 2026-12-09: T-28, the first monthly cost check (R-059), at the
 owner's word ("run the T-28 cost check"). Vercel's usage page: the Hobby plan,
 which has no billing cycle and no charge, no limit reached; Fast Data
@@ -45,7 +51,7 @@ under 30. CI: `bok1c4/prtf` is public, so its Actions minutes cost nothing.
 No other provider: the fonts are in the repository since pull request 57.
 Found during it: the timer (R-020) had stopped at 11:32 UTC, since T-29
 made its script import a package its job does not install; fixed in pull
-request 65, open.
+request 65, merged at the owner's word and live.
 
 Done on 2026-12-09 in `bok1c4/prtf`: amendment S-15, the hero tells visitors
 that the agent exists and links to `/ask`, and ask-boris's card links to it

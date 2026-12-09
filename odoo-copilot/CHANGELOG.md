@@ -4,6 +4,46 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-09
 
+- Added: task T-01. The package `odoo_copilot` with `config` (R-042), the
+  project description `platform.yaml` (target `none`), `pyproject.toml`,
+  `requirements-test.lock`, `scripts/test.sh`, the fake JSON-2 server
+  `tests/fake_odoo.py`, and tests naming R-042, R-113, R-114, R-115 and
+  R-124. OQ-038 raised.
+- Decided: the owner let this project into the build phase under D-022
+  ("Yes, merge all three, and odoo-copilot may enter build"), in the
+  coordinating session's chat. P-006 applied by the coordinating session
+  (workspace pull request 333).
+- Decided: `docs/design.md` and ADR-0001 to ADR-0005 approved by the owner
+  ("approve the design"). The ADRs are Accepted. OQ-028 is resolved.
+- Added: `docs/design.md` and ADR-0001 to ADR-0005, a draft, not approved.
+  OQ-037 raised.
+- Added: `contracts/c-008-odoo-demo-definition.md`, version 0.3, Proposed,
+  in its own pull request, after `platform` stage 2's checks.
+- Decided: spec amendments S-4 (R-114 for the service, with the reset and
+  setup Jobs' exceptions) and S-5 (R-097, at most 300 C-007 bills per reset
+  period, `period_limit`) approved by the owner ("Approve S-4 and S-5").
+  SPEC.md and C-007 follow.
+- Changed: C-007 to version 0.3: a ceiling of 300 bills per reset period
+  (pending S-5), and `validation_error` scrubbed.
+- Added: spec amendments S-4 (R-114 names the service and the jobs'
+  exceptions) and S-5 (the C-007 ceiling), proposed to the owner.
+- Decided: spec amendment S-3 (R-122: two namespaces, `odoo-copilot` and
+  `odoo`, and the backend's narrow right in `odoo`) approved by the owner
+  ("Approve S-3"). SPEC.md follows.
+- Decided: spec amendments S-1 (R-091 gains `odoo_unreachable` and
+  `invalid_request`) and S-2 (R-133: this repository's images by tree tag)
+  approved, and the backend's address `copilot.bok1c4.com` confirmed, by the
+  owner ("Yes to all three"). SPEC.md and C-007 follow.
+- Changed: C-007 to version 0.2 after `doc-intake`'s check.
+- Added: `docs/spec-amendments.md` with S-1 (two refusal codes for R-091)
+  and S-2 (this repository's images by tree tag, R-133), both proposed to
+  the owner.
+- Added: `contracts/c-007-draft-record-creation.md`, version 0.1, Proposed,
+  at the owner's word ("start the C-007 and C-008 contract files"). C-008
+  follows in its own pull request. P-006 proposes their locations in the
+  register.
+- Changed: P-001 to P-005 marked Applied, as the coordinating session made
+  them in `shared/` on 2026-12-09.
 - Decided: SPEC.md approved by the owner on 2026-12-09, in this project's
   chat ("Approve the spec").
 - Changed: SPEC.md revised after the reviews of `doc-intake`, `evals`,
