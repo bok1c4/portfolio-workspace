@@ -399,10 +399,16 @@ On 2026-12-05 the limits of `probe` were set to 500 MB of memory and
 0.5 vCPU, the lowest steps Railway offers (Settings, "Replica Limits"),
 at the owner's word.
 
-Not to be created yet: a service for `ask-boris`. Once its description is
-on `main` the plan lists a service `api`, but it is created only when
-that project's eval plan has reached stage B (`ask-boris` R-039, D-068;
-OQ-065 (a)). The plan itself cannot say so.
+Done on 2026-12-09 for `ask-boris`'s service `api`, at the owner's word
+("Yes, create it", then "Yes, connect it"), the same way: created empty
+first, so it held its keys and settings before anything deployed; then
+connected to `main` with every setting below read back from Railway's
+list of changes. Its root folder is `/` and its Dockerfile path
+`/ask-boris/Dockerfile` (ADR-0009). Public address:
+`https://api-production-88869665.up.railway.app`, port 8080. The daily
+`railway verify` (run 48219791733) found it matches its plan. Its replica
+limits are still Railway's defaults; the probe's were lowered at the
+owner's word.
 
 Run `platformctl railway plan` and set each Railway service exactly as it
 prints. This is the one place a setting is typed by hand rather than taken
@@ -423,6 +429,16 @@ For each service:
   ADR-0004, design "Deploy").
 - [ ] No database and no volume is attached to any service (R-027, D-041).
   Done when the account lists none.
+- [ ] The service's settings, which are not keys, for a service that
+  calls models through platform's library and sends telemetry:
+  `PLATFORM_ENVIRONMENT` (`production`), `PLATFORM_GATEWAY_URL`,
+  `PLATFORM_COUNT_STORE_URL`, `OTEL_EXPORTER_OTLP_ENDPOINT` and
+  `OTEL_EXPORTER_OTLP_PROTOCOL`, with the production values the gate's
+  `release` job uses (`.github/workflows/gate.yml`). Neither `railway plan`
+  nor `keys check` names them, so nothing checks them but the service's
+  own start: `ask-boris` refuses to start without `PLATFORM_ENVIRONMENT`
+  (its first deploy on 2026-12-09 crashed so until they were added). Done
+  when the service answers its ready check.
 
 Confirmed, T-03: Railway's API shows sleeping, volumes, watch paths and
 "Wait for CI" to the repository's key (2026-12-05), and "Wait for CI" does
