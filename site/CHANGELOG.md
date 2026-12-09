@@ -4,6 +4,9 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-09
 
+- Proposed: amendment S-15, from OQ-063: a line in the hero, with a link to
+  `/ask`, says an agent answers questions about the owner's work, and
+  ask-boris's card in Work links to `/ask`; wording for the owner.
 - Decided: amendment S-12 approved by the owner in chat ("Approve S-12");
   OQ-060 resolved; written into SPEC.md (R-050 changed, R-082 added).
 - Proposed: amendment S-12, from OQ-060: the "Ask" page shows the seconds
