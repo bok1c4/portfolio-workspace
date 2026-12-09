@@ -829,7 +829,6 @@ shows (R-019). Task T-36, built in `bok1c4/prtf` pull request 46.
   - Given `ask-boris`, when its page is read, then the first part links to `/ask`, and the page has no other part than
     the six of R-077.
   - Given any other project, when its page is read, then it has no such link (R-008).
-- Verified by: test.
 
 ## S-14: the site reads C-006 at version 1.0
 
@@ -851,3 +850,39 @@ shows (R-019). Task T-36, built in `bok1c4/prtf` pull request 46.
 
 **The site's agreement to C-006** (changed): it is to version 1.0. Point 6, waiting times, is settled by version 1.0's
 C006-4; the other six points stay settled as written.
+
+## S-15: the home page tells a visitor that the agent exists
+
+- Status: Approved 2026-12-09, by the owner in the site session's chat ("Approve S-15"), with the proposed wording,
+  from OQ-063.
+- Asked: the owner, in the coordinating session's chat on 2026-12-09, relayed: "make sure to spin up in other session
+  that we want actually on the bok1c4.com to not only have the reference of ask in navbar but also for visitors to let
+  them know that agent exists." Chosen by the owner in the site session's chat the same day, from three forms: "Hero
+  line + card link" (not a line on the hero alone, and not a block on every page, which R-078 argues against).
+- Found: R-002 (as S-2 changed it) already asks that once slice 3 is live, the hero links to `/ask`. Slice 3 went live
+  on 2026-12-09 without that link, so the site does not meet R-002 today; this amendment says what the link carries.
+- Changes: R-002's criterion on `/ask`; R-078 rule 2's demo link, for ask-boris's card. Adds nothing else to the home
+  page. Platform's stage 1 advice stands: no chat widget on every page; asking stays its own page.
+
+**R-002, the hero's link to `/ask`** (changed):
+
+- The hero holds, after the highlights and before the buttons, one line that says an agent answers questions about the
+  owner's work and what a visitor should know before asking, with a link to `/ask` among the hero's buttons. The
+  wording, approved by the owner:
+
+  > Ask an agent about my work: it answers from my public repositories and documents, with citations. In English,
+  > 10 questions a day, and nothing is kept.
+
+  The last clause follows R-043; if the owner decides questions and answers are logged (asked of `ask-boris` on
+  2026-12-09), this line and R-043 change together.
+- The line and the link are static: opening the home page sends nothing to the service and wakes nothing (R-049,
+  R-055). The button has the shortcut `a`, as the chord `g a` does.
+- Acceptance:
+  - Given the home page, when the hero is read, then it holds that line and a link to `/ask`.
+  - Given the home page opened and left, when its requests are read, then none went to the service.
+
+**R-078 rule 2, ask-boris's card** (made explicit): ask-boris's card in Work has a demo, the "Ask" page, so it links
+to `/ask` beside its page, as the rule allows for a demo; no other card changes.
+
+- Acceptance: given Work, when ask-boris's card is read, then it links to `/ask`; no other card does.
+- Verified by: test.
