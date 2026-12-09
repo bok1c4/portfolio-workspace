@@ -811,7 +811,7 @@ shows (R-019). Task T-36, built in `bok1c4/prtf` pull request 46.
 
 ## S-13: the link to the "Ask" page stands in ask-boris's first part
 
-- Status: Proposed 2026-12-09, from OQ-061. For the owner's approval.
+- Status: Approved 2026-12-09, by the owner in the site session's chat ("Approve S-13"), from OQ-061.
 - Why: R-008 asks `ask-boris`'s page, once slice 3 is live, for a demo part that links to `/ask`. R-077 lets a project
   page hold only its six parts, and R-078 rule 3 nothing else, so as written the two contradict each other, as R-028
   and R-077 did before S-8. S-8 settled that by placing the eval link in the first part, beside the phase; this places
