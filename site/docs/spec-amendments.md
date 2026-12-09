@@ -718,3 +718,43 @@ shows (R-019). Task T-36, built in `bok1c4/prtf` pull request 46.
     project page is read, then it shows the name, the first sentence of
     its "Overview", and the Documents part, and nothing else.
 - Verified by: test.
+
+## S-11: the toy store, SnapSyncAi and Insightify get pages; Insightify is one project of three repositories
+
+- Status: Approved 2026-12-09, by the owner in the site session's chat
+  ("Approve S-11"), from OQ-059.
+- Asked: by the owner in the site session's chat on 2026-12-09: "we also need for toy store as well"; then, naming SnapSyncAi
+  (`bok1c4/SnapSyncAi`) and Insightify (`bok1c4/Insightify`, `bok1c4/website-scraper`, `bok1c4/Message-Queue`):
+  "i think the message queue is for that insightify". Chosen by the owner the same day: "Make both public" (SnapSyncAi and
+  Insightify, private until then) and "One project, three repos" for Insightify.
+- Found: Insightify's frontend opens a WebSocket to website-scraper's `/analysis/ws`, and Message-Queue's jobs run on the
+  same PostgreSQL schema as the frontend (`User`, `Improvement`, `Plan`, `Card`). Before publication, both histories were
+  scanned for keys and personal data and cleaned at the owner's word the same day (OQ-059).
+- Changes: R-070's list of card-only projects; S-4's Work section, for a project of several repositories; R-077's first
+  part on those repositories' pages. R-071 to R-076 hold as written.
+
+**R-070** (changed):
+
+- Requirement: The projects shown shall be the seven workspace projects; the repositories of kind `other_repository` in
+  ask-boris's pin file (R-074); the Tokos admin panel; and the card-only project Rootkit. No other.
+- The e-commerce platform (`toy_store`), SnapSyncAi and Insightify's frontend show in Work before ask-boris pins them, as
+  card-only projects with the sentence the site has today, as S-5 says of a repository not yet pinned; once pinned, each
+  gets its page by R-071.
+- Acceptance (changed): given the built site, when its projects are listed, then exactly those appear.
+
+**S-4, a project of several repositories** (added):
+
+- Insightify is one project of three repositories: `Insightify` (its web application), `website-scraper` and
+  `Message-Queue`. Work shows it once, under AI systems, as one card named Insightify, whose sentence is the first
+  sentence of the Insightify README's "What it is", with a link to each of the three repositories' pages (each of which
+  is pinned). Message-Queue's own card under Backend and infrastructure goes.
+- Acceptance: given the home page, when Work is read, then one card named Insightify links the pages of the three
+  repositories that are pinned, and no other card names website-scraper or Message-Queue.
+
+**R-077, first part, for a repository of a project of several** (added):
+
+- The first part also says which project the repository is part of, and links the pages of the project's other pinned
+  repositories.
+- Acceptance: given website-scraper's page, when its first part is read, then it names Insightify and links the pages of
+  Insightify and Message-Queue, where they are pinned.
+- Verified by: test.
