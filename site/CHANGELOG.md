@@ -4,6 +4,11 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-09
 
+- Done: slice 3, T-23 to T-27, merged in `bok1c4/prtf` (pull requests 59 to
+  63) at the owner's word ("Merge all, in order"), each after its own checks
+  passed, and live: the "Ask" page at `/ask`. SPEC.md's traceability table
+  brought up to date for R-008, R-016, R-042 to R-058, R-062, R-065, R-067
+  and R-082. Left: T-28, the owner's monthly cost check.
 - Decided: amendment S-12 approved by the owner in chat ("Approve S-12");
   OQ-060 resolved; written into SPEC.md (R-050 changed, R-082 added).
 - Proposed: amendment S-12, from OQ-060: the "Ask" page shows the seconds
