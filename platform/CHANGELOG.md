@@ -4,6 +4,12 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-09
 
+- Added: OQ-092, proposed spec amendment S-18 (new R-084): a daily job
+  that runs a project's agreed purge command in production with its
+  writer key, first `ask-boris`'s question log (its S-72), with C-011
+  version 1.1 (C011-12 and C011-19 widened, new C011-23) agreed by
+  `ask-boris`. Nothing built; the switch stays off until `ask-boris`'s
+  purge is on `main` and its release has run.
 - Changed: the gate's `evals` job allows 60 minutes and its keyed eval step
   45, up from 40 and 28, for every project. A project's eval command may now
   start what its eval set needs before it runs the harness (evals S-24;
