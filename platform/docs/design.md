@@ -229,7 +229,7 @@ How it works:
   `platform/cmd/`, `platform/internal/`, `platform/contracts/`, the Go
   module files, the harness's lock) touches every project; a change under
   `.github/` touches platform alone, whose tests check the workflows
-  (proposed 2026-12-09, OQ-087). Its last job, `gate`, passes only if every job before it passed
+  (owner, 2026-12-09, OQ-087). Its last job, `gate`, passes only if every job before it passed
   or was skipped for having nothing to do. `gate` is the one check that
   branch protection requires, so there is no ambiguity between projects
   and no check that waits forever.
