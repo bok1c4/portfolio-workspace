@@ -6,7 +6,7 @@
 | Gate | State |
 | --- | --- |
 | Brief | Approved 2026-12-09 |
-| Spec | Not started |
+| Spec | Draft, not approved |
 | Design document | Not started (blocked on approved spec) |
 | Code | None (blocked on approved design document) |
 | Eval set and published result | None |
@@ -18,6 +18,9 @@ BRIEF.md was approved by the owner on 2026-12-09, in the coordinating
 session's chat ("Yes, approve it"). The approval also answered OQ-020 and the
 first part of OQ-029.
 
+SPEC.md drafted on 2026-12-09, not approved. The owner chose the stage 2
+cluster for the backend and its data (OQ-019, OQ-021).
+
 Groundwork done for the spec, recorded in OPEN_QUESTIONS.md:
 - **Checked:** Odoo 20.0 and its JSON-2 API (OQ-018); the documentation's
   licence (OQ-023).
@@ -27,11 +30,14 @@ Groundwork done for the spec, recorded in OPEN_QUESTIONS.md:
 
 ## Next
 
-- **Draft SPEC.md.** Requirements that touch another project or `shared/` go
-  to the coordinating session as they are written.
-- **Before the requirements that depend on them,** the owner chooses where
-  the backend and the data live (OQ-019, OQ-021).
-- **Waiting:** stage 2's answer on sizing the Odoo demo (P-003).
+- **The owner approves SPEC.md,** or asks for changes. The points marked
+  "For the owner" are confirmed by that approval.
+- **Settled with other projects before the spec's approval:**
+  - with `evals`, the additions to C-005 and C-010 (OQ-027);
+  - with `doc-intake`, one approval step or two (OQ-026);
+  - with `platform`, which contract carries this project's service on the
+    cluster, and how a deploy waits for the eval run (R-124).
+- **The home server's memory for stage 2** (OQ-034).
 
 ## Blocked on
 
