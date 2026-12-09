@@ -4,6 +4,14 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-09
 
+- Fixed: the count store deploy's last check, that `health` refuses a call
+  without the secret or with a wrong one, now asks again while a new Worker
+  answers 404 or not at all, as the check with the secret already did. On
+  2026-12-08 a new production Worker answered 404 there right after
+  answering 200 with the secret, which failed the deploy until a re-run.
+  Any other answer, 200 above all, still fails at once (R-006). Two tests
+  added.
+  Decided: the owner, in chat on 2026-12-09 ("Yes, do it").
 - Changed: the brief gains goal G-13, a project's service on the cluster
   when the owner decides so for that project; the first is
   `odoo-copilot`'s backend, with its audit log and index in the cluster's
