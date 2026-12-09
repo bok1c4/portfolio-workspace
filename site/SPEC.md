@@ -38,6 +38,9 @@
 - Amended: 2026-12-09, amendment S-12, approved by the owner in chat:
   R-050 shows the seconds waited and why, and R-082, a question sent while
   the service wakes is held and sent once
+- Amended: 2026-12-09, amendment S-15, approved by the owner in chat:
+  the hero says an agent answers questions about the owner's work, with a
+  link to `/ask`, and ask-boris's card links to `/ask` (R-002, R-078 rule 2)
 
 Drafted by the `site` project session on 2026-12-06 from BRIEF.md, from
 ../shared/DECISIONS.md and ../shared/CONTRACTS.md as they stand on that day,
@@ -194,6 +197,8 @@ slice 2, R-042 to R-058 to slice 3.
       `/ask`.
 
 - **Changed by S-4 (approved 2026-12-07).** Where this differs, docs/spec-amendments.md, S-4, takes precedence: every project in Work, grouped by category; the home page order is the hero, Work, Experience, About, Contact.
+
+- **Changed by S-15 (approved 2026-12-09).** Where this differs, docs/spec-amendments.md, S-15, takes precedence: the hero holds, before its buttons, the owner's approved line saying an agent answers questions about his work, and a link to `/ask` among its buttons; the home page sends nothing to the service.
 
 ### R-003: Projects list
 

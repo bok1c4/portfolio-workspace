@@ -811,7 +811,8 @@ shows (R-019). Task T-36, built in `bok1c4/prtf` pull request 46.
 
 ## S-15: the home page tells a visitor that the agent exists
 
-- Status: Proposed 2026-12-09, from OQ-063. For the owner's approval, wording included.
+- Status: Approved 2026-12-09, by the owner in the site session's chat ("Approve S-15"), with the proposed wording,
+  from OQ-063.
 - Asked: the owner, in the coordinating session's chat on 2026-12-09, relayed: "make sure to spin up in other session
   that we want actually on the bok1c4.com to not only have the reference of ask in navbar but also for visitors to let
   them know that agent exists." Chosen by the owner in the site session's chat the same day, from three forms: "Hero
@@ -824,8 +825,8 @@ shows (R-019). Task T-36, built in `bok1c4/prtf` pull request 46.
 **R-002, the hero's link to `/ask`** (changed):
 
 - The hero holds, after the highlights and before the buttons, one line that says an agent answers questions about the
-  owner's work and what a visitor should know before asking, with a link to `/ask` among the hero's buttons. Proposed
-  wording, for the owner's approval:
+  owner's work and what a visitor should know before asking, with a link to `/ask` among the hero's buttons. The
+  wording, approved by the owner:
 
   > Ask an agent about my work: it answers from my public repositories and documents, with citations. In English,
   > 10 questions a day, and nothing is kept.

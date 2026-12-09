@@ -4,6 +4,8 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-09
 
+- Decided: amendment S-15 approved by the owner in chat ("Approve S-15"),
+  with the proposed wording; OQ-063 resolved.
 - Proposed: amendment S-15, from OQ-063: a line in the hero, with a link to
   `/ask`, says an agent answers questions about the owner's work, and
   ask-boris's card in Work links to `/ask`; wording for the owner.
