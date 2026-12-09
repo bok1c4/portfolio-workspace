@@ -4,6 +4,10 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-09
 
+- Confirmed: a full A4 invoice page is read through the library in
+  development as a `data:` address (PNG and a degraded JPEG, 16 and 17
+  units each); an `https` address is refused with HTTP 400 (OQ-094,
+  C009-6, confirm run 48400943053).
 - Added: OQ-094 and the `image-check` job of `confirm.yml` with
   `scripts/live_image_check.py` and a synthetic A4 invoice in two forms:
   whether a full scanned page is read through the library (R-055,
