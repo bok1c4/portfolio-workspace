@@ -396,7 +396,8 @@ approval; it is an addition and keeps the version. The variable
 in chat; it is an addition and keeps the version. A project that keeps
 one description per part (C-001, platform ADR-0011) was added to C005-1
 and C005-10 on 2026-12-09 (evals amendment S-27), approved by the owner
-in chat ("Approve C-005 addition"); a project with one description is
+in chat ("Approve C-005 addition") and agreed by `ask-boris`,
+`odoo-copilot` and `doc-intake`; a project with one description is
 read as before, so it is an addition and keeps the version.
 
  Adding an optional field, a check, an output kind or a

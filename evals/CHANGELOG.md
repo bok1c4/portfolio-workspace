@@ -13,8 +13,8 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
   stay beside `SPEC.md`. Version kept at 1. Not built: the harness finds a
   project only by `<project>/platform.yaml` until `project_folder` and
   its tests change, and no project splits its description before that
-  (platform OQ-095). Consumers to agree: `ask-boris`, `odoo-copilot`,
-  `doc-intake`.
+  (platform OQ-095). Agreed by `ask-boris`, `odoo-copilot` and
+  `doc-intake` on 2026-12-09, through the coordinating session.
   Decided: the owner, in chat on 2026-12-09 ("Approve C-005 addition").
 - Changed: docs/design.md, amendment S-25, design only: how S-23 is built.
   The label set file holds constructed cases with their kind, source and
