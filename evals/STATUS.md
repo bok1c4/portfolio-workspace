@@ -7,7 +7,7 @@
 | --- | --- |
 | Brief | Approved 2026-12-04, amended 2026-12-04 |
 | Spec | Approved 2026-12-04, amended 2026-12-04, 2026-12-05, 2026-12-06 and 2026-12-09 (S-23) |
-| Design document | Approved 2026-12-05 |
+| Design document | Approved 2026-12-05, amended 2026-12-09 (S-25) |
 | Code | In progress: T-01, T-03 to T-14, T-18, T-24 and T-25 built; the run itself built up to the command |
 | Eval set and published result | None |
 | Live deployment | None |

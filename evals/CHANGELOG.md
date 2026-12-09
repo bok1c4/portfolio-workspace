@@ -4,6 +4,20 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-09
 
+- Changed: docs/design.md, amendment S-25, design only: how S-23 is built.
+  The label set file holds constructed cases with their kind, source and
+  changed words, a construction block with method and seed, and the
+  owner's audit. New: `labels.construction`, which refuses a method with
+  no approval line in `labels/methods.md`, and the tool
+  `bin/construct-labels`, whose output is checked like any set. `judges`
+  verifies a pair on two measurements; a pair is stale until it has two on
+  different UTC dates, measured at most once a date. The measurement's
+  added fields in C-010 need `site`'s agreement. T-16, T-17, T-21 and T-26
+  changed, T-27 added. Not built. `labels/methods.md` is not written yet:
+  the method waits for its approval.
+  Decided: the owner, in chat on 2026-12-09 ("Approve S-25").
+- Added: OQ-075, nothing starts the second measurement on a changed label
+  set when no merge touches `evals/`.
 - Changed: SPEC.md, amendment S-23 (OQ-072 (a), OQ-073): labels by
   construction. R-016 accepts a label made by a construction method the
   owner approved, on a case whose construction the harness checks, as well
