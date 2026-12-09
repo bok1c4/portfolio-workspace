@@ -8,7 +8,7 @@
 | Brief | Approved 2026-12-09 |
 | Spec | Approved 2026-12-09 |
 | Design document | Approved 2026-12-09 (docs/design.md, ADR-0001 to ADR-0005) |
-| Code | T-01 merged (pull request 335). T-02 merged (pull request 348); its two probes that need keys are pending. T-03 part 1, the role checks, in review (pull request 350) |
+| Code | T-01 merged (pull request 335). T-02 merged (pull request 348); its two probes that need keys are pending. T-03 part 1, the role checks, merged (pull request 350). T-03 part 2, the generator's plan and the restore, in its pull request |
 | Eval set and published result | None |
 | Live deployment | None |
 
@@ -31,7 +31,7 @@ task, tests first, each task in its own pull request.
   by its external id `__odoo_copilot__.reset_marker` (ADR-0005), and the live
   probes in `tests/integration/test_odoo20.py`.
 
-- **T-03, part 1** (pull request 350, in review): `tests/integration/test_r114_roles.sh`,
+- **T-03, part 1** (pull request 350, merged): `tests/integration/test_r114_roles.sh`,
   written by Codex at the owner's request, with Postgres pinned by digest.
   On a throwaway Postgres 16 and Odoo 20.0 it shows the R-114 checks
   the design gave T-03:
@@ -57,6 +57,26 @@ task, tests first, each task in its own pull request.
   This is one-time evidence: the gate does not run it yet (OQ-039, raised
   with T-02). The seed generator and the reset command are T-03's next
   part.
+
+- **T-03, part 2** adds `odoo_copilot.seed`:
+  - `plan`: the business for a reset day, as data. One fixed random seed
+    (R-060); dates as offsets from the reset day (R-061); invented names
+    (R-062); twelve months of customers, suppliers, products, quotations,
+    sales and purchase orders, invoices (some overdue) and stock moves
+    (R-063); fixed external ids (R-093). It is tested without Odoo.
+  - `intake`: `doc-intake`'s data file, checked against C008-9a, each key
+    becoming an external id (R-092, R-093). The file does not exist yet.
+  - `reset.restore`: steps 1 and 2 of the reset under an advisory lock,
+    tested on a throwaway Postgres in the gate's tests job. This runs
+    `scripts/test.sh` under `platform`'s `test-database.sh` (R-114, S-4).
+  - `requirements.lock`: psycopg and PyYAML, hash-checked.
+
+  **T-03's last part** writes the plan into Odoo through JSON-2 as the seed
+  user, sets the marker, adds the hourly guard and the
+  `reset --database …|--all` entry point, and runs a reset on a real Odoo
+  20.0. That needs the seed user's key on a disposable Odoo: either the
+  owner provisions it, or the owner allows throwaway keys made inside a
+  throwaway Odoo (OQ-039).
 
 **T-02 is not finished until both probes that need keys have run on a real
 Odoo 20.0:** the marker read by the least-rights user, and the expired key
@@ -93,8 +113,9 @@ from them is one-time evidence, recorded here with the image's digest.
 
 ## Next
 
-- **T-03's next part, then T-04 and T-05,** each in its own pull request.
-  T-03 continues with the seed generator and the reset command, run locally.
+- **T-03's last part, then T-04 and T-05,** each in its own pull request.
+  T-03 ends with writing the plan into a real Odoo 20.0 and the reset
+  command's entry point.
   C-008 version 0.3 remains Proposed until `platform`'s approved spec refers
   to it.
 - **Checks still to run on a real Odoo 20.0:**
