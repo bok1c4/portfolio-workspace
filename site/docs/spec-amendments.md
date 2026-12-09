@@ -758,3 +758,53 @@ shows (R-019). Task T-36, built in `bok1c4/prtf` pull request 46.
 - Acceptance: given website-scraper's page, when its first part is read, then it names Insightify and links the pages of
   Insightify and Message-Queue, where they are pinned.
 - Verified by: test.
+
+## S-12: the Ask page shows how long the visitor has waited, and holds a question sent while the service wakes
+
+- Status: Approved 2026-12-09, by the owner in the site session's chat ("Approve S-12"), from OQ-060. Slice 3, which
+  builds it, starts only at the owner's word.
+- Asked: the owner, in the coordinating session's chat on 2026-12-09, whether the "Ask" page should show interactively
+  that `ask-boris` is waking up; the coordinating session showed a mockup of six states and passed three suggestions to
+  this session at the owner's word ("Yes, pass them to site"). R-049, R-050, R-055 and R-056 already require the states;
+  this amendment adds what they leave open.
+- Weighed:
+  - A bar that runs toward 60 seconds is left out. C-006's 60 seconds (C006-8) is how long the service may take to
+    answer a question, not how long it takes to wake; the only wake time measured on Railway is about 1.2 seconds, for
+    `platform`'s small Go sample (ask-boris OQ-023), and `ask-boris`'s own is being measured (P-007, point 6). A bar
+    toward 60 would tell a visitor to expect a minute when the wait is likely a few seconds. The elapsed seconds are
+    true whatever the wake time is. A bar can be proposed once the wake time is measured and published.
+  - R-078: the counter and the line say whether the page is stuck or the service is starting, which a visitor cannot
+    otherwise tell. Both go once the wait ends.
+  - Accessibility: a number that changes every second is not announced; only the change of state is (R-025, R-062).
+- Changes: R-050's requirement, and one criterion added to it; adds R-082. R-049, R-055 and R-056 hold as written.
+
+**R-050** (changed):
+
+- Requirement: The page shall show "waking up" from the ready check until it is answered, and "working" from sending
+  a question until its result arrives, each with the whole seconds waited so far, and shall not accept a second question
+  while one is waiting or being answered. While it shows "waking up", it shall also say in one line why: that the
+  service sleeps when nobody is asking.
+- Acceptance (the two criteria of R-050 hold; added):
+  - Given a ready check that takes 5 seconds, when the page is watched, then beside "waking up" it shows the seconds
+    waited, counting from 0 to 5, and the line saying the service sleeps when nobody is asking; when the check
+    answers, both go.
+  - Given a question that takes 8 seconds, when the page is watched, then beside "working" it shows the seconds waited.
+  - Given either state, when the page's live region is read by a screen reader, then it announces the change of state
+    ("waking up", "working", the result) and not each second.
+  - Given either state, when the page's requests are read, then the counter sent nothing (R-055).
+
+**R-082: A question sent while the service wakes is held, then sent once**
+
+- Requirement: While the page shows "waking up", the visitor shall be able to type and send a question. The page shall
+  hold that question and send it once, when the ready check answers ready, and shall show "working" from then. If the
+  ready check answers anything else or 75 seconds pass, the page shall show R-056's message and send nothing; the
+  question stays in the field, so the visitor can send it anyway (R-056).
+- Why: the visitor need not watch the service wake before asking; asked with S-12.
+- Acceptance:
+  - Given a ready check that takes 5 seconds and a question sent after 2, when the requests are read, then the question
+    was sent once, after the ready check answered, and the page showed "waking up" until then and "working" after.
+  - Given a question held while waking, when the visitor presses send again, then nothing more is held or sent (R-050).
+  - Given a ready check that fails, or none answered within 75 seconds, with a question held, when the requests are
+    read, then the question was not sent, the page shows R-056's message, and the question is still in the field.
+  - Given that message, when the visitor sends the question, then it is sent once (R-056).
+- Verified by: test, against the fake service, with a controlled clock.

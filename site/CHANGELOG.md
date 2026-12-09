@@ -4,6 +4,13 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-09
 
+- Decided: amendment S-12 approved by the owner in chat ("Approve S-12");
+  OQ-060 resolved; written into SPEC.md (R-050 changed, R-082 added).
+- Proposed: amendment S-12, from OQ-060: the "Ask" page shows the seconds
+  waited and why while the service wakes, and holds a question sent in that
+  time until it is ready (R-050 changed, R-082 added). For the owner.
+- Noted: `ask-boris`'s production address, from `platform` at the owner's
+  word, the build setting slice 3 needs (docs/design.md, "The Ask page").
 - Changed: SnapSyncAi and Insightify's frontend stay private, at the owner's
   word ("lets both stay private", relayed); P-022 is `toy_store` alone, and
   the site needs no change (OQ-059).

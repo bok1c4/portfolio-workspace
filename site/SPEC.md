@@ -35,6 +35,9 @@
 - Amended: 2026-12-09, amendment S-11, approved by the owner in chat:
   R-070, S-4 and R-077, pages for the e-commerce platform, SnapSyncAi and
   Insightify once pinned, and Insightify one project of three repositories
+- Amended: 2026-12-09, amendment S-12, approved by the owner in chat:
+  R-050 shows the seconds waited and why, and R-082, a question sent while
+  the service wakes is held and sent once
 
 Drafted by the `site` project session on 2026-12-06 from BRIEF.md, from
 ../shared/DECISIONS.md and ../shared/CONTRACTS.md as they stand on that day,
@@ -963,6 +966,8 @@ slice 2, R-042 to R-058 to slice 3.
     then nothing is sent.
 - Verified by: test, against the fake service
 
+- **Changed by S-12 (approved 2026-12-09).** Where this differs, docs/spec-amendments.md, S-12, takes precedence: "waking up" and "working" each show the whole seconds waited, "waking up" says in one line that the service sleeps when nobody is asking, no second question is accepted while one is waiting or being answered, and the live region announces the change of state, not each second.
+
 ### R-051: Each result is shown as what it is
 
 - Requirement: The page shall show each of the seven results of C-006,
@@ -1311,6 +1316,18 @@ Requirements R-070 to R-079, from docs/spec-amendments.md, S-2: every project th
 - Acceptance: as listed under S-7 in docs/spec-amendments.md.
 - Verified by: test
 
+### R-082: A question sent while the service wakes is held, then sent once
+
+- Requirement: While the page shows "waking up", the visitor shall be able
+  to type and send a question. The page shall hold that question and send
+  it once, when the ready check answers ready, and shall show "working"
+  from then. If the ready check answers anything else or 75 seconds pass,
+  the page shall show R-056's message and send nothing; the question stays
+  in the field, so the visitor can send it anyway (R-056).
+- Why: the visitor need not watch the service wake before asking (S-12).
+- Acceptance: as listed under S-12 in docs/spec-amendments.md.
+- Verified by: test, against the fake service, with a controlled clock
+
 ## Quality requirements
 
 ### R-059: The site costs nothing
@@ -1651,6 +1668,7 @@ site built from them is live.
 | R-079 The CV is one page | Test | Written; bok1c4/prtf#44, merged; S-5 in bok1c4/prtf#45, merged |
 | R-080 A diagram opens full-window | Test | Written; bok1c4/prtf#46, merged |
 | R-081 Disclosures beside the results | Test | Written; bok1c4/prtf#52, merged |
+| R-082 A question sent while waking is held | Test against the fake | Not written |
 
 ## Proposed here
 

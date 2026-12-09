@@ -97,4 +97,8 @@ Vercel login, and the same code built in 35. The site repository's
 - C-014 has no file yet; it waits on what `ask-boris` needs (OQ-033).
 - For building slice 2: the results root (OQ-017, SQ-019).
 - For building slice 3: `ask-boris` live, and the contract points of P-007.
+  The service's address is known since 2026-12-09, from `platform` at the
+  owner's word: `https://api-production-88869665.up.railway.app`, Railway's
+  generated domain (no custom domain yet, so it can change); not serving
+  until its first production build passes.
 - For R-027: how the uptime figure reaches the site (OQ-032).
