@@ -31,9 +31,9 @@ development and in production, and what it may do with it.
   approved by the owner in chat ("Approve, ask for 12 days"): C011-12
   and C011-19 allow the daily purge, and C011-23 is new. `ask-boris`
   agreed through its session the same day to the purge rules (the
-  command, its settings, exit statuses and output); its agreement to
-  C011-23's last sentence, on the threshold, is awaited, and this
-  version is not merged before it. No rule a conforming
+  command, its settings, exit statuses and output), and then to
+  C011-23's last sentence, on the threshold: so to every rule of this
+  version. No rule a conforming
   consumer follows was taken away and no name changed.
 - A figure about the provider that platform has not seen on its own
   database says "Unconfirmed". A rule that rests on a point nobody has
