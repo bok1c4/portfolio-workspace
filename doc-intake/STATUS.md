@@ -1,13 +1,13 @@
 # Status: doc-intake
 
-- Last updated: 2026-12-09
-- Phase: Spec
+- Last updated: 2026-12-10
+- Phase: Design
 
 | Gate | State |
 | --- | --- |
 | Brief | Approved 2026-12-08 |
 | Spec | Approved 2026-12-09 |
-| Design document | Not started (blocked on approved spec) |
+| Design document | Draft, not approved |
 | Code | None (blocked on approved design document) |
 | Eval set and published result | None |
 | Live deployment | None |
@@ -30,12 +30,13 @@ D-075); and C-007 and C-008 have files.
 
 ## Next
 
-The design document, `docs/design.md`, written from the approved spec. It
-takes up OQ-019 (how a document is read) and the contents of the seed file
-and the fixed set (OQ-020). `platform` checked on 2026-12-09 that a full
-invoice page is read as an image, at about 17 units a page (OQ-011,
-OQ-025). C-007 becomes Active with this spec under D-069;
-the coordinating session changes the register.
+`docs/design.md` with ADR-0001 to ADR-0003 is a draft for the owner,
+started on the owner's "Lets go" of 2026-12-10, relayed by the coordinating
+session. It takes up OQ-019 (every page read as an image) and the contents
+of the fixed set and the seed file (OQ-020), and lists four choices for the
+owner. Then the coordinating session's review and the owner's approval. A
+spec amendment follows when C-007 version 1.0 is on `main`, correcting
+three passages the later facts made out of date.
 
 ## Blocked on
 

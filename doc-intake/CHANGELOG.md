@@ -2,6 +2,13 @@
 
 Newest first. Format is described in ../shared/CONVENTIONS.md.
 
+## 2026-12-10
+
+- Added: `docs/design.md`, a draft for the owner, with ADR-0001 (every page
+  read as an image, in one call), ADR-0002 (the browser holds the review,
+  and the id proves itself) and ADR-0003 (the fixed set generated, then
+  committed).
+
 ## 2026-12-09
 
 - Changed: `platform`'s check recorded under OQ-011 and OQ-025: a full
