@@ -177,8 +177,10 @@ says.
   -i` with C-008's modules and Odoo's sample data. It then makes the three
   API users (the backend's two and the seed user). It writes their keys'
   hashes, which the owner made offline and sealed for this Job only, so
-  every restore already holds them (ADR-0004). Its memory limit is 1.5 GiB
-  while it runs. It runs only when the reset and index-build jobs do not.
+  every restore already holds them (ADR-0004). Its memory limit is 1.5 GiB.
+  It is in the declared state only until the templates exist, and is added
+  again for a rebuild. While declared it is counted, at 7,648 of 8,192 MiB
+  in all (`platform`).
 - **The generator:**
   - a seeded random generator, so the same reset day gives the same data
     (R-060);
@@ -326,7 +328,15 @@ sequenceDiagram
   is created (R-065, R-066).
   - A finished Job is kept for at least an hour
     (`ttlSecondsAfterFinished: 3600`), so its name still blocks the hour.
-  - The admission policy admits only the three commands of C008-0.
+  - The Job copies the CronJob's pod unchanged and sets only its name and its
+    container's `args`. That pod is:
+    - one container and no init containers;
+    - its image, `serviceAccountName`, volumes, volume mounts, `env`,
+      `resources` and `securityContext`;
+    - `activeDeadlineSeconds` and `backoffLimit`.
+
+    `platform`'s admission policy compares exactly these with the CronJob,
+    and admits only the three `args` of C008-0.
 - **By hand,** the owner creates the same Job (R-067).
 - **Clean-up.** Entries older than 30 days are removed by the backend's
   daily clean-up (R-054).
@@ -506,6 +516,11 @@ Each test names its requirement (`test_r011_chaos_model_writes_nothing`).
   - **In `odoo` only:** the seed user's key, held by the reset job; the
     three API keys' hashes, held by the setup Job only; and the database
     passwords of C-008.
+  - The key record has no "held by" field, so each key's note names its
+    namespace and holder.
+- **Met:** the gate's eval job allows 60 minutes and its eval step 45, and a
+  project's eval command may start what it needs before the harness
+  (`platform` pull request 329, merged).
 - **API key expiry.** How Odoo 20.0 limits an API key's life is checked in
   T-02. If it caps keys, the expiry is set to the longest allowed. An alert
   warns the owner 15 days before it, when the owner makes new keys and
@@ -576,7 +591,7 @@ and names its requirements.
 | What | Whose | Needed by |
 | --- | --- | --- |
 | S-24, the additions to C-005 and C-010 | `evals`, the owner in its chat | T-06 |
-| The eval job's time limits of 45 and 60 minutes (the image pull is `evals`' install step under S-24) | `platform`, the owner in its chat | T-06 |
+| The image pull in the eval job's install step, under S-24 | `evals`, the owner in its chat | T-06 |
 | An embedding and database cache between runs, a `cache` field in C-001 (OQ-035) | `platform`, the owner, every C-001 consumer | Not needed; the design works without it. The measured cold start and units are its evidence |
 | A tests-job limit of 30 minutes, if the measured cold start needs it (OQ-037) | `platform`, the owner | T-02, only if measured |
 | The promoted ref and `promote` (OQ-088) | `platform` stage 2 | T-15 |
