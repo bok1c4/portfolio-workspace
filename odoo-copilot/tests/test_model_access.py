@@ -4,10 +4,17 @@ configuration names no model.
 Acceptance: "Given the code, when it is searched, then no model call
 bypasses the library, and production configuration names no model."
 
-The search reads every Python file of the package as code (its imports and
-its string constants), so a comment that mentions a provider does not
-count, while an import or an address does. A test first plants each kind of
-bypass in a throwaway package, so the search is known to find it.
+The search reads every Python file of the package as code (its imports, its
+calls and its string constants), so a comment that mentions a provider does
+not count, while an import or an address does. An import by string,
+``importlib.import_module`` or ``__import__``, is refused whatever it names:
+the package needs none, and the search could not tell what a computed name
+loads. A test first plants each kind of bypass in a throwaway package, so
+the search is known to find it.
+
+What it cannot see: code outside the package, such as an installed
+package that calls a provider itself. The test command installs only the
+packages the locks name, and each is added by a task that says why.
 """
 
 import ast
@@ -55,6 +62,15 @@ FORBIDDEN_ADDRESSES = (
 FORBIDDEN_MODEL_NAMES = ("@cf/", "gpt-", "claude-", "llama", "gemini", "mistral", "qwen", "bge-")
 
 
+def _imports_by_string(func: ast.expr) -> bool:
+    """``__import__(...)``, ``import_module(...)`` or ``<anything>.import_module(...)``."""
+    if isinstance(func, ast.Name):
+        return func.id in ("__import__", "import_module")
+    if isinstance(func, ast.Attribute):
+        return func.attr in ("__import__", "import_module")
+    return False
+
+
 def _violations(package: Path) -> list[str]:
     found = []
     for path in sorted(package.rglob("*.py")):
@@ -69,6 +85,8 @@ def _violations(package: Path) -> list[str]:
             for name in names:
                 if any(name == f or name.startswith(f + ".") for f in FORBIDDEN_IMPORTS):
                     found.append(f"{where}:{node.lineno}: imports {name}")
+            if isinstance(node, ast.Call) and _imports_by_string(node.func):
+                found.append(f"{where}:{node.lineno}: imports by string")
             if isinstance(node, ast.Constant) and isinstance(node.value, str):
                 text = node.value.lower()
                 for address in FORBIDDEN_ADDRESSES:
@@ -89,6 +107,10 @@ def _violations(package: Path) -> list[str]:
         "URL = 'https://gateway.ai.cloudflare.com/v1/x'\n",
         "MODEL = '@cf/meta/llama-3'\n",
         "def f():\n    return 'Claude-Haiku'\n",
+        "import importlib\nsdk = importlib.import_module('anthr' + 'opic')\n",
+        "from importlib import import_module\nsdk = import_module(NAME)\n",
+        "sdk = __import__('openai')\n",
+        "import builtins\nsdk = builtins.__import__('cohere')\n",
     ],
 )
 def test_r113_the_search_finds_each_kind_of_bypass(tmp_path, source):

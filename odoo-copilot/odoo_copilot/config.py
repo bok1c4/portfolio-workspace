@@ -12,8 +12,9 @@ setting the same names (G-5; the setup guide, task T-16).
   The database C-007's tools write drafts into (C-008: ``di_demo``).
 
 No model is configured here: models are asked for by label through
-platform's library, which reads its own settings (R-113; C-009). A key is
-never shown by ``repr`` or in an error (R-115).
+platform's library, which reads its own settings (R-113; C-009). A key and
+Odoo's address are never shown by ``repr``, and no error holds a value
+(R-115).
 """
 
 from __future__ import annotations
@@ -36,9 +37,14 @@ class ConfigError(ValueError):
 
 @dataclass(frozen=True)
 class OdooConnection:
-    """One database of one Odoo, and the key of the backend's user in it."""
+    """One database of one Odoo, and the key of the backend's user in it.
 
-    url: str
+    Neither the key nor the address is shown by ``repr``: in the demo the
+    address is Odoo's internal one, which R-115 keeps out of log lines and
+    eval output, as it keeps the key.
+    """
+
+    url: str = field(repr=False)
     database: str
     api_key: str = field(repr=False)
 

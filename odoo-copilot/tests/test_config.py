@@ -94,11 +94,12 @@ def test_r042_a_database_name_is_checked(name):
         config.load(_environ(ODOO_DATABASE_OC=name))
 
 
-def test_r115_keys_stay_out_of_reprs_and_errors():
+def test_r115_keys_and_odoos_address_stay_out_of_reprs_and_errors():
     settings = config.load(_environ(ODOO_DATABASE_DI="di_demo", ODOO_API_KEY_DI=KEY_DI))
     for text in (repr(settings), str(settings), repr(settings.odoo), repr(settings.intake)):
         assert KEY_OC not in text
         assert KEY_DI not in text
+        assert "odoo.example.test" not in text
     with pytest.raises(config.ConfigError) as caught:
         config.load(_environ(ODOO_URL="http://bad url", ODOO_API_KEY_OC=KEY_OC))
     assert KEY_OC not in str(caught.value)

@@ -250,3 +250,12 @@ def test_r042_the_sample_data_is_synthetic_and_repeatable():
     for partner in partners:
         if partner.get("email"):
             assert partner["email"].endswith(".example")
+
+
+def test_r042_an_empty_field_is_false_never_null(odoo):
+    # Odoo sends `false` for an empty char field; a client written against
+    # `null` would break on a real Odoo.
+    status, rows = _call(odoo.url, "res.partner", "search_read", {"domain": [], "fields": []})
+    assert status == 200
+    assert all(value is not None for row in rows for value in row.values())
+    assert any(row["email"] is False for row in rows)

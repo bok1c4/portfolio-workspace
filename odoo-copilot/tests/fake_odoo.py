@@ -6,8 +6,9 @@ for the databases it is given, each with its own users' API keys, access
 rights and records. Every call is recorded, without its key, for tests to
 check what was asked.
 
-**Copied from Odoo's source,** ``addons/rpc/controllers/json2.py`` at 20.0,
-read on 2026-12-09:
+**Behaviour read from Odoo's source,** ``addons/rpc/controllers/json2.py``
+at 20.0, read on 2026-12-09. This is a description of how Odoo answers,
+written anew for this fake; no Odoo code is copied here:
 
 - the route is POST only; any other request under ``/json/2`` is 404 with
   "Did you mean POST /json/2/<model>/<method>?";
@@ -33,6 +34,10 @@ Odoo 20.0** (design, "Test strategy"):
   class in ``name``;
 - the exact ``name`` strings, the content of ``debug``, and the response's
   content type.
+
+As Odoo does, an empty field is ``false``, never ``null``: sample data
+uses ``False`` for an empty value, and a record without a field reads it as
+``False``.
 
 Only the methods the tasks need are faked: ``search_read``, ``search``,
 ``search_count``, ``read`` and ``fields_get``. A task that needs another
@@ -440,7 +445,7 @@ def sample_partners() -> list[dict[str, Any]]:
             "email": "sales@northgate.example",
             "supplier_rank": 1,
         },
-        {"name": "Tomas Varga", "is_company": False, "email": None, "supplier_rank": 0},
+        {"name": "Tomas Varga", "is_company": False, "email": False, "supplier_rank": 0},
     ]
 
 
