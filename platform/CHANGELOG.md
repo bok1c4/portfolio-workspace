@@ -4,6 +4,25 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-09
 
+- Added: Railway service `api` in project `optimistic-grace`, production,
+  made empty (no repository connected, so nothing deploys) for ask-boris's
+  go-live, and its keys: `DATABASE_URL` (ask-boris's production serving
+  address), `CLOUDFLARE_GATEWAY_TOKEN`, `COUNT_STORE_SECRET` and
+  `OTEL_EXPORTER_OTLP_HEADERS`. The production writer address
+  `ASK_BORIS_DATABASE_WRITER_URL_PROD` is in the GitHub production
+  environment only; it was on `api` for some minutes before any deploy and
+  was deleted there. The database roles were made by `database-setup.sh`,
+  run by the owner. Neon leaves `production_pending_providers`.
+  Decided: the owner, in chat on 2026-12-09 ("Yes, create it").
+- Changed: three production keys of 2026-12-08 got new values, because each
+  had been shown once and pasted only into GitHub, so Railway could not get
+  the same value. The gateway token was rolled at Cloudflare (same token and
+  id, no library change); the Grafana write token is now
+  `portfolio-prod-otlp-3` and the count store secret `counts-prod-secret-2`.
+  The owner pasted each into GitHub production and Railway `api`. This
+  change touches `platform/store/README.md` so `cloudflare-prod` runs on its
+  merge and gives the production Worker the new count store secret.
+  Decided: the owner, in chat on 2026-12-09 ("yes open them").
 - Changed (OQ-087): a change under `.github/` touches `platform`
   alone instead of every project, so a workflow-only merge runs platform's
   tests and the workflow checks, and starts no other project's tests, eval
