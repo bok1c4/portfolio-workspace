@@ -4,6 +4,16 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-09
 
+- Decided: SPEC.md approved by the owner on 2026-12-09, in this project's
+  chat ("Approve the spec").
+- Changed: SPEC.md revised after the reviews of `doc-intake`, `evals`,
+  `platform` and the coordinating session. The eval plan is a first set of
+  34 cases ("Looks right"). The approval step for `doc-intake` is one step
+  ("One step", OQ-026). P-005 is proposed.
+- Added: SPEC.md, a draft with numbered requirements, the write list, the
+  interfaces and the eval plan. Not approved.
+- Added: OQ-019 and OQ-021 answered by the owner ("cluster for both i
+  guess"); OQ-033 and OQ-034 raised.
 - Changed: BRIEF.md rewritten from the owner's answers of 2026-12-08 and
   2026-12-09, then revised after the coordinating session's review. It now
   has goals G-1 to G-10, non-goals, the demo instance, constraints,

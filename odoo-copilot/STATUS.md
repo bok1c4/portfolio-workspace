@@ -1,12 +1,12 @@
 # Status: odoo-copilot
 
 - Last updated: 2026-12-09
-- Phase: Spec
+- Phase: Design
 
 | Gate | State |
 | --- | --- |
 | Brief | Approved 2026-12-09 |
-| Spec | Not started |
+| Spec | Approved 2026-12-09 |
 | Design document | Not started (blocked on approved spec) |
 | Code | None (blocked on approved design document) |
 | Eval set and published result | None |
@@ -18,6 +18,10 @@ BRIEF.md was approved by the owner on 2026-12-09, in the coordinating
 session's chat ("Yes, approve it"). The approval also answered OQ-020 and the
 first part of OQ-029.
 
+SPEC.md approved by the owner on 2026-12-09, in this project's chat
+("Approve the spec"). The owner chose the stage 2 cluster for the backend and
+its data (OQ-019, OQ-021), and one approval step for `doc-intake` (OQ-026).
+
 Groundwork done for the spec, recorded in OPEN_QUESTIONS.md:
 - **Checked:** Odoo 20.0 and its JSON-2 API (OQ-018); the documentation's
   licence (OQ-023).
@@ -27,11 +31,16 @@ Groundwork done for the spec, recorded in OPEN_QUESTIONS.md:
 
 ## Next
 
-- **Draft SPEC.md.** Requirements that touch another project or `shared/` go
-  to the coordinating session as they are written.
-- **Before the requirements that depend on them,** the owner chooses where
-  the backend and the data live (OQ-019, OQ-021).
-- **Waiting:** stage 2's answer on sizing the Odoo demo (P-003).
+- **Write the files of C-007 and C-008,** as the spec's Interfaces table
+  says, and agree them with `doc-intake` and `platform`.
+- **Write `docs/design.md`.** It is approved by the owner before any code.
+- **Other projects' approvals the spec depends on:**
+  - `evals`' S-24 (OQ-027);
+  - `platform`'s cluster contract, OQ-088 and the gate's time limits
+    (R-124, R-130);
+  - C-013's origin;
+  - the home server's memory (OQ-034);
+  - an embedding cache (OQ-035).
 
 ## Blocked on
 
