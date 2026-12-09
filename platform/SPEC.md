@@ -2,7 +2,7 @@
 
 - Status: Approved 2026-12-03
 - Brief: approved 2026-12-03
-- Last updated: 2026-12-08
+- Last updated: 2026-12-09
 - Amended: 2026-12-03, changes S-1 to S-3 to R-013, R-014, R-015 and R-056
   (OQ-035), S-4 to R-051 (OQ-038), S-5 to R-003 (OQ-037) and S-6 to R-039
   (OQ-039), each approved by the owner in chat; 2026-12-04, change S-7 to
@@ -30,7 +30,14 @@
   2026-12-08, change S-16: the new requirement R-083, a release command
   before a new version serves, with its model calls counted in
   production's share (OQ-085), approved by the owner in chat ("Approve
-  S-16, option 1")
+  S-16, option 1"); 2026-12-09, change S-17: R-069's memory limit lowered
+  from 10 GiB to 8 GiB, because the home server's capacity check answered
+  "short" for 10 GiB (OQ-091), and R-067's second criterion: the key
+  record says only that the sealing key's backup exists and when it was
+  made (OQ-089), approved by the owner in chat (the recommended option of
+  each question; "Date only"); and S-14's capacity check recording only "fits" or
+  "short", narrowed at review before merge, confirmed by the owner in
+  chat ("Yes, fine")
 
 This spec covers the minimal platform, goals G-1 to G-4 of BRIEF.md, and
 goal G-12, databases (added 2026-12-06, S-10), and stage 2's goals G-8,
@@ -1147,8 +1154,9 @@ are built only once it exists (rule 2, D-069).
 - Acceptance:
   - Given the backup, when it is restored to a newly installed cluster,
     then the sealed secrets of the repository become keys again.
-  - Given the key record (R-041), when it is read, then it names where the
-    backup is kept, as a place the owner knows, never the key.
+  - Given the key record (R-041), when it is read, then it says that a
+    backup exists and the date it was made, and nothing about where it is
+    kept (amended 2026-12-09, S-17, OQ-089).
 - Verified by: drill, once during setup (R-068); recorded in CHANGELOG.md
 
 ### R-068: The cluster can be rebuilt from the repository
@@ -1170,14 +1178,15 @@ are built only once it exists (rule 2, D-069).
 
 - Requirement: The system shall keep the sum of the memory limits of every
   workload on the cluster, its own system workloads included, at or below
-  10 GiB, and the cluster's data on disk at or below 100 GiB (starting
-  values, owner, 2026-12-08). Before the cluster is installed, the home
+  8 GiB, and the cluster's data on disk at or below 100 GiB (starting
+  values, owner, 2026-12-08; memory lowered from 10 GiB on 2026-12-09,
+  S-17, OQ-091). Before the cluster is installed, the home
   server shall have at least that much memory and disk free.
 - Why: G-8. The cluster shares the home server with the system that runs
   it, and the brief states capacity as requirements (SQ-014).
 - Acceptance:
   - Given the declared state, when the gate runs, then it adds up the
-    memory limits and fails if the sum is above 10 GiB.
+    memory limits and fails if the sum is above 8 GiB.
   - Given the setup, when it begins, then free memory and disk are checked
     against these values, and only whether each fits is recorded ("fits"
     or "short"), never the figures measured.
@@ -1360,7 +1369,7 @@ are built only once it exists (rule 2, D-069).
 - Verified by: test
 
 Starting values and points proposed with S-14, approved with it on
-2026-12-08. Starting values: 10 minutes for R-063 and R-064; 10 GiB and 100 GiB for
+2026-12-08. Starting values: 10 minutes for R-063 and R-064; 10 GiB (8 GiB since S-17) and 100 GiB for
 R-069 (the owner's choice); 5 minutes and 2 GiB for R-070; 2 and 5
 seconds for R-074; every 15 minutes and two failures for R-075; 30
 minutes for R-076.

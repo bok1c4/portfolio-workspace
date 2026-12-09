@@ -87,12 +87,12 @@ Decided by the owner on 2026-12-08 as proposed, all nine (OQ-082).
 | Argo CD | 1 GiB |
 | Sealed Secrets, cloudflared, Alloy, health, probe | 0.6 GiB |
 | Reserved for Odoo with Postgres, and for Chaos Mesh | 3.5 GiB |
-| Total | 6.6 GiB of the 10 GiB allowed |
+| Total | 6.6 GiB of the 10 GiB first allowed. R-069 is 8 GiB since S-17 (OQ-091), and odoo-copilot now declares about 2 GiB with Odoo threaded, so the reserve shrinks with it; the sum is redone when C-008 exists |
 
-`platform/cluster/cluster.yaml` holds the two limits of R-069 (10 GiB,
+`platform/cluster/cluster.yaml` holds the two limits of R-069 (8 GiB since S-17,
 100 GiB) and the system allowance. `platformctl cluster check` adds the
 system allowance to the limits of every container it renders and fails
-above 10 GiB. Disk: container logs are capped by kubelet flags at 10 MiB
+above 8 GiB. Disk: container logs are capped by kubelet flags at 10 MiB
 times 3 files per container (well under R-070's 2 GiB); images and
 local storage are measured weekly by Alloy and compared with 100 GiB.
 
