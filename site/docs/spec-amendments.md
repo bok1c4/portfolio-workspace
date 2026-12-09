@@ -908,10 +908,9 @@ to `/ask` beside its page, as the rule allows for a demo; no other card changes.
   first. Each holds, in this order: the name and its headline; where and how the owner works and the site's contact
   line; Summary; Skills; Experience; Projects; Education; Languages.
 - Fairphone (R-076, the owner's choice "Site at today's level"): no CV of the site states a fact about the owner's
-  work at Fairphone beyond what the site's CV states today (`data/experience.ts`: FairMaterials, GHG carbon accounting,
-  the resumable jobs, the dashboards and their load time, the CDC prototype, the work with stakeholders, and the note
-  that details are limited by agreement). A sentence on how the owner works there, such as his use of AI across the
-  delivery loop, is not a fact about Fairphone's systems and may stay.
+  work at Fairphone beyond what `data/experience.ts` in the site's repository states on 2026-12-09. A sentence on how
+  the owner works there, such as the owner's use of AI across the delivery loop, is not a fact about Fairphone's
+  systems and may stay.
 - The counts on the portfolio-workspace line are recounted at every build from the workspace copy and GitHub's public
   API: decisions and contracts as the rows of the registers in `shared/DECISIONS.md` and `shared/CONTRACTS.md`; tests as
   the test functions in the workspace's test files; merged pull requests from GitHub's public search, with no key. If
