@@ -38,6 +38,11 @@
 - Amended: 2026-12-09, amendment S-12, approved by the owner in chat:
   R-050 shows the seconds waited and why, and R-082, a question sent while
   the service wakes is held and sent once
+- Amended: 2026-12-09, amendment S-13, approved by the owner in chat:
+  R-077's first part also holds the link to a project's demo on the site
+- Amended: 2026-12-09, amendment S-14, approved by the owner in chat:
+  the site reads C-006 at version 1.0; its last open point, waiting
+  times, is settled
 
 Drafted by the `site` project session on 2026-12-06 from BRIEF.md, from
 ../shared/DECISIONS.md and ../shared/CONTRACTS.md as they stand on that day,
@@ -1233,6 +1238,8 @@ Requirements R-070 to R-079, from docs/spec-amendments.md, S-2: every project th
 
 - **Changed by S-11 (approved 2026-12-09).** Where this differs, docs/spec-amendments.md, S-11, takes precedence: a repository's page that is part of a project of several says so in its first part and links the project's other pinned repositories.
 
+- **Changed by S-13 (approved 2026-12-09).** Where this differs, docs/spec-amendments.md, S-13, takes precedence: the first part also holds a link to the project's demo when it has one on the site (R-008); today only `ask-boris`, to `/ask`.
+
 ### R-078: Clean and precise, checked
 
 - Requirement: The site shall carry only what informs a visitor, by
@@ -1456,7 +1463,7 @@ Each with its entry in ../shared/CONTRACTS.md. No schema is repeated here.
 
 | Contract | Role | What the site uses it for | State |
 | --- | --- | --- | --- |
-| C-006 Question answering | Consumer | The "Ask" page (R-042 to R-058) | Active since 2026-12-06; read at version 0.6 (S-1) |
+| C-006 Question answering | Consumer | The "Ask" page (R-042 to R-058) | Active since 2026-12-06; read at version 1.0 (S-14; 0.6 by S-1 before) |
 | C-010 Eval result | Consumer | The eval pages (R-028 to R-041) | Proposed, format version 1; Active when this spec is approved |
 | C-001 Deployment | Consumer in part | Only the gate duty: R-024 | Active. The site writes no project description (P-009) |
 | C-002 Telemetry in | None | Nothing: the site runs no server code (R-060) | Active for others. The site asks to be removed as a consumer (P-009) |
@@ -1476,7 +1483,9 @@ own today:
   sitemap, and text readable without scripts. No contract records this
   (P-010, OQ-033).
 
-### The site's agreement to C-006, version 0.6
+### The site's agreement to C-006, version 1.0
+
+Changed by S-14 (approved 2026-12-09): the site agrees to version 1.0, in which no rule changes its meaning from 0.6 and the path stays `/v1`; its C006-4 gives the measured wake time, which settles point 6 below. The text below was written for 0.6 and holds for 1.0.
 
 The site agrees that the visitor's browser calls the service directly
 (D-067; C-006, rule C006-1). That settles OQ-016 on the site's side: the
@@ -1499,10 +1508,11 @@ version 0.5 with seven points (P-007); version 0.6 settles all but one
 4. **The form of `resets_at` (C006-9).** Settled: `YYYY-MM-DDTHH:MM:SSZ`.
 5. **The ready check (C006-4).** Settled by version 0.5: ready says only
    that the service is awake.
-6. **Waiting times (C006-4, C006-8; ask-boris OQ-023).** Open. The 75
-   seconds of R-056 assume a sleeping service answers within the 60
-   seconds the contract gives a question. Waking time is to be measured by
-   `ask-boris`.
+6. **Waiting times (C006-4, C006-8; ask-boris OQ-023).** Settled by version
+   1.0 (S-14): measured in production on 2026-12-09, a sleeping service
+   answered the ready check in about 4 seconds and a question in about 17,
+   waking included. R-056's 75 seconds hold: waking takes about 4 of the 15
+   seconds they leave beyond the 60 the contract gives a question.
 7. **The fake service (ask-boris R-046).** Settled: it needs only Python's
    standard library, answers the preliminary request when started with
    `--origin`, and can wait before answering (`--ready-delay`,

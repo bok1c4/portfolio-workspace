@@ -170,15 +170,40 @@ jobs:
           echo "scanning $range"
           gitleaks detect --source . --config .gitleaks.toml --redact --verbose --no-banner --log-opts "$range"
 
-  # Descriptions, key record, Railway plan. Nothing here reads a secret.
+  # Descriptions, key record, Railway plan, the cluster's declared state and
+  # the private-address scan. Nothing here reads a secret.
   checks:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          fetch-depth: 0 # the address scan compares with the base
           persist-credentials: false
       - uses: ./.github/actions/setup-platformctl
+      - name: Install kubectl and kubeconform (pinned, checksums verified)
+        run: |
+          sh .github/scripts/install-cluster-tools.sh "$RUNNER_TEMP/cluster-tools"
+          echo "$RUNNER_TEMP/cluster-tools" >> "$GITHUB_PATH"
+      # Renders every Application of platform/cluster/ and checks it: limits,
+      # fixed image versions, the images' tree- tags, the capacity sum and the
+      # tunnel's routes (platform design-stage-2.md, T-34). Runs on every
+      # change, because a change to an image's sources changes its tag.
+      - name: The cluster's declared state (R-065, R-069, R-072, R-076)
+        run: platformctl cluster check
+      - name: No address of a private network added (R-082)
+        env:
+          EVENT: ${{ github.event_name }}
+          PR_BASE: ${{ github.event.pull_request.base.sha }}
+          PR_HEAD: ${{ github.event.pull_request.head.sha }}
+          PUSH_BEFORE: ${{ github.event.before }}
+          PUSH_SHA: ${{ github.sha }}
+        run: |
+          if [ "$EVENT" = pull_request ]; then
+            platformctl addresses scan --base "$PR_BASE" --head "$PR_HEAD"
+          else
+            platformctl addresses scan --base "$PUSH_BEFORE" --head "$PUSH_SHA"
+          fi
       - name: Validate every project description (R-001, R-003, R-027, R-028, R-035, R-050)
         run: platformctl validate
       - name: Check the key record (R-041; the record only, no host)

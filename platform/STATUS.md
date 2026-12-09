@@ -57,7 +57,9 @@ contract is agreed with every consumer whose approved spec refers to it.
 Brief, spec (S-14) and design (`docs/design-stage-2.md`) approved on
 2026-12-08. Next: Part A of the design's tasks (T-33 to T-39) in the
 repository, then the setup on the home server from 2026-12-09 (Part C).
-Nothing of it is built yet. The Odoo demo waits for C-008.
+T-33 to T-37 are written (the cluster folder, its checks in the gate, the
+health address, C-013 version 0.1, the `images` workflow); T-38 and T-39
+follow. No cluster exists yet. The Odoo demo waits for C-008.
 
 ## Waits on the owner
 

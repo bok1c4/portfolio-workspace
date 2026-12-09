@@ -1,0 +1,15 @@
+# Grafana Alloy (D-029, R-070): sends a small, chosen set of metrics, every
+# pod's logs and the services' traces to the Grafana Cloud account of stage
+# 1, over OTLP. Its key is the sealed secret `alloy-grafana` (keys
+# GRAFANA_OTLP_ENDPOINT and GRAFANA_OTLP_AUTHORIZATION), added at T-48 with
+# the development token (design decision (g), R-081); until then the pod
+# waits for that secret. No telemetry is stored on the cluster.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: platform
+resources:
+  - rbac.yaml
+  - deployment.yaml
+configMapGenerator:
+  - name: alloy-config
+    files: [config.alloy]

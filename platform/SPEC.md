@@ -1827,25 +1827,25 @@ No test exists yet: nothing may be written before the design is approved.
 | R-061 The databases cost nothing, and their use is measured | `TestR061...` in `internal/neonusage` and `cmd/platformctl` (`platformctl database usage`), on recorded answers of Neon's API | Partly: the reading, the pace warning, the half-of-a-limit warning and the size guard are tested offline. Read once against Neon on 2026-12-06 with the development key (`confirm` run 47713194709), within every limit; the daily job is built and off until the owner turns daily checks on; the two figures in the monthly record are not built |
 | R-062 A database does not keep a service awake | Not yet written | Not started |
 | R-063 One cluster that recovers on its own | Not yet written | Not started |
-| R-064 What runs is what `main` says | Not yet written | Not started |
-| R-065 The declared state is checked before it is merged | Not yet written | Not started |
+| R-064 What runs is what `main` says | `TestR064...` in `internal/clustercheck` (every Application follows `main` of this repository, with prune and self-heal) | Partly: checked in the gate; applying, undoing and removing wait for T-45 and T-51 |
+| R-065 The declared state is checked before it is merged | `TestR065...`, `TestR076...` in `internal/clustercheck`; `platformctl cluster check` in the gate's `checks` job | Tests written and passing; the check passes on `platform/cluster/` as it is (1,504 MiB of limits in workloads) |
 | R-066 Keys are sealed in the repository | Not yet written | Not started |
 | R-067 The sealing key is backed up, and a restore works | Not yet written | Not started |
 | R-068 The cluster can be rebuilt from the repository | Not yet written | Not started |
-| R-069 The cluster stays within its capacity | Not yet written | Not started |
+| R-069 The cluster stays within its capacity | `TestR069...` in `internal/clustercheck`; the sum in `platformctl cluster check` | Partly: the sum is tested and checked in the gate; the capacity check of T-43 and the weekly figures wait for the cluster |
 | R-070 The cluster's telemetry goes to the one store | Not yet written | Not started |
 | R-071 Reached only through the tunnel | Not yet written | Not started |
-| R-072 Only declared public addresses, and nothing for administration | Not yet written | Not started |
+| R-072 Only declared public addresses, and nothing for administration | `TestR072...` in `internal/clustercheck` (routes against `cluster.yaml`) | Partly: the routes are checked in the gate; that nothing else is reachable waits for T-49 |
 | R-073 The DNS move keeps the site and the mail working | Not yet written | Not started |
-| R-074 A health address for the site | Not yet written | Not started |
+| R-074 A health address for the site | `TestR074...`, `TestR082AnswerNamesNoAddress` in `cmd/health`; C-013 version 0.1 | Partly: the service is tested; its public address waits for T-48 and T-49 |
 | R-075 Reachability is measured, and the owner is told | Not yet written | Not started |
-| R-076 A sample service proves the path | Not yet written | Not started |
+| R-076 A sample service proves the path | `TestR076...` in `internal/clustercheck`; the `images` workflow | Partly: tags and their check are tested; the first push and a served change wait for T-42 and T-50 |
 | R-077 The Odoo demo from its definition | Not yet written | Not started |
 | R-078 One Odoo database per project | Not yet written | Not started |
 | R-079 The Odoo data is rebuilt, not backed up, and its manager is never public | Not yet written | Not started |
 | R-080 Stage 2 costs nothing | Not yet written | Not started |
 | R-081 The cluster's keys | Not yet written | Not started |
-| R-082 Nothing about the home server is published | Not yet written | Not started |
+| R-082 Nothing about the home server is published | `TestR082...` in `internal/addressscan` and `cmd/health`; `platformctl addresses scan` in the gate's `checks` job | Partly: the scan and the health answer are tested; published numbers come with G-6 |
 
 ## Open questions
 

@@ -4,6 +4,15 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-09
 
+- Decided: amendment S-14 approved by the owner in chat ("Approve S-14");
+  OQ-062 resolved; the site agrees to C-006 1.0 and reads it at that
+  version.
+- Proposed: amendment S-14, from OQ-062: the site reads C-006 at version
+  1.0, which settles its last open point on the contract (waiting times).
+- Decided: amendment S-13 approved by the owner in chat ("Approve S-13");
+  OQ-061 resolved; built in `bok1c4/prtf` pull request 62.
+- Proposed: amendment S-13, from OQ-061: the link to `/ask` stands in
+  `ask-boris`'s first part (R-077), so R-008's demo part fits R-077.
 - Decided: amendment S-12 approved by the owner in chat ("Approve S-12");
   OQ-060 resolved; written into SPEC.md (R-050 changed, R-082 added).
 - Proposed: amendment S-12, from OQ-060: the "Ask" page shows the seconds

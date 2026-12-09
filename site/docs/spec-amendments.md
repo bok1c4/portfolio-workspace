@@ -808,3 +808,46 @@ shows (R-019). Task T-36, built in `bok1c4/prtf` pull request 46.
     read, then the question was not sent, the page shows R-056's message, and the question is still in the field.
   - Given that message, when the visitor sends the question, then it is sent once (R-056).
 - Verified by: test, against the fake service, with a controlled clock.
+
+## S-13: the link to the "Ask" page stands in ask-boris's first part
+
+- Status: Approved 2026-12-09, by the owner in the site session's chat ("Approve S-13"), from OQ-061.
+- Why: R-008 asks `ask-boris`'s page, once slice 3 is live, for a demo part that links to `/ask`. R-077 lets a project
+  page hold only its six parts, and R-078 rule 3 nothing else, so as written the two contradict each other, as R-028
+  and R-077 did before S-8. S-8 settled that by placing the eval link in the first part, beside the phase; this places
+  the demo link there too, so the spec says where it is before it is built (`bok1c4/prtf` pull request 62 leaves it
+  out until then).
+- Changes: R-077's first row, once more. R-008 holds as written: its demo part is this link.
+
+**R-077, first row of the table** (changed):
+
+| Part | Workspace project | Other repository | Tokos |
+| --- | --- | --- | --- |
+| Name, one-sentence purpose, phase, a link to its eval results when the project has a list of results (R-008, R-028), and a link to its demo when it has one on the site (R-008) | README table, STATUS.md (phase; the gate table folded); the results root (C-010); the site's own pages | profile | profile |
+
+- Acceptance (added to R-077):
+  - Given `ask-boris`, when its page is read, then the first part links to `/ask`, and the page has no other part than
+    the six of R-077.
+  - Given any other project, when its page is read, then it has no such link (R-008).
+- Verified by: test.
+
+## S-14: the site reads C-006 at version 1.0
+
+- Status: Approved 2026-12-09, by the owner in the site session's chat ("Approve S-14"), from OQ-062.
+- Why: `ask-boris` asks the site to agree to C-006 version 1.0, which the owner approved in `ask-boris`'s chat on
+  2026-12-09 ("Approve C-006 1.0"). C-006's "Versioning" said the contract becomes `1.0` with the service's first
+  production deploy, which happened on 2026-12-09. No rule changes its meaning: a page that met 0.6 meets 1.0, and the
+  path stays `/v1`. The site agreed to 0.6 by amendment S-1, approved by the owner, so its agreement to 1.0 is put to
+  the owner the same way.
+- What 1.0 settles for the site: its last open point on C-006, waiting times (point 6 below). C006-4 now gives the
+  wake time measured in production on 2026-12-09: the ready check took about 4 seconds on a sleeping service (3.79,
+  twice) and under 0.2 seconds awake; a question sent to a sleeping service was answered in about 17 seconds, waking
+  included. R-056's 75 seconds hold: waking takes about 4 of the 15 seconds they leave beyond C-006's 60. These are
+  readings, not limits.
+- Changes: the C-006 row under "Interfaces" and the heading and point 6 of "The site's agreement to C-006". No
+  requirement changes; R-056 keeps its 75 seconds.
+
+**Interfaces, the C-006 row** (changed): "Active since 2026-12-06; read at version 1.0 (S-14)".
+
+**The site's agreement to C-006** (changed): it is to version 1.0. Point 6, waiting times, is settled by version 1.0's
+C006-4; the other six points stay settled as written.

@@ -523,6 +523,65 @@ is not part of this workspace.
       the record; a provider left out is recorded as "not measured" and the
       run fails. Only amounts and dates go in that file.
 
+## Group 13: Stage 2, the cluster on the home server (G-8, G-11)
+
+Design: design-stage-2.md ("Task breakdown"). The steps below are the
+owner's own; the setup session does the rest and shows each command
+first. Nothing is done at Cloudflare, at the registrar or on the home
+server without the owner's word at the time. Times are rough. Nothing
+about the home server is written here (R-082).
+
+Before the setup on the home server (Part B):
+
+- [ ] **T-40, the DNS move** (about 40 minutes of work, then a wait of
+      minutes to a day). The session first saves today's records outside
+      the repository.
+  - [ ] Add `bok1c4.com` to Cloudflare, on the free plan.
+  - [ ] With the session, compare Cloudflare's imported records with the
+        saved list and add any missing one. Vercel's records "DNS only".
+  - [ ] Email Routing: a rule to the same destination the registrar
+        forwards to today, and verify the destination address.
+  - [ ] At the registrar: DNSSEC off if it is on, then the nameservers set
+        to the two Cloudflare names.
+  - [ ] When Cloudflare shows the domain active: send a test message to
+        the domain's address and confirm it arrived. The session checks
+        the site and the records.
+- [ ] **T-41, Cloudflare Zero Trust** (about 10 minutes): a team name and
+      the free plan. If a card is asked for, stop: decide first (R-080).
+- [ ] **T-42** (2 minutes each), after the `images` workflow's first run:
+      make the packages `portfolio-health` and `portfolio-probe` public
+      (GitHub, the owner's profile, Packages, each package's settings).
+
+On the home server (Part C), the steps that need the owner's hands:
+
+- [ ] **Before T-44**: room freed on the home server for the cluster, as
+      decided on 2026-12-09 (OQ-091); the cluster can download its images;
+      and T-43 run again, answering "fits" for 8 GiB.
+- [ ] **T-44, install k3s** (about 10 minutes): the steps of
+      `cluster/bootstrap/k3s.md`.
+- [ ] **T-47, back up the sealing key** (about 5 minutes), after Sealed
+      Secrets first starts, with the command the session shows. Keep it
+      outside the cluster and the repository. The key record, a public
+      file, says only that a backup exists and its date, nothing about
+      where it is (OQ-089).
+- [ ] **T-48, the tunnel and the keys** (about 20 minutes), after T-40
+      and T-41:
+  - [ ] `cloudflared tunnel login`, then `cloudflared tunnel create
+        portfolio-home`. It writes a credentials file; its ID is not a
+        secret and goes to the session.
+  - [ ] Seal that file as `cloudflared-credentials` and the Grafana
+        development endpoint and authorization as `alloy-grafana`, with
+        `kubeseal --cert cluster/sealed-secrets-cert.pem`, typing the
+        values yourself. The session gives the commands and commits only
+        the sealed output.
+  - [ ] Route `health.bok1c4.com` and `probe.bok1c4.com` to the tunnel
+        (`cloudflared tunnel route dns portfolio-home <name>`).
+- [ ] **T-51, the drills** (about 45 minutes): restart the server; later,
+      remove and reinstall k3s and restore the sealing key. The session
+      times both.
+- [ ] **T-52** (1 minute): set the repository variable
+      `PLATFORM_REACHABILITY_ENABLED` to `true`.
+
 ## Never
 
 - Never paste a key into a chat, an issue, a commit, a pull request or any
