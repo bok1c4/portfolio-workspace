@@ -1,0 +1,39 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "odoo-copilot"
+version = "0.1.0"
+description = "MCP server and chat backend that lets an agent query and act on a demo Odoo, with approval before writes and an audit log."
+requires-python = ">=3.12"
+license = { text = "MIT" }
+# platform's library is not on the package index: it is installed from
+# platform/lib/python of this repository, at the same commit (contract
+# C-009, rule C009-1), before this package is. scripts/test.sh does that.
+# Each further package is added by the design task whose code needs it,
+# together with a requirements.lock holding its exact version and hashes
+# (contract C-005, rule C005-10). Task T-01 needs none: the fake JSON-2
+# server uses the standard library only.
+dependencies = ["portfolio-platform"]
+
+[project.optional-dependencies]
+# Exact versions, raised on purpose in a change of their own, here and in
+# requirements-test.lock, which is what the test command installs.
+dev = [
+    "pytest==9.2.0",
+    "ruff==0.17.6",
+]
+
+[tool.setuptools]
+packages = ["odoo_copilot"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "W"]
