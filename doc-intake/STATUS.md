@@ -19,11 +19,12 @@ SPEC.md is a draft for the owner: 63 requirements in the form of
 `odoo-copilot`'s contract files for C-007 and C-008 at version 0.3. It
 replaces a first draft of twelve requirements written the same day.
 
-Five choices in it are the owner's, listed at its end under "Decisions for
-the owner": where a visitor's corrections are kept and how long a review
-item lives (OQ-023), the eval cases and thresholds (OQ-022), what counts as
-one question (OQ-018), the memory budget (OQ-024) and the time limit of a
-read.
+The five choices it made that no decision settled were confirmed by the
+owner in chat on 2026-12-09 ("Yes, all five"): nothing of a visitor's
+corrections is kept on this project's servers and a review item lives 24
+hours (OQ-023), 12 eval cases at 5 of 9 and 2 of 3 (OQ-022), one read is
+one question (OQ-018), 192 MB of memory (OQ-024) and 120 seconds for a
+read. That is not the approval of the spec.
 
 Since the brief was approved, three things it left open were settled, and
 the brief is not edited for them: one approval step (OQ-017, the owner's
@@ -32,8 +33,8 @@ D-075); and C-007 and C-008 now have files, both Proposed.
 
 ## Next
 
-The owner's answers to the five choices, the coordinating session's review,
-then the owner's approval of the spec. With that approval C-007 becomes
+The coordinating session's check of its review points, then the owner's
+approval of the spec. With that approval C-007 becomes
 Active (D-069).
 
 ## Blocked on

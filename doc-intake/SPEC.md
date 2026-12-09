@@ -13,10 +13,12 @@ written on 2026-12-09 and never approved. This text replaces it in the form
 of ../shared/CONVENTIONS.md and renumbers the requirements. CHANGELOG.md
 maps the old numbers to the new ones.
 
-Points marked **For the owner** are choices this draft makes that no
-decision or answer settles yet. "Decisions for the owner" at the end lists
-them. A requirement that waits for another project says so in a "Needs"
-line.
+Points marked **Confirmed by the owner** were choices this draft made
+that no decision settled. They were put to the owner in the `doc-intake`
+session's chat on 2026-12-09, listed one by one, and the owner answered
+("Yes, all five"). That is not the approval of this spec. "Choices the owner
+confirmed" at the end lists them. A requirement that waits for another
+project says so in a "Needs" line.
 
 One point under every read is not fully confirmed: that a page of an
 invoice, as an image, passes through `platform`'s library and is read.
@@ -313,8 +315,8 @@ to the first step that needs it.
   - Given a read that would need a seventh counted call, when it is
     reached, then no further call is made and the outcome is `read_failed`.
 - Verified by: test
-- **For the owner:** this is the recommendation of OQ-018, which the owner
-  has not yet confirmed.
+- **Confirmed by the owner** on 2026-12-09 ("Yes, all five"): one read is one
+  question (OQ-018).
 
 #### R-018: Only a read calls a model
 
@@ -451,7 +453,7 @@ to the first step that needs it.
     after the read, then it is refused.
 - Verified by: test
 - Needs: as R-043.
-- **For the owner:** 24 hours is this draft's choice (OQ-023).
+- **Confirmed by the owner** on 2026-12-09 ("Yes, all five"): 24 hours (OQ-023).
 
 ### The draft in Odoo
 
@@ -718,7 +720,8 @@ These apply from step 3.
   usable. The median and the 95th percentile are among the operating
   numbers (R-073).
 - Verified by: test, and monitoring
-- **For the owner:** 120 seconds is an estimate, not measured.
+- **Confirmed by the owner** on 2026-12-09 ("Yes, all five"): 120 seconds, an
+  estimate, not measured.
 
 #### R-056: Memory stays within the stated budget
 
@@ -728,7 +731,8 @@ These apply from step 3.
 - Acceptance: the figure the service reports (C-002, C002-17), against the
   budget.
 - Verified by: monitoring
-- **For the owner:** 192 MB is a starting value, not measured (OQ-024).
+- **Confirmed by the owner** on 2026-12-09 ("Yes, all five"): 192 MB, a starting
+  value, not measured (OQ-024).
   Railway's budgets together may be at most 512 MB, and 288 MB are stated
   by other services today.
 
@@ -754,8 +758,8 @@ These apply from step 3.
   - Given a restart of the backend between a read and its acceptance, when
     the visitor accepts, then the acceptance works.
 - Verified by: test
-- **For the owner:** this is the first of the two ways of OQ-023, and the
-  one this draft recommends.
+- **Confirmed by the owner** on 2026-12-09 ("Yes, all five"): the first of the two
+  ways of OQ-023, nothing kept on this project's servers.
 
 #### R-061: Corrections live in the visitor's own browser, and in the draft
 
@@ -773,7 +777,7 @@ These apply from step 3.
     corrections it held are gone with it. That is C-008's reset, not this
     system's.
 - Verified by: test
-- **For the owner:** as R-060.
+- **Confirmed by the owner** on 2026-12-09 ("Yes, all five"): as R-060.
 
 #### R-062: No text in logs or telemetry
 
@@ -953,7 +957,7 @@ These apply from step 3.
 | [C-008 Odoo demo definition](../odoo-copilot/contracts/c-008-odoo-demo-definition.md), version 0.3 | Not a party. Supplies the seed file of C008-9a | Proposed | R-006. The rounding and decimal places of C008-9 are what R-014 and R-023 follow |
 | C-009 Model access | Consumer | Active | R-016 to R-018, R-063, R-065. Image input: see "What this spec rests on" (C009-6; OQ-011) |
 | C-010 Eval result | Through `evals` | Active | R-052 needs a figure per field to be published (OQ-021) |
-| C-011 Database access | Not used | Active | No consumer under R-060. If the owner chooses the second way of OQ-023, this project becomes a consumer (P-005) |
+| C-011 Database access | Not used | Active | No consumer: nothing is kept on this project's servers (R-060; OQ-023, confirmed by the owner). P-005 is withdrawn |
 | C-012 Published numbers | Through `platform` | Proposed, no file | R-074 (OQ-024) |
 | C-013 Reachability signal | Not used | Proposed | The backend is not on the home server. Whether Odoo can be reached comes from C-007's `intake_status` (R-041) |
 | C-016 Eval disclosures | Provider | Active | R-075 |
@@ -1010,7 +1014,8 @@ R-052's figures are counted over the 9 cases of R-050.
 | R-050 | 9 | 5 |
 | R-051 | 3 | 2 |
 
-12 cases. **For the owner** (OQ-022): nothing has been measured, so these
+12 cases. **Confirmed by the owner** on 2026-12-09 ("Yes, all five"), OQ-022.
+Nothing has been measured, so these
 are a first gate, set low on purpose. They catch a reading that breaks,
 not one that is merely weak. They are raised by a spec change the owner
 approves once the first runs are measured, and each such change gets its
@@ -1081,13 +1086,15 @@ line names.
 
 See OPEN_QUESTIONS.md.
 
-### Decisions for the owner
+### Choices the owner confirmed
 
-These are settled by the approval of this spec, or changed before it.
+Put to the owner in the `doc-intake` session's chat on 2026-12-09 and
+confirmed with ("Yes, all five"). They stand unless the owner changes them before
+approving this spec.
 
-- **OQ-023, where a visitor's corrections are kept.** This draft takes the
-  first way: nowhere on this project's servers (R-060, R-061), and a review
-  item lives 24 hours (R-029).
+- **OQ-023, where a visitor's corrections are kept:** nowhere on this
+  project's servers (R-060, R-061), and a review item lives 24 hours
+  (R-029).
 - **OQ-022, the eval cases and thresholds:** 12 cases, 5 of 9 and 2 of 3.
 - **OQ-018, one read is one question** (R-017).
 - **OQ-024, the memory budget:** 192 MB (R-056).

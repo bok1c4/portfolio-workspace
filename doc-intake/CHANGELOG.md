@@ -4,6 +4,10 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-09
 
+- Decided: the five choices of the draft spec, confirmed by the owner in
+  the `doc-intake` session's chat ("Yes, all five"): OQ-018, OQ-022 and
+  OQ-023 resolved; OQ-024's memory budget answered; a read's 120 seconds.
+  P-005 and P-006 withdrawn. Not the approval of the spec.
 - Changed: the draft spec after the coordinating session's review. A
   review item's id must prove itself with nothing stored (R-029, R-043,
   with a secret of the backend); R-067 added, the visitor is told what is
