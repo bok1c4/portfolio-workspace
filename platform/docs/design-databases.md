@@ -253,8 +253,8 @@ repository.
 | T-29 | The provider `neon` in the key record, the secret names, the mapping in the workflow's steps, the checklist and the rotation handbook | R-059 | T-27 |
 | T-30 | `platformctl database usage`, the daily job, the two figures in the monthly record | R-061 | T-26; T-18 and T-19 for the workflow and the record |
 | T-31 | The guarded check in the sample service, the sleep test, the wake time from Railway | R-062 | T-27, go-live |
-| T-55 | The job `question-log-purge` in `daily.yml` and `TestR084...` in `internal/gateworkflow`; the checklist item for the switch | R-084 | the owner's approval of this addition (given 2026-12-09); the owner's separate word for the switch (`ask-boris` T-22 released, done 2026-12-09) |
 | T-32 | C-011 brought to what T-26 found, agreed with `ask-boris`, put to the owner; the data register's answer for tables; the traceability table | all | T-26 to T-30 |
+| T-55 | The job `question-log-purge` in `daily.yml` and `TestR084...` in `internal/gateworkflow`; the checklist item for the switch | R-084 | the owner's approval of this addition (given 2026-12-09); the owner's separate word for the switch (`ask-boris` T-22 released, done 2026-12-09) |
 
 T-28 and the offline part of T-27 need no Neon account and can be built
 as soon as this design is approved.
