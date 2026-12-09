@@ -4,6 +4,8 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-09
 
+- Proposed: amendment S-14, from OQ-062: the site reads C-006 at version
+  1.0, which settles its last open point on the contract (waiting times).
 - Decided: amendment S-12 approved by the owner in chat ("Approve S-12");
   OQ-060 resolved; written into SPEC.md (R-050 changed, R-082 added).
 - Proposed: amendment S-12, from OQ-060: the "Ask" page shows the seconds

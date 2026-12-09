@@ -808,3 +808,24 @@ shows (R-019). Task T-36, built in `bok1c4/prtf` pull request 46.
     read, then the question was not sent, the page shows R-056's message, and the question is still in the field.
   - Given that message, when the visitor sends the question, then it is sent once (R-056).
 - Verified by: test, against the fake service, with a controlled clock.
+
+## S-14: the site reads C-006 at version 1.0
+
+- Status: Proposed 2026-12-09, from OQ-062. For the owner's approval.
+- Why: `ask-boris` asks the site to agree to C-006 version 1.0, which the owner approved in `ask-boris`'s chat on
+  2026-12-09 ("Approve C-006 1.0"). C-006's "Versioning" said the contract becomes `1.0` with the service's first
+  production deploy, which happened on 2026-12-09. No rule changes its meaning: a page that met 0.6 meets 1.0, and the
+  path stays `/v1`. The site agreed to 0.6 by amendment S-1, approved by the owner, so its agreement to 1.0 is put to
+  the owner the same way.
+- What 1.0 settles for the site: its last open point on C-006, waiting times (point 6 below). C006-4 now gives the
+  wake time measured in production on 2026-12-09: the ready check took about 4 seconds on a sleeping service (3.79,
+  twice) and under 0.2 seconds awake; a question sent to a sleeping service was answered in about 17 seconds, waking
+  included. R-056's 75 seconds hold: waking takes about 4 of the 15 seconds they leave beyond C-006's 60. These are
+  readings, not limits.
+- Changes: the C-006 row under "Interfaces" and the heading and point 6 of "The site's agreement to C-006". No
+  requirement changes; R-056 keeps its 75 seconds.
+
+**Interfaces, the C-006 row** (changed): "Active since 2026-12-06; read at version 1.0 (S-14)".
+
+**The site's agreement to C-006** (changed): it is to version 1.0. Point 6, waiting times, is settled by version 1.0's
+C006-4; the other six points stay settled as written.
