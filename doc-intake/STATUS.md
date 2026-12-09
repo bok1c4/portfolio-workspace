@@ -32,17 +32,15 @@ D-075); and C-007 and C-008 have files.
 
 The design document, `docs/design.md`, written from the approved spec. It
 takes up OQ-019 (how a document is read) and the contents of the seed file
-and the fixed set (OQ-020). C-007 becomes Active with this spec under D-069;
+and the fixed set (OQ-020). `platform` checked on 2026-12-09 that a full
+invoice page is read as an image, at about 17 units a page (OQ-011,
+OQ-025). C-007 becomes Active with this spec under D-069;
 the coordinating session changes the register.
 
 ## Blocked on
 
 - For the eval set to run: an addition to C-005 and C-010 for extracted
   fields, to agree with `evals` (OQ-021, P-004).
-- For step 1, and for every read: `platform`'s confirmation that a page of
-  an invoice passes through its library as an image (C-009, C009-6;
-  OQ-011). One small image was seen answered on 2026-12-04. If it cannot,
-  scans cannot be read and the brief changes.
 - For step 2: a change to C-001 for two services and a Vercel deploy,
   which `platform` puts to the owner (OQ-011 (b)).
 - For step 2: the link from the site, in the site's slice for demos

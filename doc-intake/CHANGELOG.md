@@ -4,6 +4,11 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-09
 
+- Changed: `platform`'s check recorded under OQ-011 and OQ-025: a full
+  A4 invoice page, clean and degraded, is read as a `data:` address at 16
+  to 17 units, and refused as an `https` address. SPEC.md is not changed;
+  its "What this spec rests on" and "What one run costs" are out of date
+  until the next amendment.
 - Changed: OQ-026 resolved by `odoo-copilot`'s test on Odoo 20.0: an
   invented VAT number takes a real country's form with a valid checksum,
   since a prefix no country uses is refused. SPEC.md is not changed; its
