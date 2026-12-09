@@ -8,7 +8,9 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
   eval run failed and whose release did not run (`api` serves 849fd38
   with d92de7b's `ask-boris` change), with a proposed fix: a project
   counts as touched since its last verified commit, not only since the
-  push's `before`. Nothing changed in production.
+  push's `before`. Nothing changed in production. Then, at the owner's
+  word ("Yes, draft it"), proposed spec amendment S-19 (new R-085): a
+  version is verified for all it carries.
 - Added: design addition "The daily purge (R-084)" in
   docs/design-databases.md and task T-55: the job, its two switches, the
   one key on the one step, 10 and 5 minutes (OQ-092 (f); the install took
