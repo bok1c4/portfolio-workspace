@@ -2,6 +2,14 @@
 
 Newest first. Format is described in ../shared/CONVENTIONS.md.
 
+## 2026-12-09
+
+- Decided: OQ-017, one approval step. The owner's "One step", given in the
+  `odoo-copilot` session's chat for its OQ-026 and relayed by the
+  coordinating session: the reviewer's acceptance in this project's queue is
+  the approval of the write. BRIEF.md still lists OQ-017 as open for the
+  spec; the brief is approved and is not edited for this.
+
 ## 2026-12-08
 
 - Decided: BRIEF.md approved by the owner in the `doc-intake` session's chat
