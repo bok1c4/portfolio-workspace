@@ -886,3 +886,56 @@ to `/ask` beside its page, as the rule allows for a demo; no other card changes.
 
 - Acceptance: given Work, when ask-boris's card is read, then it links to `/ask`; no other card does.
 - Verified by: test.
+
+## S-16: the site reads C-006 at version 1.1, and says what the question log keeps
+
+- Status: Proposed 2026-12-09, from OQ-064. For the owner's approval, wording included.
+- Why: `ask-boris` will keep a short log of questions and answers, which the owner approved in `ask-boris`'s chat
+  ("Approve S-70"; "Approve both"; its S-70, workspace pull request 318). C-006 version 1.1 says so: C006-12 is
+  rewritten (the service keeps, for 14 days, each question as typed, its rewritten form, the result with its text and
+  cited links, and the hour; no address, no hash of one, no earlier turn's text, nothing that identifies the visitor;
+  only the owner reads it), and a new C006-15 requires the page to say what is kept before a visitor's first question.
+  `ask-boris` switches the log on only after the site says its page does. No request, field, result or status
+  changes, and the path stays `/v1`. Four places of the site say today that nothing is kept: R-022 (`/privacy`),
+  R-043 (the "Ask" page), and the hero's line of S-15. Each would become untrue once the log is on.
+- Changes: the C-006 row under "Interfaces" and the agreement's version; R-022; R-043; the hero's line of S-15. R-048
+  holds: the page itself still keeps the conversation only in its memory. R-065 holds: the site sends no question or
+  answer text anywhere but to the service.
+- Order (C006-15): the site ships these pages and tells `ask-boris`; only then may the owner switch the log on. Until
+  then the pages say more is kept than is, which is the safe direction.
+
+**Interfaces, the C-006 row** (changed): "read at version 1.1 (S-16)". The site agrees to version 1.1.
+
+**R-022** (changed): `/privacy` says what the site counts about a visit; that the conversation lives only in the
+visitor's browser; and, as C006-12 and C006-15 give it, what the service keeps of a question, for how long, why, that
+no address is kept, and how to have a question deleted. Proposed text for `/privacy`, for the owner's approval:
+
+> **Questions to ask-boris.** The service that answers keeps each question and its answer for 14 days, so Boris can
+> check the answers are right, sometimes with the help of an AI assistant. It keeps the question as you typed it, the
+> answer and its sources, and the hour, and nothing that identifies you: not your address, nor anything derived from
+> it. After 14 days they are deleted. To have one deleted sooner, write through the contact page with roughly what you
+> asked and when. The site itself sends your questions nowhere else.
+
+**R-043** (changed): the "Ask" page states, before any question, the daily limit, that answers are in English, what is
+kept as C006-15 gives it, and links to the eval results and to `/privacy`. "that the conversation is not kept"
+becomes, for the owner's approval:
+
+> Questions and answers are kept for 14 days so Boris can check the answers are right, sometimes with the help of an
+> AI assistant. Your address is not kept. Please don't include personal details. To have a question deleted, write
+> through the contact page with roughly what you asked and when.
+
+**The hero's line (S-15)** (changed): it no longer ends "and nothing is kept"; what is kept is said on the "Ask" page
+before asking and on `/privacy`. Proposed, for the owner's approval:
+
+> Ask an agent about my work: it answers from my public repositories and documents, with citations. In English, 10
+> questions a day.
+
+- Acceptance:
+  - Given `/ask`, when it is read before any question, then it holds the R-043 text above, and no sentence saying that
+    nothing is kept.
+  - Given `/privacy`, when it is read, then it holds the R-022 text above.
+  - Given the home page, when the hero is read, then its line is the one above.
+  - Given any page of the site, when it is read, then none says questions or answers are not kept or not stored.
+- Verified by: test.
+- Not legal advice, as `ask-boris`'s draft notes: visitors from the EU bring the GDPR, and whether `/privacy` needs more
+  (a named controller, for one) is the owner's to check.

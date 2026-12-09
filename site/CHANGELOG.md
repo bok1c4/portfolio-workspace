@@ -4,6 +4,9 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-09
 
+- Proposed: amendment S-16, from OQ-064: the site reads C-006 1.1, and
+  `/privacy`, the "Ask" page and the hero say what ask-boris's question
+  log keeps, before it is switched on; wording for the owner.
 - Decided: amendment S-15 approved by the owner in chat ("Approve S-15"),
   with the proposed wording; OQ-063 resolved. Built in `bok1c4/prtf` pull
   request 64, merged at the owner's word ("Merge #64") after its own checks
