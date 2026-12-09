@@ -142,8 +142,13 @@ leaves room for one missed poll.
 
 1. A pull request changes `platform/examples/probe/` and, in the same
    pull request, the tag in `apps/probe/` to `tree-<hash>`, where the hash
-   is `git rev-parse HEAD:platform/examples/probe` of the pull request.
-   The check prints the expected tag when it is wrong.
+   covers the git object ids of every source path `cluster.yaml` lists for
+   the image (for the probe: its folder, `lib/go`, `go.mod` and `go.sum`,
+   because the image is built from all of them), as `platformctl cluster
+   tag probe` prints it. The check prints the expected tag when it is
+   wrong. (Refined at T-37 on 2026-12-09: the design first named the
+   service's folder alone, which would have kept the tag when only the
+   shared library changed.)
 2. The gate runs the service's tests and the cluster check.
 3. On `main`, the `images` workflow runs the tests again, then builds the
    image and pushes `ghcr.io/<owner>/portfolio-probe:tree-<hash>`. A tag

@@ -1,0 +1,12 @@
+# health, the health address the site checks (R-074, C-013): reached at
+# health.bok1c4.com through the tunnel. demos.json lists each demo on the
+# cluster and its readiness address inside the cluster; a demo added to the
+# cluster is added here.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: platform
+resources:
+  - deployment.yaml
+configMapGenerator:
+  - name: health-demos
+    files: [demos.json]

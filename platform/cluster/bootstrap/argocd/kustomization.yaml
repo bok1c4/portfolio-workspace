@@ -1,0 +1,19 @@
+# Argo CD (D-030), pinned. Installed once by hand (T-45):
+#   kubectl apply -k platform/cluster/bootstrap/argocd   (twice if the first
+#   apply reports that the CRDs are not ready yet)
+# and from then on managed by itself through apps/argocd.yaml.
+#
+# Dex, notifications and the ApplicationSet controller are removed: there
+# is no sign-in through another provider, nothing is notified, and
+# Applications are written by hand. Every container that stays gets a
+# memory limit (R-065, R-069); 1 GiB in all (design, "Capacity").
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: argocd
+resources:
+  - namespace.yaml
+  - https://raw.githubusercontent.com/argoproj/argo-cd/v3.6.4/manifests/install.yaml
+patches:
+  - path: remove-unused.yaml
+  - path: resources.yaml
+  - path: params.yaml

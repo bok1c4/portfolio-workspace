@@ -1,0 +1,59 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: health
+  labels: {app: health}
+spec:
+  replicas: 1
+  strategy:
+    # The old pod serves until its successor is ready (design, "An image
+    # from commit to cluster").
+    rollingUpdate: {maxUnavailable: 0, maxSurge: 1}
+  selector:
+    matchLabels: {app: health}
+  template:
+    metadata:
+      labels: {app: health}
+    spec:
+      securityContext:
+        runAsNonRoot: true
+        seccompProfile: {type: RuntimeDefault}
+      containers:
+        - name: health
+          image: ghcr.io/bok1c4/portfolio-health:tree-747e53603443ab88
+          env:
+            - {name: PORT, value: "8080"}
+            # R-081, R-012: development until go-live.
+            - {name: PLATFORM_ENVIRONMENT, value: development}
+            # R-070: traces go to Alloy on the cluster, and on to the store.
+            - {name: OTEL_EXPORTER_OTLP_ENDPOINT, value: "http://alloy.platform.svc.cluster.local:4318"}
+            - {name: HEALTH_DEMOS, value: /etc/health/demos.json}
+          ports:
+            - {name: http, containerPort: 8080}
+          readinessProbe:
+            httpGet: {path: /healthz, port: http}
+            periodSeconds: 10
+          livenessProbe:
+            httpGet: {path: /healthz, port: http}
+            periodSeconds: 30
+          resources:
+            requests: {cpu: 10m, memory: 16Mi}
+            limits: {memory: 32Mi}
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: {drop: [ALL]}
+          volumeMounts:
+            - {name: demos, mountPath: /etc/health, readOnly: true}
+      volumes:
+        - name: demos
+          configMap: {name: health-demos}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: health
+spec:
+  selector: {app: health}
+  ports:
+    - {name: http, port: 8080, targetPort: http}

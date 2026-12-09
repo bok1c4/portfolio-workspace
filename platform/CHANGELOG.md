@@ -4,6 +4,25 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-09
 
+- Added: the first part of stage 2's build, Part A of
+  `docs/design-stage-2.md` (T-33 to T-37). `cluster/`, the cluster's
+  declared state: `cluster.yaml` (capacity, public addresses, images),
+  `bootstrap/` (the owner's k3s steps at v1.37.3+k3s1, Argo CD v3.6.4
+  without Dex, notifications and ApplicationSet, the root Application)
+  and `apps/` (Sealed Secrets v0.41.2 with key renewal off, cloudflared
+  2026.12.0 with its routes, Alloy v1.22.0 with a metrics allow-list,
+  `health` and `probe`), 1,504 MiB of memory limits in all.
+  `cmd/health`, the health address (R-074), and C-013 version 0.1, a
+  draft (P-024). `platformctl cluster check`, `cluster tag` and `cluster
+  images`, and `platformctl addresses scan`, both run in the gate's
+  `checks` job (R-065, R-069, R-072, R-076, R-082), with kubectl and
+  kubeconform installed from pinned, checksummed releases. The `images`
+  workflow builds and pushes an image when its sources' tag is new
+  (R-076). An image's tag covers every source path it is built from, not
+  only its own folder (design, "An image from commit to cluster", refined).
+  Nothing runs on a cluster yet; the tunnel's ID and the sealed keys come
+  at T-48.
+
 - Changed: `ask-boris`'s Railway service `api` is limited to 500 MB of
   memory and 0.5 vCPU, as the probe is (Railway's lowest steps), down from
   Railway's default of 8 GB and 8 vCPU, so a service that runs away spends
