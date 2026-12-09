@@ -20,6 +20,11 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 - Added: P-023, the wording of D-062 and D-072 for labels by construction,
   for the coordinating session to put to the owner.
 - Changed: OQ-072 resolved by (a); OQ-073 partly answered by S-23.
+- Changed: D-062 and D-072 amended on `main` (SQ-020, workspace pull
+  request 336); P-023 applied. R-016's dependency, STATUS and OQ-072 say
+  so. Added OQ-074: whether a project's result itself says its judge was
+  verified partly on constructed cases (D-062's added sentence), and the
+  `material` of real cases (D-049).
 
 ## 2026-12-08
 
