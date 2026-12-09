@@ -997,6 +997,37 @@ before asking and on `/privacy`. Proposed, for the owner's approval:
 
 **R-018** (changed): the sitemap lists `/resume/systems`, `/resume/backend`, `/resume/full-stack` and `/resume/web`.
 
+## S-18: the CVs list the workspace's projects, not the workspace; no counts line
+
+- Status: Approved 2026-12-09, by the owner in the site session's chat ("Approve S-18"), from OQ-066.
+- Asked: by the owner in the CV-rework session's chat on 2026-12-09, relayed: "instead of having the portfolio
+  workspace in the cv we actually want to list the projects inside that repository, the portfolio workspace should be
+  only in the link actually. We should prefer actual projects rather than university projects on the actual resume."
+- What changes on the CVs:
+  - AI, backend and full stack no longer have a portfolio-workspace entry. ask-boris and platform are listed by name,
+    and the workspace appears only as their link.
+  - The e-commerce platform (`toy_store`), rpg-campaign-manager, Rootkit and fp-arena leave the CVs.
+  - Backend gains cross-shop, and its "also" line holds Password-Manager and sales-report-system. Full stack gains
+    cross-shop, and its "also" line holds MindLockr. Web gains Insightify, MindLockr and cross-shop.
+  - A few summary and skills words follow (Java, Stripe and Zod leave the lists where their projects left).
+  - Systems is unchanged.
+- Changes: R-079 as S-17 wrote it. The texts are the owner's accepted texts of 2026-12-09 with these changes, and their
+  sources are recorded in the site repository's `CONTENT_REVIEW.md`. The rule on the counts and its acceptance
+  criterion are removed, since no CV has a portfolio-workspace line; the owner's choice "Recount at every build" is
+  superseded. Everything else in R-079 holds: five CVs, each one A4 page, the sections in order, Fairphone, Insightify
+  marked "app private" and linking only its public repositories, and SnapSyncAi in none. R-002 and R-018 as S-17 has
+  them hold.
+
+**R-079** (changed from S-17):
+
+- The CVs' texts are those the owner accepted on 2026-12-09, as changed the same day (S-18).
+- The bullet on the counts is removed, and with it the acceptance criterion "Given a build, when the
+  portfolio-workspace line is read, then its counts are those of the built workspace commit, …".
+- Acceptance (added): given any of the five, when it is read, then it has no portfolio-workspace entry and names none
+  of `toy_store`, rpg-campaign-manager, Rootkit and fp-arena.
+- Verified by: test (page count, order, headline, links, the Fairphone statements, the entries above); the owner's
+  review of the wording.
+
 ## S-19: the CVs name the projects in build and the hosting used; cross-shop leaves them
 
 - Status: Approved 2026-12-09, by the owner in the site session's chat, choosing "Approve S-19", from OQ-067. cross-shop stays

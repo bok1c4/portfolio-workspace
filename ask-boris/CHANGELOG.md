@@ -4,6 +4,12 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-09
 
+- Noted: T-22 merged in pull request 341 (d43482b), switched off. GitHub
+  started no workflow run for that push to `main`, so its release, which
+  creates the question log's table and purge function in production, did
+  not run. This change touches this folder, so its merge runs the eval run
+  and the release. The site's pages saying what is kept are live; the log
+  waits for that release, platform's daily purge and the owner's word.
 - Changed: amendment S-73, approved by the owner in chat ("Approve S-73"):
   the question log's purge removes entries 12 days old, not 13, so a daily
   run a day late or one dropped still keeps every entry under 14 days
