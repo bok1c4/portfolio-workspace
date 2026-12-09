@@ -63,5 +63,5 @@ template is lost by a restore.
   with the longest life allowed. The owner is warned 15 days before expiry,
   makes new keys and hashes, and the setup Job rebuilds the templates.
 - **The exceptions to R-114.** The setup Job's SQL on Odoo's tables, and
-  the reset job's database-level operations, are exceptions to R-114 as
-  approved. Amendment S-4 states them.
+  the reset job's database-level operations, are stated in R-114 by
+  amendment S-4, approved by the owner on 2026-12-09.

@@ -377,7 +377,7 @@ approved.
   values}`, with the record by the seed's external id where it has one.
 
 This is test code against the eval job's throwaway database. It is not the
-service, and R-114 governs the service (S-4, proposed).
+service, and R-114 governs the service (S-4).
 
 ## How each requirement is met
 
@@ -392,7 +392,7 @@ service, and R-114 governs the service (S-4, proposed).
 | R-050 to R-057 | `audit` in `oc_app`; the reset marker (ADR-0005) |
 | R-060 to R-069 | `odoo_copilot.seed`, the reset job, `resets` (ADR-0004) |
 | R-070 to R-076 | `agent` counting; `http` limits; the chat app's rendering and offline view |
-| R-080 to R-096 | `c007`, against `di_demo` only |
+| R-080 to R-097 | `c007`, against `di_demo` only, with its ceiling per reset period |
 | R-100 to R-104 | Eval timings; C-008's limits; daily counts in `oc_app`; `agent`'s tool and token caps |
 | R-110 to R-115 | No text in logs or telemetry; files in memory only; the address only to the library; the library only; JSON-2 only; key scrubbing in outputs |
 | R-120 to R-129 | Manifests in `deploy/` (network policies, Role, sealed secret names); the promoted ref; the index-build job |
@@ -577,7 +577,6 @@ and names its requirements.
 | --- | --- | --- |
 | S-24, the additions to C-005 and C-010 | `evals`, the owner in its chat | T-06 |
 | The eval job's time limits of 45 and 60 minutes (the image pull is `evals`' install step under S-24) | `platform`, the owner in its chat | T-06 |
-| Spec amendment S-4: R-114 for the service, with the reset and setup Jobs' database-level exceptions | The owner | T-03 |
 | An embedding and database cache between runs, a `cache` field in C-001 (OQ-035) | `platform`, the owner, every C-001 consumer | Not needed; the design works without it. The measured cold start and units are its evidence |
 | A tests-job limit of 30 minutes, if the measured cold start needs it (OQ-037) | `platform`, the owner | T-02, only if measured |
 | The promoted ref and `promote` (OQ-088) | `platform` stage 2 | T-15 |
