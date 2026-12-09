@@ -4,6 +4,20 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-09
 
+- Added: `ask-boris`'s Railway service `api` is connected to `main` and
+  serves at `https://api-production-88869665.up.railway.app`; its ready
+  check answered 200 at 03:17 UTC, from the deploy of 937470a after the
+  gate's release had passed. It builds from root folder `/` with
+  `/ask-boris/Dockerfile` and the four watch paths, with Wait for CI and
+  sleeping on; the daily `railway verify`, started by hand (run
+  48219791733), found it matches its plan, which confirms OQ-084's last open
+  point. Five settings that are not keys were added beside its four keys
+  (`PLATFORM_ENVIRONMENT`, the gateway, count store and telemetry
+  addresses, and the telemetry protocol): the list of what to put on
+  Railway had named the keys only, so the first deploy crashed at start
+  ("the environment is neither development nor production") until they
+  were there. The owner's checklist, group 9, now names them.
+  Decided: the owner, in chat on 2026-12-09 ("Yes, connect it").
 - Added: Railway service `api` in project `optimistic-grace`, production,
   made empty (no repository connected, so nothing deploys) for ask-boris's
   go-live, and its keys: `DATABASE_URL` (ask-boris's production serving
