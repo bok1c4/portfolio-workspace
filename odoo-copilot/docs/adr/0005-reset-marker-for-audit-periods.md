@@ -72,7 +72,15 @@ backend cannot look the external id up there. Its name is fixed as
   database is a copy of its template. The backend keeps it.
 - **Every read** confirms with `get_external_id` that the kept id still
   carries the external id, then reads its `ref`. A mismatch means "do not
-  write" and a new search.
+  write" and a new search. So does a kept id that Odoo refuses as missing.
+- **The value's form.** The reset job writes `<32 hex>.<YYYYMMDDHH>`: the
+  128 random bits of decision 2, then the UTC hour the reset finished. The
+  reset command reads the hour to skip a second reset in the same hour
+  (C-008, C008-10). Every other reader treats the whole value as opaque and
+  compares it only for change. It is stored as `reset_period`'s reset id
+  and is never shown to a visitor. Even if it were, the hour says only
+  when the last reset finished, which the published reset times (R-064,
+  R-095) already come close to.
 
 A plain internal user can make all three calls on Odoo 20.0. The decision
 above (an archived contact, its `ref`, the values) is unchanged.

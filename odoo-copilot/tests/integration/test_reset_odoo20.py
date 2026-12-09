@@ -359,6 +359,8 @@ class Fixture:
             return command.reset_one(conn, s, database, now=lambda: now, say=lambda _: None)
 
 
+# Sequential example numbers in each country's form, with valid check digits;
+# not any company's (rule 6).
 INTAKE = """
 vendors:
   - {key: quill_paper, name: Quillmark Paper Supplies, vat: NL123456782B01, country: NL}
@@ -489,6 +491,43 @@ def test_r114_the_least_rights_user_reads_the_marker(odoo20):
     assert client.call("res.partner", "search", domain=[["id", "=", marker_id]]) == []
     with pytest.raises(OdooError, match="^access_denied$"):
         client.call("ir.config_parameter", "search", domain=[], limit=1)
+
+
+def test_r053_a_stale_known_id_is_searched_again(odoo20):
+    # What Odoo 20.0 answers for an id that no longer exists, and that read
+    # still finds the marker either way.
+    client = odoo20.client("oc_demo", odoo20.reader_key)
+    gone = 10**9
+    try:
+        answer = client.call("res.partner", "get_external_id", ids=[gone])
+        print(f"get_external_id on a missing id answered {answer!r}")
+    except OdooError as error:
+        print(f"get_external_id on a missing id raised {error.code}")
+    assert marker.read(client, known_id=gone).endswith(".2026120912")
+
+
+def test_r066_a_refused_seed_key_stops_the_reset_before_the_drop(odoo20):
+    before = marker.read(odoo20.client("oc_demo"))
+    env = dict(odoo20.environ(), ODOO_API_KEY_SEED=odoo20.expired_key)
+    s = command.settings(env)
+    with (
+        psycopg.connect(
+            host="127.0.0.1",
+            port=odoo20.pg_port,
+            user="reset_job",
+            password=odoo20.reset_password,
+            dbname="postgres",
+            autocommit=True,
+        ) as conn,
+        reset.lock(conn),
+        pytest.raises(command.GuardRefused, match="^authentication_failed$"),
+    ):
+        command.reset_one(
+            conn, s, "oc_demo", now=lambda: NOON + timedelta(hours=3), say=lambda _: None
+        )
+    # The database was not dropped: the same marker, the seeded orders still there.
+    assert marker.read(odoo20.client("oc_demo")) == before
+    assert odoo20.client("oc_demo").call("sale.order", "search_count", domain=[]) > 0
 
 
 def test_r042_an_expired_key_is_refused_and_a_live_one_works(odoo20):

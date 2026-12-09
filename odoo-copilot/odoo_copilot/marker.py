@@ -67,7 +67,13 @@ def read(client: OdooClient, known_id: int | None = None) -> str | None:
     """
     marker_id = None
     if known_id is not None:
-        marker_id = _carries(client, [known_id])
+        try:
+            marker_id = _carries(client, [known_id])
+        except OdooError as error:
+            # An id that no longer exists may be refused as missing rather
+            # than answered empty; either way the marker is searched again.
+            if error.code != "not_found":
+                raise
     if marker_id is None:
         marker_id = find(client)
     if marker_id is None:

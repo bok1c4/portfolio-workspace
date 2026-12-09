@@ -177,6 +177,10 @@ owner's.
 - **OQ-041** (raised 2026-12-09, resolved 2026-12-09) The seed user needs one more group than C-008 lists. On Odoo 20.0, creating a product needs "Products / Create" (`product.group_product_manager`), which the managers of sales, purchase, inventory and invoicing do not include. Without it, the generator's products are refused.
   - **Proposed:** C-008 version 0.4 gives this group to the seed user only. The seed user's key is held by the reset job alone (C008-14), and the generator creates its products with it. The backend's two least-rights users do not get it: they create no product (R-091, "create no vendor, tax, currency or product"; the write list).
   - **Status:** approved by the owner, 2026-12-09, in this project's chat ("Yes to all three"). C-008 is now at version 0.4, still Proposed. The coordinating session registers it.
+- **OQ-042** (2026-12-09) The marker in a company's own Odoo (G-5), for T-07 and T-10 to settle together. Raised in the coordinating session's review of PR 358.
+  - **No marker.** A company's own Odoo has no reset marker. `marker.read` then answers None, which callers treat as "do not write". So writes would be refused there. It needs either a setting that says "this Odoo has no resets", or a required marker, which would be a change to the spec.
+  - **The cost of a search.** When the marker is not found, `marker.find` lists every archived contact and asks `get_external_id` for all of them. That is cheap in the demo, which has a few archived contacts. A company's Odoo can have thousands, and the search would run on every write check.
+  - Open: which of the two, and whether `find` then needs a limit or another way to find the record.
 ## Resolved
 
 - **OQ-001** (raised 2026-12-03, resolved 2026-12-09) What are the non-goals of this project? None were stated at initialization.

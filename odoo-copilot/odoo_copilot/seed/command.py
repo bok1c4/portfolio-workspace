@@ -5,7 +5,10 @@ oc_demo|di_demo`` or ``reset --all`` (C-008, C008-0 and C008-10; docs/design.md,
 For each database, under one Postgres advisory lock held for the whole run:
 
 0. The hourly guard: if the marker already shows a reset finished in this
-   UTC hour, the database is skipped (R-066).
+   UTC hour, the database is skipped (R-066). The reset goes ahead only when
+   the marker is missing or empty, or Odoo does not serve the database; if
+   Odoo refuses the seed key or cannot be reached, the run stops before
+   anything is dropped.
 1. and 2. ``reset.restore``: drop, create from the template, grant, copy
    the filestore. The marker now reads ``resetting``. The command then
    waits until Odoo serves the new database.
@@ -91,13 +94,28 @@ def _client(s: Settings, database: str) -> OdooClient:
     return OdooClient(OdooConnection(url=s.odoo_url, database=database, api_key=s.seed_key))
 
 
+class GuardRefused(RuntimeError):
+    """The marker could not be read for a reason that says nothing about the
+    database: a wrong or expired seed key, missing rights, or Odoo down. The
+    reset stops before anything is dropped."""
+
+    def __init__(self, code: str) -> None:
+        super().__init__(code)
+        self.code = code
+
+
+# The answers that mean "this database has no usable marker": Odoo does not
+# serve the database (yet), or the marker is empty after a failed reset.
+_NO_USABLE_MARKER = frozenset({"not_found", "invalid_response"})
+
+
 def _guard_hit(client: OdooClient, now: datetime) -> bool:
     try:
         return marker.reset_this_hour(marker.read(client), now)
-    except OdooError:
-        # No usable marker (a failed reset, or Odoo cannot read the
-        # database): the reset goes ahead.
-        return False
+    except OdooError as error:
+        if error.code in _NO_USABLE_MARKER:
+            return False
+        raise GuardRefused(error.code) from None
 
 
 def wait_until_served(
@@ -193,6 +211,13 @@ def main(argv: list[str] | None = None, environ: Mapping[str, str] | None = None
     except reset.ResetBusy:
         print("reset: another reset is running", file=sys.stderr)
         return 3
+    except GuardRefused as error:
+        print(
+            f"reset: the marker could not be read (Odoo answered {error.code}); "
+            "nothing was dropped",
+            file=sys.stderr,
+        )
+        return 1
     except reset.TemplateUnusable as error:
         print(f"reset: {error}; nothing was dropped", file=sys.stderr)
         return 1

@@ -139,3 +139,89 @@ def test_r064_the_wait_gives_up_after_its_limit():
 def test_r114_the_wait_does_not_hide_a_refusal():
     with pytest.raises(OdooError, match="authentication_failed"):
         command.wait_until_served(_Flaky(["authentication_failed"]), pause=lambda _: None)
+
+
+class _Dropped(Exception):
+    pass
+
+
+def _guarded(monkeypatch, client):
+    """reset_one with this client, where any drop raises _Dropped."""
+
+    def recreate(*args, **kwargs):
+        raise _Dropped
+
+    monkeypatch.setattr(command, "_client", lambda s, database: client)
+    monkeypatch.setattr(command.reset, "recreate", recreate)
+    return lambda: command.reset_one(
+        None, command.settings(ENV), "oc_demo", now=lambda: NOW, say=lambda _: None
+    )
+
+
+@pytest.mark.parametrize(
+    "code", ["authentication_failed", "access_denied", "odoo_unreachable", "timeout"]
+)
+def test_r066_a_marker_odoo_refuses_to_read_stops_before_the_drop(monkeypatch, code):
+    # A wrong or expired seed key, or Odoo down, must not wipe a working demo.
+    run = _guarded(monkeypatch, _Flaky([code]))
+    with pytest.raises(command.GuardRefused, match=code):
+        run()
+
+
+@pytest.mark.parametrize("code", ["not_found", "invalid_response"])
+def test_r066_a_database_with_no_usable_marker_is_reset(monkeypatch, code):
+    # not_found: Odoo does not serve the database (yet); invalid_response: an
+    # empty marker, a reset that failed half way.
+    run = _guarded(monkeypatch, _Flaky([code]))
+    with pytest.raises(_Dropped):
+        run()
+
+
+def test_r066_the_command_exits_1_and_says_nothing_was_dropped(monkeypatch, capsys):
+    def refused(*args, **kwargs):
+        raise command.GuardRefused("authentication_failed")
+
+    class Conn:
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *exc):
+            return False
+
+    monkeypatch.setattr(command.psycopg, "connect", lambda **kw: Conn())
+    monkeypatch.setattr(command.reset, "lock", lambda conn: Conn())
+    monkeypatch.setattr(command, "reset_one", refused)
+    assert command.main(["reset", "--database", "oc_demo"], environ=ENV) == 1
+    err = capsys.readouterr().err
+    assert "authentication_failed" in err and "nothing was dropped" in err
+    assert "throwaway-key-not-real" not in err
+
+
+def test_r063_variants_come_from_the_loaded_templates_not_from_codes():
+    # Odoo's sample products live in the same database; a code lookup could
+    # pick one of theirs. The variants are read from the templates load made.
+    from odoo_copilot.seed import plan
+
+    products = plan.generate(NOW.date()).products[:2]
+
+    class Odoo:
+        def __init__(self):
+            self.calls = []
+
+        def call(self, model, method, **kw):
+            self.calls.append((model, method))
+            if method == "load":
+                return {"ids": [40, 41], "messages": []}
+            assert (model, method) == ("product.template", "read")
+            assert kw["ids"] == [40, 41]
+            return [
+                {"id": 41, "product_variant_id": [91, "b"]},
+                {"id": 40, "product_variant_id": [90, "a"]},
+            ]
+
+    client = Odoo()
+    assert write._products(client, products) == {
+        products[0].xml_id: 90,
+        products[1].xml_id: 91,
+    }
+    assert ("product.product", "search_read") not in client.calls

@@ -104,3 +104,34 @@ def test_r053_an_empty_marker_is_an_error_not_a_missing_marker(empty):
     with FakeOdoo({"demo": database}) as server:
         with pytest.raises(OdooError, match="^invalid_response$"):
             marker.read(_client(server))
+
+
+def test_r053_a_known_id_that_no_longer_exists_is_searched_again():
+    class Gone:
+        """Refuses the stale id as missing, then answers like Odoo."""
+
+        def __init__(self):
+            self.methods = []
+
+        def call(self, model, method, **kw):
+            self.methods.append(method)
+            if method == "get_external_id" and kw["ids"] == [999]:
+                raise OdooError("not_found")
+            if method == "get_external_id":
+                return {"7": "__odoo_copilot__.reset_marker"}
+            if method == "search":
+                return [7]
+            return [{"id": 7, "ref": "resetting"}]
+
+    client = Gone()
+    assert marker.read(client, known_id=999) == "resetting"
+    assert client.methods == ["get_external_id", "search", "get_external_id", "read"]
+
+
+def test_r053_a_refused_known_id_check_is_not_hidden():
+    class Refusing:
+        def call(self, model, method, **kw):
+            raise OdooError("authentication_failed")
+
+    with pytest.raises(OdooError, match="^authentication_failed$"):
+        marker.read(Refusing(), known_id=7)

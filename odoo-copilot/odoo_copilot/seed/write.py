@@ -121,8 +121,13 @@ def _partners(client: OdooClient, partners: Iterable[seed_plan.Partner]) -> None
 
 
 def _products(client: OdooClient, products: tuple[seed_plan.Product, ...]) -> dict[str, int]:
-    """Load the products; return each one's variant id by its external id."""
-    _load(
+    """Load the products; return each one's variant id by its external id.
+
+    Variants are found through the templates ``load`` returned, never by
+    internal reference across the database, which also holds Odoo's sample
+    products.
+    """
+    template_ids = _load(
         client,
         "product.template",
         ["id", "name", "default_code", "type", "is_storable", "list_price", "standard_price"],
@@ -139,17 +144,15 @@ def _products(client: OdooClient, products: tuple[seed_plan.Product, ...]) -> di
             for p in products
         ],
     )
-    variants = client.call(
-        "product.product",
-        "search_read",
-        domain=[["default_code", "in", [p.default_code for p in products]]],
-        fields=["default_code"],
-    )
-    by_code = {v["default_code"]: v["id"] for v in variants}
-    missing = [p.default_code for p in products if p.default_code not in by_code]
+    if len(template_ids) != len(products):
+        raise SeedError(f"product.template: {len(template_ids)} ids for {len(products)} products")
+    rows = client.call("product.template", "read", ids=template_ids, fields=["product_variant_id"])
+    variant_of = {r["id"]: r["product_variant_id"][0] for r in rows if r.get("product_variant_id")}
+    pairs = list(zip(products, template_ids, strict=True))
+    missing = [p.default_code for p, t in pairs if t not in variant_of]
     if missing:
         raise SeedError(f"product.product: no variant for {', '.join(missing)}")
-    return {p.xml_id: by_code[p.default_code] for p in products}
+    return {p.xml_id: variant_of[t] for p, t in pairs}
 
 
 def _order_rows(orders, partner_of, variant) -> list[list[str]]:

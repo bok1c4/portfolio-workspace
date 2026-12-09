@@ -4,6 +4,14 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-09
 
+- Fixed: T-03's last part, after the coordinating session's review of PR 358.
+  The reset's hourly guard goes ahead only when the marker is missing or
+  empty, or Odoo does not serve the database. A refused seed key, missing
+  rights or Odoo down now stop the run before anything is dropped.
+  `marker.read` searches again when a kept id no longer exists. Products'
+  variants come from the templates `load` made, not from codes. ADR-0005
+  states the marker value's form. OQ-042 raised: the marker in a company's
+  own Odoo.
 - Added: T-03's last part. `seed.write` writes the plan and doc-intake's
   file into Odoo through JSON-2. `seed.command` is the reset entry point.
   An opt-in integration test builds a throwaway Odoo 20.0 with throwaway keys

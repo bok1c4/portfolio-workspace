@@ -8,6 +8,8 @@ import yaml
 
 from odoo_copilot.seed import intake
 
+# Sequential example numbers in each country's form, with valid check digits;
+# not any company's (rule 6).
 GOOD = """
 vendors:
   - {key: quill_paper, name: Quillmark Paper Supplies, vat: NL123456782B01, country: NL}
