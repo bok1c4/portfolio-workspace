@@ -16,7 +16,7 @@ maps the old numbers to the new ones.
 Points marked **Confirmed by the owner** were choices this draft made
 that no decision settled. They were put to the owner in the `doc-intake`
 session's chat on 2026-12-09, listed one by one, and the owner answered
-("Yes, all five"). That is not the approval of this spec. "Choices the owner
+"Yes, all five". That is not the approval of this spec. "Choices the owner
 confirmed" at the end lists them. A requirement that waits for another
 project says so in a "Needs" line.
 
@@ -847,7 +847,7 @@ These apply from step 3.
     that an accepted item's values go into a draft in a demo Odoo which is
     emptied every night, and that personal details should not be typed.
   - Given a release without step 3, when the notice is shown, then it says
-    that nothing leaves the browser.
+    that nothing the visitor types leaves the browser.
 - Verified by: test
 
 ## Operations requirements
@@ -1089,7 +1089,7 @@ See OPEN_QUESTIONS.md.
 ### Choices the owner confirmed
 
 Put to the owner in the `doc-intake` session's chat on 2026-12-09 and
-confirmed with ("Yes, all five"). They stand unless the owner changes them before
+confirmed with "Yes, all five". They stand unless the owner changes them before
 approving this spec.
 
 - **OQ-023, where a visitor's corrections are kept:** nowhere on this
