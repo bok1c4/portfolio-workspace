@@ -1,32 +1,29 @@
 # Status: doc-intake
 
 - Last updated: 2026-12-09
-- Phase: Brief
+- Phase: Spec draft
 
 | Gate | State |
 | --- | --- |
 | Brief | Approved 2026-12-08 |
-| Spec | Not started |
-| Design document | Not started (blocked on approved spec) |
-| Code | None (blocked on approved design document) |
+| Spec | Draft awaiting owner review |
+| Design document | Blocked on approved spec |
+| Code | Blocked on approved design and D-022 build order |
 | Eval set and published result | None |
 | Live deployment | None |
 
-## Now
+The owner approved one step for writes (OQ-017, pull requests #323 and
+#325). Pull request #278 applied P-001 to P-003. D-049 already governs
+stored text, SQ-016 records Railway for the backend, and the Site demo
+link contract remains for its later slice.
 
-The brief is approved (owner, 2026-12-08, "Approve the brief"). Nothing else
-is in progress.
+C-007 and C-008 v0.3 are registered (pull request #333) and Proposed.
+C-007 activation requires the approved Doc Intake spec (D-069). C-008
+requires Platform's approved spec. Draft creation also depends on the
+Odoo demo being deployed and the retention and reset behavior in OQ-023.
 
-## Next
-
-The spec, written from the approved brief. It checks C-001, C-002, C-005,
-C-009 and C-011 as a later consumer (D-069) and takes up OQ-011 and OQ-018 to
-OQ-021. OQ-017 is answered: one approval step (owner, 2026-12-09).
-
-## Blocked on
-
-- P-001 to P-003 in OPEN_QUESTIONS.md, for the coordinating session. P-001
-  changes how D-049 is read and needs the owner's word there.
-- For the last step of delivery: `odoo-copilot`'s C-007 and C-008, which
-  have no file yet, and the Odoo demo on the stage 2 cluster.
-- For the build: D-022, which puts this project after `odoo-copilot`.
+The draft takes up the review queue, model accounting, refusal handling,
+rounding, seed data, readiness and publication. Open items for review
+include the eval output agreement and gate numbers (OQ-021 and OQ-022),
+C-011 consumer agreement (OQ-011), seed contents (OQ-020), and operating
+budget and publication (OQ-024).

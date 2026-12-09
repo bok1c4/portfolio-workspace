@@ -1,5 +1,13 @@
 # Changelog: doc-intake
 
+## 2026-12-09 — Spec draft
+
+- Reconciled the stored-text decision and review-page ownership with #278,
+  the single approval step with #323 and #325, and the Proposed status of
+  C-007 and C-008 v0.3 with #333.
+- Drafted R-001 to R-012 from the approved brief and documented the
+  remaining consumer agreements and verification gaps.
+
 Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-09

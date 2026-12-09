@@ -3,6 +3,11 @@
 - Status: Approved 2026-12-08
 - Last updated: 2026-12-08
 
+> **Checkpoint, 2026-12-09.** The text below records the approved brief.
+> The [draft spec](SPEC.md) and [status](STATUS.md) track the later decisions:
+> one approval step, the applied stored-text proposal, and the registered
+> C-007 and C-008 files.
+
 Written by the `doc-intake` project session on 2026-12-08 from the decisions
 in ../shared/DECISIONS.md as they stood that day (D-001 to D-074). It says why
 the project exists and within what limits. What it must do, point by point,

@@ -11,8 +11,7 @@ On 2026-12-08 the owner, asked the questions that blocked the brief, answered
 "you can answer them for me". Those questions are resolved below with the
 session's recommendation as the answer. None of them is the owner's own
 wording. The owner was then shown all eleven answers in chat and wrote
-"Approve the brief" (2026-12-08), which confirms them. P-001 to P-003 are
-still for the coordinating session.
+"Approve the brief" (2026-12-08), which confirms them. The coordinating session applied P-001 to P-003 in pull request #278.
 
 ## Open
 
@@ -23,6 +22,42 @@ still for the coordinating session.
 - **OQ-019** (2026-12-08) How is a document read: the text layer of a PDF where one exists, an image model for every page, or both? For the design. Replaces the part of OQ-009 that no decision answers.
 - **OQ-020** (2026-12-08) What must C-007 carry (the draft record's fields, the result, the approval) and what must the demo definition of C-008 hold for this project's database (the accounting module, vendors, products, taxes)? For the spec, with `odoo-copilot`.
 - **OQ-021** (2026-12-08) C-005 knows two kinds of output, `answer` and `retrieval`, and its fixed checks are written for them. Scoring extracted fields against ground truth needs either a new output kind or a way to express it with the existing ones. For the spec, as a contract change to ask `evals` for (D-069).
+
+- **OQ-022** (2026-12-09) What case count and numeric cutoffs gate R-010?
+  Size the corpus after measuring representative image usage under D-061.
+  Agree cutoffs for field accuracy, full-invoice accuracy and flag accuracy
+  with the owner, including how false positives affect the gate.
+- **OQ-023** (2026-12-09) How will the queue verify reset boundaries after a
+  gap in connectivity, clear corrections at reset, and expire corrections
+  that were submitted in a draft if the review item ends before reset?
+  C-007 reports the next reset and has no delete or reset-notification tool.
+  Agree the review-item lifecycle and any needed contract change before
+  enabling writes. R-007 and R-012 depend on this.
+  **Proposed answer for Boris.** Unsubmitted items expire under the
+  queue's ordinary retention rule. Once a write may have reached Odoo,
+  keep the review item logically alive until the provider confirms the
+  reset that removed or would have removed its draft. The queue may drop
+  its own copy of corrections sooner. Hiding an item does not end its
+  retention lifetime while its corrections may still exist in Odoo.
+  A definite refusal that proves no write occurred permits ordinary
+  expiry when there is no earlier unknown attempt. The exact ordinary
+  expiry duration needs owner approval.
+
+  During an outage, hide existing corrections and freeze writes and
+  replay where the period cannot be verified. Require the provider to
+  bind write acceptance to an expected period atomically, record the
+  actual period for an accepted write, and expose durable evidence that
+  a specific period ended and its drafts were cleared, including early
+  resets and resets missed during an outage. Doc Intake needs a way to
+  clear its own correction data by the actual reset even during a
+  connectivity gap, or must prevent durable correction copies in the
+  queue from surviving that gap. Reconciliation after reconnect alone
+  does not satisfy D-049. Keep writes disabled until this can be proved.
+  P-006 tracks the proposed provider changes.
+
+- **OQ-024** (2026-12-09) What Railway memory budget is allocated to the
+  backend, and how are operating numbers published on the site? Confirm
+  with Platform and Site before the live queue (R-011, C-012).
 
 ## Resolved
 
@@ -69,19 +104,39 @@ still for the coordinating session.
   Answer: the recommendation above stands, by the same words of the owner on 2026-12-08: "you can answer them for me". This question had been announced in chat but not yet put in full; the session read "them" as every question blocking the brief. The owner sees each of these answers listed when asked to approve the brief, and the approval is what confirms it.
 - **OQ-017** (raised 2026-12-08, resolved 2026-12-09) Are the reviewer's acceptance in this project's queue and the approval `odoo-copilot` requires before a write one step or two? `shared/ARCHITECTURE.md` leaves it to the two specs.
   Recommendation of the project session (2026-12-08): one step for the person. The reviewer's acceptance is carried through C-007 as the approval, and `odoo-copilot` records it in its audit log. Needs `odoo-copilot`'s agreement.
-  Answer: one step. The owner wrote "One step" in the `odoo-copilot` session's chat on 2026-12-09, answering that project's OQ-026, which is this question. The reviewer's acceptance is the approval, and no second screen is shown. This session did not see the chat: the coordinating session read the words in that session's transcript and relayed them, and `odoo-copilot/OPEN_QUESTIONS.md` records the same quote (workspace pull request 321, not merged when this was written). On `odoo-copilot`'s side, in its draft spec, a request without the acceptance is refused, this project's key reaches only its own tools and database, and the acceptance is written to the audit log as the approval. C-007 stays Proposed until this project's spec refers to it (D-069).
+  Answer: one step. The owner wrote "One step" in the `odoo-copilot` session's chat on 2026-12-09, answering that project's OQ-026, which is this question. The reviewer's acceptance is the approval, and no second screen is shown. This session did not see the chat: the coordinating session read the words in that session's transcript and relayed them, and `odoo-copilot/OPEN_QUESTIONS.md` records the same quote (workspace pull request 321, not merged when this was written). On `odoo-copilot`'s side, in its draft spec, a request without the acceptance is refused, this project's key reaches only its own tools and database, and the acceptance is written to the audit log as the approval. C-007 stays Proposed until this project's approved spec refers to it (D-069). Pull requests #323 and #325 recorded the decision in the project and in shared architecture.
 
 ## Proposed changes to shared/
 
 - **P-001** (2026-12-08) File: DECISIONS.md
   Change: add to D-049 how it applies to `doc-intake`: the rule protects what a visitor sends. Text extracted from `doc-intake`'s own synthetic documents may be kept in its review queue and in its Odoo database. A visitor's corrections are kept only as long as the review item lives, are never written to logs or telemetry, and are cleared with the Odoo demo's reset. A visitor cannot upload a document.
   Reason: a review queue cannot exist without holding what was extracted, and D-049 as worded forbids storing any answer text in production (OQ-013). It changes the reading of a decision the owner made, so it needs the owner's word in the coordinating session, not only the delegation recorded under OQ-013.
-  Status: Proposed
+  Status: Applied in #278. D-049 contains the Doc Intake retention clause.
 - **P-002** (2026-12-08) File: OPEN_QUESTIONS.md (SQ-016)
   Change: record `doc-intake`'s side of SQ-016: its backend runs on Railway under D-041; only the step that creates a draft in Odoo depends on the stage 2 cluster, and the demo shows that step as offline when Odoo cannot be reached (D-036). `odoo-copilot`'s side stays open.
   Reason: OQ-015. Reading and reviewing then work whenever the site is up.
-  Status: Proposed
+  Status: Applied in #278. SQ-016 now records the Railway backend and the separate Odoo dependency.
 - **P-003** (2026-12-08) File: DECISIONS.md, and CONTRACTS.md when the site's later slice is specified
   Change: record that `doc-intake` owns the pages of its review queue as its own app on Vercel, and that the site links to it and shows its eval page, as ARCHITECTURE.md already draws it. What the site needs to link and to show the demo as offline becomes a contract entry when the site specifies its slice for demos.
   Reason: OQ-014. The root CLAUDE.md says the site hosts each project's demo, and ARCHITECTURE.md says it links to the review queue; one of the two should be made exact.
-  Status: Proposed
+  Status: Applied in #278 for ownership (D-064). The later Site demo contract remains open.
+
+- **P-004** (2026-12-09) For Evals and the coordinating session.
+  Agree how C-005 carries deterministic structured extraction checks for
+  R-010 and verify that C-010 can publish the derived measurements. The
+  existing answer and retrieval checks do not define those comparisons.
+  Status: Proposed. OQ-021 remains open.
+
+- **P-005** (2026-12-09) For Platform and the coordinating session.
+  Agree Doc Intake consumption of C-011 for the persistent review queue and
+  its retention needs under D-049 (R-012). The current registered consumer
+  is Ask Boris.
+  Status: Proposed. OQ-011 remains open.
+
+- **P-006** (2026-12-09) For Odoo Copilot and the coordinating session.
+  Agree how the provider proves the period of an attempted write and
+  reports completed resets, including early resets and resets missed
+  during an outage. Check whether a period identifier bound to write
+  acceptance and durable reset evidence can cover R-007 and R-012. C-007
+  v0.3 supplies a next-reset forecast, which cannot establish either fact.
+  Status: Proposed. OQ-023 remains open.
