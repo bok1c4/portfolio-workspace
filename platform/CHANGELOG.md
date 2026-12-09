@@ -4,6 +4,12 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-09
 
+- Changed: `ask-boris`'s Railway service `api` is limited to 500 MB of
+  memory and 0.5 vCPU, as the probe is (Railway's lowest steps), down from
+  Railway's default of 8 GB and 8 vCPU, so a service that runs away spends
+  slowly. Its description budgets 256 MB.
+  Decided: the owner, in chat on 2026-12-09 ("lower the api limits like the
+  probe").
 - Added: `ask-boris`'s Railway service `api` is connected to `main` and
   serves at `https://api-production-88869665.up.railway.app`; its ready
   check answered 200 at 03:17 UTC, from the deploy of 937470a after the

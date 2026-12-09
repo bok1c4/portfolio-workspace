@@ -407,8 +407,9 @@ list of changes. Its root folder is `/` and its Dockerfile path
 `/ask-boris/Dockerfile` (ADR-0009). Public address:
 `https://api-production-88869665.up.railway.app`, port 8080. The daily
 `railway verify` (run 48219791733) found it matches its plan. Its replica
-limits are still Railway's defaults; the probe's were lowered at the
-owner's word.
+limits were set the same day to 500 MB of memory and 0.5 vCPU, the
+probe's values and Railway's lowest steps, at the owner's word ("lower the
+api limits like the probe"); `ask-boris` budgets 256 MB.
 
 Run `platformctl railway plan` and set each Railway service exactly as it
 prints. This is the one place a setting is typed by hand rather than taken
