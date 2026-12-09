@@ -1,0 +1,50 @@
+# Is the home server's health address reachable? (R-075; platform design
+# design-stage-2.md, "Reachability", decision (h); task T-38.)
+#
+# Every 15 minutes: ask https://health.bok1c4.com/ with a 5-second limit and
+# check the answer is C-013's JSON. If not, wait 2 minutes and ask again. The
+# run fails only when both fail, and GitHub's own e-mail for a failed
+# scheduled run tells the owner. A run's result is the record: the month's
+# reachability is the share of successful runs.
+#
+# Off until the tunnel works: the job runs only when the repository variable
+# PLATFORM_REACHABILITY_ENABLED is the text `true` (task T-52, the owner's).
+# It reads no secret, wakes no Railway service (R-026), and prints nothing
+# about the home server, only whether the address answered.
+name: reachability
+on:
+  schedule:
+    - cron: "*/15 * * * *"
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: reachability
+  cancel-in-progress: false
+
+jobs:
+  check:
+    if: github.ref == 'refs/heads/main' && vars.PLATFORM_REACHABILITY_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Ask the health address, and once more 2 minutes later if needed
+        run: |
+          set -u
+          ask() {
+            body=$(curl --silent --show-error --fail --max-time 5 https://health.bok1c4.com/) || return 1
+            echo "$body" | jq -e '.version == 1 and (.demos | type == "object")' > /dev/null || return 1
+            echo "$body" | jq -c '.demos'
+          }
+          if ask; then
+            echo "reachable"
+            exit 0
+          fi
+          echo "not reachable; asking again in 2 minutes"
+          sleep 120
+          if ask; then
+            echo "reachable on the second check"
+            exit 0
+          fi
+          echo "::error::health.bok1c4.com was not reachable twice, 2 minutes apart (R-075)"
+          exit 1
