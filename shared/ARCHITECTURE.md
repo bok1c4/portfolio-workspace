@@ -99,38 +99,42 @@ In stage 2, what runs on the laptop cluster is deployed by GitOps (D-030).
 
 ## A write into Odoo
 
-The only path by which anything is written to Odoo (D-016). Two different
-people-steps exist and must not be confused: the reviewer accepts what was
-extracted from the document, and the approver allows the write.
+Anything written to Odoo goes through `odoo-copilot`, and only after a
+person approved it (D-016). There are two paths.
+
+From `doc-intake`, the reviewer's acceptance is the approval: one step for
+the person, by the owner's decision of 2026-12-09 ("One step";
+odoo-copilot OQ-026, doc-intake OQ-017). `odoo-copilot` shows no second
+approval. It refuses a request that carries no acceptance, lets
+`doc-intake`'s key reach only that tool in `doc-intake`'s own database, and
+records the acceptance in the audit log as the approval. No model is called
+on this path.
 
 ```mermaid
 sequenceDiagram
     actor Reviewer
     participant Intake as doc-intake
     participant Copilot as odoo-copilot
-    actor Approver
     participant Odoo as Odoo demo
 
     Intake->>Intake: Extract structured data from document
     Intake->>Reviewer: Show extraction in review queue
-    Reviewer->>Intake: Accept or correct
-    Intake->>Copilot: Request draft record (C-007)
-    Copilot->>Approver: Ask approval for the write
-    Approver->>Copilot: Approve
+    Reviewer->>Intake: Accept or correct (this is the approval)
+    Intake->>Copilot: Request draft record with the acceptance (C-007)
+    Copilot->>Copilot: Refuse if no acceptance
     Copilot->>Odoo: Create draft record
     Copilot->>Copilot: Write audit log entry
     Copilot->>Intake: Result
 ```
 
-In the public demo the approver is the visitor, who approves their own
-proposed write on a card that shows exactly what will change; the setup guide
-for a company's own Odoo describes a named role instead (odoo-copilot OQ-005).
-The audit log entry is kept for 30 days across the demo's resets, without the
-written values, which go with the reset (odoo-copilot OQ-006, OQ-020; D-049).
+From `odoo-copilot`'s own chat, the agent proposes a write and the visitor
+approves it on a card that shows exactly what will change, through a step
+the model cannot call; the setup guide for a company's own Odoo describes a
+named role instead (odoo-copilot OQ-005).
 
-Whether the reviewer and the approver are the same person or the same step is
-an open question for the `odoo-copilot` and `doc-intake` specs
-(odoo-copilot OQ-026, doc-intake OQ-017).
+On both paths the audit log entry is kept for 30 days across the demo's
+resets, without the written values, which go with the reset (odoo-copilot
+OQ-006, OQ-020; D-049).
 
 ## An investigation
 
