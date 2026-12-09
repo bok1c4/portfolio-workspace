@@ -32,6 +32,9 @@
 - Amended: 2026-12-09, amendment S-10, approved by the owner in chat:
   R-071 and R-077, an other repository's page shows R-077's parts with
   its README whole on a page of its own, and its purpose from the README
+- Amended: 2026-12-09, amendment S-11, approved by the owner in chat:
+  R-070, S-4 and R-077, pages for the e-commerce platform, SnapSyncAi and
+  Insightify once pinned, and Insightify one project of three repositories
 
 Drafted by the `site` project session on 2026-12-06 from BRIEF.md, from
 ../shared/DECISIONS.md and ../shared/CONTRACTS.md as they stand on that day,
@@ -1100,6 +1103,8 @@ Requirements R-070 to R-079, from docs/spec-amendments.md, S-2: every project th
     describes Fairphone work.
 - Verified by: test
 
+- **Changed by S-11 (approved 2026-12-09).** Where this differs, docs/spec-amendments.md, S-11, takes precedence: the card-only projects are Rootkit alone; the e-commerce platform, SnapSyncAi and Insightify's frontend are cards until ask-boris pins them, then get pages; Insightify is one project of three repositories, shown once in Work.
+
 ### R-071: An architecture page for each other repository
 
 - Requirement: For each repository of R-074, the site shall have a page
@@ -1220,6 +1225,8 @@ Requirements R-070 to R-079, from docs/spec-amendments.md, S-2: every project th
 - **Changed by S-8 (approved 2026-12-08).** Where this differs, docs/spec-amendments.md, S-8, takes precedence: the first part is "Name, one-sentence purpose, phase, and a link to its eval results when the project has a list of results (R-008, R-028)".
 
 - **Changed by S-10 (approved 2026-12-09).** Where this differs, docs/spec-amendments.md, S-10, takes precedence: for an other repository, the purpose is the first sentence of the README's "What it is" (with none, of its first section after the title), "How it was built" leaves out the diagrams shown under Architecture, and Documents lists the README's page first.
+
+- **Changed by S-11 (approved 2026-12-09).** Where this differs, docs/spec-amendments.md, S-11, takes precedence: a repository's page that is part of a project of several says so in its first part and links the project's other pinned repositories.
 
 ### R-078: Clean and precise, checked
 

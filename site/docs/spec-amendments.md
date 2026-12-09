@@ -721,7 +721,8 @@ shows (R-019). Task T-36, built in `bok1c4/prtf` pull request 46.
 
 ## S-11: the toy store, SnapSyncAi and Insightify get pages; Insightify is one project of three repositories
 
-- Status: Proposed 2026-12-09, from OQ-059. For the owner's approval.
+- Status: Approved 2026-12-09, by the owner in the site session's chat
+  ("Approve S-11"), from OQ-059.
 - Asked: by the owner in the site session's chat on 2026-12-09: "we also need for toy store as well"; then, naming SnapSyncAi
   (`bok1c4/SnapSyncAi`) and Insightify (`bok1c4/Insightify`, `bok1c4/website-scraper`, `bok1c4/Message-Queue`):
   "i think the message queue is for that insightify". Chosen by the owner the same day: "Make both public" (SnapSyncAi and
