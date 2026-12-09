@@ -55,49 +55,6 @@ owner's.
   - what counts toward the early reset. "200 written records, or one large import" was an example, not a decision;
   - whether `doc-intake`'s database of the shared instance (D-004) is reset at the same moments.
   Note (2026-12-09): the owner answered "Looks right" to SPEC.md's nightly reset at 03:00 UTC, an early reset after 200 writes, and each project's database resetting on its own (R-064, R-065, R-069), in this chat on 2026-12-09. It holds once the spec is approved.
-- **OQ-026** (2026-12-09) What does C-007 carry for `doc-intake`? Its brief asks for one draft vendor bill with lines, for a vendor that already exists (doc-intake OQ-004, OQ-020). And are the reviewer's acceptance there and this project's approval one step or two (doc-intake OQ-017; ARCHITECTURE.md, "A write into Odoo")?
-  Note (2026-12-09): the project session sent the coordinating session, for `doc-intake`, a first outline:
-  - **Caller and tool:** one write tool, for example `create_draft_vendor_bill`, called by `doc-intake`'s backend as an MCP client.
-  - **Database:** `doc-intake`'s own database, chosen by caller and never by the request text.
-  - **Request:** an idempotency key (the review item), an existing vendor by exact reference, the bill reference, dates, the currency, and lines whose taxes refer to existing taxes.
-  - **Result:** a draft bill's id and link, or refusal codes; the audit-log entry either way.
-  - **Never:** confirming, posting or paying it; creating vendors, products or taxes.
-
-  Still open: the approval step, and how the call authenticates.
-  Note (2026-12-09): `doc-intake`'s answer, relayed by the coordinating session. Nothing is agreed and C-007 stays Proposed.
-  - **What the outline covers:** the core of `doc-intake`'s G-3 and OQ-004.
-  - **What it adds:**
-    1. **Lookups before the write.** Read tools for vendors, purchase taxes and active currencies in its database, so a reviewer sees "vendor not found" before accepting. Natural keys on the write tool would be the alternative.
-    2. **The same invoice accepted many times.** Many visitors accept the same demo invoice. Odoo's duplicate check on vendor and bill reference must not refuse a draft, and the idempotency key is the review item, not the document.
-    3. **Retries.** A retry with the same key and content returns the first result; a refusal only for the same key with different content.
-    4. **Totals.** The document's stated totals go in, Odoo's computed totals come out, and the contract says whether prices include tax.
-    5. **The bill's values in the result,** since Odoo is not published and a link is of no use to a visitor.
-    6. **Who accepted.** A role and the review item, never a network address (D-047).
-    7. **A source document id** on the bill; attaching the PDF is optional.
-    8. **Reachability.** A cheap "is Odoo reachable" call, or C-013.
-    9. **No model on this path.** It asks that confirmed.
-    10. **A fake server** that satisfies the contract, for its build and CI.
-  - **Not needed:** a tool for a missing vendor, or any update after review.
-  - **Approval,** `doc-intake`'s session's view and not the owner's decision: one step for the person. This server refuses a call without the acceptance, limits `doc-intake`'s key to this one tool in its own database, and logs it.
-  - **Reach:** `doc-intake` on Railway calls this server over HTTPS through the tunnel, with a service key held as a Railway secret. Odoo stays unpublished.
-
-  The project session's view, for the spec:
-  - point 9 is right: the C-007 tools run no model, so they cost nothing under D-047 and D-048;
-  - point 10 belongs to step 2 of the order of delivery;
-  - point 2 means `doc-intake`'s drafts count toward the early reset only in `doc-intake`'s own database (OQ-025);
-  - one step or two stays the owner's choice.
-  Note (2026-12-09): `doc-intake` checked SPEC.md R-080 to R-089. What changed in the draft as a result:
-  - R-083 states how long a key is remembered;
-  - the fake of R-089 also answers lookups, refusals and status;
-  - R-053 uses `doc-intake`'s own reset period for its writes;
-  - R-127 is for the chat app only;
-  - added: R-091 (refusals), R-092 (its database's seed, from a data file it supplies), R-093 (the same ids after a reset), R-094 (a status call), R-095 (the next reset) and R-096 (a 30-second time limit).
-
-  On approval, two views stand for the owner:
-  - **`doc-intake`'s:** one step for the person. This server still enforces it (R-086 to R-088), and the accept button may carry wording C-007 fixes. Two screens is its last choice.
-  - **This project's:** the same, provided the acceptance is logged as the approval (R-050).
-
-  `doc-intake`'s agreement stays informal until its own spec exists, so C-007 stays Proposed (D-069).
 - **OQ-027** (2026-12-09) What must C-005 gain so the harness can score this project's eval set? It knows the output kinds `answer` and `retrieval`. This set also scores tool calls, writes, refusals and repaired files (G-6). That is a contract change to ask `evals` for when the spec is written.
   Note (2026-12-09): the project session sent the coordinating session, for `evals`, a first request for four output kinds, each with an example case: `tool_calls`, `write_proposal`, `refusal` and `import_repair`, all scored by fixed rules with no judge. It also asked for one input field, whether a case gives approval, so that a run can prove nothing is written without it. `answer` is reused for G-1 and `retrieval` for G-9. In CI the seed uses a fixed reset day, so expected values do not move.
   Note (2026-12-09): `evals`' answer, relayed by the coordinating session. Nothing is built or agreed.
@@ -283,6 +240,50 @@ owner's.
 - **OQ-021** (raised 2026-12-09, resolved 2026-12-09) Where are the audit log and the retrieval index of G-9 stored? Either in Postgres that `platform` provides through C-011 (Neon, D-054), or in the Postgres beside Odoo on the cluster. The index needs vector search (D-028). If it is C-011, this project becomes a consumer of that contract.
   Note (2026-12-09): the project session's estimate. The structure index for the modules in scope (3,000 to 5,000 fields) and their documentation (2,000 to 5,000 passages) at about 4 KB a vector come to 20 to 40 MB; the audit log for 30 days to a few MB. Options: Neon through C-011, or a database in the cluster's Postgres with pgvector, outside any backup. Recommendation: the cluster's Postgres if OQ-019 goes to the cluster, otherwise Neon. The owner's to choose.
   Answer: the owner, in the same message as OQ-019: "cluster for both i guess". The audit log and the indexes live in their own database of the cluster's Postgres, with pgvector. There is no backup, so the audit log is lost if the cluster is rebuilt, and the public page says so (SPEC.md R-056, R-123). Neon was not chosen, because an audit entry on every action would keep the database awake and spend the free hours `ask-boris` depends on.
+- **OQ-026** (raised 2026-12-09, resolved 2026-12-09) What does C-007 carry for `doc-intake`? Its brief asks for one draft vendor bill with lines, for a vendor that already exists (doc-intake OQ-004, OQ-020). And are the reviewer's acceptance there and this project's approval one step or two (doc-intake OQ-017; ARCHITECTURE.md, "A write into Odoo")?
+  Note (2026-12-09): the project session sent the coordinating session, for `doc-intake`, a first outline:
+  - **Caller and tool:** one write tool, for example `create_draft_vendor_bill`, called by `doc-intake`'s backend as an MCP client.
+  - **Database:** `doc-intake`'s own database, chosen by caller and never by the request text.
+  - **Request:** an idempotency key (the review item), an existing vendor by exact reference, the bill reference, dates, the currency, and lines whose taxes refer to existing taxes.
+  - **Result:** a draft bill's id and link, or refusal codes; the audit-log entry either way.
+  - **Never:** confirming, posting or paying it; creating vendors, products or taxes.
+
+  Still open: the approval step, and how the call authenticates.
+  Note (2026-12-09): `doc-intake`'s answer, relayed by the coordinating session. Nothing is agreed and C-007 stays Proposed.
+  - **What the outline covers:** the core of `doc-intake`'s G-3 and OQ-004.
+  - **What it adds:**
+    1. **Lookups before the write.** Read tools for vendors, purchase taxes and active currencies in its database, so a reviewer sees "vendor not found" before accepting. Natural keys on the write tool would be the alternative.
+    2. **The same invoice accepted many times.** Many visitors accept the same demo invoice. Odoo's duplicate check on vendor and bill reference must not refuse a draft, and the idempotency key is the review item, not the document.
+    3. **Retries.** A retry with the same key and content returns the first result; a refusal only for the same key with different content.
+    4. **Totals.** The document's stated totals go in, Odoo's computed totals come out, and the contract says whether prices include tax.
+    5. **The bill's values in the result,** since Odoo is not published and a link is of no use to a visitor.
+    6. **Who accepted.** A role and the review item, never a network address (D-047).
+    7. **A source document id** on the bill; attaching the PDF is optional.
+    8. **Reachability.** A cheap "is Odoo reachable" call, or C-013.
+    9. **No model on this path.** It asks that confirmed.
+    10. **A fake server** that satisfies the contract, for its build and CI.
+  - **Not needed:** a tool for a missing vendor, or any update after review.
+  - **Approval,** `doc-intake`'s session's view and not the owner's decision: one step for the person. This server refuses a call without the acceptance, limits `doc-intake`'s key to this one tool in its own database, and logs it.
+  - **Reach:** `doc-intake` on Railway calls this server over HTTPS through the tunnel, with a service key held as a Railway secret. Odoo stays unpublished.
+
+  The project session's view, for the spec:
+  - point 9 is right: the C-007 tools run no model, so they cost nothing under D-047 and D-048;
+  - point 10 belongs to step 2 of the order of delivery;
+  - point 2 means `doc-intake`'s drafts count toward the early reset only in `doc-intake`'s own database (OQ-025);
+  - one step or two stays the owner's choice.
+  Note (2026-12-09): `doc-intake` checked SPEC.md R-080 to R-089. What changed in the draft as a result:
+  - R-083 states how long a key is remembered;
+  - the fake of R-089 also answers lookups, refusals and status;
+  - R-053 uses `doc-intake`'s own reset period for its writes;
+  - R-127 is for the chat app only;
+  - added: R-091 (refusals), R-092 (its database's seed, from a data file it supplies), R-093 (the same ids after a reset), R-094 (a status call), R-095 (the next reset) and R-096 (a 30-second time limit).
+
+  On approval, two views stand for the owner:
+  - **`doc-intake`'s:** one step for the person. This server still enforces it (R-086 to R-088), and the accept button may carry wording C-007 fixes. Two screens is its last choice.
+  - **This project's:** the same, provided the acceptance is logged as the approval (R-050).
+
+  `doc-intake`'s agreement stays informal until its own spec exists, so C-007 stays Proposed (D-069).
+  Answer: what C-007 carries is in SPEC.md R-080 to R-096, from `doc-intake`'s two answers. On approval, the owner answered in this chat on 2026-12-09: "One step". The question put was whether `doc-intake`'s reviewer's acceptance counts as the approval to create the draft bill, with this server still refusing a request without it, limiting `doc-intake`'s key to that tool, and logging the acceptance as the approval; or whether a second approval screen is shown. `doc-intake`'s OQ-017 is the same question on its side, for the coordinating session to route.
 - **OQ-030** (raised 2026-12-09 in the coordinating session's review, resolved 2026-12-09) Can platform's gate start an Odoo and its Postgres for this project's eval job? It would have to fit within the job's time and the eval run's limits (D-061). Step 1 of the order of delivery runs the eval set against an Odoo started inside the CI job. The gate's workflow is `platform`'s (D-055), and today it starts no service for a project; C-001 and C-005 say nothing about one. A request to `platform` at spec time, as OQ-027 is to `evals`.
   Answer: `platform`'s answer, relayed by the coordinating session on 2026-12-09. Nothing is built or agreed yet.
   - **How it fits.** It fits the gate as built, with no change to C-001, if this project's own `prepare` or eval command starts Odoo and Postgres itself. It runs them with `docker run` on the runner, waits for Odoo's health address, loads the seed, runs the cases and stops them. The gate need not know. `platform`'s `test-database.sh` does the same for a throwaway Postgres.
@@ -350,4 +351,8 @@ owner's.
 - **P-004** (2026-12-09) File: ARCHITECTURE.md
   Change: in "A write into Odoo", say that in the public demo the approver is the visitor (OQ-005). Say that the audit log entry is kept for 30 days across resets (OQ-006). Under "How they connect", say that this project offers no public MCP endpoint in this version (OQ-008).
   Reason: the diagram leaves the approver unnamed. Whether `doc-intake`'s reviewer and this approval are one step stays open (OQ-026).
+  Status: Proposed
+- **P-005** (2026-12-09) File: ARCHITECTURE.md
+  Change: in "A write into Odoo", replace "Whether the reviewer and the approver are the same person or the same step is an open question" with: for `doc-intake`, the reviewer's acceptance is the approval. There is one step for the person. `odoo-copilot` refuses a request without it and records it in the audit log as the approval. The diagram's "Ask approval for the write" and "Approve" steps then fall away for `doc-intake`'s path.
+  Reason: the owner's answer to OQ-026, "One step", 2026-12-09.
   Status: Proposed

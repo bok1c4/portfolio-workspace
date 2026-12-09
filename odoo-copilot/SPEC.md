@@ -12,9 +12,9 @@ another project's answer names it. Points marked **For the owner** are
 choices this draft made. The owner confirmed them all in the `odoo-copilot`
 session's chat on 2026-12-09, answering "Looks right" to a list of them, and
 they are marked **Confirmed by the owner**. That is not the approval of this
-spec. Only the owner's answer to OQ-026 stands before it is put to the owner
-for approval. The other points under "Open questions" are other projects'
-approvals, which requirements name in their "Needs" lines. The eval thresholds
+spec. The owner answered OQ-026 on 2026-12-09 ("One step"). The points under
+"Open questions" are other projects' approvals, which requirements name in
+their "Needs" lines; none blocks the approval of this spec. The eval thresholds
 the owner confirmed then were replaced after `evals`' review, because they
 did not fit the run's allowance. The owner confirmed the new table, 34
 cases, in the same chat on 2026-12-09 ("Looks right").
@@ -816,8 +816,11 @@ what the setup guide describes (G-5).
   - Given a request without the acceptance, when it arrives, then it is
     refused with `not_approved` and nothing is written.
 - Verified by: test
-- Open: whether the acceptance is the approval, or a second approval is
-  shown (OQ-026). This requirement holds either way.
+- **Decided by the owner** on 2026-12-09 ("One step"): the reviewer's
+  acceptance in `doc-intake` is the approval. No second approval is shown.
+  The server still refuses a request without it (this requirement), limits
+  `doc-intake`'s key (R-087), and records the acceptance in the audit log as
+  the approval (R-050, R-051).
 
 #### R-087: `doc-intake`'s key reaches only its tools
 
@@ -1576,9 +1579,8 @@ line names. The eval cases are listed under "The cases".
 
 See OPEN_QUESTIONS.md.
 
-Blocks the approval of this spec:
-- **OQ-026:** whether `doc-intake`'s acceptance is the approval, or a second
-  approval is shown. R-086 holds either way.
+Nothing blocks the approval of this spec. OQ-026, one approval step or two,
+was answered by the owner on 2026-12-09: "One step" (R-086).
 
 Other projects' approvals, named in "Needs" lines, which do not block it:
 - **OQ-027:** `evals`' S-24, the additions to C-005 and C-010.
