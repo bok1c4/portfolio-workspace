@@ -159,8 +159,11 @@ says.
 - **`reset --database oc_demo|di_demo|--all`.** It does only database-level
   operations and JSON-2 calls, and no SQL on Odoo's tables (ADR-0004):
   1. Drops the database with `DROP DATABASE … WITH (FORCE)`, which ends
-     Odoo's open connections to it, and creates it again with
-     `CREATE DATABASE … TEMPLATE …_template OWNER odoo`.
+     Odoo's open connections to it. It creates it again with
+     `CREATE DATABASE … TEMPLATE …_template OWNER <reset role>`, and grants
+     Odoo's role `CONNECT`, `CREATE` and `TEMPORARY`. The tables inside stay
+     Odoo's, so the reset role cannot change them (R-114; C008-8;
+     ADR-0004).
   2. Copies the template's filestore.
   3. Runs the generator for today's date in UTC, through JSON-2, as the
      seed user.
@@ -290,6 +293,14 @@ sequenceDiagram
     end
 ```
 
+- **External ids in a file.** An import row that carries the marker's
+  external id, or any external id in this project's reserved namespace
+  `__odoo_copilot__`, makes the whole file refused before any dry run, and
+  nothing is written.
+  - A row with another existing external id updates that record. For a seed
+    contact that is within the write list, which allows updating contacts.
+  - Only `id` and write-list fields are accepted as columns (R-019).
+  - A test proves that a file with the marker's row is refused.
 - **What the model sees:** the dry run's messages, the header row, and only
   the rows with errors, with up to 5 other rows as context. That keeps the
   call under R-104's limit for files of hundreds of rows.
@@ -555,7 +566,7 @@ and names its requirements.
 | --- | --- | --- |
 | T-01 | Package skeleton, `platform.yaml`, test command, fake JSON-2 server | R-042, R-113 |
 | T-02 | `odoo` client and its integration test. Checks on 20.0: an API key's life, the least-rights user reading the marker contact, `/web/health` | R-042, R-114 |
-| T-03 | Seed generator and reset command, locally | R-060 to R-063, R-092, R-093 |
+| T-03 | Seed generator and reset command, locally. Integration test: Odoo 20.0 runs on a database its role does not own, and the reset role cannot change a table | R-060 to R-063, R-092, R-093, R-114 |
 | T-04 | `retrieval`: structure and docs index, hash-skip, version | R-030 to R-034, R-126, R-142 |
 | T-05 | `agent` with the read tools, outcomes and caps; the chaos model | R-001 to R-004, R-017, R-070, R-103, R-104 |
 | T-06 | `evals/`: run.sh, images.lock, reset-day, entry points, dry-run fixture, the first eval set; measure the cold start | R-121, R-130 to R-142 |

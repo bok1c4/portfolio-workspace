@@ -26,16 +26,23 @@ template is lost by a restore.
    already holds the keys, and no reset writes a key.
 2. **A reset** does only database-level operations and JSON-2 calls:
    1. `DROP DATABASE … WITH (FORCE)`, which ends Odoo's open connections;
-   2. `CREATE DATABASE … TEMPLATE …_template OWNER odoo`;
+   2. `CREATE DATABASE … TEMPLATE …_template OWNER <reset role>`, then the
+      grants to Odoo's role;
    3. a copy of the template's filestore;
    4. the generator, through JSON-2 as the seed user;
    5. the marker (ADR-0005).
-3. **The reset role.**
-   - It has `CREATEDB`, and membership in Odoo's role. Membership is needed
-     to drop a database Odoo's role owns, and to create one owned by it.
-   - Its grants are limited to `oc_demo` and `di_demo`, and it never
-     touches the templates or `oc_app`.
-   - That membership is the stated extent of its rights.
+3. **The reset role,** narrow enough that R-114's acceptance holds (S-4):
+   - It has `CREATEDB` and `pg_signal_backend`, which lets it end Odoo's
+     connections for the forced drop. It has no membership in Odoo's role.
+   - It owns `oc_demo` and `di_demo` themselves, and creates them with
+     `CREATE DATABASE … TEMPLATE …_template OWNER <reset role>`. Owning a
+     database gives no right on its tables. The tables keep Odoo's role as
+     owner when copied, and the setup Job sets the `public` schema's owner
+     to Odoo's role in the templates.
+   - After creating each, it grants Odoo's role `CONNECT`, `CREATE` and
+     `TEMPORARY` on it.
+   - The templates are marked `datistemplate`, so it may copy them without
+     owning them. It never touches `oc_app`.
 4. **Stable ids.** The generator creates `doc-intake`'s vendors, taxes and
    currencies in a fixed order with fixed external ids, so their ids repeat
    (R-093).
@@ -56,6 +63,10 @@ template is lost by a restore.
 
 - A reset takes seconds plus the generator's time, estimated at 1 to 3
   minutes. The reset job holds the seed user's key, and no hash.
+- **Odoo on a database it does not own.** T-03's integration test proves
+  that Odoo 20.0 runs normally on a database its role does not own, and
+  that the reset role cannot change a table. If Odoo needs to own its
+  database, the owner is brought a reworded acceptance for R-114.
 - **Writing the hashes depends on how Odoo 20.0 stores API keys.** It
   happens only in the setup Job, and is tested in T-02 and on every Odoo
   image change.

@@ -19,12 +19,15 @@ and Odoo's `ir.config_parameter` is readable only by its system group.
    fixed external id. Its `ref` field holds the marker's value. The
    backend's least-rights user can read contacts, and an archived one is
    left out of the agent's searches. The write list's checks refuse any
-   proposal on it.
+   proposal on it. An import file with a row carrying its external id, or
+   any id in the reserved namespace `__odoo_copilot__`, is refused whole,
+   since Odoo's import updates an archived record by external id.
 2. **Its values.**
    - The template's marker reads `resetting`, so a restored database reads
      `resetting` from the moment it exists.
-   - The reset job sets a new random id as its last step, through JSON-2 as
-     the seed user.
+   - The reset job sets a new random id (128 bits) as its last step,
+     through JSON-2 as the seed user. No visitor can guess it, and reading
+     it gives nothing.
 3. **The backend reads the marker** every 60 seconds, and in every write's
    own request just before the write (ADR-0002).
    - **When it changes to a new id,** the backend closes the period, opens a
