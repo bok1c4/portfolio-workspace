@@ -1,0 +1,23 @@
+# Telemetry to the store (D-029, R-070).
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: alloy
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/bok1c4/portfolio-workspace.git
+    targetRevision: main
+    path: platform/cluster/apps/alloy
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: platform
+  syncPolicy:
+    automated: {prune: true, selfHeal: true}
+    syncOptions: [CreateNamespace=true]
+    # An Application that needs a resource another one provides (a sealed
+    # secret needs the controller's CRD) is retried until it is there.
+    retry:
+      limit: 10
+      backoff: {duration: 30s, factor: 2, maxDuration: 10m}

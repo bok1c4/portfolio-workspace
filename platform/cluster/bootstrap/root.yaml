@@ -1,0 +1,22 @@
+# The one Application applied by hand (T-45), after Argo CD:
+#   kubectl apply -f platform/cluster/bootstrap/root.yaml
+# It applies every Application file in apps/ (not its sub-folders), and so
+# everything else.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: root
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/bok1c4/portfolio-workspace.git
+    targetRevision: main
+    path: platform/cluster/apps
+    directory:
+      recurse: false
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: argocd
+  syncPolicy:
+    automated: {prune: true, selfHeal: true}

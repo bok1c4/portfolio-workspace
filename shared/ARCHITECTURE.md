@@ -53,6 +53,9 @@ Not drawn, to keep the map readable:
 - Every service sends metrics, logs and traces to telemetry (C-002).
 - The site links to the chat UI of `odoo-copilot` and the review queue of
   `doc-intake`, and shows every project's eval results (C-010).
+- `odoo-copilot` offers no public MCP endpoint in this version: visitors use
+  its chat UI (odoo-copilot OQ-008). `doc-intake` calls its write tools
+  (C-007); how it reaches them is for the two specs.
 - `platform` runs the Odoo demo from the definition `odoo-copilot` owns (C-008).
 - `platform` injects faults from `incident-agent`'s catalogue (C-004).
 - Every AI project and `evals` call models through the gateway `platform`
@@ -119,8 +122,15 @@ sequenceDiagram
     Copilot->>Intake: Result
 ```
 
+In the public demo the approver is the visitor, who approves their own
+proposed write on a card that shows exactly what will change; the setup guide
+for a company's own Odoo describes a named role instead (odoo-copilot OQ-005).
+The audit log entry is kept for 30 days across the demo's resets, without the
+written values, which go with the reset (odoo-copilot OQ-006, OQ-020; D-049).
+
 Whether the reviewer and the approver are the same person or the same step is
-an open question for the `odoo-copilot` and `doc-intake` specs.
+an open question for the `odoo-copilot` and `doc-intake` specs
+(odoo-copilot OQ-026, doc-intake OQ-017).
 
 ## An investigation
 

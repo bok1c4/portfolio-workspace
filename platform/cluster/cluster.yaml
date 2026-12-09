@@ -1,0 +1,43 @@
+# The cluster's limits, public addresses and images (platform/docs/design-stage-2.md).
+# Read by `platformctl cluster check` (R-065, R-069, R-072, R-076).
+
+capacity:
+  # R-069: the sum of the memory limits of every container on the cluster,
+  # plus the system allowance below, at or below this (owner, 2026-12-08;
+  # 8 GiB since spec amendment S-17, 2026-12-09, OQ-091).
+  memory_limit_total: 8Gi
+  # R-069: the cluster's data on disk at or below this. Measured weekly by
+  # Alloy; the check cannot see disk use, so it is not summed here.
+  disk_total: 100Gi
+  # k3s itself and the workloads it bundles (CoreDNS, metrics-server,
+  # local-path storage), which this folder does not declare. A starting
+  # figure; corrected from the cluster's own measured use at T-53.
+  system_allowance: 1536Mi
+
+# R-072: the only names the tunnel publishes, each leading to one service.
+# The routes in apps/cloudflared/config.yaml must list exactly these, in this
+# order, followed by the rule that answers 404 to every other name.
+public_addresses:
+  - host: health.bok1c4.com
+    service: http://health.platform.svc.cluster.local:8080
+  - host: probe.bok1c4.com
+    service: http://probe.demos.svc.cluster.local:8080
+
+# R-076, design decision (b): images the workspace builds. Each is tagged
+# `tree-<hash>`, where the hash covers every source path listed (see
+# `platformctl cluster tag`). A manifest that names one of these
+# repositories must use the tag the sources give. `test` is run from the
+# context folder by the `images` workflow before it builds.
+images:
+  - name: health
+    repository: ghcr.io/bok1c4/portfolio-health
+    context: platform
+    dockerfile: platform/cmd/health/Dockerfile
+    sources: [platform/cmd/health, platform/lib/go, platform/go.mod, platform/go.sum]
+    test: go test -count=1 ./cmd/health/... ./lib/go/...
+  - name: probe
+    repository: ghcr.io/bok1c4/portfolio-probe
+    context: platform
+    dockerfile: platform/examples/probe/Dockerfile
+    sources: [platform/examples/probe, platform/lib/go, platform/go.mod, platform/go.sum]
+    test: go test -count=1 ./examples/probe/... ./lib/go/...
