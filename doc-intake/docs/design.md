@@ -425,7 +425,12 @@ Each test names its requirement (`test_r043_changed_id_is_refused`).
 
 - **Entry point:** `doc_intake.evals:extract`, input `{document: <id>}`.
   It runs a read in development mode (no visitor) and returns the
-  extraction with `calls`.
+  extraction with `calls`, in the shape `evals`' draft S-28 proposes for
+  the kind `extraction`: every value a string, dates as `YYYY-MM-DD`,
+  amounts and rates as decimals (`"21"`, never `"0.21"`), an unread value
+  as null, and a line field's flag named `lines.<n>.<name>` from 1. The
+  library's refusals pass through and end the run (C005-13, C005-14); a
+  `read_failed` raises an error, which fails that case only.
 - **Cases:** the 9 and the 3 of the eval plan. Each case's `expected` holds
   the record's values (R-050) or its planted flag (R-051), written from the
   records by a script; a test checks the eval set against the records.
