@@ -1,0 +1,39 @@
+# The reachability Worker (design-stage-2.md, "Addition: reachability from a
+# Cloudflare Worker"; R-075, OQ-097). Deployed only by the
+# `cloudflare-reachability` job of gate, never by hand.
+#
+# Every 15 minutes it asks the health address, records the check in its own
+# D1 database, and mails the owner through Email Routing when the address
+# goes down or comes back. The owner's address is the Worker secret
+# ALERT_TO, set by the owner (T-58), never written here (R-082).
+name = "reachability"
+main = "src/index.ts"
+compatibility_date = "2026-11-01"
+workers_dev = true
+preview_urls = false
+
+# Nothing of a request is logged.
+[observability]
+enabled = false
+
+[triggers]
+crons = ["*/15 * * * *"]
+
+[vars]
+HEALTH_URL = "https://health.bok1c4.com/"
+SENDER = "reachability@bok1c4.com"
+# Mails only while this is "on"; checks are recorded either way. Turned on
+# or off by a pull request.
+ALERTS = "off"
+
+# The database is created at T-58; its id (not a secret) replaces the
+# placeholder below, and the deploy job refuses to run while it is there.
+[[d1_databases]]
+binding = "DB"
+database_name = "reachability"
+database_id = "set-at-T-58"
+
+# Email Routing's sending binding, with no fixed destination: the Worker
+# sends only to ALERT_TO, which must be a verified destination address.
+[[send_email]]
+name = "MAILER"

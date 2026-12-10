@@ -16,8 +16,8 @@
 #      `eval-results` (ADR-0007, accepted by the owner on 2026-12-06;
 #      ADR-0008, accepted on 2026-12-08). No other job asks for more.
 #   3. No job that can run on a pull request names an environment or reads a
-#      secret. Only `keys`, `judge`, `evals`, `release`, `deploy`, `cloudflare-dev` and
-#      `cloudflare-prod` do, and each is limited to a push to main by its
+#      secret. Only `keys`, `judge`, `evals`, `release`, `deploy`, `cloudflare-dev`,
+#      `cloudflare-prod` and `cloudflare-reachability` do, and each is limited to a push to main by its
 #      own `if:`. `publish` and `publish-judge` read no secret and name no
 #      environment; their only credential is the workflow's token, and they
 #      too run only on a push to main. GitHub gives a pull request from a fork no secrets in any
@@ -78,6 +78,7 @@ jobs:
       eval_projects: ${{ steps.list.outputs.eval_projects }}
       release_projects: ${{ steps.list.outputs.release_projects }}
       store: ${{ steps.list.outputs.store }}
+      reachability: ${{ steps.list.outputs.reachability }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -137,6 +138,22 @@ jobs:
           fi
           echo "count store touched: $store"
           echo "store=$store" >> "$GITHUB_OUTPUT"
+          # The same for the reachability Worker (R-075, T-57).
+          rpaths=$(bash platform/scripts/deploy-reachability.sh paths)
+          if [ -z "$(echo "$base" | tr -d 0)" ]; then
+            reach=true
+          else
+            rc=0
+            # shellcheck disable=SC2086 # a list of paths with no spaces
+            git diff --quiet "$base...$head" -- $rpaths || rc=$?
+            case $rc in
+              0) reach=false ;;
+              1) reach=true ;;
+              *) echo "changed: cannot compare $base and $head" >&2; exit 1 ;;
+            esac
+          fi
+          echo "reachability Worker touched: $reach"
+          echo "reachability=$reach" >> "$GITHUB_OUTPUT"
 
   # No key in the change (R-040). Found values are masked (--redact); the
   # output names the file and line only.
@@ -964,9 +981,37 @@ jobs:
   # succeeded or was skipped. On a push to main it also fails when a touched
   # project names a release command and `release` did not succeed, skipped
   # included (R-083, ADR-0010), so Railway holds that version back.
+  # The reachability Worker (design-stage-2.md, "Addition: reachability
+  # from a Cloudflare Worker"; R-075, T-57): on a push to main that changes
+  # it, behind PLATFORM_REACHABILITY_ENABLED, with the development deploy
+  # token (R-081) on the one step that runs the script.
+  cloudflare-reachability:
+    needs: [changed, secrets, checks, tests]
+    if: success() && github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.PLATFORM_REACHABILITY_ENABLED == 'true' && needs.changed.outputs.reachability == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: development
+    concurrency:
+      group: cloudflare-reachability
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "22"
+      - name: Install wrangler from the lock file (no secret here)
+        working-directory: platform/reachability
+        run: npm ci --no-audit --no-fund
+      - name: Tables, Worker and verification
+        env:
+          CLOUDFLARE_EDIT_TOKEN: ${{ secrets.CLOUDFLARE_EDIT_TOKEN }}
+        run: bash platform/scripts/deploy-reachability.sh deploy
+
   gate:
     if: always()
-    needs: [changed, secrets, checks, tests, keys, judge, publish-judge, evals, publish, release, deploy, cloudflare-dev, cloudflare-prod]
+    needs: [changed, secrets, checks, tests, keys, judge, publish-judge, evals, publish, release, deploy, cloudflare-dev, cloudflare-prod, cloudflare-reachability]
     runs-on: ubuntu-latest
     timeout-minutes: 2
     steps:

@@ -74,8 +74,9 @@ back by itself about 40 s after a restart, and a wipe and rebuild in
 2 min 38 s; a restart of the whole home server is still to be drilled.
 The reachability switch is on and its alert e-mail works, but GitHub
 does not run its schedule (T-52, OQ-097). The system allowance is
-set from measured use (T-53). Part C's setup is done. Left: OQ-096 and
-OQ-097, the owner's; a restart of the whole home server, at its next
+set from measured use (T-53). Part C's setup is done. Left: OQ-096, the
+owner's; the reachability Worker (OQ-097), built (T-56, T-57) and waiting
+for its database and the owner's address (T-58); a restart of the whole home server, at its next
 restart; the weekly capacity figures; the Odoo demo with C-008 (T-54).
 The Odoo demo waits for C-008.
 
