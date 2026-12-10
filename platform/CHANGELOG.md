@@ -4,6 +4,14 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-10
 
+- Added: OQ-096, for the owner: T-51's first drill found that Argo CD
+  undoes a hand change to a field the repository declares, but not a
+  setting added by hand that it never names (an extra environment
+  variable on `probe` stayed 12 minutes, the Application still Synced).
+  Proposed: R-064's second criterion narrowed to declared fields, the
+  limit written down. Nothing in SPEC.md changed. The added setting was
+  removed by hand, and the drill is re-run on a declared field.
+  Decided: the owner, in chat on 2026-12-10 ("Yes, do that").
 - Done: T-50. The cluster's telemetry reaches the store, labelled
   cluster "home" and development: the workloads' logs (with namespace
   and pod), the traces of `health` and `probe`, and, after the fix to
