@@ -454,8 +454,14 @@ It wakes no Railway service (R-026): it calls only the health address.
   database and use Email Routing's binding is checked when it is built;
   if not, the owner creates the database by hand (one step) or widens the
   token, the owner's decision at the time.
-- The only secret is `ALERT_TO`, set once by the owner with
-  `wrangler secret put` (typed by the owner, never seen by a session).
+- The job is one of the needs of `gate`, which accepts each need as
+  succeeded or skipped: on pull requests and on pushes that do not touch
+  `platform/reachability/` it is skipped and `gate` passes. On a push to
+  `main` that does touch it, a failed Worker deploy fails `gate` for that
+  commit, which also holds back a deploy waiting on the same commit's
+  checks. That is accepted: such commits are platform's own.
+- The only secret is `ALERT_TO`, set once by the owner in Cloudflare's
+  dashboard (typed by the owner, never seen by a session).
 
 ### What happens to the GitHub workflow
 
