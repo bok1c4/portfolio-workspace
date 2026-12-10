@@ -28,8 +28,8 @@ becomes two:
 >   is read, then it holds none of that item's values.
 > - Given an accepted review item whose draft's outcome is not known
 >   (R-039), when the browser's stored data is read within the item's 24
->   hours, then it holds the values that were sent, and nothing else of
->   the item; once the outcome is settled or the 24 hours have passed, it
+>   hours, then it holds the values that were sent and the item's id,
+>   and nothing else of the item; once the outcome is settled or the 24 hours have passed, it
 >   holds none of them.
 
 "Finally refused" means a refusal of R-038's first four cases. The
