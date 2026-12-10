@@ -4,14 +4,31 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-10
 
+- Added: T-56 and T-57, the reachability Worker (design-stage-2.md,
+  "Addition: reachability from a Cloudflare Worker", R-075, OQ-097).
+  `platform/reachability/`: a Worker on a 15-minute cron trigger that
+  checks the health address (a second try 2 minutes later), records each
+  check in its own D1 database, mails the owner once on going down and
+  once on coming back while `ALERTS` is on, and answers `GET /month` for
+  the monthly record; 10 tests (`TestR075...`, `TestR026...`,
+  `TestR082...`) in Cloudflare's local runtime, run by
+  `scripts/test.sh`. The `cloudflare-reachability` job of `gate` deploys
+  it with the development deploy token (`deploy-reachability.sh`), and
+  deploys nothing while the database id is the placeholder; its checks
+  are `TestR075ReachabilityWorkerJob` and
+  `TestR075ReachabilityWorkflowIsByHandOnly`. `reachability.yml` keeps
+  only checks started by hand. Not deployed yet: the database and the
+  owner's address come with T-58, the owner's.
 - Proposed: a design addition for OQ-097, in design-stage-2.md,
   "Addition: reachability from a Cloudflare Worker": a Worker on a
   15-minute cron trigger checks the health address, records each check
   in its own D1 database, mails the owner through Email Routing once on
   going down and once on coming back, and answers each month's counts
   for the monthly record; `reachability.yml` keeps only checks started
-  by hand. Tasks T-56 to T-60. Nothing built.
-  Decided: the owner, in chat on 2026-12-10 ("Yes, draft it").
+  by hand. Tasks T-56 to T-60.
+  Decided: the owner, in chat on 2026-12-10 ("Yes, draft it"; then
+  "Approve, build it", with the sender `reachability@bok1c4.com` and
+  `reachability.yml` kept for checks by hand, as proposed).
 - Done: T-53. `cluster.yaml`'s system allowance goes from the starting
   1,536 MiB to 2 GiB: the node's working set less the declared workloads
   peaked at 1,726 MiB in the first hours of metrics, a rebuild included

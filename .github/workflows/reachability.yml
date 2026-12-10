@@ -1,20 +1,22 @@
-# Is the home server's health address reachable? (R-075; platform design
-# design-stage-2.md, "Reachability", decision (h); task T-38.)
+# Is the home server's health address reachable? A check started by hand
+# (R-075; platform design design-stage-2.md, "Addition: reachability from a
+# Cloudflare Worker", which replaced decision (h); tasks T-38, T-57).
 #
-# Every 15 minutes: ask https://health.bok1c4.com/ with a 5-second limit and
-# check the answer is C-013's JSON. If not, wait 2 minutes and ask again. The
-# run fails only when both fail, and GitHub's own e-mail for a failed
-# scheduled run tells the owner. A run's result is the record: the month's
-# reachability is the share of successful runs.
+# Ask https://health.bok1c4.com/ with a 5-second limit and check the answer
+# is C-013's JSON. If not, wait 2 minutes and ask again; the run fails only
+# when both fail. The checks every 15 minutes, their record and the owner's
+# mail are the reachability Worker's (platform/reachability/), not this
+# file's.
 #
-# Off until the tunnel works: the job runs only when the repository variable
-# PLATFORM_REACHABILITY_ENABLED is the text `true` (task T-52, the owner's).
-# It reads no secret, wakes no Railway service (R-026), and prints nothing
-# about the home server, only whether the address answered.
+# Runs only when the repository variable PLATFORM_REACHABILITY_ENABLED is
+# the text `true`. It reads no secret, wakes no Railway service (R-026), and
+# prints nothing about the home server, only whether the address answered.
 name: reachability
 on:
-  schedule:
-    - cron: "*/15 * * * *"
+  # Started by hand only (design-stage-2.md, "Addition: reachability from a
+  # Cloudflare Worker"): the checks every 15 minutes, their record and the
+  # owner's mail are the reachability Worker's. GitHub did not run this
+  # file's schedule (OQ-097).
   workflow_dispatch:
 permissions:
   contents: read

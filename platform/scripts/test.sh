@@ -22,6 +22,8 @@
 #      (type check, then Vitest in Cloudflare's local runtime). Skipped, with
 #      a message, when no Node.js 22.12 or newer (what wrangler 4 needs) is
 #      on the PATH. When one is, the install must work, as for Python.
+#   6. the reachability Worker in reachability/ (R-075, T-56): the same,
+#      `npm ci` then `npm test`, under the same Node.js condition.
 #
 # The Python package and the store folder are copied to a temporary folder
 # before anything is installed, so the installs leave nothing behind in the
@@ -101,7 +103,15 @@ if command -v node >/dev/null 2>&1 && command -v npm >/dev/null 2>&1 &&
 		npm ci --no-audit --no-fund
 		npm test
 	)
+	echo "== node (reachability Worker)"
+	mkdir "$tmp/reachability"
+	(cd reachability && tar --exclude=./node_modules --exclude=./.wrangler -cf - .) | (cd "$tmp/reachability" && tar -xf -)
+	(
+		cd "$tmp/reachability"
+		npm ci --no-audit --no-fund
+		npm test
+	)
 else
-	echo "node: no Node.js 22.12 or newer on the PATH; the Worker's tests are skipped"
+	echo "node: no Node.js 22.12 or newer on the PATH; the Workers' tests are skipped"
 fi
 echo "== done"

@@ -12,9 +12,10 @@
 - Amended: 2026-12-10, after T-43 (OQ-091): the owner decided where the
   node runs; that stays in chat (R-082). `bootstrap/k3s.md` says what
   the node needs.
-- Addition proposed 2026-12-10: "Addition: reachability from a Cloudflare
-  Worker" below, replacing decision (h) for OQ-097, written at the
-  owner's word in chat ("Yes, draft it"). Not approved; nothing built.
+- Addition 2026-12-10: "Addition: reachability from a Cloudflare Worker"
+  below, replacing decision (h) for OQ-097, written at the owner's word
+  in chat ("Yes, draft it") and approved by the owner in chat the same
+  day ("Approve, build it"), with the three choices as proposed.
 
 This file says how the cluster is built and run. Like every file in this
 repository it says nothing about the home server itself: no hardware, no
@@ -389,7 +390,7 @@ once C-008 exists.
 
 ## Addition: reachability from a Cloudflare Worker (R-075, OQ-097)
 
-Proposed 2026-12-10; awaiting the owner's approval. R-075 is unchanged.
+Approved 2026-12-10 by the owner in chat ("Approve, build it"), with the three choices of "What the owner decides" as proposed. R-075 is unchanged.
 
 ### Why
 

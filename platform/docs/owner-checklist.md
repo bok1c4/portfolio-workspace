@@ -588,6 +588,18 @@ On the home server (Part C), the steps that need the owner's hands:
       times both.
 - [ ] **T-52** (1 minute): set the repository variable
       `PLATFORM_REACHABILITY_ENABLED` to `true`.
+- [ ] **T-58, the reachability Worker** (about 10 minutes; design-stage-2.md,
+      "Addition: reachability from a Cloudflare Worker"):
+  - [ ] Create the D1 database `reachability` in Cloudflare (Storage &
+        databases, D1, Create), unless the deploy token can. Its id is not
+        a secret: give it to the session, which puts it in
+        `platform/reachability/wrangler.toml` through a pull request.
+  - [ ] After that pull request is merged and the Worker is deployed: in
+        Cloudflare, Workers, `reachability`, Settings, add the secret
+        `ALERT_TO` with your verified Email Routing address, typing it
+        yourself. It is never written in the repository.
+  - [ ] Then the session turns `ALERTS` on through a pull request, and the
+        drill T-59 follows: one "down" mail and one "up" mail, no others.
 
 ## Never
 
