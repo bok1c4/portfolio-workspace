@@ -9,8 +9,8 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 - Done: T-44, k3s v1.37.3+k3s1 installed with `bootstrap/k3s.md`'s
   configuration, the installer's SHA-256 checked first: one node, Ready;
   traefik and servicelb absent; secrets encryption on; the admin file
-  readable by the owner's user only. The owner asked the setup session in
-  its chat to run the steps marked Owner, and it did.
+  readable by the owner's user only. The steps marked Owner were run at
+  the owner's request in chat on 2026-12-10.
   Decided: the owner, in chat on 2026-12-10 ("Yes, start T-44").
 - Done: T-45, Argo CD v3.6.4 from `bootstrap/argocd/` (vendored files
   checked against `vendor.sha256`) and `bootstrap/root.yaml`, from main at
