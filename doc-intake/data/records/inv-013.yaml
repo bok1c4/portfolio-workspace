@@ -1,0 +1,25 @@
+# One synthetic supplier invoice: the ground truth of its document (SPEC.md
+# R-002; docs/design.md, "Records"). Every value is invented (R-005).
+id: inv-013
+layout: a
+form: pdf
+vendor: ven_nl_05
+bill_reference: ZT-2026-5512
+bill_date: '2026-11-23'
+due_date: '2026-12-23'
+currency: EUR
+lines:
+- description: Courier, same day, Utrecht to Antwerp
+  quantity: '1'
+  unit_price: '145.00'
+  tax_rate: '21'
+- description: Waiting time, per 15 minutes
+  quantity: '3'
+  unit_price: '12.50'
+  tax_rate: '21'
+stated_totals:
+  untaxed: '182.50'
+  tax: '38.33'
+  total: '220.83'
+planted:
+  kind: vendor_not_found

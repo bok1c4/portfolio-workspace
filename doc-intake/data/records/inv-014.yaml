@@ -1,0 +1,26 @@
+# One synthetic supplier invoice: the ground truth of its document (SPEC.md
+# R-002; docs/design.md, "Records"). Every value is invented (R-005).
+id: inv-014
+layout: b
+form: scan
+vendor: ven_nl_04
+vat_printed: false
+bill_reference: MOS-2026-0402
+bill_date: '2026-11-24'
+due_date: '2026-12-24'
+currency: EUR
+lines:
+- description: Filing cabinet, 4 drawers
+  quantity: '1'
+  unit_price: '349.00'
+  tax_rate: '21'
+- description: Desk lamps, LED
+  quantity: '3'
+  unit_price: '42.90'
+  tax_rate: '21'
+stated_totals:
+  untaxed: '477.70'
+  tax: '100.32'
+  total: '578.02'
+planted:
+  kind: vendor_ambiguous

@@ -2,6 +2,17 @@
 
 Newest first. Format is described in ../shared/CONVENTIONS.md.
 
+## 2026-12-10, T-03
+
+- Added: design task T-03 (R-002 to R-006), on the owner's "Start T-03":
+  18 records in `data/records/`, the generator that renders them
+  (`generator/records.py`, `generator/render.py`), and the rendered fixed
+  set in `documents/` with its manifest, 2.3 MB. Three layouts; 7 PDFs
+  with a text layer and a page image, 11 scans, of which 4 degraded; every
+  flag and reference problem planted once. Pillow 13.0.0, pypdfium2 5.15.2
+  and ReportLab 5.1.3 added to the test lock: the generator is
+  development code, and a test renders the set again and compares bytes.
+
 ## 2026-12-10, T-02
 
 - Added: design task T-02 (R-005, R-006), on the owner's "Start T-02":

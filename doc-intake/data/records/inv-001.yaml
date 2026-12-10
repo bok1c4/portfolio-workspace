@@ -1,0 +1,28 @@
+# One synthetic supplier invoice: the ground truth of its document (SPEC.md
+# R-002; docs/design.md, "Records"). Every value is invented (R-005).
+id: inv-001
+layout: a
+form: pdf
+vendor: ven_nl_01
+bill_reference: KK-2026-1103
+bill_date: '2026-11-03'
+due_date: '2026-12-03'
+currency: EUR
+lines:
+- description: A4 copy paper, box of 5 reams
+  quantity: '4'
+  unit_price: '23.90'
+  tax_rate: '21'
+- description: Ballpoint pens, blue, pack of 50
+  quantity: '2'
+  unit_price: '11.45'
+  tax_rate: '21'
+- description: Lever arch files, pack of 10
+  quantity: '3'
+  unit_price: '18.20'
+  tax_rate: '21'
+stated_totals:
+  untaxed: '173.10'
+  tax: '36.36'
+  total: '209.46'
+planted: null

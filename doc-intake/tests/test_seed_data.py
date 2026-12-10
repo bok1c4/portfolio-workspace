@@ -33,6 +33,12 @@ def _vendors() -> list[dict]:
     return _load("vendors.yaml")["vendors"]
 
 
+def _all_vendors() -> list[dict]:
+    """Seeded vendors and those left out of the seed on purpose."""
+    data = _load("vendors.yaml")
+    return data["vendors"] + data["not_seeded"]
+
+
 # The generator's two forms, against the examples `odoo-copilot` saw Odoo
 # 20.0 accept (OQ-026).
 
@@ -57,7 +63,7 @@ def test_r005_every_number_the_generator_makes_passes_an_independent_check(start
 
 def test_r005_every_vendor_name_comes_from_the_invented_names():
     names = set(_load("names.yaml")["names"])
-    for vendor in _vendors():
+    for vendor in _all_vendors():
         assert vendor["name"] in names, vendor["key"]
 
 
@@ -65,10 +71,13 @@ def test_r005_every_vat_number_is_made_by_the_generator():
     made = {vat.nl(n) for n in vat.NL_RUNS} | {vat.be(n) for n in vat.BE_RUNS}
     for vendor in _vendors():
         assert vendor["vat"] in made, vendor["key"]
+    made_any = {vat.nl(n) for n in range(1, 10)} | {vat.be(n) for n in range(1, 10)}
+    for vendor in _load("vendors.yaml")["not_seeded"]:
+        assert vendor["vat"] in made_any, vendor["key"]
 
 
 def test_r005_every_vat_number_has_its_countrys_form_and_checksum():
-    for vendor in _vendors():
+    for vendor in _all_vendors():
         number = vendor["vat"]
         assert number.startswith(vendor["country"]), vendor["key"]
         check = {"NL": nl_vat, "BE": be_vat}[vendor["country"]]
@@ -78,7 +87,7 @@ def test_r005_every_vat_number_has_its_countrys_form_and_checksum():
 
 
 def test_r005_no_two_vendors_share_a_vat_number_or_a_key():
-    vendors = _vendors()
+    vendors = _all_vendors()
     assert len({v["vat"] for v in vendors}) == len(vendors)
     assert len({v["key"] for v in vendors}) == len(vendors)
 
@@ -87,7 +96,7 @@ def test_r005_every_vendor_records_its_vies_check():
     # The owner checks each number once by hand on the EU's VIES page
     # (docs/design.md, "VAT numbers"). Until then each entry says so; after,
     # it holds the result in the owner's words, with where and when.
-    for vendor in _vendors():
+    for vendor in _all_vendors():
         check = vendor["vies"]
         assert set(check) == {"result", "given"}, vendor["key"]
         assert (check["result"] is None) == (check["given"] is None), vendor["key"]
@@ -155,6 +164,13 @@ def test_r006_a_key_keeps_its_meaning():
         assert ledger["vendors"][entry["key"]] == entry["vat"], entry["key"]
     for entry in data["taxes"]:
         assert ledger["taxes"][entry["key"]] == entry["rate"], entry["key"]
+
+
+def test_r006_a_vendor_left_out_of_the_seed_never_takes_a_seed_key():
+    ledger = _load("seed-keys.yaml")
+    for vendor in _load("vendors.yaml")["not_seeded"]:
+        assert vendor["key"] not in ledger["vendors"], vendor["key"]
+        assert vendor["vat"] not in ledger["vendors"].values(), vendor["key"]
 
 
 def test_r006_the_ledger_never_gives_two_keys_one_meaning():
