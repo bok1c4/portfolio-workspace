@@ -1,0 +1,24 @@
+# One synthetic supplier invoice: the ground truth of its document (SPEC.md
+# R-002; docs/design.md, "Records"). Every value is invented (R-005).
+id: inv-017
+layout: b
+form: pdf
+vendor: ven_be_04
+vat_printed: false
+bill_reference: MOS-B-26-0233
+bill_date: '2026-11-27'
+currency: EUR
+lines:
+- description: Notebooks, A5, ruled
+  quantity: '40'
+  unit_price: '3.25'
+  tax_rate: '21'
+- description: Sticky notes, pack of 12
+  quantity: '10'
+  unit_price: '7.90'
+  tax_rate: '21'
+stated_totals:
+  untaxed: '209.00'
+  tax: '43.89'
+  total: '252.89'
+planted: null

@@ -145,6 +145,13 @@ from them is one-time evidence, recorded here with the image's digest.
 
 ## Next
 
+- **T-08** (2026-12-10), approval, is in its pull request, on top of T-07's.
+  The routes themselves are wired in T-11.
+
+- **T-07** (2026-12-10), the write list, proposals and the executor, is in
+  its pull request. Step 2 started at the owner's word ("Start T-07"). The
+  approval routes are T-08, the audit entries T-09.
+
 - **T-04** (2026-12-10), retrieval, is merged (pull request 372). OQ-043 was
   approved by the owner: the structure index reads `fields_get` over 25
   models, since Odoo 20.0 closes `ir.model` to the backend's users. Fetching

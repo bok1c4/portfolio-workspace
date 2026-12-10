@@ -1,0 +1,5 @@
+# The rendered fixed set is compared byte for byte with a fresh rendering
+# (tests/test_fixed_set.py; ADR-0003): never diff, merge or convert it.
+documents/*.pdf binary
+documents/*.png binary
+documents/*.jpg binary

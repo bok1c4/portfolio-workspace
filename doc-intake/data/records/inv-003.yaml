@@ -1,0 +1,24 @@
+# One synthetic supplier invoice: the ground truth of its document (SPEC.md
+# R-002; docs/design.md, "Records"). Every value is invented (R-005).
+id: inv-003
+layout: c
+form: pdf
+vendor: ven_nl_02
+bill_reference: VV-88213
+bill_date: '2026-11-06'
+due_date: '2026-12-06'
+currency: USD
+lines:
+- description: Shipping cartons, 600 x 400 x 400 mm
+  quantity: '150'
+  unit_price: '1.37'
+  tax_rate: '21'
+- description: Packing tape, 50 m
+  quantity: '36'
+  unit_price: '2.15'
+  tax_rate: '21'
+stated_totals:
+  untaxed: '282.90'
+  tax: '59.41'
+  total: '342.31'
+planted: null

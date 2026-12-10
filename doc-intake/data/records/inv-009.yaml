@@ -1,0 +1,28 @@
+# One synthetic supplier invoice: the ground truth of its document (SPEC.md
+# R-002; docs/design.md, "Records"). Every value is invented (R-005).
+id: inv-009
+layout: c
+form: degraded_scan
+vendor: ven_nl_01
+bill_reference: KK-2026-1149
+bill_date: '2026-11-17'
+due_date: '2026-12-17'
+currency: EUR
+lines:
+- description: Toner cartridges, black
+  quantity: '6'
+  unit_price: '72.40'
+  tax_rate: '21'
+- description: Archive boxes, pack of 25
+  quantity: '2'
+  unit_price: '31.60'
+  tax_rate: '21'
+- description: Mineral water, 24 bottles
+  quantity: '5'
+  unit_price: '8.95'
+  tax_rate: '9'
+stated_totals:
+  untaxed: '542.35'
+  tax: '108.52'
+  total: '650.87'
+planted: null

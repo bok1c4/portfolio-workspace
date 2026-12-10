@@ -1,0 +1,25 @@
+# One synthetic supplier invoice: the ground truth of its document (SPEC.md
+# R-002; docs/design.md, "Records"). Every value is invented (R-005).
+id: inv-015
+layout: c
+form: pdf
+vendor: ven_be_03
+bill_reference: ZW/2026/131
+bill_date: '2026-11-25'
+due_date: '2026-12-25'
+currency: EUR
+lines:
+- description: High-visibility vests
+  quantity: '20'
+  unit_price: '6.80'
+  tax_rate: '21'
+- description: Work gloves, pairs
+  quantity: '40'
+  unit_price: '3.45'
+  tax_rate: '13'
+stated_totals:
+  untaxed: '274.00'
+  tax: '46.50'
+  total: '320.50'
+planted:
+  kind: tax_not_found

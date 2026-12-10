@@ -242,6 +242,52 @@ def _m_fields_get(records, fields, ids, *, allfields=None, attributes=None):
     return result
 
 
+def _check_values(fields, vals):
+    if not isinstance(vals, dict):
+        raise _unprocessable("values must be a JSON object")
+    for name in vals:
+        if name not in fields:
+            raise _unprocessable(f"invalid field {name!r}")
+
+
+def _m_create(records, fields, ids, *, vals_list):
+    """Writes for T-07's executor: ``order_line`` commands are kept as
+    given, which is enough to read back what was sent."""
+    made = []
+    for vals in vals_list:
+        _check_values(fields, vals)
+        new_id = max((r["id"] for r in records), default=0) + 1
+        records.append({"id": new_id, **copy.deepcopy(vals)})
+        made.append(new_id)
+    return made
+
+
+def _m_write(records, fields, ids, *, vals):
+    _check_values(fields, vals)
+    by_id = {r["id"]: r for r in records}
+    if any(i not in by_id for i in ids):
+        raise _Error(HTTPStatus.NOT_FOUND, "odoo.exceptions.MissingError", "Record does not exist")
+    for i in ids:
+        by_id[i].update(copy.deepcopy(vals))
+    return True
+
+
+def _confirm(state):
+    def method(records, fields, ids):
+        by_id = {r["id"]: r for r in records}
+        for i in ids:
+            if by_id[i].get("state") not in ("draft", "sent"):
+                raise _Error(
+                    HTTPStatus.UNPROCESSABLE_ENTITY,
+                    "odoo.exceptions.UserError",
+                    "Only a quotation can be confirmed",
+                )
+            by_id[i]["state"] = state
+        return True
+
+    return method
+
+
 def _m_formatted_read_group(
     records, fields, ids, *, domain=(), groupby=(), aggregates=(), limit=None, order=None
 ):
@@ -281,6 +327,8 @@ def _m_get_external_id(records, fields, ids, *, external=None):
     return {str(i): external.get(i, "") for i in ids if i in by_id}
 
 
+_WRITES = frozenset({"create", "write", "action_confirm", "button_confirm"})
+
 # name -> (function, model-level?, the JSON names it accepts)
 _METHODS: dict[str, tuple[Callable[..., Any], bool, frozenset[str]]] = {
     "search_read": (
@@ -295,6 +343,10 @@ _METHODS: dict[str, tuple[Callable[..., Any], bool, frozenset[str]]] = {
     # Public on every model, and reads ir.model.data with Odoo's own rights,
     # so a user who may not read ir.model.data still gets the answer.
     "get_external_id": (_m_get_external_id, False, frozenset()),
+    "create": (_m_create, True, frozenset({"vals_list"})),
+    "write": (_m_write, False, frozenset({"vals"})),
+    "action_confirm": (_confirm("sale"), False, frozenset()),
+    "button_confirm": (_confirm("purchase"), False, frozenset()),
     "formatted_read_group": (
         _m_formatted_read_group,
         True,
@@ -459,6 +511,9 @@ class FakeOdoo:
             raise _unprocessable(f"unexpected arguments: {', '.join(sorted(unexpected))}")
         if "fields" in arguments:  # `fields` would shadow the model's fields below
             arguments["fields_"] = arguments.pop("fields")
+        if method in _WRITES:
+            stored = database.records.setdefault(model, [])
+            return copy.deepcopy(function(stored, database.fields[model], ids, **arguments))
         records = database.records.get(model, [])
         # Odoo leaves archived records out of a search unless the domain names
         # `active` or the context sets active_test to false. Reading by ids

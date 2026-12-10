@@ -1,0 +1,26 @@
+# One synthetic supplier invoice: the ground truth of its document (SPEC.md
+# R-002; docs/design.md, "Records"). Every value is invented (R-005).
+id: inv-010
+layout: a
+form: degraded_scan
+vendor: ven_nl_02
+bill_reference: VV-88407
+bill_date: '2026-11-18'
+due_date: '2026-12-18'
+currency: EUR
+lines:
+- description: Pallet wrap film, 500 mm
+  quantity: '10'
+  unit_price: '17.30'
+  tax_rate: '21'
+- description: Corner protectors, 100
+  quantity: '4'
+  unit_price: '12.60'
+  tax_rate: '21'
+stated_totals:
+  untaxed: '223.40'
+  tax: '46.91'
+  total: '270.31'
+planted:
+  kind: unreadable
+  field: bill_date

@@ -1,0 +1,25 @@
+# One synthetic supplier invoice: the ground truth of its document (SPEC.md
+# R-002; docs/design.md, "Records"). Every value is invented (R-005).
+id: inv-016
+layout: a
+form: scan
+vendor: ven_nl_03
+bill_reference: DH-26-4519
+bill_date: '2026-11-26'
+due_date: '2026-12-26'
+currency: GBP
+lines:
+- description: Carpet deep cleaning, 120 m2
+  quantity: '1'
+  unit_price: '540.00'
+  tax_rate: '21'
+- description: Stain treatment
+  quantity: '1'
+  unit_price: '65.00'
+  tax_rate: '21'
+stated_totals:
+  untaxed: '605.00'
+  tax: '127.05'
+  total: '732.05'
+planted:
+  kind: currency_not_active

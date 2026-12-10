@@ -1,0 +1,24 @@
+# One synthetic supplier invoice: the ground truth of its document (SPEC.md
+# R-002; docs/design.md, "Records"). Every value is invented (R-005).
+id: inv-007
+layout: a
+form: degraded_scan
+vendor: ven_nl_04
+bill_reference: MOS-2026-0381
+bill_date: '2026-11-13'
+due_date: '2026-12-13'
+currency: EUR
+lines:
+- description: Desk chairs, ergonomic
+  quantity: '4'
+  unit_price: '289.00'
+  tax_rate: '21'
+- description: Monitor arms, single
+  quantity: '4'
+  unit_price: '64.75'
+  tax_rate: '21'
+stated_totals:
+  untaxed: '1415.00'
+  tax: '297.15'
+  total: '1712.15'
+planted: null
