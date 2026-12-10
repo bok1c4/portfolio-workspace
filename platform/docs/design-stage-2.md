@@ -9,6 +9,9 @@
   yet (odoo-copilot's)
 - Written: 2026-12-08, after the owner approved S-14 in chat
 - Open points: ../OPEN_QUESTIONS.md, OQ-080 to OQ-082
+- Amended: 2026-12-10, after T-43 (OQ-091): the owner decided where the
+  node runs; that stays in chat (R-082). `bootstrap/k3s.md` says what
+  the node needs.
 
 This file says how the cluster is built and run. Like every file in this
 repository it says nothing about the home server itself: no hardware, no
