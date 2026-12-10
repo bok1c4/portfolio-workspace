@@ -4,6 +4,14 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-10
 
+- Done: T-53. `cluster.yaml`'s system allowance goes from the starting
+  1,536 MiB to 2 GiB: the node's working set less the declared workloads
+  peaked at 1,726 MiB in the first hours of metrics, a rebuild included
+  (R-069). The traceability table now shows stage 2's requirements as
+  met, or partly met with what is left: R-063 (a whole-server restart),
+  R-064 (OQ-096), R-069 (the weekly figures) and R-075 (OQ-097).
+  OQ-097 gains how rarely GitHub ran the schedule.
+  Decided: the owner, in chat on 2026-12-10 ("Yes, do T-53").
 - Done in part: T-52. `PLATFORM_REACHABILITY_ENABLED` is on (18:14 UTC),
   and a run started by hand passed. To see the alert, cloudflared was
   stopped through the repository (PR 400; a stop by hand is undone by
