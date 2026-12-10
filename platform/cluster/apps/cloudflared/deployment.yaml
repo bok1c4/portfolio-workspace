@@ -4,7 +4,7 @@ metadata:
   name: cloudflared
   labels: {app: cloudflared}
 spec:
-  replicas: 1
+  replicas: 0  # T-52: stopped on purpose to test the reachability e-mail; restored by the next PR
   selector:
     matchLabels: {app: cloudflared}
   template:
