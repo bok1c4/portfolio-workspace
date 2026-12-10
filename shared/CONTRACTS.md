@@ -259,14 +259,22 @@ Three things follow from that rule:
   P-006), written from `odoo-copilot`'s approved spec (R-080 to R-097) and
   checked twice by `doc-intake`. Active since 2026-12-09 (D-069):
   `doc-intake`'s spec, approved that day, refers to it at version 0.3 and
-  asks no change (its R-030 to R-043). It carries five tools for `doc-intake`'s key only, in
+  asks no change (its R-030 to R-043). Its file is at version 1.0 since
+  2026-12-10 (odoo-copilot pull request 358): the same text as 0.3, since
+  the contract's own versioning makes its first Active version 1.0;
+  approved by the owner in the `odoo-copilot` session ("Approve 1.0,
+  push"). It carries five tools for `doc-intake`'s key only, in
   `doc-intake`'s own database: three lookups, a status call and the
   creation of one draft vendor bill. The reviewer's acceptance in
   `doc-intake` is the approval, by the owner's decision of 2026-12-09
   ("One step"); no model is called on this path, and at most 300 bills
   are created in one reset period.
 - **C-008** has its file since 2026-12-09, at version 0.3 (odoo-copilot
-  P-006), checked three times by `platform`'s stage 2 session. It stays
+  P-006), checked three times by `platform`'s stage 2 session. Version 0.4
+  (2026-12-09, odoo-copilot OQ-041 and pull request 358, approved by the
+  owner in the `odoo-copilot` session, "Yes to all three") gives the seed
+  user, and only it, the right to create products, which Odoo 20.0 keeps
+  apart from the four manager groups. It stays
   Proposed until `platform`'s approved spec refers to it (D-069). Besides
   what is listed below, it states two namespaces, the backend's one
   narrow right to start a reset, the roles, the keys by name, and the
