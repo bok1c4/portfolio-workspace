@@ -1,0 +1,101 @@
+# The fixed set of doc-intake (SPEC.md R-001 to R-004): every document, its
+# form, its layout and its files. Written by generator/render.py from
+# data/records/: do not edit by hand.
+documents:
+- id: inv-001
+  form: pdf
+  layout: a
+  files:
+  - inv-001.pdf
+  - inv-001-p1.png
+- id: inv-002
+  form: pdf
+  layout: b
+  files:
+  - inv-002.pdf
+  - inv-002-p1.png
+- id: inv-003
+  form: pdf
+  layout: c
+  files:
+  - inv-003.pdf
+  - inv-003-p1.png
+- id: inv-004
+  form: scan
+  layout: a
+  files:
+  - inv-004-p1.jpg
+- id: inv-005
+  form: scan
+  layout: b
+  files:
+  - inv-005-p1.jpg
+- id: inv-006
+  form: scan
+  layout: c
+  files:
+  - inv-006-p1.jpg
+- id: inv-007
+  form: degraded_scan
+  layout: a
+  files:
+  - inv-007-p1.jpg
+- id: inv-008
+  form: degraded_scan
+  layout: b
+  files:
+  - inv-008-p1.jpg
+- id: inv-009
+  form: degraded_scan
+  layout: c
+  files:
+  - inv-009-p1.jpg
+- id: inv-010
+  form: degraded_scan
+  layout: a
+  files:
+  - inv-010-p1.jpg
+- id: inv-011
+  form: pdf
+  layout: b
+  files:
+  - inv-011.pdf
+  - inv-011-p1.png
+- id: inv-012
+  form: scan
+  layout: c
+  files:
+  - inv-012-p1.jpg
+- id: inv-013
+  form: pdf
+  layout: a
+  files:
+  - inv-013.pdf
+  - inv-013-p1.png
+- id: inv-014
+  form: scan
+  layout: b
+  files:
+  - inv-014-p1.jpg
+- id: inv-015
+  form: pdf
+  layout: c
+  files:
+  - inv-015.pdf
+  - inv-015-p1.png
+- id: inv-016
+  form: scan
+  layout: a
+  files:
+  - inv-016-p1.jpg
+- id: inv-017
+  form: pdf
+  layout: b
+  files:
+  - inv-017.pdf
+  - inv-017-p1.png
+- id: inv-018
+  form: scan
+  layout: c
+  files:
+  - inv-018-p1.jpg

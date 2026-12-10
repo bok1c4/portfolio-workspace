@@ -20,8 +20,11 @@ dependencies = ["portfolio-platform"]
 # Exact versions, raised on purpose in a change of their own, here and in
 # requirements-test.lock, which is what the test command installs.
 dev = [
+    "pillow==13.0.0",
+    "pypdfium2==5.15.2",
     "pytest==9.2.0",
     "python-stdnum==2.2",
+    "reportlab==5.1.3",
     "ruff==0.17.6",
 ]
 

@@ -14,7 +14,13 @@
 #   the old key is retired, stays in seed-keys.yaml with its old number, and
 #   is never used again.
 #
-# generator/seed.py writes odoo-seed.yaml from this file.
+# - `not_seeded`: vendors whose invoices are in the fixed set but who are
+#   left out of the seed on purpose, for the planted `vendor_not_found`. They
+#   carry the same fields, and their numbers get the same VIES check. A
+#   real-company hit on one of them is handled the same way: a new number
+#   under a new key, and the invoices that print it rendered again.
+#
+# generator/seed.py writes odoo-seed.yaml from `vendors` only.
 vendors:
   - key: ven_nl_01
     name: Kroonmeer Kantoorgoed B.V.
@@ -55,4 +61,10 @@ vendors:
     name: Merelhof Office Supply
     vat: BE0456789034
     country: BE
+    vies: {result: null, given: null}
+not_seeded:
+  - key: ven_nl_05
+    name: Zilverbeek Transport B.V.
+    vat: NL567890120B01
+    country: NL
     vies: {result: null, given: null}

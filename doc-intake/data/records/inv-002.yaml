@@ -1,0 +1,28 @@
+# One synthetic supplier invoice: the ground truth of its document (SPEC.md
+# R-002; docs/design.md, "Records"). Every value is invented (R-005).
+id: inv-002
+layout: b
+form: pdf
+vendor: ven_be_01
+bill_reference: SRC/26/0417
+bill_date: '2026-11-05'
+due_date: '2026-12-05'
+currency: EUR
+lines:
+- description: Lunch buffet for 24 people
+  quantity: '1'
+  unit_price: '412.80'
+  tax_rate: '6'
+- description: Coffee and tea service, half day
+  quantity: '2'
+  unit_price: '96.00'
+  tax_rate: '6'
+- description: Delivery and set-up
+  quantity: '1'
+  unit_price: '45.00'
+  tax_rate: '21'
+stated_totals:
+  untaxed: '649.80'
+  tax: '45.74'
+  total: '695.54'
+planted: null
