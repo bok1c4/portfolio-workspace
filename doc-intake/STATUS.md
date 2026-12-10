@@ -1,13 +1,13 @@
 # Status: doc-intake
 
-- Last updated: 2026-12-09
-- Phase: Spec
+- Last updated: 2026-12-10
+- Phase: Design
 
 | Gate | State |
 | --- | --- |
 | Brief | Approved 2026-12-08 |
 | Spec | Approved 2026-12-09 |
-| Design document | Not started (blocked on approved spec) |
+| Design document | Approved 2026-12-10 |
 | Code | None (blocked on approved design document) |
 | Eval set and published result | None |
 | Live deployment | None |
@@ -30,12 +30,17 @@ D-075); and C-007 and C-008 have files.
 
 ## Next
 
-The design document, `docs/design.md`, written from the approved spec. It
-takes up OQ-019 (how a document is read) and the contents of the seed file
-and the fixed set (OQ-020). `platform` checked on 2026-12-09 that a full
-invoice page is read as an image, at about 17 units a page (OQ-011,
-OQ-025). C-007 becomes Active with this spec under D-069;
-the coordinating session changes the register.
+`docs/design.md` with ADR-0001 to ADR-0003 is approved (owner, 2026-12-10,
+"Approve the design"), with its six choices ("Yes, all six"). Before the
+build:
+
+- spec amendment S-1, for the owner: R-061 changed as the design says,
+  the note that the spec reads C-007 version 1.0 once `odoo-copilot`'s
+  pull request 358 is merged, and three passages made out of date by
+  OQ-011, OQ-025 and OQ-026;
+- D-022 allowing this project into the build phase.
+
+The first tasks are T-01 to T-05, which need nothing from other projects.
 
 ## Blocked on
 

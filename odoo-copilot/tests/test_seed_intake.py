@@ -8,10 +8,12 @@ import yaml
 
 from odoo_copilot.seed import intake
 
+# Sequential example numbers in each country's form, with valid check digits;
+# not any company's (rule 6).
 GOOD = """
 vendors:
-  - {key: quill_paper, name: Quillmark Paper Supplies, vat: NL000099998B57, country: NL}
-  - {key: harbour_tea, name: Harbour Tea Importers, vat: BE0999999919, country: BE}
+  - {key: quill_paper, name: Quillmark Paper Supplies, vat: NL123456782B01, country: NL}
+  - {key: harbour_tea, name: Harbour Tea Importers, vat: BE0123456749, country: BE}
 taxes:
   - {key: vat21, name: "21% purchase", rate: "21.00"}
   - {key: vat9, name: "9% purchase", rate: "9.00"}
@@ -24,7 +26,7 @@ def test_r092_every_vendor_tax_and_currency_in_the_file_is_read(tmp_path):
     path.write_text(GOOD, encoding="utf-8")
     data = intake.load(path)
     assert [v.name for v in data.vendors] == ["Quillmark Paper Supplies", "Harbour Tea Importers"]
-    assert [v.vat for v in data.vendors] == ["NL000099998B57", "BE0999999919"]
+    assert [v.vat for v in data.vendors] == ["NL123456782B01", "BE0123456749"]
     assert [t.rate for t in data.taxes] == [Decimal("21.00"), Decimal("9.00")]
     assert data.currencies == ("EUR", "USD")
 

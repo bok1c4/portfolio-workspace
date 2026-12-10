@@ -2,6 +2,21 @@
 
 Newest first. Format is described in ../shared/CONVENTIONS.md.
 
+## 2026-12-10
+
+- Decided: `docs/design.md` approved by the owner in the `doc-intake`
+  session's chat ("Approve the design"), at head `6288b8f` of workspace
+  pull request 369. ADR-0001 to ADR-0003 accepted with it.
+- Decided: the draft design's six choices, confirmed by the owner in the
+  `doc-intake` session's chat ("Yes, all six"): OQ-019 resolved (ADR-0001);
+  the fixed set, vendors, taxes and currencies; the VIES check by hand; the
+  change to R-061, to be made by amendment S-1; the addresses. Not the
+  approval of the design.
+- Added: `docs/design.md`, a draft for the owner, with ADR-0001 (every page
+  read as an image, in one call), ADR-0002 (the browser holds the review,
+  and the id proves itself) and ADR-0003 (the fixed set generated, then
+  committed).
+
 ## 2026-12-09
 
 - Changed: `platform`'s check recorded under OQ-011 and OQ-025: a full

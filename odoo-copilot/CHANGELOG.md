@@ -14,6 +14,24 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-09
 
+- Changed: C-007 is Active (D-069; register, PR 359), so its file says
+  Active at version 1.0, the same text as 0.3. The reset command's refusal
+  now names the database it did not drop, so a `--all` run's log stays true.
+- Fixed: T-03's last part, after the coordinating session's review of PR 358.
+  The reset's hourly guard goes ahead only when the marker is missing or
+  empty, or Odoo does not serve the database. A refused seed key, missing
+  rights or Odoo down now stop the run before anything is dropped.
+  `marker.read` searches again when a kept id no longer exists. Products'
+  variants come from the templates `load` made, not from codes. ADR-0005
+  states the marker value's form. OQ-042 raised: the marker in a company's
+  own Odoo.
+- Added: T-03's last part. `seed.write` writes the plan and doc-intake's
+  file into Odoo through JSON-2. `seed.command` is the reset entry point.
+  An opt-in integration test builds a throwaway Odoo 20.0 with throwaway keys
+  and passed locally. OQ-039 answered by the owner ("Throwaway keys in
+  tests"). OQ-040 (the marker's lookup, an ADR-0005 amendment) and OQ-041
+  (the seed user's product group, a C-008 version 0.4 draft) raised for the
+  owner.
 - Added: T-03, part 2. `odoo_copilot.seed` with `plan` (the business for a
   reset day, R-060 to R-063, R-093), `intake` (doc-intake's data file,
   R-092, R-093) and `reset.restore` (steps 1 and 2 of the reset under a lock,
