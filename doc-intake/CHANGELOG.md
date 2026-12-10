@@ -4,6 +4,13 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-10
 
+- Added: design task T-01 (R-057, R-065), on the owner's "Start T-01": the
+  `doc_intake` package, `pyproject.toml`, `requirements-test.lock`,
+  `scripts/test.sh` and `platform.yaml` with `target: none`. Tests: the
+  package installs and imports; the description runs this folder's tests,
+  deploys nothing and asks for nothing that costs money; the package
+  depends only on platform's library; no model is called except through
+  it, and none is named.
 - Decided: `docs/design.md` approved by the owner in the `doc-intake`
   session's chat ("Approve the design"), at head `6288b8f` of workspace
   pull request 369. ADR-0001 to ADR-0003 accepted with it.

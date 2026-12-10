@@ -1,0 +1,28 @@
+# Pinned, hash-checked test tools for the environment scripts/test.sh builds.
+#
+# What is here: pytest and ruff at the versions pyproject.toml names, and
+# what pytest needs to run. PyYAML, which the tests also use, comes from the
+# eval harness's lock, ../evals/harness/requirements.lock, installed first.
+# Nothing here is imported by the service (contract C-005, rule C005-10).
+#
+# The same versions and hashes as ../odoo-copilot/requirements-test.lock,
+# which read them from the public package index's own listing on
+# 2026-12-09. scripts/test.sh installs them with --require-hashes, so a hash
+# the index does not serve fails the install.
+#
+# To change a pin, change the version here and in pyproject.toml and take
+# its hashes from the index's own listing of that version.
+
+iniconfig==2.3.1 \
+    --hash=sha256:9121e2c1fdb355232495be3194c8dfe87ccc2d5dee45947b78e68f499790d7a7
+packaging==26.4 \
+    --hash=sha256:81383611a09c1bc0b08b76e0fd5829d7c6824c65b27a6aee339da133f4233ea2
+pluggy==1.7.0 \
+    --hash=sha256:7dd7b0d8832ba3cb632c306926ded123429211b83641b35dc5c41ad2d34f9bec
+Pygments==2.21.0 \
+    --hash=sha256:2363c69b61c4a97c838da3b130dcd6468f4848992b21a82f2a63ec34377137d9
+pytest==9.2.0 \
+    --hash=sha256:07acdcf88ec174f907dc01af70bf52d49b014bbab03faeeade31c96b18c2e588
+ruff==0.17.6 \
+    --hash=sha256:aa3b08254a732acba246891089a152c47c5733dc36b8ecb76ce8602f8326e5e4 \
+    --hash=sha256:3db61f5015600543a581b07fa7f6f64afa0eeedefe16034cadd88c4074087582
