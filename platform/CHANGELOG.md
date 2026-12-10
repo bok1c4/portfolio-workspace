@@ -7,7 +7,7 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 - Fixed: alloy's sealed Grafana key. The first sealing held the
   authorization in a form Grafana refused (HTTP 401 on every export). It
   was sealed again from the owner's own header line, parsed on the
-  cluster VM, and sealed only after a test request was accepted (HTTP
+  cluster's node, and sealed only after a test request was accepted (HTTP
   204). No value was shown to a session.
 - Added: alloy's key, the sealed secret `alloy-grafana`
   (`apps/alloy/sealed-grafana.yaml`), holding a new Grafana Cloud
