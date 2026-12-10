@@ -706,6 +706,26 @@ def test_r083_a_made_bill_whose_read_was_lost_is_not_made_again(odoo_side):
     assert retry["ok"] and retry["created"] is False and len(odoo_side.bills()) == 1
 
 
+class Unclaimable(fake.MemoryKeys):
+    def __init__(self):
+        super().__init__()
+        self.refuse = True
+
+    def claim(self, key, reset_id, bill_id):
+        return False if self.refuse else super().claim(key, reset_id, bill_id)
+
+
+def test_r083_a_bill_that_cannot_be_claimed_is_timeout_and_the_retry_takes_it():
+    keys_ = Unclaimable()
+    svc = service.Service(fake.MemoryBackend(), keys_)
+    first = svc.call("create_draft_vendor_bill", REQUEST)
+    assert first["code"] == "timeout"
+    keys_.refuse = False
+    retry = svc.call("create_draft_vendor_bill", REQUEST)
+    svc.close()
+    assert retry["ok"] and retry["created"] is False and len(svc._backend.bills) == 1
+
+
 def test_r050_a_lost_answer_is_not_recorded_as_not_written(odoo_side, conn):  # noqa: F811
     audit.observe(conn, "di_demo", c007_odoo.MARKER, T0)
     recorder = audit.Recorder(

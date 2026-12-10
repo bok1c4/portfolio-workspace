@@ -323,7 +323,13 @@ class Service:
             stored = self._keys.get(bill.idempotency_key, reset_id)
             since = stored.started_at if stored else self._clock()
             other = self._find(bill, reset_id, since - timedelta(hours=1))
-            return other if other is not None else made
+            if other is None:
+                # Neither could be claimed: leave the key unsettled, so the
+                # retry finds the bill this call made (never an exception).
+                raise Refusal(
+                    "timeout", "The bill could not be settled in time. Retry with the same key."
+                )
+            return other
 
     def _write(
         self, bill: Bill, bill_id: int | None, currency: Mapping[str, Any], reset_id: str
