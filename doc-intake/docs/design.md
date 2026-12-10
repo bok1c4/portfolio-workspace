@@ -229,7 +229,11 @@ sequenceDiagram
 - **Lookups** need a valid item id, so nothing on this path can be called
   without a read behind it (R-043). The backend asks C-007 for the whole
   list of vendors, taxes and currencies and keeps the three lists in its
-  process for 5 minutes. They are the seed's data, not a visitor's. Every
+  process for 5 minutes. C-007 gives whole lists: `lookup_vendors` with
+  neither argument returns all vendors (C007-5), and the other two take no
+  argument and list all (C007-6, C007-7). C-007 states no size limit. The
+  intake database holds this project's 8 vendors and Odoo's sample data
+  (C008-5, C008-9), so tens of entries, not thousands. They are the seed's data, not a visitor's. Every
   match is made on those lists, so however often a lookup is asked, C-007
   sees at most three calls per process every 5 minutes.
 - **Vendor matching** (R-030): by `vendor_vat` when the extraction has one,
