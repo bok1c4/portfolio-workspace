@@ -13,6 +13,11 @@ R-005: names and VAT numbers are invented.
 R-006: "Given a record without a planted reference problem, when it is
 checked against the seed file, then its vendor, its tax rates and its
 currency are listed there."
+
+The rendering is compared byte for byte. That rests on the pinned wheels'
+image libraries giving the same output on every machine. If it ever fails
+only on another platform, the comparison is narrowed to decoded pixels and
+each PDF's text, as agreed in the review of this task.
 """
 
 from decimal import Decimal
@@ -163,6 +168,10 @@ def test_r005_every_vendor_name_and_number_is_invented():
 def test_r006_a_record_without_a_reference_problem_uses_only_the_seed():
     seed = _seed()
     seeded_vats = {v["vat"] for v in seed["vendors"]}
+    # A 0 % line needs no purchase tax in the seed. SPEC.md R-032: "Given a
+    # line with a `tax_rate` of 0 and no purchase tax at that rate, when the
+    # draft is requested, then the line is sent with no tax." So 0 is not a
+    # reference problem, and inv-018's 0 % line is not planted.
     seeded_rates = {Decimal(t["rate"]) for t in seed["taxes"]} | {Decimal(0)}
     for record in ALL:
         if record["planted"] and record["planted"]["kind"] in REFERENCE_PROBLEMS:
@@ -183,6 +192,7 @@ def test_r006_each_reference_problem_is_really_missing_from_the_seed():
     assert ambiguous.get("vat_printed") is False
     name = records.vendor(ambiguous)["name"]
     assert sum(v["name"] == name for v in seed["vendors"]) == 2
+    # 0 is sent with no tax (R-032), so it is never `tax_not_found`.
     rates = {Decimal(t["rate"]) for t in seed["taxes"]} | {Decimal(0)}
     assert any(Decimal(x["tax_rate"]) not in rates for x in by_kind["tax_not_found"]["lines"])
     assert by_kind["currency_not_active"]["currency"] not in seed["currencies"]

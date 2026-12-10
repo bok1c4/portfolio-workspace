@@ -19,14 +19,12 @@ def load_all() -> list[dict]:
 
 def _vendors() -> dict[str, dict]:
     data = yaml.safe_load((DATA / "vendors.yaml").read_text(encoding="utf-8"))
-    return {v["key"]: v for v in data["vendors"]}
+    return {v["key"]: v for v in data["vendors"] + data.get("not_seeded", [])}
 
 
 def vendor(record: dict) -> dict:
-    """The vendor a record names: a key of vendors.yaml, or, for a vendor
-    the seed leaves out on purpose, the vendor itself."""
-    if isinstance(record["vendor"], dict):
-        return record["vendor"]
+    """The vendor a record names, by its key in vendors.yaml, whether
+    seeded or left out of the seed on purpose (`not_seeded`)."""
     return _vendors()[record["vendor"]]
 
 

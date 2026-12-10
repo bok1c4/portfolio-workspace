@@ -3,10 +3,7 @@
 id: inv-013
 layout: a
 form: pdf
-vendor:
-  name: Zilverbeek Transport B.V.
-  vat: NL567890120B01
-  country: NL
+vendor: ven_nl_05
 bill_reference: ZT-2026-5512
 bill_date: '2026-11-23'
 due_date: '2026-12-23'
