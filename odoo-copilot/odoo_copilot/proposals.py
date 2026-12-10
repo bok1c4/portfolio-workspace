@@ -18,6 +18,7 @@ import hashlib
 import hmac
 import json
 import secrets
+import threading
 import time
 import uuid
 from collections.abc import Callable, Mapping
@@ -125,15 +126,20 @@ def _token_hash(token: str) -> str:
 
 class Store:
     """The pending proposals of this process. A restart loses them, which is
-    harmless: nothing was written."""
+    harmless: nothing was written.
+
+    One lock guards every change, so ``take`` is one-time even when two
+    requests with the same token arrive at once on different threads."""
 
     def __init__(self, clock: Callable[[], float] = time.monotonic) -> None:
         self._clock = clock
         self._pending: dict[str, Proposal] = {}
+        self._lock = threading.Lock()
 
     def __len__(self) -> int:
-        self._expire()
-        return len(self._pending)
+        with self._lock:
+            self._expire()
+            return len(self._pending)
 
     def _expire(self) -> None:
         now = self._clock()
@@ -142,7 +148,6 @@ class Store:
 
     def add(self, **fields: Any) -> tuple[Proposal, str]:
         """Store a new proposal; return it and its one-time approval token."""
-        self._expire()
         token = secrets.token_urlsafe(32)
         created = self._clock()
         body = {k: fields[k] for k in ("database", "model", "operation", "record_id", "values")}
@@ -153,20 +158,24 @@ class Store:
             token_hash=_token_hash(token),
             **fields,
         )
-        self._pending[proposal.id] = proposal
+        with self._lock:
+            self._expire()
+            self._pending[proposal.id] = proposal
         return proposal, token
 
     def take(self, proposal_id: str, token: str) -> Proposal | None:
         """The proposal, once, if the token is its own and it has not
         expired; it is removed either way when found (one-time)."""
-        self._expire()
-        proposal = self._pending.get(proposal_id)
-        if proposal is None or not isinstance(token, str):
+        if not isinstance(token, str):
             return None
-        if not hmac.compare_digest(proposal.token_hash, _token_hash(token)):
-            return None
-        del self._pending[proposal_id]
-        return proposal
+        with self._lock:
+            self._expire()
+            proposal = self._pending.get(proposal_id)
+            if proposal is None:
+                return None
+            if not hmac.compare_digest(proposal.token_hash, _token_hash(token)):
+                return None
+            return self._pending.pop(proposal_id)
 
 
 def _display(client: OdooClient, model: str, ids: list[int]) -> dict[int, str]:
@@ -201,6 +210,13 @@ def _shown(client: OdooClient, model: writelist.Model, values: dict[str, Any]) -
         else:
             shown[name] = value
     return shown
+
+
+def _flat(value: Any) -> Any:
+    """A many2one as Odoo reads it, ``[id, name]``, shown by its name."""
+    if isinstance(value, list) and len(value) == 2 and isinstance(value[0], int):
+        return value[1]
+    return value
 
 
 def _refuse_hidden(
@@ -300,7 +316,9 @@ def propose(
         if isinstance(old, list) and len(old) == 2 and isinstance(old[0], int):
             old = old[1]  # a many2one read as [id, name]
         if field_name == "order_line":
-            old = [{"line": i, **v} for i, v in before_lines.items()] or None
+            old = [
+                {"line": i, **{k: _flat(x) for k, x in v.items()}} for i, v in before_lines.items()
+            ] or None
         rows_shown.append(Row(field_name, old, after[field_name]))
     if operation == "confirm":
         rows_shown.append(Row("state", before.get("state"), "confirmed"))

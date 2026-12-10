@@ -4,6 +4,12 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-10
 
+- Added: T-08, `odoo_copilot.approval`. `by_token`, for the chat app's
+  route, carries out a proposal with its one-time token for its own database.
+  `by_elicitation`, for MCP clients, writes only on the user's accept with
+  `approve: true`, and a client that cannot elicit cannot write (R-011,
+  R-012). Neither is a tool or imported by the agent. The card shows a line's
+  product by name before and after.
 - Added: T-07. `writelist` holds SPEC.md's write list and its reason codes
   (R-015, R-016, R-019). `proposals` stores a checked proposal in memory
   with its before and after values, the reset marker, a hash and a one-time
