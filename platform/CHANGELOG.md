@@ -4,10 +4,10 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-10
 
-- Changed: the cluster's node runs in one virtual machine on the home
-  server, not on the machine itself: `bootstrap/k3s.md` gains "Where it
-  runs", and the stage 2 design's summary says so (OQ-091). Nothing
-  about the machine is written (R-082).
+- Changed: `bootstrap/k3s.md` gains "Where it runs": what the
+  cluster's node needs (starts on boot, a stable address, outbound
+  internet, nothing inbound), after the owner decided where it runs, in
+  chat (OQ-091). Nothing about the machine is written (R-082).
   Decided: the owner, in chat on 2026-12-10 ("yes").
 - Confirmed: a JSON-schema answer with an image, inside a question:
   the invoice page came back as plain JSON with every field right, for
