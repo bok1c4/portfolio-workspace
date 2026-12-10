@@ -4,6 +4,23 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-10
 
+- Added: T-10, `odoo_copilot.c007`, C-007's five tools for `doc-intake`
+  in `di_demo`. The lookups list only the vendors and purchase taxes of
+  `doc-intake`'s data file, by their external ids, and the active
+  currencies (R-080). `create_draft_vendor_bill` checks the request's shapes
+  and acceptance before anything reaches Odoo (R-086, R-091), makes one
+  draft vendor bill holding its source document (R-081, R-082, R-085), and
+  returns it as Odoo holds it, with whether stated totals match (R-084).
+  Keys are kept in `oc_app` for the reset period: a retry gets the first
+  result, other content `duplicate_key`, and a create whose answer was lost
+  is found again on the retry (R-083, R-096). Every call is answered within
+  25 seconds (R-096), 300 bills a period at most (R-097), with no model
+  (R-088), and audited with its code (C007-23). `intake_status` says whether
+  Odoo is usable and when the next reset is (R-094, R-095).
+  `odoo_copilot.c007.fake` is the same service over an in-memory database,
+  with a documented input for each refusal code (R-089). The audit log
+  gains C-007's actions and a `code` column; an Odoo validation error keeps
+  Odoo's message, scrubbed of the key and address (R-115).
 - Added: T-09, `odoo_copilot.audit`. The audit log in `oc_app` writes one
   entry per tool call, proposal, approval decision and write, with the time,
   the reset period, the actor's kind, the action, the model, the record id,
