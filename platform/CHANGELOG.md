@@ -4,6 +4,20 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-10
 
+- Done: T-50. The cluster's telemetry reaches the store, labelled
+  cluster "home" and development: the workloads' logs (with namespace
+  and pod), the traces of `health` and `probe`, and, after the fix to
+  `instance` above, the use metrics of the node and of every pod and
+  container. Active series: 124, against R-038's 5,000 for the whole
+  workspace and the design's estimate of under 1,000. A change to
+  `probe` (PR 396, a README line moving its image tag) went from merge
+  at 17:23:02 to the new pod serving at 17:27:34 UTC: about 4.5 minutes,
+  against R-076's 30. Of that, the `images` workflow took 1 min 49 s
+  (tests, build and push, done 17:24:51), Argo CD picked up the commit
+  at 17:27:30, and the handover took 5 s, with `probe.bok1c4.com`
+  answering 200 at every check (R-070, R-076).
+  Decided: the owner, in chat on 2026-12-10 ("Yes, run it"; "Yes, merge
+  396").
 - Fixed: the cluster's use metrics never reached the store. alloy's
   allow-list dropped the `instance` label, and its converter to OTLP
   refuses every sample without it, so each kubelet scrape was marked

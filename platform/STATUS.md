@@ -67,8 +67,10 @@ Application synced and alloy and cloudflared waiting for their sealed keys
 key is backed up (T-47). The domain is on Cloudflare (T-40); Zero Trust
 was skipped, not needed (T-41); the tunnel exists and its credentials are
 sealed (T-48). Both public addresses answer through the tunnel, and nothing else is
-public (T-49). alloy's development token is sealed; next, T-50
-(telemetry in the store).
+public (T-49). Telemetry reaches the store and a change to `probe` is
+served about 4.5 minutes after its merge (T-50). Next: the drills
+(T-51), the reachability switch (T-52) and the capacity correction
+(T-53).
 The Odoo demo waits for C-008.
 
 ## Waits on the owner
