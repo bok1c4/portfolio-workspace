@@ -8,7 +8,7 @@
 | Brief | Approved 2026-12-08 |
 | Spec | Approved 2026-12-09 |
 | Design document | Approved 2026-12-10 |
-| Code | Step 1 in progress: T-01 in review |
+| Code | Step 1 in progress: T-01 merged, T-02 in review |
 | Eval set and published result | None |
 | Live deployment | None |
 
@@ -35,9 +35,12 @@ amended on 2026-12-10 lets this project build step 1 only, tasks T-01 to
 T-05; later steps are decided again. The owner said "Start T-01" in this
 session's chat on 2026-12-10.
 
-- T-01, the package skeleton, its description and its test command, is in
-  review. Then T-02 to T-05, each tests first in its own pull request, each
-  started on the owner's word.
+- T-01, the package skeleton, is merged (workspace pull request 376).
+  T-02, the invented vendors and the seed file, is in review; it started
+  on the owner's "Start T-02". Then T-03 to T-05, each tests first in its
+  own pull request, each started on the owner's word.
+- The owner's one check of the eight VAT numbers on VIES
+  (`data/vendors.yaml`, `vies`), once T-02 is merged.
 - Spec amendment S-1 (`docs/spec-amendments.md`) waits for the owner. Step
   1 does not depend on it.
 
