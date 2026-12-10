@@ -4,6 +4,19 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-10
 
+- Done: T-47, the sealing key backed up on 2026-12-10, outside the
+  cluster and the repository; the cluster keeps no copy. The key record
+  says only that and the date (R-067, OQ-089); where it is kept is not
+  written. The steps were run at the owner's request in chat.
+  Decided: the owner, in chat on 2026-12-10 ("Yes, start T-47"; "Yes, I
+  allowed it").
+- Fixed on the cluster: the argocd Application's sync from before PR 387
+  kept retrying client-side and failing on the ApplicationSet CRD's
+  annotation; it was ended once by hand (terminated, as `argocd app
+  terminate-op` does). The argocd Application is synced and healthy at
+  b766489 with `ServerSideApply=true`. A server-side sync of that CRD is
+  not proven yet: none has run, because nothing has changed since.
+  Decided: the owner, in chat on 2026-12-10 ("Yes, end it").
 - Done: T-43 again, after room was freed: memory "fits", disk "fits"
   (OQ-091). The figures stay in chat (R-082).
 - Done: T-44, k3s v1.37.3+k3s1 installed with `bootstrap/k3s.md`'s
