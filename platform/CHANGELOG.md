@@ -4,6 +4,13 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-10
 
+- Fixed: the cluster's use metrics never reached the store. alloy's
+  allow-list dropped the `instance` label, and its converter to OTLP
+  refuses every sample without it, so each kubelet scrape was marked
+  down. `instance` is now set to the fixed value `kubelet` instead, so
+  the node's address still never leaves the cluster (R-070, R-082).
+  Found at T-50, where logs and the services' traces were already
+  arriving, labelled cluster "home" and development.
 - Fixed: alloy's sealed Grafana key. The first sealing held the
   authorization in a form Grafana refused (HTTP 401 on every export). It
   was sealed again from the owner's own header line, parsed on the
