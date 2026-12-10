@@ -232,7 +232,9 @@ def build(
     """Build a new version of the index from ``entries``.
 
     The connection must be in autocommit, so each step is kept even if a
-    later one fails, and the lock is the session's. ``spent`` gives the units
+    later one fails, and the lock is the session's. So it must be a direct
+    connection to Postgres, never one through a transaction pooler, where
+    the lock could be taken and released on different server sessions. ``spent`` gives the units
     a batch used; by default the estimate the library settles with.
     """
     if not conn.autocommit:
