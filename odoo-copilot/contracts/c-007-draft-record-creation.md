@@ -6,15 +6,17 @@ first.
 
 - Contract: C-007, "Draft record creation through the MCP server's write
   tools" (../../shared/CONTRACTS.md)
-- Version: 0.3
-- Status in the register: **Proposed**. Written by `odoo-copilot` at the
-  owner's word on 2026-12-09 ("start the C-007 and C-008 contract files").
-  It rests on R-080 to R-096 of ../SPEC.md, approved on 2026-12-09.
-  - **When it becomes Active:** when `doc-intake`'s approved spec refers to
-    it (D-069). Until then `doc-intake`'s agreement, given in its two
-    answers of 2026-12-09, is informal.
-  - **What may be built before that:** `odoo-copilot` builds its own side
-    once its approved design refers to this file.
+- Version: 1.0, the same text as 0.3 (Versioning: "On becoming Active, it is `1.0`")
+- Status in the register: **Active**, since 2026-12-09 (D-069): `doc-intake`'s
+  approved spec refers to it (PR 347), and the register says so (PR 359).
+  Written by `odoo-copilot` at the owner's word on 2026-12-09 ("start the
+  C-007 and C-008 contract files"). It rests on R-080 to R-096 of
+  ../SPEC.md, approved on 2026-12-09.
+- Amended: 2026-12-09, version 1.0, on becoming Active. The text is that
+  of 0.3; only the number changes, as this file's Versioning section says
+  ("On becoming Active, it is `1.0`"). `doc-intake`'s approved spec refers
+  to 0.3, which is the same text. Approved by the owner
+  in this project's chat on 2026-12-09 ("Approve 1.0, push").
 - Amended: 2026-12-09, version 0.3, after the coordinating session's review:
   - a ceiling of bills per reset period, with the code `period_limit`
     (R-097, S-5);

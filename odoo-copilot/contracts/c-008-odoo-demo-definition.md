@@ -6,7 +6,7 @@ reset, and the limits, keys and addresses that come with them.
 
 - Contract: C-008, "Odoo demo definition: version, modules, seed data and
   reset job to run" (../../shared/CONTRACTS.md)
-- Version: 0.3
+- Version: 0.4
 - Status in the register: **Proposed**. Written by `odoo-copilot` at the
   owner's word on 2026-12-09 ("start the C-007 and C-008 contract files").
   - **What it rests on:** R-060 to R-069, R-101, R-114, R-120 to R-123 and
@@ -15,6 +15,12 @@ reset, and the limits, keys and addresses that come with them.
     and OQ-090; ../OPEN_QUESTIONS.md, P-003).
   - **When it becomes Active:** when `platform`'s approved spec refers to
     it (D-069). Its R-077 to R-079 already depend on it.
+- Amended: 2026-12-09, version 0.4, approved by the owner ("Yes to all
+  three"; OQ-041). The seed user also gets "Products / Create"
+  (`product.group_product_manager`). On Odoo 20.0 the four manager groups
+  cannot create a product, so the generator needs it. Only the seed user
+  gets it; the backend's least-rights users do not. Found on a throwaway
+  Odoo 20.0 with throwaway keys (OQ-039).
 - Amended: 2026-12-09, version 0.3, after the coordinating session's review:
   - the admission policy admits a fixed set of reset commands;
   - the reset role drops and creates only the two project databases;
@@ -267,7 +273,7 @@ it from `main` by GitOps (platform R-064, R-077).
   | `POSTGRES_SUPERUSER_PASSWORD` | Creating roles and databases at setup | The owner |
   | `RESET_DB_PASSWORD` | The reset job's role (C008-8) | The owner |
   | `ODOO_API_KEY_OC`, `ODOO_API_KEY_DI` | The backend's Odoo user in `oc_demo` and in `di_demo`, with the least rights the write list or C-007 needs (R-114). Held in `odoo-copilot` by the backend only | The owner, offline |
-  | `ODOO_API_KEY_SEED` | The seed user, with the manager groups of sales, purchase, inventory and invoicing, for the generator and the marker. Held in `odoo` by the reset job only | The owner, offline |
+  | `ODOO_API_KEY_SEED` | The seed user, with the manager groups of sales, purchase, inventory and invoicing, and "Products / Create", for the generator and the marker. Held in `odoo` by the reset job only | The owner, offline |
   | `ODOO_API_KEY_OC_HASH`, `ODOO_API_KEY_DI_HASH`, `ODOO_API_KEY_SEED_HASH` | The three keys' hashes, in the form Odoo 20.0 stores them, which the setup Job writes into the templates. Held in `odoo` by the setup Job only | The owner, offline |
   | `OC_APP_WRITER_PASSWORD` | `oc_app`'s writer role (C008-8) | The owner |
 

@@ -58,9 +58,9 @@ from typing import Any
 
 # A user's rights in the fake: which models it may read. Writing arrives with
 # the tasks that write (T-07, T-10).
-READER = frozenset(
-    {"res.partner", "res.currency", "account.tax", "ir.model", "ir.model.fields", "ir.model.data"}
-)
+# As on Odoo 20.0, ir.model.data is not among them: it is closed to every
+# user outside the system group (OQ-040).
+READER = frozenset({"res.partner", "res.currency", "account.tax", "ir.model", "ir.model.fields"})
 
 _ROUTE = re.compile(r"^/json/2/(?P<model>[^/]+)/(?P<method>[^/]+)$")
 _NOT_POST = "Did you mean POST /json/2/<model>/<method>?"
@@ -242,6 +242,11 @@ def _m_fields_get(records, fields, ids, *, allfields=None, attributes=None):
     return result
 
 
+def _m_get_external_id(records, fields, ids, *, external=None):
+    by_id = {r["id"] for r in records}
+    return {str(i): external.get(i, "") for i in ids if i in by_id}
+
+
 # name -> (function, model-level?, the JSON names it accepts)
 _METHODS: dict[str, tuple[Callable[..., Any], bool, frozenset[str]]] = {
     "search_read": (
@@ -253,6 +258,9 @@ _METHODS: dict[str, tuple[Callable[..., Any], bool, frozenset[str]]] = {
     "search_count": (_m_search_count, True, frozenset({"domain", "limit"})),
     "read": (_m_read, False, frozenset({"fields", "load"})),
     "fields_get": (_m_fields_get, True, frozenset({"allfields", "attributes"})),
+    # Public on every model, and reads ir.model.data with Odoo's own rights,
+    # so a user who may not read ir.model.data still gets the answer.
+    "get_external_id": (_m_get_external_id, False, frozenset()),
 }
 
 
@@ -424,6 +432,13 @@ class FakeOdoo:
             and not _names_active(arguments.get("domain", []))
         ):
             records = [r for r in records if r.get("active", True)]
+        if method == "get_external_id":
+            external = {
+                d["res_id"]: f"{d['module']}.{d['name']}"
+                for d in database.records.get("ir.model.data", [])
+                if d["model"] == model
+            }
+            return function(records, database.fields[model], ids, external=external)
         return copy.deepcopy(function(records, database.fields[model], ids, **arguments))
 
 
