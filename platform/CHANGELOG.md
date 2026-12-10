@@ -4,6 +4,29 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-10
 
+- Done: T-40, the DNS move. `bok1c4.com` is on Cloudflare's Free plan
+  with the registrar's records imported unchanged (the site's two records
+  "DNS only"), and the nameservers changed at the registrar; Cloudflare
+  shows the domain active and the site answered throughout. The
+  registrar forwarded no mail (no forwarder was set), so Email Routing
+  forwards the domain's mail to the owner's own address (decision (i) as
+  the owner chose it); the registrar's unused mail records were replaced
+  by Cloudflare's. A test message reached Email Routing and was
+  forwarded.
+  Decided: the owner, in chat on 2026-12-10 ("Yes, start T-40"; the
+  forwarding address chosen in chat; "Yes, switch them").
+- Skipped: T-41, Cloudflare Zero Trust. Its Free plan asked for a payment
+  method, so it stopped there (R-080). The tunnel did not need it: T-48's
+  login, tunnel creation and routes all worked without a Zero Trust team.
+  Decided: the owner, in chat on 2026-12-10 ("Yes, skip it").
+- Added: T-48, the locally managed tunnel `portfolio-home`
+  (9997cc24-b508-4910-b7b0-c0db5924654a) with `health.bok1c4.com` and
+  `probe.bok1c4.com` routed to it, created with cloudflared 2026.12.0;
+  its credentials sealed with kubeseal 0.41.2 as
+  `apps/cloudflared/sealed-credentials.yaml`, and its ID in
+  `apps/cloudflared/config.yaml`. The Grafana development token was not
+  sealed: it is not kept anywhere the owner can read it again, so alloy
+  waits for a new token, the owner's decision.
 - Done: T-47, the sealing key backed up on 2026-12-10, outside the
   cluster and the repository; the cluster keeps no copy. The key record
   says only that and the date (R-067, OQ-089); where it is kept is not
