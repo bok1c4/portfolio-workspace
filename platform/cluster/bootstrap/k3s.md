@@ -73,8 +73,23 @@ Then `bootstrap/argocd/` (T-45).
 
 ## Rebuilding (R-068, drill T-51)
 
-**Owner**: `sudo /usr/local/bin/k3s-uninstall.sh` on the node removes
-k3s and everything on the cluster. Then the steps above, Argo CD from
-`bootstrap/argocd/`, the sealing key restored from its backup before the
-sealed secrets are applied (design, "A key on the cluster"), and
-`bootstrap/root.yaml`.
+In this order; drill T-51 took 2 min 38 s from the uninstall to the
+health address reporting ready (2026-12-10).
+
+1. **Owner**: `sudo /usr/local/bin/k3s-uninstall.sh` on the node removes
+   k3s, everything on the cluster and `/etc/rancher/k3s`, so the
+   configuration file is written again.
+2. **Owner**: the install steps above: the configuration file, the
+   checked installer at the pinned version, the admin file.
+3. **Owner**: restore the sealing key before anything else is installed
+   (design, "A key on the cluster"). Decrypt the backup where its
+   decryption key is kept, bring the plain file to the node without
+   printing it (mode 600), `kubectl apply -f` it, and `shred -u` the copy
+   on the node at once. The backup applies as it is, with the old
+   cluster's metadata still in it. Check that the one key Secret in
+   `kube-system` has the backup's name, and that its certificate
+   matches `../sealed-secrets-cert.pem`.
+4. Argo CD from `bootstrap/argocd/` (`kubectl apply -k ...
+   --server-side --force-conflicts`, after `sha256sum -c` of
+   `../vendor.sha256`), then `bootstrap/root.yaml`. The sealed secrets
+   open with the restored key; no new key is made.

@@ -68,9 +68,12 @@ key is backed up (T-47). The domain is on Cloudflare (T-40); Zero Trust
 was skipped, not needed (T-41); the tunnel exists and its credentials are
 sealed (T-48). Both public addresses answer through the tunnel, and nothing else is
 public (T-49). Telemetry reaches the store and a change to `probe` is
-served about 4.5 minutes after its merge (T-50). Next: the drills
-(T-51), the reachability switch (T-52) and the capacity correction
-(T-53).
+served about 4.5 minutes after its merge (T-50). The drills passed
+(T-51): a hand change to a declared field undone in about 1 s, the node
+back by itself about 40 s after a restart, and a wipe and rebuild in
+2 min 38 s; a restart of the whole home server is still to be drilled.
+Next: the reachability switch (T-52) and the capacity correction (T-53);
+OQ-096 waits on the owner.
 The Odoo demo waits for C-008.
 
 ## Waits on the owner
