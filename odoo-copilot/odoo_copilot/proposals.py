@@ -98,6 +98,10 @@ class Proposal:
     created: float
     hash: str
     token_hash: str = field(repr=False)
+    # The current values of the order lines a change touches, by line id:
+    # shown as "before" and compared again just before the write (R-010,
+    # R-013).
+    before_lines: dict[int, dict[str, Any]] = field(default_factory=dict)
 
     def card(self) -> dict[str, Any]:
         """What the visitor is shown (R-010). Never holds the token."""
@@ -145,7 +149,7 @@ class Store:
         proposal = Proposal(
             id=str(uuid.uuid4()),
             created=created,
-            hash=_digest(body, fields["before"], fields["marker"]),
+            hash=_digest(body, fields["before"], fields.get("before_lines", {}), fields["marker"]),
             token_hash=_token_hash(token),
             **fields,
         )
@@ -199,6 +203,40 @@ def _shown(client: OdooClient, model: writelist.Model, values: dict[str, Any]) -
     return shown
 
 
+def _refuse_hidden(
+    model: writelist.Model, values: dict[str, Any], hidden: frozenset[tuple[str, int]]
+) -> None:
+    """A hidden record, such as the reset marker, is never a value either:
+    its name would be shown on the card (ADR-0005)."""
+    for name, value in values.items():
+        spec = model.fields[name]
+        if spec.kind == "many2one" and (spec.relation, value) in hidden:
+            raise Refused("not_on_write_list", name)
+        if spec.kind == "lines":
+            for command in value:
+                product = command[2].get("product_id")
+                if product is not None and ("product.product", product) in hidden:
+                    raise Refused("not_on_write_list", "order_line.product_id")
+
+
+def _lines_before(
+    odoo: OdooClient, model: writelist.Model, values: dict[str, Any], before: dict[str, Any]
+) -> dict[int, dict[str, Any]]:
+    """The current values of the lines an update changes. A line must be one
+    of this order's own: Odoo's command ``(1, id, vals)`` writes the line by
+    id whatever order it belongs to, which would reach a confirmed order or
+    another customer's."""
+    changed = [c for c in values.get("order_line", []) if c[0] == 1]
+    if not changed:
+        return {}
+    own = set(before.get("order_line") or [])
+    if any(c[1] not in own for c in changed):
+        raise Refused("not_on_write_list", "a line of another order")
+    fields = sorted({f for c in changed for f in c[2]})
+    rows = odoo.call(model.line_model, "read", ids=sorted({c[1] for c in changed}), fields=fields)
+    return {r["id"]: {f: r.get(f) for f in fields} for r in rows}
+
+
 def propose(
     name: str,
     arguments: Mapping[str, Any],
@@ -229,6 +267,7 @@ def propose(
             raise Refused("not_on_write_list", f"action {action}")
     values = writelist.check(model_name, operation, arguments.get("values"))
     model = writelist.WRITE_LIST[model_name]
+    _refuse_hidden(model, values, hidden)
 
     record_id = None
     before: dict[str, Any] = {}
@@ -239,8 +278,6 @@ def propose(
         if (model_name, record_id) in hidden:
             raise Refused("not_on_write_list", "this record")
         read = [*values, "display_name", *(["state"] if model.open_states else [])]
-        if "order_line" in read:
-            read.remove("order_line")
         try:
             rows = odoo.call(model_name, "read", ids=[record_id], fields=sorted(set(read)))
         except OdooError as error:
@@ -250,6 +287,7 @@ def propose(
         before = dict(rows[0])
         if model.open_states and before.get("state") not in model.open_states:
             raise Refused("not_on_write_list", "no longer a quotation")
+    before_lines = _lines_before(odoo, model, values, before)
 
     marker_value = read_marker()
     if marker_value is None or marker_value == marker.RESETTING:
@@ -262,7 +300,7 @@ def propose(
         if isinstance(old, list) and len(old) == 2 and isinstance(old[0], int):
             old = old[1]  # a many2one read as [id, name]
         if field_name == "order_line":
-            old = None
+            old = [{"line": i, **v} for i, v in before_lines.items()] or None
         rows_shown.append(Row(field_name, old, after[field_name]))
     if operation == "confirm":
         rows_shown.append(Row("state", before.get("state"), "confirmed"))
@@ -274,5 +312,6 @@ def propose(
         values=values,
         rows=tuple(rows_shown),
         before={k: v for k, v in before.items() if k != "display_name"},
+        before_lines=before_lines,
         marker=marker_value,
     )

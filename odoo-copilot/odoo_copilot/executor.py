@@ -7,9 +7,10 @@ approval's own request, just before the write, it:
 1. reads the reset marker; if it changed since the proposal, or reads
    ``resetting``, the write is refused: a proposal is never replayed onto a
    restored database;
-2. reads the record again; if a value shown as "before" changed, or the
-   order is no longer a quotation, the write is refused: what is written
-   must be what was approved (R-013).
+2. reads the record again; if a value shown as "before" changed, its order
+   lines changed, a changed line's values changed, or the order is no longer
+   a quotation, the write is refused: what is written must be what was
+   approved (R-013).
 
 After the write it reads the record back and returns what Odoo holds for
 the written fields (R-014).
@@ -62,6 +63,16 @@ def execute(
         now_values = {k: v for k, v in dict(current[0]).items() if k in proposal.before}
         if now_values != proposal.before:
             raise NotCarriedOut("record_changed")
+        # The changed lines: still this order's (its line ids were compared
+        # above) and still holding the values shown as before.
+        if proposal.before_lines:
+            fields = sorted({f for v in proposal.before_lines.values() for f in v})
+            lines = odoo.call(
+                model.line_model, "read", ids=sorted(proposal.before_lines), fields=fields
+            )
+            now_lines = {r["id"]: {f: r.get(f) for f in fields} for r in lines}
+            if now_lines != proposal.before_lines:
+                raise NotCarriedOut("record_changed")
 
     if proposal.operation == "create":
         ids = odoo.call(proposal.model, "create", vals_list=[proposal.values])

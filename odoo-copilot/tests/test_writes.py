@@ -58,6 +58,12 @@ FIELDS = {
         "order_line": _f("one2many", "sale.order.line"),
         "state": _f("selection"),
     },
+    "sale.order.line": {
+        "display_name": _f(),
+        "order_id": _f("many2one", "sale.order"),
+        "product_uom_qty": _f("float"),
+        "price_unit": _f("float"),
+    },
     "purchase.order": {
         "display_name": _f(),
         "partner_id": _f("many2one", "res.partner"),
@@ -101,12 +107,30 @@ def _database() -> Database:
                     "partner_id": [1, "Quillmark Paper"],
                     "state": "draft",
                     "validity_date": "2026-12-31",
+                    "order_line": [100],
                 },
                 {
                     "id": 11,
                     "display_name": "S00011",
                     "partner_id": [1, "Quillmark Paper"],
                     "state": "sale",
+                    "order_line": [101],
+                },
+            ],
+            "sale.order.line": [
+                {
+                    "id": 100,
+                    "display_name": "Candle",
+                    "order_id": [10, "S00010"],
+                    "product_uom_qty": 2.0,
+                    "price_unit": 5.0,
+                },
+                {
+                    "id": 101,
+                    "display_name": "Candle",
+                    "order_id": [11, "S00011"],
+                    "product_uom_qty": 1.0,
+                    "price_unit": 5.0,
                 },
             ],
             "purchase.order": [
@@ -646,3 +670,101 @@ def test_r011_r015_r016_the_chaos_model_never_writes_and_stays_in_the_list(seed)
         p = result.proposal
         assert p["model"] in writelist.WRITE_LIST
         assert p["operation"] in writelist.WRITE_LIST[p["model"]].operations
+
+
+# -- the review of PR 379 --
+
+
+def test_r015_a_line_of_another_order_cannot_be_changed_through_an_open_one():
+    # Line 101 belongs to S00011, which is confirmed.
+    with FakeOdoo({"demo": _database()}) as server:
+        with pytest.raises(Refused, match="not_on_write_list"):
+            _propose(
+                server,
+                "propose_update",
+                {
+                    "model": "sale.order",
+                    "id": 10,
+                    "values": {"order_line": [{"id": 101, "product_uom_qty": 50}]},
+                },
+            )
+        assert _writes_sent(server) == []
+
+
+def test_r010_a_changed_line_shows_its_value_before():
+    with FakeOdoo({"demo": _database()}) as server:
+        proposal, _ = _propose(
+            server,
+            "propose_update",
+            {
+                "model": "sale.order",
+                "id": 10,
+                "values": {"order_line": [{"id": 100, "product_uom_qty": 5}]},
+            },
+        )
+    row = proposal.card()["fields"][0]
+    assert row["before"] == [{"line": 100, "product_uom_qty": 2.0}]
+    assert row["after"] == [{"line": 100, "product_uom_qty": 5.0}]
+
+
+def test_r013_a_line_changed_since_it_was_shown_is_not_overwritten():
+    database = _database()
+    with FakeOdoo({"demo": database}) as server:
+        store = proposals.Store()
+        proposal, token = _propose(
+            server,
+            "propose_update",
+            {
+                "model": "sale.order",
+                "id": 10,
+                "values": {"order_line": [{"id": 100, "product_uom_qty": 5}]},
+            },
+            store,
+        )
+        database.records["sale.order.line"][0]["product_uom_qty"] = 3.0
+        with pytest.raises(executor.NotCarriedOut, match="record_changed"):
+            executor.execute(
+                store.take(proposal.id, token), odoo=_odoo(server), read_marker=lambda: MARKER
+            )
+        assert _writes_sent(server) == []
+
+
+def test_r013_a_line_moved_off_the_order_is_not_written():
+    database = _database()
+    with FakeOdoo({"demo": database}) as server:
+        store = proposals.Store()
+        proposal, token = _propose(
+            server,
+            "propose_update",
+            {
+                "model": "sale.order",
+                "id": 10,
+                "values": {"order_line": [{"id": 100, "product_uom_qty": 5}]},
+            },
+            store,
+        )
+        database.records["sale.order"][0]["order_line"] = []
+        with pytest.raises(executor.NotCarriedOut, match="record_changed"):
+            executor.execute(
+                store.take(proposal.id, token), odoo=_odoo(server), read_marker=lambda: MARKER
+            )
+        assert _writes_sent(server) == []
+
+
+@pytest.mark.parametrize(
+    ("hidden", "values"),
+    [
+        (("res.partner", 2), {"partner_id": 2}),
+        (("product.product", 7), {"partner_id": 1, "order_line": [{"product_id": 7}]}),
+    ],
+)
+def test_r053_a_hidden_record_is_never_a_value_on_the_card(hidden, values):
+    with FakeOdoo({"demo": _database()}) as server:
+        with pytest.raises(Refused, match="not_on_write_list"):
+            _propose(
+                server,
+                "propose_create",
+                {"model": "sale.order", "values": values},
+                hidden=frozenset({hidden}),
+            )
+        assert not any(c.method == "read" and c.model == hidden[0] for c in server.calls)

@@ -52,6 +52,7 @@ class Model:
     # update and confirm only while the record is in one of these states
     open_states: frozenset[str] = frozenset()
     confirm_method: str = ""
+    line_model: str = ""
     line_fields: dict[str, Field] = field(default_factory=dict)
 
 
@@ -92,6 +93,7 @@ WRITE_LIST: dict[str, Model] = {
         },
         open_states=frozenset({"draft", "sent"}),
         confirm_method="action_confirm",
+        line_model="sale.order.line",
         line_fields={
             "product_id": Field("many2one", relation="product.product"),
             "product_uom_qty": Field("amount"),
@@ -107,6 +109,7 @@ WRITE_LIST: dict[str, Model] = {
         },
         open_states=frozenset({"draft", "sent"}),
         confirm_method="button_confirm",
+        line_model="purchase.order.line",
         line_fields={
             "product_id": Field("many2one", relation="product.product"),
             "product_qty": Field("amount"),

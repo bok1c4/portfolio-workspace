@@ -272,6 +272,9 @@ sequenceDiagram
   model sees or produces, and the route that takes it is not a tool
   (R-012).
 - **A changed proposal** gets a new id and a new token (R-013).
+- **One database per proposal.** A proposal records the database it was
+  made for. The approval route (T-08) refuses a proposal made for another
+  database than the request's; `proposals.Store.take` does not check it.
 - **Bound to its reset period.** A proposal records the reset marker it was
   made under. The executor reads the marker again in the approval's own
   request, just before the write. If it changed, or reads `resetting`, the
