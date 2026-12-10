@@ -4,6 +4,9 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-10
 
+- Confirmed: a JSON-schema answer with an image, inside a question:
+  the invoice page came back as plain JSON with every field right, for
+  16 units (OQ-094, C009-6, confirm run 48444196362).
 - Checked: T-43 for 8 GiB, read-only on the home server: memory "short"
   as the machine runs today, disk "fits" (OQ-091). Nothing installed;
   T-44 waits for the owner.

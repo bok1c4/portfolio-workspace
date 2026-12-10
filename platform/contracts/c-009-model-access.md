@@ -420,8 +420,12 @@ and from nothing else:
   `@cf/google/gemma-4-26b-a4b-it` in about 11 seconds for 16 and 17
   units. An `https` address to the same PNG was refused: the gateway
   answered HTTP 400 and the library raised `ModelFault`. A consumer passes
-  an image as a `data:` address. Unconfirmed still: the quota refusal
-  above.
+  an image as a `data:` address. Seen on 2026-12-10 (confirm run
+  48444196362): the same PNG inside a `question()`, with `response_format`
+  of type `json_schema` (C009-5), answered by the same model in 13.8
+  seconds for 16 units with plain JSON, no fence, every required key
+  present and every value of the page right. Unconfirmed still: the quota
+  refusal above.
 
 **C009-7. A request that names a model.** (R-054; a named model with an
 image: owner, OQ-052 (a))

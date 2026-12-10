@@ -72,6 +72,10 @@ on:
         type: boolean
         required: false
         default: false
+      image_check_only:
+        description: With image_check, run only this part ("schema" for the one JSON-schema call; empty for all)
+        required: false
+        default: ""
       measure_worker:
         description: Also deploy the throwaway Worker and time 20 calls (T-02)
         type: boolean
@@ -209,6 +213,8 @@ jobs:
           PLATFORM_COUNT_STORE_URL: https://counts-dev.bok1c4.workers.dev
           CLOUDFLARE_GATEWAY_TOKEN: ${{ secrets.CLOUDFLARE_GATEWAY_TOKEN }}
           COUNT_STORE_SECRET: ${{ secrets.COUNT_STORE_SECRET }}
+          # Passed through the environment, never written into the script.
+          IMAGE_CHECK_ONLY: ${{ inputs.image_check_only }}
         run: python platform/scripts/live_image_check.py
 
   # T-03: what Railway's API lets the repository's key read (sleeping, watch
