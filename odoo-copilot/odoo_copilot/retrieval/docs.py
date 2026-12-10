@@ -18,6 +18,12 @@ from pathlib import Path
 
 from .sources import Entry
 
+
+class DocsFolderMissing(RuntimeError):
+    """A folder of ``FOLDERS`` is not in the checkout: the documentation was
+    reorganised, and an app would drop out of the index silently."""
+
+
 REPOSITORY = "https://github.com/odoo/documentation"
 BRANCH = "20.0"
 # The head of the 20.0 branch, read from GitHub on 2026-12-10.
@@ -125,6 +131,8 @@ def passages(root: Path) -> list[Entry]:
     content = root / "content"
     found: list[Entry] = []
     for folder in FOLDERS:
+        if not (content / folder).is_dir():
+            raise DocsFolderMissing(f"content/{folder} is not in the checkout")
         for path in sorted((content / folder).rglob("*.rst")):
             relative = path.relative_to(content).as_posix()
             lines = _clean(path.read_text(encoding="utf-8").splitlines())

@@ -183,6 +183,100 @@ def test_r034_the_index_records_its_odoo_version_and_documentation_commit(conn):
     assert version.odoo_version == "20.0" and version.docs_commit == "a" * 40
 
 
+def test_r129_an_older_build_finishing_late_leaves_the_newer_index_whole(conn):
+    # Build A (older id) finishing after build B must not remove B's entries.
+    older = _build(conn)
+    changed = [*ENTRIES[:-1], Entry("page", ENTRIES[-1].reference, "Q", "Another text")]
+    newer = _build(conn, changed)
+    index._retire(conn, older.version_id)  # what A does when it finishes
+    assert index.active(conn).id == newer.version_id
+    count = conn.execute(
+        "SELECT count(*) FROM index_entry WHERE version_id = %s", [newer.version_id]
+    ).fetchone()[0]
+    assert count == len(changed)
+
+
+def test_r126_two_builds_cannot_run_at_once(conn):
+    base = psycopg.conninfo.conninfo_to_dict(os.environ["TEST_DATABASE_URL"])
+    base["dbname"] = conn.info.dbname
+    with psycopg.connect(psycopg.conninfo.make_conninfo(**base), autocommit=True) as holder:
+        holder.execute("SELECT pg_advisory_lock(%s)", [index.LOCK_KEY])
+        with pytest.raises(index.IndexBusy):
+            _build(conn)
+    assert _build(conn).state == "built"  # the lock is free again
+
+
+def test_r126_a_build_needs_an_autocommit_connection(conn):
+    conn.autocommit = False
+    try:
+        with pytest.raises(ValueError, match="autocommit"):
+            _build(conn)
+    finally:
+        conn.rollback()
+        conn.autocommit = True
+
+
+def test_r126_vectors_are_reused_only_from_the_same_embedding(conn):
+    _build(conn)
+    embed = Embedder()
+    result = index.build(
+        conn,
+        ENTRIES,
+        odoo_version="20.0",
+        docs_commit="a" * 40,
+        embed=embed,
+        embedding="another-model/1024",
+    )
+    assert result.state == "built" and len(embed.texts) == len(ENTRIES)
+
+
+def test_r126_a_capped_build_keeps_what_it_paid_for(conn):
+    many = [
+        Entry("page", f"https://x/{i}.html", "P", f"page {i} " + "word " * 300) for i in range(8)
+    ]
+    need = index.estimate_units([e.text for e in many])
+    first = Embedder()
+    capped = index.build(
+        conn,
+        many,
+        odoo_version="20.0",
+        docs_commit="a" * 40,
+        embed=first,
+        max_units=need,
+        batch=3,
+        spent=lambda texts: index.estimate_units(texts) * 2,
+    )
+    assert capped.state == "capped"
+    second = Embedder()
+    built = _build(conn, many, embed=second)
+    assert built.state == "built"
+    assert len(second.texts) == len(many) - len(first.texts)
+
+
+def test_r142_a_refusal_of_the_library_passes_through_and_the_previous_index_stays(conn):
+    from portfolio_platform import models
+
+    built = _build(conn)
+
+    def refuse(texts):
+        raise models.LimitReached("spent", limit="daily")
+
+    others = [Entry("page", "https://x/n.html", "N", "new text")]
+    with pytest.raises(models.LimitReached):
+        _build(conn, others, embed=refuse)
+    assert index.active(conn).id == built.version_id
+    state = conn.execute("SELECT state FROM index_version ORDER BY id DESC LIMIT 1").fetchone()
+    assert state == ("failed",)
+
+
+def test_r129_another_error_is_reported_by_its_kind_only(conn):
+    def broken(texts):
+        raise KeyError("secret detail")
+
+    result = _build(conn, embed=broken)
+    assert result.state == "failed" and result.reason == "KeyError"
+
+
 def test_r030_search_returns_the_nearest_fields_of_the_active_index(conn):
     _build(conn)
     hits = index.search(conn, _vector("customer"), kinds=("field", "model"), limit=2)

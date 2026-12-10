@@ -95,6 +95,8 @@ def test_r031_the_list_is_the_one_oq043_approved():
 
 
 def _page(root: Path, path: str, body: str) -> None:
+    for folder in docs.FOLDERS:
+        (root / "content" / folder).mkdir(parents=True, exist_ok=True)
     file = root / "content" / path
     file.parent.mkdir(parents=True, exist_ok=True)
     file.write_text(body, encoding="utf-8")
@@ -156,6 +158,35 @@ def test_r033_answers_from_pages_link_each_page_and_name_the_licence():
     ]
     assert shown["licence"] == "CC BY-SA 4.0"
     assert shown["licence_url"] == "https://creativecommons.org/licenses/by-sa/4.0/"
+
+
+def test_r032_a_folder_missing_from_the_checkout_stops_the_build(tmp_path):
+    _page(tmp_path, "applications/sales/sales/a.rst", "A\n=\n\nText.\n")
+    (tmp_path / "content" / "applications/inventory_and_mrp/purchase").rmdir()
+    with pytest.raises(docs.DocsFolderMissing, match="inventory_and_mrp/purchase"):
+        docs.passages(tmp_path)
+
+
+def test_r031_an_odoo_that_serves_none_of_the_models_stops_the_build():
+    # Odoo answers 404 to every call while it does not serve the database
+    # yet (T-03); an empty structure index must not be built and served.
+    empty = Database(keys={KEY: frozenset({"sale.order"})}, fields={"sale.order": {}})
+    with FakeOdoo({"demo": empty}) as server:
+        with pytest.raises(structure.StructureMissing, match="res.partner"):
+            structure.entries(_client(server))
+
+
+def test_r031_an_odd_selection_entry_is_skipped_not_fatal():
+    text = structure._field_text(
+        "sale.order",
+        "state",
+        {
+            "string": "Status",
+            "type": "selection",
+            "selection": [["draft", "Quotation"], "odd", ["a", "b", "c"]],
+        },
+    )
+    assert "draft = Quotation" in text and "odd" not in text
 
 
 def test_r034_the_documentation_is_pinned_to_one_commit_of_the_20_0_branch():

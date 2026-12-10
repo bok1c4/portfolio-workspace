@@ -18,6 +18,13 @@ from typing import Any
 from ..odoo import OdooClient, OdooError
 from .sources import Entry
 
+
+class StructureMissing(RuntimeError):
+    """The Odoo answered for none of the core models: it does not serve the
+    database yet, or the key reaches the wrong one. An index built from that
+    would be empty, so the build stops and the previous index stays."""
+
+
 # The models in scope, with a plain label for the model's own entry, which
 # ``fields_get`` does not give. Approved as OQ-043.
 MODELS: dict[str, str] = {
@@ -48,6 +55,8 @@ MODELS: dict[str, str] = {
     "account.payment.term": "Payment terms",
 }
 
+CORE = "res.partner"
+
 ATTRIBUTES = ["string", "help", "type", "relation", "selection"]
 
 # Fields every business model inherits from Odoo's mail and activity mixins.
@@ -72,9 +81,11 @@ def _field_text(model: str, name: str, spec: dict[str, Any]) -> str:
     if help_text:
         parts.append(help_text)
     selection = spec.get("selection")
-    if isinstance(selection, list) and selection:
-        values = ", ".join(f"{v} = {label}" for v, label in selection)
-        parts.append(f"Values: {values}.")
+    if isinstance(selection, list):
+        pairs = [p for p in selection if isinstance(p, list | tuple) and len(p) == 2]
+        if pairs:
+            values = ", ".join(f"{v} = {label}" for v, label in pairs)
+            parts.append(f"Values: {values}.")
     return " ".join(parts)
 
 
@@ -84,7 +95,9 @@ def entries(client: OdooClient) -> list[Entry]:
 
     A model the Odoo does not have (its module not installed) is skipped. Any
     other refusal stops the build: the backend's user must be able to read
-    every model in scope (R-114).
+    every model in scope (R-114). If ``res.partner`` itself is not found,
+    the Odoo is not serving the database (it answers 404 to every call while
+    it does not, seen in T-03), and ``StructureMissing`` is raised.
     """
     found: list[Entry] = []
     for model, label in MODELS.items():
@@ -107,4 +120,6 @@ def entries(client: OdooClient) -> list[Entry]:
                     _field_text(model, name, spec),
                 )
             )
+    if not any(e.kind == "model" and e.reference == CORE for e in found):
+        raise StructureMissing(f"{CORE} was not found")
     return found

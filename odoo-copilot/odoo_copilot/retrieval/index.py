@@ -16,6 +16,20 @@ service (R-129):
   documentation's commit it was built from; ``ready`` is false when the
   served version's Odoo version differs from the connected Odoo's.
 
+- **One build at a time.** A build holds a Postgres advisory lock, and a
+  finished build removes only the entries of versions older than itself.
+- **The embedding stamp.** Each version records which embedding made its
+  vectors (the library's model and the dimensions); a vector is reused only
+  from versions with the same stamp, so two models never mix in one index.
+- **Vectors paid for are kept.** A capped or failed build keeps what it
+  embedded, under its own version, so the next build's hash-skip reuses it.
+  They are removed when a later build is whole.
+- **Refusals pass through.** The library's own refusals (``LimitReached``,
+  ``NoCapacity``) are raised again after the version is marked failed, so an
+  eval run can end "did not finish" (C-005, C005-13, C005-14). Any other
+  error marks the version failed and is returned as its kind only, never its
+  text.
+
 Units are estimated as platform's library settles an embedding: the texts'
 compact JSON in characters, divided by 4 and rounded up, at the embedding model's 1,075
 units per million tokens (``platform/config/models.yaml``).
@@ -31,6 +45,7 @@ from dataclasses import dataclass
 from typing import Any
 
 import psycopg
+from portfolio_platform import models as platform_models
 
 from .sources import Entry
 
@@ -44,6 +59,12 @@ EVAL_MAX_UNITS = 450
 
 BATCH = 50
 
+# The advisory lock a build holds (an arbitrary constant of this project).
+LOCK_KEY = 7_204_041
+
+# What made the vectors: the library's one embedding model, and dimensions.
+EMBEDDING = f"{platform_models.EMBEDDING_MODEL}/{DIMENSIONS}"
+
 Embed = Callable[[Sequence[str]], Sequence[Sequence[float]]]
 
 SCHEMA = f"""
@@ -51,6 +72,7 @@ CREATE TABLE IF NOT EXISTS index_version (
     id bigserial PRIMARY KEY,
     odoo_version text NOT NULL,
     docs_commit text NOT NULL,
+    embedding text NOT NULL,
     state text NOT NULL CHECK (state IN ('building', 'built', 'capped', 'failed')),
     units double precision NOT NULL DEFAULT 0,
     started_at timestamptz NOT NULL DEFAULT now(),
@@ -77,16 +99,22 @@ class Version:
     docs_commit: str
 
 
+class IndexBusy(RuntimeError):
+    """Another build holds the lock."""
+
+
 @dataclass(frozen=True)
 class BuildResult:
     """``state`` is ``built``, ``refused`` (over the maximum before it
-    started), ``capped`` (stopped at the maximum) or ``failed``."""
+    started), ``capped`` (stopped at the maximum) or ``failed``; for a
+    failed build, ``reason`` is the error's kind, never its text."""
 
     state: str
     version_id: int | None
     units: float
     embedded: int
     reused: int
+    reason: str | None = None
 
 
 @dataclass(frozen=True)
@@ -143,13 +171,15 @@ def ready(conn: psycopg.Connection, odoo_version: str) -> bool:
     return version is not None and version.odoo_version == odoo_version
 
 
-def _known(conn: psycopg.Connection, hashes: set[str]) -> dict[str, str]:
+def _known(conn: psycopg.Connection, hashes: set[str], embedding: str) -> dict[str, str]:
     if not hashes:
         return {}
     rows = conn.execute(
-        "SELECT DISTINCT ON (text_hash) text_hash, embedding::text FROM index_entry"
-        " WHERE text_hash = ANY(%s) ORDER BY text_hash, version_id DESC",
-        [sorted(hashes)],
+        "SELECT DISTINCT ON (e.text_hash) e.text_hash, e.embedding::text"
+        " FROM index_entry e JOIN index_version v ON v.id = e.version_id"
+        " WHERE e.text_hash = ANY(%s) AND v.embedding = %s"
+        " ORDER BY e.text_hash, e.version_id DESC",
+        [sorted(hashes), embedding],
     ).fetchall()
     return dict(rows)
 
@@ -173,6 +203,20 @@ def _finish(conn: psycopg.Connection, version_id: int, state: str, units: float)
     )
 
 
+def _retire(conn: psycopg.Connection, version_id: int) -> None:
+    """Remove the entries of versions older than ``version_id``, which is
+    whole. A newer version, built meanwhile, is never touched."""
+    conn.execute("DELETE FROM index_entry WHERE version_id < %s", [version_id])
+
+
+def _rows(entries, hashes, vectors, only=None):
+    return [
+        (e.kind, e.reference, e.title, h, e.text, vectors[h])
+        for e, h in zip(entries, hashes, strict=True)
+        if h in vectors and (only is None or h in only)
+    ]
+
+
 def build(
     conn: psycopg.Connection,
     entries: Sequence[Entry],
@@ -180,18 +224,32 @@ def build(
     odoo_version: str,
     docs_commit: str,
     embed: Embed = platform_embed,
+    embedding: str = EMBEDDING,
     max_units: float = PRODUCTION_MAX_UNITS,
     batch: int = BATCH,
     spent: Callable[[Sequence[str]], float] = estimate_units,
 ) -> BuildResult:
     """Build a new version of the index from ``entries``.
 
-    ``spent`` gives the units a batch used; by default the estimate the
-    library settles with. The connection is used in autocommit, so each step
-    is kept even if a later one fails.
+    The connection must be in autocommit, so each step is kept even if a
+    later one fails, and the lock is the session's. ``spent`` gives the units
+    a batch used; by default the estimate the library settles with.
     """
+    if not conn.autocommit:
+        raise ValueError("index.build needs a connection in autocommit")
+    if not conn.execute("SELECT pg_try_advisory_lock(%s)", [LOCK_KEY]).fetchone()[0]:
+        raise IndexBusy("another index build is running")
+    try:
+        return _build(
+            conn, entries, odoo_version, docs_commit, embed, embedding, max_units, batch, spent
+        )
+    finally:
+        conn.execute("SELECT pg_advisory_unlock(%s)", [LOCK_KEY])
+
+
+def _build(conn, entries, odoo_version, docs_commit, embed, embedding, max_units, batch, spent):
     hashes = [text_hash(e.text) for e in entries]
-    known = _known(conn, set(hashes))
+    known = _known(conn, set(hashes), embedding)
     new: dict[str, str] = {}
     for entry, h in zip(entries, hashes, strict=True):
         if h not in known:
@@ -200,42 +258,55 @@ def build(
         return BuildResult("refused", None, 0.0, 0, 0)
 
     version_id = conn.execute(
-        "INSERT INTO index_version (odoo_version, docs_commit, state)"
-        " VALUES (%s, %s, 'building') RETURNING id",
-        [odoo_version, docs_commit],
+        "INSERT INTO index_version (odoo_version, docs_commit, embedding, state)"
+        " VALUES (%s, %s, %s, 'building') RETURNING id",
+        [odoo_version, docs_commit, embedding],
     ).fetchone()[0]
     vectors = dict(known)
+    paid: set[str] = set()
     used = 0.0
     pending = list(new.items())
+
+    def keep_paid(state: str) -> None:
+        # The vectors this build paid for stay, under its own version, for
+        # the next build's hash-skip.
+        _insert(conn, version_id, _rows(entries, hashes, vectors, only=paid))
+        _finish(conn, version_id, state, used)
+
     try:
         for start in range(0, len(pending), batch):
             chunk = pending[start : start + batch]
             texts = [t for _, t in chunk]
             if used + estimate_units(texts) > max_units:
-                _finish(conn, version_id, "capped", used)
-                return BuildResult("capped", version_id, used, start, 0)
+                keep_paid("capped")
+                return BuildResult("capped", version_id, used, len(paid), 0)
             answer = list(embed(texts))
             if len(answer) != len(texts):
                 raise ValueError("the embedding answer has the wrong number of vectors")
             used += spent(texts)
             for (h, _), vector in zip(chunk, answer, strict=True):
                 vectors[h] = _literal(vector)
-        _insert(
-            conn,
-            version_id,
-            [
-                (e.kind, e.reference, e.title, h, e.text, vectors[h])
-                for e, h in zip(entries, hashes, strict=True)
-            ],
-        )
-    except Exception:
-        _finish(conn, version_id, "failed", used)
-        return BuildResult("failed", version_id, used, 0, 0)
+                paid.add(h)
+        _insert(conn, version_id, _rows(entries, hashes, vectors))
+    except (platform_models.LimitReached, platform_models.NoCapacity):
+        _mark_failed(conn, version_id, used, keep_paid)
+        raise
+    except Exception as error:  # noqa: BLE001 - reported by kind, below
+        _mark_failed(conn, version_id, used, keep_paid)
+        return BuildResult("failed", version_id, used, len(paid), 0, type(error).__name__)
     _finish(conn, version_id, "built", used)
-    # Earlier versions are replaced; their vectors live on in this one.
-    conn.execute("DELETE FROM index_entry WHERE version_id <> %s", [version_id])
+    _retire(conn, version_id)
     reused = sum(1 for h in hashes if h in known)
     return BuildResult("built", version_id, used, len(new), reused)
+
+
+def _mark_failed(conn, version_id, used, keep_paid) -> None:
+    try:
+        keep_paid("failed")
+    except psycopg.Error:
+        # The database itself failed; the version stays "building", which
+        # is never served.
+        pass
 
 
 def search(
