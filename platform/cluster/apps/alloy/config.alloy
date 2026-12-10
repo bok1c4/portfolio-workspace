@@ -54,8 +54,16 @@ prometheus.relabel "allow" {
     action        = "keep"
   }
   rule {
-    regex  = "id|name|image|instance"
+    regex  = "id|name|image"
     action = "labeldrop"
+  }
+  // `instance` would carry the node's address (R-082), but the converter
+  // below refuses a sample without `job` and `instance`, so it is replaced
+  // by a fixed value instead of dropped (found at T-50: every scrape was
+  // refused with "job or instance cannot be found from labels").
+  rule {
+    target_label = "instance"
+    replacement  = "kubelet"
   }
   rule {
     target_label = "cluster"
