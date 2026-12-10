@@ -24,3 +24,6 @@ is `platform/`).
 Deployed on Railway since 2026-12-04, set as `platformctl railway plan`
 prints, in the region EU West: `https://probe-production-f23fc0bd.up.railway.app`
 (`platform/OPEN_QUESTIONS.md`, OQ-063).
+
+On the stage 2 cluster since 2026-12-10, at `https://probe.bok1c4.com`
+(`apps/probe/`, R-076); its image is built by the `images` workflow.
