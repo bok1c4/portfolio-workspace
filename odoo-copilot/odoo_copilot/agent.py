@@ -40,6 +40,7 @@ from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, field
 from typing import Any
 
+from . import audit as audit_log
 from . import proposals, tools, writelist
 from .audit import Event
 from .odoo import OdooClient, OdooError
@@ -130,6 +131,7 @@ REFUSALS = {
     "resetting": "The demo is being reset; ask again in a few minutes.",
     "writes_off": "Changes cannot be proposed here.",
 }
+_TOOL_NAMES = frozenset({*tools.SPECS, *proposals.SPECS})
 PROPOSE_TOOLS = {
     "create": "propose_create",
     "update": "propose_update",
@@ -313,6 +315,20 @@ def _arguments(call: Any) -> tuple[str, Any, str, str | None]:
     return name, arguments, json.dumps(arguments, ensure_ascii=False), None
 
 
+def _record_call(
+    audit: Callable[[Event], None] | None, name: str, arguments: Any, scope: frozenset[str]
+) -> None:
+    """R-050: one entry per tool call the model made, run or refused. The
+    tool by its name, or ``unknown_tool``; the model only when it is one in
+    scope or on the write list, so nothing the model wrote is kept."""
+    if audit is None:
+        return
+    action = name if name in audit_log.ACTIONS and name in _TOOL_NAMES else "unknown_tool"
+    asked = arguments.get("model") if isinstance(arguments, Mapping) else None
+    known = isinstance(asked, str) and (asked in scope or asked in writelist.WRITE_LIST)
+    audit(Event(action, asked if known else None))
+
+
 def _final(text: str | None, *, found: bool, searched: bool) -> tuple[str, str]:
     body = (text or "").strip()
     head, _, rest = body.partition(":")
@@ -401,6 +417,7 @@ def ask(
                 str(call.get("id") or f"call_{calls}_{n}") if isinstance(call, Mapping) else ""
             )
             name, arguments, stored, refused = _arguments(call)
+            ran = False
             if n >= MAX_TOOL_CALLS_PER_ANSWER:
                 payload = {"error": "too_many_tool_calls"}
             elif name not in offered:
@@ -419,6 +436,7 @@ def ask(
                         hidden=hidden,
                     )
                 except writelist.Refused as refusal:
+                    _record_call(audit, name, arguments, scope)
                     return _declined(refusal.code, calls)
                 except OdooError as error:
                     if error.code in tools.UNAVAILABLE:
@@ -455,14 +473,12 @@ def ask(
                     payload = {"error": error.code}
                 except OdooError as error:
                     raise OdooUnavailable(error.code) from None
-                if audit:
-                    # R-050: one entry per tool call; the model only when it
-                    # is one in scope, so nothing the model wrote is kept.
-                    asked = arguments.get("model")
-                    in_scope = isinstance(asked, str) and asked in scope
-                    audit(Event(name, asked if in_scope else None))
+                _record_call(audit, name, arguments, scope)
+                ran = True
                 searched = searched or "error" not in payload
                 found = found or any(payload.get(k) for k in ("rows", "groups", "pages"))
+            if not ran:
+                _record_call(audit, name, arguments, scope)
             payload = _cut_payload(payload)
             for ref in _records(payload):
                 records[(ref.model, ref.id)] = ref

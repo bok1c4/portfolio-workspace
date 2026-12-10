@@ -2,17 +2,25 @@
 T-09; R-050 to R-054, R-057; ADR-0005; docs/design.md, "Data").
 
 - **Entries (R-050, R-051).** One entry per tool call, proposal, approval
-  decision and write: the time, the reset period, the kind of actor, the
-  action, the model, the record by id, the names of the fields changed, the
-  approval decision, and for a write its written values.
+  decision and write. "Each tool call" is each call the model made, whether
+  it ran or was refused before running (not offered, bad arguments, a
+  write-list refusal); a refused call is recorded by its tool's name, or
+  ``unknown_tool``, with the model only when it is one in scope. An approval
+  attempt that names no stored proposal, or a wrong token or database, is
+  not an approval decision and is not recorded. Each entry holds the time,
+  the reset period, the kind of actor, the action, the model, the record by
+  id, the names of the fields changed, the approval decision, and for a
+  write its written values.
 - **Nothing else (R-052).** An entry has no column for free text. The
   question, the answer, an address, a key or a session id cannot be stored:
   every value is checked to be a name, a number, a fixed word or, for a
   write, the values written to Odoo.
 - **Reset periods (R-053, ADR-0005).** ``observe`` is given each reading of
   a database's reset marker. When the marker shows a new reset, the open
-  period is closed, the written values of that database's closed periods
-  are set to null, and a new period opens. The rest of each entry stays
+  period is closed, the written values of that database's closed periods,
+  and of any entry made with no period, are set to null, and a new period
+  opens. ``record`` reads the period under the same lock, and refuses a
+  write with no open period. The rest of each entry stays
   (R-057); the reset job itself never connects to ``oc_app``.
 - **Clean-up (R-054).** ``clean_up`` removes entries, and ended periods,
   older than 30 days.
@@ -41,6 +49,10 @@ ACTIONS = frozenset(
         "read_records",
         "aggregate",
         "docs_search",
+        "propose_create",
+        "propose_update",
+        "propose_action",
+        "unknown_tool",
         "proposed",
         "approval",
         "written",
@@ -129,11 +141,17 @@ def observe(
             return row[0], False
         if row:
             conn.execute("UPDATE reset_period SET ended_at = %s WHERE id = %s", [now, row[0]])
-        # R-053: the written values of every ended period of this database go.
+        # R-053: the written values of every ended period of this database
+        # go, and of any entry made with no period at all.
         conn.execute(
             "UPDATE audit_entry e SET written_values = NULL FROM reset_period p"
             " WHERE e.period_id = p.id AND p.database = %s AND p.ended_at IS NOT NULL"
             " AND e.written_values IS NOT NULL",
+            [database],
+        )
+        conn.execute(
+            "UPDATE audit_entry SET written_values = NULL"
+            " WHERE database = %s AND period_id IS NULL AND written_values IS NOT NULL",
             [database],
         )
         period = conn.execute(
@@ -181,11 +199,25 @@ def record(
     now: datetime,
     consumer: str | None = None,
 ) -> int:
-    """Write one entry in the database's open reset period."""
+    """Write one entry in the database's open reset period.
+
+    The period is read under the same lock ``observe`` takes, so an entry
+    never lands in a period that ended meanwhile with its values intact. A
+    write with no open period is refused: its values would have no reset to
+    go with (R-053); the executor writes nothing without a marker anyway."""
     _check(database, actor_kind, consumer, event)
     written = (
         json.dumps(event.written_values, default=str) if event.written_values is not None else None
     )
+    with conn.transaction():
+        _lock(conn, database)
+        period = current_period(conn, database)
+        if period is None and event.written_values is not None:
+            raise InvalidEntry("a write needs an open reset period")
+        return _insert(conn, database, period, actor_kind, consumer, event, written, now)
+
+
+def _insert(conn, database, period, actor_kind, consumer, event, written, now) -> int:
     return conn.execute(
         "INSERT INTO audit_entry (at, database, period_id, actor_kind, consumer, action, model,"
         " record_id, field_names, decision, written_values)"
@@ -193,7 +225,7 @@ def record(
         [
             now,
             database,
-            current_period(conn, database),
+            period,
             actor_kind,
             consumer,
             event.action,
