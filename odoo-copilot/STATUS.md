@@ -145,11 +145,13 @@ from them is one-time evidence, recorded here with the image's digest.
 
 ## Next
 
+- **T-04** (2026-12-10), retrieval, is merged (pull request 372). OQ-043 was
+  approved by the owner: the structure index reads `fields_get` over 25
+  models, since Odoo 20.0 closes `ir.model` to the backend's users. Fetching
+  the documentation checkout and calling the build belong to T-06 and T-15.
 - **T-05** (2026-12-10), the agent and its read tools, is in its pull
-  request. Retrieval (T-04) and the model call come in as functions, so
-  T-05 needs neither T-04 nor a key; they are joined in T-11.
-
-- **T-04 and T-05,** each in its own pull request, after T-03's last part.
+  request. Retrieval and the model call come in as functions; they are
+  joined to the agent in T-11.
   C-008 version 0.4 remains Proposed until `platform`'s approved spec refers
   to it; the coordinating session registers version 0.4.
 - **The real-Odoo tests in CI:** the throwaway-Odoo test takes about 5
