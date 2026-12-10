@@ -4,6 +4,14 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-10
 
+- Added: T-09, `odoo_copilot.audit`. The audit log in `oc_app` writes one
+  entry per tool call, proposal, approval decision and write, with the time,
+  the reset period, the actor's kind, the action, the model, the record id,
+  the field names, the decision and a write's values (R-050, R-051). It has
+  no column for text, and every value is checked (R-052). A new reset marker
+  starts a new period and clears the ended periods' written values while
+  the entries stay (R-053, R-057). Entries older than 30 days are removed
+  (R-054). The agent and the approval functions take a recorder.
 - Added: T-08, `odoo_copilot.approval`. `by_token`, for the chat app's
   route, carries out a proposal with its one-time token for its own database.
   `by_elicitation`, for MCP clients, writes only on the user's accept with

@@ -41,6 +41,7 @@ from dataclasses import dataclass, field
 from typing import Any
 
 from . import proposals, tools, writelist
+from .audit import Event
 from .odoo import OdooClient, OdooError
 from .tools import Page, SearchDocs, ToolError
 
@@ -340,6 +341,7 @@ def ask(
     earlier_turns: Sequence[Mapping] = (),
     hidden: frozenset[tuple[str, int]] = frozenset(),
     writes: Writes | None = None,
+    audit: Callable[[Event], None] | None = None,
 ) -> Result:
     """Answer one question. ``call_model(messages, tools)`` makes one counted
     model call through platform's library and returns its ``Answer``.
@@ -422,6 +424,15 @@ def ask(
                     if error.code in tools.UNAVAILABLE:
                         raise OdooUnavailable(error.code) from None
                     return _declined("invalid_value", calls)
+                if audit:
+                    audit(
+                        Event(
+                            "proposed",
+                            proposal.model,
+                            proposal.record_id,
+                            tuple(proposal.values),
+                        )
+                    )
                 return Result(
                     "proposed",
                     PROPOSED_TEXT,
@@ -444,6 +455,12 @@ def ask(
                     payload = {"error": error.code}
                 except OdooError as error:
                     raise OdooUnavailable(error.code) from None
+                if audit:
+                    # R-050: one entry per tool call; the model only when it
+                    # is one in scope, so nothing the model wrote is kept.
+                    asked = arguments.get("model")
+                    in_scope = isinstance(asked, str) and asked in scope
+                    audit(Event(name, asked if in_scope else None))
                 searched = searched or "error" not in payload
                 found = found or any(payload.get(k) for k in ("rows", "groups", "pages"))
             payload = _cut_payload(payload)
