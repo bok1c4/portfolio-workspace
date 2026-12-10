@@ -9,6 +9,11 @@
   yet (odoo-copilot's)
 - Written: 2026-12-08, after the owner approved S-14 in chat
 - Open points: ../OPEN_QUESTIONS.md, OQ-080 to OQ-082
+- Amended: 2026-12-10, k3s runs in one virtual machine on the home
+  server, not on the machine itself, after T-43 (OQ-091). Decided by the
+  owner in chat ("yes", to one virtual machine with a fixed address and
+  outbound-only internet). How the machine and
+  its virtual machines are set up stays out of this repository (R-082).
 
 This file says how the cluster is built and run. Like every file in this
 repository it says nothing about the home server itself: no hardware, no
@@ -24,7 +29,8 @@ found different changes this design through OPEN_QUESTIONS.md.
 
 ## Summary
 
-k3s runs on the home server as a single node, without its bundled ingress
+k3s runs as a single node in one virtual machine on the home server (the
+cluster VM; amended 2026-12-10), without its bundled ingress
 and load balancer, because nothing enters the cluster except through the
 tunnel. Argo CD, installed once by hand, then manages everything,
 itself included, from the folder `platform/cluster/` on `main` of this
