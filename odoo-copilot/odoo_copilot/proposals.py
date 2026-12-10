@@ -203,6 +203,13 @@ def _shown(client: OdooClient, model: writelist.Model, values: dict[str, Any]) -
     return shown
 
 
+def _flat(value: Any) -> Any:
+    """A many2one as Odoo reads it, ``[id, name]``, shown by its name."""
+    if isinstance(value, list) and len(value) == 2 and isinstance(value[0], int):
+        return value[1]
+    return value
+
+
 def _refuse_hidden(
     model: writelist.Model, values: dict[str, Any], hidden: frozenset[tuple[str, int]]
 ) -> None:
@@ -300,7 +307,9 @@ def propose(
         if isinstance(old, list) and len(old) == 2 and isinstance(old[0], int):
             old = old[1]  # a many2one read as [id, name]
         if field_name == "order_line":
-            old = [{"line": i, **v} for i, v in before_lines.items()] or None
+            old = [
+                {"line": i, **{k: _flat(x) for k, x in v.items()}} for i, v in before_lines.items()
+            ] or None
         rows_shown.append(Row(field_name, old, after[field_name]))
     if operation == "confirm":
         rows_shown.append(Row("state", before.get("state"), "confirmed"))
