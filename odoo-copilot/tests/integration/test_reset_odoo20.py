@@ -79,6 +79,12 @@ print("KEY=" + key)
 reader = Users.create({"name": "Reader", "login": "reader",
                        field: [(6, 0, [env.ref("base.group_user").id])]})
 Keys = env["res.users.apikeys"]
+# C-007's user (T-10): an internal user with Invoicing's "Billing" rights,
+# the least C-007 needs to create a draft vendor bill (R-114).
+billing = Users.create({"name": "Billing", "login": "billing",
+                        field: [(6, 0, [env.ref("base.group_user").id,
+                                        env.ref("account.group_account_invoice").id])]})
+print("BILLING=" + Keys.with_user(billing).sudo()._generate("rpc", "throwaway", None))
 print("READER=" + Keys.with_user(reader).sudo()._generate("rpc", "throwaway", None))
 # An expired key of the same reader (OQ-038): made valid, then its expiry
 # moved into the past.
@@ -254,9 +260,12 @@ class Fixture:
 
         self.key = take("KEY=")
         self.reader_key = take("READER=")
+        self.billing_key = take("BILLING=")
         self.expired_key = take("EXPIRED=")
         self.cap = take("CAP=")
-        assert self.key and self.reader_key and self.expired_key, "the setup made no keys"
+        assert self.key and self.reader_key and self.expired_key and self.billing_key, (
+            "the setup made no keys"
+        )
         with self.admin() as admin:
             admin.execute("CREATE DATABASE di_demo_template TEMPLATE oc_demo_template OWNER odoo")
             for template in ("oc_demo_template", "di_demo_template"):

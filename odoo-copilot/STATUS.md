@@ -145,9 +145,15 @@ from them is one-time evidence, recorded here with the image's digest.
 
 ## Next
 
-- **T-09** (2026-12-10), the audit log, is in its pull request, on top of
-  T-08's. Reading the marker every 60 seconds and running the daily
-  clean-up are wired in T-11.
+- **T-10** (2026-12-10), C-007's tools and their fake, is in its pull
+  request. Started at the owner's word ("Start T-10"). What is left for
+  T-11: serving the tools and the fake over `/mcp`, with the fake's start
+  command (C-007's pending point (b)); the C-007 key reaching only these
+  tools (R-087); and the audit recorder and `observe` passed in. The
+  early reset in `intake_status` comes with T-14.
+- **T-09** (2026-12-10), the audit log, is merged (pull request 383).
+  Reading the marker every 60 seconds, the daily clean-up, and `observe`
+  at start-up and before each approval's write are wired in T-11.
 
 - **T-08** (2026-12-10), approval, is in its pull request, on top of T-07's.
   The routes themselves are wired in T-11.
