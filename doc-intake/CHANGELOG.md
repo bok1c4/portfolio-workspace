@@ -4,6 +4,9 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-10
 
+- Decided: `docs/design.md` approved by the owner in the `doc-intake`
+  session's chat ("Approve the design"), at head `6288b8f` of workspace
+  pull request 369. ADR-0001 to ADR-0003 accepted with it.
 - Decided: the draft design's six choices, confirmed by the owner in the
   `doc-intake` session's chat ("Yes, all six"): OQ-019 resolved (ADR-0001);
   the fixed set, vendors, taxes and currencies; the VIES check by hand; the

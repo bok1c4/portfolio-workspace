@@ -1,6 +1,6 @@
 # ADR-0002: The browser holds the review, and the id proves itself
 
-- Status: Proposed
+- Status: Accepted 2026-12-10, with the design's approval
 - Date: 2026-12-10
 - Related: OQ-023, R-029, R-043, R-060, R-061, D-041, D-049
 

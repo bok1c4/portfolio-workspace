@@ -7,7 +7,7 @@
 | --- | --- |
 | Brief | Approved 2026-12-08 |
 | Spec | Approved 2026-12-09 |
-| Design document | Draft, not approved |
+| Design document | Approved 2026-12-10 |
 | Code | None (blocked on approved design document) |
 | Eval set and published result | None |
 | Live deployment | None |
@@ -30,13 +30,17 @@ D-075); and C-007 and C-008 have files.
 
 ## Next
 
-`docs/design.md` with ADR-0001 to ADR-0003 is a draft for the owner,
-started on the owner's "Lets go" of 2026-12-10, relayed by the coordinating
-session. It takes up OQ-019 (every page read as an image) and the contents
-of the fixed set and the seed file (OQ-020), and lists six choices for the
-owner, one of them a change to R-061 by spec amendment S-1. Then the coordinating session's review and the owner's approval. A
-spec amendment follows when C-007 version 1.0 is on `main`, correcting
-three passages the later facts made out of date.
+`docs/design.md` with ADR-0001 to ADR-0003 is approved (owner, 2026-12-10,
+"Approve the design"), with its six choices ("Yes, all six"). Before the
+build:
+
+- spec amendment S-1, for the owner: R-061 changed as the design says,
+  the note that the spec reads C-007 version 1.0 once `odoo-copilot`'s
+  pull request 358 is merged, and three passages made out of date by
+  OQ-011, OQ-025 and OQ-026;
+- D-022 allowing this project into the build phase.
+
+The first tasks are T-01 to T-05, which need nothing from other projects.
 
 ## Blocked on
 

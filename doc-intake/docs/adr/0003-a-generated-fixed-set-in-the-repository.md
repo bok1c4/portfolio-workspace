@@ -1,6 +1,6 @@
 # ADR-0003: The fixed set is generated, then committed
 
-- Status: Proposed
+- Status: Accepted 2026-12-10, with the design's approval
 - Date: 2026-12-10
 - Related: OQ-006, OQ-012, R-002 to R-006, R-066
 

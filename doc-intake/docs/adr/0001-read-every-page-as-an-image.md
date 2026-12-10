@@ -1,6 +1,6 @@
 # ADR-0001: Read every page as an image, in one call
 
-- Status: Proposed
+- Status: Accepted 2026-12-10, with the design's approval
 - Date: 2026-12-10
 - Related: OQ-019, OQ-011, OQ-025, R-010, R-017, R-050, R-077, C-009, D-050
 

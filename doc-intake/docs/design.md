@@ -1,6 +1,6 @@
 # Design: doc-intake
 
-- Status: Draft, not approved
+- Status: Approved 2026-12-10
 - Spec: approved 2026-12-09
 - Last updated: 2026-12-10
 
@@ -9,6 +9,16 @@ Written by the `doc-intake` project session on 2026-12-10, after the owner's
 go", relayed by the coordinating session. It says how the approved SPEC.md
 is met. No code is written before the owner approves it (root rule 3), and
 building starts only when D-022 allows it.
+
+Approved by the owner on 2026-12-10, in the `doc-intake` session's chat:
+"Approve the design". The question put was whether the owner approves the
+design at head `6288b8f` of workspace pull request 369. The approval
+covers this document and ADR-0001 to ADR-0003, as revised after the
+coordinating session's review, with the six choices the owner confirmed
+("Yes, all six"). The change to R-061 still needs amendment S-1, approved
+by the owner, before the part of the design that rests on it is built. It
+does not give the other projects' approvals listed under "Dependencies not
+yet approved", and building starts only when D-022 allows it.
 
 It also uses facts learned after the spec was approved: a full invoice page
 is read as an image at 16 to 17 units (OQ-011, OQ-025), an invented VAT
