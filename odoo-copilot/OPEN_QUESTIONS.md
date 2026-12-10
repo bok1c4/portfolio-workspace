@@ -181,6 +181,19 @@ owner's.
   - **No marker.** A company's own Odoo has no reset marker. `marker.read` then answers None, which callers treat as "do not write". So writes would be refused there. It needs either a setting that says "this Odoo has no resets", or a required marker, which would be a change to the spec.
   - **The cost of a search.** When the marker is not found, `marker.find` lists every archived contact and asks `get_external_id` for all of them. That is cheap in the demo, which has a few archived contacts. A company's Odoo can have thousands, and the search would run on every write check.
   - Open: which of the two, and whether `find` then needs a limit or another way to find the record.
+- **OQ-043** (2026-12-10) Where the structure index reads Odoo's models and fields (T-04; R-030, R-031, R-126).
+  - **Found:** the design builds the structure index from `ir.model` and `ir.model.fields` through JSON-2. On Odoo 20.0, those are closed to the backend's users. This was checked on a throwaway Odoo 20.0, same image as T-03, with throwaway users (OQ-039). A plain internal user was refused on `ir.model` (`AccessError`), and so was a user with the sales, purchase, inventory and invoicing user groups.
+  - **Proposed:** build the structure index from each model's `fields_get`, over a fixed list of the models in scope.
+    - `fields_get` is public on every model a user can read. It gives each field's label, help, type, related model and allowed values.
+    - Both users above got it for all 25 models listed below. That came to about 1,960 fields and about 77 units of bge-m3 at 1,075 units per million tokens. This is inside R-126's estimate of 200 for the structure.
+    - The fields of Odoo's message and activity mixins are left out.
+    - R-031 still holds: an extra field on a listed model is in `fields_get`. A company's own extra models are not indexed unless the list names them.
+    - The models: `res.partner`, `res.partner.category`, `res.country`, `res.currency`, `res.company`, `product.template`, `product.product`, `product.category`, `uom.uom`, `sale.order`, `sale.order.line`, `purchase.order`, `purchase.order.line`, `stock.picking`, `stock.picking.type`, `stock.move`, `stock.quant`, `stock.location`, `stock.warehouse`, `account.move`, `account.move.line`, `account.payment`, `account.tax`, `account.journal`, `account.payment.term`.
+  - **Alternatives:**
+    - Giving the backend's user Odoo's system group, which can read `ir.model`, breaks R-114's least rights.
+    - A separate key with system rights for the index-build job adds a powerful key to hold.
+  - **Changes if approved:** design.md's line for R-030 to R-034 says "structure from `fields_get` over the models in scope". The spec is unchanged.
+  - **Status:** approved by the owner, 2026-12-10, in this project's chat ("Approve"). The design line is changed in T-04's pull request.
 ## Resolved
 
 - **OQ-001** (raised 2026-12-03, resolved 2026-12-09) What are the non-goals of this project? None were stated at initialization.

@@ -145,7 +145,12 @@ from them is one-time evidence, recorded here with the image's digest.
 
 ## Next
 
-- **T-04 and T-05,** each in its own pull request, after T-03's last part.
+- **T-04** (2026-12-10), retrieval, is in its pull request. OQ-043 was
+  approved by the owner: the structure index reads `fields_get` over 25
+  models, since Odoo 20.0 closes `ir.model` to the backend's users. Fetching
+  the documentation checkout and calling the build belong to T-06 and T-15.
+
+- **T-05,** in its own pull request.
   C-008 version 0.4 remains Proposed until `platform`'s approved spec refers
   to it; the coordinating session registers version 0.4.
 - **The real-Odoo tests in CI:** the throwaway-Odoo test takes about 5
