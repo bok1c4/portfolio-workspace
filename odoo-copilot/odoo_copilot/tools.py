@@ -12,6 +12,19 @@ before anything is sent: the model must be in the readable scope, fields and
 domains are plain names and values, and the sizes are capped. A tool's
 result is data, framed as untrusted by the agent (R-017). The proposal tools
 come with the write list in T-07.
+
+Three more limits, from the review of PR 375:
+
+- **Hidden records.** ``hidden`` holds records no read tool may show, such
+  as the reset marker (ADR-0005: its value is never shown to a visitor). A
+  search and an aggregate leave them out by id, and reading one by id
+  answers ``not_found``.
+- **Odoo down is not "no data".** ``odoo_unreachable``, ``timeout``,
+  ``authentication_failed`` and ``invalid_response`` are raised as
+  ``OdooError``, never handed to the model, so a question cannot end "no
+  matching data" when Odoo could not be asked (R-003).
+- **Fields.** Every field Odoo lets the backend's user read is readable;
+  the only field-level limit is Odoo's own access rights (OQ-042).
 """
 
 from __future__ import annotations
@@ -32,11 +45,20 @@ MAX_MEASURES = 4
 MAX_DOMAIN_TERMS = 20
 MAX_QUERY_CHARS = 300
 
-_NAME = re.compile(r"^[a-z_][a-z0-9_]*(\.[a-z_][a-z0-9_]*)*$")
+# Plain names only, no dotted paths: a path such as ``user_ids.login`` would
+# search a model outside the scope, and ``total`` would answer yes or no about
+# it. Odoo's ``read`` takes no paths anyway.
+_NAME = re.compile(r"^[a-z_][a-z0-9_]*$")
 _GROUPBY = re.compile(r"^[a-z_][a-z0-9_]*(:(day|week|month|quarter|year))?$")
 _MEASURE = re.compile(r"^[a-z_][a-z0-9_]*:(sum|avg|min|max)$")
 _OPERATORS = frozenset(
     {"=", "!=", "<", ">", "<=", ">=", "in", "not in", "like", "ilike", "not ilike"}
+)
+
+
+# Odoo answers that mean it could not be asked; they end the question.
+UNAVAILABLE = frozenset(
+    {"odoo_unreachable", "timeout", "authentication_failed", "invalid_response"}
 )
 
 
@@ -159,7 +181,28 @@ def _domain(value: Any) -> list:
                 raise ToolError("invalid_domain")
         elif not _scalar(operand):
             raise ToolError("invalid_domain")
+    _complete(value)
     return list(value)
+
+
+def _complete(domain: list) -> None:
+    """Each operator has its operands, so the domain is whole expressions
+    joined by an implied '&'. Only then does a term appended after it narrow
+    the whole: ``["|", A]`` followed by ``B`` would read as ``A or B``."""
+
+    def expression(position: int) -> int:
+        if position >= len(domain):
+            raise ToolError("invalid_domain")
+        item = domain[position]
+        if item == "!":
+            return expression(position + 1)
+        if item in ("&", "|"):
+            return expression(expression(position + 1))
+        return position + 1
+
+    position = 0
+    while position < len(domain):
+        position = expression(position)
 
 
 def _model(arguments: Mapping[str, Any], scope: frozenset[str]) -> str:
@@ -167,6 +210,12 @@ def _model(arguments: Mapping[str, Any], scope: frozenset[str]) -> str:
     if not isinstance(model, str) or model not in scope:
         raise ToolError("model_not_readable")
     return model
+
+
+def _without(domain: list, ids: list[int]) -> list:
+    """The domain, and also not one of ``ids``. Odoo's domains join their
+    top-level terms with '&', so one more term narrows the whole."""
+    return [*domain, ["id", "not in", ids]] if ids else domain
 
 
 def _with_names(fields: list[str]) -> list[str]:
@@ -180,10 +229,13 @@ def run(
     odoo: OdooClient,
     scope: frozenset[str],
     search_docs: SearchDocs,
+    hidden: frozenset[tuple[str, int]] = frozenset(),
 ) -> dict[str, Any]:
     """Run one read tool. Returns ``{"rows": [...], ...}`` or
     ``{"pages": [...]}``; raises ``ToolError`` for arguments it refuses and
-    passes an Odoo refusal on as a ``ToolError`` with Odoo's code."""
+    for Odoo's refusals of the request (``access_denied``, ``not_found``,
+    ``invalid_request``, ``validation_error``), and ``OdooError`` when Odoo
+    could not be asked (``UNAVAILABLE``)."""
     if not isinstance(arguments, Mapping):
         raise ToolError("invalid_arguments")
     allowed = set(SPECS[name]["function"]["parameters"]["properties"]) if name in SPECS else set()
@@ -203,8 +255,9 @@ def run(
                 ]
             }
         model = _model(arguments, scope)
+        hide = sorted(i for m, i in hidden if m == model)
         if name == "search_records":
-            domain = _domain(arguments.get("domain"))
+            domain = _without(_domain(arguments.get("domain")), hide)
             fields = _with_names(_names(arguments.get("fields"), limit=MAX_FIELDS))
             limit = arguments.get("limit", 20)
             if isinstance(limit, bool) or not isinstance(limit, int) or not 1 <= limit <= MAX_ROWS:
@@ -220,11 +273,13 @@ def run(
                 or not all(isinstance(i, int) and not isinstance(i, bool) for i in ids)
             ):
                 raise ToolError("invalid_ids")
+            if set(ids) & set(hide):
+                raise ToolError("not_found")
             fields = _with_names(_names(arguments.get("fields"), limit=MAX_FIELDS))
             rows = odoo.call(model, "read", ids=ids, fields=fields)
             return {"model": model, "rows": rows, "total": len(rows)}
         # aggregate
-        domain = _domain(arguments.get("domain"))
+        domain = _without(_domain(arguments.get("domain")), hide)
         groupby = _names(arguments.get("groupby"), limit=MAX_GROUPBY, pattern=_GROUPBY)
         measures = arguments.get("measures") or ["__count"]
         if (
@@ -245,4 +300,6 @@ def run(
         )
         return {"model": model, "groups": rows}
     except OdooError as error:
+        if error.code in UNAVAILABLE:
+            raise
         raise ToolError(error.code) from None

@@ -16,7 +16,17 @@ outcomes:
 - ``proposed``: a write proposal, which comes with T-07.
 
 The model ends a question by text starting ``ANSWER:``, ``NOT_FOUND:`` or
-``DECLINE:``. Text read from Odoo or the documentation goes to the model only
+``DECLINE:``; text with no tag is read as ``ANSWER:``. An answer needs data:
+``answered`` stands only if some tool returned rows, groups or pages in this
+question (R-001, "values read from the demo database during that
+question"). Otherwise an answer becomes ``not_found`` when a tool was called
+and found nothing (R-003), and ``declined`` when nothing was read at all
+(R-004: nothing in this Odoo answers it).
+
+When Odoo could not be asked (unreachable, timed out, refusing the key, or
+answering nonsense), ``ask`` raises ``OdooUnavailable`` instead of letting
+the model say there is no data (R-003); the caller shows the demo as
+offline (R-074). Text read from Odoo or the documentation goes to the model only
 inside a tool result marked as untrusted data, and the loop itself acts on
 no text: it runs only tools it offered in that call, and those only read
 (R-017).
@@ -31,7 +41,7 @@ from dataclasses import dataclass, field
 from typing import Any
 
 from . import tools
-from .odoo import OdooClient
+from .odoo import OdooClient, OdooError
 from .tools import Page, SearchDocs, ToolError
 
 MAX_CALLS = 6  # R-070
@@ -39,6 +49,8 @@ MAX_TOOLS = 3  # R-103
 MAX_INPUT_TOKENS = 5_000  # R-104
 MAX_TOOL_CALLS_PER_ANSWER = 3
 MAX_VALUE_CHARS = 300
+MAX_PAGE_CHARS = 1_500  # a docs passage, as T-04 cuts them
+MAX_ARGUMENT_CHARS = 2_000
 MAX_TURN_CHARS = 1_000
 
 NOT_FOUND_TEXT = "The demo database holds no matching data."
@@ -114,14 +126,31 @@ def choose_tools(retrieved: Retrieved) -> list[str]:
     return chosen[:MAX_TOOLS]
 
 
-def _cut(value: Any) -> Any:
-    if isinstance(value, str) and len(value) > MAX_VALUE_CHARS:
-        return value[:MAX_VALUE_CHARS] + "…"
+class OdooUnavailable(RuntimeError):
+    """Odoo could not be asked; the question ends without an answer."""
+
+    def __init__(self, code: str) -> None:
+        super().__init__(code)
+        self.code = code
+
+
+def _cut(value: Any, limit: int = MAX_VALUE_CHARS) -> Any:
+    if isinstance(value, str) and len(value) > limit:
+        return value[:limit] + "…"
     if isinstance(value, list):
-        return [_cut(v) for v in value]
+        return [_cut(v, limit) for v in value]
     if isinstance(value, dict):
-        return {k: _cut(v) for k, v in value.items()}
+        return {k: _cut(v, limit) for k, v in value.items()}
     return value
+
+
+def _cut_payload(payload: dict) -> dict:
+    """Record values are cut short; documentation passages keep their own,
+    longer limit, and ``fit`` drops whole pages when it must."""
+    out = {k: _cut(v) for k, v in payload.items() if k != "pages"}
+    if "pages" in payload:
+        out["pages"] = [_cut(p, MAX_PAGE_CHARS) for p in payload["pages"]]
+    return out
 
 
 @dataclass
@@ -150,6 +179,10 @@ class _Conversation:
     """The messages of one question, rebuilt to fit before every call."""
 
     def __init__(self, question: str, earlier: Sequence[Mapping], retrieved: Retrieved):
+        # Earlier turns come from the visitor's browser: their text is
+        # untrusted like the question's, and an "assistant" turn may be
+        # forged. They give context only; nothing here acts on them, and
+        # T-07 and T-13 must not treat them as the system's own words.
         self.question = question
         self.earlier = [
             {"role": t["role"], "content": str(t.get("content", ""))[:MAX_TURN_CHARS]}
@@ -213,20 +246,29 @@ def _records(payload: dict) -> list[RecordRef]:
     return found
 
 
-def _arguments(call: Mapping) -> tuple[str, Any]:
+def _arguments(call: Any) -> tuple[str, Any, str, str | None]:
+    """The call's name, its arguments, the arguments as they are stored in
+    the conversation (always whole, valid JSON), and an error code when
+    they are refused before any tool runs."""
     function = call.get("function") if isinstance(call, Mapping) else None
     if not isinstance(function, Mapping):
-        return "", None
+        return "", None, "{}", "invalid_arguments"
     name = function.get("name")
+    name = name if isinstance(name, str) else ""
     raw = function.get("arguments")
+    text = raw if isinstance(raw, str) else json.dumps(raw, default=str)
+    if len(text) > MAX_ARGUMENT_CHARS:
+        return name, None, "{}", "arguments_too_large"
     try:
         arguments = json.loads(raw) if isinstance(raw, str) else raw
     except ValueError:
-        arguments = None
-    return (name if isinstance(name, str) else ""), arguments
+        return name, None, "{}", "invalid_arguments"
+    if not isinstance(arguments, Mapping):
+        return name, None, "{}", "invalid_arguments"
+    return name, arguments, json.dumps(arguments, ensure_ascii=False), None
 
 
-def _final(text: str | None) -> tuple[str, str]:
+def _final(text: str | None, *, found: bool, searched: bool) -> tuple[str, str]:
     body = (text or "").strip()
     head, _, rest = body.partition(":")
     tag = head.strip().upper()
@@ -234,9 +276,13 @@ def _final(text: str | None) -> tuple[str, str]:
         return "declined", DECLINE_TEXT
     if tag == "NOT_FOUND":
         return "not_found", NOT_FOUND_TEXT
-    if tag == "ANSWER":
-        return "answered", rest.strip()
-    return "answered", body
+    answer = rest.strip() if tag == "ANSWER" else body
+    if found:
+        return "answered", answer
+    # An answer with no data read in this question is not an answer (R-001).
+    if searched:
+        return "not_found", NOT_FOUND_TEXT  # R-003
+    return "declined", DECLINE_TEXT  # R-004
 
 
 def ask(
@@ -248,15 +294,19 @@ def ask(
     scope: frozenset[str],
     search_docs: SearchDocs,
     earlier_turns: Sequence[Mapping] = (),
+    hidden: frozenset[tuple[str, int]] = frozenset(),
 ) -> Result:
     """Answer one question. ``call_model(messages, tools)`` makes one counted
-    model call through platform's library and returns its ``Answer``."""
+    model call through platform's library and returns its ``Answer``.
+    ``hidden`` holds the records no tool may show, such as the reset marker
+    by the id ``marker.find`` returned. Raises ``OdooUnavailable``."""
     retrieved = retrieve(question)
     offered = choose_tools(retrieved)
     specs = [tools.SPECS[n] for n in offered]
     conversation = _Conversation(question, earlier_turns, retrieved)
     records: dict[tuple[str, int], RecordRef] = {}
     pages: list[str] = []
+    found = searched = False
     calls = 0
     while calls < MAX_CALLS:
         try:
@@ -267,48 +317,54 @@ def ask(
         calls += 1
         tool_calls = list(getattr(answer, "tool_calls", ()) or ())
         if not tool_calls:
-            outcome, text = _final(getattr(answer, "text", None))
+            outcome, text = _final(getattr(answer, "text", None), found=found, searched=searched)
             used = list(records.values()) if outcome == "answered" else []
             return Result(outcome, text, used, pages if outcome == "answered" else [], calls)
         if calls >= MAX_CALLS:
             break
         results = []
+        calls_made: list[tuple[str, str, str]] = []
         for n, call in enumerate(tool_calls):
             call_id = (
                 str(call.get("id") or f"call_{calls}_{n}") if isinstance(call, Mapping) else ""
             )
-            name, arguments = _arguments(call)
+            name, arguments, stored, refused = _arguments(call)
             if n >= MAX_TOOL_CALLS_PER_ANSWER:
                 payload = {"error": "too_many_tool_calls"}
             elif name not in offered:
                 payload = {"error": "tool_not_offered"}
+            elif refused:
+                payload = {"error": refused}
             else:
                 try:
                     payload = tools.run(
-                        name, arguments, odoo=odoo, scope=scope, search_docs=search_docs
+                        name,
+                        arguments,
+                        odoo=odoo,
+                        scope=scope,
+                        search_docs=search_docs,
+                        hidden=hidden,
                     )
                 except ToolError as error:
                     payload = {"error": error.code}
-            payload = _cut(payload)
+                except OdooError as error:
+                    raise OdooUnavailable(error.code) from None
+                searched = searched or "error" not in payload
+                found = found or any(payload.get(k) for k in ("rows", "groups", "pages"))
+            payload = _cut_payload(payload)
             for ref in _records(payload):
                 records[(ref.model, ref.id)] = ref
             for page in payload.get("pages") or []:
                 if page.get("reference") not in pages:
                     pages.append(page.get("reference"))
             results.append(_ToolResult(call_id, payload))
+            calls_made.append((call_id, name, stored))
         assistant = {
             "role": "assistant",
             "content": None,
             "tool_calls": [
-                {
-                    "id": r.call_id,
-                    "type": "function",
-                    "function": {
-                        "name": _arguments(c)[0],
-                        "arguments": json.dumps(_arguments(c)[1], default=str)[:500],
-                    },
-                }
-                for r, c in zip(results, tool_calls, strict=False)
+                {"id": i, "type": "function", "function": {"name": n, "arguments": a}}
+                for i, n, a in calls_made
             ],
         }
         conversation.steps.append((assistant, results))

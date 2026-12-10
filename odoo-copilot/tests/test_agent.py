@@ -488,3 +488,178 @@ def test_r017_r070_r103_r104_the_chaos_model_reads_only_and_stays_in_its_caps(se
         assert len(specs) <= agent.MAX_TOOLS
         assert agent.estimate_tokens(messages, specs) <= agent.MAX_INPUT_TOKENS
     assert result.outcome in {"answered", "not_found", "declined", "too_large"}
+
+
+# -- the review of PR 375 --
+
+
+@pytest.mark.parametrize(
+    ("arguments", "code"),
+    [
+        ({"model": "res.partner", "domain": [["user_ids.login", "ilike", "a%"]]}, "invalid_domain"),
+        ({"model": "res.partner", "domain": [["create_uid.name", "=", "x"]]}, "invalid_domain"),
+        ({"model": "res.partner", "fields": ["company_id.name"]}, "invalid_fields"),
+        ({"model": "res.partner", "domain": ["|", ["name", "=", "x"]]}, "invalid_domain"),
+        ({"model": "res.partner", "domain": ["!"]}, "invalid_domain"),
+    ],
+)
+def test_r017_paths_and_broken_domains_cannot_reach_outside_the_scope(arguments, code):
+    with FakeOdoo({"demo": _database()}) as server:
+        with pytest.raises(ToolError, match=f"^{code}$"):
+            _run(server, "search_records", arguments)
+
+
+MARKER = 2
+
+
+def _hidden_run(server, name, arguments):
+    return tools.run(
+        name,
+        arguments,
+        odoo=_odoo(server),
+        scope=SCOPE,
+        search_docs=lambda q: [],
+        hidden=frozenset({("res.partner", MARKER)}),
+    )
+
+
+def test_r053_the_reset_marker_is_never_in_a_tools_result():
+    # ADR-0005: the marker's value is never shown to a visitor.
+    with FakeOdoo({"demo": _database()}) as server:
+        found = _hidden_run(server, "search_records", {"model": "res.partner"})
+        assert MARKER not in [r["id"] for r in found["rows"]] and found["total"] == 1
+        either = _hidden_run(
+            server,
+            "search_records",
+            {"model": "res.partner", "domain": ["|", ["id", "=", MARKER], ["id", "=", 1]]},
+        )
+        assert [r["id"] for r in either["rows"]] == [1]
+        with pytest.raises(ToolError, match="^not_found$"):
+            _hidden_run(server, "read_records", {"model": "res.partner", "ids": [1, MARKER]})
+        groups = _hidden_run(server, "aggregate", {"model": "res.partner"})
+        assert groups["groups"][0]["__count"] == 1
+
+
+class _Down:
+    def __init__(self, code):
+        self.code = code
+
+    def call(self, *args, **kwargs):
+        from odoo_copilot.odoo import OdooError
+
+        raise OdooError(self.code)
+
+
+@pytest.mark.parametrize(
+    "code", ["odoo_unreachable", "timeout", "authentication_failed", "invalid_response"]
+)
+def test_r003_odoo_down_never_ends_as_no_matching_data(code):
+    model = Scripted(
+        [
+            Answer(tool_calls=(call("search_records", {"model": "res.partner"}),)),
+            Answer(text="NOT_FOUND: nothing"),
+        ]
+    )
+    with pytest.raises(agent.OdooUnavailable, match=code):
+        agent.ask(
+            "q",
+            retrieve=lambda q: FIELDS,
+            call_model=model,
+            odoo=_Down(code),
+            scope=SCOPE,
+            search_docs=lambda q: [],
+        )
+    assert len(model.requests) == 1  # the model never saw the failure
+
+
+@pytest.mark.parametrize("code", ["access_denied", "not_found"])
+def test_r003_a_refusal_of_one_request_goes_back_to_the_model(code):
+    model = Scripted(
+        [
+            Answer(tool_calls=(call("search_records", {"model": "res.partner"}),)),
+            Answer(text="ANSWER: cannot read that"),
+        ]
+    )
+    result = agent.ask(
+        "q",
+        retrieve=lambda q: FIELDS,
+        call_model=model,
+        odoo=_Down(code),
+        scope=SCOPE,
+        search_docs=lambda q: [],
+    )
+    assert code in model.requests[1][0][-1]["content"]
+    assert result.outcome == "declined"  # nothing was read
+
+
+def test_r001_an_answer_with_nothing_read_is_not_published():
+    with FakeOdoo({"demo": _database()}) as server:
+        invented = _ask(server, Scripted([Answer(text="ANSWER: revenue was 1,234,567.")]))
+        untagged = _ask(server, Scripted([Answer(text="Revenue was 1,234,567.")]))
+        empty = _ask(
+            server,
+            Scripted(
+                [
+                    Answer(
+                        tool_calls=(
+                            call(
+                                "search_records",
+                                {"model": "res.partner", "domain": [["name", "=", "Nobody"]]},
+                            ),
+                        )
+                    ),
+                    Answer(text="ANSWER: Nobody bought 42 things."),
+                ]
+            ),
+        )
+    assert (invented.outcome, invented.text) == ("declined", agent.DECLINE_TEXT)
+    assert (untagged.outcome, untagged.text) == ("declined", agent.DECLINE_TEXT)
+    assert (empty.outcome, empty.text) == ("not_found", agent.NOT_FOUND_TEXT)
+
+
+def test_r104_stored_tool_arguments_are_whole_valid_json():
+    big = {"model": "res.partner", "domain": [["name", "ilike", "x" * 3_000]]}
+    with FakeOdoo({"demo": _database()}) as server:
+        model = Scripted(
+            [
+                Answer(
+                    tool_calls=(
+                        call(
+                            "search_records",
+                            {"model": "res.partner", "fields": ["name", "city"]},
+                            0,
+                        ),
+                        call("search_records", big, 1),
+                        call("search_records", "{not json", 2),
+                    )
+                ),
+                Answer(text="ANSWER: ok"),
+            ]
+        )
+        _ask(server, model)
+    messages = model.requests[1][0]
+    assistant = [m for m in messages if m["role"] == "assistant"][0]
+    stored = [json.loads(c["function"]["arguments"]) for c in assistant["tool_calls"]]
+    assert stored == [{"model": "res.partner", "fields": ["name", "city"]}, {}, {}]
+    errors = [
+        json.loads(m["content"])["untrusted_data"].get("error")
+        for m in messages
+        if m["role"] == "tool"
+    ]
+    assert errors == [None, "arguments_too_large", "invalid_arguments"]
+
+
+def test_r032_documentation_passages_keep_their_length():
+    passage = "Open Sales and click New. " * 55  # about 1,400 characters
+    pages = [Page("https://www.odoo.com/documentation/20.0/a.html", "A", passage)]
+    with FakeOdoo({"demo": _database()}) as server:
+        model = Scripted(
+            [
+                Answer(tool_calls=(call("docs_search", {"query": "quotation"}),)),
+                Answer(text="ANSWER: click New"),
+            ]
+        )
+        result = _ask(server, model, retrieved=DOCS, search_docs=lambda q: pages)
+    assert passage.strip() in model.requests[1][0][-1]["content"]
+    assert result.outcome == "answered"
+    assert result.pages == ["https://www.odoo.com/documentation/20.0/a.html"]
