@@ -16,8 +16,11 @@ number must take a real country's form (OQ-026), and the eval set's place
 when descriptions are split per service (C-005, S-27). Where the spec's text
 is out of date on these, "Open questions" says so.
 
-Points marked **For the owner** are choices this design makes that the spec
-leaves open. "Choices for the owner" at the end lists them.
+Points marked **Confirmed by the owner** were choices this design made that
+the spec leaves open. They were put to the owner in the `doc-intake`
+session's chat on 2026-12-10, listed one by one, and the owner answered
+"Yes, all six". That is not the approval of this design. "Choices the owner
+confirmed" at the end lists them.
 
 ## Summary
 
@@ -141,12 +144,14 @@ removed:
 What stays for the list is the document's state and, for a created draft,
 the bill's id and the next reset's time. No value of the item stays.
 
-**A change to R-061, for the owner:** an item whose outcome is not known
+**A change to R-061,** agreed by the owner on 2026-12-10 ("Yes, all
+six") and to be made by amendment S-1: an item whose outcome is not known
 (R-039) keeps its values until it is settled or 24 hours have passed,
 since sending again needs the same values. R-061's second criterion says
 an accepted item's values are gone, so this is a change of behaviour, not
 a reading. It goes into the spec amendment this design plans ("Open
-questions"), and the design holds only if the owner approves it.
+questions"). The owner agreed to the change; the amendment's text is still
+to be approved, and until it is, the design holds only for it.
 
 ## Main flows
 
@@ -346,7 +351,7 @@ named amount.
 
 ### The fixed set
 
-**For the owner:** 18 documents.
+**Confirmed by the owner** on 2026-12-10 ("Yes, all six"): 18 documents.
 
 | Documents | What | Used by |
 | --- | --- | --- |
@@ -359,7 +364,7 @@ Every document is one A4 page at 150 dpi, the size `platform` checked.
 
 ### Vendors, taxes and currencies
 
-**For the owner:**
+**Confirmed by the owner** on 2026-12-10 ("Yes, all six"):
 
 - **8 vendors**, 4 in the Netherlands and 4 in Belgium, two of which share a
   name and differ in VAT number (for `vendor_ambiguous`).
@@ -377,8 +382,8 @@ plain ascending run of digits, as `odoo-copilot` did (`NL123456782B01`,
 `BE0123456749`). A test checks the form and the checksum with
 `python-stdnum`.
 
-That a number belongs to no real company cannot be proven offline. **For
-the owner:** the owner checks the eight numbers once, by hand, on the EU's
+That a number belongs to no real company cannot be proven offline.
+**Confirmed by the owner** on 2026-12-10 ("Yes, all six"): the owner checks the eight numbers once, by hand, on the EU's
 public VIES page. For each number, `data/vendors.yaml` records the result
 in the owner's words, with where and when the owner gave it (this
 session's chat and the date). A number VIES reports as valid is replaced.
@@ -579,7 +584,10 @@ The others correct text and change no requirement:
 - "What one run costs" estimates 540 to 1,080 units; measured, about 200
   (OQ-025).
 
-### Choices for the owner
+### Choices the owner confirmed
+
+Put to the owner in the `doc-intake` session's chat on 2026-12-10 and
+confirmed with "Yes, all six":
 
 - **OQ-019, how a document is read:** every page as an image, one call
   (ADR-0001).
