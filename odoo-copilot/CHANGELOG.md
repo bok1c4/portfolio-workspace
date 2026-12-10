@@ -4,6 +4,14 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-10
 
+- Added: T-07. `writelist` holds SPEC.md's write list and its reason codes
+  (R-015, R-016, R-019). `proposals` stores a checked proposal in memory
+  with its before and after values, the reset marker, a hash and a one-time
+  token (R-010, R-013). `executor` replays it after re-reading the marker and
+  the record, and reads the result back (R-013, R-014), with no model call
+  (R-071). The agent proposes through a `PROPOSE:` step, one proposal per
+  question (R-018). The fake JSON-2 server gains `create`, `write` and the
+  two confirm methods.
 - Added: T-05, `odoo_copilot.agent` and `odoo_copilot.tools`. Four read tools
   check their arguments and use only Odoo's read methods. The agent makes at
   most 6 calls (R-070), offers at most 3 tools a call (R-103) and keeps each
