@@ -2,6 +2,12 @@
 
 Newest first. Format is described in ../shared/CONVENTIONS.md.
 
+## 2026-12-10
+
+- Confirmed: a JSON-schema answer with an image, inside a question:
+  the invoice page came back as plain JSON with every field right, for
+  16 units (OQ-094, C009-6, confirm run 48444196362).
+
 ## 2026-12-09
 
 - Added: OQ-095 and ADR-0011: a project with two services keeps one
