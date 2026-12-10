@@ -4,6 +4,29 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-10
 
+- Done: T-51, the drills (times UTC).
+  - R-064, a hand change undone: a declared field of `probe`
+    (`PLATFORM_ENVIRONMENT`) changed by hand at 17:54:15 was put back by
+    Argo CD's self-heal within about 1 s, `probe.bok1c4.com` answering
+    throughout. A setting added by hand that the repository never names
+    is not removed (OQ-096).
+  - R-063, a restart: the cluster's node was restarted at 17:57:41,
+    booted at 17:57:47, and with nothing started by hand every pod was
+    ready at 17:58:26 and the health address reported ready at
+    17:58:21: about 40 s against 10 minutes. A restart of the whole
+    home server, which also starts the node, is not yet drilled (the
+    owner's choice); it is done at the next restart the server needs.
+  - R-067 and R-068, a wipe and rebuild: from the uninstall at 18:02:15,
+    k3s reinstalled with `bootstrap/k3s.md`'s steps, the sealing key
+    restored from the owner's backup before anything else, Argo CD and
+    `root.yaml` applied; every Application synced and healthy and the
+    health address ready at 18:04:53, 2 min 38 s. The sealed secrets
+    opened with the restored key (cloudflared and alloy running, no 401),
+    and no new key was made. `k3s.md`'s rebuilding section now lists the
+    steps in the order used, with how the backup reaches the node.
+  The owner asked in chat for the steps marked Owner to be run for them.
+  Decided: the owner, in chat on 2026-12-10 ("Yes, start T-51"; "Yes, do
+  that"; "Yes, start drill C").
 - Added: OQ-096, for the owner: T-51's first drill found that Argo CD
   undoes a hand change to a field the repository declares, but not a
   setting added by hand that it never names (an extra environment
