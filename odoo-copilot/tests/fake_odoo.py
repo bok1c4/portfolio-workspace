@@ -242,6 +242,40 @@ def _m_fields_get(records, fields, ids, *, allfields=None, attributes=None):
     return result
 
 
+def _m_formatted_read_group(
+    records, fields, ids, *, domain=(), groupby=(), aggregates=(), limit=None, order=None
+):
+    """Odoo 20.0's ``web`` method: groups by plain field names, with
+    ``__count`` and ``<field>:sum|min|max|avg``. Dates and many2one groups are
+    returned as the stored value; enough for the agent's tests."""
+    rows = _search(records, fields, list(domain))
+    for name in list(groupby):
+        if name not in fields:
+            raise _unprocessable(f"invalid groupby {name!r}")
+    groups: dict[tuple, list[dict]] = {}
+    for row in rows:
+        groups.setdefault(tuple(row.get(g, False) for g in groupby), []).append(row)
+    result = []
+    for key, members in groups.items():
+        out = dict(zip(groupby, key, strict=True))
+        for spec in aggregates:
+            if spec == "__count":
+                out[spec] = len(members)
+                continue
+            name, _, function = spec.partition(":")
+            if name not in fields or function not in ("sum", "min", "max", "avg"):
+                raise _unprocessable(f"invalid aggregate {spec!r}")
+            values = [m.get(name) or 0 for m in members]
+            out[spec] = {
+                "sum": sum(values),
+                "min": min(values),
+                "max": max(values),
+                "avg": sum(values) / len(values),
+            }[function]
+        result.append(out)
+    return result[: limit or None]
+
+
 def _m_get_external_id(records, fields, ids, *, external=None):
     by_id = {r["id"] for r in records}
     return {str(i): external.get(i, "") for i in ids if i in by_id}
@@ -261,6 +295,11 @@ _METHODS: dict[str, tuple[Callable[..., Any], bool, frozenset[str]]] = {
     # Public on every model, and reads ir.model.data with Odoo's own rights,
     # so a user who may not read ir.model.data still gets the answer.
     "get_external_id": (_m_get_external_id, False, frozenset()),
+    "formatted_read_group": (
+        _m_formatted_read_group,
+        True,
+        frozenset({"domain", "groupby", "aggregates", "limit", "order"}),
+    ),
 }
 
 

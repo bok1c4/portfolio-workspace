@@ -2,6 +2,18 @@
 
 Newest first. Format is described in ../shared/CONVENTIONS.md.
 
+## 2026-12-10
+
+- Added: T-05, `odoo_copilot.agent` and `odoo_copilot.tools`. Four read tools
+  check their arguments and use only Odoo's read methods. The agent makes at
+  most 6 calls (R-070), offers at most 3 tools a call (R-103) and keeps each
+  call's input within 5,000 estimated tokens, cutting results with a note
+  (R-104). It ends with `answered`, `not_found`, `declined` or `too_large`,
+  names the records an answer read (R-002), and frames tool results as
+  untrusted data (R-017). A chaos model calls every tool with random
+  arguments; nothing is ever written. The fake JSON-2 server gains
+  `formatted_read_group`, Odoo 20.0's grouping method.
+
 ## 2026-12-09
 
 - Changed: C-007 is Active (D-069; register, PR 359), so its file says
