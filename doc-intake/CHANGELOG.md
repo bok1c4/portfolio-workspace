@@ -2,6 +2,17 @@
 
 Newest first. Format is described in ../shared/CONVENTIONS.md.
 
+## 2026-12-10, T-04
+
+- Added: design task T-04 (R-001, R-010, R-011, R-015 to R-018, R-055,
+  R-065), on the owner's "Start T-04": `doc_intake.documents` (the fixed
+  set from its manifest, page images as `data:` addresses, any other id
+  refused) and `doc_intake.reader` (one question per read, the page images
+  to the image model with a JSON schema, at most two counted calls, the
+  four outcomes, the two-minute deadline, refusals passed on for an eval
+  run). Tested against platform's fakes of the gateway and the count
+  store; no model is called.
+
 ## 2026-12-10, T-03
 
 - Added: design task T-03 (R-002 to R-006), on the owner's "Start T-03":

@@ -18,9 +18,10 @@
 # anything is installed, so the installs leave nothing behind in the
 # repository.
 #
-# The tests use no key, no model and no database: nothing is reached but the
-# package index while installing, and only packages whose hashes a lock
-# names are taken from it.
+# The tests use no key, no model and no database. Platform's fakes of the
+# gateway and the count store listen on the loopback address; nothing else
+# is reached but the package index while installing, and only packages
+# whose hashes a lock names are taken from it.
 set -eu
 
 here=$(cd "$(dirname "$0")/.." && pwd)
@@ -66,6 +67,12 @@ pip_install --require-hashes --only-binary :all: -r "$here/requirements-test.loc
 # under their names.
 pip_install --no-index --no-deps --no-build-isolation "$tmp/platform-python"
 pip_install --no-index --no-deps --no-build-isolation -e "$tmp/doc-intake"
+
+# Platform's fakes of the count store and the gateway (C-009,
+# "Conformance") read the store's schema and example limits from
+# platform's folders.
+export PLATFORM_STORE_DIR="$repository/platform/store"
+export PLATFORM_CONFIG_DIR="$repository/platform/config"
 
 cd "$tmp/doc-intake"
 echo "== pytest"
