@@ -29,6 +29,9 @@ CREATE TABLE IF NOT EXISTS c007_key (
     result jsonb,
     PRIMARY KEY (reset_id, key)
 );
+-- One key per bill (C007-15): a bill found again is never held by two.
+CREATE UNIQUE INDEX IF NOT EXISTS c007_key_bill ON c007_key (reset_id, bill_id)
+    WHERE bill_id IS NOT NULL;
 """
 
 
@@ -70,6 +73,19 @@ class PostgresKeys:
             " VALUES (%s, %s, %s, %s)",
             [key, reset_id, content_hash, now],
         )
+
+    def claim(self, key: str, reset_id: str, bill_id: int) -> bool:
+        """Tie ``bill_id`` to this key, unless another key holds it."""
+        with self._lock:
+            try:
+                with self._conn.transaction():
+                    changed = self._conn.execute(
+                        "UPDATE c007_key SET bill_id = %s WHERE reset_id = %s AND key = %s",
+                        [bill_id, reset_id, key],
+                    ).rowcount
+            except psycopg.errors.UniqueViolation:
+                return False
+        return changed == 1
 
     def settle(self, key: str, reset_id: str, bill_id: int, result: dict[str, Any]) -> None:
         self._run(

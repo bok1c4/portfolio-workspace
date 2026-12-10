@@ -192,6 +192,15 @@ class MemoryKeys:
         with self._lock:
             self._keys[(reset_id, key)] = Stored(content_hash, now)
 
+    def claim(self, key: str, reset_id: str, bill_id: int) -> bool:
+        with self._lock:
+            held = any(s.bill_id == bill_id for k, s in self._keys.items() if k[0] == reset_id)
+            old = self._keys.get((reset_id, key))
+            if old is None or (held and old.bill_id != bill_id):
+                return False
+            self._keys[(reset_id, key)] = Stored(old.content_hash, old.started_at, bill_id)
+            return True
+
     def settle(self, key: str, reset_id: str, bill_id: int, result: dict[str, Any]) -> None:
         with self._lock:
             old = self._keys[(reset_id, key)]

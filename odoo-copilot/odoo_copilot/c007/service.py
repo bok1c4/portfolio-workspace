@@ -28,6 +28,14 @@ order of the steps and the answers are this module's, the same for both.
   reset marker read in the same request; a key of another reset is
   forgotten. During a reset, every tool but ``intake_status`` answers
   ``odoo_unreachable`` (S-1).
+- **Claimed at once.** A bill is tied to its key as soon as it is made or
+  found, before it is read back, and only one key can hold a bill. Finding
+  and claiming happen under one lock, so two keys whose creates were both
+  lost never take the same bill and leave the other in Odoo.
+- **One replica.** The key locks and the claim lock are this process's
+  (``threading``). That is correct only because the backend runs as one
+  replica (docs/design.md, "Backend modules"; R-122). A second replica
+  needs them moved to Postgres advisory locks first.
 - **A ceiling** of 300 bills a reset period (C007-22, R-097), counted from
   the keys, unsettled ones included.
 - **Every call is logged** (C007-23, R-050, R-051) with the code it was
@@ -91,6 +99,7 @@ class Keys(Protocol):
     def forget_other(self, reset_id: str) -> None: ...
     def get(self, key: str, reset_id: str) -> Stored | None: ...
     def begin(self, key: str, reset_id: str, content_hash: str, now: datetime) -> None: ...
+    def claim(self, key: str, reset_id: str, bill_id: int) -> bool: ...
     def settle(self, key: str, reset_id: str, bill_id: int, result: dict[str, Any]) -> None: ...
     def drop(self, key: str, reset_id: str) -> None: ...
     def count(self, reset_id: str) -> int: ...
@@ -275,13 +284,11 @@ class Service:
             checks.places_match(bill, currency["decimals"])
 
             bill_id = None
-            if stored is not None:  # an earlier try's outcome is unknown
-                bill_id = self._odoo(
-                    self._backend.find_unclaimed,
-                    bill,
-                    stored.started_at,
-                    self._keys.claimed(reset_id),
-                )
+            if stored is not None and stored.bill_id is not None:
+                bill_id = stored.bill_id  # made and claimed; its read was lost
+            elif stored is not None:  # an earlier try's outcome is unknown
+                with self._limit:
+                    bill_id = self._find(bill, reset_id, stored.started_at)
             else:
                 with self._limit:
                     if self._period_full(bill, reset_id):
@@ -298,15 +305,37 @@ class Service:
     def _period_full(self, bill: Bill, reset_id: str) -> bool:
         return self._keys.count(reset_id) >= PERIOD_LIMIT
 
+    def _find(self, bill: Bill, reset_id: str, since: datetime) -> int | None:
+        """A bill of this content no key holds, claimed for this key at once.
+        Called under ``_limit``, so two keys never take the same bill."""
+        found = self._odoo(self._backend.find_unclaimed, bill, since, self._keys.claimed(reset_id))
+        if found is not None and self._keys.claim(bill.idempotency_key, reset_id, found):
+            return found
+        return None
+
+    def _claim_made(self, bill: Bill, reset_id: str, made: int) -> int:
+        """Claim the bill this call made. If another key's retry took it in
+        the moment between Odoo making it and this claim, that key's own
+        lost bill, of the same content, is still unclaimed: take that one."""
+        with self._limit:
+            if self._keys.claim(bill.idempotency_key, reset_id, made):
+                return made
+            stored = self._keys.get(bill.idempotency_key, reset_id)
+            since = stored.started_at if stored else self._clock()
+            other = self._find(bill, reset_id, since - timedelta(hours=1))
+            return other if other is not None else made
+
     def _write(
         self, bill: Bill, bill_id: int | None, currency: Mapping[str, Any], reset_id: str
     ) -> dict[str, Any]:
-        self._record(Event("approval", "account.move", None, _WRITTEN_FIELDS, "approved"))
         # A bill found again after a lost answer was not made by this call.
+        # Its approval was recorded by the try that made it, and its write is
+        # recorded now, once: one approval and one write per bill.
         created = bill_id is None
         if bill_id is None:
+            self._record(Event("approval", "account.move", None, _WRITTEN_FIELDS, "approved"))
             try:
-                bill_id = self._backend.create_bill(bill, currency["id"])
+                made = self._backend.create_bill(bill, currency["id"])
             except OdooError as error:
                 # Odoo refused: nothing was made, and the key is free again.
                 # A lost answer is neither: the retry settles it, and records
@@ -315,6 +344,7 @@ class Service:
                     self._keys.drop(bill.idempotency_key, reset_id)
                     self._record(Event("not_written", "account.move", None, _WRITTEN_FIELDS))
                 raise _refusal(error) from None
+            bill_id = self._claim_made(bill, reset_id, made)
         read = self._odoo(self._backend.read_bill, bill_id, currency["decimals"])
         entry = self._record(
             Event(

@@ -11,6 +11,7 @@ import ast
 import copy
 import threading
 import time
+import zlib
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
@@ -23,7 +24,7 @@ from odoo_copilot import audit
 from odoo_copilot.c007 import checks, fake, keys, service
 from odoo_copilot.c007.odoo_side import OdooBackend
 from odoo_copilot.config import OdooConnection
-from odoo_copilot.odoo import OdooClient
+from odoo_copilot.odoo import OdooClient, OdooError
 
 T0 = datetime(2026, 12, 10, 12, 0, tzinfo=UTC)
 
@@ -653,6 +654,58 @@ def test_r050_c007_23_every_call_is_audited_with_its_code(odoo_side, conn):  # n
     assert "rev-000184" not in text and "14:02:11" not in text and "demo_visitor" not in text
 
 
+def test_r083_r096_two_keys_whose_creates_were_lost_each_take_their_own_bill(odoo_side):
+    """The same document reviewed twice, as two review items, and both
+    creates' answers lost: retried at once, each key takes a different bill
+    and none is left behind (PR 386 review, point 1)."""
+    a, b = request(key="rev-a"), request(key="rev-b")
+    stripes = service._STRIPES
+    assert zlib.crc32(b"rev-a") % stripes != zlib.crc32(b"rev-b") % stripes
+    for sent in (a, b):
+        odoo_side.db.records[c007_odoo.FAIL] = ["lost"]
+        assert odoo_side.call("create_draft_vendor_bill", sent)["code"] == "odoo_unreachable"
+    assert len(odoo_side.bills()) == 2
+    backend = odoo_side.svc._backend
+    read = backend.read_bill
+
+    def slow_read(bill_id, decimals):  # widens the window between find and settle
+        time.sleep(0.3)
+        return read(bill_id, decimals)
+
+    backend.read_bill = slow_read
+    got, barrier = {}, threading.Barrier(2)
+
+    def retry(sent):
+        barrier.wait()
+        got[sent["idempotency_key"]] = odoo_side.call("create_draft_vendor_bill", sent)
+
+    workers = [threading.Thread(target=retry, args=(sent,)) for sent in (a, b)]
+    for w in workers:
+        w.start()
+    for w in workers:
+        w.join()
+    ids = {k: r["bill"]["id"] for k, r in got.items()}
+    assert sorted(ids.values()) == sorted(m["id"] for m in odoo_side.bills())
+    assert len(odoo_side.bills()) == 2
+
+
+def test_r083_a_made_bill_whose_read_was_lost_is_not_made_again(odoo_side):
+    backend = odoo_side.svc._backend
+    read = backend.read_bill
+    calls = []
+
+    def flaky_read(bill_id, decimals):
+        calls.append(bill_id)
+        if len(calls) == 1:
+            raise OdooError("timeout")
+        return read(bill_id, decimals)
+
+    backend.read_bill = flaky_read
+    assert odoo_side.call("create_draft_vendor_bill", REQUEST)["code"] == "timeout"
+    retry = odoo_side.call("create_draft_vendor_bill", REQUEST)
+    assert retry["ok"] and retry["created"] is False and len(odoo_side.bills()) == 1
+
+
 def test_r050_a_lost_answer_is_not_recorded_as_not_written(odoo_side, conn):  # noqa: F811
     audit.observe(conn, "di_demo", c007_odoo.MARKER, T0)
     recorder = audit.Recorder(
@@ -664,10 +717,10 @@ def test_r050_a_lost_answer_is_not_recorded_as_not_written(odoo_side, conn):  # 
     odoo_side.call("create_draft_vendor_bill", REQUEST)
     odoo_side.db.records[c007_odoo.FAIL] = ["validation"]
     odoo_side.call("create_draft_vendor_bill", request(key="rev-2"))
+    # One approval and one write for the one bill (PR 386 review, note 3).
     assert [(r["action"], r["code"]) for r in audit.entries(conn, "di_demo")] == [
         ("approval", None),
         ("create_draft_vendor_bill", "odoo_unreachable"),
-        ("approval", None),
         ("written", None),
         ("create_draft_vendor_bill", None),
         ("approval", None),
