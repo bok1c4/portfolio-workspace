@@ -13,8 +13,8 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
   the owner chose it); the registrar's unused mail records were replaced
   by Cloudflare's. A test message reached Email Routing and was
   forwarded.
-  Decided: the owner, in chat on 2026-12-10 ("Yes, start T-40"; "Yes, to
-  that Gmail"; "Yes, switch them").
+  Decided: the owner, in chat on 2026-12-10 ("Yes, start T-40"; the
+  forwarding address chosen in chat; "Yes, switch them").
 - Skipped: T-41, Cloudflare Zero Trust. Its Free plan asked for a payment
   method, so it stopped there (R-080). The tunnel did not need it: T-48's
   login, tunnel creation and routes all worked without a Zero Trust team.
