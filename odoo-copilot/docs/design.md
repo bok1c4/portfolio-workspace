@@ -238,6 +238,12 @@ sequenceDiagram
   estimate are cut, with a note of how many rows were left out (R-104).
 - **A question that needs a seventh call** ends with `too_large`, and
   nothing is written (R-070).
+- **A write request** (T-07): the model first says `PROPOSE: create`,
+  `update` or `confirm`. The next call offers that one proposal tool beside
+  `search_records` and `read_records`, so no call offers more than three
+  tools (R-103). The first proposal stored ends the question (R-018), and a
+  write-list refusal ends it `declined` with its reason (R-015, R-016,
+  R-019).
 
 ### A write and its approval
 
@@ -266,6 +272,9 @@ sequenceDiagram
   model sees or produces, and the route that takes it is not a tool
   (R-012).
 - **A changed proposal** gets a new id and a new token (R-013).
+- **One database per proposal.** A proposal records the database it was
+  made for. The approval route (T-08) refuses a proposal made for another
+  database than the request's; `proposals.Store.take` does not check it.
 - **Bound to its reset period.** A proposal records the reset marker it was
   made under. The executor reads the marker again in the approval's own
   request, just before the write. If it changed, or reads `resetting`, the
