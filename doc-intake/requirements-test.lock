@@ -10,6 +10,12 @@
 # 2026-12-09. scripts/test.sh installs them with --require-hashes, so a hash
 # the index does not serve fails the install.
 #
+# python-stdnum checks the invented VAT numbers' form and checksum in the
+# tests, independently of the generator that makes them (design task T-02;
+# docs/design.md, "VAT numbers"). Pure Python, one wheel. Its version and
+# hash were read from the package index's own listing on 2026-12-10; 2.2
+# was released on 2026-01-04.
+#
 # To change a pin, change the version here and in pyproject.toml and take
 # its hashes from the index's own listing of that version.
 
@@ -23,6 +29,8 @@ Pygments==2.21.0 \
     --hash=sha256:2363c69b61c4a97c838da3b130dcd6468f4848992b21a82f2a63ec34377137d9
 pytest==9.2.0 \
     --hash=sha256:07acdcf88ec174f907dc01af70bf52d49b014bbab03faeeade31c96b18c2e588
+python-stdnum==2.2 \
+    --hash=sha256:bdf98fd117a0ca152e4047aa8ad254bae63853d4e915ddd4e0effb33ba0e9260
 ruff==0.17.6 \
     --hash=sha256:aa3b08254a732acba246891089a152c47c5733dc36b8ecb76ce8602f8326e5e4 \
     --hash=sha256:3db61f5015600543a581b07fa7f6f64afa0eeedefe16034cadd88c4074087582

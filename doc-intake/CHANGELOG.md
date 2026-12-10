@@ -2,6 +2,19 @@
 
 Newest first. Format is described in ../shared/CONVENTIONS.md.
 
+## 2026-12-10, T-02
+
+- Added: design task T-02 (R-005, R-006), on the owner's "Start T-02":
+  `data/names.yaml` (invented company names), `data/vendors.yaml` (8
+  vendors, 4 in the Netherlands and 4 in Belgium, two sharing a name, VAT
+  numbers in each country's form with valid checksums, VIES checks
+  pending), `data/seed-keys.yaml` (what each key has named),
+  `data/odoo-seed.yaml` (C008-9a; taxes at 21, 9 and 6 percent; EUR and
+  USD), and `generator/` that makes the numbers and writes the seed file.
+  `python-stdnum` 2.2 added to the test lock to check the numbers
+  independently. Keys use `_`, not `-`: `odoo-copilot`'s reader of the file
+  takes only lower-case letters, digits and `_`.
+
 ## 2026-12-10
 
 - Added: design task T-01 (R-057, R-065), on the owner's "Start T-01": the

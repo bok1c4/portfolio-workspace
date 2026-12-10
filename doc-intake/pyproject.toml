@@ -21,6 +21,7 @@ dependencies = ["portfolio-platform"]
 # requirements-test.lock, which is what the test command installs.
 dev = [
     "pytest==9.2.0",
+    "python-stdnum==2.2",
     "ruff==0.17.6",
 ]
 
@@ -29,6 +30,9 @@ packages = ["doc_intake"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+# The generator, in generator/, is development code outside the package;
+# its tests import it from this folder.
+pythonpath = ["."]
 
 [tool.ruff]
 line-length = 100

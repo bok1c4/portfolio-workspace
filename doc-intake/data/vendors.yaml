@@ -1,0 +1,56 @@
+# The vendors of doc-intake's Odoo database, all invented (SPEC.md R-005,
+# R-006; docs/design.md, "Vendors, taxes and currencies").
+#
+# - `key`: this project's stable name for the vendor; it never changes
+#   meaning (data/seed-keys.yaml).
+# - `name`: from names.yaml. "Merelhof Office Supply" is used twice, in each
+#   country with its own number, for the planted `vendor_ambiguous`.
+# - `vat`: made by generator/vat.py from a plain ascending run of digits,
+#   in the country's form with a valid checksum (OQ-026).
+# - `vies`: the owner's one check of the number on the EU's VIES page.
+#   `result` is the outcome in the owner's words, `given` where and when the
+#   owner gave it. Both stay null until the owner has checked. A number VIES
+#   reports as valid is replaced.
+#
+# generator/seed.py writes odoo-seed.yaml from this file.
+vendors:
+  - key: ven_nl_01
+    name: Kroonmeer Kantoorgoed B.V.
+    vat: NL123456782B01
+    country: NL
+    vies: {result: null, given: null}
+  - key: ven_nl_02
+    name: Veldlicht Verpakkingen B.V.
+    vat: NL234567892B01
+    country: NL
+    vies: {result: null, given: null}
+  - key: ven_nl_03
+    name: Duinhaven Schoonmaak B.V.
+    vat: NL345678904B01
+    country: NL
+    vies: {result: null, given: null}
+  - key: ven_nl_04
+    name: Merelhof Office Supply
+    vat: NL456789017B01
+    country: NL
+    vies: {result: null, given: null}
+  - key: ven_be_01
+    name: Schelderand Catering BV
+    vat: BE0123456749
+    country: BE
+    vies: {result: null, given: null}
+  - key: ven_be_02
+    name: Klaprooslaan Drukkerij BV
+    vat: BE0234567873
+    country: BE
+    vies: {result: null, given: null}
+  - key: ven_be_03
+    name: Zandberg Werkkledij BV
+    vat: BE0345678997
+    country: BE
+    vies: {result: null, given: null}
+  - key: ven_be_04
+    name: Merelhof Office Supply
+    vat: BE0456789034
+    country: BE
+    vies: {result: null, given: null}
