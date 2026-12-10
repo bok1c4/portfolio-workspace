@@ -60,7 +60,12 @@ Brief, spec (S-14) and design (`docs/design-stage-2.md`) approved on
 repository, then the setup on the home server from 2026-12-09 (Part C).
 T-33 to T-37 are written (the cluster folder, its checks in the gate, the
 health address, C-013 version 0.1, the `images` workflow); T-38 and T-39
-follow. No cluster exists yet. The Odoo demo waits for C-008.
+follow. Part C on 2026-12-10: capacity "fits" (T-43), k3s installed with
+one node Ready (T-44), Argo CD applying `cluster/apps/` with every
+Application synced and alloy and cloudflared waiting for their sealed keys
+(T-45), the sealing key's public half committed (T-46). Next: the owner
+backs up the sealing key (T-47), then the tunnel and its keys (T-48).
+The Odoo demo waits for C-008.
 
 ## Waits on the owner
 

@@ -1,6 +1,8 @@
 # Argo CD (D-030), pinned. Installed once by hand (T-45):
-#   kubectl apply -k platform/cluster/bootstrap/argocd   (twice if the first
-#   apply reports that the CRDs are not ready yet)
+#   kubectl apply -k platform/cluster/bootstrap/argocd --server-side --force-conflicts
+# (server-side, because the ApplicationSet CRD is too large for a client-side
+# apply's annotation; twice if the first apply reports that the CRDs are
+# not ready yet)
 # and from then on managed by itself through apps/argocd.yaml.
 #
 # Dex, notifications and the ApplicationSet controller are removed: there

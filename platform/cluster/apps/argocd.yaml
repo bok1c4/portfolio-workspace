@@ -15,7 +15,9 @@ spec:
     namespace: argocd
   syncPolicy:
     automated: {prune: true, selfHeal: true}
-    syncOptions: [CreateNamespace=true]
+    # Server-side, as the install was (T-45): the ApplicationSet CRD is too
+    # large for a client-side apply's annotation.
+    syncOptions: [CreateNamespace=true, ServerSideApply=true]
     # An Application that needs a resource another one provides (a sealed
     # secret needs the controller's CRD) is retried until it is there.
     retry:
