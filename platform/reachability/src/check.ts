@@ -7,13 +7,15 @@ export interface Deps {
   healthUrl: string;
   alerts: boolean; // mail only while true
   fetch: (url: string, init: RequestInit) => Promise<Response>;
-  sleep: (ms: number) => Promise<void>;
   now: () => Date;
   send: (subject: string, body: string) => Promise<void>;
 }
 
-export const RETRY_AFTER_MS = 120_000; // the second try, 2 minutes later
 export const TIMEOUT_MS = 5_000;
+// R-075: "two checks in a row" find it unreachable. One check per run, so
+// at a 15-minute schedule the owner is told at most about 30 minutes after
+// an outage begins, within the hour. No run waits.
+export const FAILS_TO_TELL = 2;
 
 export interface Try {
   ok: boolean;
@@ -45,54 +47,74 @@ export async function askOnce(deps: Deps): Promise<Try> {
 export interface Result {
   reachable: boolean;
   detail: string;
-  tries: number;
+  fails: number;
   mailed: "down" | "up" | null;
 }
 
-// One check: a try, and a second one 2 minutes later if the first failed.
-// Records it, and mails the owner when the state changes.
+interface State {
+  told: string;
+  since: string;
+  fails: number;
+  first_fail: string | null;
+}
+
+// One check: one try, recorded; the owner is mailed when the second check
+// in a row fails, and once when it answers again.
 export async function runCheck(deps: Deps): Promise<Result> {
-  let t = await askOnce(deps);
-  let tries = 1;
-  if (!t.ok) {
-    await deps.sleep(RETRY_AFTER_MS);
-    t = await askOnce(deps);
-    tries = 2;
-  }
+  const t = await askOnce(deps);
   const at = deps.now().toISOString();
   await deps.db
-    .prepare("INSERT INTO checks (checked_at, reachable, detail, tries) VALUES (?, ?, ?, ?)")
-    .bind(at, t.ok ? 1 : 0, t.detail, tries)
+    .prepare("INSERT INTO checks (checked_at, reachable, detail, tries) VALUES (?, ?, ?, 1)")
+    .bind(at, t.ok ? 1 : 0, t.detail)
     .run();
 
-  const state = await deps.db.prepare("SELECT told, since FROM state WHERE id = 1").first<{ told: string; since: string }>();
-  const told = state?.told ?? "up";
-  const now = t.ok ? "up" : "down";
+  const st: State = (await deps.db.prepare("SELECT told, since, fails, first_fail FROM state WHERE id = 1").first<State>()) ?? {
+    told: "up",
+    since: at,
+    fails: 0,
+    first_fail: null,
+  };
   let mailed: Result["mailed"] = null;
-  if (now !== told) {
-    if (deps.alerts) {
-      if (now === "down") {
-        await deps.send(
-          "health.bok1c4.com is not reachable",
-          `The health address did not answer twice, 2 minutes apart (${t.detail}), at ${at}.\n` +
-            "You will get one more mail when it answers again.\n",
-        );
-      } else {
-        const since = state?.since ?? at;
-        const minutes = Math.round((Date.parse(at) - Date.parse(since)) / 60_000);
+  const next: State = { ...st };
+  if (t.ok) {
+    next.fails = 0;
+    next.first_fail = null;
+    if (st.told === "down") {
+      if (deps.alerts) {
+        const minutes = Math.round((Date.parse(at) - Date.parse(st.since)) / 60_000);
         await deps.send(
           "health.bok1c4.com is reachable again",
-          `The health address answers again at ${at}, after about ${minutes} minutes (since ${since}).\n`,
+          `The health address answers again at ${at}, about ${minutes} minutes after it was first found unreachable (${st.since}).\n`,
         );
+        mailed = "up";
       }
-      mailed = now;
+      next.told = "up";
+      next.since = at;
     }
-    await deps.db
-      .prepare("INSERT INTO state (id, told, since) VALUES (1, ?, ?) ON CONFLICT(id) DO UPDATE SET told = excluded.told, since = excluded.since")
-      .bind(now, at)
-      .run();
+  } else {
+    next.fails = st.fails + 1;
+    next.first_fail = st.first_fail ?? at;
+    if (next.fails >= FAILS_TO_TELL && st.told === "up") {
+      if (deps.alerts) {
+        await deps.send(
+          "health.bok1c4.com is not reachable",
+          `The health address did not answer at ${next.fails} checks in a row, the first at ${next.first_fail} and the last at ${at} (${t.detail}).\n` +
+            "You will get one more mail when it answers again.\n",
+        );
+        mailed = "down";
+      }
+      next.told = "down";
+      next.since = next.first_fail;
+    }
   }
-  return { reachable: t.ok, detail: t.detail, tries, mailed };
+  await deps.db
+    .prepare(
+      "INSERT INTO state (id, told, since, fails, first_fail) VALUES (1, ?, ?, ?, ?) " +
+        "ON CONFLICT(id) DO UPDATE SET told = excluded.told, since = excluded.since, fails = excluded.fails, first_fail = excluded.first_fail",
+    )
+    .bind(next.told, next.since, next.fails, next.first_fail)
+    .run();
+  return { reachable: t.ok, detail: t.detail, fails: next.fails, mailed };
 }
 
 // A month's counts, for the monthly record (R-030): how many checks, and

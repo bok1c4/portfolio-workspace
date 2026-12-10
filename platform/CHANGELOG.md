@@ -7,9 +7,11 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 - Added: T-56 and T-57, the reachability Worker (design-stage-2.md,
   "Addition: reachability from a Cloudflare Worker", R-075, OQ-097).
   `platform/reachability/`: a Worker on a 15-minute cron trigger that
-  checks the health address (a second try 2 minutes later), records each
-  check in its own D1 database, mails the owner once on going down and
-  once on coming back while `ALERTS` is on, and answers `GET /month` for
+  checks the health address once per run, records each check in its own
+  D1 database, mails the owner at the second failed check in a row and
+  once when it answers again, while `ALERTS` is on (refined at review
+  from a retry inside the run, which a scheduled Worker should not wait
+  for), and answers `GET /month` for
   the monthly record; 10 tests (`TestR075...`, `TestR026...`,
   `TestR082...`) in Cloudflare's local runtime, run by
   `scripts/test.sh`. The `cloudflare-reachability` job of `gate` deploys

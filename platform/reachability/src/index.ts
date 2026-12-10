@@ -34,7 +34,6 @@ export function depsFrom(env: Env): Deps {
     // No address set means nothing can be sent, so no mail is tried.
     alerts: env.ALERTS === "on" && !!env.ALERT_TO,
     fetch: (url, init) => fetch(url, init),
-    sleep: (ms) => new Promise((r) => setTimeout(r, ms)),
     now: () => new Date(),
     send: async (subject, body) => {
       const to = env.ALERT_TO as string;
@@ -48,14 +47,17 @@ export async function handleFetch(req: Request, env: Env): Promise<Response> {
   if (req.method === "GET" && url.pathname === "/month") {
     const counts = await monthCounts(env.DB, url.searchParams.get("m") ?? "");
     if (!counts) return Response.json({ error: "m must be YYYY-MM" }, { status: 400 });
-    return Response.json(counts);
+    // Read-only, counts only, cached for 5 minutes, so it cannot be used to
+    // load the database.
+    return Response.json(counts, { headers: { "Cache-Control": "public, max-age=300" } });
   }
   return new Response("not found", { status: 404 });
 }
 
 export default {
-  async scheduled(_c: ScheduledController, env: Env, ctx: ExecutionContext): Promise<void> {
-    ctx.waitUntil(runCheck(depsFrom(env)).then(() => undefined));
+  // The run lasts until the check is recorded; nothing waits on a timer.
+  async scheduled(_c: ScheduledController, env: Env): Promise<void> {
+    await runCheck(depsFrom(env));
   },
   fetch: handleFetch,
 } satisfies ExportedHandler<Env>;
