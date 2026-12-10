@@ -66,7 +66,11 @@ def by_token(
 ) -> Written:
     """Carry out a proposal approved in the chat app. Raises
     ``ApprovalRefused``, or ``executor.NotCarriedOut`` from the executor's
-    own checks."""
+    own checks.
+
+    The proposal is taken before the database is checked, on purpose: a
+    request for the wrong database uses it up, so it fails closed and the
+    visitor asks again."""
     proposal = store.take(proposal_id, token) if isinstance(token, str) else None
     if proposal is None:
         raise ApprovalRefused("not_approved")
@@ -86,8 +90,13 @@ def by_elicitation(
     read_marker: Callable[[], str | None],
 ) -> Written:
     """Ask the MCP client's user, then carry out or discard the proposal.
-    ``token`` is the one the store gave when the proposal was made; it stays
-    in the server."""
+
+    ``token`` is the one the store gave when the proposal was made. Between
+    the proposal and the elicitation the MCP server keeps it in that MCP
+    session's own state, by proposal id, never in a tool result or any
+    message, since a tool result goes to the model (T-11). As in
+    ``by_token``, the proposal is taken before the database is checked, so
+    a wrong database uses it up and fails closed."""
     proposal = store.take(proposal_id, token)
     if proposal is None:
         raise ApprovalRefused("not_approved")

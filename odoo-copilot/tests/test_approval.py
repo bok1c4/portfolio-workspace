@@ -208,3 +208,30 @@ def test_r010_a_lines_product_reads_as_its_name_before_and_after():
     row = proposal.card()["fields"][0]
     assert row["before"] == [{"line": 100, "product_id": "Lanternwick Candle"}]
     assert row["after"] == [{"line": 100, "product_id": "Lanternwick Candle"}]
+
+
+def _race(store, proposal_id, token, threads=8):
+    import threading
+
+    barrier = threading.Barrier(threads)
+    got = []
+
+    def take():
+        barrier.wait()
+        got.append(store.take(proposal_id, token))
+
+    workers = [threading.Thread(target=take) for _ in range(threads)]
+    for worker in workers:
+        worker.start()
+    for worker in workers:
+        worker.join()
+    return got
+
+
+def test_r011_two_approvals_at_once_with_the_same_token_take_it_once():
+    with FakeOdoo({"demo": w._database()}) as server:
+        for _ in range(50):  # repeated, to give a race a chance to show
+            store = proposals.Store()
+            proposal, token = _proposal(server, store)
+            got = _race(store, proposal.id, token)
+            assert sum(1 for g in got if g is not None) == 1
