@@ -1,0 +1,28 @@
+# One synthetic supplier invoice: the ground truth of its document (SPEC.md
+# R-002; docs/design.md, "Records"). Every value is invented (R-005).
+id: inv-005
+layout: b
+form: scan
+vendor: ven_nl_03
+bill_reference: DH-26-4471
+bill_date: '2026-11-10'
+due_date: '2026-12-10'
+currency: EUR
+lines:
+- description: Office cleaning, November
+  quantity: '1'
+  unit_price: '1860.00'
+  tax_rate: '21'
+- description: Window cleaning, ground floor
+  quantity: '1'
+  unit_price: '240.00'
+  tax_rate: '21'
+- description: Hand soap refills, 5 l
+  quantity: '4'
+  unit_price: '14.95'
+  tax_rate: '9'
+stated_totals:
+  untaxed: '2159.80'
+  tax: '446.38'
+  total: '2606.18'
+planted: null

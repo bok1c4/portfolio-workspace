@@ -1,0 +1,24 @@
+# One synthetic supplier invoice: the ground truth of its document (SPEC.md
+# R-002; docs/design.md, "Records"). Every value is invented (R-005).
+id: inv-004
+layout: a
+form: scan
+vendor: ven_be_02
+bill_reference: KD-2026-0932
+bill_date: '2026-11-09'
+due_date: '2026-12-09'
+currency: EUR
+lines:
+- description: Brochures, A5, 16 pages, 2,000 copies
+  quantity: '1'
+  unit_price: '1284.00'
+  tax_rate: '21'
+- description: Business cards, 500
+  quantity: '6'
+  unit_price: '38.50'
+  tax_rate: '21'
+stated_totals:
+  untaxed: '1515.00'
+  tax: '318.15'
+  total: '1833.15'
+planted: null

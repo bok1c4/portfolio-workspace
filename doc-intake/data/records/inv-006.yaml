@@ -1,0 +1,28 @@
+# One synthetic supplier invoice: the ground truth of its document (SPEC.md
+# R-002; docs/design.md, "Records"). Every value is invented (R-005).
+id: inv-006
+layout: c
+form: scan
+vendor: ven_be_03
+bill_reference: ZW/2026/118
+bill_date: '2026-11-12'
+due_date: '2026-12-12'
+currency: EUR
+lines:
+- description: Work trousers, navy, assorted sizes
+  quantity: '12'
+  unit_price: '42.50'
+  tax_rate: '21'
+- description: Safety boots, S3
+  quantity: '6'
+  unit_price: '79.90'
+  tax_rate: '21'
+- description: Embroidery of logo
+  quantity: '18'
+  unit_price: '3.20'
+  tax_rate: '21'
+stated_totals:
+  untaxed: '1047.00'
+  tax: '219.87'
+  total: '1266.87'
+planted: null

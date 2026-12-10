@@ -1,0 +1,26 @@
+# One synthetic supplier invoice: the ground truth of its document (SPEC.md
+# R-002; docs/design.md, "Records"). Every value is invented (R-005).
+id: inv-011
+layout: b
+form: pdf
+vendor: ven_be_01
+bill_reference: null
+bill_date: '2026-11-19'
+due_date: '2026-12-19'
+currency: EUR
+lines:
+- description: Sandwich lunch for 12 people
+  quantity: '1'
+  unit_price: '168.00'
+  tax_rate: '6'
+- description: Fruit basket
+  quantity: '2'
+  unit_price: '24.50'
+  tax_rate: '6'
+stated_totals:
+  untaxed: '217.00'
+  tax: '13.02'
+  total: '230.02'
+planted:
+  kind: missing
+  field: bill_reference

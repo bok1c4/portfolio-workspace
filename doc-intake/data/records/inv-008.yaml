@@ -1,0 +1,28 @@
+# One synthetic supplier invoice: the ground truth of its document (SPEC.md
+# R-002; docs/design.md, "Records"). Every value is invented (R-005).
+id: inv-008
+layout: b
+form: degraded_scan
+vendor: ven_be_04
+bill_reference: MOS-B-26-0219
+bill_date: '2026-11-16'
+due_date: '2026-12-16'
+currency: USD
+lines:
+- description: Whiteboard, 180 x 120 cm
+  quantity: '2'
+  unit_price: '214.00'
+  tax_rate: '21'
+- description: Whiteboard markers, pack of 12
+  quantity: '5'
+  unit_price: '9.80'
+  tax_rate: '21'
+- description: Installation
+  quantity: '1'
+  unit_price: '120.00'
+  tax_rate: '21'
+stated_totals:
+  untaxed: '597.00'
+  tax: '125.37'
+  total: '722.37'
+planted: null

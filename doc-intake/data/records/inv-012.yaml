@@ -1,0 +1,26 @@
+# One synthetic supplier invoice: the ground truth of its document (SPEC.md
+# R-002; docs/design.md, "Records"). Every value is invented (R-005).
+id: inv-012
+layout: c
+form: scan
+vendor: ven_be_02
+bill_reference: KD-2026-0987
+bill_date: '2026-11-20'
+due_date: '2026-12-20'
+currency: EUR
+lines:
+- description: Posters, A2, 50 copies
+  quantity: '1'
+  unit_price: '186.00'
+  tax_rate: '21'
+- description: Roll-up banner, 85 x 200 cm
+  quantity: '2'
+  unit_price: '149.00'
+  tax_rate: '21'
+stated_totals:
+  untaxed: '484.00'
+  tax: '101.64'
+  total: '595.64'
+planted:
+  kind: totals_inconsistent
+  amount: '10.00'
