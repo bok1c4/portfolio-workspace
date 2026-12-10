@@ -543,7 +543,7 @@ and R-077 is an ADR for each way of reading tried.
 | C-007's fake and its start command (C-007 (b)) | `odoo-copilot` | T-11, contract tests |
 | C-008 Active, and the demo with this project's database | `odoo-copilot`, `platform` | T-13 |
 | C-012, or another way to publish operating numbers | `platform`, `site` | R-074 |
-| A JSON-schema answer from the image model with an image in the request: not yet seen; `platform`'s check of 2026-12-09 printed free text. If the model ignores the schema, every read ends `read_failed`. `platform` is asked to check it. If it fails, the reader asks for JSON in the prompt and parses it, and T-04 measures that | `platform` | T-04 |
+| A JSON-schema answer from the image model with an image in the request: not yet seen; `platform`'s check of 2026-12-09 printed free text. If the model ignores the schema, every read ends `read_failed`. `platform` proposes one more development call to check it (2026-12-10). Without `response_format`, asking for JSON in the prompt returned JSON inside a fenced block (platform OQ-094). If the schema is ignored, the reader asks in the prompt and parses the fenced block, and T-04 measures that | `platform` | T-04 |
 | D-068: one daily share and a visitor's 10 questions are shared by every demo, accepted only while `ask-boris` is the only one. Step 2 is the second demo, and ten reads would use up a visitor's questions on `ask-boris` too. Decided again by the owner before step 2 goes live | The owner, through the coordinating session | T-10 |
 | The public addresses and DNS (see "Choices for the owner") | The owner | T-10 |
 
