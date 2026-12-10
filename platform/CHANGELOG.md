@@ -4,6 +4,32 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-10
 
+- Done: T-43 again, after room was freed: memory "fits", disk "fits"
+  (OQ-091). The figures stay in chat (R-082).
+- Done: T-44, k3s v1.37.3+k3s1 installed with `bootstrap/k3s.md`'s
+  configuration, the installer's SHA-256 checked first: one node, Ready;
+  traefik and servicelb absent; secrets encryption on; the admin file
+  readable by the owner's user only. The owner asked the setup session in
+  its chat to run the steps marked Owner, and it did.
+  Decided: the owner, in chat on 2026-12-10 ("Yes, start T-44").
+- Done: T-45, Argo CD v3.6.4 from `bootstrap/argocd/` (vendored files
+  checked against `vendor.sha256`) and `bootstrap/root.yaml`, from main at
+  82de503. root, argocd, sealed-secrets, health and probe are synced and
+  healthy; alloy and cloudflared are synced and wait for their sealed keys
+  (T-48). Memory "fits".
+  Decided: the owner, in chat on 2026-12-10 ("Yes, start T-45").
+- Fixed: `bootstrap/argocd/kustomization.yaml` says to install with
+  `kubectl apply -k --server-side --force-conflicts`: a client-side apply
+  is refused, because the ApplicationSet CRD is too large for the
+  last-applied annotation (seen in T-45). `apps/argocd.yaml` gains
+  `ServerSideApply=true`, so Argo CD's own syncs of that CRD are not
+  refused the same way when it changes.
+- Added: T-46, `cluster/sealed-secrets-cert.pem`, the sealing key's public
+  half, read from the controller's own `/v1/cert.pem` without reading any
+  Secret (SHA-256 fingerprint 3A:CA:DE:BE:...:B1:34:3F:EC, valid to
+  2036-12-07). Key renewal is off (`--key-renew-period=0`) and the cluster
+  has one sealing key (R-066). T-47, its backup, is the owner's.
+  Decided: the owner, in chat on 2026-12-10 ("yes").
 - Changed: `bootstrap/k3s.md` gains "Where it runs": what the
   cluster's node needs (starts on boot, a stable address, outbound
   internet, nothing inbound), after the owner decided where it runs, in
