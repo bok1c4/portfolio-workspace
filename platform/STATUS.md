@@ -63,8 +63,9 @@ health address, C-013 version 0.1, the `images` workflow); T-38 and T-39
 follow. Part C on 2026-12-10: capacity "fits" (T-43), k3s installed with
 one node Ready (T-44), Argo CD applying `cluster/apps/` with every
 Application synced and alloy and cloudflared waiting for their sealed keys
-(T-45), the sealing key's public half committed (T-46). Next: the owner
-backs up the sealing key (T-47), then the tunnel and its keys (T-48).
+(T-45), the sealing key's public half committed (T-46). The sealing
+key is backed up (T-47). Next: the DNS move (T-40) and Zero Trust (T-41),
+then the tunnel and its keys (T-48).
 The Odoo demo waits for C-008.
 
 ## Waits on the owner

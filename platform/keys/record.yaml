@@ -45,6 +45,10 @@
 #                        no longer in use. A replaced entry is kept as
 #                        history and is not checked as a live key.
 #   note                 optional free text. No values here either.
+
+# The cluster's sealing key (R-067): a backup exists, made 2026-12-10, kept
+# by the owner outside the cluster and the repository. Where is not written
+# here (OQ-089). A comment until the schema has a place for it.
 schema_version: 1
 production_only_providers: [railway, vercel]
 production_pending_providers: []
