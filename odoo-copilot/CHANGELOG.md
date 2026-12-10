@@ -2,6 +2,16 @@
 
 Newest first. Format is described in ../shared/CONVENTIONS.md.
 
+## 2026-12-10
+
+- Added: T-04, `odoo_copilot.retrieval`. `structure` reads the fields of 25
+  models in scope through `fields_get` (OQ-043, approved). `docs` cuts Odoo
+  20.0's documentation at a pinned commit into passages and gives the
+  attribution (R-033). `index` keeps both in `oc_app` with pgvector, with a
+  hash-skip, the maximum of R-126 and R-142, a version stamp (R-034), and the
+  previous index served after a failed or capped build (R-129). The design's
+  line for R-030 to R-034 now names `fields_get`.
+
 ## 2026-12-09
 
 - Added: T-03, part 2. `odoo_copilot.seed` with `plan` (the business for a

@@ -416,7 +416,7 @@ service, and R-114 governs the service (S-4).
 | R-005 | Chat app state only |
 | R-010 to R-019 | `proposals`, `approval`, `writelist`, the executor's replay (ADR-0002) |
 | R-020 to R-026 | `importrepair` (ADR-0003), the import panel |
-| R-030 to R-034 | `retrieval`: structure from `ir.model` and `ir.model.fields` through JSON-2; docs from `odoo/documentation` at a pinned commit |
+| R-030 to R-034 | `retrieval`: structure from each model's `fields_get` over a fixed list of the models in scope, through JSON-2 (OQ-043); docs from `odoo/documentation` at a pinned commit |
 | R-040 to R-044 | `http` `/mcp` (MCP Streamable HTTP, Python MCP SDK), `keys`, `docs/setup-guide.md` |
 | R-050 to R-057 | `audit` in `oc_app`; the reset marker (ADR-0005) |
 | R-060 to R-069 | `odoo_copilot.seed`, the reset job, `resets` (ADR-0004) |

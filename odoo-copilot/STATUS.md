@@ -113,6 +113,11 @@ from them is one-time evidence, recorded here with the image's digest.
 
 ## Next
 
+- **T-04** (2026-12-10), retrieval, is in its pull request. OQ-043 was
+  approved by the owner: the structure index reads `fields_get` over 25
+  models, since Odoo 20.0 closes `ir.model` to the backend's users. Fetching
+  the documentation checkout and calling the build belong to T-06 and T-15.
+
 - **T-03's last part, then T-04 and T-05,** each in its own pull request.
   T-03 ends with writing the plan into a real Odoo 20.0 and the reset
   command's entry point.
