@@ -25,9 +25,10 @@ from collections.abc import Callable, Mapping
 from typing import Any
 
 from . import executor
+from .audit import Event
 from .executor import Written
 from .odoo import OdooClient
-from .proposals import Store
+from .proposals import Proposal, Store
 
 ELICITATION_MESSAGE = "Approve this change to the Odoo demo? Nothing is written unless you approve."
 ELICITATION_SCHEMA = {
@@ -63,6 +64,7 @@ def by_token(
     database: str,
     odoo: OdooClient,
     read_marker: Callable[[], str | None],
+    audit: Callable[[Event], None] | None = None,
 ) -> Written:
     """Carry out a proposal approved in the chat app. Raises
     ``ApprovalRefused``, or ``executor.NotCarriedOut`` from the executor's
@@ -76,7 +78,37 @@ def by_token(
         raise ApprovalRefused("not_approved")
     if proposal.database != database:
         raise ApprovalRefused("other_database")
-    return executor.execute(proposal, odoo=odoo, read_marker=read_marker)
+    return _carry_out(proposal, odoo, read_marker, audit)
+
+
+def _carry_out(
+    proposal: Proposal,
+    odoo: OdooClient,
+    read_marker: Callable[[], str | None],
+    audit: Callable[[Event], None] | None,
+) -> Written:
+    """Record the approval, write, and record the write or why it did not
+    happen (R-050)."""
+    fields = tuple(proposal.values)
+    if audit:
+        audit(Event("approval", proposal.model, proposal.record_id, fields, "approved"))
+    try:
+        written = executor.execute(proposal, odoo=odoo, read_marker=read_marker)
+    except executor.NotCarriedOut:
+        if audit:
+            audit(Event("not_written", proposal.model, proposal.record_id, fields))
+        raise
+    if audit:
+        audit(
+            Event(
+                "written",
+                written.model,
+                written.record_id,
+                fields,
+                written_values=written.values,
+            )
+        )
+    return written
 
 
 def by_elicitation(
@@ -88,6 +120,7 @@ def by_elicitation(
     database: str,
     odoo: OdooClient,
     read_marker: Callable[[], str | None],
+    audit: Callable[[Event], None] | None = None,
 ) -> Written:
     """Ask the MCP client's user, then carry out or discard the proposal.
 
@@ -114,5 +147,15 @@ def by_elicitation(
         and content.get("approve") is True
     )
     if not accepted:
+        if audit:
+            audit(
+                Event(
+                    "approval",
+                    proposal.model,
+                    proposal.record_id,
+                    tuple(proposal.values),
+                    "declined",
+                )
+            )
         raise ApprovalRefused("declined")
-    return executor.execute(proposal, odoo=odoo, read_marker=read_marker)
+    return _carry_out(proposal, odoo, read_marker, audit)

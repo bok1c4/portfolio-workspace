@@ -145,6 +145,10 @@ from them is one-time evidence, recorded here with the image's digest.
 
 ## Next
 
+- **T-09** (2026-12-10), the audit log, is in its pull request, on top of
+  T-08's. Reading the marker every 60 seconds and running the daily
+  clean-up are wired in T-11.
+
 - **T-08** (2026-12-10), approval, is in its pull request, on top of T-07's.
   The routes themselves are wired in T-11.
 

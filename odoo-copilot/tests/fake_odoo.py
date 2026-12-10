@@ -447,16 +447,17 @@ class FakeOdoo:
         database_name = handler.headers.get("X-Odoo-Database")
         arguments: dict[str, Any] = {}
         status = HTTPStatus.OK
+        # The call is recorded before the answer is sent: a test reading
+        # `calls` right after its client returns must see it.
         try:
             arguments = self._arguments(handler, raw)
             result = self._dispatch(handler, database_name, model, method, arguments)
         except _Error as error:
-            status = error.status
+            self._record(Call(database_name, model, method, arguments, int(error.status)))
             self._send_error(handler, error)
         else:
-            self._send(handler, status, result)
-        finally:
             self._record(Call(database_name, model, method, arguments, int(status)))
+            self._send(handler, status, result)
 
     def _arguments(self, handler: BaseHTTPRequestHandler, raw: bytes) -> dict[str, Any]:
         content_type = (handler.headers.get("Content-Type") or "").split(";")[0].strip()
