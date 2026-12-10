@@ -10,7 +10,9 @@
 # - `vies`: the owner's one check of the number on the EU's VIES page.
 #   `result` is the outcome in the owner's words, `given` where and when the
 #   owner gave it. Both stay null until the owner has checked. A number VIES
-#   reports as valid is replaced.
+#   reports as valid is replaced, under a new key (for example `ven_be_05`):
+#   the old key is retired, stays in seed-keys.yaml with its old number, and
+#   is never used again.
 #
 # generator/seed.py writes odoo-seed.yaml from this file.
 vendors:

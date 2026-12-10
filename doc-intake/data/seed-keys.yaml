@@ -1,7 +1,9 @@
 # What every key of the seed file has ever named (SPEC.md R-006): a vendor by
 # its VAT number, a tax by its rate. An entry is added when a key is first
 # used and is never changed or removed, so a key cannot come to name
-# something else. A test checks the seed file against it.
+# something else. A key that leaves the seed, such as a vendor whose number
+# VIES reports as a real company's, is retired: it stays here with what it
+# named and is never used again. A test checks the seed file against it.
 vendors:
   ven_nl_01: NL123456782B01
   ven_nl_02: NL234567892B01
