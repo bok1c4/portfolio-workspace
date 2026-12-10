@@ -1,0 +1,18 @@
+# doc-intake's project description (contract C-001, schema_version 1).
+#
+# Step 1 of the design's order of delivery is measured in development and
+# deploys nothing (docs/design.md, "Deployment and operations"), so the
+# target is `none`: the gate runs this folder's tests and nothing is
+# deployed.
+#
+# What is deliberately not here yet, and why:
+#
+# - `evals`: added by design task T-06, once `evals`' S-28 gives C-005 the
+#   output kind `extraction` (P-004).
+# - `keys`, `memory_budget_mb`, `build_paths`: added with the deployment of
+#   step 2 (task T-10), in one description per part (platform ADR-0011).
+schema_version: 1
+project: doc-intake
+service: backend
+target: none
+tests: sh scripts/test.sh

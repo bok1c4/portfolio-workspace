@@ -1,14 +1,14 @@
 # Status: doc-intake
 
 - Last updated: 2026-12-10
-- Phase: Design
+- Phase: Build
 
 | Gate | State |
 | --- | --- |
 | Brief | Approved 2026-12-08 |
 | Spec | Approved 2026-12-09 |
 | Design document | Approved 2026-12-10 |
-| Code | None (blocked on approved design document) |
+| Code | Step 1 in progress: T-01 in review |
 | Eval set and published result | None |
 | Live deployment | None |
 
@@ -30,17 +30,16 @@ D-075); and C-007 and C-008 have files.
 
 ## Next
 
-`docs/design.md` with ADR-0001 to ADR-0003 is approved (owner, 2026-12-10,
-"Approve the design"), with its six choices ("Yes, all six"). Before the
-build:
+The design is approved (owner, 2026-12-10, "Approve the design"). D-022 as
+amended on 2026-12-10 lets this project build step 1 only, tasks T-01 to
+T-05; later steps are decided again. The owner said "Start T-01" in this
+session's chat on 2026-12-10.
 
-- spec amendment S-1, for the owner: R-061 changed as the design says,
-  the note that the spec reads C-007 version 1.0 once `odoo-copilot`'s
-  pull request 358 is merged, and three passages made out of date by
-  OQ-011, OQ-025 and OQ-026;
-- D-022 allowing this project into the build phase.
-
-The first tasks are T-01 to T-05, which need nothing from other projects.
+- T-01, the package skeleton, its description and its test command, is in
+  review. Then T-02 to T-05, each tests first in its own pull request, each
+  started on the owner's word.
+- Spec amendment S-1 (`docs/spec-amendments.md`) waits for the owner. Step
+  1 does not depend on it.
 
 ## Blocked on
 
