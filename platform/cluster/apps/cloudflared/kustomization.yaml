@@ -1,13 +1,14 @@
 # The tunnel (D-035; design decision (d), a locally managed tunnel): its
 # routes are config.yaml here, so the names published are the names in the
 # repository (R-072). Its credentials are the sealed secret
-# `cloudflared-credentials`, added with the tunnel's ID at T-48; until then
-# the pod waits for that secret.
+# `cloudflared-credentials` (sealed-credentials.yaml), added with the
+# tunnel's ID at T-48.
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 namespace: platform
 resources:
   - deployment.yaml
+  - sealed-credentials.yaml
 configMapGenerator:
   - name: cloudflared-config
     files: [config.yaml]

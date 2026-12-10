@@ -64,8 +64,10 @@ follow. Part C on 2026-12-10: capacity "fits" (T-43), k3s installed with
 one node Ready (T-44), Argo CD applying `cluster/apps/` with every
 Application synced and alloy and cloudflared waiting for their sealed keys
 (T-45), the sealing key's public half committed (T-46). The sealing
-key is backed up (T-47). Next: the DNS move (T-40) and Zero Trust (T-41),
-then the tunnel and its keys (T-48).
+key is backed up (T-47). The domain is on Cloudflare (T-40); Zero Trust
+was skipped, not needed (T-41); the tunnel exists and its credentials are
+sealed (T-48). Next: both public addresses answer (T-49). alloy waits for
+a new Grafana development token, the owner's decision.
 The Odoo demo waits for C-008.
 
 ## Waits on the owner
