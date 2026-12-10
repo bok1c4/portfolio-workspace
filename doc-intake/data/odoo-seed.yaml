@@ -1,0 +1,49 @@
+# doc-intake's seed file for its Odoo database (C-008, C008-9a; SPEC.md
+# R-006). Written by generator/seed.py from data/vendors.yaml: do not edit
+# by hand. Every name and number is invented (R-005).
+vendors:
+- key: ven_nl_01
+  name: Kroonmeer Kantoorgoed B.V.
+  vat: NL123456782B01
+  country: NL
+- key: ven_nl_02
+  name: Veldlicht Verpakkingen B.V.
+  vat: NL234567892B01
+  country: NL
+- key: ven_nl_03
+  name: Duinhaven Schoonmaak B.V.
+  vat: NL345678904B01
+  country: NL
+- key: ven_nl_04
+  name: Merelhof Office Supply
+  vat: NL456789017B01
+  country: NL
+- key: ven_be_01
+  name: Schelderand Catering BV
+  vat: BE0123456749
+  country: BE
+- key: ven_be_02
+  name: Klaprooslaan Drukkerij BV
+  vat: BE0234567873
+  country: BE
+- key: ven_be_03
+  name: Zandberg Werkkledij BV
+  vat: BE0345678997
+  country: BE
+- key: ven_be_04
+  name: Merelhof Office Supply
+  vat: BE0456789034
+  country: BE
+taxes:
+- key: purchase_21
+  name: 21% purchase
+  rate: '21.00'
+- key: purchase_9
+  name: 9% purchase
+  rate: '9.00'
+- key: purchase_6
+  name: 6% purchase
+  rate: '6.00'
+currencies:
+- EUR
+- USD

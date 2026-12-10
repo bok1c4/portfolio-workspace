@@ -1,0 +1,15 @@
+# Invented company names for doc-intake's synthetic invoices (SPEC.md R-005;
+# root rule 6). Each is made up from ordinary words and a legal form. Every
+# vendor in vendors.yaml takes its name from here; the names a vendor does
+# not use are for invoices from vendors the seed leaves out on purpose
+# (`vendor_not_found`, design task T-03).
+names:
+  - Kroonmeer Kantoorgoed B.V.
+  - Veldlicht Verpakkingen B.V.
+  - Duinhaven Schoonmaak B.V.
+  - Merelhof Office Supply
+  - Schelderand Catering BV
+  - Klaprooslaan Drukkerij BV
+  - Zandberg Werkkledij BV
+  - Zilverbeek Transport B.V.
+  - Lindenpoort Koffiediensten BV
