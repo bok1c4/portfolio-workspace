@@ -72,8 +72,9 @@ served about 4.5 minutes after its merge (T-50). The drills passed
 (T-51): a hand change to a declared field undone in about 1 s, the node
 back by itself about 40 s after a restart, and a wipe and rebuild in
 2 min 38 s; a restart of the whole home server is still to be drilled.
-Next: the reachability switch (T-52) and the capacity correction (T-53);
-OQ-096 waits on the owner.
+The reachability switch is on and its alert e-mail works, but GitHub
+does not run its schedule (T-52, OQ-097). Next: the capacity correction
+(T-53); OQ-096 and OQ-097 wait on the owner.
 The Odoo demo waits for C-008.
 
 ## Waits on the owner

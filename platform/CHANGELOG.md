@@ -4,6 +4,17 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-10
 
+- Done in part: T-52. `PLATFORM_REACHABILITY_ENABLED` is on (18:14 UTC),
+  and a run started by hand passed. To see the alert, cloudflared was
+  stopped through the repository (PR 400; a stop by hand is undone by
+  Argo CD within a second): the health address went down at about 18:28,
+  a run started by hand at 19:08 failed twice 2 minutes apart, GitHub's
+  failure e-mail reached the owner, and cloudflared was restored (PR
+  401), the address answering again at 19:15. The outage lasted about 47
+  minutes, longer than planned, because GitHub started no scheduled run
+  at all (OQ-097), so R-075 is not met yet.
+  Decided: the owner, in chat on 2026-12-10 ("Yes, start T-52"; "Yes, run
+  the test").
 - Done: T-51, the drills (times UTC).
   - R-064, a hand change undone: a declared field of `probe`
     (`PLATFORM_ENVIRONMENT`) changed by hand at 17:54:15 was put back by
