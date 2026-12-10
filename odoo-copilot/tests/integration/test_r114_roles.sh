@@ -9,7 +9,9 @@ set -eu
 
 fixture=portfolio-t03-$$
 odoo_image=docker.io/library/odoo:20.0@sha256:e5237d11009d07400a451d4365ace39a6a3dec78d97a4d6ba10fa94ade893548
-postgres_image=docker.io/library/postgres:16-alpine@sha256:f2f98726820d0342055351c6e9d36e705f5bfffb3dd53ff556325114b08afb6d
+# The image C-008 names for the cluster (platform OQ-090): Postgres 16.16
+# with pgvector 0.8.7.
+postgres_image=docker.io/pgvector/pgvector:0.8.7-pg16@sha256:484e838076e04939d27d3e176e91c86eea96236126023be8d3059761122e579f
 
 cleanup() {
     docker rm -fv "$fixture-db" "$fixture-init" "$fixture-odoo" >/dev/null 2>&1 || :
