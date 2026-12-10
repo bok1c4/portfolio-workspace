@@ -4,6 +4,11 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-10
 
+- Changed: `bootstrap/k3s.md` gains "Where it runs": what the
+  cluster's node needs (starts on boot, a stable address, outbound
+  internet, nothing inbound), after the owner decided where it runs, in
+  chat (OQ-091). Nothing about the machine is written (R-082).
+  Decided: the owner, in chat on 2026-12-10 ("yes").
 - Confirmed: a JSON-schema answer with an image, inside a question:
   the invoice page came back as plain JSON with every field right, for
   16 units (OQ-094, C009-6, confirm run 48444196362).

@@ -12,6 +12,16 @@ result. Nothing here describes the machine (R-082).
   (read 2026-12-09). The installer itself checks the k3s binary against
   the release's checksums.
 
+## Where it runs
+
+Every command below runs on the cluster's node, which the owner prepares
+beforehand; how is not written here (R-082). What the node needs:
+
+- it starts by itself when the home server starts (R-063);
+- a stable address, because k3s keeps the node's address;
+- outbound internet, for images;
+- nothing inbound: visitors come only through the tunnel (R-071).
+
 ## Configuration
 
 Written before the install, at `/etc/rancher/k3s/config.yaml`:
@@ -63,8 +73,8 @@ Then `bootstrap/argocd/` (T-45).
 
 ## Rebuilding (R-068, drill T-51)
 
-**Owner**: `sudo /usr/local/bin/k3s-uninstall.sh` removes k3s and
-everything on the cluster. Then the steps above, Argo CD from
+**Owner**: `sudo /usr/local/bin/k3s-uninstall.sh` on the node removes
+k3s and everything on the cluster. Then the steps above, Argo CD from
 `bootstrap/argocd/`, the sealing key restored from its backup before the
 sealed secrets are applied (design, "A key on the cluster"), and
 `bootstrap/root.yaml`.
