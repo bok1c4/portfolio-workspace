@@ -4,6 +4,13 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-10
 
+- Added: design task T-01 (R-057, R-065), on the owner's "Start T-01": the
+  `doc_intake` package, `pyproject.toml`, `requirements-test.lock`,
+  `scripts/test.sh` and `platform.yaml` with `target: none`. Tests: the
+  package installs and imports; the description runs this folder's tests,
+  deploys nothing and asks for nothing that costs money; the package
+  depends only on platform's library; no model is called except through
+  it, and none is named.
 - Added: `docs/spec-amendments.md` with S-1, proposed for the owner: R-061
   keeps the values of an item whose draft outcome is not known until it is
   settled or 24 hours pass; C-007 read at version 1.0, the same text;
