@@ -87,6 +87,13 @@ keys:
     environment: development
     created: 2026-12-03
     used_in_dev_or_test: true
+  - name: GRAFANA_OTLP_AUTHORIZATION
+    identifier: "portfolio-dev-otlp-cluster"
+    provider: grafana
+    environment: development
+    created: 2026-12-10
+    used_in_dev_or_test: true
+    note: "The stage 2 cluster's own write token, held only as the sealed secret alloy-grafana (apps/alloy/sealed-grafana.yaml). Made because portfolio-dev-otlp's value cannot be read again; that one stays in GitHub's development environment."
   - name: COUNT_STORE_SECRET
     identifier: "counts-dev-secret"
     provider: cloudflare

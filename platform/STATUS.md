@@ -67,8 +67,8 @@ Application synced and alloy and cloudflared waiting for their sealed keys
 key is backed up (T-47). The domain is on Cloudflare (T-40); Zero Trust
 was skipped, not needed (T-41); the tunnel exists and its credentials are
 sealed (T-48). Both public addresses answer through the tunnel, and nothing else is
-public (T-49). alloy waits for a new Grafana development token, the
-owner's decision; then T-50 (telemetry).
+public (T-49). alloy's development token is sealed; next, T-50
+(telemetry in the store).
 The Odoo demo waits for C-008.
 
 ## Waits on the owner

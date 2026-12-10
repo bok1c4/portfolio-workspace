@@ -4,6 +4,15 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-10
 
+- Added: alloy's key, the sealed secret `alloy-grafana`
+  (`apps/alloy/sealed-grafana.yaml`), holding a new Grafana Cloud
+  development write token, `portfolio-dev-otlp-cluster`, in the key
+  record. The existing development token could not be read again, so
+  design decision (g)'s reuse became a token of the cluster's own; the
+  owner made it and typed it only at the sealing prompt. GitHub's
+  development token is unchanged.
+  Decided: the owner, in chat on 2026-12-10 (making a new token and
+  saving it; "what now?").
 - Done: T-49. `health.bok1c4.com` and `probe.bok1c4.com` answer through the
   tunnel (200; health reports probe ready). With cloudflared scaled to 0
   both stopped answering (502, then Cloudflare's 530), and Argo CD's
