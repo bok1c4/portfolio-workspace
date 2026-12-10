@@ -4,6 +4,14 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-10
 
+- Done: T-49. `health.bok1c4.com` and `probe.bok1c4.com` answer through the
+  tunnel (200; health reports probe ready). With cloudflared scaled to 0
+  both stopped answering (502, then Cloudflare's 530), and Argo CD's
+  self-heal brought it back: both answered 200 again 2.7 s after the
+  scale-down (R-071, R-072, R-074, R-076; a first look at R-064's drill).
+  Nothing else is public: every Service is ClusterIP, there is no
+  ingress or gateway, and no other name under the domain resolves.
+  Decided: the owner, in chat on 2026-12-10 ("Yes, finish T-49").
 - Done: T-40, the DNS move. `bok1c4.com` is on Cloudflare's Free plan
   with the registrar's records imported unchanged (the site's two records
   "DNS only"), and the nameservers changed at the registrar; Cloudflare
