@@ -46,10 +46,10 @@ def test_r057_nothing_is_asked_for_that_could_cost_money():
         assert field not in d
 
 
-def test_r057_r065_the_package_depends_only_on_platforms_library():
+def test_r057_r065_the_package_depends_only_on_platforms_library_and_pyyaml():
     # Each further package is added by the design task whose code needs it.
     project = tomllib.loads((PROJECT_DIR / "pyproject.toml").read_text(encoding="utf-8"))
-    assert project["project"]["dependencies"] == ["portfolio-platform"]
+    assert project["project"]["dependencies"] == ["portfolio-platform", "pyyaml"]
 
 
 def test_r065_the_description_names_no_model():

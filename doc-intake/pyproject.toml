@@ -13,8 +13,10 @@ license = { text = "MIT" }
 # C-009, rule C009-1), before this package is. scripts/test.sh does that.
 # Each further package is added by the design task whose code needs it,
 # together with a requirements.lock holding its exact version and hashes
-# (contract C-005, rule C005-10). Task T-01 needs none.
-dependencies = ["portfolio-platform"]
+# (contract C-005, rule C005-10). PyYAML reads the fixed set's manifest
+# (design task T-04); the eval harness's lock pins it, which is installed
+# first, so no requirements.lock is needed for it.
+dependencies = ["portfolio-platform", "pyyaml"]
 
 [project.optional-dependencies]
 # Exact versions, raised on purpose in a change of their own, here and in
