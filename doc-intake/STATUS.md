@@ -34,7 +34,7 @@ D-075); and C-007 and C-008 have files.
 "Approve the design"), with its six choices ("Yes, all six"). Before the
 build:
 
-- spec amendment S-1, for the owner: R-061 changed as the design says,
+- spec amendment S-1 (`docs/spec-amendments.md`, proposed 2026-12-10), for the owner: R-061 changed as the design says,
   the note that the spec reads C-007 version 1.0 once `odoo-copilot`'s
   pull request 358 is merged, and three passages made out of date by
   OQ-011, OQ-025 and OQ-026;
