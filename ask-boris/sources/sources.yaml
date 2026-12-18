@@ -15,7 +15,7 @@
 #
 # The other repositories and which of their files count are the owner's
 # (OQ-017, 2026-12-07; four more on 2026-12-07, site P-019; toy_store on
-# 2026-12-09, site P-022). The site reads
+# 2026-12-09, site P-022; scout on 2026-12-18, site P-023). The site reads
 # these `other_repository` entries to choose what it shows (C-015).
 # Not indexed: the Tokos repositories, and Fairphone
 # material of any kind (root rule 6).
@@ -87,3 +87,10 @@ sources:
     repository: bok1c4/toy_store
     commit: "d21f4924a99967acca250153571609ae418736df"
     include: ["README.md", "docs/API.md", "docs/DATABASE.md"]
+  # README only, at the owner's word on 2026-12-18 (site P-023; C-015): its
+  # docs/ folder holds screenshots and a mockup made from real candidate
+  # data, which are not indexed.
+  - kind: other_repository
+    repository: bok1c4/scout
+    commit: "097f88ed8b2db1d93c6efd8ed7903afa4defb9af"
+    include: ["README.md"]
