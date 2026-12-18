@@ -2,6 +2,20 @@
 
 Newest first. Format is described in ../shared/CONVENTIONS.md.
 
+## 2026-12-18
+
+- Added: bok1c4/scout, `README.md` only, at its head, 097f88e, at the
+  owner's word (site P-023, relayed by the coordinating session; the
+  owner approved naming micro1 on the portfolio, "Name micro1"). Its
+  other files (code, screenshots, a mockup on real candidate data) are
+  not indexed. The README was read first and holds nothing that should
+  not be published.
+  - The index version is written again: 2,692 passages, 12 new, about
+    421.5 units in all; `prepare.max_units` stays 650. No eval case
+    changes.
+  - `tests/test_pin_file.py`: the owner's list includes scout's README,
+    written first.
+
 ## 2026-12-09
 
 - Changed: three points from the coordinating session's review of T-22.
