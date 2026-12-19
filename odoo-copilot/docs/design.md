@@ -443,7 +443,7 @@ service, and R-114 governs the service (S-4).
 | C-001 | Consumer | `platform.yaml`: the test and eval commands, the memory budget. The cluster target, if `platform` adds it (OQ-090), for the backend and the index-build job |
 | C-002 | Consumer | Platform's Python telemetry helpers |
 | C-005 | Consumer | `evals/eval-set.yaml` and the entry points. Needs S-24 |
-| C-007 | Provider | The `c007` module; its file is in #326 |
+| C-007 | Provider | The `c007` module; its file is in #326. The fake (C007-20) is `odoo_copilot.c007.fake`, the same service over an in-memory database; `/mcp` serves it, with its start command, from T-11 |
 | C-008 | Provider | Its file is in #327; the reset job and the seed |
 | C-009 | Consumer | Every model and embedding call, by label in production |
 | C-010 | Through `evals` | Needs S-24's output shapes |
@@ -462,8 +462,8 @@ All of it is synthetic or Odoo's own published sample data (rule 6).
   | Table | Holds | Kept |
   | --- | --- | --- |
   | `reset_period` | id, database, reset id, start, end | 30 days |
-  | `audit_entry` | time, period, actor kind, action, model, record id, field names, decision, `written_values` (JSON, nullable) | 30 days; `written_values` set to null when its period ends |
-  | `c007_key` | idempotency key, content hash, result, period | until `di_demo`'s period ends |
+  | `audit_entry` | time, period, actor kind, action, model, record id, field names, decision, `written_values` (JSON, nullable), C-007's answer code | 30 days; `written_values` set to null when its period ends |
+  | `c007_key` | idempotency key, content hash, result, period (by the reset marker's value) | until `di_demo`'s period ends |
   | `index_entry` | kind (field or page), reference, text hash, text, vector(1024), index version | until replaced |
   | `daily_count` | date, name, value | 400 days |
 
