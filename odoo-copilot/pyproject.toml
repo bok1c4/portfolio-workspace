@@ -14,8 +14,17 @@ license = { text = "MIT" }
 # Each further package is added by the design task whose code needs it,
 # together with a requirements.lock holding its exact version and hashes
 # (contract C-005, rule C005-10). PyYAML reads doc-intake's data file and
-# psycopg is the reset command's Postgres driver (task T-03).
-dependencies = ["portfolio-platform", "psycopg", "psycopg-binary", "pyyaml"]
+# psycopg is the reset command's Postgres driver (task T-03). The MCP SDK,
+# Starlette and Uvicorn serve /mcp (task T-11).
+dependencies = [
+    "mcp",
+    "portfolio-platform",
+    "psycopg",
+    "psycopg-binary",
+    "pyyaml",
+    "starlette",
+    "uvicorn",
+]
 
 [project.optional-dependencies]
 # Exact versions, raised on purpose in a change of their own, here and in

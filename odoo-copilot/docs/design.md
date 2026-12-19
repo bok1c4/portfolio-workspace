@@ -133,6 +133,7 @@ is one replica (R-122).
 | `c007` | The five tools of C-007 for `doc-intake`'s key | R-080 to R-096 |
 | `http` | Starlette app: the chat API, `/mcp`, `/ready`, CORS for the chat app's origin, the visitor's address from `CF-Connecting-IP`. `/ready` reports each database's state; Odoo's own pod readiness is process-level only (C008-16) | R-044, R-072 to R-074, R-112, R-127 |
 | `keys` | Maps a bearer key's hash to a named consumer and the tools it may call | R-044, R-087 |
+| `mcpserver` | The tools `/mcp` lists and calls for each consumer, and the elicitation before a write; `http` serves it (T-11) | R-040, R-041, R-087 |
 | `telemetry` | Platform's helpers (C-002): a span per request, tool call and model call, with no text | R-128 |
 
 ### The chat app

@@ -37,12 +37,18 @@ retry with the same key returns the bill, with ``created: false``.
 ``intake_status`` answers Odoo reachable, the next nightly reset at 03:00
 UTC and no early reset. Keys live in memory until the process ends.
 
-It is served over MCP by the backend's ``/mcp`` (task T-11), which brings
-its start command; until then ``fake()`` is the Python entry point.
+Served over MCP (task T-11), the way the backend serves ``/mcp``, on
+loopback only and with no key::
+
+    python -m odoo_copilot.c007.fake --port 8077
+
+Its address is then ``http://127.0.0.1:8077/mcp``. In Python, ``fake()`` is
+the service and ``app(fake())`` the ASGI app.
 """
 
 from __future__ import annotations
 
+import argparse
 import copy
 import threading
 from datetime import UTC, datetime
@@ -236,4 +242,38 @@ def fake(**options: Any) -> FakeService:
     return FakeService(MemoryBackend(), MemoryKeys(), **options)
 
 
-__all__ = ["PERIOD_LIMIT", "fake", "FakeService", "MemoryBackend", "MemoryKeys"]
+def app(service: Service):
+    """The fake served at ``/mcp`` with no key, every call as ``doc-intake``
+    (C007-20)."""
+    from .. import http, mcpserver
+    from ..keys import INTAKE, Consumer
+
+    return http.app(mcpserver.build(intake=service), keys=None, open_as=Consumer(INTAKE))
+
+
+def parse_arguments(argv: list[str] | None = None) -> argparse.Namespace:
+    parser = argparse.ArgumentParser(
+        prog="python -m odoo_copilot.c007.fake",
+        description="C-007's fake MCP server, on 127.0.0.1, with no key (C007-20).",
+    )
+    parser.add_argument("--host", default="127.0.0.1", choices=["127.0.0.1"])
+    parser.add_argument("--port", type=int, default=8077)
+    return parser.parse_args(argv)
+
+
+def main(argv: list[str] | None = None) -> None:
+    import uvicorn
+
+    options = parse_arguments(argv)
+    service = fake()
+    try:
+        uvicorn.run(app(service), host=options.host, port=options.port, log_level="warning")
+    finally:
+        service.close()
+
+
+__all__ = ["PERIOD_LIMIT", "app", "fake", "FakeService", "MemoryBackend", "MemoryKeys", "main"]
+
+
+if __name__ == "__main__":
+    main()
