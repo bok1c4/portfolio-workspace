@@ -9,10 +9,13 @@ capacity:
   # R-069: the cluster's data on disk at or below this. Measured weekly by
   # Alloy; the check cannot see disk use, so it is not summed here.
   disk_total: 100Gi
-  # k3s itself and the workloads it bundles (CoreDNS, metrics-server,
-  # local-path storage), which this folder does not declare. A starting
-  # figure; corrected from the cluster's own measured use at T-53.
-  system_allowance: 1536Mi
+  # k3s itself, the workloads it bundles (CoreDNS, metrics-server,
+  # local-path storage) and the node's own system, which this folder does
+  # not declare. Corrected at T-53 from the cluster's measured use: the
+  # node's working set less the declared workloads peaked at 1,726 MiB in
+  # the first hours of metrics (a rebuild included), so 2 GiB, about 18%
+  # above it. Checked again against the weekly figures.
+  system_allowance: 2Gi
 
 # R-072: the only names the tunnel publishes, each leading to one service.
 # The routes in apps/cloudflared/config.yaml must list exactly these, in this

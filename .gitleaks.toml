@@ -25,3 +25,18 @@ regexTarget = "match"
 regexes = ['''sk-abcdefghijklmnop''']
 # Used in: platform/internal/keyrecord/keyrecord_test.go ("openai prefix").
 # Also named in the table of platform/docs/public-readiness-report.md.
+
+[[allowlists]]
+description = "Sealed secrets: kubeseal ciphertext, which only the cluster's sealing key opens (R-066)"
+regexes = ['''^Ag[A-Za-z0-9+/]{100,}={0,2}$''']
+# A SealedSecret's encryptedData is committed on purpose (design-stage-2,
+# "A key on the cluster"), and its long random-looking value trips the
+# generic-api-key rule. This allows a value only by its form: the whole
+# finding must be kubeseal's output (base64 starting "Ag", 100 characters
+# or more). A plain key, even inside a sealed file, does not have that form
+# and is still found.
+# Not limited to sealed files by path: gitleaks 8.30.1 ignores
+# `condition = "AND"` in this kind of allowlist, so a path there allowed
+# everything in the file (tested 2026-12-10: a test sk-or-v1- key in a
+# sealed-*.yaml file passed). Decided by the owner in chat on 2026-12-10
+# ("Ciphertext form only").

@@ -45,6 +45,10 @@
 #                        no longer in use. A replaced entry is kept as
 #                        history and is not checked as a live key.
 #   note                 optional free text. No values here either.
+
+# The cluster's sealing key (R-067): a backup exists, made 2026-12-10, kept
+# by the owner outside the cluster and the repository. Where is not written
+# here (OQ-089). A comment until the schema has a place for it.
 schema_version: 1
 production_only_providers: [railway, vercel]
 production_pending_providers: []
@@ -83,6 +87,13 @@ keys:
     environment: development
     created: 2026-12-03
     used_in_dev_or_test: true
+  - name: GRAFANA_OTLP_AUTHORIZATION
+    identifier: "portfolio-dev-otlp-cluster"
+    provider: grafana
+    environment: development
+    created: 2026-12-10
+    used_in_dev_or_test: true
+    note: "The stage 2 cluster's own write token, held only as the sealed secret alloy-grafana (apps/alloy/sealed-grafana.yaml). Made because portfolio-dev-otlp's value cannot be read again; that one stays in GitHub's development environment."
   - name: COUNT_STORE_SECRET
     identifier: "counts-dev-secret"
     provider: cloudflare

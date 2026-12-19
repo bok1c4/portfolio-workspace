@@ -60,7 +60,25 @@ Brief, spec (S-14) and design (`docs/design-stage-2.md`) approved on
 repository, then the setup on the home server from 2026-12-09 (Part C).
 T-33 to T-37 are written (the cluster folder, its checks in the gate, the
 health address, C-013 version 0.1, the `images` workflow); T-38 and T-39
-follow. No cluster exists yet. The Odoo demo waits for C-008.
+follow. Part C on 2026-12-10: capacity "fits" (T-43), k3s installed with
+one node Ready (T-44), Argo CD applying `cluster/apps/` with every
+Application synced and alloy and cloudflared waiting for their sealed keys
+(T-45), the sealing key's public half committed (T-46). The sealing
+key is backed up (T-47). The domain is on Cloudflare (T-40); Zero Trust
+was skipped, not needed (T-41); the tunnel exists and its credentials are
+sealed (T-48). Both public addresses answer through the tunnel, and nothing else is
+public (T-49). Telemetry reaches the store and a change to `probe` is
+served about 4.5 minutes after its merge (T-50). The drills passed
+(T-51): a hand change to a declared field undone in about 1 s, the node
+back by itself about 40 s after a restart, and a wipe and rebuild in
+2 min 38 s; a restart of the whole home server is still to be drilled.
+The reachability switch is on and its alert e-mail works, but GitHub
+does not run its schedule (T-52, OQ-097). The system allowance is
+set from measured use (T-53). Part C's setup is done. Left: OQ-096, the
+owner's; the reachability Worker (OQ-097), built (T-56, T-57) and waiting
+for its database and the owner's address (T-58); a restart of the whole home server, at its next
+restart; the weekly capacity figures; the Odoo demo with C-008 (T-54).
+The Odoo demo waits for C-008.
 
 ## Waits on the owner
 

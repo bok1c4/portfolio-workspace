@@ -4,6 +4,188 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-10
 
+- Added: T-56 and T-57, the reachability Worker (design-stage-2.md,
+  "Addition: reachability from a Cloudflare Worker", R-075, OQ-097).
+  `platform/reachability/`: a Worker on a 15-minute cron trigger that
+  checks the health address once per run, records each check in its own
+  D1 database, mails the owner at the second failed check in a row and
+  once when it answers again, while `ALERTS` is on (refined at review
+  from a retry inside the run, which a scheduled Worker should not wait
+  for), and answers `GET /month` for
+  the monthly record; 10 tests (`TestR075...`, `TestR026...`,
+  `TestR082...`) in Cloudflare's local runtime, run by
+  `scripts/test.sh`. The `cloudflare-reachability` job of `gate` deploys
+  it with the development deploy token (`deploy-reachability.sh`), and
+  deploys nothing while the database id is the placeholder; its checks
+  are `TestR075ReachabilityWorkerJob` and
+  `TestR075ReachabilityWorkflowIsByHandOnly`. `reachability.yml` keeps
+  only checks started by hand. Not deployed yet: the database and the
+  owner's address come with T-58, the owner's.
+- Proposed: a design addition for OQ-097, in design-stage-2.md,
+  "Addition: reachability from a Cloudflare Worker": a Worker on a
+  15-minute cron trigger checks the health address, records each check
+  in its own D1 database, mails the owner through Email Routing once on
+  going down and once on coming back, and answers each month's counts
+  for the monthly record; `reachability.yml` keeps only checks started
+  by hand. Tasks T-56 to T-60.
+  Decided: the owner, in chat on 2026-12-10 ("Yes, draft it"; then
+  "Approve, build it", with the sender `reachability@bok1c4.com` and
+  `reachability.yml` kept for checks by hand, as proposed).
+- Done: T-53. `cluster.yaml`'s system allowance goes from the starting
+  1,536 MiB to 2 GiB: the node's working set less the declared workloads
+  peaked at 1,726 MiB in the first hours of metrics, a rebuild included
+  (R-069). The traceability table now shows stage 2's requirements as
+  met, or partly met with what is left: R-063 (a whole-server restart),
+  R-064 (OQ-096), R-069 (the weekly figures) and R-075 (OQ-097).
+  OQ-097 gains how rarely GitHub ran the schedule.
+  Decided: the owner, in chat on 2026-12-10 ("Yes, do T-53").
+- Done in part: T-52. `PLATFORM_REACHABILITY_ENABLED` is on (18:14 UTC),
+  and a run started by hand passed. To see the alert, cloudflared was
+  stopped through the repository (PR 400; a stop by hand is undone by
+  Argo CD within a second): the health address went down at about 18:28,
+  a run started by hand at 19:08 failed twice 2 minutes apart, GitHub's
+  failure e-mail reached the owner, and cloudflared was restored (PR
+  401), the address answering again at 19:15. The outage lasted about 47
+  minutes, longer than planned, because GitHub started no scheduled run
+  at all (OQ-097), so R-075 is not met yet.
+  Decided: the owner, in chat on 2026-12-10 ("Yes, start T-52"; "Yes, run
+  the test").
+- Done: T-51, the drills (times UTC).
+  - R-064, a hand change undone: a declared field of `probe`
+    (`PLATFORM_ENVIRONMENT`) changed by hand at 17:54:15 was put back by
+    Argo CD's self-heal within about 1 s, `probe.bok1c4.com` answering
+    throughout. A setting added by hand that the repository never names
+    is not removed (OQ-096).
+  - R-063, a restart: the cluster's node was restarted at 17:57:41,
+    booted at 17:57:47, and with nothing started by hand every pod was
+    ready at 17:58:26 and the health address reported ready at
+    17:58:21: about 40 s against 10 minutes. A restart of the whole
+    home server, which also starts the node, is not yet drilled (the
+    owner's choice); it is done at the next restart the server needs.
+  - R-067 and R-068, a wipe and rebuild: from the uninstall at 18:02:15,
+    k3s reinstalled with `bootstrap/k3s.md`'s steps, the sealing key
+    restored from the owner's backup before anything else, Argo CD and
+    `root.yaml` applied; every Application synced and healthy and the
+    health address ready at 18:04:53, 2 min 38 s. The sealed secrets
+    opened with the restored key (cloudflared and alloy running, no 401),
+    and no new key was made. `k3s.md`'s rebuilding section now lists the
+    steps in the order used, with how the backup reaches the node.
+  The owner asked in chat for the steps marked Owner to be run for them.
+  Decided: the owner, in chat on 2026-12-10 ("Yes, start T-51"; "Yes, do
+  that"; "Yes, start drill C").
+- Added: OQ-096, for the owner: T-51's first drill found that Argo CD
+  undoes a hand change to a field the repository declares, but not a
+  setting added by hand that it never names (an extra environment
+  variable on `probe` stayed 12 minutes, the Application still Synced).
+  Proposed: R-064's second criterion narrowed to declared fields, the
+  limit written down. Nothing in SPEC.md changed. The added setting was
+  removed by hand, and the drill is re-run on a declared field.
+  Decided: the owner, in chat on 2026-12-10 ("Yes, do that").
+- Done: T-50. The cluster's telemetry reaches the store, labelled
+  cluster "home" and development: the workloads' logs (with namespace
+  and pod), the traces of `health` and `probe`, and, after the fix to
+  `instance` above, the use metrics of the node and of every pod and
+  container. Active series: 124, against R-038's 5,000 for the whole
+  workspace and the design's estimate of under 1,000. A change to
+  `probe` (PR 396, a README line moving its image tag) went from merge
+  at 17:23:02 to the new pod serving at 17:27:34 UTC: about 4.5 minutes,
+  against R-076's 30. Of that, the `images` workflow took 1 min 49 s
+  (tests, build and push, done 17:24:51), Argo CD picked up the commit
+  at 17:27:30, and the handover took 5 s, with `probe.bok1c4.com`
+  answering 200 at every check (R-070, R-076).
+  Decided: the owner, in chat on 2026-12-10 ("Yes, run it"; "Yes, merge
+  396").
+- Fixed: the cluster's use metrics never reached the store. alloy's
+  allow-list dropped the `instance` label, and its converter to OTLP
+  refuses every sample without it, so each kubelet scrape was marked
+  down. `instance` is now set to the fixed value `kubelet` instead, so
+  the node's address still never leaves the cluster (R-070, R-082).
+  Found at T-50, where logs and the services' traces were already
+  arriving, labelled cluster "home" and development.
+- Fixed: alloy's sealed Grafana key. The first sealing held the
+  authorization in a form Grafana refused (HTTP 401 on every export). It
+  was sealed again from the owner's own header line, parsed on the
+  cluster's node, and sealed only after a test request was accepted (HTTP
+  204). No value was shown to a session.
+- Added: alloy's key, the sealed secret `alloy-grafana`
+  (`apps/alloy/sealed-grafana.yaml`), holding a new Grafana Cloud
+  development write token, `portfolio-dev-otlp-cluster`, in the key
+  record. The existing development token could not be read again, so
+  design decision (g)'s reuse became a token of the cluster's own; the
+  owner made it and typed it only at the sealing prompt. GitHub's
+  development token is unchanged.
+  Decided: the owner, in chat on 2026-12-10 (making a new token and
+  saving it; "what now?").
+- Done: T-49. `health.bok1c4.com` and `probe.bok1c4.com` answer through the
+  tunnel (200; health reports probe ready). With cloudflared scaled to 0
+  both stopped answering (502, then Cloudflare's 530), and Argo CD's
+  self-heal brought it back: both answered 200 again 2.7 s after the
+  scale-down (R-071, R-072, R-074, R-076; a first look at R-064's drill).
+  Nothing else is public: every Service is ClusterIP, there is no
+  ingress or gateway, and no other name under the domain resolves.
+  Decided: the owner, in chat on 2026-12-10 ("Yes, finish T-49").
+- Done: T-40, the DNS move. `bok1c4.com` is on Cloudflare's Free plan
+  with the registrar's records imported unchanged (the site's two records
+  "DNS only"), and the nameservers changed at the registrar; Cloudflare
+  shows the domain active and the site answered throughout. The
+  registrar forwarded no mail (no forwarder was set), so Email Routing
+  forwards the domain's mail to the owner's own address (decision (i) as
+  the owner chose it); the registrar's unused mail records were replaced
+  by Cloudflare's. A test message reached Email Routing and was
+  forwarded.
+  Decided: the owner, in chat on 2026-12-10 ("Yes, start T-40"; the
+  forwarding address chosen in chat; "Yes, switch them").
+- Skipped: T-41, Cloudflare Zero Trust. Its Free plan asked for a payment
+  method, so it stopped there (R-080). The tunnel did not need it: T-48's
+  login, tunnel creation and routes all worked without a Zero Trust team.
+  Decided: the owner, in chat on 2026-12-10 ("Yes, skip it").
+- Added: T-48, the locally managed tunnel `portfolio-home`
+  (9997cc24-b508-4910-b7b0-c0db5924654a) with `health.bok1c4.com` and
+  `probe.bok1c4.com` routed to it, created with cloudflared 2026.12.0;
+  its credentials sealed with kubeseal 0.41.2 as
+  `apps/cloudflared/sealed-credentials.yaml`, and its ID in
+  `apps/cloudflared/config.yaml`. The Grafana development token was not
+  sealed: it is not kept anywhere the owner can read it again, so alloy
+  waits for a new token, the owner's decision.
+- Done: T-47, the sealing key backed up on 2026-12-10, outside the
+  cluster and the repository; the cluster keeps no copy. The key record
+  says only that and the date (R-067, OQ-089); where it is kept is not
+  written. The steps were run at the owner's request in chat.
+  Decided: the owner, in chat on 2026-12-10 ("Yes, start T-47"; "Yes, I
+  allowed it").
+- Fixed on the cluster: the argocd Application's sync from before PR 387
+  kept retrying client-side and failing on the ApplicationSet CRD's
+  annotation; it was ended once by hand (terminated, as `argocd app
+  terminate-op` does). The argocd Application is synced and healthy at
+  b766489 with `ServerSideApply=true`. A server-side sync of that CRD is
+  not proven yet: none has run, because nothing has changed since.
+  Decided: the owner, in chat on 2026-12-10 ("Yes, end it").
+- Done: T-43 again, after room was freed: memory "fits", disk "fits"
+  (OQ-091). The figures stay in chat (R-082).
+- Done: T-44, k3s v1.37.3+k3s1 installed with `bootstrap/k3s.md`'s
+  configuration, the installer's SHA-256 checked first: one node, Ready;
+  traefik and servicelb absent; secrets encryption on; the admin file
+  readable by the owner's user only. The steps marked Owner were run at
+  the owner's request in chat on 2026-12-10.
+  Decided: the owner, in chat on 2026-12-10 ("Yes, start T-44").
+- Done: T-45, Argo CD v3.6.4 from `bootstrap/argocd/` (vendored files
+  checked against `vendor.sha256`) and `bootstrap/root.yaml`, from main at
+  82de503. root, argocd, sealed-secrets, health and probe are synced and
+  healthy; alloy and cloudflared are synced and wait for their sealed keys
+  (T-48). Memory "fits".
+  Decided: the owner, in chat on 2026-12-10 ("Yes, start T-45").
+- Fixed: `bootstrap/argocd/kustomization.yaml` says to install with
+  `kubectl apply -k --server-side --force-conflicts`: a client-side apply
+  is refused, because the ApplicationSet CRD is too large for the
+  last-applied annotation (seen in T-45). `apps/argocd.yaml` gains
+  `ServerSideApply=true`, so Argo CD's own syncs of that CRD are not
+  refused the same way when it changes.
+- Added: T-46, `cluster/sealed-secrets-cert.pem`, the sealing key's public
+  half, read from the controller's own `/v1/cert.pem` without reading any
+  Secret (SHA-256 fingerprint 3A:CA:DE:BE:...:B1:34:3F:EC, valid to
+  2036-12-07). Key renewal is off (`--key-renew-period=0`) and the cluster
+  has one sealing key (R-066). T-47, its backup, is the owner's.
+  Decided: the owner, in chat on 2026-12-10 ("yes").
 - Changed: `bootstrap/k3s.md` gains "Where it runs": what the
   cluster's node needs (starts on boot, a stable address, outbound
   internet, nothing inbound), after the owner decided where it runs, in

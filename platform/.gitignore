@@ -1,3 +1,7 @@
 # Python bytecode caches, made when the setup script or tests run.
 __pycache__/
 *.pyc
+
+# The sealing key's public half (design-stage-2, T-46): a certificate, not a
+# secret. Only this one file; every other .pem stays ignored.
+!cluster/sealed-secrets-cert.pem

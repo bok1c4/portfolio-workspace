@@ -12,6 +12,10 @@
 - Amended: 2026-12-10, after T-43 (OQ-091): the owner decided where the
   node runs; that stays in chat (R-082). `bootstrap/k3s.md` says what
   the node needs.
+- Addition 2026-12-10: "Addition: reachability from a Cloudflare Worker"
+  below, replacing decision (h) for OQ-097, written at the owner's word
+  in chat ("Yes, draft it") and approved by the owner in chat the same
+  day ("Approve, build it"), with the three choices as proposed.
 
 This file says how the cluster is built and run. Like every file in this
 repository it says nothing about the home server itself: no hardware, no
@@ -61,7 +65,7 @@ Decided by the owner on 2026-12-08 as proposed, all nine (OQ-082).
 | (e) | Public addresses | `health.bok1c4.com` (R-074) and `probe.bok1c4.com` (R-076). One level under the domain, because Cloudflare's free certificate covers `*.bok1c4.com` and not deeper names. Odoo's address comes with C-008 |
 | (f) | The sealing key's renewal | Turned off: one key for the life of the cluster, so one backup stays good. The key is replaced at go-live, when every sealed key is replaced anyway (R-081) |
 | (g) | Which Grafana key the cluster uses before go-live | The existing development token that already writes telemetry (R-081: development until go-live), so no new key is made now. It is listed in the key record as also held by the cluster |
-| (h) | How reachability is recorded and the owner told | A scheduled GitHub Actions workflow, as D-032 already does for Railway. Each run checks once and, if that fails, again 2 minutes later; the run fails only when both fail, and GitHub's own e-mail for a failed scheduled run tells the owner. A run's result is its record: the month's reachability is the share of successful runs, read from GitHub's API by the monthly record. This reads "two checks in a row" of R-075 as a check and its retry 2 minutes later, so an outage is reported within about 17 minutes instead of 30 |
+| (h) | How reachability is recorded and the owner told | Replaced on 2026-12-10 by "Addition: reachability from a Cloudflare Worker" (OQ-097), because GitHub did not run the schedule. As first decided: a scheduled GitHub Actions workflow, as D-032 already does for Railway. Each run checks once and, if that fails, again 2 minutes later; the run fails only when both fail, and GitHub's own e-mail for a failed scheduled run tells the owner. A run's result is its record: the month's reachability is the share of successful runs, read from GitHub's API by the monthly record. This reads "two checks in a row" of R-075 as a check and its retry 2 minutes later, so an outage is reported within about 17 minutes instead of 30 |
 | (i) | The domain's mail after the move | Cloudflare Email Routing, free, forwarding to the same destination the registrar forwards to today; set up before the nameservers change (R-073). The owner knows the destination; it is never written here |
 
 ## Components
@@ -382,6 +386,106 @@ once C-008 exists.
 | A component's upstream manifest changes memory needs | Limits are ours, set in our values; the check refuses a container without them |
 | Scheduled GitHub runs delayed or skipped | Accepted; a missing run is not counted as a check |
 | GitHub stops scheduled workflows in a repository with no activity for 60 days | Not expected while work goes on; noted in the owner's checklist |
+
+
+## Addition: reachability from a Cloudflare Worker (R-075, OQ-097)
+
+Approved 2026-12-10 by the owner in chat ("Approve, build it"), with the three choices of "What the owner decides" as proposed. R-075 is unchanged. Refined at review before merge, the same day: one try per check and the alert at the second failed check in a row, instead of a retry inside the run (see "What it is").
+
+### Why
+
+Decision (h) chose a scheduled GitHub Actions workflow. At T-52 its alert
+worked when started by hand, but GitHub did not run the schedule: one
+scheduled start in the 40 hours after the workflow reached `main`, and
+none in the hours after the switch was turned on (OQ-097). R-075 asks for
+a check every 15 minutes and an alert the same hour, "by a means that
+needs no new account", which rules out an outside monitor. Cloudflare's
+cron triggers run on time, on the account already in use, at no cost.
+
+### What it is
+
+One Worker, `reachability`, in `platform/reachability/` (TypeScript, as
+the count store Worker), with:
+
+- **A cron trigger every 15 minutes.** Each run asks
+  `https://health.bok1c4.com/` once, with a 5-second limit, and checks
+  C-013's JSON (`version` 1, `demos` an object). One run is one check; no
+  run waits. R-075's "two checks in a row" is read literally: the owner is
+  told when two consecutive checks fail, so at most about 30 minutes after
+  an outage begins, within the hour. (Decision (h)'s try and retry 2
+  minutes later worked around GitHub's schedule and is not needed here;
+  it would also have made each run wait, which a scheduled Worker on the
+  free plan should not rely on.)
+- **A D1 database, `reachability`,** with two tables: one row per check
+  (the time, reachable or not, the HTTP status or the error kind), about
+  3,000 rows a month, far inside D1's free plan; and one row of state:
+  what the owner was last told, since when, and how many checks in a row
+  have failed.
+- **Mail through Email Routing.** The Worker's `send_email` binding sends
+  from `reachability@bok1c4.com` to the owner's verified address. The
+  address is a Worker secret (`ALERT_TO`) that the owner sets, so it is
+  never written in the repository (R-082): the binding is declared in
+  `wrangler.toml` with no destination address, and a test fails if that
+  file names any address but the sender. One mail at the second failed
+  check in a row while the state was "up", and one when it is reachable
+  again; nothing in between, so a long outage sends two mails,
+  not one every 15 minutes. The mail says only the time, the state and
+  how long it lasted: nothing about the home server.
+- **A read address for the record,** `GET /month?m=YYYY-MM`, answering
+  the month's count of checks and of reachable ones as JSON. It is
+  read-only, answers counts only, and is cached for 5 minutes, so it
+  cannot be used to load the database; it holds no secret and nothing
+  about the server; the monthly record (R-030) reads
+  it to compute the month's share, and G-6 may publish it.
+- **The switch.** The Worker checks and records always, but mails only
+  while its variable `ALERTS` is `on`, set in `wrangler.toml` (so turning
+  it on or off is a pull request).
+
+It wakes no Railway service (R-026): it calls only the health address.
+
+### Deploy and keys
+
+- Deployed by a new `gate` job, `cloudflare-reachability`, on a push to
+  `main` that changes `platform/reachability/`, with the same Cloudflare
+  deploy token as `cloudflare-dev` (the development key, R-081), and run
+  only behind `PLATFORM_REACHABILITY_ENABLED`, which is on already. It
+  creates the tables from `platform/reachability/schema.sql`, as the
+  count store's job does. Whether that token may also create the D1
+  database and use Email Routing's binding is checked when it is built;
+  if not, the owner creates the database by hand (one step) or widens the
+  token, the owner's decision at the time.
+- The job is one of the needs of `gate`, which accepts each need as
+  succeeded or skipped: on pull requests and on pushes that do not touch
+  `platform/reachability/` it is skipped and `gate` passes. On a push to
+  `main` that does touch it, a failed Worker deploy fails `gate` for that
+  commit, which also holds back a deploy waiting on the same commit's
+  checks. That is accepted: such commits are platform's own.
+- The only secret is `ALERT_TO`, set once by the owner in Cloudflare's
+  dashboard (typed by the owner, never seen by a session).
+
+### What happens to the GitHub workflow
+
+`reachability.yml` keeps only `workflow_dispatch`: a check anyone with
+access can start by hand. Its schedule is removed, so a delayed or missing
+GitHub run never looks like a check. The monthly record reads the Worker,
+not GitHub's runs.
+
+### Tasks
+
+| Task | What | Proves | Who |
+| --- | --- | --- | --- |
+| T-56 | The Worker, its schema and its tests (`TestR075...` in vitest): each check is one try, recorded; one failure alone sends no mail; one mail at the second failure in a row and one when it answers again, none while the state holds; no mail while `ALERTS` is not `on`; `/month` counts; nothing but the health address is requested | R-075, R-026, R-082 | session |
+| T-57 | The `cloudflare-reachability` job in `gate`, its test in `internal/gateworkflow`, and `reachability.yml` reduced to `workflow_dispatch` | R-075 | session |
+| T-58 | The owner sets `ALERT_TO`; the D1 database exists; the key record notes the Worker uses the development deploy token | R-075, R-081 | **Owner** for the secret (and the database, if the token cannot) |
+| T-59 | Drill: stop cloudflared through a pull request, receive one "down" mail within the hour and one "up" mail after the restore, and no others; checks recorded every 15 minutes | R-075 | **Owner** confirms the mails; session checks the records |
+| T-60 | The monthly record reads `/month` | R-075, R-030 | session |
+
+### What the owner decides
+
+1. Approve this addition in place of decision (h), or keep (h).
+2. The sender name `reachability@bok1c4.com` (any name on the domain
+   works with Email Routing).
+3. Keep `reachability.yml` for checks by hand (proposed), or remove it.
 
 ## Open questions
 

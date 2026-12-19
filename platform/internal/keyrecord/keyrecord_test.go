@@ -96,9 +96,11 @@ func TestR039CommittedRecordPasses(t *testing.T) {
 	// 2026-12-09: ask-boris's two production database addresses, and new
 	// Grafana write and count store values so Railway could hold the same
 	// ones (the old two kept as replaced history). With those addresses Neon
-	// has production keys and leaves the pending list.
-	if dev != 9 || prod != 19 {
-		t.Errorf("committed record lists %d development and %d production keys, want 9 and 19", dev, prod)
+	// has production keys and leaves the pending list. 10 development keys
+	// since 2026-12-10: the stage 2 cluster's own Grafana write token,
+	// GRAFANA_OTLP_AUTHORIZATION, held only as a sealed secret.
+	if dev != 10 || prod != 19 {
+		t.Errorf("committed record lists %d development and %d production keys, want 10 and 19", dev, prod)
 	}
 	if len(r.ProductionPendingProviders) != 0 {
 		t.Errorf("production_pending_providers = %v, want none", r.ProductionPendingProviders)

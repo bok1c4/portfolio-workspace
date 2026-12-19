@@ -1923,25 +1923,25 @@ No test exists yet: nothing may be written before the design is approved.
 | R-061 The databases cost nothing, and their use is measured | `TestR061...` in `internal/neonusage` and `cmd/platformctl` (`platformctl database usage`), on recorded answers of Neon's API | Partly: the reading, the pace warning, the half-of-a-limit warning and the size guard are tested offline. Read once against Neon on 2026-12-06 with the development key (`confirm` run 47713194709), within every limit; the daily job is built and off until the owner turns daily checks on; the two figures in the monthly record are not built |
 | R-062 A database does not keep a service awake | Not yet written | Not started |
 | R-084 A project's data is purged daily in production | `TestR084DailyPurgeRunsTheAgreedCommandWithOneKey` and `TestR026DailyWorkflowKeepsItsKeyToOneStep` in `internal/gateworkflow` (the job `question-log-purge` in `daily.yml`, T-55) | Partly: the job is built and its workflow tested; its switch is off, so it has not run; the first run on `main` checks the rest |
-| R-063 One cluster that recovers on its own | Not yet written | Not started |
-| R-064 What runs is what `main` says | `TestR064...` in `internal/clustercheck` (every Application follows `main` of this repository, with prune and self-heal) | Partly: checked in the gate; applying, undoing and removing wait for T-45 and T-51 |
+| R-063 One cluster that recovers on its own | Drill T-51 (CHANGELOG 2026-12-10) | Met for the node: back by itself about 40 s after a restart. A restart of the whole home server is still to be drilled |
+| R-064 What runs is what `main` says | `TestR064...` in `internal/clustercheck` (every Application follows `main` of this repository, with prune and self-heal); drills T-49, T-51 | Met for declared fields: a merged change applied (T-50), a hand change to a declared field undone in about 1 s (T-51). A setting added by hand that the declaration does not name is not removed (OQ-096, the owner's) |
 | R-065 The declared state is checked before it is merged | `TestR065...`, `TestR076...` in `internal/clustercheck`; `platformctl cluster check` in the gate's `checks` job | Tests written and passing; the check passes on `platform/cluster/` as it is (1,504 MiB of limits in workloads) |
-| R-066 Keys are sealed in the repository | Not yet written | Not started |
-| R-067 The sealing key is backed up, and a restore works | Not yet written | Not started |
-| R-068 The cluster can be rebuilt from the repository | Not yet written | Not started |
-| R-069 The cluster stays within its capacity | `TestR069...` in `internal/clustercheck`; the sum in `platformctl cluster check` | Partly: the sum is tested and checked in the gate; the capacity check of T-43 and the weekly figures wait for the cluster |
-| R-070 The cluster's telemetry goes to the one store | Not yet written | Not started |
-| R-071 Reached only through the tunnel | Not yet written | Not started |
-| R-072 Only declared public addresses, and nothing for administration | `TestR072...` in `internal/clustercheck` (routes against `cluster.yaml`) | Partly: the routes are checked in the gate; that nothing else is reachable waits for T-49 |
-| R-073 The DNS move keeps the site and the mail working | Not yet written | Not started |
-| R-074 A health address for the site | `TestR074...`, `TestR082AnswerNamesNoAddress` in `cmd/health`; C-013 version 0.1 | Partly: the service is tested; its public address waits for T-48 and T-49 |
-| R-075 Reachability is measured, and the owner is told | Not yet written | Not started |
-| R-076 A sample service proves the path | `TestR076...` in `internal/clustercheck`; the `images` workflow | Partly: tags and their check are tested; the first push and a served change wait for T-42 and T-50 |
+| R-066 Keys are sealed in the repository | `sealed-secrets-cert.pem`; the sealed secrets in `apps/cloudflared/` and `apps/alloy/`; the key scan's ciphertext allowance in `.gitleaks.toml` | Met: both keys sealed and opened on the cluster (T-46, T-48) |
+| R-067 The sealing key is backed up, and a restore works | Drill T-51; the key record's note | Met: backed up (T-47), restored to a rebuilt cluster, and both sealed secrets opened (T-51) |
+| R-068 The cluster can be rebuilt from the repository | Drill T-51; `bootstrap/k3s.md` "Rebuilding" | Met: rebuilt in 2 min 38 s from the written steps (T-51) |
+| R-069 The cluster stays within its capacity | `TestR069...` in `internal/clustercheck`; the sum in `platformctl cluster check`; the system allowance from measured use (T-53) | Partly: the sum is tested and checked in the gate, the capacity check of T-43 answered "fits", and the allowance is set from use measured at T-50 (T-53); the weekly figures are not yet recorded |
+| R-070 The cluster's telemetry goes to the one store | Check T-50 in the store | Met: logs, traces and use metrics arrive labelled; 124 active series (T-50) |
+| R-071 Reached only through the tunnel | Check T-49 | Met: both addresses answer through the tunnel and stop when it stops; no other Service type, no ingress (T-49) |
+| R-072 Only declared public addresses, and nothing for administration | `TestR072...` in `internal/clustercheck` (routes against `cluster.yaml`); check T-49 | Met: routes checked in the gate; no other name resolves, the cluster's API and Argo CD have no address (T-49) |
+| R-073 The DNS move keeps the site and the mail working | Check T-40 | Met: the site answered throughout, and mail reaches the owner through Email Routing (T-40) |
+| R-074 A health address for the site | `TestR074...`, `TestR082AnswerNamesNoAddress` in `cmd/health`; C-013 version 0.1; check T-49 | Met: `health.bok1c4.com` answers C-013's JSON (T-49) |
+| R-075 Reachability is measured, and the owner is told | `.github/workflows/reachability.yml`; check T-52 | Partly: the switch is on and a failed check e-mails the owner (T-52), but GitHub does not run the schedule (OQ-097, the owner's) |
+| R-076 A sample service proves the path | `TestR076...` in `internal/clustercheck`; the `images` workflow; check T-50 | Met: a change to `probe` served about 4.5 minutes after its merge (T-50) |
 | R-077 The Odoo demo from its definition | Not yet written | Not started |
 | R-078 One Odoo database per project | Not yet written | Not started |
 | R-079 The Odoo data is rebuilt, not backed up, and its manager is never public | Not yet written | Not started |
-| R-080 Stage 2 costs nothing | Not yet written | Not started |
-| R-081 The cluster's keys | Not yet written | Not started |
+| R-080 Stage 2 costs nothing | The free plans used; T-41 | Met so far: every service on a free plan; Zero Trust, which asked for a payment method, was skipped (T-41) |
+| R-081 The cluster's keys | The key record's development entries; the sealed secrets | Met for development: the cluster holds its own development Grafana token and the tunnel's credentials; replaced at go-live |
 | R-082 Nothing about the home server is published | `TestR082...` in `internal/addressscan` and `cmd/health`; `platformctl addresses scan` in the gate's `checks` job | Partly: the scan and the health answer are tested; published numbers come with G-6 |
 
 ## Open questions

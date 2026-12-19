@@ -20,7 +20,7 @@ spec:
         seccompProfile: {type: RuntimeDefault}
       containers:
         - name: probe
-          image: ghcr.io/bok1c4/portfolio-probe:tree-a85849ba7c5daf77
+          image: ghcr.io/bok1c4/portfolio-probe:tree-63d78812c20d6005
           env:
             - {name: PORT, value: "8080"}
             # R-081, R-012: development until go-live.
