@@ -4,6 +4,16 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-19
 
+- Added: T-11, `/mcp` over MCP's Streamable HTTP transport (Python MCP SDK
+  2.3.0, with Starlette and Uvicorn, hash-locked in `requirements.lock`).
+  `odoo_copilot.keys` maps a bearer key's SHA-256 (`MCP_KEY_SHA256_<NAME>`)
+  to a named consumer; a request without a known key is answered 401 before
+  any tool runs (R-044). `odoo_copilot.mcpserver` lists and runs the read
+  tools for MCP clients (R-040); the proposal tools only when write tools
+  are on, carried out only after the user accepts an MCP elicitation
+  (R-041, R-011, R-012); and only C-007's five tools for `doc-intake`'s key
+  (R-087). `python -m odoo_copilot.c007.fake` serves C-007's fake on
+  loopback with no key (C007-20; OQ-044). OQ-044 and OQ-045 raised.
 - Changed: T-10's pull request brought up to date with `main`; STATUS.md
   corrected: T-01 to T-05 and T-07 to T-09 are merged.
 

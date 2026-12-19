@@ -195,6 +195,12 @@ owner's.
     - A separate key with system rights for the index-build job adds a powerful key to hold.
   - **Changes if approved:** design.md's line for R-030 to R-034 says "structure from `fields_get` over the models in scope". The spec is unchanged.
   - **Status:** approved by the owner, 2026-12-10, in this project's chat ("Approve"). The design line is changed in T-04's pull request.
+- **OQ-044** (2026-12-19) C-007's pending point (b), the fake's location and start command (C007-20), raised with T-11.
+  Proposed answer, for `doc-intake` and the owner to agree before C-007's file is changed: the fake is `odoo_copilot.c007.fake` in this folder, started with `python -m odoo_copilot.c007.fake --port 8077` after `scripts/test.sh`'s install, and served at `http://127.0.0.1:8077/mcp` over the same MCP transport as the backend, with no key. It binds to 127.0.0.1 only. T-11's pull request adds it; C-007's text is unchanged until both projects agree.
+- **OQ-045** (2026-12-19) C007-1 says "No session is kept between calls, and none is needed". Raised with T-11.
+  ADR-0002 has an MCP client approve a write through an MCP elicitation. The Python MCP SDK sends an elicitation only within an MCP session: its stateless mode has no back-channel, so the elicitation fails (checked on 2026-12-19 with SDK 2.3.0). T-11 therefore keeps MCP sessions in the backend's memory (one replica, R-122). For `doc-intake` nothing changes in practice: a client may still initialize, call one tool and end, and a client that initializes again is served (T-11's test `test_c007_1_a_client_may_initialize_call_one_tool_and_end`). The server does keep a session id until the client ends it or it idles out.
+  Proposed wording for C007-1, for `doc-intake` and the owner: "A call may stand alone: a client that slept may initialize, call one tool and end. The client needs to keep no session between calls; the server may hold one in memory while the client uses it." No behaviour of the contract changes.
+
 ## Resolved
 
 - **OQ-001** (raised 2026-12-03, resolved 2026-12-09) What are the non-goals of this project? None were stated at initialization.

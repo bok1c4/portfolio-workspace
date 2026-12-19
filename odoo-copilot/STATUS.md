@@ -152,8 +152,19 @@ from them is one-time evidence, recorded here with the image's digest.
   the C-007 key reaching only these tools (R-087); and the audit recorder
   and `observe` passed in. The early reset in `intake_status` comes with
   T-14.
-- **T-11 and T-12** follow, each in its own pull request, at the owner's
-  word on 2026-12-19 ("Start the session"). T-12, the import assistant
+- **T-11** (2026-12-19), `/mcp`, `keys` and `mcpserver`, is in its pull
+  request, on top of T-10's. It serves the read tools to any MCP client with
+  a known key (R-040), the proposal tools only when write tools are turned
+  on, with an MCP elicitation before the write (R-041, ADR-0002), and
+  C-007's five tools to `doc-intake`'s key only (R-087). A call without a
+  known key is refused before any tool runs (R-044). C-007's fake now has a
+  start command (OQ-044). MCP sessions are kept in memory, since the SDK
+  elicits only within a session (OQ-045). Left for later: the backend's own
+  start program, `/ready` and telemetry (T-15); the chat API and its
+  approval route (T-13, or T-12 for the import); `docs_search` over MCP,
+  once the docs index is built (T-15).
+- **T-12** follows, in its own pull request, at the owner's
+  word on 2026-12-19 ("Start the session"). The import assistant
   (G-3), is the owner's priority: it is to be shown on the portfolio site as
   a recorded run on a synthetic file only.
 - **T-04, T-05, T-07, T-08 and T-09** are merged (pull requests 372, 375,
