@@ -2,6 +2,11 @@
 
 Newest first. Format is described in ../shared/CONVENTIONS.md.
 
+## 2026-12-19
+
+- Changed: T-10's pull request brought up to date with `main`; STATUS.md
+  corrected: T-01 to T-05 and T-07 to T-09 are merged.
+
 ## 2026-12-10
 
 - Added: T-10, `odoo_copilot.c007`, C-007's five tools for `doc-intake`
