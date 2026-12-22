@@ -2091,3 +2091,31 @@ and platform's daily purge runs (C-011, rule C011-23).
 
 It changes docs/design.md, "The release command", step 7. No requirement,
 eval case or threshold changes.
+
+## S-75: the service is retired
+
+Proposed 2026-12-22, in the pull request that applies it; it is approved
+when the owner approves that pull request's text in chat. From D-078: the
+owner had the service shut down once the portfolio stopped calling it
+(site S-20). The owner confirmed deleting it in chat on 2026-12-22 ("Obriši
+i pripremi PR").
+
+Done on Railway the same day, before this change: the service `api`, its
+address, its deploy history and the keys set on it were deleted. The
+production database, the code, the eval set and the published results were
+not touched.
+
+1. **Description.** `platform.yaml` has the target `none` (C-001). It names
+   no memory budget, keys, build paths or release command, which that
+   target refuses, and no eval command, because no deploy depends on the
+   result and each run uses the day's model allowance.
+2. **R-025** (the gate): the description names the test command and says
+   that nothing is deployed. Its criteria on the eval command and on a
+   failed run apply again if the service is ever deployed.
+3. **R-023** (memory) and **R-024** (sleeps when idle) apply to a deployed
+   service, so they are not in force while there is none. The tests of
+   R-024 stay, since they prove the code.
+4. Every other requirement describes the code as built and is unchanged.
+
+To bring it back: restore the earlier `platform.yaml`, create the Railway
+service from platform's plan and set its keys again.

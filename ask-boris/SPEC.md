@@ -55,7 +55,8 @@
   deletes an entry on request. It changes R-048; 2026-12-09, change S-73,
   approved by the owner in chat: the purge removes entries 12 days old,
   not 13, so a daily run a day late still keeps the 14 days. It changes
-  R-048's purge criterion
+  R-048's purge criterion; 2026-12-22, change S-75, proposed: the service
+  is retired and not deployed (D-078). It changes R-023 to R-025
 
 Approved by the owner in chat on 2026-12-04. The approval covers the
 starting values and the points marked "proposed here", listed at the end.
@@ -636,6 +637,7 @@ own.
 - Starting value: 256 MB, half of what all Railway services may use
   together (C-001). Depends on OQ-025: `platform` has not agreed the figure
   and nothing is measured (S-10).
+- **Changed by S-75** (docs/spec-amendments.md): not in force while nothing is deployed.
 
 ## Safety and data requirements
 
@@ -865,6 +867,7 @@ own.
   `platform` adds a time limit to its library's calls, the exception for a
   forced response can be withdrawn.
 - Verified by: test
+- **Changed by S-75** (docs/spec-amendments.md): not in force while nothing is deployed; its tests stay.
 
 ### R-025: The gate
 
@@ -879,6 +882,7 @@ own.
     or 5 fallback requests, or did not finish, when the gate reads it, then
     the command's exit status is a failure.
 - Verified by: test
+- **Changed by S-75** (docs/spec-amendments.md): the description names the test command and the target `none`; the criteria on the eval command and a failed run apply again if the service is deployed.
 
 ### R-039: Production on the fixed checks, with what they do not measure disclosed
 
@@ -1351,9 +1355,9 @@ approved and before the code, and each names its requirement.
 | R-020 Counted calls per question | `test_r020_...` in `tests/test_pipeline.py` | In part: the worst paths make 3 text calls and never a fourth, and every call is listed. The check on each eval case is T-13 |
 | R-021 Size of a model call | `test_r021_...` in `tests/test_chunker.py`, `tests/test_retriever.py` and `tests/test_pipeline.py` | In part: no passage is longer than 1,400 characters, a unit longer on its own being cut again (S-25; OQ-057); both calls set their output limit, and the largest requests the limits allow are within 3,000 estimated tokens for text that needs no escaping (OQ-053). The retriever takes at most 6 passages (S-63; 8 under S-62) and 2,000 estimated tokens (OQ-058) |
 | R-022 Answer time | Monitoring; `test_r022_...` in `tests/test_day_numbers.py` | In part (T-11): each written question's time to its result falls in one of 12 ranges with 10 and 30 seconds as bounds, from which the day's median and 95th percentile are read. The weekly figures wait on publication (OQ-027) |
-| R-023 Memory | `test_r023_description_states_the_memory_budget` in `tests/test_description.py`; monitoring | In part: the budget is stated. Nothing is measured; depends on OQ-025 |
-| R-024 Sleeps when idle | `test_r024_...` in `tests/test_service.py`, `tests/test_telemetry.py`, `tests/test_retriever.py`, `tests/test_store_postgres.py`, `tests/test_updater.py` and `tests/test_release.py` | In part: the release command reads the writer's key and never the serving role's, and prints neither (T-21, S-68); building the application and setting up telemetry read no store, call nothing and send nothing. The Postgres store connects only when opened and leaves no connection after; a retrieval opens it once, after the embedding (S-30); the serving role has only the rights of S-42; the description names the service's keys, the serving role's address among them and never the writer's (`tests/test_description.py`); at most five connections at once (S-38). The outbound traffic of a deployed service, and what follows a forced response, are T-11 and T-15 |
-| R-025 The gate | `test_r025_...` in `tests/test_description.py`, `tests/test_package.py` and `tests/test_test_tools.py` | In part: the description names the test command, and that command installs its tools only from locks with hashes. The description names the eval command, which runs this folder's eval set (T-14), and the release command, which runs `scripts/release.sh` (T-21, S-68) |
+| R-023 Memory | None | Not in force: nothing is deployed (S-75) |
+| R-024 Sleeps when idle | `test_r024_...` in `tests/test_service.py`, `tests/test_telemetry.py`, `tests/test_retriever.py`, `tests/test_store_postgres.py`, `tests/test_updater.py` and `tests/test_release.py` | In part: the release command reads the writer's key and never the serving role's, and prints neither (T-21, S-68); building the application and setting up telemetry read no store, call nothing and send nothing. The Postgres store connects only when opened and leaves no connection after; a retrieval opens it once, after the embedding (S-30); the serving role has only the rights of S-42; at most five connections at once (S-38). The outbound traffic of a deployed service, and what follows a forced response, are T-11 and T-15 |
+| R-025 The gate | `test_r025_...` in `tests/test_description.py`, `tests/test_package.py` and `tests/test_test_tools.py` | In part: the description names the test command, and that command installs its tools only from locks with hashes. Nothing is deployed, released or evaluated by the gate (S-75) |
 | R-026 Question and answer text is kept only in the question log | `test_r026_...` in `tests/test_service.py` and `tests/test_telemetry.py`; `test_r026_r048_...` in `tests/test_service.py` | In part: with the question log on, the question's text is only in the log and an earlier turn's nowhere unless the rewrite repeats it (T-22); a follow-up sent with no earlier turns holds nothing of the request before it, the HTTP layer logs no text, and in production no question, turn, rewrite or answer text reaches telemetry (`tests/test_telemetry.py`). The database is T-11 |
 | R-027 The visitor's address | `test_r027_...` in `tests/test_service.py` | In part: the address is read with platform's helper for Railway, no forwarding header or socket address is used, the server trusts no proxy header, and a request with no readable address is "unavailable" with no model call, in every environment (OQ-060). Depends on OQ-020, OQ-032 |
 | R-028 One question per request | `test_r028_...` in `tests/test_pipeline.py` and `tests/test_service.py` | Met in tests: every text call of a request is made in one question; through the HTTP layer and platform's library against its fakes, one request counts one question and two count two |

@@ -1,6 +1,6 @@
 # Status: ask-boris
 
-- Last updated: 2026-12-08
+- Last updated: 2026-12-22
 - Phase: Build
 
 | Gate | State |
@@ -9,10 +9,14 @@
 | Spec | Approved 2026-12-04; amended the same day, S-1 to S-17, on 2026-12-05, S-18 to S-24 and S-26, S-27, on 2026-12-06, S-29 to S-34, and on 2026-12-07, S-39, S-44, S-45 and the later ones in docs/spec-amendments.md, to S-63, S-65 and S-66 (C-015 agreed in S-59; retrieval and answering after the sixth to eighth runs in S-61 to S-63; C-016 agreed in S-65; go-live on the fixed checks in S-66) |
 | Design document | Approved 2026-12-05; amended the same day, S-25 and S-28, on 2026-12-06 with S-29 to S-37, and on 2026-12-07 with S-38 to S-43, to meet C-011 version 0.2, and S-44 and S-46, and on 2026-12-08 with S-65 to S-68 (S-68: the release command, platform's release job) |
 | Code | In progress: T-01 to T-13, T-14 (the start program, the image's passages, the Dockerfile and `build_paths`), T-16 and T-17's start-up change merged; T-21, the release command, built (S-68) and not run in production; the rest waits on the owner's material, on C-011 and on going live |
-| Eval set and published result | None |
-| Live deployment | None |
+| Eval set and published result | 55 cases; 52 runs from 2026-12-07 to 2026-12-18 on the branch `eval-results`. No further runs (S-75) |
+| Live deployment | None. Live from 2026-12-09 to 2026-12-22, then retired (D-078, S-75) |
 
 ## Now
+
+**Retired on 2026-12-22** (D-078). The portfolio no longer calls the service
+and its Railway service was deleted. The code, the eval set, the published
+results and the database stay. What follows is the record of the build.
 
 The build started on 2026-12-05 at the owner's word, relayed by the
 coordinating session. Tests are written before the code they prove and
