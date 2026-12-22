@@ -1,48 +1,16 @@
 # ask-boris's project description (contract C-001, schema_version 1).
-# It describes the service `api`, which docs/design.md places on Railway.
 #
-# The eval command (contract C-005, rule C005-10) runs the eval set of
-# evals/eval-set.yaml through the shared harness. The gate's evals job runs
-# it on every push to main that touches ask-boris, with development keys:
-# platform's library's, and the two database keys of contract C-011, which
-# the job hands over as DATABASE_URL and DATABASE_WRITER_URL (C011-8).
+# Not deployed since 2026-12-22 (D-078; S-75): the owner retired the service
+# and its Railway service `api` was deleted. With the target `none` the
+# contract refuses the memory budget, keys, build paths and release command.
 #
-# `keys` names the keys the deployed service reads on its host (C-001):
-# platform's library's two (C-009), the telemetry header (C-002) and the
-# serving role's database address, DATABASE_URL (C-011, C011-8). The
-# writer's address, DATABASE_WRITER_URL, is never one of them: only the
-# release job gets it (C011-8, C011-19). `platformctl keys check` reads the
-# Railway service `api` for them on every push to main (R-006).
-#
-# `release` is this project's release command (design task T-21; S-68).
-# Platform's release job runs it on main, from this folder, after the tests
-# and the eval run passed and before the version serves (C-001, `release`;
-# platform R-083, ADR-0010). It updates the production index within R-019's
-# maximum; if it fails, the gate fails and the previous version keeps
-# serving. Both were added at go-live, once the service `api`, production's
-# database and its keys existed (platform's record, workspace pull request
-# 303).
+# `evals` is left out on purpose: nothing is deployed on its result, and with
+# it every push to main that touches this folder or platform's library would
+# use the day's model allowance and publish another run. The eval set and the
+# command stay: `sh ../evals/bin/run-evals.sh evals/eval-set.yaml`.
+# The earlier description is in this file's history.
 schema_version: 1
 project: ask-boris
 service: api
-target: railway
-# SPEC.md R-023: starting value, not measured (OQ-025).
-memory_budget_mb: 256
+target: none
 tests: sh scripts/test.sh
-evals: sh ../evals/bin/run-evals.sh evals/eval-set.yaml
-release: sh scripts/release.sh
-keys:
-  - CLOUDFLARE_GATEWAY_TOKEN
-  - COUNT_STORE_SECRET
-  - OTEL_EXPORTER_OTLP_HEADERS
-  - DATABASE_URL
-# The image is built with the repository's root as build context, from
-# ask-boris/Dockerfile, so that platform's library is installed from the
-# same commit (C-009, rule C009-1; docs/design.md, "Image", S-67). These are
-# the paths outside this folder it is built from; platform's Railway plan
-# then gives the root folder /, that Dockerfile, and these paths with this
-# folder as watch paths (C-001, `build_paths`; platform ADR-0009).
-build_paths:
-  - platform/lib/python/**
-  - platform/config/**
-  - evals/harness/requirements.lock

@@ -61,7 +61,7 @@ P1 = _passage(1, "The service runs on Railway.")
 
 
 def _store(complete: bool = True, vector=(1.0, 0.0)) -> InMemoryStore:
-    store = InMemoryStore()
+    store = InMemoryStore(now=lambda: NOW)
     store.add_embeddings(MODEL, {P1.text_hash: vector})
     store.write_version(VERSION, MODEL, [P1])
     if complete:

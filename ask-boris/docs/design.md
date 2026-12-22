@@ -1081,6 +1081,9 @@ including a hostile one; only the eval set shows what real models do
 
 ## Deployment and operations
 
+Not deployed since 2026-12-22 (S-75, D-078). This section describes the
+deployment as it was.
+
 - **Description.** `ask-boris/platform.yaml`: project `ask-boris`, service
   `api`, target `railway`, `memory_budget_mb: 256` (R-023; with the sample
   service's 32 the sum is 288 of 512), the test command, the eval command,

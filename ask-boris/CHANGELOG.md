@@ -2,6 +2,16 @@
 
 Newest first. Format is described in ../shared/CONVENTIONS.md.
 
+## 2026-12-22
+
+- Removed: the service is retired (D-078). The Railway service `api` was
+  deleted at the owner's word, and `platform.yaml` has the target `none`,
+  with no keys, release or eval command (S-75). The code, the eval
+  set, the published results and the database stay.
+- Fixed: four tests of the question log failed from 2026-12-18 on, because
+  they log a question on a fixed day and the in-memory store purged it by
+  the real clock after 12 days. The store takes a clock for tests.
+
 ## 2026-12-18
 
 - Added: bok1c4/scout, `README.md` only, at its head, 097f88e, at the
