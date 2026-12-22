@@ -33,7 +33,7 @@ import re
 import threading
 import time
 import uuid
-from collections.abc import Iterable, Iterator, Mapping, Sequence
+from collections.abc import Callable, Iterable, Iterator, Mapping, Sequence
 from contextlib import AbstractContextManager, contextmanager
 from dataclasses import dataclass
 from datetime import UTC, date, datetime, timedelta
@@ -193,10 +193,12 @@ class InMemoryStore:
 
     Its vector search is exact, as the Postgres store's is to be. Its text
     search counts how many different words of the query a passage holds,
-    which stands in for the database's own text search.
+    which stands in for the database's own text search. `now` is the clock
+    its purge of the question log reads, so a test can hold it still.
     """
 
-    def __init__(self) -> None:
+    def __init__(self, *, now: Callable[[], datetime] = lambda: datetime.now(UTC)) -> None:
+        self._now = now
         self._embeddings: dict[tuple[str, str], tuple[float, ...]] = {}
         self._passages: dict[str, Passage] = {}
         self._versions: dict[str, _Version] = {}
@@ -355,7 +357,7 @@ class InMemoryStore:
         self.purge_question_log()
 
     def purge_question_log(self) -> int:
-        now = datetime.now(UTC)
+        now = self._now()
         kept = [
             logged
             for logged in self._question_log
