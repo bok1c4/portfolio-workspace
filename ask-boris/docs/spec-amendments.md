@@ -2094,8 +2094,8 @@ eval case or threshold changes.
 
 ## S-75: the service is retired
 
-Proposed 2026-12-22, in the pull request that applies it; it is approved
-when the owner approves that pull request's text in chat. From D-078: the
+Approved by the owner in chat on 2026-12-22: "Odobravam, spoji". Applied in
+workspace pull request 411. From D-078: the
 owner had the service shut down once the portfolio stopped calling it
 (site S-20). The owner confirmed deleting it in chat on 2026-12-22 ("Obriši
 i pripremi PR").

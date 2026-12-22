@@ -55,7 +55,8 @@
   deletes an entry on request. It changes R-048; 2026-12-09, change S-73,
   approved by the owner in chat: the purge removes entries 12 days old,
   not 13, so a daily run a day late still keeps the 14 days. It changes
-  R-048's purge criterion; 2026-12-22, change S-75, proposed: the service
+  R-048's purge criterion; 2026-12-22, change S-75,
+  approved by the owner in chat: the service
   is retired and not deployed (D-078). It changes R-023 to R-025
 
 Approved by the owner in chat on 2026-12-04. The approval covers the

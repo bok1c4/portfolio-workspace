@@ -6,7 +6,7 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 - Removed: the service is retired (D-078). The Railway service `api` was
   deleted at the owner's word, and `platform.yaml` has the target `none`,
-  with no keys, release or eval command (S-75, proposed). The code, the eval
+  with no keys, release or eval command (S-75). The code, the eval
   set, the published results and the database stay.
 - Fixed: four tests of the question log failed from 2026-12-18 on, because
   they log a question on a fixed day and the in-memory store purged it by
