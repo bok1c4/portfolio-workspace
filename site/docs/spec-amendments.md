@@ -1243,3 +1243,6 @@ stop its service after pull request 74 is live. C-015 is unchanged: the pin file
   as it is, the architecture included (`/system/docs/architecture`), since documents link each other there.
 - **R-084** adds: an article may show a project of the owner's on its topic. It then says whether the project is
   finished, being built or only an idea, and links the project's page.
+- **R-070** adds: the line naming `ask-boris` as retired also links an article, in the same language, that says why it
+  was retired, what its recorded runs showed and what was not measured. The article may describe the studio's
+  assistant, without its name, and says while the studio's site is not public that it is not.
