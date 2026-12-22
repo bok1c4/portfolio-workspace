@@ -6,7 +6,7 @@
 | Gate | State |
 | --- | --- |
 | Brief | Approved 2026-12-04 |
-| Spec | Approved 2026-12-06; last amended 2026-12-22, S-20 |
+| Spec | Approved 2026-12-06; last amended 2026-12-22, S-20 and S-21 |
 | Design document | Approved 2026-12-06 |
 | Code | An existing site is live at bok1c4.com from its own repository (D-037). Slice 1 merged in `bok1c4/prtf` (pull requests 24 to 36 on 2026-12-06, 38 and 39 on 2026-12-07) and live; only T-17 (uptime) is left, blocked on OQ-032 |
 | Eval set and published result | None. The site has no AI feature; it publishes its own uptime and page scores instead (D-065) |
@@ -23,6 +23,12 @@ Active.
 With `evals` and `ask-boris` also in build, three projects besides
 `platform` are in the build phase, one more than D-022 allows; the owner
 chose this (OQ-035, P-014).
+
+## Spec amendment S-21, approved 2026-12-22
+
+The system page becomes a blog article, projects are shown in the articles on
+their topic, and an article says why `ask-boris` was retired. Built in
+`bok1c4/prtf` pull request 74, open.
 
 ## Spec amendment S-20, approved 2026-12-22
 

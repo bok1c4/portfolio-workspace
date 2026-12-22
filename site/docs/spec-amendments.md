@@ -1223,7 +1223,8 @@ stop its service after pull request 74 is live. C-015 is unchanged: the pin file
 
 ## S-21: the system page becomes a blog article
 
-- Status: Proposed 2026-12-22, from OQ-069. Not applied to SPEC.md. Needs the owner's approval in chat.
+- Status: Approved 2026-12-22, by the owner in chat ("Odobravam, pošalji"), from OQ-069. Built in `bok1c4/prtf` pull
+  request 74.
 - Why: the owner, 2026-12-22: a page headed "System" does not say what the system is; it must be explained in detail
   from the first heading, or better, removed and moved to the blog, with what was designed and built also shown in
   sections across the blog.

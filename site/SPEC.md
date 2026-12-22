@@ -63,6 +63,9 @@
   withdrawn (R-042 to R-058, R-065, R-082). Changes R-001 to R-003,
   R-016 to R-020, R-022, R-062, R-067, R-070 and R-077 to R-079; adds
   R-083 to R-085
+- Amended: 2026-12-22, amendment S-21, approved by the owner in chat: the
+  system page becomes a blog article, and another says why `ask-boris` was
+  retired.
 
 Drafted by the `site` project session on 2026-12-06 from BRIEF.md, from
 ../shared/DECISIONS.md and ../shared/CONTRACTS.md as they stand on that day,
@@ -439,6 +442,8 @@ slice 2, R-042 to R-058 to slice 3.
     shared open-questions pages.
 - Verified by: test
 
+- **Changed by S-21 (approved 2026-12-22).** Where this differs, docs/spec-amendments.md, S-21, takes precedence: the page at `/system` is replaced by a blog article in both languages that explains how the projects work together; `/system` and `/sr/system` lead to it.
+
 ### R-016: Navigation reaches every new page
 
 - Requirement: The site's navigation shall link to the projects list and
@@ -459,6 +464,8 @@ slice 2, R-042 to R-058 to slice 3.
     works as before.
 
 - **Changed by S-20 (approved 2026-12-22).** Where this differs, docs/spec-amendments.md, S-20, takes precedence: the top bar links to the blog, the CV and the same page in the other language; the footer of every page links to `/projects`, `/system` and `/privacy`.
+
+- **Changed by S-21 (approved 2026-12-22).** Where this differs, docs/spec-amendments.md, S-21, takes precedence: the footer of every page links to `/projects` and `/privacy`, no longer to `/system`; `/projects` links the article of R-015.
 
 ### R-017: Addresses are fixed
 
@@ -494,6 +501,8 @@ slice 2, R-042 to R-058 to slice 3.
 
 - **Changed by S-20 (approved 2026-12-22).** Where this differs, docs/spec-amendments.md, S-20, takes precedence: adds `/blog`, `/blog/<slug>`, `/blog/knowledge.json` and the Serbian addresses of R-083 under `/sr`; `/projects/portfolio-workspace` shows the projects list and `/ask` only forwards, both for old links.
 
+- **Changed by S-21 (approved 2026-12-22).** Where this differs, docs/spec-amendments.md, S-21, takes precedence: `/system` and `/sr/system` only forward, to the article of R-015; `/system/docs/<name>` stays, `/system/docs/architecture` included.
+
 ### R-018: The sitemap lists every page
 
 - Requirement: The site's sitemap shall list every page the build made.
@@ -508,6 +517,8 @@ slice 2, R-042 to R-058 to slice 3.
   - Adds the pages of R-071 and R-073.
 
 - **Changed by S-20 (approved 2026-12-22).** Where this differs, docs/spec-amendments.md, S-20, takes precedence: every page the build made, `ask-boris`'s included, but not `/ask`, `/projects/portfolio-workspace` or the data file.
+
+- **Changed by S-21 (approved 2026-12-22).** Where this differs, docs/spec-amendments.md, S-21, takes precedence: `/system` and `/sr/system` are not in the sitemap.
 
 ### R-019: Pages can be read without scripts
 
@@ -1201,6 +1212,8 @@ Requirements R-070 to R-079, from docs/spec-amendments.md, S-2: every project th
 
 - **Changed by S-20 (approved 2026-12-22).** Where this differs, docs/spec-amendments.md, S-20, takes precedence: the same projects, each once, in five groups: Business applications; Scripting & data processing; AI & workflow automation; Infrastructure & privacy; Web experiences & prototypes. `ask-boris` is not a card: below the groups one line names it as retired and links its page.
 
+- **Changed by S-21 (approved 2026-12-22).** Where this differs, docs/spec-amendments.md, S-21, takes precedence: the line on `ask-boris` also links an article, in the same language, that says why it was retired, what its recorded runs showed and what was not measured.
+
 ### R-071: An architecture page for each other repository
 
 - Requirement: For each repository of R-074, the site shall have a page
@@ -1466,6 +1479,8 @@ Requirements R-070 to R-079, from docs/spec-amendments.md, S-2: every project th
     the control that opened it.
   - Given any article, when its requests are read, then R-067 holds.
 - Verified by: test; the owner's review of the text.
+
+- **Changed by S-21 (approved 2026-12-22).** Where this differs, docs/spec-amendments.md, S-21, takes precedence: an article may show a project of the owner's on its topic; it then says whether the project is finished, being built or only an idea, and links its page.
 
 ### R-085: The studio's link
 
@@ -1758,10 +1773,10 @@ site built from them is live.
 | R-012 Diagrams are drawn | Test | Written; bok1c4/prtf#32, merged |
 | R-013 Links between documents | Test | Written; bok1c4/prtf#29, merged |
 | R-014 Decision and contract numbers are links | Test | Written; bok1c4/prtf#29, merged |
-| R-015 The system page | Test | Written; bok1c4/prtf#30, merged |
-| R-016 Navigation | Test | Written; bok1c4/prtf#31, bok1c4/prtf#42, bok1c4/prtf#62 (ask), merged; changed by S-20, tests in bok1c4/prtf#74, open |
-| R-017 Addresses are fixed | Test | Written; bok1c4/prtf#28, bok1c4/prtf#31, merged; tests to change with S-2; changed by S-20, tests in bok1c4/prtf#74, open |
-| R-018 The sitemap | Test | Written; bok1c4/prtf#31, merged; tests to change with S-2; changed by S-20, tests in bok1c4/prtf#74, open |
+| R-015 The system page | Test | Written; bok1c4/prtf#30, merged; changed by S-21, tests in bok1c4/prtf#74, open |
+| R-016 Navigation | Test | Written; bok1c4/prtf#31, bok1c4/prtf#42, bok1c4/prtf#62 (ask), merged; changed by S-20 and S-21, tests in bok1c4/prtf#74, open |
+| R-017 Addresses are fixed | Test | Written; bok1c4/prtf#28, bok1c4/prtf#31, merged; tests to change with S-2; changed by S-20 and S-21, tests in bok1c4/prtf#74, open |
+| R-018 The sitemap | Test | Written; bok1c4/prtf#31, merged; tests to change with S-2; changed by S-20 and S-21, tests in bok1c4/prtf#74, open |
 | R-019 Readable without scripts | Test | Written, slice 1 part; bok1c4/prtf#30, bok1c4/prtf#32, merged; changed by S-20, tests in bok1c4/prtf#74, open |
 | R-020 Follows the workspace within six hours | Test; monitoring | Written; bok1c4/prtf#27, merged, and #38 (the timer), merged; changed by S-20, tests in bok1c4/prtf#74, open |
 | R-021 No deploy when nothing changed | Test | Written; bok1c4/prtf#27, merged, and #38 (the timer), merged |
@@ -1813,7 +1828,7 @@ site built from them is live.
 | R-067 Requests only where the privacy note says | Test | Written; bok1c4/prtf#32, bok1c4/prtf#63 (one page of each kind, the Ask page included), merged; changed by S-20, tests in bok1c4/prtf#74, open |
 | R-068 Pages only from the named sources | Test | Written; bok1c4/prtf#28, merged |
 | R-069 Older results are left to their files | Test | Written; bok1c4/prtf#51, merged |
-| R-070 The projects shown | Test | In part; bok1c4/prtf#42, merged; the crypto store off the CV in bok1c4/prtf#44, merged; other repositories wait on C-015; changed by S-20, tests in bok1c4/prtf#74, open |
+| R-070 The projects shown | Test | In part; bok1c4/prtf#42, merged; the crypto store off the CV in bok1c4/prtf#44, merged; other repositories wait on C-015; changed by S-20 and S-21, tests in bok1c4/prtf#74, open |
 | R-071 An architecture page for each other repository | Test | Not written |
 | R-072 Source and version of an other project's page | Test | Not written |
 | R-073 The Tokos admin panel page | Test | Written; bok1c4/prtf#41, merged |
@@ -1827,7 +1842,7 @@ site built from them is live.
 | R-081 Disclosures beside the results | Test | Written; bok1c4/prtf#52, merged |
 | R-082 A question sent while waking is held | Test against the fake | Withdrawn by S-20; was: Written; bok1c4/prtf#60, bok1c4/prtf#61, merged |
 | R-083 English and Serbian | Test | In bok1c4/prtf#74, open |
-| R-084 The blog | Test; owner's review | In bok1c4/prtf#74, open |
+| R-084 The blog | Test; owner's review | In bok1c4/prtf#74, open; changed by S-21, tests in bok1c4/prtf#74, open |
 | R-085 The studio's link | Test | In bok1c4/prtf#74, open |
 
 ## Proposed here
