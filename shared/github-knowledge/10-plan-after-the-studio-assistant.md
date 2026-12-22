@@ -11,7 +11,7 @@
 | A model is chosen by an experiment in A2. | The assistant answers with quotes from the sources and no model. A model stays optional and needs the owner's decision per workflow. |
 | There is no blog. | The portfolio has one, in Serbian and English, with articles kept as files in its repository. |
 
-The portfolio work is committed locally on `feat/boris-editorial-portfolio` in `prtf` (67e4f5d), and the assistant on `feat/founder-portfolio` in `studio-website` (97a26b1). Neither is pushed, merged or live.
+The portfolio work is open for review as [bok1c4/prtf#74](https://github.com/bok1c4/prtf/pull/74). The assistant is on the branch `feat/founder-portfolio` of `studio-website`, not pushed yet. Neither is merged or live, and the studio site is not hosted, so the portfolio shows its link as "Coming soon".
 
 ## The gap to close first
 
