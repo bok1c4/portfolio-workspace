@@ -4,6 +4,8 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-22
 
+- Proposed: amendment S-21, from OQ-069: the system page becomes a blog
+  article. Not applied to SPEC.md; waits for the owner.
 - Decided: amendment S-20 approved by the owner in chat ("Odobravam
   S-20"); applied to SPEC.md and BRIEF.md; OQ-068 resolved. Built in
   `bok1c4/prtf` pull request 74, open.

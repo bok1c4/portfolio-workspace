@@ -1220,3 +1220,26 @@ Found by reading the branch at `0248a02` against this amendment:
 
 Proposed as P-024 and P-025: D-059 and D-067 no longer describe the site, C-006 loses its consumer, and `ask-boris` may
 stop its service after pull request 74 is live. C-015 is unchanged: the pin file still decides which repositories show.
+
+## S-21: the system page becomes a blog article
+
+- Status: Proposed 2026-12-22, from OQ-069. Not applied to SPEC.md. Needs the owner's approval in chat.
+- Why: the owner, 2026-12-22: a page headed "System" does not say what the system is; it must be explained in detail
+  from the first heading, or better, removed and moved to the blog, with what was designed and built also shown in
+  sections across the blog.
+
+### Changed
+
+- **R-015** is replaced: the blog has an article, in both languages, that explains how the workspace's projects work
+  together. Its first section says what they are and why they exist, before any project is named; it follows one
+  example through them, says what each part is for, and says, with a date, what works, what is being built, what is
+  only planned and what is retired. It links every project's page and, on GitHub, the architecture, decisions and
+  contracts. `/system` and `/sr/system` lead to it.
+  - Acceptance: given either old address, when it is opened, then the article opens; given the article, when it is
+    read, then its first heading asks what this is, and it links all seven projects.
+- **R-016**: the footer of every page links `/projects` and `/privacy`, no longer `/system`; `/projects` links the
+  article.
+- **R-017, R-018**: `/system` stays as an address that forwards and is not in the sitemap. `/system/docs/<name>` stays
+  as it is, the architecture included (`/system/docs/architecture`), since documents link each other there.
+- **R-084** adds: an article may show a project of the owner's on its topic. It then says whether the project is
+  finished, being built or only an idea, and links the project's page.
