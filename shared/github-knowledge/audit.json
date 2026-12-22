@@ -1,0 +1,282 @@
+[
+  {
+    "repository": "bok1c4/portfolio-workspace",
+    "pin": "92286e8ef810aa19a2ae7eb146258094849a2178",
+    "head": "f26b9744aeb9f086adfce0da3ad29656a967338d",
+    "selected_at_head": 104,
+    "changed_paths": [
+      "README.md",
+      "ask-boris/BRIEF.md",
+      "ask-boris/SPEC.md",
+      "ask-boris/STATUS.md",
+      "ask-boris/contracts/c-006-question-answering.md",
+      "ask-boris/docs/adr/0004-production-index-updated-by-a-deploy-step.md",
+      "ask-boris/docs/design.md",
+      "ask-boris/evals/DISCLOSURES.md",
+      "doc-intake/BRIEF.md",
+      "doc-intake/CLAUDE.md",
+      "doc-intake/SPEC.md",
+      "doc-intake/STATUS.md",
+      "doc-intake/docs/adr/0001-read-every-page-as-an-image.md",
+      "doc-intake/docs/adr/0002-the-browser-holds-the-review.md",
+      "doc-intake/docs/adr/0003-a-generated-fixed-set-in-the-repository.md",
+      "doc-intake/docs/design.md",
+      "evals/SPEC.md",
+      "evals/STATUS.md",
+      "evals/contracts/c-005-eval-run.md",
+      "evals/docs/design.md",
+      "evals/labels/methods.md",
+      "odoo-copilot/BRIEF.md",
+      "odoo-copilot/SPEC.md",
+      "odoo-copilot/STATUS.md",
+      "odoo-copilot/contracts/c-007-draft-record-creation.md",
+      "odoo-copilot/contracts/c-008-odoo-demo-definition.md",
+      "odoo-copilot/docs/adr/0001-one-python-service.md",
+      "odoo-copilot/docs/adr/0002-the-model-proposes-code-writes.md",
+      "odoo-copilot/docs/adr/0003-import-repair-by-cell-patches.md",
+      "odoo-copilot/docs/adr/0004-reset-by-template.md",
+      "odoo-copilot/docs/adr/0005-reset-marker-for-audit-periods.md",
+      "odoo-copilot/docs/design.md",
+      "platform/BRIEF.md",
+      "platform/SPEC.md",
+      "platform/STATUS.md",
+      "platform/cluster/README.md",
+      "platform/cluster/bootstrap/k3s.md",
+      "platform/contracts/c-001-project-description.md",
+      "platform/contracts/c-009-model-access.md",
+      "platform/contracts/c-011-database-access.md",
+      "platform/contracts/c-013-reachability.md",
+      "platform/docs/adr/0008-judge-job-before-other-eval-runs.md",
+      "platform/docs/adr/0009-railway-build-from-repository-root.md",
+      "platform/docs/adr/0010-release-job-before-a-version-serves.md",
+      "platform/docs/adr/0011-a-description-per-service.md",
+      "platform/docs/design-databases.md",
+      "platform/docs/design-stage-2.md",
+      "platform/docs/design.md",
+      "platform/docs/key-rotation.md",
+      "platform/docs/owner-checklist.md",
+      "platform/examples/probe/README.md",
+      "platform/store/README.md",
+      "platform/testdata/REGISTER.md",
+      "shared/ARCHITECTURE.md",
+      "shared/CLAUDE_HANDOFF.md",
+      "shared/CONTRACTS.md",
+      "shared/DECISIONS.md",
+      "site/SPEC.md",
+      "site/STATUS.md",
+      "site/docs/design.md"
+    ]
+  },
+  {
+    "repository": "bok1c4/cross-shop",
+    "pin": "ba472b8bc9ceeac5f01766ca447712511c2e84b8",
+    "head": "bd8ff84dc197bf8b582bdaf16d84965a07070bac",
+    "selected_at_head": 5,
+    "changed_paths": [
+      "README.md"
+    ],
+    "head_readme": {
+      "sha256": "0f6704646936bc86e412595a778d5ec18a2900782e1679fb8c38ccd60f3b62d2",
+      "passages": 31,
+      "first_url": "https://github.com/bok1c4/cross-shop/blob/bd8ff84dc197bf8b582bdaf16d84965a07070bac/README.md#cross-shop"
+    },
+    "pin_readme": {
+      "sha256": "9ee51052d1c45e9059ec25893d7135cbe230b833ddf8f78f8b56824b673bfefd",
+      "passages": 31,
+      "first_url": "https://github.com/bok1c4/cross-shop/blob/ba472b8bc9ceeac5f01766ca447712511c2e84b8/README.md#cross-shop"
+    }
+  },
+  {
+    "repository": "bok1c4/website-scraper",
+    "pin": "143061b2b6ac0d76775f578822a928db37c0be72",
+    "head": "143061b2b6ac0d76775f578822a928db37c0be72",
+    "selected_at_head": 1,
+    "changed_paths": [],
+    "head_readme": {
+      "sha256": "f7c825edb0d2d645bed6763fdc69d21cba39b5ab3ec1bd7e937c67a7a3732879",
+      "passages": 36,
+      "first_url": "https://github.com/bok1c4/website-scraper/blob/143061b2b6ac0d76775f578822a928db37c0be72/README.md#website-scraper"
+    },
+    "pin_readme": {
+      "sha256": "f7c825edb0d2d645bed6763fdc69d21cba39b5ab3ec1bd7e937c67a7a3732879",
+      "passages": 36,
+      "first_url": "https://github.com/bok1c4/website-scraper/blob/143061b2b6ac0d76775f578822a928db37c0be72/README.md#website-scraper"
+    }
+  },
+  {
+    "repository": "bok1c4/Message-Queue",
+    "pin": "be373ccbde6e49b8205a0d547c4fe100838925a9",
+    "head": "be373ccbde6e49b8205a0d547c4fe100838925a9",
+    "selected_at_head": 1,
+    "changed_paths": [],
+    "head_readme": {
+      "sha256": "dfe847f5530db6b745eb8516c69f556e536d2c69b7263d0d91c8df9c7bc92a34",
+      "passages": 21,
+      "first_url": "https://github.com/bok1c4/Message-Queue/blob/be373ccbde6e49b8205a0d547c4fe100838925a9/README.md#message-queue"
+    },
+    "pin_readme": {
+      "sha256": "dfe847f5530db6b745eb8516c69f556e536d2c69b7263d0d91c8df9c7bc92a34",
+      "passages": 21,
+      "first_url": "https://github.com/bok1c4/Message-Queue/blob/be373ccbde6e49b8205a0d547c4fe100838925a9/README.md#message-queue"
+    }
+  },
+  {
+    "repository": "bok1c4/fp-arena",
+    "pin": "42d36d18ae040e5a9cab45cdfb36123eeafc709d",
+    "head": "2f1522172d2d67c07e14ecb56bced4d08546395f",
+    "selected_at_head": 2,
+    "changed_paths": [
+      "README.md"
+    ],
+    "head_readme": {
+      "sha256": "c2bdb425337bf59687e3ca35e079cc23eabf9510f0a8302a01319f5d3ee33a25",
+      "passages": 30,
+      "first_url": "https://github.com/bok1c4/fp-arena/blob/2f1522172d2d67c07e14ecb56bced4d08546395f/README.md#fp-arena"
+    },
+    "pin_readme": {
+      "sha256": "25ad6811d9ee26e306524ffcd8321da25334962d67bca618e02388011299b692",
+      "passages": 30,
+      "first_url": "https://github.com/bok1c4/fp-arena/blob/42d36d18ae040e5a9cab45cdfb36123eeafc709d/README.md#arena--an-ecs-engine-in-functional-javascript"
+    }
+  },
+  {
+    "repository": "bok1c4/MindLockr",
+    "pin": "5de41b7e693f44afb7667206a1017178196017e0",
+    "head": "ee3d5d98a3780f26bca5076cb99d689896c869ff",
+    "selected_at_head": 1,
+    "changed_paths": [
+      "README.md"
+    ],
+    "head_readme": {
+      "sha256": "ae5ab3fbf695bb4c483220c6ab3a2e24f32d66491cd5e50d0cc372e79e0d4794",
+      "passages": 19,
+      "first_url": "https://github.com/bok1c4/MindLockr/blob/ee3d5d98a3780f26bca5076cb99d689896c869ff/README.md#mindlockr"
+    },
+    "pin_readme": {
+      "sha256": "34b60bab704090527d02dbd67d0447109aee3743ddad94459e19101d4ba7b251",
+      "passages": 18,
+      "first_url": "https://github.com/bok1c4/MindLockr/blob/5de41b7e693f44afb7667206a1017178196017e0/README.md#what-it-is"
+    }
+  },
+  {
+    "repository": "bok1c4/PGPKeyTypeDetector",
+    "pin": "b9cf9a766f7013221377e252516b69f529ef7ecf",
+    "head": "43d82123eecd4b41387cbe0f489906fb9e1d91b5",
+    "selected_at_head": 1,
+    "changed_paths": [
+      "README.md"
+    ],
+    "head_readme": {
+      "sha256": "ee0f606fb5faec01775c5b3fbdb442ad5adf37f7de0c9e254bb2dad591bd2a31",
+      "passages": 6,
+      "first_url": "https://github.com/bok1c4/PGPKeyTypeDetector/blob/43d82123eecd4b41387cbe0f489906fb9e1d91b5/README.md#pgpkeytypedetector"
+    },
+    "pin_readme": {
+      "sha256": "5575fdf7367d98246e8b78744a3b193014afbe2c8fe7b31dfcee2f6d7c0870e1",
+      "passages": 5,
+      "first_url": "https://github.com/bok1c4/PGPKeyTypeDetector/blob/b9cf9a766f7013221377e252516b69f529ef7ecf/README.md#overview"
+    }
+  },
+  {
+    "repository": "bok1c4/HTTP-Proxy",
+    "pin": "eb7b59fc2119212a1ea21ae9223a455686412012",
+    "head": "eb7b59fc2119212a1ea21ae9223a455686412012",
+    "selected_at_head": 1,
+    "changed_paths": [],
+    "head_readme": {
+      "sha256": "4e109a2b26b7ed7ac6bdadc7e72827e81f6d398b3f112a9a36234383ea85805b",
+      "passages": 20,
+      "first_url": "https://github.com/bok1c4/HTTP-Proxy/blob/eb7b59fc2119212a1ea21ae9223a455686412012/README.md#http-proxy"
+    },
+    "pin_readme": {
+      "sha256": "4e109a2b26b7ed7ac6bdadc7e72827e81f6d398b3f112a9a36234383ea85805b",
+      "passages": 20,
+      "first_url": "https://github.com/bok1c4/HTTP-Proxy/blob/eb7b59fc2119212a1ea21ae9223a455686412012/README.md#http-proxy"
+    }
+  },
+  {
+    "repository": "bok1c4/Password-Manager",
+    "pin": "f9955dc5baa040b6e6bcf232893235fc38326ed5",
+    "head": "f9955dc5baa040b6e6bcf232893235fc38326ed5",
+    "selected_at_head": 1,
+    "changed_paths": [],
+    "head_readme": {
+      "sha256": "1f5f9b15df896971dd74e21c0e2e2ee55349aabc31ab1a0842a23bcb14873919",
+      "passages": 28,
+      "first_url": "https://github.com/bok1c4/Password-Manager/blob/f9955dc5baa040b6e6bcf232893235fc38326ed5/README.md#password-manager"
+    },
+    "pin_readme": {
+      "sha256": "1f5f9b15df896971dd74e21c0e2e2ee55349aabc31ab1a0842a23bcb14873919",
+      "passages": 28,
+      "first_url": "https://github.com/bok1c4/Password-Manager/blob/f9955dc5baa040b6e6bcf232893235fc38326ed5/README.md#password-manager"
+    }
+  },
+  {
+    "repository": "bok1c4/micro-http-server",
+    "pin": "2a0a78f8529e93561ea1836018d3c970f88aed56",
+    "head": "2a0a78f8529e93561ea1836018d3c970f88aed56",
+    "selected_at_head": 1,
+    "changed_paths": [],
+    "head_readme": {
+      "sha256": "be74eb990e4ef67388d15cc735618fa643b57a32b57bb749477d9462b3cf6be6",
+      "passages": 11,
+      "first_url": "https://github.com/bok1c4/micro-http-server/blob/2a0a78f8529e93561ea1836018d3c970f88aed56/README.md#micro-http-server"
+    },
+    "pin_readme": {
+      "sha256": "be74eb990e4ef67388d15cc735618fa643b57a32b57bb749477d9462b3cf6be6",
+      "passages": 11,
+      "first_url": "https://github.com/bok1c4/micro-http-server/blob/2a0a78f8529e93561ea1836018d3c970f88aed56/README.md#micro-http-server"
+    }
+  },
+  {
+    "repository": "bok1c4/Server-Client-Communication",
+    "pin": "efe86e84bb15ff303805787de142bb89c2f503bd",
+    "head": "efe86e84bb15ff303805787de142bb89c2f503bd",
+    "selected_at_head": 1,
+    "changed_paths": [],
+    "head_readme": {
+      "sha256": "e4576e5a2e7f4b2e5d45a0f793f49f9df5cdea1700d2d2aa3152366736fb1c74",
+      "passages": 10,
+      "first_url": "https://github.com/bok1c4/Server-Client-Communication/blob/efe86e84bb15ff303805787de142bb89c2f503bd/README.md#server-client-communication"
+    },
+    "pin_readme": {
+      "sha256": "e4576e5a2e7f4b2e5d45a0f793f49f9df5cdea1700d2d2aa3152366736fb1c74",
+      "passages": 10,
+      "first_url": "https://github.com/bok1c4/Server-Client-Communication/blob/efe86e84bb15ff303805787de142bb89c2f503bd/README.md#server-client-communication"
+    }
+  },
+  {
+    "repository": "bok1c4/toy_store",
+    "pin": "d21f4924a99967acca250153571609ae418736df",
+    "head": "d21f4924a99967acca250153571609ae418736df",
+    "selected_at_head": 3,
+    "changed_paths": [],
+    "head_readme": {
+      "sha256": "87e96e7bf467703ba3b2f33c00a81f4d3d1df66a1bb45ba17655b9ed4db7ec3a",
+      "passages": 22,
+      "first_url": "https://github.com/bok1c4/toy_store/blob/d21f4924a99967acca250153571609ae418736df/README.md#toy_store"
+    },
+    "pin_readme": {
+      "sha256": "87e96e7bf467703ba3b2f33c00a81f4d3d1df66a1bb45ba17655b9ed4db7ec3a",
+      "passages": 22,
+      "first_url": "https://github.com/bok1c4/toy_store/blob/d21f4924a99967acca250153571609ae418736df/README.md#toy_store"
+    }
+  },
+  {
+    "repository": "bok1c4/scout",
+    "pin": "097f88ed8b2db1d93c6efd8ed7903afa4defb9af",
+    "head": "c031cc9eac6a4ce0f78f6d531a2601af982c543c",
+    "selected_at_head": 1,
+    "changed_paths": [],
+    "head_readme": {
+      "sha256": "f52a8e417da645241f4ae1fff721fa0f2263c3e80e7746d22dd6e8f630eeb611",
+      "passages": 12,
+      "first_url": "https://github.com/bok1c4/scout/blob/c031cc9eac6a4ce0f78f6d531a2601af982c543c/README.md#scout"
+    },
+    "pin_readme": {
+      "sha256": "f52a8e417da645241f4ae1fff721fa0f2263c3e80e7746d22dd6e8f630eeb611",
+      "passages": 12,
+      "first_url": "https://github.com/bok1c4/scout/blob/097f88ed8b2db1d93c6efd8ed7903afa4defb9af/README.md#scout"
+    }
+  }
+]
