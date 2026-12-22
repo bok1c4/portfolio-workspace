@@ -1069,8 +1069,8 @@ before asking and on `/privacy`. Proposed, for the owner's approval:
 
 ## S-20: a bilingual consulting site with a blog; the "Ask" page is withdrawn
 
-- Status: Proposed 2026-12-22, from OQ-068. Not applied to SPEC.md. Needs the owner's approval in chat, together with
-  the changes to BRIEF.md named below.
+- Status: Approved 2026-12-22, by the owner in chat ("Odobravam S-20"), with the changes to BRIEF.md named below, from
+  OQ-068.
 - Asked: by the owner in the session that rebuilt the site, December 2026, in Serbian; in short:
   - the home page is a short "about" and the owner's links, in English and Serbian, and "Ask Boris" goes;
   - the blog stays and grows, with interactive examples, in both languages;

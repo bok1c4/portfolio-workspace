@@ -1,12 +1,12 @@
 # Status: site
 
-- Last updated: 2026-12-09
+- Last updated: 2026-12-22
 - Phase: Build
 
 | Gate | State |
 | --- | --- |
 | Brief | Approved 2026-12-04 |
-| Spec | Approved 2026-12-06 |
+| Spec | Approved 2026-12-06; last amended 2026-12-22, S-20 |
 | Design document | Approved 2026-12-06 |
 | Code | An existing site is live at bok1c4.com from its own repository (D-037). Slice 1 merged in `bok1c4/prtf` (pull requests 24 to 36 on 2026-12-06, 38 and 39 on 2026-12-07) and live; only T-17 (uptime) is left, blocked on OQ-032 |
 | Eval set and published result | None. The site has no AI feature; it publishes its own uptime and page scores instead (D-065) |
@@ -23,6 +23,13 @@ Active.
 With `evals` and `ask-boris` also in build, three projects besides
 `platform` are in the build phase, one more than D-022 allows; the owner
 chose this (OQ-035, P-014).
+
+## Spec amendment S-20, approved 2026-12-22
+
+A consulting site in English and Serbian with a blog, ten CVs and no "Ask"
+page. Built in `bok1c4/prtf` pull request 74, which is open: until it is
+merged, bok1c4.com still shows the site of S-19. P-024 and P-025 wait for
+the coordinating session.
 
 ## Spec amendment S-2, approved 2026-12-07
 
