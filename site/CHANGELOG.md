@@ -2,6 +2,17 @@
 
 Newest first. Format is described in ../shared/CONVENTIONS.md.
 
+## 2026-12-22
+
+- Decided: amendment S-21 approved by the owner in chat ("Odobravam,
+  pošalji"); applied to SPEC.md; OQ-069 resolved. The system page becomes a
+  blog article, and another says why `ask-boris` was retired.
+- Decided: amendment S-20 approved by the owner in chat ("Odobravam
+  S-20"); applied to SPEC.md and BRIEF.md; OQ-068 resolved. Built in
+  `bok1c4/prtf` pull request 74, open.
+- Proposed: amendment S-20, from OQ-068: a bilingual consulting site with a
+  blog, ten CVs and no "Ask" page, with P-024 and P-025.
+
 ## 2026-12-09
 
 - Changed: About, the Contact lede, the shell's "open to" line and the

@@ -2,7 +2,7 @@
 
 - Status: Approved 2026-12-06
 - Brief: approved 2026-12-04
-- Last updated: 2026-12-09
+- Last updated: 2026-12-22
 - Amended: 2026-12-06, amendment S-1, approved by the owner in chat: the
   site agrees to C-006 version 0.6 and reads it at that version. Changed:
   the row of C-006 under "Interfaces", "The site's agreement to C-006"
@@ -58,6 +58,14 @@
 - Amended: 2026-12-09, amendment S-19, approved by the owner in chat:
   the CVs name odoo-copilot (in build) and what comes next, the hosting
   providers used, and no cross-shop (R-079)
+- Amended: 2026-12-22, amendment S-20, approved by the owner in chat: a
+  consulting site in English and Serbian with a blog; the "Ask" page is
+  withdrawn (R-042 to R-058, R-065, R-082). Changes R-001 to R-003,
+  R-016 to R-020, R-022, R-062, R-067, R-070 and R-077 to R-079; adds
+  R-083 to R-085
+- Amended: 2026-12-22, amendment S-21, approved by the owner in chat: the
+  system page becomes a blog article, and another says why `ask-boris` was
+  retired.
 
 Drafted by the `site` project session on 2026-12-06 from BRIEF.md, from
 ../shared/DECISIONS.md and ../shared/CONTRACTS.md as they stand on that day,
@@ -100,7 +108,7 @@ This spec covers the first three slices of BRIEF.md, "Order of delivery":
    G-10).
 2. **Eval pages**: every project's eval results as measured, with history
    (G-5, G-8).
-3. **The "Ask" page**: a visitor asks `ask-boris` a question (G-6, G-7 for
+3. **The "Ask" page** (withdrawn by S-20): a visitor asks `ask-boris` a question (G-6, G-7 for
    `ask-boris`).
 
 It leaves out slice 4: demos of `odoo-copilot`, `doc-intake` and
@@ -180,6 +188,8 @@ slice 2, R-042 to R-058 to slice 3.
     - Given `/resume` and the CV file, when they are read, then they follow
       R-079.
 
+- **Changed by S-20 (approved 2026-12-22).** Where this differs, docs/spec-amendments.md, S-20, takes precedence: `/`, `/resume` and the CV files stay at their addresses; the home page's sections of S-2 and S-4 are no longer required.
+
 ### R-002: Home page leads with the AI work
 
 - Requirement: The home page shall show, before any other section, an
@@ -217,6 +227,8 @@ slice 2, R-042 to R-058 to slice 3.
 
 - **Changed by S-15 (approved 2026-12-09).** Where this differs, docs/spec-amendments.md, S-15, takes precedence: the hero holds, before its buttons, the owner's approved line saying an agent answers questions about his work, and a link to `/ask` among its buttons; the home page sends nothing to the service.
 - **Changed by S-16 (approved 2026-12-09).** The hero's line no longer ends "and nothing is kept"; docs/spec-amendments.md, S-16, gives its text.
+
+- **Changed by S-20 (approved 2026-12-22).** Where this differs, docs/spec-amendments.md, S-20, takes precedence: the home page shows the name, the role line (equal to the headline of `/resume` in the same language), a short text on consulting, integrations and custom software, links to the studio, the blog, the CV, GitHub, LinkedIn and email, then the technologies used. No hero, no line about an agent and no link to `/ask`.
 
 ### R-003: Projects list
 
@@ -257,6 +269,8 @@ slice 2, R-042 to R-058 to slice 3.
     purpose and a link to its page when it has one.
 
 - **Changed by S-4 (approved 2026-12-07).** Where this differs, docs/spec-amendments.md, S-4, takes precedence: every project in Work, grouped by category; the home page order is the hero, Work, Experience, About, Contact.
+
+- **Changed by S-20 (approved 2026-12-22).** Where this differs, docs/spec-amendments.md, S-20, takes precedence: `/projects` is the one list of projects; the home page has no Work section.
 
 ### R-004: A page for every project
 
@@ -428,6 +442,8 @@ slice 2, R-042 to R-058 to slice 3.
     shared open-questions pages.
 - Verified by: test
 
+- **Changed by S-21 (approved 2026-12-22).** Where this differs, docs/spec-amendments.md, S-21, takes precedence: the page at `/system` is replaced by a blog article in both languages that explains how the projects work together; `/system` and `/sr/system` lead to it.
+
 ### R-016: Navigation reaches every new page
 
 - Requirement: The site's navigation shall link to the projects list and
@@ -446,6 +462,10 @@ slice 2, R-042 to R-058 to slice 3.
     chords `g s`, `g a` and `g l` are removed; so are the shell entries of
     the removed sections (R-078). Every remaining address, tab and chord
     works as before.
+
+- **Changed by S-20 (approved 2026-12-22).** Where this differs, docs/spec-amendments.md, S-20, takes precedence: the top bar links to the blog, the CV and the same page in the other language; the footer of every page links to `/projects`, `/system` and `/privacy`.
+
+- **Changed by S-21 (approved 2026-12-22).** Where this differs, docs/spec-amendments.md, S-21, takes precedence: the footer of every page links to `/projects` and `/privacy`, no longer to `/system`; `/projects` links the article of R-015.
 
 ### R-017: Addresses are fixed
 
@@ -479,6 +499,10 @@ slice 2, R-042 to R-058 to slice 3.
   - The anchors `/#capabilities`, `/#ai` and `/#homelab` stop existing.
     `/` still answers.
 
+- **Changed by S-20 (approved 2026-12-22).** Where this differs, docs/spec-amendments.md, S-20, takes precedence: adds `/blog`, `/blog/<slug>`, `/blog/knowledge.json` and the Serbian addresses of R-083 under `/sr`; `/projects/portfolio-workspace` shows the projects list and `/ask` only forwards, both for old links.
+
+- **Changed by S-21 (approved 2026-12-22).** Where this differs, docs/spec-amendments.md, S-21, takes precedence: `/system` and `/sr/system` only forward, to the article of R-015; `/system/docs/<name>` stays, `/system/docs/architecture` included.
+
 ### R-018: The sitemap lists every page
 
 - Requirement: The site's sitemap shall list every page the build made.
@@ -491,6 +515,10 @@ slice 2, R-042 to R-058 to slice 3.
 - **Changed by S-2 (The sitemap lists every page), approved 2026-12-07.** This takes precedence over the text above where they differ (docs/spec-amendments.md, S-2):
 
   - Adds the pages of R-071 and R-073.
+
+- **Changed by S-20 (approved 2026-12-22).** Where this differs, docs/spec-amendments.md, S-20, takes precedence: every page the build made, `ask-boris`'s included, but not `/ask`, `/projects/portfolio-workspace` or the data file.
+
+- **Changed by S-21 (approved 2026-12-22).** Where this differs, docs/spec-amendments.md, S-21, takes precedence: `/system` and `/sr/system` are not in the sitemap.
 
 ### R-019: Pages can be read without scripts
 
@@ -506,6 +534,8 @@ slice 2, R-042 to R-058 to slice 3.
     that asking needs scripts, and still shows the limit and the link to
     the eval results.
 - Verified by: test
+
+- **Changed by S-20 (approved 2026-12-22).** Where this differs, docs/spec-amendments.md, S-20, takes precedence: the criterion about the "Ask" page is withdrawn; the blog's articles are among the pages read without scripts (R-084).
 
 ### R-020: The site follows the workspace within six hours
 
@@ -523,6 +553,8 @@ slice 2, R-042 to R-058 to slice 3.
   - Given the timer, when its definition is read, then it uses no key of
     the workspace and the workspace holds no key of the site.
 - Verified by: test for the timer's rule; monitoring for the delay
+
+- **Changed by S-20 (approved 2026-12-22).** Where this differs, docs/spec-amendments.md, S-20, takes precedence: "the example questions file" is withdrawn.
 
 ### R-021: No deploy when nothing changed
 
@@ -555,6 +587,8 @@ slice 2, R-042 to R-058 to slice 3.
     are not kept or not stored.
   - Given any page, when its footer is read, then it links to `/privacy`.
 - Verified by: test
+
+- **Changed by S-20 (approved 2026-12-22).** Where this differs, docs/spec-amendments.md, S-20, takes precedence: `/privacy` says what the site counts about a visit and, for as long as the service may hold past questions, how long they were kept and how to have one deleted.
 
 ### R-023: The code carries the MIT licence
 
@@ -885,6 +919,8 @@ slice 2, R-042 to R-058 to slice 3.
     and a control to send it.
 - Verified by: test
 
+- **Withdrawn by S-20 (approved 2026-12-22).** The site has no "Ask" page. The text above is kept as the record of what was built.
+
 ### R-043: The page says what a visitor should know before asking
 
 - Requirement: The "Ask" page shall state the daily limit, that answers
@@ -906,6 +942,8 @@ slice 2, R-042 to R-058 to slice 3.
     gives, and no sentence saying that nothing is kept.
 - Verified by: test
 
+- **Withdrawn by S-20 (approved 2026-12-22).** The site has no "Ask" page. The text above is kept as the record of what was built.
+
 ### R-044: Example questions
 
 - Requirement: The "Ask" page shall offer the example questions of the
@@ -922,6 +960,8 @@ slice 2, R-042 to R-058 to slice 3.
     examples are shown, then no request has gone to the service.
 - Verified by: test
 
+- **Withdrawn by S-20 (approved 2026-12-22).** The site has no "Ask" page. The text above is kept as the record of what was built.
+
 ### R-045: A question is sent in the contract's form
 
 - Requirement: The page shall send a question to the service as C-006,
@@ -934,6 +974,8 @@ slice 2, R-042 to R-058 to slice 3.
     content type is `application/json`, and it carries no cookie.
 - Verified by: test, against the fake service
 
+- **Withdrawn by S-20 (approved 2026-12-22).** The site has no "Ask" page. The text above is kept as the record of what was built.
+
 ### R-046: A question the service would refuse for its length is not sent
 
 - Requirement: The page shall not send a question that is empty or longer
@@ -943,6 +985,8 @@ slice 2, R-042 to R-058 to slice 3.
   - Given 501 characters in the field, when the visitor tries to send,
     then nothing is sent and the page says the question is too long.
 - Verified by: test
+
+- **Withdrawn by S-20 (approved 2026-12-22).** The site has no "Ask" page. The text above is kept as the record of what was built.
 
 ### R-047: A follow-up carries the earlier turns
 
@@ -958,6 +1002,8 @@ slice 2, R-042 to R-058 to slice 3.
     rest fit.
 - Verified by: test, against the fake service
 
+- **Withdrawn by S-20 (approved 2026-12-22).** The site has no "Ask" page. The text above is kept as the record of what was built.
+
 ### R-048: A conversation lives only in the open page
 
 - Requirement: The page shall keep the turns of a visit only in the
@@ -969,6 +1015,8 @@ slice 2, R-042 to R-058 to slice 3.
   - Given the same visit, when the browser's storage that outlives a
     reload is read, then it holds no text of a question or an answer.
 - Verified by: test
+
+- **Withdrawn by S-20 (approved 2026-12-22).** The site has no "Ask" page. The text above is kept as the record of what was built.
 
 ### R-049: The service is woken when the visitor begins
 
@@ -983,6 +1031,8 @@ slice 2, R-042 to R-058 to slice 3.
   - Given the visitor types a first character, when the requests are read,
     then exactly one ready check was sent.
 - Verified by: test, against the fake service
+
+- **Withdrawn by S-20 (approved 2026-12-22).** The site has no "Ask" page. The text above is kept as the record of what was built.
 
 ### R-050: Waiting is shown as waiting
 
@@ -1001,6 +1051,8 @@ slice 2, R-042 to R-058 to slice 3.
 
 - **Changed by S-12 (approved 2026-12-09).** Where this differs, docs/spec-amendments.md, S-12, takes precedence: "waking up" and "working" each show the whole seconds waited, "waking up" says in one line that the service sleeps when nobody is asking, no second question is accepted while one is waiting or being answered, and the live region announces the change of state, not each second.
 
+- **Withdrawn by S-20 (approved 2026-12-22).** The site has no "Ask" page. The text above is kept as the record of what was built.
+
 ### R-051: Each result is shown as what it is
 
 - Requirement: The page shall show each of the seven results of C-006,
@@ -1016,6 +1068,8 @@ slice 2, R-042 to R-058 to slice 3.
     presented as an answer.
 - Verified by: test, against the fake service
 
+- **Withdrawn by S-20 (approved 2026-12-22).** The site has no "Ask" page. The text above is kept as the record of what was built.
+
 ### R-052: Citations can be opened
 
 - Requirement: The page shall show every citation of an answer with its
@@ -1028,6 +1082,8 @@ slice 2, R-042 to R-058 to slice 3.
   - Given a citation of the kind `site`, when it is followed, then a page
     of the site opens.
 - Verified by: test, against the fake service
+
+- **Withdrawn by S-20 (approved 2026-12-22).** The site has no "Ask" page. The text above is kept as the record of what was built.
 
 ### R-053: A suggestion and the contact pointer are offered
 
@@ -1042,6 +1098,8 @@ slice 2, R-042 to R-058 to slice 3.
     contact section is shown with it.
 - Verified by: test, against the fake service
 
+- **Withdrawn by S-20 (approved 2026-12-22).** The site has no "Ask" page. The text above is kept as the record of what was built.
+
 ### R-054: A reached limit says which, and until when
 
 - Requirement: The page shall show, for `limit_reached`, the time the
@@ -1055,6 +1113,8 @@ slice 2, R-042 to R-058 to slice 3.
     time is given and the visitor can ask another question.
 - Verified by: test, against the fake service
 
+- **Withdrawn by S-20 (approved 2026-12-22).** The site has no "Ask" page. The text above is kept as the record of what was built.
+
 ### R-055: Nothing is sent on the page's own initiative
 
 - Requirement: The page shall send a question only when the visitor sends
@@ -1067,6 +1127,8 @@ slice 2, R-042 to R-058 to slice 3.
   - Given any result, when the page's requests are read, then none asked
     how many questions the visitor has left.
 - Verified by: test, against the fake service
+
+- **Withdrawn by S-20 (approved 2026-12-22).** The site has no "Ask" page. The text above is kept as the record of what was built.
 
 ### R-056: A service that cannot be reached
 
@@ -1092,6 +1154,8 @@ slice 2, R-042 to R-058 to slice 3.
     then it is sent once.
 - Verified by: test, against the fake service
 
+- **Withdrawn by S-20 (approved 2026-12-22).** The site has no "Ask" page. The text above is kept as the record of what was built.
+
 ### R-057: A kind of result the page does not know
 
 - Requirement: A response whose `result` is none of the seven values shall
@@ -1107,6 +1171,8 @@ slice 2, R-042 to R-058 to slice 3.
     it is shown as an answer.
 - Verified by: test
 
+- **Withdrawn by S-20 (approved 2026-12-22).** The site has no "Ask" page. The text above is kept as the record of what was built.
+
 ### R-058: Asking works only on the production site
 
 - Requirement: On a deployment that is not the production site, the "Ask"
@@ -1120,6 +1186,7 @@ slice 2, R-042 to R-058 to slice 3.
     request goes to the service and the page shows that sentence.
 - Verified by: test
 
+- **Withdrawn by S-20 (approved 2026-12-22).** The site has no "Ask" page. The text above is kept as the record of what was built.
 
 ### Added by S-2 (approved 2026-12-07)
 
@@ -1142,6 +1209,10 @@ Requirements R-070 to R-079, from docs/spec-amendments.md, S-2: every project th
 - Verified by: test
 
 - **Changed by S-11 (approved 2026-12-09).** Where this differs, docs/spec-amendments.md, S-11, takes precedence: the card-only projects are Rootkit alone; the e-commerce platform, SnapSyncAi and Insightify's frontend are cards until ask-boris pins them, then get pages; Insightify is one project of three repositories, shown once in Work.
+
+- **Changed by S-20 (approved 2026-12-22).** Where this differs, docs/spec-amendments.md, S-20, takes precedence: the same projects, each once, in five groups: Business applications; Scripting & data processing; AI & workflow automation; Infrastructure & privacy; Web experiences & prototypes. `ask-boris` is not a card: below the groups one line names it as retired and links its page.
+
+- **Changed by S-21 (approved 2026-12-22).** Where this differs, docs/spec-amendments.md, S-21, takes precedence: the line on `ask-boris` also links an article, in the same language, that says why it was retired, what its recorded runs showed and what was not measured.
 
 ### R-071: An architecture page for each other repository
 
@@ -1268,6 +1339,8 @@ Requirements R-070 to R-079, from docs/spec-amendments.md, S-2: every project th
 
 - **Changed by S-13 (approved 2026-12-09).** Where this differs, docs/spec-amendments.md, S-13, takes precedence: the first part also holds a link to the project's demo when it has one on the site (R-008); today only `ask-boris`, to `/ask`.
 
+- **Changed by S-20 (approved 2026-12-22).** Where this differs, docs/spec-amendments.md, S-20, takes precedence: a page may also hold, after its first part, "Why it exists", "Approach" and "What it showed", and case notes, in the site's own words, each with its source in the site repository's `CONTENT_REVIEW.md`. No page links a demo on the site.
+
 ### R-078: Clean and precise, checked
 
 - Requirement: The site shall carry only what informs a visitor, by
@@ -1304,6 +1377,8 @@ Requirements R-070 to R-079, from docs/spec-amendments.md, S-2: every project th
 
 - **Changed by S-4 (approved 2026-12-07).** Where this differs, docs/spec-amendments.md, S-4, takes precedence: every project in Work, grouped by category; the home page order is the hero, Work, Experience, About, Contact.
 
+- **Changed by S-20 (approved 2026-12-22).** Where this differs, docs/spec-amendments.md, S-20, takes precedence: rule 1 is replaced by R-002; a card may also hold why the project exists and, folded, the approach and the outcome (rule 2); the pane titles may go and the palette is the site's own (rule 4); rule 5 is withdrawn, since the site has no shell. Rules 3 and 6 hold.
+
 ### R-079: The CV is one page
 
 - Requirement: `/resume` and its PDF shall fit one A4 page at most and
@@ -1330,6 +1405,8 @@ Requirements R-070 to R-079, from docs/spec-amendments.md, S-2: every project th
 - **Changed by S-17 (approved 2026-12-09).** Where this differs, docs/spec-amendments.md, S-17, takes precedence: five CVs, the owner's accepted text of 2026-12-09, each one A4 page and offered as a PDF from `/resume`, which shows the AI and forward deployed one; sections headline, where and how, Summary, Skills, Experience, Projects, Education, Languages; no Fairphone fact beyond today's `data/experience.ts`; the workspace counts recounted at build.
 - **Changed by S-18 (approved 2026-12-09).** Where this differs, docs/spec-amendments.md, S-18, takes precedence: no CV has a portfolio-workspace entry or its counts line; ask-boris and platform are named, and the e-commerce platform, rpg-campaign-manager, Rootkit and fp-arena are on none.
 - **Changed by S-19 (approved 2026-12-09).** Where this differs, docs/spec-amendments.md, S-19, takes precedence: a CV may name a project in build, marked so, with its gate state of 2026-12-09, and a line of the projects next; no CV names cross-shop.
+
+- **Changed by S-20 (approved 2026-12-22).** Where this differs, docs/spec-amendments.md, S-20, takes precedence: five CVs in each language, ten PDFs, each one A4 page; sections Summary, Experience, Projects, Skills, Education, Languages; the headlines, the roles and the Fairphone facts are those S-20 gives.
 
 ### R-080: A diagram opens full-window
 
@@ -1366,6 +1443,52 @@ Requirements R-070 to R-079, from docs/spec-amendments.md, S-2: every project th
 - Why: the visitor need not watch the service wake before asking (S-12).
 - Acceptance: as listed under S-12 in docs/spec-amendments.md.
 - Verified by: test, against the fake service, with a controlled clock
+
+- **Withdrawn by S-20 (approved 2026-12-22).** The site has no "Ask" page. The text above is kept as the record of what was built.
+
+### Added by S-20 (approved 2026-12-22)
+
+### R-083: English and Serbian
+
+- Requirement: The home page, the blog and its articles, the CVs, the privacy note, the projects list and a short page
+  for each project shall exist in English and in Serbian (Latin script), the Serbian ones under `/sr`. Workspace
+  documents, eval pages and code stay in English, and a Serbian page that links one says so.
+- Why: the owner's clients are in Serbia and abroad.
+- Acceptance:
+  - Given a page that exists in both languages, when its language link is followed, then the same page opens in the other.
+  - Given a Serbian page fetched without running scripts, when it is read, then its language is declared as `sr-Latn`.
+  - Given a page in both languages, when its head is read, then each names the other as its alternate.
+- Verified by: test.
+
+### R-084: The blog
+
+- Requirement: The site shall have a blog at `/blog` and `/sr/blog`, whose articles are files in the site's repository,
+  each with the same slug, sections and sources in both languages.
+- Rules:
+  1. An article is published only by a pull request the owner merges. Nothing is generated or published on its own.
+  2. A statement about the owner's own work has its source in `CONTENT_REVIEW.md`. Facts about a product or a price link
+     the source they were taken from.
+  3. An example or a simulation uses made-up data, says so, and makes no request. No client, and no client's code, data
+     or schema, appears (root rule 6).
+  4. Interactive examples work with the keyboard and at 360 pixels (R-061, R-062), and the article's text can be read
+     without scripts (R-019).
+  5. `/blog/knowledge.json` holds only published text and its source links.
+- Acceptance:
+  - Given each article, when both versions are read, then they have the same number of sections and sources.
+  - Given an article with an example, when it is opened, used and closed with only the keyboard, then focus returns to
+    the control that opened it.
+  - Given any article, when its requests are read, then R-067 holds.
+- Verified by: test; the owner's review of the text.
+
+- **Changed by S-21 (approved 2026-12-22).** Where this differs, docs/spec-amendments.md, S-21, takes precedence: an article may show a project of the owner's on its topic; it then says whether the project is finished, being built or only an idea, and links its page.
+
+### R-085: The studio's link
+
+- Requirement: While no address of the studio's site is set for the build, the home page shall show the studio's link as
+  text marked "Coming soon" ("Uskoro"), which cannot be followed, and shall not mention the studio's assistant. When an
+  address is set, it shall show the link and one sentence on the assistant, without its name.
+- Acceptance: given a build of each kind, when `/` and `/sr` are read, then they show the one or the other.
+- Verified by: test.
 
 ## Quality requirements
 
@@ -1412,6 +1535,8 @@ Requirements R-070 to R-079, from docs/spec-amendments.md, S-2: every project th
 - Why: The existing site is built for the keyboard; R-025 covers what an
   automatic check can find, this covers use.
 
+- **Changed by S-20 (approved 2026-12-22).** Where this differs, docs/spec-amendments.md, S-20, takes precedence: no question is asked on the site; the chords are `g` followed by `h`, `w`, `p`, `e`, `c`, `r`, `b` or `d`, as S-20 lists them, they keep the visitor's language and are ignored while typing.
+
 ### R-063: A build stays short
 
 - Requirement: A build of the site shall finish within 10 minutes with the
@@ -1455,6 +1580,8 @@ Requirements R-070 to R-079, from docs/spec-amendments.md, S-2: every project th
     hold the phrase.
 - Verified by: test, against the fake service
 
+- **Withdrawn by S-20 (approved 2026-12-22).** The site has no "Ask" page. The text above is kept as the record of what was built.
+
 ### R-066: The site holds no key
 
 - Requirement: The site's repository and its built pages shall hold no
@@ -1477,6 +1604,8 @@ Requirements R-070 to R-079, from docs/spec-amendments.md, S-2: every project th
     read, then every one goes to one of those three.
 - Verified by: test
 
+- **Changed by S-20 (approved 2026-12-22).** Where this differs, docs/spec-amendments.md, S-20, takes precedence: requests go only to the site itself and to the hosting's page-view counter.
+
 ### R-068: Pages are made only from the named sources
 
 - Requirement: The build shall make pages only from the site's own
@@ -1495,7 +1624,7 @@ Each with its entry in ../shared/CONTRACTS.md. No schema is repeated here.
 
 | Contract | Role | What the site uses it for | State |
 | --- | --- | --- | --- |
-| C-006 Question answering | Consumer | The "Ask" page (R-042 to R-058) | Active since 2026-12-06; read at version 1.1 (S-16; 1.0 by S-14, 0.6 by S-1 before) |
+| C-006 Question answering | None since S-20; was Consumer | The "Ask" page (R-042 to R-058) | Active since 2026-12-06; read at version 1.1 (S-16; 1.0 by S-14, 0.6 by S-1 before) |
 | C-010 Eval result | Consumer | The eval pages (R-028 to R-041) | Proposed, format version 1; Active when this spec is approved |
 | C-001 Deployment | Consumer in part | Only the gate duty: R-024 | Active. The site writes no project description (P-009) |
 | C-002 Telemetry in | None | Nothing: the site runs no server code (R-060) | Active for others. The site asks to be removed as a consumer (P-009) |
@@ -1516,6 +1645,8 @@ own today:
   (P-010, OQ-033).
 
 ### The site's agreement to C-006, version 1.1
+
+Ended by S-20 (approved 2026-12-22): the site no longer calls the service. The text below is the record.
 
 Changed by S-16 (approved 2026-12-09): the site agrees to version 1.1. No request, field, result or status changes, and the path stays `/v1`. C006-12 now says the service keeps a 14-day question log, and the new C006-15 has the page say so before a visitor's first question: R-022 and R-043 do. `ask-boris` switches the log on only after the site says its pages do.
 
@@ -1608,16 +1739,13 @@ its test gate (R-024, R-025), its page scores (R-026) and its uptime
   recorded demos (D-036, C-013), and platform's published numbers on its
   page (C-012). Until then `platform`'s page has a status part and its
   documents only.
-- A redesign of the existing pages (BRIEF.md, "Non-goals").
 - Any change to how an answer or a result is produced.
 - A search over the site.
 - Linking `R-NNN` IDs in running text. The same number exists in every
   project's spec, so the text alone does not say which is meant. Only the
   IDs inside a result are linked (R-041).
 - Redirects for documents renamed in the workspace (R-017).
-- Showing how many questions a visitor has left. The contract has no
-  request for it (C-006, rule C006-11).
-- Languages other than English.
+- Languages other than English and Serbian (R-083; S-20).
 - A chart of results over time. The history table of R-029 is what this
   spec requires; a chart may be added by a spec change once real results
   exist.
@@ -1631,9 +1759,9 @@ site built from them is live.
 
 | Requirement | Test or eval case | Status |
 | --- | --- | --- |
-| R-001 Existing pages stay | Test | Written; Tests in bok1c4/prtf#25, bok1c4/prtf#35, merged; changed for S-2 and S-4 in bok1c4/prtf#42, merged |
-| R-002 Home page leads with the AI work | Test; owner's review | Written; bok1c4/prtf#35, bok1c4/prtf#42, merged; the role line in bok1c4/prtf#44, merged, changed by S-5 in bok1c4/prtf#45, merged; the hero's line and link to `/ask` (S-15) in bok1c4/prtf#64, merged; the line changed by S-16 in bok1c4/prtf#67, merged |
-| R-003 Projects list | Test | Written; bok1c4/prtf#28, bok1c4/prtf#30, bok1c4/prtf#42, merged |
+| R-001 Existing pages stay | Test | Written; Tests in bok1c4/prtf#25, bok1c4/prtf#35, merged; changed for S-2 and S-4 in bok1c4/prtf#42, merged; changed by S-20, tests in bok1c4/prtf#74, open |
+| R-002 Home page leads with the AI work | Test; owner's review | Written; bok1c4/prtf#35, bok1c4/prtf#42, merged; the role line in bok1c4/prtf#44, merged, changed by S-5 in bok1c4/prtf#45, merged; the hero's line and link to `/ask` (S-15) in bok1c4/prtf#64, merged; the line changed by S-16 in bok1c4/prtf#67, merged; changed by S-20, tests in bok1c4/prtf#74, open |
+| R-003 Projects list | Test | Written; bok1c4/prtf#28, bok1c4/prtf#30, bok1c4/prtf#42, merged; changed by S-20, tests in bok1c4/prtf#74, open |
 | R-004 A page for every project | Test | Written; bok1c4/prtf#30, merged |
 | R-005 The phase shown is the phase recorded | Test | Written; bok1c4/prtf#28, bok1c4/prtf#30, merged |
 | R-006 The gate table shown | Test | Written; bok1c4/prtf#28, bok1c4/prtf#30, merged |
@@ -1645,14 +1773,14 @@ site built from them is live.
 | R-012 Diagrams are drawn | Test | Written; bok1c4/prtf#32, merged |
 | R-013 Links between documents | Test | Written; bok1c4/prtf#29, merged |
 | R-014 Decision and contract numbers are links | Test | Written; bok1c4/prtf#29, merged |
-| R-015 The system page | Test | Written; bok1c4/prtf#30, merged |
-| R-016 Navigation | Test | Written; bok1c4/prtf#31, bok1c4/prtf#42, bok1c4/prtf#62 (ask), merged |
-| R-017 Addresses are fixed | Test | Written; bok1c4/prtf#28, bok1c4/prtf#31, merged; tests to change with S-2 |
-| R-018 The sitemap | Test | Written; bok1c4/prtf#31, merged; tests to change with S-2 |
-| R-019 Readable without scripts | Test | Written, slice 1 part; bok1c4/prtf#30, bok1c4/prtf#32, merged |
-| R-020 Follows the workspace within six hours | Test; monitoring | Written; bok1c4/prtf#27, merged, and #38 (the timer), merged |
+| R-015 The system page | Test | Written; bok1c4/prtf#30, merged; changed by S-21, tests in bok1c4/prtf#74, open |
+| R-016 Navigation | Test | Written; bok1c4/prtf#31, bok1c4/prtf#42, bok1c4/prtf#62 (ask), merged; changed by S-20 and S-21, tests in bok1c4/prtf#74, open |
+| R-017 Addresses are fixed | Test | Written; bok1c4/prtf#28, bok1c4/prtf#31, merged; tests to change with S-2; changed by S-20 and S-21, tests in bok1c4/prtf#74, open |
+| R-018 The sitemap | Test | Written; bok1c4/prtf#31, merged; tests to change with S-2; changed by S-20 and S-21, tests in bok1c4/prtf#74, open |
+| R-019 Readable without scripts | Test | Written, slice 1 part; bok1c4/prtf#30, bok1c4/prtf#32, merged; changed by S-20, tests in bok1c4/prtf#74, open |
+| R-020 Follows the workspace within six hours | Test; monitoring | Written; bok1c4/prtf#27, merged, and #38 (the timer), merged; changed by S-20, tests in bok1c4/prtf#74, open |
 | R-021 No deploy when nothing changed | Test | Written; bok1c4/prtf#27, merged, and #38 (the timer), merged |
-| R-022 A privacy note | Test | Written; bok1c4/prtf#33, merged; what is kept of a question (S-16) in bok1c4/prtf#67, merged |
+| R-022 A privacy note | Test | Written; bok1c4/prtf#33, merged; what is kept of a question (S-16) in bok1c4/prtf#67, merged; changed by S-20, tests in bok1c4/prtf#74, open |
 | R-023 The MIT licence | Test | Written; bok1c4/prtf#26, merged |
 | R-024 Test gate | Test; owner's checklist | Written; bok1c4/prtf#38, merged; the hosting setting by the owner's checklist |
 | R-025 Accessibility gate | Test | Written; bok1c4/prtf#34, merged |
@@ -1672,47 +1800,50 @@ site built from them is live.
 | R-039 A result file that cannot be read | Test | Written; bok1c4/prtf#47, bok1c4/prtf#48, bok1c4/prtf#49, merged |
 | R-040 A list that cannot be read | Test | Written; bok1c4/prtf#47, bok1c4/prtf#48, merged |
 | R-041 From a result to its evidence | Test | Written; bok1c4/prtf#49, merged |
-| R-042 The "Ask" page | Test | Written; bok1c4/prtf#61, merged |
-| R-043 What a visitor should know before asking | Test | Written; bok1c4/prtf#61, merged; what is kept (S-16) in bok1c4/prtf#67, merged |
-| R-044 Example questions | Test | Written; bok1c4/prtf#62, merged |
-| R-045 A question in the contract's form | Test against the fake | Written; bok1c4/prtf#59, merged |
-| R-046 Length of a question | Test | Written; bok1c4/prtf#60, merged |
-| R-047 A follow-up carries the earlier turns | Test against the fake | Written; bok1c4/prtf#59, bok1c4/prtf#60, merged |
-| R-048 A conversation lives only in the open page | Test | Written; bok1c4/prtf#61, merged |
-| R-049 The service is woken when the visitor begins | Test against the fake | Written; bok1c4/prtf#60, bok1c4/prtf#63, merged |
-| R-050 Waiting is shown as waiting | Test against the fake | Written; bok1c4/prtf#60, bok1c4/prtf#61, merged |
-| R-051 Each result is shown as what it is | Test against the fake | Written; bok1c4/prtf#61, merged |
-| R-052 Citations can be opened | Test against the fake | Written; bok1c4/prtf#61, merged |
-| R-053 Suggestion and contact pointer | Test against the fake | Written; bok1c4/prtf#61, merged |
-| R-054 A reached limit says which, and until when | Test against the fake | Written; bok1c4/prtf#61, merged |
-| R-055 Nothing sent on the page's own initiative | Test against the fake | Written; bok1c4/prtf#60, bok1c4/prtf#63, merged |
-| R-056 A service that cannot be reached | Test against the fake | Written; bok1c4/prtf#59, bok1c4/prtf#61, bok1c4/prtf#63, merged |
-| R-057 An unknown kind of result | Test | Written; bok1c4/prtf#59, bok1c4/prtf#61, merged |
-| R-058 Asking only on the production site | Test | Written; bok1c4/prtf#60, merged |
+| R-042 The "Ask" page | Test | Withdrawn by S-20; was: Written; bok1c4/prtf#61, merged |
+| R-043 What a visitor should know before asking | Test | Withdrawn by S-20; was: Written; bok1c4/prtf#61, merged; what is kept (S-16) in bok1c4/prtf#67, merged |
+| R-044 Example questions | Test | Withdrawn by S-20; was: Written; bok1c4/prtf#62, merged |
+| R-045 A question in the contract's form | Test against the fake | Withdrawn by S-20; was: Written; bok1c4/prtf#59, merged |
+| R-046 Length of a question | Test | Withdrawn by S-20; was: Written; bok1c4/prtf#60, merged |
+| R-047 A follow-up carries the earlier turns | Test against the fake | Withdrawn by S-20; was: Written; bok1c4/prtf#59, bok1c4/prtf#60, merged |
+| R-048 A conversation lives only in the open page | Test | Withdrawn by S-20; was: Written; bok1c4/prtf#61, merged |
+| R-049 The service is woken when the visitor begins | Test against the fake | Withdrawn by S-20; was: Written; bok1c4/prtf#60, bok1c4/prtf#63, merged |
+| R-050 Waiting is shown as waiting | Test against the fake | Withdrawn by S-20; was: Written; bok1c4/prtf#60, bok1c4/prtf#61, merged |
+| R-051 Each result is shown as what it is | Test against the fake | Withdrawn by S-20; was: Written; bok1c4/prtf#61, merged |
+| R-052 Citations can be opened | Test against the fake | Withdrawn by S-20; was: Written; bok1c4/prtf#61, merged |
+| R-053 Suggestion and contact pointer | Test against the fake | Withdrawn by S-20; was: Written; bok1c4/prtf#61, merged |
+| R-054 A reached limit says which, and until when | Test against the fake | Withdrawn by S-20; was: Written; bok1c4/prtf#61, merged |
+| R-055 Nothing sent on the page's own initiative | Test against the fake | Withdrawn by S-20; was: Written; bok1c4/prtf#60, bok1c4/prtf#63, merged |
+| R-056 A service that cannot be reached | Test against the fake | Withdrawn by S-20; was: Written; bok1c4/prtf#59, bok1c4/prtf#61, bok1c4/prtf#63, merged |
+| R-057 An unknown kind of result | Test | Withdrawn by S-20; was: Written; bok1c4/prtf#59, bok1c4/prtf#61, merged |
+| R-058 Asking only on the production site | Test | Withdrawn by S-20; was: Written; bok1c4/prtf#60, merged |
 | R-059 The site costs nothing | Monitoring | Checked 2026-12-09 (T-28, the first monthly check): Vercel Hobby, no charge, no limit reached; at most 10 deploys a day; public repository's CI |
 | R-060 No server code | Test | Written; bok1c4/prtf#25, merged |
 | R-061 Narrow screens | Test | Written; bok1c4/prtf#34, merged |
-| R-062 Keyboard | Test | Written; bok1c4/prtf#34, bok1c4/prtf#63 (the Ask page), merged |
+| R-062 Keyboard | Test | Written; bok1c4/prtf#34, bok1c4/prtf#63 (the Ask page), merged; changed by S-20, tests in bok1c4/prtf#74, open |
 | R-063 A build stays short | Test | Written; bok1c4/prtf#51, merged; see OQ-057 |
 | R-064 Text from outside is never run | Test | Written, documents part; bok1c4/prtf#29, merged; results part, bok1c4/prtf#49, merged |
-| R-065 No question or answer text leaves the page | Test against the fake | Written; bok1c4/prtf#63, merged |
+| R-065 No question or answer text leaves the page | Test against the fake | Withdrawn by S-20; was: Written; bok1c4/prtf#63, merged |
 | R-066 The site holds no key | Test | Written; bok1c4/prtf#38, merged |
-| R-067 Requests only where the privacy note says | Test | Written; bok1c4/prtf#32, bok1c4/prtf#63 (one page of each kind, the Ask page included), merged |
+| R-067 Requests only where the privacy note says | Test | Written; bok1c4/prtf#32, bok1c4/prtf#63 (one page of each kind, the Ask page included), merged; changed by S-20, tests in bok1c4/prtf#74, open |
 | R-068 Pages only from the named sources | Test | Written; bok1c4/prtf#28, merged |
 | R-069 Older results are left to their files | Test | Written; bok1c4/prtf#51, merged |
-| R-070 The projects shown | Test | In part; bok1c4/prtf#42, merged; the crypto store off the CV in bok1c4/prtf#44, merged; other repositories wait on C-015 |
+| R-070 The projects shown | Test | In part; bok1c4/prtf#42, merged; the crypto store off the CV in bok1c4/prtf#44, merged; other repositories wait on C-015; changed by S-20 and S-21, tests in bok1c4/prtf#74, open |
 | R-071 An architecture page for each other repository | Test | Not written |
 | R-072 Source and version of an other project's page | Test | Not written |
 | R-073 The Tokos admin panel page | Test | Written; bok1c4/prtf#41, merged |
 | R-074 One list of other repositories | Test | Not written |
 | R-075 Diagrams of other projects are drawn | Test | Not written |
 | R-076 Nothing private on a project page | Test | In part; the private-name check on every built page, bok1c4/prtf#43, merged |
-| R-077 A project page leads with the idea and the architecture | Test | Written; bok1c4/prtf#40, merged |
-| R-078 Clean and precise, checked | Test | In part; rules 1 to 3 in bok1c4/prtf#40, bok1c4/prtf#42, merged; rules 4 to 6 not written |
-| R-079 The CV is one page | Test | Written; bok1c4/prtf#44, merged; S-5 in bok1c4/prtf#45, merged |
+| R-077 A project page leads with the idea and the architecture | Test | Written; bok1c4/prtf#40, merged; changed by S-20, tests in bok1c4/prtf#74, open |
+| R-078 Clean and precise, checked | Test | In part; rules 1 to 3 in bok1c4/prtf#40, bok1c4/prtf#42, merged; rules 4 to 6 not written; changed by S-20, tests in bok1c4/prtf#74, open |
+| R-079 The CV is one page | Test | Written; bok1c4/prtf#44, merged; S-5 in bok1c4/prtf#45, merged; changed by S-20, tests in bok1c4/prtf#74, open |
 | R-080 A diagram opens full-window | Test | Written; bok1c4/prtf#46, merged |
 | R-081 Disclosures beside the results | Test | Written; bok1c4/prtf#52, merged |
-| R-082 A question sent while waking is held | Test against the fake | Written; bok1c4/prtf#60, bok1c4/prtf#61, merged |
+| R-082 A question sent while waking is held | Test against the fake | Withdrawn by S-20; was: Written; bok1c4/prtf#60, bok1c4/prtf#61, merged |
+| R-083 English and Serbian | Test | In bok1c4/prtf#74, open |
+| R-084 The blog | Test; owner's review | In bok1c4/prtf#74, open; changed by S-21, tests in bok1c4/prtf#74, open |
+| R-085 The studio's link | Test | In bok1c4/prtf#74, open |
 
 ## Proposed here
 

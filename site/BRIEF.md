@@ -101,6 +101,8 @@ its own, made from ../shared/ARCHITECTURE.md and ../shared/DECISIONS.md.
   the AI portfolio and the way to the "Ask" page first. What the site
   carries today (experience, skills, earlier projects, CV, contact) stays
   (owner, OQ-010, OQ-013). The wording is the owner's to approve.
+  Withdrawn 2026-12-22 (SPEC.md, S-20): the home page leads with the
+  owner's consulting work and links, in English and Serbian.
 - **G-3 A page for every project, with its true status.** All seven projects
   have a page from the first slice on, each showing the phase it is really
   in. A part that does not exist yet is left out, not faked (owner, OQ-011).
@@ -119,6 +121,7 @@ its own, made from ../shared/ARCHITECTURE.md and ../shared/DECISIONS.md.
   offers example questions, states the daily limit, and links to the eval
   results. It is in English. The conversation of a visit is kept only in
   the visitor's browser and is gone on reload (D-059, C-006).
+  Withdrawn 2026-12-22 (SPEC.md, S-20): the site has no "Ask" page.
 - **G-7 Honest when something is not available.** A demo that is offline,
   asleep, out of capacity or over a visitor's limit is shown as exactly
   that, each in plain words, and an offline demo has a recorded demo in its
@@ -127,7 +130,8 @@ its own, made from ../shared/ARCHITECTURE.md and ../shared/DECISIONS.md.
 - **G-8 From claim to evidence.** From any number, result or stated decision
   on the site, a visitor can open what stands behind it: the result, the
   decision record or the source document. Citations in an `ask-boris`
-  answer can be opened the same way (ask-boris BRIEF.md G-2).
+  answer can be opened the same way (ask-boris BRIEF.md G-2); this
+  sentence is withdrawn with G-6 (S-20).
 - **G-9 Gated and measured itself.** The site has no AI feature of its own,
   so it has no eval set. Its deploy is blocked by a failed or missing test
   run (D-033, SQ-017), and it publishes its own uptime and a measured
@@ -138,7 +142,8 @@ its own, made from ../shared/ARCHITECTURE.md and ../shared/DECISIONS.md.
 ## Non-goals
 
 - A rebuild or redesign of the existing site. The new pages are added to it
-  and keep its look (owner, OQ-010).
+  and keep its look (owner, OQ-010). Withdrawn 2026-12-22 (SPEC.md,
+  S-20): the owner had the site rebuilt.
 - Producing answers. `ask-boris` answers; the site shows the page, the
   question box and what comes back (D-017, C-006).
 - Producing, scoring or altering eval results. `evals` produces them; the
