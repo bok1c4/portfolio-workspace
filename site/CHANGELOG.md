@@ -2,6 +2,12 @@
 
 Newest first. Format is described in ../shared/CONVENTIONS.md.
 
+## 2026-12-22
+
+- Proposed: amendment S-20, from OQ-068: a bilingual consulting site with a
+  blog, ten CVs and no "Ask" page, with P-024 and P-025. Not applied to
+  SPEC.md; waits for the owner.
+
 ## 2026-12-09
 
 - Changed: About, the Contact lede, the shell's "open to" line and the

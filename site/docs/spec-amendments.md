@@ -1066,3 +1066,156 @@ before asking and on `/privacy`. Proposed, for the owner's approval:
   - Given any entry marked "In build", when its project's `STATUS.md` of 2026-12-09 is read, then the gate states the
     entry names are those it gives.
 - Every CV still fits one A4 page; everything else in R-079 holds.
+
+## S-20: a bilingual consulting site with a blog; the "Ask" page is withdrawn
+
+- Status: Proposed 2026-12-22, from OQ-068. Not applied to SPEC.md. Needs the owner's approval in chat, together with
+  the changes to BRIEF.md named below.
+- Asked: by the owner in the session that rebuilt the site, December 2026, in Serbian; in short:
+  - the home page is a short "about" and the owner's links, in English and Serbian, and "Ask Boris" goes;
+  - the blog stays and grows, with interactive examples, in both languages;
+  - the main CV and the home page say "Founder & Software Engineering Consultant"; the other four CVs keep the focus of
+    their role; Fairphone is shown as a B2B engagement;
+  - the site refers to the studio's assistant in general words, without naming it;
+  - the link to the studio is disabled until the studio's site is hosted.
+- Built already, before this amendment, in `bok1c4/prtf` pull request 74, which is open and not merged. That is the wrong
+  order (D-008); this amendment is what lets it be reviewed against a spec. Where the two differ, the last section says
+  what the pull request still has to change.
+- Changes: R-001, R-002, R-003, R-016, R-017, R-018, R-019, R-020, R-022, R-062, R-067, R-070,
+  R-077, R-078, R-079. Withdraws R-042 to R-058, R-065 and R-082. Adds R-083 to R-085.
+- BRIEF.md: G-6 is withdrawn; G-2 no longer holds (the home page leads with consulting work and links, not with the AI
+  portfolio and the "Ask" page); in G-8 the sentence on `ask-boris`'s citations goes; and the non-goal "a rebuild or
+  redesign of the existing site" no longer holds.
+
+### Withdrawn
+
+**R-042 to R-058, R-065, R-082** (the "Ask" page). The site takes no questions and is no longer a consumer of C-006.
+
+- `/ask` still answers, so old links work: it forwards to the studio's site once that is hosted, and to `/` until then.
+  It holds no form and is not in the sitemap.
+- S-13, S-15 and S-16 no longer hold where they place a link to `/ask` or a line about the agent. In R-019 and R-062 the
+  criteria about the "Ask" page go; in R-020, "the example questions file".
+
+### Changed requirements
+
+**R-001** (changed): the site keeps serving `/`, `/resume` and the CV files at their addresses. The home page's sections
+of S-2 and S-4 are no longer required.
+
+**R-002** (changed): the home page shows the owner's name, the role line, a short text on what the owner does through
+consulting, integrations and custom software, and links to the studio (R-085), the blog, the CV, GitHub, LinkedIn and
+email, then the technologies used. The role line equals the headline of `/resume`.
+
+- English: "Founder & Software Engineering Consultant". Serbian: "Osnivač studija i konsultant za razvoj softvera".
+- Acceptance: given `/` and `/sr`, when each is read, then it holds these parts and its role line equals the headline of
+  the CV in the same language.
+- Replaces the hero of S-2, S-5, S-15 and S-17.
+
+**R-003** (changed): `/projects` is the one list of projects. The home page has no Work section.
+
+**R-070 and S-4's categories** (changed): the projects shown are those of R-070 as S-11 has it, each once, grouped as:
+Business applications; Scripting & data processing; AI & workflow automation; Infrastructure & privacy; Web experiences &
+prototypes. `ask-boris` is not among the cards. Below them, one line names it as retired and links its page.
+
+- Why the line: its eval results were published as measured, and BRIEF.md says the site never hides a result.
+
+**R-016** (changed): the top bar links to the blog, the CV and the same page in the other language. The footer of every
+page links to `/projects`, `/system` and `/privacy`.
+
+**R-015** (unchanged): `/system` shows how the workspace's projects fit together and links the shared documents.
+
+**R-017 and R-018** (changed): adds `/blog`, `/blog/<slug>`, `/blog/knowledge.json` and the Serbian addresses of R-083.
+`/projects/portfolio-workspace` shows the projects list, for old links. The sitemap lists every page the build made,
+`ask-boris`'s included, but not `/ask`, `/projects/portfolio-workspace` or the data file.
+
+**R-022 and R-067** (changed): `/privacy` says what the site counts about a visit, and, for as long as the service may
+hold past questions, how long they were kept and how to have one deleted. A page makes requests only to the site and the
+hosting's page-view counter.
+
+**R-062** (changed): the chords are `g` followed by `h` home, `w` and `p` projects, `e` experience on the CV, `c` contact,
+`r` CV, `b` blog and `d` download the CV. They keep the visitor's language and are ignored while typing.
+
+**R-077** (changed): a project page may also hold, after its first part, "Why it exists", "Approach" and "What it showed",
+and case notes, in the site's own words. Each statement has its source in the site repository's `CONTENT_REVIEW.md`, and
+says when a result has not been shown yet.
+
+**R-078** (changed): rule 1 is replaced by R-002. Rule 2: a card may also hold why the project exists and, folded, the
+approach and the outcome. Rule 4: the pane titles may go too, and the palette is the site's own. Rule 5 is withdrawn: the
+site has no shell. Rules 3 and 6 hold, rule 3 with R-077 as above.
+
+**R-079** (changed from S-19): five CVs in each language, ten PDFs, each one A4 page.
+
+- Addresses: those of S-17, and the same under `/sr`. PDFs: `Boris_Nikolic_CV[_<Version>][_SR].pdf`.
+- Sections, in order: Summary, Experience, Projects, Skills, Education, Languages.
+- Headlines: the main CV has the role line of R-002; the others are "Systems Engineer · Reliability & Infrastructure",
+  "Backend Software Engineer · APIs & Integrations", "Full-Stack Software Engineer · Business Applications" and "Web
+  Engineer · Portals & Dashboards".
+- Every CV shows Kibnet and Fairphone as separate roles, Fairphone as a B2B contract: developing new Odoo modules,
+  maintaining existing ones, code review and delivery to production. No Odoo version is named. The freelance role names
+  no client. No CV names `ask-boris` or cross-shop.
+- S-17's limit on Fairphone facts moves to `data/experience.ts` as of 2026-12-22. It gains one figure, "5+ million
+  accounting, purchasing and stock records per reporting period", and loses the dashboard's load time. **The owner has to
+  confirm that the agreement with Fairphone allows the figure, and what the period is.**
+- S-19's rule on projects in build holds.
+- Acceptance: given each of the ten PDFs, when it is opened, then it has exactly one page; given each CV, when it is read,
+  then its headline, sections and roles are those above.
+
+### New requirements
+
+**R-083: English and Serbian**
+
+- Requirement: The home page, the blog and its articles, the CVs, the privacy note, the projects list and a short page
+  for each project shall exist in English and in Serbian (Latin script), the Serbian ones under `/sr`. Workspace
+  documents, eval pages and code stay in English, and a Serbian page that links one says so.
+- Why: the owner's clients are in Serbia and abroad.
+- Acceptance:
+  - Given a page that exists in both languages, when its language link is followed, then the same page opens in the other.
+  - Given a Serbian page fetched without running scripts, when it is read, then its language is declared as `sr-Latn`.
+  - Given a page in both languages, when its head is read, then each names the other as its alternate.
+- Verified by: test. Removes "Languages other than English" from "Out of scope".
+
+**R-084: The blog**
+
+- Requirement: The site shall have a blog at `/blog` and `/sr/blog`, whose articles are files in the site's repository,
+  each with the same slug, sections and sources in both languages.
+- Rules:
+  1. An article is published only by a pull request the owner merges. Nothing is generated or published on its own.
+  2. A statement about the owner's own work has its source in `CONTENT_REVIEW.md`. Facts about a product or a price link
+     the source they were taken from.
+  3. An example or a simulation uses made-up data, says so, and makes no request. No client, and no client's code, data
+     or schema, appears (root rule 6).
+  4. Interactive examples work with the keyboard and at 360 pixels (R-061, R-062), and the article's text can be read
+     without scripts (R-019).
+  5. `/blog/knowledge.json` holds only published text and its source links.
+- Acceptance:
+  - Given each article, when both versions are read, then they have the same number of sections and sources.
+  - Given an article with an example, when it is opened, used and closed with only the keyboard, then focus returns to
+    the control that opened it.
+  - Given any article, when its requests are read, then R-067 holds.
+- Verified by: test; the owner's review of the text.
+
+**R-085: The studio's link**
+
+- Requirement: While no address of the studio's site is set for the build, the home page shall show the studio's link as
+  text marked "Coming soon" ("Uskoro"), which cannot be followed, and shall not mention the studio's assistant. When an
+  address is set, it shall show the link and one sentence on the assistant, without its name.
+- Acceptance: given a build of each kind, when `/` and `/sr` are read, then they show the one or the other.
+- Verified by: test.
+
+### What pull request 74 still has to change
+
+Found by reading the branch at `0248a02` against this amendment:
+
+1. No page a visitor starts from links to `/projects`; only keys and the "not found" page lead there. The footer has to
+   link `/projects` and `/system` (R-016).
+2. `/system` shows the projects list instead of the architecture, and the Serbian page still calls it the technical
+   archive (R-015).
+3. The Serbian pages are built with `lang="en"`; a script corrects it afterwards (R-083).
+4. `ask-boris`'s page and eval results are left out of the sitemap and of `/projects` (R-018, R-070).
+5. Code with no requirement stays behind: the shell, the old home sections, the status line and the "Ask" client with its
+   tests.
+6. The tests of the changed requirements lost their requirement's number and need it again.
+
+### Effects outside the site
+
+Proposed as P-024 and P-025: D-059 and D-067 no longer describe the site, C-006 loses its consumer, and `ask-boris` may
+stop its service after pull request 74 is live. C-015 is unchanged: the pin file still decides which repositories show.
