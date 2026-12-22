@@ -1152,9 +1152,10 @@ site has no shell. Rules 3 and 6 hold, rule 3 with R-077 as above.
 - Every CV shows Kibnet and Fairphone as separate roles, Fairphone as a B2B contract: developing new Odoo modules,
   maintaining existing ones, code review and delivery to production. No Odoo version is named. The freelance role names
   no client. No CV names `ask-boris` or cross-shop.
-- S-17's limit on Fairphone facts moves to `data/experience.ts` as of 2026-12-22. It gains one figure, "5+ million
-  accounting, purchasing and stock records per reporting period", and loses the dashboard's load time. **The owner has to
-  confirm that the agreement with Fairphone allows the figure, and what the period is.**
+- S-17's limit on Fairphone facts moves to `data/experience.ts` as of 2026-12-22. It gains the data
+  volume, "roughly 12–15 million accounting, purchasing and stock records", "including 5+ million posted journal lines
+  for 2025" (the owner, 2026-12-22), and loses the dashboard's load time. The owner confirmed the same day
+  that the agreement with Fairphone allows publishing these figures.
 - S-19's rule on projects in build holds.
 - Acceptance: given each of the ten PDFs, when it is opened, then it has exactly one page; given each CV, when it is read,
   then its headline, sections and roles are those above.
