@@ -2,6 +2,12 @@
 
 Newest first. Format is described in ../shared/CONVENTIONS.md.
 
+## 2026-12-23
+
+- Decided: amendment S-22 approved by the owner in chat ("Potvrđujem,
+  otvori PR-ove"); applied to SPEC.md. The blog and the projects list no
+  longer name `ask-boris`.
+
 ## 2026-12-22
 
 - Decided: amendment S-21 approved by the owner in chat ("Odobravam,
