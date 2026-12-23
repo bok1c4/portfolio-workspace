@@ -1247,3 +1247,24 @@ stop its service after pull request 74 is live. C-015 is unchanged: the pin file
 - **R-070** adds: the line naming `ask-boris` as retired also links an article, in the same language, that says why it
   was retired, what its recorded runs showed and what was not measured. The article may describe the studio's
   assistant, without its name, and says while the studio's site is not public that it is not.
+
+## S-22: the retired assistant is no longer named on the blog or in the projects list
+
+- Status: Approved 2026-12-23, by the owner in chat ("Potvrđujem, otvori PR-ove"). Built in `bok1c4/prtf` pull request 75.
+- Why: the owner, 2026-12-23: the name `ask-boris` should go, and the article about it should explain how to work with
+  AI: what is free, when a subscription is needed, why an app needs an API and how it is built.
+
+### Changed
+
+- **R-070**: the line below the projects calls it the former portfolio assistant, without the name `ask-boris`. It
+  still says that it is retired and links its page and an article in the same language. That article is a guide to free
+  AI, subscriptions and APIs; one section says why the assistant was retired, what its recorded runs showed and what
+  was not measured. It may describe the studio's assistant as S-21 allows.
+- **R-084** adds: no article's text uses the name `ask-boris`. Addresses may contain it. The article's old address,
+  `/blog/ask-boris-eksperiment`, leads to the new one in each language and is not in the sitemap.
+  - Acceptance: given every article in both languages, when its text is searched, then the name is not there; given
+    the old address, when it is opened, then the guide opens.
+
+### Not changed
+
+- The project's own page, its documents and its eval results keep their name, addresses and content.

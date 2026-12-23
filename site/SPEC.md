@@ -66,6 +66,8 @@
 - Amended: 2026-12-22, amendment S-21, approved by the owner in chat: the
   system page becomes a blog article, and another says why `ask-boris` was
   retired.
+- Amended: 2026-12-23, amendment S-22, approved by the owner in chat: the
+  blog and the projects list no longer name `ask-boris` (R-070, R-084).
 
 Drafted by the `site` project session on 2026-12-06 from BRIEF.md, from
 ../shared/DECISIONS.md and ../shared/CONTRACTS.md as they stand on that day,
@@ -1214,6 +1216,8 @@ Requirements R-070 to R-079, from docs/spec-amendments.md, S-2: every project th
 
 - **Changed by S-21 (approved 2026-12-22).** Where this differs, docs/spec-amendments.md, S-21, takes precedence: the line on `ask-boris` also links an article, in the same language, that says why it was retired, what its recorded runs showed and what was not measured.
 
+- **Changed by S-22 (approved 2026-12-23).** Where this differs, docs/spec-amendments.md, S-22, takes precedence: the line below the groups does not use the name `ask-boris`, and the article it links is a guide to free AI with a section on why the assistant was retired.
+
 ### R-071: An architecture page for each other repository
 
 - Requirement: For each repository of R-074, the site shall have a page
@@ -1481,6 +1485,8 @@ Requirements R-070 to R-079, from docs/spec-amendments.md, S-2: every project th
 - Verified by: test; the owner's review of the text.
 
 - **Changed by S-21 (approved 2026-12-22).** Where this differs, docs/spec-amendments.md, S-21, takes precedence: an article may show a project of the owner's on its topic; it then says whether the project is finished, being built or only an idea, and links its page.
+
+- **Changed by S-22 (approved 2026-12-23).** Where this differs, docs/spec-amendments.md, S-22, takes precedence: no article's text uses the name `ask-boris`; the old article's address leads to the new one.
 
 ### R-085: The studio's link
 
