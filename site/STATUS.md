@@ -6,7 +6,7 @@
 | Gate | State |
 | --- | --- |
 | Brief | Approved 2026-12-04 |
-| Spec | Approved 2026-12-06; last amended 2026-12-23, S-22 |
+| Spec | Approved 2026-12-06; last amended 2026-12-24, S-23 |
 | Design document | Approved 2026-12-06 |
 | Code | An existing site is live at bok1c4.com from its own repository (D-037). Slice 1 merged in `bok1c4/prtf` (pull requests 24 to 36 on 2026-12-06, 38 and 39 on 2026-12-07) and live; only T-17 (uptime) is left, blocked on OQ-032 |
 | Eval set and published result | None. The site has no AI feature; it publishes its own uptime and page scores instead (D-065) |
