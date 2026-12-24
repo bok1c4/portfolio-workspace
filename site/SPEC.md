@@ -68,6 +68,9 @@
   retired.
 - Amended: 2026-12-23, amendment S-22, approved by the owner in chat: the
   blog and the projects list no longer name `ask-boris` (R-070, R-084).
+- Amended: 2026-12-24, amendment S-23, approved by the owner in chat: a
+  font for running text, system diagrams in the blog, page descriptions
+  and motion. Changes R-078 and R-084; adds R-086 and R-087.
 
 Drafted by the `site` project session on 2026-12-06 from BRIEF.md, from
 ../shared/DECISIONS.md and ../shared/CONTRACTS.md as they stand on that day,
@@ -1383,6 +1386,8 @@ Requirements R-070 to R-079, from docs/spec-amendments.md, S-2: every project th
 
 - **Changed by S-20 (approved 2026-12-22).** Where this differs, docs/spec-amendments.md, S-20, takes precedence: rule 1 is replaced by R-002; a card may also hold why the project exists and, folded, the approach and the outcome (rule 2); the pane titles may go and the palette is the site's own (rule 4); rule 5 is withdrawn, since the site has no shell. Rules 3 and 6 hold.
 
+- **Changed by S-23 (approved 2026-12-24).** Where this differs, docs/spec-amendments.md, S-23, takes precedence: in rule 4, "the font" is two fonts: the monospace font for headings and labels, and Hanken Grotesk, kept in the site's repository, for running text.
+
 ### R-079: The CV is one page
 
 - Requirement: `/resume` and its PDF shall fit one A4 page at most and
@@ -1488,6 +1493,8 @@ Requirements R-070 to R-079, from docs/spec-amendments.md, S-2: every project th
 
 - **Changed by S-22 (approved 2026-12-23).** Where this differs, docs/spec-amendments.md, S-22, takes precedence: no article's text uses the name `ask-boris`; the old article's address leads to the new one.
 
+- **Changed by S-23 (approved 2026-12-24).** Where this differs, docs/spec-amendments.md, S-23, takes precedence: a section may show system diagrams drawn by the site, each a made-up example that says so, the same in both languages, with every numbered box's step as text; an article shows its author, date, reading time, sections and the previous and next article.
+
 ### R-085: The studio's link
 
 - Requirement: While no address of the studio's site is set for the build, the home page shall show the studio's link as
@@ -1495,6 +1502,30 @@ Requirements R-070 to R-079, from docs/spec-amendments.md, S-2: every project th
   address is set, it shall show the link and one sentence on the assistant, without its name.
 - Acceptance: given a build of each kind, when `/` and `/sr` are read, then they show the one or the other.
 - Verified by: test.
+
+### R-086: A page describes itself
+
+- Requirement: Every page of the site's own shall carry its own title and description, its own address as the canonical
+  one, and the share image, for a search engine and for a site that shows a link's preview. A page that exists in both
+  languages names both and a default. An article says when it was written, and the site, the blog and each article
+  describe themselves as structured data.
+- Why: the owner, 2026-12-24: SEO. Before, the blog, the CVs and the projects showed the site's title in a preview.
+- Acceptance: given one page of each kind in each language, when its head is read, then the title a preview shows is
+  the page's own and not the site's, its address is the page's own, and the share image is named.
+- Verified by: test.
+- Added by S-23 (approved 2026-12-24), docs/spec-amendments.md.
+
+### R-087: Motion is an extra
+
+- Requirement: The site may animate how a page and its parts arrive, mark what is under the pointer and show how far
+  down a page the reader is. None of it shall carry information. For a visitor who asked for less motion, in print, and
+  without scripts, nothing moves and nothing is hidden (R-019). Motion shall not lower a page's score (R-026) or move
+  content after it is shown.
+- Why: the owner, 2026-12-24: animations in the manner of the studio's site.
+- Acceptance: given an article with motion on, when it is opened, then a section below the first screen appears when
+  it is scrolled to; given less motion asked for, or scripts off, then every section is shown from the start.
+- Verified by: test; R-026's measurement after release.
+- Added by S-23 (approved 2026-12-24), docs/spec-amendments.md.
 
 ## Quality requirements
 
@@ -1850,6 +1881,8 @@ site built from them is live.
 | R-083 English and Serbian | Test | In bok1c4/prtf#74, open |
 | R-084 The blog | Test; owner's review | In bok1c4/prtf#74, open; changed by S-21, tests in bok1c4/prtf#74, open |
 | R-085 The studio's link | Test | In bok1c4/prtf#74, open |
+| R-086 A page describes itself | Test | Written; on the branch `feat/motion-typography-seo` of bok1c4/prtf, open |
+| R-087 Motion is an extra | Test; R-026's measurement | Written; on the branch `feat/motion-typography-seo` of bok1c4/prtf, open |
 
 ## Proposed here
 

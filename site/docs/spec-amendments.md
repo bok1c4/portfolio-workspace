@@ -1268,3 +1268,48 @@ stop its service after pull request 74 is live. C-015 is unchanged: the pin file
 ### Not changed
 
 - The project's own page, its documents and its eval results keep their name, addresses and content.
+
+## S-23: motion, a font for running text, system diagrams in the blog and page descriptions
+
+- Status: Approved 2026-12-24, by the owner in chat ("Odobravam, otvori PR-ove"). Built on the branch
+  `feat/motion-typography-seo` of `bok1c4/prtf`.
+- Why: the owner, 2026-12-24: animations in the manner of the studio's site, better typography for the blog, a better
+  look for the whole portfolio, SEO, and system diagrams in the blog's sections, such as a monolith's deployment with its
+  gateway and backups, at the level of a system design.
+
+### Changed
+
+- **R-078**, rule 4: "the font" becomes two fonts. Headings and labels stay in the monospace font. Running text is set
+  in Hanken Grotesk, kept in the site's repository with its licence, so a build still fetches no font. The printed CV
+  keeps its own font.
+- **R-084** adds rule 6: a section of an article may show system diagrams drawn by the site. A diagram is a made-up
+  example and says so (rule 3). It is the same drawing in both languages, and every numbered box has its step as text
+  under the drawing, so nothing is said by the drawing alone. On a narrow screen a diagram may scroll sideways in its
+  own box (R-061 already excepts a diagram). R-078, rule 6, is not changed: it speaks of project pages.
+  - Acceptance: given each article in both languages, when its sections are compared, then they show the same
+    diagrams; given a diagram, when its numbered boxes are counted, then each has one step in each language.
+- **R-084** also adds: an article shows its author, the day the blog's text last changed, its reading time counted from
+  its own words, a list of its sections, and the previous and the next article.
+
+### New requirements
+
+- **R-086: A page describes itself.** Every page of the site's own shall carry its own title and description, its own
+  address as the canonical one, and the share image, for a search engine and for a site that shows a link's preview.
+  A page that exists in both languages names both and a default. An article says when it was written, and the site,
+  the blog and each article describe themselves as structured data.
+  - Acceptance: given one page of each kind in each language, when its head is read, then the title a preview shows is
+    the page's own and not the site's, its address is the page's own, and the share image is named.
+  - Verified by: test.
+- **R-087: Motion is an extra.** The site may animate how a page and its parts arrive, mark what is under the pointer
+  and show how far down a page the reader is. None of it shall carry information. For a visitor who asked for less
+  motion, in print, and without scripts, nothing moves and nothing is hidden (R-019). Motion shall not lower a page's
+  score (R-026) or move content after it is shown.
+  - Acceptance: given an article with motion on, when it is opened, then a section below the first screen appears when
+    it is scrolled to; given less motion asked for, or scripts off, then every section is shown from the start.
+  - Verified by: test; R-026's measurement after release.
+
+### Not changed
+
+- The colours, the pane borders, the monospace font of headings and labels, the CVs' print, and R-019, R-025, R-061 and
+  R-067: every page still reads without scripts, passes the accessibility check and requests nothing from another
+  origin.

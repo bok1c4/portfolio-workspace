@@ -2,6 +2,12 @@
 
 Newest first. Format is described in ../shared/CONVENTIONS.md.
 
+## 2026-12-24
+
+- Decided: amendment S-23 approved by the owner in chat ("Odobravam,
+  otvori PR-ove"); applied to SPEC.md. A font for running text, system
+  diagrams in the blog, page descriptions (R-086) and motion (R-087).
+
 ## 2026-12-23
 
 - Decided: amendment S-22 approved by the owner in chat ("Potvrđujem,
