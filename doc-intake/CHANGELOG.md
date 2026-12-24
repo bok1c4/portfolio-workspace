@@ -46,6 +46,12 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
   deploys nothing and asks for nothing that costs money; the package
   depends only on platform's library; no model is called except through
   it, and none is named.
+- Added: `docs/spec-amendments.md` with S-1, proposed for the owner: R-061
+  keeps the values of an item whose draft outcome is not known until it is
+  settled or 24 hours pass; C-007 read at version 1.0, the same text;
+  R-005's "Needs" line, "What this spec rests on", "Production allowance"
+  and "What one run costs" brought up to date. SPEC.md is changed only
+  after the owner approves.
 - Decided: `docs/design.md` approved by the owner in the `doc-intake`
   session's chat ("Approve the design"), at head `6288b8f` of workspace
   pull request 369. ADR-0001 to ADR-0003 accepted with it.
