@@ -1313,3 +1313,34 @@ stop its service after pull request 74 is live. C-015 is unchanged: the pin file
 - The colours, the pane borders, the monospace font of headings and labels, the CVs' print, and R-019, R-025, R-061 and
   R-067: every page still reads without scripts, passes the accessibility check and requests nothing from another
   origin.
+
+## S-24: a diagram in an article may draw a real system
+
+- Status: Approved 2026-12-29, by the owner in chat ("Odobravam, otvori"), after asking for the diagram the same day
+  ("dodaj dijagram beležnika u članak"); applied to SPEC.md. Built on the branch `feat/notetaker-diagram` of
+  `bok1c4/prtf`.
+- Why: the owner, 2026-12-29: the article on the Google Meet note-taker should show a diagram of the note-taker. S-23
+  allows a diagram only as a made-up example that says so. This one draws a tool that exists, the owner's own, in a
+  public repository, so "made-up example" under it would be false.
+
+### Changed
+
+- **R-084**, rule 6 (added by S-23): a diagram is either a made-up example that says so, or a drawing of a system of
+  the owner's that the article describes. A drawing of a real system:
+  - says that it is real, in the place where another diagram says that it is made up;
+  - shows only what a public repository of the owner's or the site repository's `PROJECT_ARCHITECTURE.md` states, and
+    has its source recorded in `CONTENT_REVIEW.md`;
+  - shows no client's system, code, data or schema (rule 3 and root rule 6 are not changed).
+
+  The rest of rule 6 holds for both kinds: the same drawing in both languages, and every numbered box with its step as
+  text under the drawing.
+  - Acceptance: given the article on the note-taker in each language, when its diagram is read, then it says that the
+    system is real, does not say that it is a made-up example, and lists its steps; given every other diagram, then
+    it says that it is a made-up example.
+  - Verified by: test; the owner's review of the drawing.
+
+### Not changed
+
+- Rule 3 for examples and simulations: made-up data, says so, no request.
+- R-019, R-025, R-061 and R-067: the diagram is drawn without scripts, passes the accessibility check, may scroll
+  sideways in its own box on a narrow screen, and requests nothing.
