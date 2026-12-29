@@ -71,6 +71,9 @@
 - Amended: 2026-12-24, amendment S-23, approved by the owner in chat: a
   font for running text, system diagrams in the blog, page descriptions
   and motion. Changes R-078 and R-084; adds R-086 and R-087.
+- Amended: 2026-12-29, amendment S-24, approved by the owner in chat: a
+  diagram in an article may draw a real system of the owner's and then
+  says so (R-084).
 
 Drafted by the `site` project session on 2026-12-06 from BRIEF.md, from
 ../shared/DECISIONS.md and ../shared/CONTRACTS.md as they stand on that day,
@@ -1494,6 +1497,8 @@ Requirements R-070 to R-079, from docs/spec-amendments.md, S-2: every project th
 - **Changed by S-22 (approved 2026-12-23).** Where this differs, docs/spec-amendments.md, S-22, takes precedence: no article's text uses the name `ask-boris`; the old article's address leads to the new one.
 
 - **Changed by S-23 (approved 2026-12-24).** Where this differs, docs/spec-amendments.md, S-23, takes precedence: a section may show system diagrams drawn by the site, each a made-up example that says so, the same in both languages, with every numbered box's step as text; an article shows its author, date, reading time, sections and the previous and next article.
+
+- **Changed by S-24 (approved 2026-12-29).** Where this differs, docs/spec-amendments.md, S-24, takes precedence: a diagram is either a made-up example that says so, or a drawing of a system of the owner's that the article describes, which says that it is real, shows only what a public repository of the owner's or `PROJECT_ARCHITECTURE.md` states, has its source in `CONTENT_REVIEW.md`, and shows no client's system.
 
 ### R-085: The studio's link
 

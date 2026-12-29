@@ -1316,8 +1316,9 @@ stop its service after pull request 74 is live. C-015 is unchanged: the pin file
 
 ## S-24: a diagram in an article may draw a real system
 
-- Status: Proposed 2026-12-29. The owner asked for the diagram in chat ("dodaj dijagram beležnika u članak") and has
-  not yet approved this text. Built on the branch `feat/notetaker-diagram` of `bok1c4/prtf`.
+- Status: Approved 2026-12-29, by the owner in chat ("Odobravam, otvori"), after asking for the diagram the same day
+  ("dodaj dijagram beležnika u članak"); applied to SPEC.md. Built on the branch `feat/notetaker-diagram` of
+  `bok1c4/prtf`.
 - Why: the owner, 2026-12-29: the article on the Google Meet note-taker should show a diagram of the note-taker. S-23
   allows a diagram only as a made-up example that says so. This one draws a tool that exists, the owner's own, in a
   public repository, so "made-up example" under it would be false.

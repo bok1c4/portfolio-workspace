@@ -2,6 +2,12 @@
 
 Newest first. Format is described in ../shared/CONVENTIONS.md.
 
+## 2026-12-29
+
+- Decided: amendment S-24 approved by the owner in chat ("Odobravam,
+  otvori"); applied to SPEC.md. A diagram in an article may draw a real
+  system of the owner's and then says so (R-084).
+
 ## 2026-12-24
 
 - Decided: amendment S-23 approved by the owner in chat ("Odobravam,
