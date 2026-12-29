@@ -74,6 +74,9 @@
 - Amended: 2026-12-29, amendment S-24, approved by the owner in chat: a
   diagram in an article may draw a real system of the owner's and then
   says so (R-084).
+- Amended: 2026-12-29, amendment S-25, approved by the owner in chat: the
+  knowledge notes diagram is a drawing of a real system; R-084's
+  acceptance holds for every diagram recorded as one.
 
 Drafted by the `site` project session on 2026-12-06 from BRIEF.md, from
 ../shared/DECISIONS.md and ../shared/CONTRACTS.md as they stand on that day,
@@ -1499,6 +1502,8 @@ Requirements R-070 to R-079, from docs/spec-amendments.md, S-2: every project th
 - **Changed by S-23 (approved 2026-12-24).** Where this differs, docs/spec-amendments.md, S-23, takes precedence: a section may show system diagrams drawn by the site, each a made-up example that says so, the same in both languages, with every numbered box's step as text; an article shows its author, date, reading time, sections and the previous and next article.
 
 - **Changed by S-24 (approved 2026-12-29).** Where this differs, docs/spec-amendments.md, S-24, takes precedence: a diagram is either a made-up example that says so, or a drawing of a system of the owner's that the article describes, which says that it is real, shows only what a public repository of the owner's or `PROJECT_ARCHITECTURE.md` states, has its source in `CONTENT_REVIEW.md`, and shows no client's system.
+
+- **Changed by S-25 (approved 2026-12-29).** Where this differs, docs/spec-amendments.md, S-25, takes precedence: a diagram that `CONTENT_REVIEW.md` records as a drawing of a real system of the owner's says that the system is real and lists its steps, and every other diagram says that it is a made-up example. The diagrams recorded so are the note-taker's and the knowledge notes'.
 
 ### R-085: The studio's link
 

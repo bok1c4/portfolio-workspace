@@ -4,6 +4,10 @@ Newest first. Format is described in ../shared/CONVENTIONS.md.
 
 ## 2026-12-29
 
+- Decided: amendment S-25 approved by the owner in chat ("Odobravam,
+  otvori"); applied to SPEC.md. The knowledge notes diagram is a drawing of
+  a real system, and R-084's acceptance holds for every diagram recorded
+  as one.
 - Decided: amendment S-24 approved by the owner in chat ("Odobravam,
   otvori"); applied to SPEC.md. A diagram in an article may draw a real
   system of the owner's and then says so (R-084).

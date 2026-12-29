@@ -1347,9 +1347,9 @@ stop its service after pull request 74 is live. C-015 is unchanged: the pin file
 
 ## S-25: the knowledge notes diagram is a drawing of a real system
 
-- Status: Proposed 2026-12-29. The owner asked for it in chat ("dodaj dijagram i u članak o beleškama kao stvaran
-  sistem") and has not yet approved this text. Built on the branch `feat/knowledge-notes-real-diagram` of
-  `bok1c4/prtf`.
+- Status: Approved 2026-12-29, by the owner in chat ("Odobravam, otvori"), after asking for it the same day ("dodaj
+  dijagram i u članak o beleškama kao stvaran sistem"); applied to SPEC.md. Built on the branch
+  `feat/knowledge-notes-real-diagram` of `bok1c4/prtf`.
 - Why: the owner, 2026-12-29: the diagram in the article on the knowledge notes shows how the owner's own notes are
   arranged, so it should say that it is a real system, as the note-taker's diagram does since S-24. S-24's rule allows
   it, since the site repository's `PROJECT_ARCHITECTURE.md` describes the notes. S-24's acceptance does not: it names
