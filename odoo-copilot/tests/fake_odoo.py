@@ -87,6 +87,12 @@ class Database:
     fields: dict[str, dict[str, dict[str, Any]]]
     # model -> records, each with an integer "id".
     records: dict[str, list[dict[str, Any]]] = field(default_factory=dict)
+    # model -> what its ``create`` does instead of storing the values as
+    # given: takes the database and ``vals_list``, returns the new ids. For a
+    # model whose create computes values, such as a bill's totals (T-10).
+    creates: dict[str, Callable[[Database, list[dict[str, Any]]], list[int]]] = field(
+        default_factory=dict
+    )
 
 
 class _Error(Exception):
@@ -158,7 +164,10 @@ def _matches(record: dict[str, Any], domain: list[Any], fields: dict[str, Any]) 
             raise _unprocessable(f"invalid field {name!r} in domain")
         if operator not in _OPERATORS:
             raise _unprocessable(f"invalid operator {operator!r} in domain")
-        return _OPERATORS[operator](record.get(name, False), value)
+        stored = record.get(name, False)
+        if fields.get(name, {}).get("type") == "many2one" and isinstance(stored, list):
+            stored = stored[0]  # as Odoo, a many2one is compared by its id
+        return _OPERATORS[operator](stored, value)
 
     result = True
     while position < len(domain):
@@ -512,6 +521,8 @@ class FakeOdoo:
             raise _unprocessable(f"unexpected arguments: {', '.join(sorted(unexpected))}")
         if "fields" in arguments:  # `fields` would shadow the model's fields below
             arguments["fields_"] = arguments.pop("fields")
+        if method == "create" and model in database.creates:
+            return database.creates[model](database, arguments["vals_list"])
         if method in _WRITES:
             stored = database.records.setdefault(model, [])
             return copy.deepcopy(function(stored, database.fields[model], ids, **arguments))

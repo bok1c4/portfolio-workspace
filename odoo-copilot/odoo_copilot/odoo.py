@@ -24,6 +24,10 @@ The last four are internal to the backend: the design's module table says
 only that errors are "mapped to codes". Each caller maps them to what it
 publishes. C-007's tools (task T-10) may refuse with R-091's codes only, so
 T-10 maps these four onto them, with its tests.
+
+A ``validation_error`` also carries ``detail``: Odoo's own message, which
+C-007 passes on (C007-14), scrubbed of the key and of Odoo's address and
+cut to 300 characters (R-115). Every other error carries no text.
 """
 
 import json
@@ -56,9 +60,27 @@ _EXCEPTION_CODES = {
 class OdooError(RuntimeError):
     """A stable code safe for callers to report without upstream details."""
 
-    def __init__(self, code: str) -> None:
+    def __init__(self, code: str, detail: str | None = None) -> None:
         super().__init__(code)
         self.code = code
+        self.detail = detail
+
+
+_DETAIL_CHARS = 300
+_ADDRESS = re.compile(r"(?i)\b(?:https?://\S+|\d{1,3}(?:\.\d{1,3}){3}(?::\d+)?)")
+
+
+def _scrub(message: Any, connection: OdooConnection) -> str | None:
+    """Odoo's message with no key and no address in it (R-115)."""
+    if not isinstance(message, str) or not message.strip():
+        return None
+    text = message
+    origin = urlsplit(connection.url)
+    for secret in (connection.api_key, connection.url, origin.netloc, origin.hostname):
+        if secret:
+            text = text.replace(secret, "[removed]")
+    text = _ADDRESS.sub("[removed]", text)
+    return " ".join(text.split())[:_DETAIL_CHARS]
 
 
 class OdooClient:
@@ -113,6 +135,9 @@ class OdooClient:
         if 400 <= status < 500 and isinstance(result, dict):
             name = result.get("name")
             if isinstance(name, str) and name in _EXCEPTION_CODES:
-                raise OdooError(_EXCEPTION_CODES[name])
+                code = _EXCEPTION_CODES[name]
+                if code == "validation_error":
+                    raise OdooError(code, _scrub(result.get("message"), self._connection))
+                raise OdooError(code)
         fallback = "odoo_unreachable" if status >= 500 else "invalid_response"
         raise OdooError(_ERROR_CODES.get(status, fallback))

@@ -22,6 +22,9 @@ T-09; R-050 to R-054, R-057; ADR-0005; docs/design.md, "Data").
   opens. ``record`` reads the period under the same lock, and refuses a
   write with no open period. The rest of each entry stays
   (R-057); the reset job itself never connects to ``oc_app``.
+- **C-007's calls (C007-23).** Each of ``doc-intake``'s calls is an entry
+  under its tool's name, with the code it was answered with (C007-14), or
+  none when it succeeded. A code is a fixed word.
 - **Clean-up (R-054).** ``clean_up`` removes entries, and ended periods,
   older than 30 days.
 """
@@ -53,6 +56,11 @@ ACTIONS = frozenset(
         "propose_update",
         "propose_action",
         "unknown_tool",
+        "lookup_vendors",
+        "lookup_purchase_taxes",
+        "lookup_currencies",
+        "intake_status",
+        "create_draft_vendor_bill",
         "proposed",
         "approval",
         "written",
@@ -60,6 +68,20 @@ ACTIONS = frozenset(
     }
 )
 DECISIONS = frozenset({"approved", "declined"})
+CODES = frozenset(
+    {
+        "vendor_unknown",
+        "tax_unknown",
+        "currency_inactive",
+        "validation_error",
+        "period_limit",
+        "not_approved",
+        "duplicate_key",
+        "timeout",
+        "odoo_unreachable",
+        "invalid_request",
+    }
+)
 _NAME = re.compile(r"^[a-z_][a-z0-9_.]{0,79}$")
 _CONSUMER = re.compile(r"^[a-z][a-z0-9-]{0,39}$")
 
@@ -85,7 +107,8 @@ CREATE TABLE IF NOT EXISTS audit_entry (
     record_id bigint,
     field_names text[] NOT NULL DEFAULT '{}',
     decision text,
-    written_values jsonb
+    written_values jsonb,
+    code text
 );
 CREATE INDEX IF NOT EXISTS audit_entry_at ON audit_entry (at);
 CREATE INDEX IF NOT EXISTS audit_entry_period ON audit_entry (period_id);
@@ -106,6 +129,7 @@ class Event:
     fields: tuple[str, ...] = ()
     decision: str | None = None
     written_values: dict[str, Any] | None = None
+    code: str | None = None  # C-007's answer code (C007-23)
 
 
 def migrate(conn: psycopg.Connection) -> None:
@@ -183,6 +207,8 @@ def _check(database: str, actor_kind: str, consumer: str | None, event: Event) -
         raise InvalidEntry("fields")
     if event.decision is not None and event.decision not in DECISIONS:
         raise InvalidEntry("decision")
+    if event.code is not None and event.code not in CODES:
+        raise InvalidEntry("code")
     if event.written_values is not None:
         if event.action != "written" or not isinstance(event.written_values, dict):
             raise InvalidEntry("written_values")
@@ -220,8 +246,8 @@ def record(
 def _insert(conn, database, period, actor_kind, consumer, event, written, now) -> int:
     return conn.execute(
         "INSERT INTO audit_entry (at, database, period_id, actor_kind, consumer, action, model,"
-        " record_id, field_names, decision, written_values)"
-        " VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s::jsonb) RETURNING id",
+        " record_id, field_names, decision, written_values, code)"
+        " VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s::jsonb, %s) RETURNING id",
         [
             now,
             database,
@@ -234,6 +260,7 @@ def _insert(conn, database, period, actor_kind, consumer, event, written, now) -
             list(event.fields),
             event.decision,
             written,
+            event.code,
         ],
     ).fetchone()[0]
 
@@ -269,8 +296,9 @@ class Recorder:
         self._consumer = consumer
         self._clock = clock
 
-    def event(self, event: Event) -> None:
-        record(
+    def event(self, event: Event) -> int:
+        """Record ``event``; return its entry's id."""
+        return record(
             self._conn,
             database=self._database,
             actor_kind=self._actor,
@@ -284,7 +312,7 @@ def entries(conn: psycopg.Connection, database: str) -> Sequence[dict[str, Any]]
     """Every entry of a database, oldest first (for the public list, T-13)."""
     rows = conn.execute(
         "SELECT id, at, period_id, actor_kind, consumer, action, model, record_id,"
-        " field_names, decision, written_values FROM audit_entry"
+        " field_names, decision, written_values, code FROM audit_entry"
         " WHERE database = %s ORDER BY id",
         [database],
     )

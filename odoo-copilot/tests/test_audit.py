@@ -133,6 +133,7 @@ def test_r052_an_entry_has_no_room_for_text_addresses_keys_or_sessions(conn):
         "field_names",
         "decision",
         "written_values",
+        "code",  # C-007's answer code, a fixed word (C007-23)
     }
     question = "Move Quillmark to Leiden please, my address is 203.0.113.7"
     for event in [
@@ -143,6 +144,7 @@ def test_r052_an_entry_has_no_room_for_text_addresses_keys_or_sessions(conn):
         Event("proposed", written_values={"city": "x"}),
         Event("written", written_values={question: 1}),
         Event("search_records", record_id="1"),
+        Event("create_draft_vendor_bill", code=question),
     ]:
         with pytest.raises(InvalidEntry):
             audit.record(conn, database="oc_demo", actor_kind="visitor", event=event, now=T0)

@@ -1,14 +1,14 @@
 # Status: odoo-copilot
 
-- Last updated: 2026-12-09
-- Phase: Build, step 1
+- Last updated: 2026-12-19
+- Phase: Build, step 2 (T-10 and T-11), then step 3 (T-12, the import assistant)
 
 | Gate | State |
 | --- | --- |
 | Brief | Approved 2026-12-09 |
 | Spec | Approved 2026-12-09 |
 | Design document | Approved 2026-12-09 (docs/design.md, ADR-0001 to ADR-0005) |
-| Code | T-01 merged (pull request 335). T-02 merged (pull request 348); its two probes that need keys are pending. T-03 part 1, the role checks, merged (pull request 350). T-03 part 2, the generator's plan and the restore, in its pull request |
+| Code | T-01 to T-05 and T-07 to T-09 merged (pull requests 335, 348, 350, 351, 358, 372, 375, 379, 380, 383). T-06 waits on `evals`' S-24. T-10 in pull request 386. T-11 and T-12 next, started at the owner's word on 2026-12-19 ("Start the session") |
 | Eval set and published result | None |
 | Live deployment | None |
 
@@ -145,25 +145,26 @@ from them is one-time evidence, recorded here with the image's digest.
 
 ## Next
 
-- **T-09** (2026-12-10), the audit log, is in its pull request, on top of
-  T-08's. Reading the marker every 60 seconds and running the daily
-  clean-up are wired in T-11.
-
-- **T-08** (2026-12-10), approval, is in its pull request, on top of T-07's.
-  The routes themselves are wired in T-11.
-
-- **T-07** (2026-12-10), the write list, proposals and the executor, is in
-  its pull request. Step 2 started at the owner's word ("Start T-07"). The
-  approval routes are T-08, the audit entries T-09.
-
-- **T-04** (2026-12-10), retrieval, is merged (pull request 372). OQ-043 was
-  approved by the owner: the structure index reads `fields_get` over 25
-  models, since Odoo 20.0 closes `ir.model` to the backend's users. Fetching
-  the documentation checkout and calling the build belong to T-06 and T-15.
-- **T-05** (2026-12-10), the agent and its read tools, is in its pull
-  request. Retrieval and the model call come in as functions; they are
-  joined to the agent in T-11.
-  C-008 version 0.4 remains Proposed until `platform`'s approved spec refers
+- **T-10** (2026-12-10), C-007's tools and their fake, is in pull request
+  386, brought up to date with `main` on 2026-12-19. Started at the owner's
+  word ("Start T-10"). What is left for T-11: serving the tools and the fake
+  over `/mcp`, with the fake's start command (C-007's pending point (b));
+  the C-007 key reaching only these tools (R-087); and the audit recorder
+  and `observe` passed in. The early reset in `intake_status` comes with
+  T-14.
+- **T-11 and T-12** follow, each in its own pull request, at the owner's
+  word on 2026-12-19 ("Start the session"). T-12, the import assistant
+  (G-3), is the owner's priority: it is to be shown on the portfolio site as
+  a recorded run on a synthetic file only.
+- **T-04, T-05, T-07, T-08 and T-09** are merged (pull requests 372, 375,
+  379, 380, 383). OQ-043 was approved by the owner: the structure index
+  reads `fields_get` over 25 models, since Odoo 20.0 closes `ir.model` to
+  the backend's users. Retrieval and the model call come into the agent as
+  functions, joined in T-11; the approval routes, reading the marker every
+  60 seconds, the daily clean-up and `observe` are wired in T-11. Fetching
+  the documentation checkout and calling the index build belong to T-06 and
+  T-15.
+- C-008 version 0.4 remains Proposed until `platform`'s approved spec refers
   to it; the coordinating session registers version 0.4.
 - **The real-Odoo tests in CI:** the throwaway-Odoo test takes about 5
   minutes. Whether it joins the gate's tests job is settled with T-06
