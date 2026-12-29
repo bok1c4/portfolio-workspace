@@ -47,16 +47,20 @@ Check STATUS.md before starting work.
 
 ## Cross-project decisions that bind this project
 
-Accepted by the owner on 2026-12-03. Full text in ../shared/DECISIONS.md; interfaces
-in ../shared/CONTRACTS.md (all currently Proposed).
+Full text in ../shared/DECISIONS.md; interfaces in ../shared/CONTRACTS.md.
+The fuller list is in BRIEF.md.
 
 - Investigates only, with read-only access. Remediation is a non-goal for now
   (D-014).
 - Owns the fault catalogue and the ground-truth labels, which the agent itself
-  must never see. platform owns the injection mechanism (D-013, C-004).
-- Logs come from platform (D-011). Traces are application and LLM traces from
-  one platform pipeline; this project mainly reads application traces
-  (D-012, C-003).
+  must never see. platform owns the injection mechanism: an application-level
+  switch in stage 1, Chaos Mesh on the cluster in stage 2 (D-013, D-031,
+  C-004, Proposed).
+- Metrics, logs and traces are in Grafana Cloud and are read with a read-only
+  token (D-011, D-029, C-003, Proposed). Traces are application and LLM
+  traces from one platform pipeline; this project mainly reads application
+  traces (D-012).
+- Models are free hosted ones, called only through platform's Python library
+  (D-003, D-053, C-009).
 - Evals run through the shared harness in evals/ (D-010, C-005).
-- Until stage 2 of D-002 there is no cluster: faults are injected at
-  application level first, cluster level later.
+- The cluster of stage 2 is set up from 2026-12-09 (D-024).
