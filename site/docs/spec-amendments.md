@@ -1344,3 +1344,29 @@ stop its service after pull request 74 is live. C-015 is unchanged: the pin file
 - Rule 3 for examples and simulations: made-up data, says so, no request.
 - R-019, R-025, R-061 and R-067: the diagram is drawn without scripts, passes the accessibility check, may scroll
   sideways in its own box on a narrow screen, and requests nothing.
+
+## S-25: the knowledge notes diagram is a drawing of a real system
+
+- Status: Proposed 2026-12-29. The owner asked for it in chat ("dodaj dijagram i u članak o beleškama kao stvaran
+  sistem") and has not yet approved this text. Built on the branch `feat/knowledge-notes-real-diagram` of
+  `bok1c4/prtf`.
+- Why: the owner, 2026-12-29: the diagram in the article on the knowledge notes shows how the owner's own notes are
+  arranged, so it should say that it is a real system, as the note-taker's diagram does since S-24. S-24's rule allows
+  it, since the site repository's `PROJECT_ARCHITECTURE.md` describes the notes. S-24's acceptance does not: it names
+  one article and says that every other diagram is a made-up example.
+
+### Changed
+
+- **R-084**, rule 6, the acceptance S-24 gave it: given a diagram that `CONTENT_REVIEW.md` records as a drawing of a
+  real system of the owner's, when it is read in either language, then it says that the system is real, does not say
+  that it is a made-up example, and lists its steps; given every other diagram, then it says that it is a made-up
+  example. The diagrams recorded so are the note-taker's and the knowledge notes'.
+  - Verified by: test, which names the diagrams marked as real, so that another one fails until it is recorded; the
+    owner's review of the drawing.
+
+### Not changed
+
+- S-24's rule: what a drawing of a real system may show, where its source is recorded, and that it shows no client's
+  system. The notes folder is not public, so this drawing shows only what `PROJECT_ARCHITECTURE.md` states: how the
+  notes are arranged, and nothing of what they contain.
+- An example beside a diagram (rule 3): made-up data, says so, no request.
